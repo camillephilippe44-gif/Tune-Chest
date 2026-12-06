@@ -184,7 +184,7 @@ function card(t){const o=String(t.id)===String(open);return`<div class="card" da
 /* ===== Bases de recherche (IndexedDB) : The Session, Norbeck, autres ===== */
 const TS_URL="https://raw.githubusercontent.com/adactio/TheSession-data/main/json/tunes.json";
 let DBH=null,DBI=null;
-function dbOpen(){return DBH||(DBH=new Promise((res,rej)=>{const r=indexedDB.open("tunechest-db",2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("tunes"))d.createObjectStore("tunes",{keyPath:"k"});if(!d.objectStoreNames.contains("rec"))d.createObjectStore("rec",{keyPath:"k"})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+function dbOpen(){return DBH||(DBH=new Promise((res,rej)=>{const r=indexedDB.open("tunechest-db",3);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("tunes"))d.createObjectStore("tunes",{keyPath:"k"});if(!d.objectStoreNames.contains("rec"))d.createObjectStore("rec",{keyPath:"k"});if(!d.objectStoreNames.contains("snap"))d.createObjectStore("snap",{keyPath:"k"})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
 async function dbAll(){if(DBI)return DBI;try{const d=await dbOpen();DBI=await new Promise((res,rej)=>{const q=d.transaction("tunes").objectStore("tunes").getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch(e){DBI=[]}return DBI}
 async function dbPut(recs,clear){const d=await dbOpen(),cl=new Set(clear||[]);
 await new Promise((res,rej)=>{const tx=d.transaction("tunes","readwrite"),st=tx.objectStore("tunes"),put=()=>recs.forEach(r=>st.put(r));
@@ -364,15 +364,16 @@ if(have.has(s))map[x.id]=have.get(s).id;else{S.tunes.push(t);have.set(s,t);map[x
 (o.sets||[]).forEach(s=>{const ids=(s.ids||[]).map(i=>map[i]).filter(Boolean).map(String);if(!ids.length)return;if(S.sets.some(z=>z.name===s.name&&z.ids.map(String).join()===ids.join()))return;S.sets.push({name:s.name,ids,cat:autoCat(ids),t:Date.now()});cs++});
 save();nav();note(c+" ajouté(s), "+cs+" suite(s) importée(s).")}
 function vCmp(){const exp=JSON.stringify({v:1,tunes:S.tunes.filter(t=>!t.learn).map(t=>({t:t.title,r:t.rhythm,k:t.key})),sets:S.sets.map(s=>({n:s.name,t:s.ids.map(id=>find(id)?.title).filter(Boolean)}))});
-$("v").innerHTML=`<div class="card"><b>💾 Sauvegarde complète</b><p class="mut">Tout ton catalogue : morceaux avec partitions et corrections (tonalité, parties, mesures), notes, niveaux, « à apprendre », suites, et la langue. Si l’appli bug ou si tu changes de téléphone, ce fichier remet tout comme avant.</p><p class="mut" id="bkinfo"></p>
+$("v").innerHTML=`<div class="card"><b>💾 Sauvegarde complète</b><p class="mut">L’appli garde automatiquement une copie interne de ton catalogue (à chaque ouverture et quand il change). Pour une vraie sécurité, enregistre aussi un fichier de temps en temps. Tout ton catalogue : morceaux avec partitions et corrections (tonalité, parties, mesures), notes, niveaux, « à apprendre », suites, et la langue. Si l’appli bug ou si tu changes de téléphone, ce fichier remet tout comme avant.</p><p class="mut" id="bkinfo"></p>
 <div class="row"><button class="p" id="bk">💾 Enregistrer une sauvegarde</button></div>
 <div class="row"><label class="mut">♻️ Restaurer depuis un fichier de sauvegarde<br><input type="file" id="bkf"></label></div>
-<p class="mut">Sur iPhone, « Enregistrer dans Fichiers » dans la fenêtre qui s’ouvre. La restauration remplace le catalogue actuel (une copie de sécurité est gardée). Les bases de recherche (The Session, Norbeck) ne sont pas dans le fichier : elles se rechargent depuis ⚙️.</p></div>
+<div id="snaps"></div><p class="mut">Sur iPhone, « Enregistrer dans Fichiers » dans la fenêtre qui s’ouvre. La restauration remplace le catalogue actuel (une copie de sécurité est gardée). Les bases de recherche (The Session, Norbeck) ne sont pas dans le fichier : elles se rechargent depuis ⚙️.</p></div>
 <div id="excard"></div>
 <div class="card"><b>Comparer ou importer un autre catalogue</b><p class="mut">Colle le texte reçu : une sauvegarde (.json) ou un code de comparaison.</p><textarea id="im" placeholder="Colle ici le texte reçu"></textarea><div class="row"><button class="p" id="go">Comparer</button><button id="imp">Importer dans mon catalogue</button></div><div id="res"></div></div>
 <div class="card"><b>Mon code de comparaison</b><p class="mut">Seuls titres, rythmes et tonalités : léger à envoyer à un autre musicien.</p>
 <textarea id="ex" readonly>${esc(exp)}</textarea><div class="row"><button id="cp">Copier</button></div></div>`;
 rEx();
+snapList().then(l=>{const el=$("snaps");if(!el)return;el.innerHTML=l.length?`<b class="mut">🕘 Sauvegardes automatiques de l’appli (les 10 dernières)</b>`+l.map((s,i)=>`<div class="row" style="align-items:center"><span class="mut" style="flex:1 1 auto">${new Date(s.k).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})} · ${s.nt} morceaux, ${s.ns} suites</span><button data-si="${i}" style="flex:none">Restaurer</button></div>`).join(""):`<p class="mut">Pas encore de sauvegarde automatique.</p>`;el.onclick=e=>{const b=e.target.closest("[data-si]");if(b)snapRestore(l[+b.dataset.si])}});
 const bi=()=>{let t=0;try{t=+localStorage.getItem(KEY+"_bk")||0}catch(e){}const d=t?Math.floor((Date.now()-t)/864e5):null;$("bkinfo").textContent=S.tunes.length+" morceaux, "+S.sets.length+" suites. "+(t?"Dernière sauvegarde : "+new Date(t).toISOString().slice(0,10)+(d>30?" (il y a plus d’un mois)":""):"Aucune sauvegarde faite depuis cet appareil.")};bi();
 $("bk").onclick=async()=>{let fv=null,lg=null;try{fv=localStorage.getItem(KEY+"_fv");lg=localStorage.getItem(KEY+"_lang")}catch(e){}
 const txt=JSON.stringify({app:"tune-chest-full",v:2,date:new Date().toISOString(),S,lang:lg,fv});
@@ -449,6 +450,13 @@ try{const n=await importAbcFiles(fs);note(n+" morceaux importés.");toast(n+" mo
 e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("dbopen").onclick=()=>{$("menu").hidden=true;openDb()};
+/* ===== sauvegardes automatiques internes (IndexedDB) ===== */
+async function snapList(){try{const d=await dbOpen();return await new Promise((res,rej)=>{const q=d.transaction("snap").objectStore("snap").getAll();q.onsuccess=()=>res(q.result.sort((a,b)=>b.k-a.k));q.onerror=()=>rej(q.error)})}catch(e){return[]}}
+async function snapAuto(){try{if(!S.tunes.length)return;const l=await snapList(),txt=JSON.stringify({tunes:S.tunes,sets:S.sets});
+if(l[0]&&(l[0].d===txt||Date.now()-l[0].k<36e5))return;const d=await dbOpen();
+await new Promise((res,rej)=>{const tx=d.transaction("snap","readwrite"),st=tx.objectStore("snap");st.put({k:Date.now(),nt:S.tunes.length,ns:S.sets.length,d:txt});l.slice(9).forEach(x=>st.delete(x.k));tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){}}
+function snapRestore(s){if(!confirm("Revenir à la sauvegarde du "+new Date(s.k).toLocaleString("fr-FR")+" ("+s.nt+" morceaux, "+s.ns+" suites) ? Le catalogue actuel sera remplacé."))return;
+try{localStorage.setItem(KEY+"_prev",JSON.stringify(S));localStorage.setItem(KEY,s.d)}catch(e){note("Restauration impossible.");return}location.reload()}
 function setLang(l){LANG=l;try{localStorage.setItem(KEY+"_lang",l)}catch(e){}document.documentElement.lang=l;menuMark();show()}
 function menuMark(){$("lfr").textContent=(LANG==="fr"?"✓ ":"")+"Français";$("len").textContent=(LANG==="en"?"✓ ":"")+"English"}
 $("gear").onclick=e=>{e.stopPropagation();$("menu").hidden=!$("menu").hidden};
@@ -458,7 +466,7 @@ let mig=0;S.tunes.forEach(t=>{const n=fixT(t.title||"");if(n&&n!==t.title){t.tit
 setLang(LANG);
 
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-dbAll();
+dbAll();setTimeout(snapAuto,3000);document.addEventListener("visibilitychange",()=>{if(document.hidden)snapAuto()});
 const CX=["q","st","sq","fq"];
 function cxDeco(){CX.forEach(id=>{const i=document.getElementById(id);if(!i||i.dataset.cx)return;i.dataset.cx=1;const p=i.parentNode;p.style.position="relative";i.style.paddingRight="36px";const b=document.createElement("button");b.type="button";b.textContent="✕";b.setAttribute("aria-label","Effacer");b.style.cssText="position:absolute;right:6px;top:50%;transform:translateY(-50%);flex:none;width:28px;height:28px;padding:0;border-radius:50%;background:var(--bd);border:none;color:var(--fg);line-height:1;font-size:14px";b.hidden=!i.value;b.onclick=()=>{i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));b.hidden=true;i.focus()};i.addEventListener("input",()=>{b.hidden=!i.value});i.after(b)})}
 new MutationObserver(cxDeco).observe($("v"),{childList:true,subtree:true});cxDeco();
