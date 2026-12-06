@@ -212,7 +212,7 @@ else{const s=S.sets[+v];if(s.ids.some(x=>String(x)===String(t.id))){note("Déjà
 save();addTo=null;list();return}
 if(a==="recalc"){const t=find(id);Object.assign(t,stats(t.abc));save();stopA();list();return}
 if(a==="star"){const t=find(id),n=+ev.target.dataset.n;t.stars=t.stars===n?0:n;save();list();return}if(a==="learn"){const t=find(id);t.learn=!t.learn;if(t.learn)t.lvl=0;save();nav();list();return}
-if(a==="del"){S.tunes=S.tunes.filter(t=>String(t.id)!==id);S.sets.forEach(s=>s.ids=s.ids.filter(i=>String(i)!==id));save();open=null;list()}
+if(a==="del"){const dt=find(id);if(!confirm("Supprimer le morceau « "+(dt?dt.title:"")+" » ? Il sera aussi retiré de toutes les suites."))return;S.tunes=S.tunes.filter(t=>String(t.id)!==id);S.sets.forEach(s=>s.ids=s.ids.filter(i=>String(i)!==id));save();open=null;list()}
 else if(a==="play"){const b=ev.target;if(b.dataset.pl==="1"){stopA();return}setBpm($("bpm"+id).value);b.dataset.l=b.textContent;play([find(id).abc],CUR);b.textContent="■ Stop";b.dataset.pl="1"}else if(a==="stop")stopA();
 else if(ev.target.classList.contains("t")){open=open===id?null:id;addTo=null;stopA();list()}};
 if(open){const t=find(open);if(t&&t.abc&&$("sc"+open)){CUR=ABCJS.renderAbc("sc"+open,t.abc,{responsive:"resize",add_classes:true})[0];prep(CUR)}}}
@@ -498,7 +498,7 @@ else if(d.sh!==undefined)shareSet(+d.sh)
 else if(d.cxo!==undefined){CXO=CXO===+d.cxo?null:+d.cxo;rSaved()}
 else if(d.cxs!==undefined){const[i,k]=d.cxs.split(":").map(Number),s=S.sets[i],c=ctxList()[k];s.ctx=s.ctx||[];const j=s.ctx.indexOf(c);j<0?s.ctx.push(c):s.ctx.splice(j,1);if(j<0)ctxSync(s);save();rSaved()}
 else if(d.o!==undefined){const i=+d.o;OS.has(i)?OS.delete(i):OS.add(i);rSaved()}
-else if(d.s!==undefined){S.sets.splice(+d.s,1);OS.clear();TO.clear();save();rSaved()}
+else if(d.s!==undefined){const ds=S.sets[+d.s];if(!confirm("Supprimer la suite « "+(ds?ds.name:"")+" » ? Les morceaux ne sont pas supprimés."))return;S.sets.splice(+d.s,1);OS.clear();TO.clear();save();rSaved()}
 else if(d.e!==undefined){const s=S.sets[+d.e];draft={name:s.name,ids:[...s.ids],ctx:[...(s.ctx||[])],q:"",fr:"",fk:"",edit:+d.e};vSets();scrollTo(0,0)}};
 rRes();rDr();rSaved()}
 function rRes(){const el=$("sres");if(!el)return;if(!draft.q.trim()&&(draft.fauto||(!draft.fr&&!draft.fk&&!draft.fs))){el.innerHTML="";return}const q=norm(draft.q),all=S.tunes.filter(t=>t.abc&&(!draft.fr||t.rhythm===draft.fr)&&(!draft.fk||t.key===draft.fk)&&(!draft.fs||t.sty===draft.fs)&&(!q||norm(t.title).includes(q))&&!draft.ids.some(i=>String(i)===String(t.id))).sort((a,b)=>(b.stars||0)-(a.stars||0)||a.title.localeCompare(b.title));
@@ -657,7 +657,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v48";
+const APPV="tc-v49";
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
