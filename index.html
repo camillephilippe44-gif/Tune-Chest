@@ -208,7 +208,7 @@ Object.assign(n,{title:t.title,rhythm:t.rhythm!=="?"?t.rhythm:n.rhythm,src:t.src
 S.tunes.push(n);save();trT=null;nav();list();toast("Morceau transposé ajouté",n.title+" · "+n.key);return}
 if(a==="tsok"){const t=find(id),v=$("tsel").value;
 if(v==="new"){S.sets.push({name:t.title,ids:[String(t.id)],cat:t.rhythm==="?"?"medley":t.rhythm,t:Date.now()});note("Suite créée avec ce morceau.")}
-else{const s=S.sets[+v];if(s.ids.some(x=>String(x)===String(t.id))){note("Déjà dans cette suite.");return}s.ids.push(String(t.id));note("Ajouté à « "+s.name+" ».")}
+else{const s=S.sets[+v];if(s.ids.some(x=>String(x)===String(t.id))){note("Déjà dans cette suite.");return}s.ids.push(String(t.id));ctxSync({ids:[t.id],ctx:s.ctx});note("Ajouté à « "+s.name+" ».")}
 save();addTo=null;list();return}
 if(a==="recalc"){const t=find(id);Object.assign(t,stats(t.abc));save();stopA();list();return}
 if(a==="star"){const t=find(id),n=+ev.target.dataset.n;t.stars=t.stars===n?0:n;save();list();return}if(a==="learn"){const t=find(id);t.learn=!t.learn;if(t.learn)t.lvl=0;save();nav();list();return}
@@ -485,7 +485,7 @@ if($("sx"))$("sx").onclick=()=>{draft={name:"",ids:[],q:"",fr:"",fk:""};vSets()}
 $("ss").onclick=()=>{if(!draft.ids.length){note("Ajoute au moins un morceau.");return}
 const ac=autoCat(draft.ids),o={name:draft.name||setName(draft.ids)||catLbl(ac)+" "+(S.sets.length+1),ids:[...draft.ids],cat:ac,t:Date.now(),ctx:[...(draft.ctx||[])]};
 if(draft.edit!==undefined&&S.sets[draft.edit]){o.t=S.sets[draft.edit].t||o.t;S.sets[draft.edit]=o}else S.sets.push(o);
-draft={name:"",ids:[],q:"",fr:"",fk:""};save();note("Suite enregistrée.");vSets()};
+ctxSync(o);draft={name:"",ids:[],q:"",fr:"",fk:""};save();note("Suite enregistrée.");vSets()};
 $("v").onclick=e=>{const d=(e.target.closest("button")||e.target).dataset;
 if(d.add){draft.ids.push(d.add);if(draft.ids.length===1&&!draft.fr){const t=find(d.add);if(t&&t.rhythm!=="?"){draft.fr=t.rhythm;draft.fauto=true;$("sfr").value=t.rhythm}}draft.q="";draft.fauto=true;$("sq").value="";rRes();rDr()}
 else if(d.m){const[i,k]=d.m.split(":").map(Number);if(k===0)draft.ids.splice(i,1);else{const j=i+k;if(j>=0&&j<draft.ids.length){const x=draft.ids[i];draft.ids[i]=draft.ids[j];draft.ids[j]=x}}rDr()}
@@ -496,7 +496,7 @@ else if(d.tt!==undefined){stopA();TO.has(d.tt)?TO.delete(d.tt):TO.add(d.tt);rSav
 else if(d.tp!==undefined){const b=e.target.closest("button");if(b.dataset.pl==="1"){stopA();return}const[i,k]=d.tp.split(":").map(Number),t=find(S.sets[i].ids[k]);if(!t||!t.abc)return;setBpm($("sbpm").value);b.dataset.l=b.textContent;play([t.abc]);b.textContent="■ Stop";b.dataset.pl="1"}
 else if(d.sh!==undefined)shareSet(+d.sh)
 else if(d.cxo!==undefined){CXO=CXO===+d.cxo?null:+d.cxo;rSaved()}
-else if(d.cxs!==undefined){const[i,k]=d.cxs.split(":").map(Number),s=S.sets[i],c=ctxList()[k];s.ctx=s.ctx||[];const j=s.ctx.indexOf(c);j<0?s.ctx.push(c):s.ctx.splice(j,1);save();rSaved()}
+else if(d.cxs!==undefined){const[i,k]=d.cxs.split(":").map(Number),s=S.sets[i],c=ctxList()[k];s.ctx=s.ctx||[];const j=s.ctx.indexOf(c);j<0?s.ctx.push(c):s.ctx.splice(j,1);if(j<0)ctxSync(s);save();rSaved()}
 else if(d.o!==undefined){const i=+d.o;OS.has(i)?OS.delete(i):OS.add(i);rSaved()}
 else if(d.s!==undefined){S.sets.splice(+d.s,1);OS.clear();TO.clear();save();rSaved()}
 else if(d.e!==undefined){const s=S.sets[+d.e];draft={name:s.name,ids:[...s.ids],ctx:[...(s.ctx||[])],q:"",fr:"",fk:"",edit:+d.e};vSets();scrollTo(0,0)}};
@@ -537,6 +537,7 @@ if($("xk"))$("xk").onchange=e=>{EX.fixk=e.target.checked;rEx()};
 $("xcopy").onclick=async()=>{const t=exBuild().txt;if(!t){note("Rien à exporter.");return}try{await navigator.clipboard.writeText(t);note("Copié.")}catch(e){$("xta").select();note("Sélectionné : copie-le à la main.")}};
 $("xsave").onclick=async()=>{const t=exBuild().txt;if(!t){note(EX.scope==="some"?"Choisis au moins une suite.":"Rien à exporter.");return}
 const ok=await saveFile("tune-chest-"+(EX.scope==="all"?"catalogue":"suites")+(EX.fmt==="json"?".json":".txt"),t);note(ok?"Fichier prêt.":"Enregistrement impossible : copie le texte.")}}
+const ctxSync=z=>{(z.ids||[]).forEach(id=>{const t=find(id);if(t&&(z.ctx||[]).length){t.ctx=t.ctx||[];z.ctx.forEach(c=>{if(!t.ctx.includes(c))t.ctx.push(c)})}})};
 function openFromProf(){const others=PR.list.filter(x=>x.id!==PR.cur);if(!others.length){note("Il n’y a pas d’autre profil. Crées-en un avec la pastille en haut.");return}
 const m=document.createElement("div");m.style.cssText="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
 let cur=others[0].id;const rd=id=>{try{return JSON.parse(localStorage.getItem(pkOf(id))||"{}")}catch(e){return{}}};
@@ -552,7 +553,7 @@ m.onclick=e=>{if(e.target===m)m.remove()};document.body.appendChild(m);draw()}
 function impBackup(o){const sg=t=>norm(t.title)+t.key+(t.abc||"").replace(/^[XI]:.*$/mg,"").replace(/\s+/g,"");const have=new Map(S.tunes.map(t=>[sg(t),t])),map={};let c=0,cs=0;
 o.tunes.forEach(x=>{const t={id:Date.now()+Math.random(),title:fixT(x.title||"Sans titre"),rhythm:x.rhythm||"?",key:x.key||"?",abc:x.abc||"",parts:x.parts||0,bars:x.bars||0,src:x.src||"",stars:x.stars||0,lvl:x.lvl||0,pop:x.pop||0,diff:x.diff||0,sty:x.sty||"",comp:x.comp||"",wip:!!x.wip,note:x.note||"",added:x.added||0,learn:!!x.learn,ctx:Array.isArray(x.ctx)?x.ctx:[]},s=sg(t);
 (t.ctx||[]).forEach(c=>{if(!S.ctx.includes(c))S.ctx.push(c)});if(have.has(s)){map[x.id]=have.get(s).id;const h=have.get(s);h.ctx=[...new Set([...(h.ctx||[]),...t.ctx])];if(t.sty&&!h.sty)h.sty=t.sty;if(t.comp&&!h.comp)h.comp=t.comp}else{S.tunes.push(t);have.set(s,t);map[x.id]=t.id;c++}});
-(o.sets||[]).forEach(s=>{const ids=(s.ids||[]).map(i=>map[i]).filter(Boolean).map(String);if(!ids.length)return;if(S.sets.some(z=>z.name===s.name&&z.ids.map(String).join()===ids.join()))return;S.sets.push({name:s.name,ids,cat:autoCat(ids),t:Date.now(),ctx:Array.isArray(s.ctx)?s.ctx:[]});(s.ctx||[]).forEach(c=>{if(!S.ctx.includes(c))S.ctx.push(c)});cs++});
+(o.sets||[]).forEach(s=>{const ids=(s.ids||[]).map(i=>map[i]).filter(Boolean).map(String);if(!ids.length)return;if(S.sets.some(z=>z.name===s.name&&z.ids.map(String).join()===ids.join()))return;S.sets.push({name:s.name,ids,cat:autoCat(ids),t:Date.now(),ctx:Array.isArray(s.ctx)?s.ctx:[]});(s.ctx||[]).forEach(c=>{if(!S.ctx.includes(c))S.ctx.push(c)});ctxSync(S.sets[S.sets.length-1]);cs++});
 save();nav();note(c+" ajouté(s), "+cs+" suite(s) importée(s).")}
 function openBackup(){const m=document.createElement("div");m.style.cssText="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
 m.innerHTML='<div style="background:var(--bg);color:var(--fg);width:100%;max-width:720px;max-height:85vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 14px calc(20px + env(safe-area-inset-bottom,0px))"><div class="row" style="align-items:center;margin-top:0"><b style="flex:1 1 auto">💾 Sauvegardes</b><button id="bkx" style="flex:none">✕</button></div><div id="bkbox"></div></div>';document.body.appendChild(m);m.onclick=e=>{if(e.target===m)m.remove()};m.querySelector("#bkx").onclick=()=>m.remove();
@@ -656,7 +657,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v47";
+const APPV="tc-v48";
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
