@@ -463,9 +463,9 @@ ${sts.length?`<div class="row"><select id="sfs"><option value="">Tous styles</op
 <div id="sres"></div>
 <div class="row"><input id="sn" placeholder="Nom (facultatif : sinon titres séparés par /)" value="${esc(draft.name)}"></div>
 <div class="row"><button class="p" id="ss">Enregistrer la suite</button>${draft.edit!==undefined?`<button id="sx">Annuler</button>`:""}</div></div>
-<h3>Mes suites (${S.sets.length})</h3>
 <div class="row"><button id="impb">📥 Importer ▾</button></div><div id="impbox" hidden><div class="row"><label class="mut" style="flex:1 1 auto">Depuis un fichier reçu<br><input type="file" id="shf"></label></div>
 <div class="row"><button id="fpb">👥 Copier une suite d’un autre profil</button></div></div>
+<h3>Mes suites (${S.sets.length})</h3>
 <div class="row"><select id="fcx"><option value="">Tous les répertoires</option>${ctxList().map(c=>`<option value="${esc(c)}" ${SF.c===c?"selected":""}>${esc(c)}</option>`).join("")}<option value="__none" ${SF.c==="__none"?"selected":""}>Sans répertoire</option></select><button id="cxm" style="flex:none">⚙ Répertoires</button></div>
 <div class="row"><input id="fq" placeholder="🔍 Chercher une suite ou un morceau" value="${esc(SF.q)}"></div>
 <div class="row"><select id="fgs"><option value="cat" ${SF.g==="cat"?"selected":""}>Grouper : catégorie</option><option value="" ${SF.g===""?"selected":""}>Sans groupe</option></select><select id="fos">${[["name","Tri : nom"],["recent","Tri : récentes"],["bars","Tri : mesures"],["n","Tri : nb de morceaux"]].map(([v,l])=>`<option value="${v}" ${SF.o===v?"selected":""}>${l}</option>`).join("")}</select></div>
@@ -656,7 +656,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v46";
+const APPV="tc-v47";
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
