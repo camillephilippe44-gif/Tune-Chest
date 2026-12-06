@@ -414,9 +414,10 @@ const rs=[...new Set(S.tunes.filter(t=>t.abc&&t.rhythm!=="?").map(t=>t.rhythm))]
 draft.q=draft.q||"";draft.fr=draft.fr||"";draft.fk=draft.fk||"";
 $("v").innerHTML=`<div class="card"><b>${draft.edit!==undefined?"✏ Modifier la suite":"🎼 Nouvelle suite"}</b>
 <div class="mut">Répertoire (où tu la joues)</div><div class="row" id="sctx" style="gap:6px">${ctxChips(draft.ctx||[],"data-cxd")}</div>
+<div id="dr"></div>
 <div class="row"><input id="sq" placeholder="🔍 Chercher un morceau à ajouter" value="${esc(draft.q)}"></div>
 <div class="row"><select id="sfr"><option value="">Tous rythmes</option>${rs.map(x=>`<option value="${esc(x)}" ${draft.fr===x?"selected":""}>${esc(x)}</option>`).join("")}</select><select id="sfk"><option value="">Toutes tonalités</option>${ks.map(x=>`<option value="${esc(x)}" ${draft.fk===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
-<div id="sres"></div><div id="dr"></div>
+<div id="sres"></div>
 <div class="row"><input id="sn" placeholder="Nom (facultatif : sinon titres séparés par /)" value="${esc(draft.name)}"></div>
 <div class="row"><button class="p" id="ss">Enregistrer la suite</button>${draft.edit!==undefined?`<button id="sx">Annuler</button>`:""}</div></div>
 <h3>Mes suites (${S.sets.length})</h3>
