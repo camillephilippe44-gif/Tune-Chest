@@ -364,11 +364,25 @@ if(have.has(s))map[x.id]=have.get(s).id;else{S.tunes.push(t);have.set(s,t);map[x
 (o.sets||[]).forEach(s=>{const ids=(s.ids||[]).map(i=>map[i]).filter(Boolean).map(String);if(!ids.length)return;if(S.sets.some(z=>z.name===s.name&&z.ids.map(String).join()===ids.join()))return;S.sets.push({name:s.name,ids,cat:autoCat(ids),t:Date.now()});cs++});
 save();nav();note(c+" ajouté(s), "+cs+" suite(s) importée(s).")}
 function vCmp(){const exp=JSON.stringify({v:1,tunes:S.tunes.filter(t=>!t.learn).map(t=>({t:t.title,r:t.rhythm,k:t.key})),sets:S.sets.map(s=>({n:s.name,t:s.ids.map(id=>find(id)?.title).filter(Boolean)}))});
-$("v").innerHTML=`<div id="excard"></div>
+$("v").innerHTML=`<div class="card"><b>💾 Sauvegarde complète</b><p class="mut">Tout ton catalogue : morceaux avec partitions et corrections (tonalité, parties, mesures), notes, niveaux, « à apprendre », suites, et la langue. Si l’appli bug ou si tu changes de téléphone, ce fichier remet tout comme avant.</p><p class="mut" id="bkinfo"></p>
+<div class="row"><button class="p" id="bk">💾 Enregistrer une sauvegarde</button></div>
+<div class="row"><label class="mut">♻️ Restaurer depuis un fichier de sauvegarde<br><input type="file" id="bkf"></label></div>
+<p class="mut">Sur iPhone, « Enregistrer dans Fichiers » dans la fenêtre qui s’ouvre. La restauration remplace le catalogue actuel (une copie de sécurité est gardée). Les bases de recherche (The Session, Norbeck) ne sont pas dans le fichier : elles se rechargent depuis ⚙️.</p></div>
+<div id="excard"></div>
 <div class="card"><b>Comparer ou importer un autre catalogue</b><p class="mut">Colle le texte reçu : une sauvegarde (.json) ou un code de comparaison.</p><textarea id="im" placeholder="Colle ici le texte reçu"></textarea><div class="row"><button class="p" id="go">Comparer</button><button id="imp">Importer dans mon catalogue</button></div><div id="res"></div></div>
 <div class="card"><b>Mon code de comparaison</b><p class="mut">Seuls titres, rythmes et tonalités : léger à envoyer à un autre musicien.</p>
 <textarea id="ex" readonly>${esc(exp)}</textarea><div class="row"><button id="cp">Copier</button></div></div>`;
 rEx();
+const bi=()=>{let t=0;try{t=+localStorage.getItem(KEY+"_bk")||0}catch(e){}const d=t?Math.floor((Date.now()-t)/864e5):null;$("bkinfo").textContent=S.tunes.length+" morceaux, "+S.sets.length+" suites. "+(t?"Dernière sauvegarde : "+new Date(t).toISOString().slice(0,10)+(d>30?" (il y a plus d’un mois)":""):"Aucune sauvegarde faite depuis cet appareil.")};bi();
+$("bk").onclick=async()=>{let fv=null,lg=null;try{fv=localStorage.getItem(KEY+"_fv");lg=localStorage.getItem(KEY+"_lang")}catch(e){}
+const txt=JSON.stringify({app:"tune-chest-full",v:2,date:new Date().toISOString(),S,lang:lg,fv});
+const ok=await saveFile("tune-chest-sauvegarde-"+new Date().toISOString().slice(0,10)+".json",txt);
+if(ok){try{localStorage.setItem(KEY+"_bk",String(Date.now()))}catch(e){}bi();toast("Sauvegarde prête","Choisis « Enregistrer dans Fichiers »")}else note("Sauvegarde impossible sur cet appareil.")};
+$("bkf").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(x){note("Fichier illisible.");return}
+if(!o||o.app!=="tune-chest-full"||!o.S||!Array.isArray(o.S.tunes)){note("Ce n’est pas une sauvegarde complète de Tune Chest.");return}
+if(!confirm("Remplacer le catalogue actuel ("+S.tunes.length+" morceaux, "+S.sets.length+" suites) par la sauvegarde ("+o.S.tunes.length+" morceaux, "+(o.S.sets||[]).length+" suites) ?"))return;
+try{localStorage.setItem(KEY+"_prev",JSON.stringify(S));localStorage.setItem(KEY,JSON.stringify({tunes:o.S.tunes,sets:o.S.sets||[]}));if(o.lang)localStorage.setItem(KEY+"_lang",o.lang);if(o.fv)localStorage.setItem(KEY+"_fv",o.fv)}catch(x){note("Restauration impossible (stockage plein ?).");return}
+location.reload()};r.readAsText(f)};
 $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(exp);note("Copié.")}catch(e){$("ex").select();note("Sélectionné : copie-le à la main.")}};
 const rd=()=>{let o;try{o=JSON.parse($("im").value)}catch(e){note("Texte invalide.");return null}if(!o||!Array.isArray(o.tunes)){note("Ce n’est pas un catalogue exporté.");return null}return o};
 $("imp").onclick=()=>{const o=rd();if(!o)return;if(o.app!=="tune-chest"){note("Ce format ne contient pas les partitions : comparaison seulement.");return}impBackup(o)};
