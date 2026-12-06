@@ -99,7 +99,11 @@ if(lo===hlLast)return;hlLast=lo;hlEls.forEach(e=>e.classList.remove("hl"));hlEls
 const ev=T[lo];if(ev.type!=="event"||!ev.elements)return;ev.elements.forEach(a=>(Array.isArray(a)?a:[a]).forEach(e=>{if(e&&e.classList){e.classList.add("hl");hlEls.push(e)}}))}catch(e){}}
 let BPM=200,timer=null;
 function setBpm(v){BPM=+v;document.querySelectorAll(".bv").forEach(x=>x.textContent=BPM)}
-function stopA(){document.querySelectorAll(".tg").forEach(b=>{b.textContent=b.dataset.l;b.dataset.pl=""});hlClear();clearInterval(timer);timer=null;if(ctx){try{ctx.close()}catch(e){}ctx=null}}
+let UA=null;
+function silentWav(){const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);b.fill(128,44);return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+try{if(!UA){UA=document.createElement("audio");UA.setAttribute("playsinline","");UA.loop=true;UA.src=silentWav()}const p=UA.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function stopA(){try{if(UA)UA.pause()}catch(e){}document.querySelectorAll(".tg").forEach(b=>{b.textContent=b.dataset.l;b.dataset.pl=""});hlClear();clearInterval(timer);timer=null;if(ctx){try{ctx.close()}catch(e){}ctx=null}}
 /* piano synthétique + réverbération ; le tempo (BPM) est relu en continu */
 let INSTR="piano";try{INSTR=localStorage.getItem(KEY+"_ins")||"piano"}catch(e){}
 const INS={piano:{n:"Piano",h:[0,1,.5,.28,.14,.07,.04,.02],a:.004,pk:.2,k:"d",tau:p=>Math.min(.9,Math.max(.18,.9-(p-40)*.012))},
@@ -109,7 +113,7 @@ guitar:{n:"Guitare",h:[0,1,.5,.25,.13,.06,.03],a:.003,pk:.22,k:"d",tau:p=>Math.m
 flute:{n:"Flûte",h:[0,1,.12,.04,.02],a:.07,pk:.24,k:"s",r:.08,vib:9},
 trumpet:{n:"Trompette",h:[0,.8,1,.95,.9,.8,.65,.5,.4,.3,.22,.15,.1],a:.03,pk:.075,k:"s",r:.05,ov:1.45,sc:40,ff:1500,fq:1.4,fg:10,lp:6000},
 trombone:{n:"Trombone",h:[0,1,.95,.75,.6,.45,.32,.22,.15,.1],a:.06,pk:.09,k:"s",r:.07,ov:1.3,sc:30,sh:-12,ff:750,fq:1.2,fg:9,lp:3800}};
-function play(abcs,hl){stopA();try{const C=ctx=new(window.AudioContext||window.webkitAudioContext)();const ev=[];let off=0;
+function play(abcs,hl){stopA();unlockAudio();try{const C=ctx=new(window.AudioContext||window.webkitAudioContext)();try{C.resume()}catch(e){}const ev=[];let off=0;
 for(const abc of abcs){const seq=ABCJS.renderAbc("*",abc)[0].setUpAudio({});let end=0;
 seq.tracks.forEach(tr=>tr.forEach(e=>{if(e.cmd==="note"){ev.push({s:off+e.start,d:e.duration,p:e.pitch});end=Math.max(end,e.start+e.duration)}}));off+=end+.25}
 ev.sort((a,b)=>a.s-b.s);
