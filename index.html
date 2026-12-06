@@ -170,7 +170,7 @@ if(a==="lvl"){const t=find(id),n=+ev.target.dataset.n;t.lvl=t.lvl===n?0:n;if(t.l
 if(a==="disco"){disco(id);return}
 if(a==="toset"){addTo=addTo===id?null:id;list();return}
 if(a==="tsok"){const t=find(id),v=$("tsel").value;
-if(v==="new"){S.sets.push({name:(t.rhythm==="?"?"Medley":catLbl(t.rhythm))+" "+(S.sets.length+1),ids:[String(t.id)],cat:t.rhythm==="?"?"medley":t.rhythm,t:Date.now()});note("Suite créée avec ce morceau.")}
+if(v==="new"){S.sets.push({name:t.title,ids:[String(t.id)],cat:t.rhythm==="?"?"medley":t.rhythm,t:Date.now()});note("Suite créée avec ce morceau.")}
 else{const s=S.sets[+v];if(s.ids.some(x=>String(x)===String(t.id))){note("Déjà dans cette suite.");return}s.ids.push(String(t.id));note("Ajouté à « "+s.name+" ».")}
 save();addTo=null;list();return}
 if(a==="recalc"){const t=find(id);Object.assign(t,stats(t.abc));save();stopA();list();return}
@@ -302,6 +302,7 @@ doSearch()}
 const autoCat=ids=>{const r=new Set(ids.map(id=>find(id)?.rhythm).filter(Boolean));return r.size===1?[...r][0]:"medley"};
 function setCat(s){return autoCat(s.ids)}
 const catLbl=c=>c==="medley"?"Medley":c==="?"?"Rythme non précisé":c;
+const setName=ids=>ids.map(id=>find(id)?.title).filter(Boolean).join(" / ");
 const barsOf=ids=>ids.reduce((a,id)=>a+(find(id)?.bars||0),0);
 let SF={q:"",g:"cat",o:"name"},OS=new Set();
 function first4(abc){const L=abc.replace(/\r/g,"").split("\n"),ki=L.findIndex(l=>/^K:/.test(l));if(ki<0)return abc;
@@ -318,7 +319,7 @@ function vSets(){
 const rs=[...new Set(S.tunes.filter(t=>t.abc&&t.rhythm!=="?").map(t=>t.rhythm))].sort((a,b)=>rk(a)-rk(b)||a.localeCompare(b)),ks=[...new Set(S.tunes.filter(t=>t.abc&&t.key!=="?").map(t=>t.key))].sort();
 draft.q=draft.q||"";draft.fr=draft.fr||"";draft.fk=draft.fk||"";
 $("v").innerHTML=`<div class="card"><b>${draft.edit!==undefined?"✏ Modifier la suite":"🎼 Nouvelle suite"}</b>
-<div class="row"><input id="sn" placeholder="Nom (facultatif)" value="${esc(draft.name)}"></div>
+<div class="row"><input id="sn" placeholder="Nom (facultatif : sinon titres séparés par /)" value="${esc(draft.name)}"></div>
 <div class="row"><input id="sq" placeholder="🔍 Chercher un morceau à ajouter" value="${esc(draft.q)}"></div>
 <div class="row"><select id="sfr"><option value="">Tous rythmes</option>${rs.map(x=>`<option value="${esc(x)}" ${draft.fr===x?"selected":""}>${esc(x)}</option>`).join("")}</select><select id="sfk"><option value="">Toutes tonalités</option>${ks.map(x=>`<option value="${esc(x)}" ${draft.fk===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
 <div id="sres"></div><div id="dr"></div>
@@ -335,7 +336,7 @@ $("fq").oninput=e=>{SF.q=e.target.value;rSaved()};$("fgs").onchange=e=>{SF.g=e.t
 $("sbpm").oninput=e=>setBpm(e.target.value);$("stp").onclick=stopA;
 if($("sx"))$("sx").onclick=()=>{draft={name:"",ids:[],q:"",fr:"",fk:""};vSets()};
 $("ss").onclick=()=>{if(!draft.ids.length){note("Ajoute au moins un morceau.");return}
-const ac=autoCat(draft.ids),o={name:draft.name||catLbl(ac)+" "+(S.sets.length+1),ids:[...draft.ids],cat:ac,t:Date.now()};
+const ac=autoCat(draft.ids),o={name:draft.name||setName(draft.ids)||catLbl(ac)+" "+(S.sets.length+1),ids:[...draft.ids],cat:ac,t:Date.now()};
 if(draft.edit!==undefined&&S.sets[draft.edit]){o.t=S.sets[draft.edit].t||o.t;S.sets[draft.edit]=o}else S.sets.push(o);
 draft={name:"",ids:[],q:"",fr:"",fk:""};save();note("Suite enregistrée.");vSets()};
 $("v").onclick=e=>{const d=e.target.dataset;
@@ -432,7 +433,7 @@ R.rolling=true;const el=$("kv"),c=$("kc");c.textContent="";let n=0;const last=R.
 const step=()=>{if(!$("kv")){R.rolling=false;return}n++;if(n<14){el.textContent=ks[Math.floor(Math.random()*ks.length)];el.style.transform="rotate("+(n%2?-7:7)+"deg) scale(1.08)";setTimeout(step,55+n*16)}
 else{el.textContent=fin;el.style.transform="none";R.key=fin;R.rolling=false;const m=pool.filter(t=>t.key===fin).length;c.textContent=m+" morceau"+(m>1?"x":"")+" dans cette tonalité"}};step()};
 $("rd").onclick=draw;$("rres").oninput=e=>{if(e.target.id==="rb")setBpm(e.target.value)};
-$("rres").onclick=e=>{const b=e.target;if(b.dataset.r!==undefined)reroll(+b.dataset.r);else if(b.id==="rp")play(R.ids.map(find).filter(Boolean).map(t=>t.abc));else if(b.id==="rs")stopA();else if(b.id==="rv"){S.sets.push({name:"Suite "+R.r+" "+(S.sets.length+1),ids:[...R.ids],cat:R.r,t:Date.now()});save();note("Suite enregistrée dans l’onglet Suites.")}};res()}
+$("rres").onclick=e=>{const b=e.target;if(b.dataset.r!==undefined)reroll(+b.dataset.r);else if(b.id==="rp")play(R.ids.map(find).filter(Boolean).map(t=>t.abc));else if(b.id==="rs")stopA();else if(b.id==="rv"){S.sets.push({name:setName(R.ids)||"Suite "+R.r+" "+(S.sets.length+1),ids:[...R.ids],cat:R.r,t:Date.now()});save();note("Suite enregistrée dans l’onglet Suites.")}};res()}
 function draw(){R.r=$("rr").value;R.n=+$("rn").value;R.k=$("rk").checked;R.l=$("rl").checked;R.m=$("rm").value;R.v=+$("rv").value;
 let pool=S.tunes.filter(t=>t.abc&&t.rhythm===R.r&&(!R.l||!t.learn)&&(!R.m||String(t.bars)===R.m)&&(t.lvl||0)>=(R.v||0)),ch=[];
 while(ch.length<R.n&&pool.length){let c=pool;if(R.k){const f=pool.filter(t=>!ch.some(x=>x.key===t.key));if(f.length)c=f}
