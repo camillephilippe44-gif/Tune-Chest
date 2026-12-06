@@ -295,11 +295,13 @@ await new Promise((res,rej)=>{const tx=d.transaction("tunes","readwrite"),st=tx.
 if(cl.size){const cur=st.openCursor();cur.onsuccess=()=>{const c=cur.result;if(c){if(cl.has(c.value.src))c.delete();c.continue()}else put()}}else put();
 tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)});DBI=null}
 function tsRecords(arr){const best=new Map();
-for(const r of arr){const id=r.tune_id??r.tune??r.id;if(id==null||!r.abc)continue;const sid=+(r.setting_id??r.setting??0),cur=best.get(id);if(!cur||sid<cur.sid)best.set(id,{sid,r})}
-const out=[];for(const[id,{r}]of best){const name=String(r.name||r.title||"").trim();if(!name)continue;
-const typ=String(r.type||"").toLowerCase(),mode=String(r.mode||""),meter=r.meter||"4/4";
-const abc="X:1\nT:"+name+"\nR:"+typ+"\nM:"+meter+"\nL:1/8\nK:"+mode+"\n"+String(r.abc).replace(/\r/g,"");
-out.push({k:"thesession.org|"+id,tid:id,src:"thesession.org",title:fixT(name),n:norm(name),rhythm:typ||"?",key:normKey(mode),abc})}
+for(const r of arr){const id=r.tune_id??r.tune??r.id;if(id==null||!r.abc)continue;const sid=+(r.setting_id??r.setting??0);if(!best.has(id))best.set(id,[]);best.get(id).push({sid,r})}
+const mkAbc=(name,r)=>"X:1\nT:"+name+"\nR:"+String(r.type||"").toLowerCase()+"\nM:"+(r.meter||"4/4")+"\nL:1/8\nK:"+String(r.mode||"")+"\n"+String(r.abc).replace(/\r/g,"");
+const out=[];for(const[id,l]of best){l.sort((a,b)=>a.sid-b.sid);const r=l[0].r,name=String(r.name||r.title||"").trim();if(!name)continue;
+const typ=String(r.type||"").toLowerCase(),mode=String(r.mode||""),abc=mkAbc(name,r);
+const rec={k:"thesession.org|"+id,tid:id,src:"thesession.org",title:fixT(name),n:norm(name),rhythm:typ||"?",key:normKey(mode),abc};
+if(l.length>1)rec.alts=l.slice(1,9).map(x=>({sid:x.sid,key:normKey(String(x.r.mode||"")),abc:mkAbc(name,x.r)}));
+out.push(rec)}
 return out}
 const dbMeta=()=>{try{return JSON.parse(localStorage.getItem(KEY+"_ts")||"null")}catch(e){return null}};
 async function tsUpdate(silent){const say=m=>{const e=document.getElementById("dbst");if(e&&!silent)e.textContent=m};
@@ -307,7 +309,7 @@ const resp=await fetch(TS_URL,{cache:"no-cache"});if(!resp.ok)throw new Error("H
 const rd=resp.body.getReader(),ch=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;say("Téléchargement… "+(got/1048576).toFixed(1)+" Mo")}
 say("Traitement…");const arr=JSON.parse(await new Blob(ch).text());const recs=tsRecords(Array.isArray(arr)?arr:(arr.tunes||[]));
 if(!recs.length)throw new Error("vide");await dbPut(recs,["thesession.org"]);
-try{localStorage.setItem(KEY+"_ts",JSON.stringify({t:Date.now(),n:recs.length}))}catch(e){}
+try{localStorage.setItem(KEY+"_ts",JSON.stringify({t:Date.now(),n:recs.length,v:2}))}catch(e){}
 try{say("Discographies…");await recUpdate()}catch(e){}return recs.length}
 const REC_URL="https://raw.githubusercontent.com/adactio/TheSession-data/main/json/recordings.json";
 async function recUpdate(){const r=await fetch(REC_URL,{cache:"no-cache"});if(!r.ok)throw new Error("HTTP "+r.status);const arr=await r.json(),g=new Map();
@@ -351,7 +353,7 @@ async function saveFile(name,text){const file=new File([text],name,{type:"text/p
 try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return true}}catch(e){if(e&&e.name==="AbortError")return true}
 try{const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);return true}catch(e){return false}}
 
-let PV=null,PVT=null,RES=[],sq="",P4T=0;
+let ALT=new Set(),PV=null,PVT=null,RES=[],sq="",P4T=0;
 async function dbStatus(){const el=$("dbst");if(!el)return;const all=await dbAll(),c={};all.forEach(r=>c[r.src]=(c[r.src]||0)+1);
 const m=dbMeta(),L=Object.keys(c).sort().map(s=>s+" · "+c[s]+" morceaux"+(s==="thesession.org"&&m?" · mis à jour le "+new Date(m.t).toISOString().slice(0,10):""));
 el.textContent=L.length?L.join("\n"):"Aucune base chargée.";el.style.whiteSpace="pre-line"}
@@ -362,10 +364,11 @@ if(!all.length){el.innerHTML=`<p class="mut">Aucune base chargée. Télécharge 
 const srcs=[...new Set(all.map(r=>r.src))].sort(),cur=$("sf")?$("sf").value:"";
 if(srcs.length>1&&!$("sf")){$("sfw").innerHTML=`<div class="row"><select id="sf"><option value="">Toutes les bases</option>${srcs.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("")}</select></div>`;$("sf").onchange=()=>{PV=null;doSearch()}}
 if(!q){el.innerHTML="";RES=[];return}
-const rs=await dbSearch(q,cur||($("sf")?$("sf").value:""));RES=rs;
-el.innerHTML=rs.map((r,i)=>{const have=isHave(r);
-return`<div class="card" data-ri="${i}" style="margin:4px 0;padding:7px 9px"><div style="display:flex;align-items:center;gap:7px"><button class="p tg" data-ra="qp" data-l="▶" aria-label="Écouter" style="flex:none;width:32px;height:32px;padding:0;border-radius:50%;font-size:13px">▶</button><div style="flex:1 1 auto;min-width:0"><div class="t" style="cursor:default;line-height:1.25">${esc(r.title)}</div><div style="line-height:1.1"><span class="tag" style="padding:0 6px;font-size:11px">${esc(r.rhythm)}</span><span class="tag" style="padding:0 6px;font-size:11px">${esc(r.key)}</span>${have?`<span class="tag" style="padding:0 6px;font-size:11px">✓ ajouté</span>`:""}</div></div><button data-ra="pv" aria-label="Partition entière" title="Partition entière" style="padding:4px 9px;font-size:14px;line-height:1.2;flex:none">👁</button>${have?"":`<button class="p" data-ra="add" aria-label="Ajouter au catalogue" title="Ajouter" style="padding:4px 9px;font-size:14px;line-height:1.2;flex:none">＋</button><button data-ra="lrn" aria-label="À apprendre" title="À apprendre" style="padding:4px 9px;font-size:14px;line-height:1.2;flex:none">📚</button>`}</div>
-<div class="score" id="p4_${i}" style="min-height:20px;margin:4px 0 0;padding:2px"></div>${PV===i?`<div class="score" id="pvs"></div><div class="row"><button class="p tg" data-ra="play" data-l="▶ Écouter">▶ Écouter</button><label class="mut">Tempo <b class="bv">${BPM}</b> <input type="range" id="pvb" min="60" max="300" value="${BPM}"></label></div>`:""}</div>`}).join("")||`<p class="mut">Aucun résultat dans les bases.</p>`;
+const rs0=await dbSearch(q,cur||($("sf")?$("sf").value:"")),rs=[];rs0.forEach(r=>{rs.push(r);if(r.alts&&ALT.has(r.k))r.alts.forEach((a,j)=>rs.push({...r,k:r.k+"#"+j,alts:null,vof:r.k,vn:j+2,abc:a.abc,key:a.key}))});RES=rs;
+const m2=dbMeta(),hint=m2&&m2.v!==2?`<div class="card" style="margin:4px 0;padding:8px 10px"><span class="mut">Pour voir les autres versions d’un morceau (jusqu’à 8 par air), mets la base à jour une fois (Wi-Fi conseillé).</span><div class="row"><button class="p" id="dl1">🔄 Mettre à jour The Session</button></div></div>`:"";
+el.innerHTML=hint+rs.map((r,i)=>{const have=isHave(r);
+return`<div class="card" data-ri="${i}" style="margin:4px 0;padding:7px 9px"><div style="display:flex;align-items:center;gap:7px"><button class="p tg" data-ra="qp" data-l="▶" aria-label="Écouter" style="flex:none;width:32px;height:32px;padding:0;border-radius:50%;font-size:13px">▶</button><div style="flex:1 1 auto;min-width:0"><div class="t" style="cursor:default;line-height:1.25">${esc(r.title)}</div><div style="line-height:1.1"><span class="tag" style="padding:0 6px;font-size:11px">${esc(r.rhythm)}</span><span class="tag" style="padding:0 6px;font-size:11px">${esc(r.key)}</span>${r.vn?`<span class="tag" style="padding:0 6px;font-size:11px">version ${r.vn}</span>`:""}${have?`<span class="tag" style="padding:0 6px;font-size:11px">✓ ajouté</span>`:""}${r.alts&&r.alts.length?`<button data-ra="alts" style="padding:0 7px;font-size:11px;line-height:1.5;margin-left:3px">${r.alts.length} autre${r.alts.length>1?"s":""} version${r.alts.length>1?"s":""} ${ALT.has(r.k)?"▴":"▾"}</button>`:""}</div></div><button data-ra="pv" aria-label="Partition entière" title="Partition entière" style="padding:4px 9px;font-size:14px;line-height:1.2;flex:none">👁</button>${have?"":`<button class="p" data-ra="add" aria-label="Ajouter au catalogue" title="Ajouter" style="padding:4px 9px;font-size:14px;line-height:1.2;flex:none">＋</button><button data-ra="lrn" aria-label="À apprendre" title="À apprendre" style="padding:4px 9px;font-size:14px;line-height:1.2;flex:none">📚</button>`}</div>
+<div class="score" id="p4_${i}" style="min-height:20px;margin:4px 0 0;padding:2px"></div>${PV===i?`<div class="score" id="pvs"></div><div class="row"><button class="p tg" data-ra="play" data-l="▶ Écouter">▶ Écouter</button><label class="mut">Tempo <b class="bv">${BPM}</b> <input type="range" id="pvb" min="60" max="300" value="${BPM}"></label></div>`:""}</div>`}).join("")||`<p class="mut">Aucun résultat dans les bases.</p>`;if($("dl1"))$("dl1").onclick=tsGo;
 {const tk=++P4T;let k=0;const step=()=>{if(tk!==P4T)return;for(let n=0;n<4&&k<rs.length;n++,k++){const e=document.getElementById("p4_"+k);if(e){try{ABCJS.renderAbc(e,first4(rs[k].abc),{responsive:"resize",paddingtop:2,paddingbottom:2,paddingleft:2,paddingright:2,wrap:{minSpacing:1.8,maxSpacing:2.7,preferredMeasuresPerLine:4}})}catch(x){}}}if(k<rs.length)setTimeout(step,16)};step()}
 if(PV!==null&&RES[PV]&&$("pvs")){try{PVT=ABCJS.renderAbc("pvs",RES[PV].abc,{responsive:"resize",add_classes:true})[0];prep(PVT)}catch(e){}}}
 function vAdd(){$("v").innerHTML=`<div class="card"><b>🔍 Chercher un morceau</b>
@@ -379,7 +382,7 @@ function vAdd(){$("v").innerHTML=`<div class="card"><b>🔍 Chercher un morceau<
 <div class="row"><button class="p" id="ok">Ajouter au catalogue</button><button id="ex">Charger un exemple</button></div></div>`;
 let tmo=null;$("st").oninput=()=>{PV=null;clearTimeout(tmo);tmo=setTimeout(doSearch,250)};
 $("sres2").onclick=e=>{const b=e.target.closest("[data-ra]");if(!b)return;const c=b.closest("[data-ri]"),i=+c.dataset.ri,r=RES[i],a=b.dataset.ra;
-if(a==="qp"){if(b.dataset.pl==="1"){stopA();return}b.dataset.l=b.textContent;play([r.abc]);b.textContent="■";b.dataset.pl="1"}else if(a==="pv"){PV=PV===i?null:i;stopA();doSearch()}else if(a==="add"||a==="lrn"){addFromDb(r,a==="lrn");doSearch()}else if(a==="play"){if(b.dataset.pl==="1"){stopA();return}setBpm($("pvb").value);b.dataset.l=b.textContent;play([r.abc],PVT);b.textContent="■ Stop";b.dataset.pl="1"}else if(a==="stop")stopA()};
+if(a==="qp"){if(b.dataset.pl==="1"){stopA();return}b.dataset.l=b.textContent;play([r.abc]);b.textContent="■";b.dataset.pl="1"}else if(a==="alts"){ALT.has(r.k)?ALT.delete(r.k):ALT.add(r.k);PV=null;stopA();doSearch()}else if(a==="pv"){PV=PV===i?null:i;stopA();doSearch()}else if(a==="add"||a==="lrn"){addFromDb(r,a==="lrn");doSearch()}else if(a==="play"){if(b.dataset.pl==="1"){stopA();return}setBpm($("pvb").value);b.dataset.l=b.textContent;play([r.abc],PVT);b.textContent="■ Stop";b.dataset.pl="1"}else if(a==="stop")stopA()};
 $("sres2").oninput=e=>{if(e.target.type==="range")setBpm(e.target.value)};
 $("ex").onclick=()=>$("abc").value="X:1\nT:Exemple (jig inventée)\nR:jig\nM:6/8\nL:1/8\nK:Gmaj\n|:GAB dBd|gfg dBG|GAB dBd|cBA AGE:|\n|:DGG BGG|DGG B2d|efg fed|cBA AGE:|";
 $("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("abc").value=r.result;$("ok").click()};r.readAsText(f)};
@@ -657,7 +660,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v49";
+const APPV="tc-v50";
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
