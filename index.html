@@ -50,6 +50,7 @@ if(!PR.list.some(p=>p.id===PR.cur))PR.cur=PR.list[0].id;
 const pkOf=id=>id==="main"?KEY:KEY+"_p_"+id,PK=pkOf(PR.cur);
 const savePR=()=>{try{localStorage.setItem(PRK,JSON.stringify(PR))}catch(e){}};
 try{const r=localStorage.getItem(PK);if(r)S=JSON.parse(r)}catch(e){}
+if(!Array.isArray(S.ctx))S.ctx=["Session","Ceilidh"];
 const save=()=>{try{S.tunes.forEach(t=>{if(!t.added)t.added=typeof t.id==="number"&&t.id>1.5e12?Math.floor(t.id):Date.now()});localStorage.setItem(PK,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -382,7 +383,7 @@ function setCat(s){return autoCat(s.ids)}
 const catLbl=c=>c==="medley"?"Medley":c==="?"?"Rythme non précisé":c;
 const setName=ids=>ids.map(id=>find(id)?.title).filter(Boolean).join(" / ");
 const barsOf=ids=>ids.reduce((a,id)=>a+(find(id)?.bars||0),0);
-let SF={q:"",g:"cat",o:"name"},OS=new Set();
+let SF={q:"",g:"cat",o:"name",c:""},OS=new Set();
 function first4(abc){const L=abc.replace(/\r/g,"").split("\n"),ki=L.findIndex(l=>/^K:/.test(l));if(ki<0)return abc;
 const hd=l=>(L.slice(0,ki+1).find(x=>x.startsWith(l+":"))||"").trim();
 let body=L.slice(ki+1).map(l=>l.replace(/%.*$/,"")).filter(l=>!/^[A-Za-z]:/.test(l)).join(" ").replace(/\s+/g," ");
@@ -393,46 +394,66 @@ for(let i=0;i<ch.length;i++){if(notes[i]&&!(skip&&i===fi)){n++;if(n===4){end=i+1
 const out=ch.slice(0,end).join("|").replace(/\s+$/,"")+"|]";
 return["X:1",hd("M"),hd("L"),hd("K"),out].filter(Boolean).join("\n")}
 function rend4(){OS.forEach(i=>{const s=S.sets[i];if(!s)return;s.ids.forEach((id,k)=>{const t=find(id),el=$("s4_"+i+"_"+k);if(t&&t.abc&&el){try{ABCJS.renderAbc(el,first4(t.abc),{responsive:"resize",paddingtop:2,paddingbottom:2,paddingleft:2,paddingright:2,wrap:{minSpacing:1.8,maxSpacing:2.7,preferredMeasuresPerLine:4}})}catch(e){}}})})}
+const ctxList=()=>[...new Set([...(S.ctx||[]),...S.sets.flatMap(s=>s.ctx||[])])];
+const ctxChips=(sel,attr)=>ctxList().map((c,k)=>`<button class="${sel.includes(c)?"p":""}" ${attr}="${k}" style="flex:none;padding:4px 11px;font-size:14px">${esc(c)}</button>`).join("")||`<span class="mut">Aucun répertoire : crée-en avec ⚙ Répertoires.</span>`;
+function openCtx(){const m=document.createElement("div");m.style.cssText="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
+const close=()=>{m.remove();vSets()};m.onclick=e=>{if(e.target===m)close()};document.body.appendChild(m);
+const draw=()=>{const L=ctxList();m.innerHTML=`<div style="background:var(--bg);color:var(--fg);width:100%;max-width:720px;max-height:85vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 14px calc(20px + env(safe-area-inset-bottom,0px))"><div class="row" style="align-items:center;margin-top:0"><b style="flex:1 1 auto">🎪 Répertoires</b><button id="cx0" style="flex:none">✕</button></div><p class="mut">Un répertoire regroupe des suites : une session, un groupe, un bal… Une suite peut appartenir à plusieurs répertoires.</p>
+${L.map((c,k)=>`<div class="row" style="align-items:center"><span style="flex:1 1 auto">${esc(c)} <span class="mut">· ${S.sets.filter(s=>(s.ctx||[]).includes(c)).length} suites</span></span><button data-rn="${k}" style="flex:none" aria-label="Renommer">✎</button><button data-dl="${k}" style="flex:none" aria-label="Supprimer">🗑</button></div>`).join("")}
+<div class="row"><input id="cxn" placeholder="Nouveau répertoire (ex. : nom d’un groupe)"><button class="p" id="cxa" style="flex:none">＋ Ajouter</button></div></div>`;
+m.querySelector("#cx0").onclick=close;
+m.querySelector("#cxa").onclick=()=>{const n=m.querySelector("#cxn").value.trim();if(!n)return;if(ctxList().some(c=>norm(c)===norm(n))){note("Ce répertoire existe déjà.");return}S.ctx.push(n);save();draw()};
+m.querySelectorAll("[data-rn]").forEach(b=>b.onclick=()=>{const old=L[+b.dataset.rn],n=(prompt("Nouveau nom ?",old)||"").trim();if(!n||n===old)return;if(L.some(c=>c!==old&&norm(c)===norm(n))){note("Ce nom existe déjà.");return}
+S.ctx=ctxList().map(c=>c===old?n:c);S.sets.forEach(s=>{if(s.ctx)s.ctx=s.ctx.map(c=>c===old?n:c)});if(SF.c===old)SF.c=n;save();draw()});
+m.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{const old=L[+b.dataset.dl];if(!confirm("Supprimer le répertoire « "+old+" » ? Les suites ne sont pas supprimées, elles perdent seulement cette étiquette."))return;
+S.ctx=ctxList().filter(c=>c!==old);S.sets.forEach(s=>{if(s.ctx)s.ctx=s.ctx.filter(c=>c!==old)});if(SF.c===old)SF.c="";save();draw()})};draw()}
+let CXO=null;
 function vSets(){
 const rs=[...new Set(S.tunes.filter(t=>t.abc&&t.rhythm!=="?").map(t=>t.rhythm))].sort((a,b)=>rk(a)-rk(b)||a.localeCompare(b)),ks=[...new Set(S.tunes.filter(t=>t.abc&&t.key!=="?").map(t=>t.key))].sort();
 draft.q=draft.q||"";draft.fr=draft.fr||"";draft.fk=draft.fk||"";
 $("v").innerHTML=`<div class="card"><b>${draft.edit!==undefined?"✏ Modifier la suite":"🎼 Nouvelle suite"}</b>
 <div class="row"><input id="sn" placeholder="Nom (facultatif : sinon titres séparés par /)" value="${esc(draft.name)}"></div>
+<div class="mut">Répertoire (où tu la joues)</div><div class="row" id="sctx" style="gap:6px">${ctxChips(draft.ctx||[],"data-cxd")}</div>
 <div class="row"><input id="sq" placeholder="🔍 Chercher un morceau à ajouter" value="${esc(draft.q)}"></div>
 <div class="row"><select id="sfr"><option value="">Tous rythmes</option>${rs.map(x=>`<option value="${esc(x)}" ${draft.fr===x?"selected":""}>${esc(x)}</option>`).join("")}</select><select id="sfk"><option value="">Toutes tonalités</option>${ks.map(x=>`<option value="${esc(x)}" ${draft.fk===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
 <div id="sres"></div><div id="dr"></div>
 <div class="row"><button class="p" id="ss">Enregistrer la suite</button>${draft.edit!==undefined?`<button id="sx">Annuler</button>`:""}</div></div>
 <h3>Mes suites (${S.sets.length})</h3>
+<div class="row"><select id="fcx"><option value="">Tous les répertoires</option>${ctxList().map(c=>`<option value="${esc(c)}" ${SF.c===c?"selected":""}>${esc(c)}</option>`).join("")}<option value="__none" ${SF.c==="__none"?"selected":""}>Sans répertoire</option></select><button id="cxm" style="flex:none">⚙ Répertoires</button></div>
 <div class="row"><input id="fq" placeholder="🔍 Chercher une suite ou un morceau" value="${esc(SF.q)}"></div>
 <div class="row"><select id="fgs"><option value="cat" ${SF.g==="cat"?"selected":""}>Grouper : catégorie</option><option value="" ${SF.g===""?"selected":""}>Sans groupe</option></select><select id="fos">${[["name","Tri : nom"],["recent","Tri : récentes"],["bars","Tri : mesures"],["n","Tri : nb de morceaux"]].map(([v,l])=>`<option value="${v}" ${SF.o===v?"selected":""}>${l}</option>`).join("")}</select></div>
 <div id="slist"></div>
 <div class="row"><button id="stp">■ Stop</button><label class="mut">Tempo <b class="bv">${BPM}</b> <input type="range" id="sbpm" min="60" max="300" value="${BPM}"></label></div>`;
 $("sn").oninput=e=>draft.name=e.target.value;
+$("fcx").onchange=e=>{SF.c=e.target.value;rSaved()};$("cxm").onclick=openCtx;
 $("sq").oninput=e=>{draft.q=e.target.value;rRes()};
 $("sfr").onchange=e=>{draft.fr=e.target.value;rRes()};$("sfk").onchange=e=>{draft.fk=e.target.value;rRes()};
 $("fq").oninput=e=>{SF.q=e.target.value;rSaved()};$("fgs").onchange=e=>{SF.g=e.target.value;rSaved()};$("fos").onchange=e=>{SF.o=e.target.value;rSaved()};
 $("sbpm").oninput=e=>setBpm(e.target.value);$("stp").onclick=stopA;
 if($("sx"))$("sx").onclick=()=>{draft={name:"",ids:[],q:"",fr:"",fk:""};vSets()};
 $("ss").onclick=()=>{if(!draft.ids.length){note("Ajoute au moins un morceau.");return}
-const ac=autoCat(draft.ids),o={name:draft.name||setName(draft.ids)||catLbl(ac)+" "+(S.sets.length+1),ids:[...draft.ids],cat:ac,t:Date.now()};
+const ac=autoCat(draft.ids),o={name:draft.name||setName(draft.ids)||catLbl(ac)+" "+(S.sets.length+1),ids:[...draft.ids],cat:ac,t:Date.now(),ctx:[...(draft.ctx||[])]};
 if(draft.edit!==undefined&&S.sets[draft.edit]){o.t=S.sets[draft.edit].t||o.t;S.sets[draft.edit]=o}else S.sets.push(o);
 draft={name:"",ids:[],q:"",fr:"",fk:""};save();note("Suite enregistrée.");vSets()};
-$("v").onclick=e=>{const d=e.target.dataset;
+$("v").onclick=e=>{const d=(e.target.closest("button")||e.target).dataset;
 if(d.add){draft.ids.push(d.add);if(draft.ids.length===1&&!draft.fr){const t=find(d.add);if(t&&t.rhythm!=="?"){draft.fr=t.rhythm;$("sfr").value=t.rhythm}}draft.q="";$("sq").value="";rRes();rDr()}
 else if(d.m){const[i,k]=d.m.split(":").map(Number);if(k===0)draft.ids.splice(i,1);else{const j=i+k;if(j>=0&&j<draft.ids.length){const x=draft.ids[i];draft.ids[i]=draft.ids[j];draft.ids[j]=x}}rDr()}
 else if(d.p!==undefined)play(S.sets[+d.p].ids.map(find).filter(Boolean).map(t=>t.abc));
 else if(d.w!==undefined)play(S.sets[+d.w].ids.map(find).filter(t=>t&&t.abc).map(t=>first4(t.abc)));
+else if(d.cxd!==undefined){const c=ctxList()[+d.cxd];draft.ctx=draft.ctx||[];const i=draft.ctx.indexOf(c);i<0?draft.ctx.push(c):draft.ctx.splice(i,1);$("sctx").innerHTML=ctxChips(draft.ctx,"data-cxd")}
+else if(d.cxo!==undefined){CXO=CXO===+d.cxo?null:+d.cxo;rSaved()}
+else if(d.cxs!==undefined){const[i,k]=d.cxs.split(":").map(Number),s=S.sets[i],c=ctxList()[k];s.ctx=s.ctx||[];const j=s.ctx.indexOf(c);j<0?s.ctx.push(c):s.ctx.splice(j,1);save();rSaved()}
 else if(d.o!==undefined){const i=+d.o;OS.has(i)?OS.delete(i):OS.add(i);rSaved()}
 else if(d.s!==undefined){S.sets.splice(+d.s,1);OS.clear();save();rSaved()}
-else if(d.e!==undefined){const s=S.sets[+d.e];draft={name:s.name,ids:[...s.ids],q:"",fr:"",fk:"",edit:+d.e};vSets();scrollTo(0,0)}};
+else if(d.e!==undefined){const s=S.sets[+d.e];draft={name:s.name,ids:[...s.ids],ctx:[...(s.ctx||[])],q:"",fr:"",fk:"",edit:+d.e};vSets();scrollTo(0,0)}};
 rRes();rDr();rSaved()}
 function rRes(){const el=$("sres");if(!el)return;if(!draft.q.trim()&&!draft.fr&&!draft.fk){el.innerHTML="";return}const q=norm(draft.q),all=S.tunes.filter(t=>t.abc&&(!draft.fr||t.rhythm===draft.fr)&&(!draft.fk||t.key===draft.fk)&&(!q||norm(t.title).includes(q))&&!draft.ids.some(i=>String(i)===String(t.id))).sort((a,b)=>(b.stars||0)-(a.stars||0)||a.title.localeCompare(b.title));
 el.innerHTML=(all.slice(0,12).map(t=>`<div style="margin:3px 0"><button data-add="${t.id}" style="width:100%;text-align:left">＋ ${esc(t.title)} <span class="mut">${esc(t.rhythm)} · ${esc(t.key)}${t.bars?" · "+t.bars+" mes.":""}</span></button></div>`).join("")||`<p class="mut">Aucun morceau.</p>`)+(all.length>12?`<p class="mut">… ${all.length-12} autres : précise la recherche.</p>`:"")}
 function rDr(){const el=$("dr");if(!el)return;el.innerHTML=draft.ids.length?`<h3>Dans la suite (${barsOf(draft.ids)} mesures) · ${esc(catLbl(autoCat(draft.ids)))}</h3>`+draft.ids.map((id,i)=>`<div class="mut">${i+1}. ${esc(find(id)?.title||"?")} <button data-m="${i}:-1">↑</button><button data-m="${i}:1">↓</button><button data-m="${i}:0">✕</button></div>`).join(""):""}
 function rSaved(){const el=$("slist");if(!el)return;if(!S.sets.length){el.innerHTML=`<p class="mut">Aucune suite enregistrée.</p>`;return}
-const q=norm(SF.q);let L=S.sets.map((s,i)=>({s,i,c:setCat(s)})).filter(({s})=>!q||norm(s.name).includes(q)||s.ids.some(id=>norm(find(id)?.title||"").includes(q)));
+const q=norm(SF.q);let L=S.sets.map((s,i)=>({s,i,c:setCat(s)})).filter(({s})=>(!q||norm(s.name).includes(q)||s.ids.some(id=>norm(find(id)?.title||"").includes(q)))&&(!SF.c||(SF.c==="__none"?!(s.ctx&&s.ctx.length):(s.ctx||[]).includes(SF.c))));
 L.sort({name:(a,b)=>a.s.name.localeCompare(b.s.name),recent:(a,b)=>(b.s.t||0)-(a.s.t||0),bars:(a,b)=>barsOf(b.s.ids)-barsOf(a.s.ids),n:(a,b)=>b.s.ids.length-a.s.ids.length}[SF.o]);
-const card=({s,i})=>`<div class="card"><div class="t">${esc(s.name)}</div><span class="tag">${esc(catLbl(setCat(s)))}</span><span class="tag">${s.ids.length} morceaux</span><span class="tag">${barsOf(s.ids)} mes.</span><div class="mut">${s.ids.map(id=>esc(find(id)?.title||"?")).join(" → ")}</div>${OS.has(i)?s.ids.map((id,k)=>{const t=find(id);return t?`<div style="margin-top:8px"><b>${k+1}. ${esc(t.title)}</b> <span class="tag">${esc(t.key)}</span></div><div class="score" id="s4_${i}_${k}"></div>`:""}).join(""):""}<div class="row"><button class="p" data-p="${i}">▶ Écouter</button><button data-o="${i}">👁 ${OS.has(i)?"Masquer":"Débuts"}</button><button data-w="${i}">🎧 Aperçu</button><button data-e="${i}">✏ Modifier</button><button data-s="${i}">Supprimer</button></div></div>`;
+const card=({s,i})=>`<div class="card"><div class="t">${esc(s.name)}</div><span class="tag">${esc(catLbl(setCat(s)))}</span><span class="tag">${s.ids.length} morceaux</span><span class="tag">${barsOf(s.ids)} mes.</span>${(s.ctx||[]).map(c=>`<span class="tag">🎪 ${esc(c)}</span>`).join("")}<div class="mut">${s.ids.map(id=>esc(find(id)?.title||"?")).join(" → ")}</div>${OS.has(i)?s.ids.map((id,k)=>{const t=find(id);return t?`<div style="margin-top:8px"><b>${k+1}. ${esc(t.title)}</b> <span class="tag">${esc(t.key)}</span></div><div class="score" id="s4_${i}_${k}"></div>`:""}).join(""):""}<div class="row"><button class="p" data-p="${i}">▶ Écouter</button><button data-o="${i}">👁 ${OS.has(i)?"Masquer":"Débuts"}</button><button data-w="${i}">🎧 Aperçu</button><button data-cxo="${i}">🎪 Répertoire</button><button data-e="${i}">✏ Modifier</button><button data-s="${i}">Supprimer</button></div>${CXO===i?`<div class="row" style="gap:6px">${ctxChips(s.ctx||[],"data-cxs").replace(/data-cxs="(\d+)"/g,`data-cxs="${i}:$1"`)}</div>`:""}</div>`;
 if(!SF.g){el.innerHTML=L.map(card).join("")||`<p class="mut">Aucun résultat.</p>`;rend4();return}
 const G={};L.forEach(x=>(G[x.c]??=[]).push(x));
 el.innerHTML=Object.keys(G).sort((a,b)=>(a==="medley"?40:rk(a))-(b==="medley"?40:rk(b))||a.localeCompare(b)).map(c=>`<h3>${esc(catLbl(c))} (${G[c].length})</h3>`+G[c].map(card).join("")).join("")||`<p class="mut">Aucun résultat.</p>`;rend4()}
@@ -441,7 +462,7 @@ function exBuild(){const all=EX.scope==="all",sets=EX.scope==="some"?S.sets.filt
 let tunes=S.tunes;if(!all){tunes=[];const seen=new Set();sets.forEach(s=>s.ids.forEach(id=>{const t=find(id);if(t&&!seen.has(String(t.id))){seen.add(String(t.id));tunes.push(t)}}))}
 if(EX.scope==="some"&&!sets.length)return{txt:"",nt:0,ns:0};
 let txt="";
-if(EX.fmt==="json")txt=JSON.stringify({app:"tune-chest",v:2,tunes:tunes.map(t=>({id:String(t.id),title:t.title,rhythm:t.rhythm,key:t.key,parts:t.parts||0,bars:t.bars||0,src:t.src||"",stars:t.stars||0,lvl:t.lvl||0,pop:t.pop||0,diff:t.diff||0,wip:!!t.wip,note:t.note||"",learn:!!t.learn,abc:t.abc||""})),sets:sets.map(s=>({name:s.name,cat:setCat(s),ids:s.ids.map(String)}))});
+if(EX.fmt==="json")txt=JSON.stringify({app:"tune-chest",v:2,tunes:tunes.map(t=>({id:String(t.id),title:t.title,rhythm:t.rhythm,key:t.key,parts:t.parts||0,bars:t.bars||0,src:t.src||"",stars:t.stars||0,lvl:t.lvl||0,pop:t.pop||0,diff:t.diff||0,wip:!!t.wip,note:t.note||"",learn:!!t.learn,abc:t.abc||""})),sets:sets.map(s=>({name:s.name,cat:setCat(s),ids:s.ids.map(String),ctx:s.ctx||[]}))});
 else if(EX.fmt==="abc"){let n=0;const one=t=>{if(!t||!t.abc)return"";n++;let a=t.abc.replace(/^X:.*$/m,"X:"+n);if(EX.fixk&&t.key!=="?")a=a.replace(/^K:.*$/m,"K:"+t.key.replace(" ",""));return a};
 txt=all?tunes.map(one).filter(Boolean).join("\n\n"):sets.map(s=>"% "+s.name+"\n"+s.ids.map(find).map(one).filter(Boolean).join("\n\n")).join("\n\n")}
 else{const L=sets.map(s=>`${s.name} (${catLbl(setCat(s))}, ${barsOf(s.ids)} mesures)\n  `+s.ids.map(id=>find(id)?.title||"?").join(" → "));
@@ -465,7 +486,7 @@ const ok=await saveFile("tune-chest-"+(EX.scope==="all"?"catalogue":"suites")+(E
 function impBackup(o){const sg=t=>norm(t.title)+t.key+(t.abc||"").replace(/^[XI]:.*$/mg,"").replace(/\s+/g,"");const have=new Map(S.tunes.map(t=>[sg(t),t])),map={};let c=0,cs=0;
 o.tunes.forEach(x=>{const t={id:Date.now()+Math.random(),title:fixT(x.title||"Sans titre"),rhythm:x.rhythm||"?",key:x.key||"?",abc:x.abc||"",parts:x.parts||0,bars:x.bars||0,src:x.src||"",stars:x.stars||0,lvl:x.lvl||0,pop:x.pop||0,diff:x.diff||0,wip:!!x.wip,note:x.note||"",added:x.added||0,learn:!!x.learn},s=sg(t);
 if(have.has(s))map[x.id]=have.get(s).id;else{S.tunes.push(t);have.set(s,t);map[x.id]=t.id;c++}});
-(o.sets||[]).forEach(s=>{const ids=(s.ids||[]).map(i=>map[i]).filter(Boolean).map(String);if(!ids.length)return;if(S.sets.some(z=>z.name===s.name&&z.ids.map(String).join()===ids.join()))return;S.sets.push({name:s.name,ids,cat:autoCat(ids),t:Date.now()});cs++});
+(o.sets||[]).forEach(s=>{const ids=(s.ids||[]).map(i=>map[i]).filter(Boolean).map(String);if(!ids.length)return;if(S.sets.some(z=>z.name===s.name&&z.ids.map(String).join()===ids.join()))return;S.sets.push({name:s.name,ids,cat:autoCat(ids),t:Date.now(),ctx:Array.isArray(s.ctx)?s.ctx:[]});(s.ctx||[]).forEach(c=>{if(!S.ctx.includes(c))S.ctx.push(c)});cs++});
 save();nav();note(c+" ajouté(s), "+cs+" suite(s) importée(s).")}
 function vCmp(){const exp=JSON.stringify({v:1,tunes:S.tunes.filter(t=>!t.learn).map(t=>({t:t.title,r:t.rhythm,k:t.key})),sets:S.sets.map(s=>({n:s.name,t:s.ids.map(id=>find(id)?.title).filter(Boolean)}))});
 $("v").innerHTML=`<div class="card"><b>💾 Sauvegarde complète</b><p class="mut">L’appli garde automatiquement une copie interne de ton catalogue (à chaque ouverture et quand il change). Pour une vraie sécurité, enregistre aussi un fichier de temps en temps. Tout ton catalogue : morceaux avec partitions et corrections (tonalité, parties, mesures), notes, niveaux, « à apprendre », suites, et la langue. Si l’appli bug ou si tu changes de téléphone, ce fichier remet tout comme avant.</p><p class="mut" id="bkinfo"></p>
@@ -486,7 +507,7 @@ if(ok){try{localStorage.setItem(KEY+"_bk",String(Date.now()))}catch(e){}bi();toa
 $("bkf").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(x){note("Fichier illisible.");return}
 if(!o||o.app!=="tune-chest-full"||!o.S||!Array.isArray(o.S.tunes)){note("Ce n’est pas une sauvegarde complète de Tune Chest.");return}
 if(!confirm(o.profiles&&o.profiles.length>1?"Remplacer tous les profils par ceux de la sauvegarde ("+o.profiles.map(p=>p.name).join(", ")+") ?":"Remplacer le catalogue actuel ("+S.tunes.length+" morceaux, "+S.sets.length+" suites) par la sauvegarde ("+o.S.tunes.length+" morceaux, "+(o.S.sets||[]).length+" suites) ?"))return;
-try{localStorage.setItem(KEY+"_prev",JSON.stringify(S));if(o.profiles&&o.profiles.length>1){o.profiles.forEach(p=>localStorage.setItem(pkOf(p.id),JSON.stringify({tunes:(p.S&&p.S.tunes)||[],sets:(p.S&&p.S.sets)||[]})));localStorage.setItem(PRK,JSON.stringify({cur:o.cur||o.profiles[0].id,list:o.profiles.map(p=>({id:p.id,name:p.name,photo:p.photo||""}))}))}else localStorage.setItem(PK,JSON.stringify({tunes:o.S.tunes,sets:o.S.sets||[]}));if(o.lang)localStorage.setItem(KEY+"_lang",o.lang);if(o.fv)localStorage.setItem(KEY+"_fv",o.fv)}catch(x){note("Restauration impossible (stockage plein ?).");return}
+try{localStorage.setItem(KEY+"_prev",JSON.stringify(S));if(o.profiles&&o.profiles.length>1){o.profiles.forEach(p=>localStorage.setItem(pkOf(p.id),JSON.stringify({tunes:(p.S&&p.S.tunes)||[],sets:(p.S&&p.S.sets)||[],ctx:(p.S&&p.S.ctx)||["Session","Ceilidh"]})));localStorage.setItem(PRK,JSON.stringify({cur:o.cur||o.profiles[0].id,list:o.profiles.map(p=>({id:p.id,name:p.name,photo:p.photo||""}))}))}else localStorage.setItem(PK,JSON.stringify({tunes:o.S.tunes,sets:o.S.sets||[],ctx:o.S.ctx||["Session","Ceilidh"]}));if(o.lang)localStorage.setItem(KEY+"_lang",o.lang);if(o.fv)localStorage.setItem(KEY+"_fv",o.fv)}catch(x){note("Restauration impossible (stockage plein ?).");return}
 location.reload()};r.readAsText(f)};
 $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(exp);note("Copié.")}catch(e){$("ex").select();note("Sélectionné : copie-le à la main.")}};
 const rd=()=>{let o;try{o=JSON.parse($("im").value)}catch(e){note("Texte invalide.");return null}if(!o||!Array.isArray(o.tunes)){note("Ce n’est pas un catalogue exporté.");return null}return o};
@@ -566,7 +587,7 @@ $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins"
 $("dbopen").onclick=()=>{$("menu").hidden=true;openDb()};
 /* ===== sauvegardes automatiques internes (IndexedDB) ===== */
 async function snapList(){try{const d=await dbOpen();return await new Promise((res,rej)=>{const q=d.transaction("snap").objectStore("snap").getAll();q.onsuccess=()=>res(q.result.filter(x=>(x.p||"main")===PR.cur).sort((a,b)=>b.k-a.k));q.onerror=()=>rej(q.error)})}catch(e){return[]}}
-async function snapAuto(){try{if(!S.tunes.length)return;const l=await snapList(),txt=JSON.stringify({tunes:S.tunes,sets:S.sets});
+async function snapAuto(){try{if(!S.tunes.length)return;const l=await snapList(),txt=JSON.stringify({tunes:S.tunes,sets:S.sets,ctx:S.ctx||[]});
 if(l[0]&&(l[0].d===txt||Date.now()-l[0].k<36e5))return;const d=await dbOpen();
 await new Promise((res,rej)=>{const tx=d.transaction("snap","readwrite"),st=tx.objectStore("snap");st.put({k:Date.now(),p:PR.cur,nt:S.tunes.length,ns:S.sets.length,d:txt});l.slice(9).forEach(x=>st.delete(x.k));tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){}}
 function snapRestore(s){if(!confirm("Revenir à la sauvegarde du "+new Date(s.k).toLocaleString("fr-FR")+" ("+s.nt+" morceaux, "+s.ns+" suites) ? Le catalogue actuel sera remplacé."))return;
@@ -597,7 +618,7 @@ m.querySelector("#cno").onclick=()=>{m.remove();res(null)};
 m.querySelector("#cok").onclick=()=>{const s=base*z,c=document.createElement("canvas");c.width=c.height=128;c.getContext("2d").drawImage(src,-ox/s,-oy/s,V/s,V/s,0,0,128,128);m.remove();res(c.toDataURL("image/jpeg",.85))}})}
 function pickPhoto(id,cb){const i=document.createElement("input");i.type="file";i.accept="image/*";i.style.display="none";document.body.appendChild(i);
 i.onchange=async()=>{const f=i.files[0];i.remove();if(!f)return;try{const d=await cropPhoto(f);if(!d)return;const p=PR.list.find(x=>x.id===id);p.photo=d;savePR();cb()}catch(e){note("Photo illisible.")}};i.click()}
-function loadS(id){if(id===PR.cur)return S;try{const o=JSON.parse(localStorage.getItem(pkOf(id))||"null");if(o&&Array.isArray(o.tunes))return{tunes:o.tunes,sets:o.sets||[]}}catch(e){}return{tunes:[],sets:[]}}
+function loadS(id){if(id===PR.cur)return S;try{const o=JSON.parse(localStorage.getItem(pkOf(id))||"null");if(o&&Array.isArray(o.tunes))return{tunes:o.tunes,sets:o.sets||[],ctx:o.ctx||[]}}catch(e){}return{tunes:[],sets:[]}}
 function mkProfile(name,tunes){const id="p"+Date.now().toString(36)+Math.floor(Math.random()*99),now=Date.now();
 const T=tunes.map((t,i)=>({...t,id:now+i+Math.random(),stars:0,lvl:0,learn:false,added:now}));
 try{localStorage.setItem(pkOf(id),JSON.stringify({tunes:T,sets:[]}))}catch(e){note("Stockage plein : profil non créé.");return null}
