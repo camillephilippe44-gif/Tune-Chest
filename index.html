@@ -142,8 +142,8 @@ g:()=>sel("fg",[["rhythm","Grouper : rythme"],["added","Grouper : date d’ajout
 o:()=>sel("fo",[["title","Tri : titre (A-Z)"],["added","Tri : ajoutés récemment d’abord"],["oldest","Tri : ajoutés il y a longtemps d’abord"],["stars","Tri : meilleure note"],["lvl","Tri : meilleur niveau"]].map(([v,l])=>oo(v,F.o,l)).join(""))};
 const shown=OPT.filter(([k])=>FV.has(k)&&O[k]()),hid=OPT.filter(([k])=>!FV.has(k)&&O[k]());
 $("v").innerHTML=`<div class="row"><input id="q" placeholder="Rechercher un titre" value="${esc(F.q)}"></div>
-<div class="row"><select id="fr">${opts(rs,F.r,"Tous rythmes")}</select><select id="fk">${opts(ks,F.k,"Toutes tonalités")}</select></div>
 <div class="row">${O.o()}</div>
+<div class="row"><select id="fr">${opts(rs,F.r,"Tous rythmes")}</select><select id="fk">${opts(ks,F.k,"Toutes tonalités")}</select></div>
 <div class="row">${O.g()}<select id="fd">${oo("",F.d,"Ajoutés : toutes dates")}${oo("1",F.d,"Aujourd’hui")}${oo("7",F.d,"7 derniers jours")}${oo("30",F.d,"30 derniers jours")}${oo("365",F.d,"12 derniers mois")}</select></div>
 ${shown.map(([k])=>`<div class="row frow">${O[k]()}<button class="x" data-frm="${k}" aria-label="✕">✕</button></div>`).join("")}
 ${hid.length?`<div class="row"><button id="fadd">＋ Ajouter un filtre</button></div>`:""}${fmenu&&hid.length?`<div class="fmenu">${hid.map(([k,l])=>`<button data-fadd="${k}">${l}</button>`).join("")}</div>`:""}
