@@ -1,4 +1,4 @@
-const V="tc-v31",CORE=["./","index.html","manifest.webmanifest","icon-192-2.png","icon-512-2.png","apple-touch-icon-2.png"],LIB="https://cdnjs.cloudflare.com/ajax/libs/abcjs/6.2.3/abcjs-basic-min.js";
+const V="tc-v32",CORE=["./","index.html","manifest.webmanifest","icon-192-2.png","icon-512-2.png","apple-touch-icon-2.png"],LIB="https://cdnjs.cloudflare.com/ajax/libs/abcjs/6.2.3/abcjs-basic-min.js";
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.all([c.addAll(CORE),c.add(new Request(LIB,{mode:"cors"})).catch(()=>{})])).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
