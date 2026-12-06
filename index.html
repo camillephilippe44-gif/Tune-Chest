@@ -289,6 +289,21 @@ else toast("Déjà dans le catalogue",n[0].title,false);
 $("abc").value="";$("st").value="";sq=""}
 doSearch()}
 
+const autoCat=ids=>{const r=new Set(ids.map(id=>find(id)?.rhythm).filter(Boolean));return r.size===1?[...r][0]:"medley"};
+function setCat(s){return autoCat(s.ids)}
+const catLbl=c=>c==="medley"?"Medley":c==="?"?"Rythme non précisé":c;
+const barsOf=ids=>ids.reduce((a,id)=>a+(find(id)?.bars||0),0);
+let SF={q:"",g:"cat",o:"name"},OS=new Set();
+function first4(abc){const L=abc.replace(/\r/g,"").split("\n"),ki=L.findIndex(l=>/^K:/.test(l));if(ki<0)return abc;
+const hd=l=>(L.slice(0,ki+1).find(x=>x.startsWith(l+":"))||"").trim();
+let body=L.slice(ki+1).map(l=>l.replace(/%.*$/,"")).filter(l=>!/^[A-Za-z]:/.test(l)).join(" ").replace(/\s+/g," ");
+const ch=body.split("|"),ln=ch.map(c=>c.replace(/[\s:]/g,"").length).filter(x=>x>1).sort((a,b)=>a-b),med=ln[ln.length>>1]||8;
+const notes=ch.map(c=>/[A-Ga-gz]/.test(c));const fi=notes.indexOf(true);let n=0,end=ch.length;
+const skip=fi>=0&&notes.filter(Boolean).length>2&&ch[fi].replace(/[\s:]/g,"").length<.65*med;
+for(let i=0;i<ch.length;i++){if(notes[i]&&!(skip&&i===fi)){n++;if(n===4){end=i+1;break}}}
+const out=ch.slice(0,end).join("|").replace(/\s+$/,"")+"|]";
+return["X:1",hd("M"),hd("L"),hd("K"),out].filter(Boolean).join("\n")}
+function rend4(){OS.forEach(i=>{const s=S.sets[i];if(!s)return;s.ids.forEach((id,k)=>{const t=find(id),el=$("s4_"+i+"_"+k);if(t&&t.abc&&el){try{ABCJS.renderAbc(el,first4(t.abc),{responsive:"resize",paddingtop:2,paddingbottom:2,paddingleft:2,paddingright:2,wrap:{minSpacing:1.8,maxSpacing:2.7,preferredMeasuresPerLine:4}})}catch(e){}}})})}
 function vSets(){
 const rs=[...new Set(S.tunes.filter(t=>t.abc&&t.rhythm!=="?").map(t=>t.rhythm))].sort((a,b)=>rk(a)-rk(b)||a.localeCompare(b)),ks=[...new Set(S.tunes.filter(t=>t.abc&&t.key!=="?").map(t=>t.key))].sort();
 draft.q=draft.q||"";draft.fr=draft.fr||"";draft.fk=draft.fk||"";
