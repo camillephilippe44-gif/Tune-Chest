@@ -94,7 +94,7 @@ if(lo===hlLast)return;hlLast=lo;hlEls.forEach(e=>e.classList.remove("hl"));hlEls
 const ev=T[lo];if(ev.type!=="event"||!ev.elements)return;ev.elements.forEach(a=>(Array.isArray(a)?a:[a]).forEach(e=>{if(e&&e.classList){e.classList.add("hl");hlEls.push(e)}}))}catch(e){}}
 let BPM=200,timer=null;
 function setBpm(v){BPM=+v;document.querySelectorAll(".bv").forEach(x=>x.textContent=BPM)}
-function stopA(){hlClear();clearInterval(timer);timer=null;if(ctx){try{ctx.close()}catch(e){}ctx=null}}
+function stopA(){document.querySelectorAll(".tg").forEach(b=>{b.textContent=b.dataset.l;b.dataset.pl=""});hlClear();clearInterval(timer);timer=null;if(ctx){try{ctx.close()}catch(e){}ctx=null}}
 /* piano synthétique + réverbération ; le tempo (BPM) est relu en continu */
 function play(abcs,hl){stopA();try{const C=ctx=new(window.AudioContext||window.webkitAudioContext)();const ev=[];let off=0;
 for(const abc of abcs){const seq=ABCJS.renderAbc("*",abc)[0].setUpAudio({});let end=0;
@@ -169,7 +169,7 @@ save();addTo=null;list();return}
 if(a==="recalc"){const t=find(id);Object.assign(t,stats(t.abc));save();stopA();list();return}
 if(a==="star"){const t=find(id),n=+ev.target.dataset.n;t.stars=t.stars===n?0:n;save();list();return}if(a==="learn"){const t=find(id);t.learn=!t.learn;if(t.learn)t.lvl=0;save();nav();list();return}
 if(a==="del"){S.tunes=S.tunes.filter(t=>String(t.id)!==id);S.sets.forEach(s=>s.ids=s.ids.filter(i=>String(i)!==id));save();open=null;list()}
-else if(a==="play"){setBpm($("bpm"+id).value);play([find(id).abc],CUR)}else if(a==="stop")stopA();
+else if(a==="play"){const b=ev.target;if(b.dataset.pl==="1"){stopA();return}setBpm($("bpm"+id).value);b.dataset.l=b.textContent;play([find(id).abc],CUR);b.textContent="■ Stop";b.dataset.pl="1"}else if(a==="stop")stopA();
 else if(ev.target.classList.contains("t")){open=open===id?null:id;addTo=null;stopA();list()}};
 if(open){const t=find(open);if(t&&t.abc&&$("sc"+open)){CUR=ABCJS.renderAbc("sc"+open,t.abc,{responsive:"resize",add_classes:true})[0];prep(CUR)}}}
 const find=id=>S.tunes.find(t=>String(t.id)===String(id));
@@ -180,7 +180,7 @@ return`<div class="row"><label class="mut">Rythme<br>${so(RH,t.rhythm,"rhythm",x
 function tsPanel(t){const ok=S.sets.map((s,i)=>({s,i,c:setCat(s)})); 
 return`<div class="row"><select id="tsel"><option value="new">🆕 Nouvelle suite</option>${ok.map(x=>`<option value="${x.i}">${esc(x.s.name)} · ${esc(catLbl(x.c))}</option>`).join("")}</select><button class="p" data-a="tsok">OK</button></div>`}
 function card(t){const o=String(t.id)===String(open);return`<div class="card" data-id="${t.id}"><div class="t">${esc(t.title)}</div><span class="tag">${esc(t.rhythm)}</span><span class="tag">${esc(t.key)}</span>${t.bars?`<span class="tag">${t.bars} mes.</span>`:""}${t.parts?`<span class="tag">${t.parts} parties</span>`:""}${t.learn?`<span class="tag">📚 à apprendre</span>`:""}${t.lvl?`<span class="st"> ${LV[t.lvl]}</span>`:""}${t.stars?`<span class="st"> ${"★".repeat(t.stars)}</span>`:""}`+
-(o?`${t.abc?`<div class="score" id="sc${t.id}"></div><div class="row"><button class="p" data-a="play">▶ Écouter</button><button data-a="stop">■ Stop</button><label class="mut">Tempo <b class="bv">${BPM}</b> <input type="range" id="bpm${t.id}" min="60" max="300" value="${BPM}"></label></div>`:`<p class="mut">Pas encore d’ABC : <a target="_blank" rel="noopener" href="https://thesession.org/tunes/search?q=${encodeURIComponent(t.title)}">chercher sur The Session ↗</a>, puis colle-le dans Ajouter (même titre : il sera rattaché).</p>`}<div class="mut">Préférence</div><div>${[1,2,3,4,5].map(n=>`<button class="star ${n<=(t.stars||0)?"on":""}" data-a="star" data-n="${n}">★</button>`).join("")}</div>${lvRow(t)}<div class="row"><button data-a="learn">${t.learn?"✓ Je le connais":"📚 À apprendre"}</button>${t.abc?`<button data-a="toset">➕ Ajouter à une suite</button>`:""}<button data-a="disco">💿 Discographie</button></div>${addTo===String(t.id)&&t.abc?tsPanel(t):""}${fields(t)}${t.src?`<p class="mut">Source : ${esc(t.src)}</p>`:""}${t.abc?`<textarea readonly>${esc(t.abc)}</textarea>`:""}<div class="row"><button data-a="del">Supprimer</button></div>`:"")+`</div>`}
+(o?`${t.abc?`<div class="score" id="sc${t.id}"></div><div class="row"><button class="p tg" data-a="play" data-l="▶ Écouter">▶ Écouter</button><label class="mut">Tempo <b class="bv">${BPM}</b> <input type="range" id="bpm${t.id}" min="60" max="300" value="${BPM}"></label></div>`:`<p class="mut">Pas encore d’ABC : <a target="_blank" rel="noopener" href="https://thesession.org/tunes/search?q=${encodeURIComponent(t.title)}">chercher sur The Session ↗</a>, puis colle-le dans Ajouter (même titre : il sera rattaché).</p>`}<div class="mut">Préférence</div><div>${[1,2,3,4,5].map(n=>`<button class="star ${n<=(t.stars||0)?"on":""}" data-a="star" data-n="${n}">★</button>`).join("")}</div>${lvRow(t)}<div class="row"><button data-a="learn">${t.learn?"✓ Je le connais":"📚 À apprendre"}</button>${t.abc?`<button data-a="toset">➕ Ajouter à une suite</button>`:""}<button data-a="disco">💿 Discographie</button></div>${addTo===String(t.id)&&t.abc?tsPanel(t):""}${fields(t)}${t.src?`<p class="mut">Source : ${esc(t.src)}</p>`:""}${t.abc?`<textarea readonly>${esc(t.abc)}</textarea>`:""}<div class="row"><button data-a="del">Supprimer</button></div>`:"")+`</div>`}
 /* ===== Bases de recherche (IndexedDB) : The Session, Norbeck, autres ===== */
 const TS_URL="https://raw.githubusercontent.com/adactio/TheSession-data/main/json/tunes.json";
 let DBH=null,DBI=null;
@@ -258,7 +258,7 @@ if(!q){el.innerHTML="";RES=[];return}
 const rs=await dbSearch(q,cur||($("sf")?$("sf").value:""));RES=rs;
 el.innerHTML=rs.map((r,i)=>{const have=S.tunes.some(t=>t.abc&&norm(t.title)===r.n&&t.key===r.key);
 return`<div class="card" data-ri="${i}" style="margin:6px 0"><div class="t">${esc(r.title)}</div><span class="tag">${esc(r.rhythm)}</span><span class="tag">${esc(r.key)}</span><span class="tag">${esc(r.src)}</span>${have?`<span class="tag">✓ dans ton catalogue</span>`:""}
-<div class="row"><button data-ra="pv">👁 Aperçu</button>${have?"":`<button class="p" data-ra="add">＋ Ajouter</button><button data-ra="lrn">📚 À apprendre</button>`}</div>${PV===i?`<div class="score" id="pvs"></div><div class="row"><button class="p" data-ra="play">▶ Écouter</button><button data-ra="stop">■ Stop</button><label class="mut">Tempo <b class="bv">${BPM}</b> <input type="range" id="pvb" min="60" max="300" value="${BPM}"></label></div>`:""}</div>`}).join("")||`<p class="mut">Aucun résultat dans les bases.</p>`;
+<div class="row"><button data-ra="pv">👁 Aperçu</button>${have?"":`<button class="p" data-ra="add">＋ Ajouter</button><button data-ra="lrn">📚 À apprendre</button>`}</div>${PV===i?`<div class="score" id="pvs"></div><div class="row"><button class="p tg" data-ra="play" data-l="▶ Écouter">▶ Écouter</button><label class="mut">Tempo <b class="bv">${BPM}</b> <input type="range" id="pvb" min="60" max="300" value="${BPM}"></label></div>`:""}</div>`}).join("")||`<p class="mut">Aucun résultat dans les bases.</p>`;
 if(PV!==null&&RES[PV]&&$("pvs")){try{PVT=ABCJS.renderAbc("pvs",RES[PV].abc,{responsive:"resize",add_classes:true})[0];prep(PVT)}catch(e){}}}
 function vAdd(){$("v").innerHTML=`<div class="card"><b>🔍 Chercher un morceau</b>
 <div class="row" style="margin-top:8px"><input id="st" placeholder="Titre du morceau" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(sq)}"></div>
@@ -275,7 +275,7 @@ function vAdd(){$("v").innerHTML=`<div class="card"><b>🔍 Chercher un morceau<
 <p class="mut">The Session : données de thesession.org, mises à jour chaque semaine à l’ouverture de l’appli. Norbeck : à importer toi-même (© Henrik Norbeck).</p></div>`;
 let tmo=null;$("st").oninput=()=>{PV=null;clearTimeout(tmo);tmo=setTimeout(doSearch,120)};
 $("sres2").onclick=e=>{const b=e.target.closest("[data-ra]");if(!b)return;const c=b.closest("[data-ri]"),i=+c.dataset.ri,r=RES[i],a=b.dataset.ra;
-if(a==="pv"){PV=PV===i?null:i;stopA();doSearch()}else if(a==="add"||a==="lrn"){addFromDb(r,a==="lrn");doSearch()}else if(a==="play"){setBpm($("pvb").value);play([r.abc],PVT)}else if(a==="stop")stopA()};
+if(a==="pv"){PV=PV===i?null:i;stopA();doSearch()}else if(a==="add"||a==="lrn"){addFromDb(r,a==="lrn");doSearch()}else if(a==="play"){if(b.dataset.pl==="1"){stopA();return}setBpm($("pvb").value);b.dataset.l=b.textContent;play([r.abc],PVT);b.textContent="■ Stop";b.dataset.pl="1"}else if(a==="stop")stopA()};
 $("sres2").oninput=e=>{if(e.target.type==="range")setBpm(e.target.value)};
 $("dbup").onclick=tsGo;
 $("nbf").onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const s=$("dbst");if(s)s.textContent="Traitement…";
@@ -444,6 +444,9 @@ setLang(LANG);
 
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 dbAll();
+const CX=["q","st","sq","fq"];
+function cxDeco(){CX.forEach(id=>{const i=document.getElementById(id);if(!i||i.dataset.cx)return;i.dataset.cx=1;const p=i.parentNode;p.style.position="relative";i.style.paddingRight="36px";const b=document.createElement("button");b.type="button";b.textContent="✕";b.setAttribute("aria-label","Effacer");b.style.cssText="position:absolute;right:6px;top:50%;transform:translateY(-50%);flex:none;width:28px;height:28px;padding:0;border-radius:50%;background:var(--bd);border:none;color:var(--fg);line-height:1;font-size:14px";b.hidden=!i.value;b.onclick=()=>{i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));b.hidden=true;i.focus()};i.addEventListener("input",()=>{b.hidden=!i.value});i.after(b)})}
+new MutationObserver(cxDeco).observe($("v"),{childList:true,subtree:true});cxDeco();
 (async()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 const m=dbMeta(),wk=7*864e5;if(m&&!localStorage.getItem(KEY+"_rec")&&navigator.onLine)recUpdate().catch(()=>{});if(navigator.onLine&&(!m||Date.now()-m.t>wk)&&m){try{await tsUpdate(true);if(tab==="add"){await dbStatus();doSearch()}}catch(e){}}})();
 </script></body></html>
