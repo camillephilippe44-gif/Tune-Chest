@@ -203,7 +203,7 @@ if(a==="tr"){trT=trT===id?null:id;list();return}
 if(a==="trok"){const t=find(id),k=$("trsel").value;if(!k){note("Choisis la tonalité.");return}
 let r;try{r=transposeAbc(t.abc,k[0]==="t"?{tonic:k.slice(2)}:{semi:+k.slice(2)})}catch(e){note(e.message);return}
 const n=parse(r.abc)[0];if(!n){note("Transposition impossible.");return}
-if(S.tunes.some(x=>x.abc&&norm(x.title)===norm(t.title)&&x.key===n.key)){note("Ce morceau existe déjà en "+n.key+".");return}
+if(S.tunes.some(x=>x.abc&&norm(x.title)===norm(t.title)&&x.key===n.key&&x.rhythm===t.rhythm)){note("Ce morceau existe déjà en "+n.key+".");return}
 Object.assign(n,{title:t.title,rhythm:t.rhythm!=="?"?t.rhythm:n.rhythm,src:t.src||n.src,tsid:t.tsid,pop:t.pop||0,diff:t.diff||0,sty:t.sty||"",comp:t.comp||""});if(t.src===undefined)delete n.src;
 S.tunes.push(n);save();trT=null;nav();list();toast("Morceau transposé ajouté",n.title+" · "+n.key);return}
 if(a==="tsok"){const t=find(id),v=$("tsel").value;
@@ -340,8 +340,11 @@ if(!recs.length)throw new Error("vide");await dbPut(recs,[...srcs]);return recs.
 async function dbSearch(q,src){const all=await dbAll(),nq=norm(q);if(!nq)return[];const res=[];
 for(const r of all){if(src&&r.src!==src)continue;const i=r.n.indexOf(nq);if(i<0)continue;res.push({r,s:(r.n===nq?0:i===0?1:2)})}
 res.sort((a,b)=>a.s-b.s||a.r.title.length-b.r.title.length||a.r.title.localeCompare(b.r.title));return res.slice(0,40).map(x=>x.r)}
+const bodyOf=a=>(a||"").replace(/^[XI]:.*$/mg,"").replace(/\s+/g,"");
+const isHave=r=>{let n;try{n=parse(r.abc)[0]}catch(e){}if(!n)return false;const b=bodyOf(n.abc);return S.tunes.some(t=>t.abc&&norm(t.title)===norm(n.title)&&t.key===n.key&&bodyOf(t.abc)===b)};
+const phOk=(x,t)=>!x.abc&&norm(x.title)===norm(t.title)&&(x.rhythm==="?"||t.rhythm==="?"||x.rhythm===t.rhythm);
 function addFromDb(r,learn){const t=parse(r.abc)[0];if(!t){note("ABC invalide.");return}t.src=r.src;if(r.tid)t.tsid=r.tid;if(learn)t.learn=true;
-const ph=S.tunes.find(x=>!x.abc&&norm(x.title)===norm(t.title));
+const ph=S.tunes.find(x=>phOk(x,t));
 if(ph){Object.assign(ph,{abc:t.abc,key:t.key,rhythm:t.rhythm!=="?"?t.rhythm:ph.rhythm,parts:t.parts,bars:t.bars,src:t.src,tsid:t.tsid});if(learn){ph.learn=true;ph.lvl=0}}else S.tunes.push(t);
 save();nav();toast(learn?"Morceau ajouté à apprendre":"Morceau ajouté",[t.title,t.rhythm!=="?"?t.rhythm:"",t.key!=="?"?t.key:""].filter(Boolean).join(" · "))}
 async function saveFile(name,text){const file=new File([text],name,{type:"text/plain"});
@@ -360,7 +363,7 @@ const srcs=[...new Set(all.map(r=>r.src))].sort(),cur=$("sf")?$("sf").value:"";
 if(srcs.length>1&&!$("sf")){$("sfw").innerHTML=`<div class="row"><select id="sf"><option value="">Toutes les bases</option>${srcs.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("")}</select></div>`;$("sf").onchange=()=>{PV=null;doSearch()}}
 if(!q){el.innerHTML="";RES=[];return}
 const rs=await dbSearch(q,cur||($("sf")?$("sf").value:""));RES=rs;
-el.innerHTML=rs.map((r,i)=>{const have=S.tunes.some(t=>t.abc&&norm(t.title)===r.n&&t.key===r.key);
+el.innerHTML=rs.map((r,i)=>{const have=isHave(r);
 return`<div class="card" data-ri="${i}" style="margin:4px 0;padding:7px 9px"><div style="display:flex;align-items:center;gap:7px"><button class="p tg" data-ra="qp" data-l="▶" aria-label="Écouter" style="flex:none;width:32px;height:32px;padding:0;border-radius:50%;font-size:13px">▶</button><div style="flex:1 1 auto;min-width:0"><div class="t" style="cursor:default;line-height:1.25">${esc(r.title)}</div><div style="line-height:1.1"><span class="tag" style="padding:0 6px;font-size:11px">${esc(r.rhythm)}</span><span class="tag" style="padding:0 6px;font-size:11px">${esc(r.key)}</span>${have?`<span class="tag" style="padding:0 6px;font-size:11px">✓ ajouté</span>`:""}</div></div><button data-ra="pv" aria-label="Partition entière" title="Partition entière" style="padding:4px 9px;font-size:14px;line-height:1.2;flex:none">👁</button>${have?"":`<button class="p" data-ra="add" aria-label="Ajouter au catalogue" title="Ajouter" style="padding:4px 9px;font-size:14px;line-height:1.2;flex:none">＋</button><button data-ra="lrn" aria-label="À apprendre" title="À apprendre" style="padding:4px 9px;font-size:14px;line-height:1.2;flex:none">📚</button>`}</div>
 <div class="score" id="p4_${i}" style="min-height:20px;margin:4px 0 0;padding:2px"></div>${PV===i?`<div class="score" id="pvs"></div><div class="row"><button class="p tg" data-ra="play" data-l="▶ Écouter">▶ Écouter</button><label class="mut">Tempo <b class="bv">${BPM}</b> <input type="range" id="pvb" min="60" max="300" value="${BPM}"></label></div>`:""}</div>`}).join("")||`<p class="mut">Aucun résultat dans les bases.</p>`;
 {const tk=++P4T;let k=0;const step=()=>{if(tk!==P4T)return;for(let n=0;n<4&&k<rs.length;n++,k++){const e=document.getElementById("p4_"+k);if(e){try{ABCJS.renderAbc(e,first4(rs[k].abc),{responsive:"resize",paddingtop:2,paddingbottom:2,paddingleft:2,paddingright:2,wrap:{minSpacing:1.8,maxSpacing:2.7,preferredMeasuresPerLine:4}})}catch(x){}}}if(k<rs.length)setTimeout(step,16)};step()}
@@ -386,7 +389,7 @@ const dup=S.tunes.find(x=>norm(x.title)===norm(t));if(dup){if(L){dup.learn=true;
 S.tunes.push({id:Date.now()+Math.random(),title:t,rhythm:$("lr").value,key:"?",abc:"",learn:L,stars:0});save();nav();$("st").value="";sq="";doSearch();note("« "+t+" » ajouté"+(L?" à apprendre":"")+".");toast(L?"Morceau ajouté à apprendre":"Morceau ajouté",t);return}
 const n=parse(txt);if(!n.length){note("Aucun morceau valide (il faut au moins X: et K:).");return}
 const sig=t=>norm(t.title)+t.key+t.abc.replace(/^[XI]:.*$/mg,"").replace(/\s+/g,"");const have=new Set(S.tunes.map(sig));let c=0,added=[];
-n.forEach(t=>{if(!have.has(sig(t))){have.add(sig(t));const ph=S.tunes.find(x=>!x.abc&&norm(x.title)===norm(t.title));if(ph){Object.assign(ph,{abc:t.abc,key:t.key,rhythm:t.rhythm!=="?"?t.rhythm:ph.rhythm,parts:t.parts,bars:t.bars,src:t.src});if(L){ph.learn=true;ph.lvl=0}}else{if(L)t.learn=true;S.tunes.push(t)}added.push(ph||t);c++}});
+n.forEach(t=>{if(!have.has(sig(t))){have.add(sig(t));const ph=S.tunes.find(x=>phOk(x,t));if(ph){Object.assign(ph,{abc:t.abc,key:t.key,rhythm:t.rhythm!=="?"?t.rhythm:ph.rhythm,parts:t.parts,bars:t.bars,src:t.src});if(L){ph.learn=true;ph.lvl=0}}else{if(L)t.learn=true;S.tunes.push(t)}added.push(ph||t);c++}});
 save();nav();note(c+" ajouté(s)"+(n.length>c?", "+(n.length-c)+" déjà présent(s)":"")+".");
 if(c===1){const a=added[0];toast(L?"Morceau ajouté à apprendre":"Morceau ajouté",[a.title,a.rhythm!=="?"?a.rhythm:"",a.key!=="?"?a.key:""].filter(Boolean).join(" · "))}
 else if(c>1)toast(c+" morceaux ajoutés"+(L?" à apprendre":""),"")
@@ -653,7 +656,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v45";
+const APPV="tc-v46";
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
