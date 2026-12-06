@@ -213,7 +213,8 @@ if(!g.size)throw new Error("vide");const d=await dbOpen();await new Promise((res
 try{localStorage.setItem(KEY+"_rec",String(Date.now()))}catch(e){}}
 async function recGet(k){try{const d=await dbOpen();return await new Promise((res,rej)=>{const q=d.transaction("rec").objectStore("rec").get(String(k));q.onsuccess=()=>res(q.result?q.result.l:null);q.onerror=()=>rej(q.error)})}catch(e){return null}}
 async function tidOf(t){if(t.tsid)return t.tsid;const all=await dbAll(),n=norm(t.title),m=all.filter(r=>r.src==="thesession.org"&&r.n===n),b=m.find(r=>r.key===t.key)||m[0];return b?b.tid:null}
-async function disco(id){const t=find(id);if(!t)return;const m=document.createElement("div");m.id="dm";m.style.cssText="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
+function tidSync(t){if(t.tsid)return t.tsid;if(!DBI)return null;const n=norm(t.title),m=DBI.filter(r=>r.src==="thesession.org"&&r.n===n),b=m.find(r=>r.key===t.key)||m[0];return b?b.tid:null}
+async function disco(id){const t=find(id);if(!t)return;if(!tidSync(t)){window.open("https://thesession.org/tunes/search?q="+encodeURIComponent(t.title),"_blank");return}const m=document.createElement("div");m.id="dm";m.style.cssText="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
 m.innerHTML='<div style="background:var(--bg);color:var(--fg);width:100%;max-width:720px;max-height:85vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 14px calc(20px + env(safe-area-inset-bottom,0px))"><div class="row" style="align-items:center;margin-top:0"><b style="flex:1 1 auto">💿 Discographie : '+esc(t.title)+'</b><button id="dmx" style="flex:none">✕</button></div><div id="dmb" class="mut">Recherche…</div></div>';
 document.body.appendChild(m);const close=()=>m.remove();m.onclick=e=>{if(e.target===m)close()};m.querySelector("#dmx").onclick=close;
 const tid=await tidOf(t),web="https://thesession.org/tunes/"+(tid||"search?q="+encodeURIComponent(t.title)),b=m.querySelector("#dmb");
@@ -442,6 +443,7 @@ let mig=0;S.tunes.forEach(t=>{const n=fixT(t.title||"");if(n&&n!==t.title){t.tit
 setLang(LANG);
 
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+dbAll();
 (async()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 const m=dbMeta(),wk=7*864e5;if(m&&!localStorage.getItem(KEY+"_rec")&&navigator.onLine)recUpdate().catch(()=>{});if(navigator.onLine&&(!m||Date.now()-m.t>wk)&&m){try{await tsUpdate(true);if(tab==="add"){await dbStatus();doSearch()}}catch(e){}}})();
 </script></body></html>
