@@ -499,10 +499,30 @@ function snapRestore(s){if(!confirm("Revenir à la sauvegarde du "+new Date(s.k)
 try{localStorage.setItem(KEY+"_prev",JSON.stringify(S));localStorage.setItem(PK,s.d)}catch(e){note("Restauration impossible.");return}location.reload()}
 /* ===== profils ===== */
 const av=(p,s)=>p&&p.photo?`<img alt="" src="${p.photo}" style="width:${s}px;height:${s}px;border-radius:50%;object-fit:cover;flex:none">`:`<span style="display:inline-flex;width:${s}px;height:${s}px;border-radius:50%;background:var(--bd);align-items:center;justify-content:center;font-size:${Math.round(s*.5)}px;flex:none">👤</span>`;
-async function photoOf(file){let bm;try{bm=await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){bm=await new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ko;im.src=URL.createObjectURL(file)})}
-const w=bm.width||bm.naturalWidth,hh=bm.height||bm.naturalHeight,s=Math.min(w,hh),c=document.createElement("canvas");c.width=c.height=128;c.getContext("2d").drawImage(bm,(w-s)/2,(hh-s)/2,s,s,0,0,128,128);return c.toDataURL("image/jpeg",.82)}
+async function toCanvas(file){let bm;try{bm=await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){bm=await new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ko;im.src=URL.createObjectURL(file)})}
+const w=bm.width||bm.naturalWidth,hh=bm.height||bm.naturalHeight,k=Math.min(1,1200/Math.max(w,hh)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(hh*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return c}
+function cropPhoto(file){return new Promise(async res=>{let src;try{src=await toCanvas(file)}catch(e){res(null);return}
+const V=260,base=V/Math.min(src.width,src.height);let z=1,ox=0,oy=0;
+const m=document.createElement("div");m.style.cssText="position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px";
+m.innerHTML=`<div style="background:var(--bg);color:var(--fg);border-radius:16px;padding:16px;width:100%;max-width:340px;text-align:center"><b>Recadrer la photo</b><p class="mut" style="margin:4px 0 10px">Fais glisser la photo, et zoome avec le curseur ou avec deux doigts.</p>
+<div id="cv" style="width:${V}px;height:${V}px;margin:0 auto;border-radius:50%;overflow:hidden;position:relative;touch-action:none;background:#000;outline:3px solid var(--ac)"></div>
+<input id="cz" type="range" min="1" max="4" step="0.01" value="1" style="width:100%;margin:14px 0 8px"><div class="row"><button id="cno">Annuler</button><button class="p" id="cok">Valider</button></div></div>`;
+document.body.appendChild(m);const cv=m.querySelector("#cv");src.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0;max-width:none";cv.appendChild(src);
+const clamp=()=>{const W=src.width*base*z,H=src.height*base*z;ox=Math.min(0,Math.max(V-W,ox));oy=Math.min(0,Math.max(V-H,oy))},
+apply=()=>{clamp();src.style.width=src.width*base*z+"px";src.style.height=src.height*base*z+"px";src.style.transform="translate("+ox+"px,"+oy+"px)"},
+zoomTo=(nz,cx,cy)=>{nz=Math.min(4,Math.max(1,nz));const f=nz/z;ox=cx-(cx-ox)*f;oy=cy-(cy-oy)*f;z=nz;m.querySelector("#cz").value=z;apply()};
+ox=(V-src.width*base)/2;oy=(V-src.height*base)/2;apply();
+const P=new Map();let pd=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);pd=0};
+cv.onpointermove=e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId),n=[e.clientX,e.clientY];
+if(P.size===1){ox+=n[0]-o[0];oy+=n[1]-o[1];P.set(e.pointerId,n);apply()}
+else if(P.size===2){P.set(e.pointerId,n);const [p,q]=[...P.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(pd)zoomTo(z*d/pd,V/2,V/2);pd=d}};
+cv.onpointerup=cv.onpointercancel=e=>{P.delete(e.pointerId);pd=0};
+m.querySelector("#cz").oninput=e=>zoomTo(+e.target.value,V/2,V/2);
+m.querySelector("#cno").onclick=()=>{m.remove();res(null)};
+m.querySelector("#cok").onclick=()=>{const s=base*z,c=document.createElement("canvas");c.width=c.height=128;c.getContext("2d").drawImage(src,-ox/s,-oy/s,V/s,V/s,0,0,128,128);m.remove();res(c.toDataURL("image/jpeg",.85))}})}
 function pickPhoto(id,cb){const i=document.createElement("input");i.type="file";i.accept="image/*";i.style.display="none";document.body.appendChild(i);
-i.onchange=async()=>{const f=i.files[0];i.remove();if(!f)return;try{const d=await photoOf(f),p=PR.list.find(x=>x.id===id);p.photo=d;savePR();cb()}catch(e){note("Photo illisible.")}};i.click()}
+i.onchange=async()=>{const f=i.files[0];i.remove();if(!f)return;try{const d=await cropPhoto(f);if(!d)return;const p=PR.list.find(x=>x.id===id);p.photo=d;savePR();cb()}catch(e){note("Photo illisible.")}};i.click()}
 function loadS(id){if(id===PR.cur)return S;try{const o=JSON.parse(localStorage.getItem(pkOf(id))||"null");if(o&&Array.isArray(o.tunes))return{tunes:o.tunes,sets:o.sets||[]}}catch(e){}return{tunes:[],sets:[]}}
 function mkProfile(name,tunes){const id="p"+Date.now().toString(36)+Math.floor(Math.random()*99),now=Date.now();
 const T=tunes.map((t,i)=>({...t,id:now+i+Math.random(),stars:0,lvl:0,learn:false,added:now}));
