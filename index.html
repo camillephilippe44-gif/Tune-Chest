@@ -114,7 +114,7 @@ guitar:{n:"Guitare",h:[0,1,.5,.25,.13,.06,.03],a:.003,pk:.22,k:"d",tau:p=>Math.m
 flute:{n:"Flûte",h:[0,1,.12,.04,.02],a:.07,pk:.24,k:"s",r:.08,vib:9},
 trumpet:{n:"Trompette",h:[0,.8,1,.95,.9,.8,.65,.5,.4,.3,.22,.15,.1],a:.03,pk:.075,k:"s",r:.05,ov:1.45,sc:40,ff:1500,fq:1.4,fg:10,lp:6000},
 trombone:{n:"Trombone",h:[0,1,.95,.75,.6,.45,.32,.22,.15,.1],a:.06,pk:.09,k:"s",r:.07,ov:1.3,sc:30,sh:-12,ff:750,fq:1.2,fg:9,lp:3800},
-bodhran:{n:"Bodhrán (toujours la même note 😄)",h:[0,1,.45,.3,.12,.06,.03],a:.002,pk:.32,k:"d",fix:43,pd:500,nz:.22,tau:()=>.1,ff:180,fq:1.5,fg:6,lp:1800}};
+bodhran:{n:"Bodhrán",h:[0,1,.45,.3,.12,.06,.03],a:.002,pk:.32,k:"d",fix:43,pd:500,nz:.22,tau:()=>.1,ff:180,fq:1.5,fg:6,lp:1800}};
 function play(abcs,hl){stopA();unlockAudio();try{const C=ctx=new(window.AudioContext||window.webkitAudioContext)();try{C.resume()}catch(e){}const ev=[];let off=0;
 for(const abc of abcs){const seq=ABCJS.renderAbc("*",abc)[0].setUpAudio({});let end=0;
 seq.tracks.forEach(tr=>tr.forEach(e=>{if(e.cmd==="note"){ev.push({s:off+e.start,d:e.duration,p:e.pitch});end=Math.max(end,e.start+e.duration)}}));off+=end+.25}
