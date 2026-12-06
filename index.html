@@ -157,7 +157,7 @@ src:()=>sel("fsrc",oo("",F.src,"Toutes sources")+ss.map(x=>oo(x,F.src,esc(x))).j
 g:()=>sel("fg",[["rhythm","Grouper : rythme"],["added","Grouper : date d’ajout"],["diff","Grouper : difficulté"],["pop","Grouper : notoriété"],["key","Grouper : tonalité"],["stars","Grouper : note"],["bars","Grouper : mesures"],["parts","Grouper : parties"],["src","Grouper : source"],["lvl","Grouper : niveau"],["","Sans groupe"]].map(([v,l])=>oo(v,F.g,l)).join("")),
 o:()=>sel("fo",[["title","Tri : titre (A-Z)"],["added","Tri : ajoutés récemment d’abord"],["oldest","Tri : ajoutés il y a longtemps d’abord"],["stars","Tri : meilleure note"],["lvl","Tri : meilleur niveau"]].map(([v,l])=>oo(v,F.o,l)).join(""))};
 const shown=OPT.filter(([k])=>FV.has(k)&&O[k]()),hid=OPT.filter(([k])=>!FV.has(k)&&O[k]());
-$("v").innerHTML=`<div class="row"><input id="q" placeholder="Rechercher un titre" value="${esc(F.q)}"></div>
+$("v").innerHTML=`<div class="row"><input id="q" placeholder="Rechercher un titre" value="${esc(F.q)}"><button id="freset" style="flex:none" title="Réinitialiser tous les filtres">↺ Réinit.</button></div>
 <div class="row">${O.o()}</div>${tab==="learn"?`<div class="row">${O.wip()}</div>`:""}
 <div class="row"><select id="fr">${opts(rs,F.r,"Tous rythmes")}</select><select id="fk">${opts(ks,F.k,"Toutes tonalités")}</select></div>
 <div class="row">${O.g()}<select id="fd">${oo("",F.d,"Ajoutés : toutes dates")}${oo("1",F.d,"Aujourd’hui")}${oo("7",F.d,"7 derniers jours")}${oo("30",F.d,"30 derniers jours")}${oo("365",F.d,"12 derniers mois")}</select></div>
@@ -166,6 +166,7 @@ ${hid.length?`<div class="row"><button id="fadd">＋ Ajouter un filtre</button><
 <div id="list"></div>`;
 $("q").oninput=e=>{F.q=e.target.value;list()};$("fr").onchange=e=>{F.r=e.target.value;list()};$("fk").onchange=e=>{F.k=e.target.value;list()};
 Object.entries(FID).forEach(([k,id])=>{const e=$(id);if(e)e.onchange=ev=>{F[k]=ev.target.value;list()}});
+$("freset").onclick=()=>{F={...F,q:"",r:"",k:"",s:"",n:"",p:"",src:"",lv:"",d:"",pop:"",diff:"",wip:"",g:"rhythm",o:"title"};fmenu=false;vCat();note("Filtres réinitialisés.")};
 if($("fadd"))$("fadd").onclick=()=>{fmenu=!fmenu;vCat()};
 document.querySelectorAll("[data-fadd]").forEach(b=>b.onclick=()=>{FV.add(b.dataset.fadd);fmenu=false;saveFV();vCat()});
 document.querySelectorAll("[data-frm]").forEach(b=>b.onclick=()=>{const k=b.dataset.frm;FV.delete(k);F[k]=FDEF[k];saveFV();vCat()});
