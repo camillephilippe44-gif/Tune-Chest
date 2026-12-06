@@ -38,7 +38,7 @@ nav button{white-space:normal;padding:8px 4px;font-size:14px;line-height:1.25}
 a{color:var(--ac)}#msg{position:sticky;top:0;color:var(--ac);min-height:20px;font-size:14px}
 </style></head><body><main>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative"><h1 style="flex:1 1 auto;min-width:0">🎻 Tune Chest</h1><button id="prof" aria-label="Profils" style="flex:none;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 10px;border-radius:20px;font-size:14px"></button><button id="gear" aria-label="Réglages / Settings" style="flex:none;padding:2px 8px;font-size:22px;background:none;border:none;color:var(--mut)">⚙️</button>
-<div id="menu" hidden style="position:absolute;right:0;top:100%;z-index:20;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px;min-width:160px;box-shadow:0 4px 14px rgba(0,0,0,.25)"><div class="mut" style="margin:0 4px 6px">🌐 Langue / Language</div><button id="lfr" style="width:100%;text-align:left;margin-bottom:4px"></button><button id="len" style="width:100%;text-align:left"></button><div class="mut" style="margin:10px 4px 6px">🔊 Son de lecture</div><select id="insel" style="width:100%"></select><div class="mut" style="margin:10px 4px 6px">⚙️ Données</div><button id="dbopen" style="width:100%;text-align:left">🗄 Bases de données</button></div></div>
+<div id="menu" hidden style="position:absolute;right:0;top:100%;z-index:20;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px;min-width:160px;box-shadow:0 4px 14px rgba(0,0,0,.25)"><div class="mut" style="margin:0 4px 6px">🌐 Langue / Language</div><button id="lfr" style="width:100%;text-align:left;margin-bottom:4px"></button><button id="len" style="width:100%;text-align:left"></button><div class="mut" style="margin:10px 4px 6px">🔊 Son de lecture</div><select id="insel" style="width:100%"></select><div class="mut" style="margin:10px 4px 6px">⚙️ Données</div><button id="dbopen" style="width:100%;text-align:left">🗄 Bases de données</button><div class="mut" style="margin:10px 4px 6px">🧪 Bêta</div><div class="mut" id="verl" style="margin:0 4px 6px"></div><button id="refapp" style="width:100%;text-align:left">🔄 Actualiser l’appli</button></div></div>
 <nav id="nav"></nav><div id="msg"></div><div id="v"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/abcjs/6.2.3/abcjs-basic-min.js" crossorigin="anonymous"></script>
@@ -618,6 +618,10 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
+const APPV="tc-v36";
+async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
+$("refapp").onclick=refreshApp;
+$("gear").addEventListener("click",async()=>{const el=$("verl");if(!el)return;el.textContent="Version installée : "+APPV.replace("tc-","");try{const t=await(await fetch("sw.js?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/V="(tc-v\d+)"/);if(m)el.textContent="Version installée : "+APPV.replace("tc-","")+" · dernière : "+m[1].replace("tc-",""),m[1]!==APPV&&(el.textContent+=" → touche Actualiser")}catch(e){}});
 $("dbopen").onclick=()=>{$("menu").hidden=true;openDb()};
 /* ===== sauvegardes automatiques internes (IndexedDB) ===== */
 async function snapList(){try{const d=await dbOpen();return await new Promise((res,rej)=>{const q=d.transaction("snap").objectStore("snap").getAll();q.onsuccess=()=>res(q.result.filter(x=>(x.p||"main")===PR.cur).sort((a,b)=>b.k-a.k));q.onerror=()=>rej(q.error)})}catch(e){return[]}}
@@ -691,7 +695,7 @@ let mig=0;S.tunes.forEach(t=>{const n=fixT(t.title||"");if(n&&n!==t.title){t.tit
 profLbl();$("prof").onclick=openProf;
 setLang(LANG);
 
-if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}));
 dbAll();setTimeout(snapAuto,3000);document.addEventListener("visibilitychange",()=>{if(document.hidden)snapAuto()});
 const CX=["q","st","sq","fq"];
 function cxDeco(){CX.forEach(id=>{const i=document.getElementById(id);if(!i||i.dataset.cx)return;i.dataset.cx=1;const p=i.parentNode;p.style.position="relative";i.style.paddingRight="36px";const b=document.createElement("button");b.type="button";b.textContent="✕";b.setAttribute("aria-label","Effacer");b.style.cssText="position:absolute;right:6px;top:50%;transform:translateY(-50%);flex:none;width:28px;height:28px;padding:0;border-radius:50%;background:var(--bd);border:none;color:var(--fg);line-height:1;font-size:14px";b.hidden=!i.value;b.onclick=()=>{i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));b.hidden=true;i.focus()};i.addEventListener("input",()=>{b.hidden=!i.value});i.after(b)})}
