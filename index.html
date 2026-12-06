@@ -130,7 +130,7 @@ if(i>=ev.length&&pos>=off){clearInterval(timer);hlClear();setTimeout(()=>{if(ctx
 timer=setInterval(tick,30);tick();
 }catch(e){note("Lecture audio indisponible sur cet appareil.")}}
 /* vues */
-let tab="cat",open=null,OG=new Set(),addTo=null,F={q:"",r:"",k:"",g:"rhythm",s:"",o:"title",n:"",p:"",src:"",lv:"",d:"",pop:"",diff:""},draft={name:"",ids:[]};
+let tab="cat",open=null,OG=new Set(),addTo=null,trT=null,F={q:"",r:"",k:"",g:"rhythm",s:"",o:"title",n:"",p:"",src:"",lv:"",d:"",pop:"",diff:""},draft={name:"",ids:[]};
 const TABS=[["cat","🎶 Catalogue"],["sets","🎼 Suites"],["learn","📚 À apprendre"],["add","➕ Ajouter"],["rnd","🎲 Aléatoire"],["cmp","📤 Exporter & comparer"]];
 function nav(){$("nav").innerHTML=TABS.map(([i,l])=>`<button class="${tab===i?"on":""}" data-t="${i}">${l}${i==="learn"&&S.tunes.some(t=>t.learn)?" ("+S.tunes.filter(t=>t.learn).length+")":""}</button>`).join("");
 $("nav").onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;stopA();show()}}}
@@ -181,6 +181,13 @@ if(a==="pop"){const t=find(id),n=+ev.target.dataset.n;t.pop=t.pop===n?0:n;save()
 if(a==="lvl"){const t=find(id),n=+ev.target.dataset.n;t.lvl=t.lvl===n?0:n;if(t.lvl>0)t.learn=false;save();nav();list();return}
 if(a==="disco"){disco(id);return}
 if(a==="toset"){addTo=addTo===id?null:id;list();return}
+if(a==="tr"){trT=trT===id?null:id;list();return}
+if(a==="trok"){const t=find(id),k=$("trsel").value;if(!k){note("Choisis la tonalité.");return}
+let r;try{r=transposeAbc(t.abc,k)}catch(e){note(e.message);return}
+const n=parse(r.abc)[0];if(!n){note("Transposition impossible.");return}
+if(S.tunes.some(x=>x.abc&&norm(x.title)===norm(t.title)&&x.key===n.key)){note("Ce morceau existe déjà en "+n.key+".");return}
+Object.assign(n,{title:t.title,rhythm:t.rhythm!=="?"?t.rhythm:n.rhythm,src:t.src||n.src,tsid:t.tsid,pop:t.pop||0,diff:t.diff||0});if(t.src===undefined)delete n.src;
+S.tunes.push(n);save();trT=null;nav();list();toast("Morceau transposé ajouté",n.title+" · "+n.key);return}
 if(a==="tsok"){const t=find(id),v=$("tsel").value;
 if(v==="new"){S.sets.push({name:t.title,ids:[String(t.id)],cat:t.rhythm==="?"?"medley":t.rhythm,t:Date.now()});note("Suite créée avec ce morceau.")}
 else{const s=S.sets[+v];if(s.ids.some(x=>String(x)===String(t.id))){note("Déjà dans cette suite.");return}s.ids.push(String(t.id));note("Ajouté à « "+s.name+" ».")}
@@ -201,10 +208,47 @@ function popRow(t){return`<div class="mut">Notoriété : qui le connaît ?</div>
 function lvRow(t){return`<div class="mut">Niveau</div><div class="row">${[1,2,3].map(n=>`<button class="${t.lvl===n?"p":""}" data-a="lvl" data-n="${n}">${LV[n]} ${NM[n]}</button>`).join("")}</div>`}
 function fields(t){const RH=[...RO,"barndance","waltz","strathspey","march","?"],[k1,k2]=(t.key||"?").split(" "),so=(arr,cur,f,lab)=>`<select data-f="${f}">${(arr.includes(cur)?arr:[...arr,cur]).map(x=>`<option value="${esc(x)}" ${x===cur?"selected":""}>${esc(lab?lab(x):x)}</option>`).join("")}</select>`;
 return`<div class="row"><label class="mut">Rythme<br>${so(RH,t.rhythm,"rhythm",x=>x==="?"?"non précisé":x)}</label><label class="mut">Tonalité<br>${so(["?",...TON],k1||"?","tonic",x=>x==="?"?"—":x)} ${so(MODES,k2||"maj","mode")}</label></div><div class="row"><label class="mut">Parties<br>${so(["?","1","2","3","4","5","6","7","8"],String(t.parts||"?"),"parts")}</label><label class="mut">Mesures<br><input type="number" inputmode="numeric" min="1" max="200" data-f="bars" value="${t.bars||""}" style="width:80px"></label>${t.abc?`<button data-a="recalc">↺ Recalculer</button>`:""}</div>`}
+/* ===== transposition ABC ===== */
+const T_NAT=[0,2,4,5,7,9,11],T_LET="CDEFGAB",T_FB={C:0,G:1,D:2,A:3,E:4,B:5,F:-1},T_MODE={maj:0,ion:0,mix:-1,dor:-2,min:-3,aeo:-3,m:-3,phr:-4,lyd:1,loc:-5},T_SH="FCGDAEB",T_FL="BEADGCF";
+const T_TONICS=["C","C#","Db","D","Eb","E","F","F#","Gb","G","Ab","A","Bb","B"];
+function ksOf(f){const a=[0,0,0,0,0,0,0];if(f>=0)for(let i=0;i<7;i++)a[T_LET.indexOf(T_SH[i])]+=Math.floor((f+6-i)/7);else for(let i=0;i<7;i++)a[T_LET.indexOf(T_FL[i])]-=Math.floor((-f+6-i)/7);return a}
+function parseK(line){const m=/^K:\s*([A-Ga-g])([#b]?)(\s*)([A-Za-z]*)\s*(%.*)?$/.exec(line.trim());if(!m)return null;
+const w=m[4],mk=w===""?"maj":(w.toLowerCase()==="m"?"m":w.slice(0,3).toLowerCase());if(!(mk in T_MODE))return null;
+const L=m[1].toUpperCase(),acc=m[2]==="#"?1:m[2]==="b"?-1:0;return{L,acc,sp:m[3],word:w,tf:T_FB[L]+7*acc,f:T_FB[L]+7*acc+T_MODE[mk]}}
+function transposeAbc(abc,tgt){const lines=abc.replace(/\r/g,"").split("\n"),ki=lines.findIndex(l=>/^K:/.test(l));
+if(ki<0)throw new Error("Pas de tonalité (K:) dans l’ABC.");const sk=parseK(lines[ki]);if(!sk)throw new Error("Tonalité non standard : transposition impossible.");
+const tm=/^([A-G])([#b]?)$/.exec(tgt);if(!tm)throw new Error("Tonalité cible inconnue.");const tL=tm[1],tacc=tm[2]==="#"?1:tm[2]==="b"?-1:0,
+tf=T_FB[tL]+7*tacc+(sk.f-sk.tf),sS=(T_NAT[T_LET.indexOf(sk.L)]+sk.acc+120)%12,tS=(T_NAT[T_LET.indexOf(tL)]+tacc+120)%12;
+let s=(tS-sS+12)%12;if(s>6)s-=12;const l0=(T_LET.indexOf(tL)-T_LET.indexOf(sk.L)+7)%7,dl=s>=0?l0:(l0===0?0:l0-7),sKs=ksOf(sk.f),tKs=ksOf(tf),flat=tf<0;
+const SH=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],FL=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"],nm=x=>(flat?FL:SH)[((x%12)+12)%12];
+const chord=t=>{const m=/^([A-G])([#b]?)([^\/]*)(?:\/([A-G])([#b]?))?$/.exec(t);if(!m||!/^(?:m|maj|min|dim|aug|sus|add|M|\d|[()#b+\-°ø])*$/.test(m[3]))return t;
+const r=(L,a)=>nm(T_NAT[T_LET.indexOf(L)]+(a==="#"?1:a==="b"?-1:0)+s);return r(m[1],m[2])+m[3]+(m[4]?"/"+r(m[4],m[5]):"")};
+const AC={2:"^^",1:"^",0:"=",[-1]:"_",[-2]:"__"},EX={"^^":2,"^":1,"=":0,"__":-2,"_":-1};let cS=new Map(),cT=new Map();
+const line=str=>{let o="",i=0;while(i<str.length){const c=str[i];
+if(c==="%"){o+=str.slice(i);break}
+if(c==='"'){const j=str.indexOf('"',i+1);if(j<0){o+=str.slice(i);break}o+='"'+chord(str.slice(i+1,j))+'"';i=j+1;continue}
+if(c==="!"){const j=str.indexOf("!",i+1);if(j<0){o+=str.slice(i);break}o+=str.slice(i,j+1);i=j+1;continue}
+if(c==="+"){const j=str.indexOf("+",i+1);if(j>0){o+=str.slice(i,j+1);i=j+1;continue}}
+if(c==="["&&/^\[[A-Za-z]:/.test(str.slice(i,i+3))){const j=str.indexOf("]",i);if(/^\[K:/.test(str.slice(i,i+3)))throw new Error("Changement de tonalité dans le morceau : transposition impossible.");const e=j<0?str.length:j+1;o+=str.slice(i,e);i=e;continue}
+if(c==="|"){cS=new Map();cT=new Map();o+=c;i++;continue}
+const m=/^(\^\^|__|\^|_|=)?([A-Ga-g])([',]*)/.exec(str.slice(i));
+if(m){const L=T_LET.indexOf(m[2].toUpperCase()),oc=(m[2]>="a"?1:0)+(m[3].match(/'/g)||[]).length-(m[3].match(/,/g)||[]).length,key=L+7*oc;
+let a;if(m[1]!==undefined){a=EX[m[1]];cS.set(key,a)}else a=cS.has(key)?cS.get(key):sKs[L];
+const p=60+12*oc+T_NAT[L]+a,d2=7*oc+L+dl,L2=((d2%7)+7)%7,o2=Math.floor(d2/7),a2=p+s-(60+12*o2+T_NAT[L2]),k2=L2+7*o2;
+if(Math.abs(a2)>2)throw new Error("Altération trop complexe : transposition impossible.");
+const imp=cT.has(k2)?cT.get(k2):tKs[L2];let acc="";if(a2!==imp){acc=AC[a2];cT.set(k2,a2)}
+o+=acc+(o2>=1?T_LET[L2].toLowerCase()+"'".repeat(o2-1):T_LET[L2]+",".repeat(-o2));i+=m[0].length;continue}
+o+=c;i++}return o};
+const out=lines.slice();out[ki]="K:"+tgt+(sk.word?sk.sp+sk.word:"");
+for(let n=ki+1;n<lines.length;n++){const l=lines[n];if(/^\s*%/.test(l)||/^[A-Za-z+]:/.test(l)||l.trim()==="")continue;out[n]=line(l)}
+return{abc:out.join("\n"),s}}
+
+const KNAME={C:"Do","C#":"Do#",Db:"Réb",D:"Ré",Eb:"Mib",E:"Mi",F:"Fa","F#":"Fa#",Gb:"Solb",G:"Sol",Ab:"Lab",A:"La",Bb:"Sib",B:"Si"};
+function trPanel(t){const cur=(t.key||"").split(" ")[0];return`<div class="row"><select id="trsel"><option value="">Transposer en…</option>${T_TONICS.filter(k=>k!==cur).map(k=>`<option value="${k}">${k} (${KNAME[k]})</option>`).join("")}</select><button class="p" data-a="trok">Créer la copie</button></div><p class="mut">Crée une copie du morceau dans la nouvelle tonalité (même titre, partition transposée). L’original reste inchangé.</p>`}
 function tsPanel(t){const ok=S.sets.map((s,i)=>({s,i,c:setCat(s)})); 
 return`<div class="row"><select id="tsel"><option value="new">🆕 Nouvelle suite</option>${ok.map(x=>`<option value="${x.i}">${esc(x.s.name)} · ${esc(catLbl(x.c))}</option>`).join("")}</select><button class="p" data-a="tsok">OK</button></div>`}
 function card(t){const o=String(t.id)===String(open);return`<div class="card" data-id="${t.id}"><div class="t">${esc(t.title)}</div><span class="tag">${esc(t.rhythm)}</span><span class="tag">${esc(t.key)}</span>${t.bars?`<span class="tag">${t.bars} mes.</span>`:""}${t.parts?`<span class="tag">${t.parts} parties</span>`:""}${t.learn?`<span class="tag">📚 à apprendre</span>`:""}${t.pop?`<span class="tag">${POPL[t.pop]}</span>`:""}${t.diff?`<span class="tag">${DIFL[t.diff]}</span>`:""}${t.lvl?`<span class="st"> ${LV[t.lvl]}</span>`:""}${t.stars?`<span class="st"> ${"★".repeat(t.stars)}</span>`:""}`+
-(o?`${t.abc?`<div class="score" id="sc${t.id}"></div><div class="row"><button class="p tg" data-a="play" data-l="▶ Écouter">▶ Écouter</button><label class="mut">Tempo <b class="bv">${BPM}</b> <input type="range" id="bpm${t.id}" min="60" max="300" value="${BPM}"></label></div>`:`<p class="mut">Pas encore d’ABC : <a target="_blank" rel="noopener" href="https://thesession.org/tunes/search?q=${encodeURIComponent(t.title)}">chercher sur The Session ↗</a>, puis colle-le dans Ajouter (même titre : il sera rattaché).</p>`}<div class="mut">Préférence</div><div>${[1,2,3,4,5].map(n=>`<button class="star ${n<=(t.stars||0)?"on":""}" data-a="star" data-n="${n}">★</button>`).join("")}</div>${lvRow(t)}${popRow(t)}${diffRow(t)}<div class="row"><button data-a="learn">${t.learn?"✓ Je le connais":"📚 À apprendre"}</button>${t.abc?`<button data-a="toset">➕ Ajouter à une suite</button>`:""}<button data-a="disco">💿 Discographie</button></div>${addTo===String(t.id)&&t.abc?tsPanel(t):""}${fields(t)}<p class="mut">${t.src?"Source : "+esc(t.src)+" · ":""}Ajouté le ${new Date(t.added||0).toLocaleDateString("fr-FR")}</p>${t.abc?`<textarea readonly>${esc(t.abc)}</textarea>`:""}<div class="row"><button data-a="del">Supprimer</button></div>`:"")+`</div>`}
+(o?`${t.abc?`<div class="score" id="sc${t.id}"></div><div class="row"><button class="p tg" data-a="play" data-l="▶ Écouter">▶ Écouter</button><label class="mut">Tempo <b class="bv">${BPM}</b> <input type="range" id="bpm${t.id}" min="60" max="300" value="${BPM}"></label></div>`:`<p class="mut">Pas encore d’ABC : <a target="_blank" rel="noopener" href="https://thesession.org/tunes/search?q=${encodeURIComponent(t.title)}">chercher sur The Session ↗</a>, puis colle-le dans Ajouter (même titre : il sera rattaché).</p>`}<div class="mut">Préférence</div><div>${[1,2,3,4,5].map(n=>`<button class="star ${n<=(t.stars||0)?"on":""}" data-a="star" data-n="${n}">★</button>`).join("")}</div>${lvRow(t)}${popRow(t)}${diffRow(t)}<div class="row"><button data-a="learn">${t.learn?"✓ Je le connais":"📚 À apprendre"}</button>${t.abc?`<button data-a="toset">➕ Ajouter à une suite</button>`:""}<button data-a="tr">🎼 Transposer</button><button data-a="disco">💿 Discographie</button></div>${addTo===String(t.id)&&t.abc?tsPanel(t):""}${trT===String(t.id)&&t.abc?trPanel(t):""}${fields(t)}<p class="mut">${t.src?"Source : "+esc(t.src)+" · ":""}Ajouté le ${new Date(t.added||0).toLocaleDateString("fr-FR")}</p>${t.abc?`<textarea readonly>${esc(t.abc)}</textarea>`:""}<div class="row"><button data-a="del">Supprimer</button></div>`:"")+`</div>`}
 /* ===== Bases de recherche (IndexedDB) : The Session, Norbeck, autres ===== */
 const TS_URL="https://raw.githubusercontent.com/adactio/TheSession-data/main/json/tunes.json";
 let DBH=null,DBI=null;
