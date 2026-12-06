@@ -462,12 +462,14 @@ ${sts.length?`<div class="row"><select id="sfs"><option value="">Tous styles</op
 <div class="row"><button class="p" id="ss">Enregistrer la suite</button>${draft.edit!==undefined?`<button id="sx">Annuler</button>`:""}</div></div>
 <h3>Mes suites (${S.sets.length})</h3>
 <div class="row"><label class="mut" style="flex:1 1 auto">📥 Importer une suite reçue<br><input type="file" id="shf"></label></div>
+<div class="row"><button id="fpb">👥 Copier une suite d’un autre profil</button></div>
 <div class="row"><select id="fcx"><option value="">Tous les répertoires</option>${ctxList().map(c=>`<option value="${esc(c)}" ${SF.c===c?"selected":""}>${esc(c)}</option>`).join("")}<option value="__none" ${SF.c==="__none"?"selected":""}>Sans répertoire</option></select><button id="cxm" style="flex:none">⚙ Répertoires</button></div>
 <div class="row"><input id="fq" placeholder="🔍 Chercher une suite ou un morceau" value="${esc(SF.q)}"></div>
 <div class="row"><select id="fgs"><option value="cat" ${SF.g==="cat"?"selected":""}>Grouper : catégorie</option><option value="" ${SF.g===""?"selected":""}>Sans groupe</option></select><select id="fos">${[["name","Tri : nom"],["recent","Tri : récentes"],["bars","Tri : mesures"],["n","Tri : nb de morceaux"]].map(([v,l])=>`<option value="${v}" ${SF.o===v?"selected":""}>${l}</option>`).join("")}</select></div>
 <div id="slist"></div>
 <div class="row"><button id="stp">■ Stop</button><label class="mut">Tempo <b class="bv">${BPM}</b> <input type="range" id="sbpm" min="60" max="300" value="${BPM}"></label></div>`;
 $("sn").oninput=e=>draft.name=e.target.value;
+$("fpb").onclick=openFromProf;
 $("shf").onchange=async e=>{const f=e.target.files[0];if(!f)return;let o=null;try{o=JSON.parse(await f.text())}catch(x){}
 if(!o||!Array.isArray(o.tunes)||!Array.isArray(o.sets)||!o.sets.length){note("Ce fichier n’est pas une suite Tune Chest.");e.target.value="";return}
 const n0=S.sets.length;impBackup(o);if(S.sets.length===n0)note("Cette suite est déjà dans ton catalogue.");e.target.value=""};
@@ -532,6 +534,18 @@ if($("xk"))$("xk").onchange=e=>{EX.fixk=e.target.checked;rEx()};
 $("xcopy").onclick=async()=>{const t=exBuild().txt;if(!t){note("Rien à exporter.");return}try{await navigator.clipboard.writeText(t);note("Copié.")}catch(e){$("xta").select();note("Sélectionné : copie-le à la main.")}};
 $("xsave").onclick=async()=>{const t=exBuild().txt;if(!t){note(EX.scope==="some"?"Choisis au moins une suite.":"Rien à exporter.");return}
 const ok=await saveFile("tune-chest-"+(EX.scope==="all"?"catalogue":"suites")+(EX.fmt==="json"?".json":".txt"),t);note(ok?"Fichier prêt.":"Enregistrement impossible : copie le texte.")}}
+function openFromProf(){const others=PR.list.filter(x=>x.id!==PR.cur);if(!others.length){note("Il n’y a pas d’autre profil. Crées-en un avec la pastille en haut.");return}
+const m=document.createElement("div");m.style.cssText="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
+let cur=others[0].id;const rd=id=>{try{return JSON.parse(localStorage.getItem(pkOf(id))||"{}")}catch(e){return{}}};
+const draw=()=>{const D=rd(cur),L=D.sets||[];m.innerHTML=`<div style="background:var(--bg);color:var(--fg);width:100%;max-width:720px;max-height:85vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 14px calc(20px + env(safe-area-inset-bottom,0px))"><div class="row" style="align-items:center;margin-top:0"><b style="flex:1 1 auto">👥 Suites d’un autre profil</b><button id="fpx" style="flex:none">✕</button></div>
+<p class="mut">Copie une suite d’un autre profil vers « ${esc((PR.list.find(x=>x.id===PR.cur)||{}).name||"")} ». Ses morceaux (avec partitions) sont copiés aussi, sans doublon si tu les as déjà.</p>
+<div class="row"><select id="fps">${others.map(x=>`<option value="${esc(x.id)}" ${x.id===cur?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+${L.map((z,i)=>`<div class="card" style="padding:8px 10px"><div style="display:flex;align-items:center;gap:8px"><div style="flex:1 1 auto"><b>${esc(z.name)}</b><div class="mut">${z.ids.map(id=>esc(((D.tunes||[]).find(t=>String(t.id)===String(id))||{}).title||"?")).join(" → ")}</div></div><button class="p" data-fpc="${i}" style="flex:none">Copier</button></div></div>`).join("")||`<p class="mut">Ce profil n’a pas encore de suite.</p>`}</div>`;
+m.querySelector("#fpx").onclick=()=>m.remove();m.querySelector("#fps").onchange=e=>{cur=e.target.value;draw()};
+m.querySelectorAll("[data-fpc]").forEach(b=>b.onclick=()=>{const z=L[+b.dataset.fpc],seen=new Set(),tunes=[];z.ids.forEach(id=>{const t=(D.tunes||[]).find(x=>String(x.id)===String(id));if(t&&!seen.has(String(t.id))){seen.add(String(t.id));tunes.push(t)}});
+const n0=S.sets.length;impBackup({app:"tune-chest",v:2,tunes:tunes.map(t=>({id:String(t.id),title:t.title,rhythm:t.rhythm,key:t.key,parts:t.parts||0,bars:t.bars||0,src:t.src||"",sty:t.sty||"",comp:t.comp||"",abc:t.abc||""})),sets:[{name:z.name,ids:z.ids.map(String),ctx:z.ctx||[]}]});
+if(S.sets.length===n0)note("Cette suite est déjà dans ton profil.");else{m.remove();show()}})};
+m.onclick=e=>{if(e.target===m)m.remove()};document.body.appendChild(m);draw()}
 function impBackup(o){const sg=t=>norm(t.title)+t.key+(t.abc||"").replace(/^[XI]:.*$/mg,"").replace(/\s+/g,"");const have=new Map(S.tunes.map(t=>[sg(t),t])),map={};let c=0,cs=0;
 o.tunes.forEach(x=>{const t={id:Date.now()+Math.random(),title:fixT(x.title||"Sans titre"),rhythm:x.rhythm||"?",key:x.key||"?",abc:x.abc||"",parts:x.parts||0,bars:x.bars||0,src:x.src||"",stars:x.stars||0,lvl:x.lvl||0,pop:x.pop||0,diff:x.diff||0,sty:x.sty||"",comp:x.comp||"",wip:!!x.wip,note:x.note||"",added:x.added||0,learn:!!x.learn,ctx:Array.isArray(x.ctx)?x.ctx:[]},s=sg(t);
 (t.ctx||[]).forEach(c=>{if(!S.ctx.includes(c))S.ctx.push(c)});if(have.has(s)){map[x.id]=have.get(s).id;const h=have.get(s);h.ctx=[...new Set([...(h.ctx||[]),...t.ctx])];if(t.sty&&!h.sty)h.sty=t.sty;if(t.comp&&!h.comp)h.comp=t.comp}else{S.tunes.push(t);have.set(s,t);map[x.id]=t.id;c++}});
@@ -639,7 +653,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v43";
+const APPV="tc-v44";
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
