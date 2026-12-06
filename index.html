@@ -413,11 +413,11 @@ function vSets(){
 const rs=[...new Set(S.tunes.filter(t=>t.abc&&t.rhythm!=="?").map(t=>t.rhythm))].sort((a,b)=>rk(a)-rk(b)||a.localeCompare(b)),ks=[...new Set(S.tunes.filter(t=>t.abc&&t.key!=="?").map(t=>t.key))].sort();
 draft.q=draft.q||"";draft.fr=draft.fr||"";draft.fk=draft.fk||"";
 $("v").innerHTML=`<div class="card"><b>${draft.edit!==undefined?"✏ Modifier la suite":"🎼 Nouvelle suite"}</b>
-<div class="row"><input id="sn" placeholder="Nom (facultatif : sinon titres séparés par /)" value="${esc(draft.name)}"></div>
 <div class="mut">Répertoire (où tu la joues)</div><div class="row" id="sctx" style="gap:6px">${ctxChips(draft.ctx||[],"data-cxd")}</div>
 <div class="row"><input id="sq" placeholder="🔍 Chercher un morceau à ajouter" value="${esc(draft.q)}"></div>
 <div class="row"><select id="sfr"><option value="">Tous rythmes</option>${rs.map(x=>`<option value="${esc(x)}" ${draft.fr===x?"selected":""}>${esc(x)}</option>`).join("")}</select><select id="sfk"><option value="">Toutes tonalités</option>${ks.map(x=>`<option value="${esc(x)}" ${draft.fk===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
 <div id="sres"></div><div id="dr"></div>
+<div class="row"><input id="sn" placeholder="Nom (facultatif : sinon titres séparés par /)" value="${esc(draft.name)}"></div>
 <div class="row"><button class="p" id="ss">Enregistrer la suite</button>${draft.edit!==undefined?`<button id="sx">Annuler</button>`:""}</div></div>
 <h3>Mes suites (${S.sets.length})</h3>
 <div class="row"><select id="fcx"><option value="">Tous les répertoires</option>${ctxList().map(c=>`<option value="${esc(c)}" ${SF.c===c?"selected":""}>${esc(c)}</option>`).join("")}<option value="__none" ${SF.c==="__none"?"selected":""}>Sans répertoire</option></select><button id="cxm" style="flex:none">⚙ Répertoires</button></div>
@@ -428,7 +428,7 @@ $("v").innerHTML=`<div class="card"><b>${draft.edit!==undefined?"✏ Modifier la
 $("sn").oninput=e=>draft.name=e.target.value;
 $("fcx").onchange=e=>{SF.c=e.target.value;rSaved()};$("cxm").onclick=openCtx;
 $("sq").oninput=e=>{draft.q=e.target.value;rRes()};
-$("sfr").onchange=e=>{draft.fr=e.target.value;rRes()};$("sfk").onchange=e=>{draft.fk=e.target.value;rRes()};
+$("sfr").onchange=e=>{draft.fr=e.target.value;draft.fauto=false;rRes()};$("sfk").onchange=e=>{draft.fk=e.target.value;draft.fauto=false;rRes()};
 $("fq").oninput=e=>{SF.q=e.target.value;rSaved()};$("fgs").onchange=e=>{SF.g=e.target.value;rSaved()};$("fos").onchange=e=>{SF.o=e.target.value;rSaved()};
 $("sbpm").oninput=e=>setBpm(e.target.value);$("stp").onclick=stopA;
 if($("sx"))$("sx").onclick=()=>{draft={name:"",ids:[],q:"",fr:"",fk:""};vSets()};
@@ -437,7 +437,7 @@ const ac=autoCat(draft.ids),o={name:draft.name||setName(draft.ids)||catLbl(ac)+"
 if(draft.edit!==undefined&&S.sets[draft.edit]){o.t=S.sets[draft.edit].t||o.t;S.sets[draft.edit]=o}else S.sets.push(o);
 draft={name:"",ids:[],q:"",fr:"",fk:""};save();note("Suite enregistrée.");vSets()};
 $("v").onclick=e=>{const d=(e.target.closest("button")||e.target).dataset;
-if(d.add){draft.ids.push(d.add);if(draft.ids.length===1&&!draft.fr){const t=find(d.add);if(t&&t.rhythm!=="?"){draft.fr=t.rhythm;$("sfr").value=t.rhythm}}draft.q="";$("sq").value="";rRes();rDr()}
+if(d.add){draft.ids.push(d.add);if(draft.ids.length===1&&!draft.fr){const t=find(d.add);if(t&&t.rhythm!=="?"){draft.fr=t.rhythm;draft.fauto=true;$("sfr").value=t.rhythm}}draft.q="";draft.fauto=true;$("sq").value="";rRes();rDr()}
 else if(d.m){const[i,k]=d.m.split(":").map(Number);if(k===0)draft.ids.splice(i,1);else{const j=i+k;if(j>=0&&j<draft.ids.length){const x=draft.ids[i];draft.ids[i]=draft.ids[j];draft.ids[j]=x}}rDr()}
 else if(d.p!==undefined)play(S.sets[+d.p].ids.map(find).filter(Boolean).map(t=>t.abc));
 else if(d.w!==undefined)play(S.sets[+d.w].ids.map(find).filter(t=>t&&t.abc).map(t=>first4(t.abc)));
@@ -448,7 +448,7 @@ else if(d.o!==undefined){const i=+d.o;OS.has(i)?OS.delete(i):OS.add(i);rSaved()}
 else if(d.s!==undefined){S.sets.splice(+d.s,1);OS.clear();save();rSaved()}
 else if(d.e!==undefined){const s=S.sets[+d.e];draft={name:s.name,ids:[...s.ids],ctx:[...(s.ctx||[])],q:"",fr:"",fk:"",edit:+d.e};vSets();scrollTo(0,0)}};
 rRes();rDr();rSaved()}
-function rRes(){const el=$("sres");if(!el)return;if(!draft.q.trim()&&!draft.fr&&!draft.fk){el.innerHTML="";return}const q=norm(draft.q),all=S.tunes.filter(t=>t.abc&&(!draft.fr||t.rhythm===draft.fr)&&(!draft.fk||t.key===draft.fk)&&(!q||norm(t.title).includes(q))&&!draft.ids.some(i=>String(i)===String(t.id))).sort((a,b)=>(b.stars||0)-(a.stars||0)||a.title.localeCompare(b.title));
+function rRes(){const el=$("sres");if(!el)return;if(!draft.q.trim()&&(draft.fauto||(!draft.fr&&!draft.fk))){el.innerHTML="";return}const q=norm(draft.q),all=S.tunes.filter(t=>t.abc&&(!draft.fr||t.rhythm===draft.fr)&&(!draft.fk||t.key===draft.fk)&&(!q||norm(t.title).includes(q))&&!draft.ids.some(i=>String(i)===String(t.id))).sort((a,b)=>(b.stars||0)-(a.stars||0)||a.title.localeCompare(b.title));
 el.innerHTML=(all.slice(0,12).map(t=>`<div style="margin:3px 0"><button data-add="${t.id}" style="width:100%;text-align:left">＋ ${esc(t.title)} <span class="mut">${esc(t.rhythm)} · ${esc(t.key)}${t.bars?" · "+t.bars+" mes.":""}</span></button></div>`).join("")||`<p class="mut">Aucun morceau.</p>`)+(all.length>12?`<p class="mut">… ${all.length-12} autres : précise la recherche.</p>`:"")}
 function rDr(){const el=$("dr");if(!el)return;el.innerHTML=draft.ids.length?`<h3>Dans la suite (${barsOf(draft.ids)} mesures) · ${esc(catLbl(autoCat(draft.ids)))}</h3>`+draft.ids.map((id,i)=>`<div class="mut">${i+1}. ${esc(find(id)?.title||"?")} <button data-m="${i}:-1">↑</button><button data-m="${i}:1">↓</button><button data-m="${i}:0">✕</button></div>`).join(""):""}
 function rSaved(){const el=$("slist");if(!el)return;if(!S.sets.length){el.innerHTML=`<p class="mut">Aucune suite enregistrée.</p>`;return}
