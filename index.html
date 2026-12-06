@@ -38,7 +38,7 @@ nav button{white-space:normal;padding:8px 4px;font-size:14px;line-height:1.25}
 a{color:var(--ac)}#msg{position:sticky;top:0;color:var(--ac);min-height:20px;font-size:14px}
 </style></head><body><main>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative"><h1>🎻 Tune Chest</h1><button id="gear" aria-label="Réglages / Settings" style="flex:none;padding:2px 8px;font-size:22px;background:none;border:none;color:var(--mut)">⚙️</button>
-<div id="menu" hidden style="position:absolute;right:0;top:100%;z-index:20;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px;min-width:160px;box-shadow:0 4px 14px rgba(0,0,0,.25)"><div class="mut" style="margin:0 4px 6px">🌐 Langue / Language</div><button id="lfr" style="width:100%;text-align:left;margin-bottom:4px"></button><button id="len" style="width:100%;text-align:left"></button></div></div>
+<div id="menu" hidden style="position:absolute;right:0;top:100%;z-index:20;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px;min-width:160px;box-shadow:0 4px 14px rgba(0,0,0,.25)"><div class="mut" style="margin:0 4px 6px">🌐 Langue / Language</div><button id="lfr" style="width:100%;text-align:left;margin-bottom:4px"></button><button id="len" style="width:100%;text-align:left"></button><div class="mut" style="margin:10px 4px 6px">⚙️ Données</div><button id="dbopen" style="width:100%;text-align:left">🗄 Bases de données</button></div></div>
 <nav id="nav"></nav><div id="msg"></div><div id="v"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/abcjs/6.2.3/abcjs-basic-min.js" crossorigin="anonymous"></script>
@@ -251,7 +251,7 @@ el.textContent=L.length?L.join("\n"):"Aucune base chargée.";el.style.whiteSpace
 async function tsGo(){const b=$("dbup")||$("dl1");try{await tsUpdate(false);note("Catalogue The Session à jour.");toast("Catalogue The Session à jour","")}catch(e){const s=$("dbst");if(s)s.textContent="Mise à jour impossible (hors ligne ?).";note("Mise à jour impossible (hors ligne ?).")}
 await dbStatus();if($("st"))doSearch()}
 async function doSearch(){const st=$("st");if(!st)return;sq=st.value;const q=sq.trim(),el=$("sres2"),all=await dbAll();
-if(!all.length){el.innerHTML=`<p class="mut">Aucune base chargée. Télécharge d’abord le catalogue The Session (plusieurs dizaines de Mo : utilise le Wi-Fi).</p><div class="row"><button class="p" id="dl1">⬇ Télécharger The Session</button></div>`;$("sfw").innerHTML="";$("dl1").onclick=tsGo;return}
+if(!all.length){el.innerHTML=`<p class="mut">Aucune base chargée. Télécharge le catalogue The Session (plusieurs dizaines de Mo : utilise le Wi-Fi). Gestion des bases : ⚙️ en haut à droite.</p><div class="row"><button class="p" id="dl1">⬇ Télécharger The Session</button></div>`;$("sfw").innerHTML="";$("dl1").onclick=tsGo;return}
 const srcs=[...new Set(all.map(r=>r.src))].sort(),cur=$("sf")?$("sf").value:"";
 if(srcs.length>1&&!$("sf")){$("sfw").innerHTML=`<div class="row"><select id="sf"><option value="">Toutes les bases</option>${srcs.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("")}</select></div>`;$("sf").onchange=()=>{PV=null;doSearch()}}
 if(!q){el.innerHTML="";RES=[];return}
@@ -268,19 +268,11 @@ function vAdd(){$("v").innerHTML=`<div class="card"><b>🔍 Chercher un morceau<
 <textarea id="abc" placeholder="X:1&#10;T:Titre&#10;R:reel&#10;M:4/4&#10;L:1/8&#10;K:Dmaj&#10;..."></textarea>
 <div class="row"><label class="mut">Ou importer un fichier .abc (export « Email all tunes » de TunePal)<br><input type="file" id="fi"></label></div>
 <div class="row"><select id="lr"><option value="?">Rythme (si pas d’ABC)</option>${["reel","jig","hornpipe","polka","slip jig","slide","waltz","barndance"].map(r=>`<option>${r}</option>`).join("")}</select><label class="mut" style="flex:1 1 120px;display:flex;align-items:center;gap:6px"><input type="checkbox" id="lrn"> 📚 À apprendre</label></div>
-<div class="row"><button class="p" id="ok">Ajouter au catalogue</button><button id="ex">Charger un exemple</button></div></div>
-<div class="card"><b>🗄 Bases de données</b><p class="mut" id="dbst"></p>
-<div class="row"><button id="dbup">🔄 Mettre à jour The Session</button></div>
-<div class="row"><label class="mut">Ajouter une base ABC (fichier .abc, .txt ou archive .zip de Norbeck)<br><input type="file" id="nbf" multiple></label></div>
-<p class="mut">The Session : données de thesession.org, mises à jour chaque semaine à l’ouverture de l’appli. Norbeck : à importer toi-même (© Henrik Norbeck).</p></div>`;
+<div class="row"><button class="p" id="ok">Ajouter au catalogue</button><button id="ex">Charger un exemple</button></div></div>`;
 let tmo=null;$("st").oninput=()=>{PV=null;clearTimeout(tmo);tmo=setTimeout(doSearch,120)};
 $("sres2").onclick=e=>{const b=e.target.closest("[data-ra]");if(!b)return;const c=b.closest("[data-ri]"),i=+c.dataset.ri,r=RES[i],a=b.dataset.ra;
 if(a==="pv"){PV=PV===i?null:i;stopA();doSearch()}else if(a==="add"||a==="lrn"){addFromDb(r,a==="lrn");doSearch()}else if(a==="play"){if(b.dataset.pl==="1"){stopA();return}setBpm($("pvb").value);b.dataset.l=b.textContent;play([r.abc],PVT);b.textContent="■ Stop";b.dataset.pl="1"}else if(a==="stop")stopA()};
 $("sres2").oninput=e=>{if(e.target.type==="range")setBpm(e.target.value)};
-$("dbup").onclick=tsGo;
-$("nbf").onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const s=$("dbst");if(s)s.textContent="Traitement…";
-try{const n=await importAbcFiles(fs);note(n+" morceaux importés.");toast(n+" morceaux importés","")}catch(x){note("Import impossible : fichier non reconnu.")}
-e.target.value="";await dbStatus();doSearch()};
 $("ex").onclick=()=>$("abc").value="X:1\nT:Exemple (jig inventée)\nR:jig\nM:6/8\nL:1/8\nK:Gmaj\n|:GAB dBd|gfg dBG|GAB dBd|cBA AGE:|\n|:DGG BGG|DGG B2d|efg fed|cBA AGE:|";
 $("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("abc").value=r.result;$("ok").click()};r.readAsText(f)};
 $("ok").onclick=()=>{const L=$("lrn").checked,txt=$("abc").value.trim();
@@ -295,7 +287,7 @@ if(c===1){const a=added[0];toast(L?"Morceau ajouté à apprendre":"Morceau ajout
 else if(c>1)toast(c+" morceaux ajoutés"+(L?" à apprendre":""),"")
 else toast("Déjà dans le catalogue",n[0].title,false);
 $("abc").value="";$("st").value="";sq=""}
-dbStatus();doSearch()}
+doSearch()}
 
 function vSets(){
 const rs=[...new Set(S.tunes.filter(t=>t.abc&&t.rhythm!=="?").map(t=>t.rhythm))].sort((a,b)=>rk(a)-rk(b)||a.localeCompare(b)),ks=[...new Set(S.tunes.filter(t=>t.abc&&t.key!=="?").map(t=>t.key))].sort();
@@ -434,6 +426,15 @@ ns.forEach(n=>{if(n.parentNode&&n.parentNode.nodeName==="TEXTAREA")return;const 
 root.querySelectorAll("[placeholder]").forEach(e=>{const p=e.getAttribute("placeholder"),v=trNode(p);if(v!==p)e.setAttribute("placeholder",v)})}
 let trBusy=false;const trObs=new MutationObserver(()=>{if(trBusy||LANG!=="en")return;trBusy=true;try{["nav","msg","v"].forEach(id=>trDom($(id)))}finally{setTimeout(()=>{trBusy=false},0)}});
 ["nav","msg","v"].forEach(id=>trObs.observe($(id),{childList:true,subtree:true,characterData:true}));
+function openDb(){const m=document.createElement("div");m.style.cssText="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
+m.innerHTML='<div style="background:var(--bg);color:var(--fg);width:100%;max-width:720px;max-height:85vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 14px calc(20px + env(safe-area-inset-bottom,0px))"><div class="row" style="align-items:center;margin-top:0"><b style="flex:1 1 auto">🗄 Bases de données</b><button id="dbx" style="flex:none">✕</button></div><p class="mut" id="dbst"></p><div class="row"><button class="p" id="dbup">🔄 Mettre à jour The Session</button></div><div class="row"><label class="mut">Ajouter une base ABC (fichier .abc, .txt ou archive .zip de Norbeck)<br><input type="file" id="nbf" multiple></label></div><p class="mut">The Session : données de thesession.org (morceaux et discographies), mises à jour chaque semaine à l’ouverture de l’appli. Norbeck : à importer toi-même (© Henrik Norbeck).</p></div>';
+document.body.appendChild(m);const close=()=>m.remove();m.onclick=e=>{if(e.target===m)close()};m.querySelector("#dbx").onclick=close;
+m.querySelector("#dbup").onclick=tsGo;
+m.querySelector("#nbf").onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const s=$("dbst");if(s)s.textContent="Traitement…";
+try{const n=await importAbcFiles(fs);note(n+" morceaux importés.");toast(n+" morceaux importés","")}catch(x){note("Import impossible : fichier non reconnu.")}
+e.target.value="";await dbStatus();if($("st"))doSearch()};
+dbStatus()}
+$("dbopen").onclick=()=>{$("menu").hidden=true;openDb()};
 function setLang(l){LANG=l;try{localStorage.setItem(KEY+"_lang",l)}catch(e){}document.documentElement.lang=l;menuMark();show()}
 function menuMark(){$("lfr").textContent=(LANG==="fr"?"✓ ":"")+"Français";$("len").textContent=(LANG==="en"?"✓ ":"")+"English"}
 $("gear").onclick=e=>{e.stopPropagation();$("menu").hidden=!$("menu").hidden};
