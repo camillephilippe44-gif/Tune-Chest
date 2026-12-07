@@ -1081,7 +1081,7 @@ function setCat(s){return autoCat(s.ids)}
 const catLbl=c=>c==="medley"?"Medley":c==="?"?"Rythme non précisé":c;
 const setName=ids=>ids.map(id=>find(id)?.title).filter(Boolean).join(" / ");
 const barsOf=ids=>ids.reduce((a,id)=>a+(find(id)?.bars||0),0);
-let SF={q:"",g:"cat",o:"name",c:""},OS=new Set(),XS=new Set();
+let SF={q:"",g:"cat",o:"name",c:""},OS=new Set(),XS=new Set(),OSG=new Set();
 function first4(abc,NM){NM=NM||4;const L=abc.replace(/\r/g,"").split("\n"),ki=L.findIndex(l=>/^K:/.test(l));if(ki<0)return abc;
 const hd=l=>(L.slice(0,ki+1).find(x=>x.startsWith(l+":"))||"").trim();
 let body=L.slice(ki+1).map(l=>l.replace(/%.*$/,"")).filter(l=>!/^[A-Za-z]:/.test(l)).join(" ").replace(/\s+/g," ");
@@ -1249,7 +1249,9 @@ el.oninput=e=>{const t=e.target;if(t.dataset.sbp===undefined)return;setBpm(t.val
 el.onchange=e=>{const t=e.target;if(t.dataset.sn===undefined)return;const z=S.sets[+t.dataset.sn];if(!z)return;const n=Math.floor(+t.value);if(n>0)z.num=n;else delete z.num;save();rSaved()};
 if(!SF.g){el.innerHTML=L.map(card).join("")||`<p class="mut">Aucun résultat.</p>`;rend4();return}
 const G={};L.forEach(x=>(G[x.c]??=[]).push(x));
-el.innerHTML=Object.keys(G).sort((a,b)=>(a==="medley"?40:rk(a))-(b==="medley"?40:rk(b))||a.localeCompare(b)).map(c=>`<h3 style="border-left:6px solid ${rhC(c)};padding-left:8px">${esc(catLbl(c))} (${G[c].length})</h3>`+G[c].map(card).join("")).join("")||`<p class="mut">Aucun résultat.</p>`;rend4()}
+const ks=Object.keys(G).sort((a,b)=>(a==="medley"?40:rk(a))-(b==="medley"?40:rk(b))||a.localeCompare(b)),force=!!(SF.q||SF.c)||ks.length===1;
+el.onclick=e=>{const h=e.target.closest(".gh[data-sg]");if(!h)return;const c=h.dataset.sg;OSG.has(c)?OSG.delete(c):OSG.add(c);rSaved()};
+el.innerHTML=ks.map(c=>{const o=force||OSG.has(c),lab=c==="medley"?"Medleys":c==="?"?"Rythme non précisé":"Suites de "+c;return`<div class="gh t${o?" open":""}" data-sg="${esc(c)}" style="border-left:6px solid ${rhC(c)}"><span class="ch">▸</span><span>${esc(lab)}</span><span class="cnt">${G[c].length}</span></div>`+(o?G[c].map(card).join(""):"")}).join("")||`<p class="mut">Aucun résultat.</p>`;rend4()}
 let EX={scope:"all",fmt:"json",sel:[],fixk:false};
 function exBuild(){const all=EX.scope==="all",sets=EX.scope==="some"?S.sets.filter((s,i)=>EX.sel.includes(i)):S.sets;
 let tunes=S.tunes;if(!all){tunes=[];const seen=new Set();sets.forEach(s=>s.ids.forEach(id=>{const t=find(id);if(t&&!seen.has(String(t.id))){seen.add(String(t.id));tunes.push(t)}}))}
@@ -1512,7 +1514,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v146";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v147";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
