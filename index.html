@@ -35,7 +35,7 @@ a.btn{display:block;text-align:center;text-decoration:none;background:var(--ac);
 #toast b{display:block;font-size:17px}#toast small{display:block;opacity:.85;font-size:13px;margin-top:2px;word-break:break-word}
 [hidden]{display:none!important}
 nav .nl{grid-column:1/-1;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:2px 2px 0}nav button[data-act]{background:rgba(200,90,15,.10);border:2px dashed var(--ac);font-weight:600}nav button[data-act].on{border-style:solid;background:var(--ac);color:var(--on)}nav button{white-space:normal;padding:8px 4px;font-size:14px;line-height:1.25}
-.star{background:none;border:none;padding:2px 6px;font-size:26px;color:var(--bd);cursor:pointer}.star.on{color:var(--ac)}.score .hl,.score .hl *{fill:#e0242a!important}.score .hl path{stroke:#e0242a!important}label.mut select,label.mut input{margin-top:2px}#q{border:2px solid var(--ac);background:#fff;color:#222;font-size:17px;padding:11px 12px;box-shadow:0 2px 6px rgba(200,90,15,.25)}#q::placeholder{color:#a98a72}.st{color:var(--ac);font-size:13px}
+.star{background:none;border:none;padding:2px 6px;font-size:26px;color:var(--bd);cursor:pointer}.star.on{color:var(--ac)}.score .hl,.score .hl *{fill:#e0242a!important}.score .hl path{stroke:#e0242a!important}label.mut select,label.mut input{margin-top:2px}#q,#dsq,#gq,#st,#sq,#fq{border:1.5px solid color-mix(in srgb,var(--ac) 55%,var(--bd));background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23c85a0f' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 11px center;padding:10px 12px 10px 36px;font-size:16px;border-radius:10px}#q:focus,#dsq:focus,#gq:focus,#st:focus,#sq:focus,#fq:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}#q::placeholder,#dsq::placeholder,#gq::placeholder,#st::placeholder,#sq::placeholder,#fq::placeholder{color:var(--mut)}.st{color:var(--ac);font-size:13px}
 a{color:var(--ac)}#msg{position:sticky;top:0;color:var(--ac);min-height:20px;font-size:14px}
 </style></head><body><main>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative"><h1 style="flex:1 1 auto;min-width:0">🎻 Tune Chest</h1><button id="prof" aria-label="Profils" style="flex:none;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 10px;border-radius:20px;font-size:14px"></button><button id="gear" aria-label="Réglages / Settings" style="flex:none;padding:2px 8px;font-size:22px;background:none;border:none;color:var(--mut)">⚙️</button>
@@ -164,7 +164,7 @@ src:()=>sel("fsrc",oo("",F.src,"Toutes sources")+ss.map(x=>oo(x,F.src,esc(x))).j
 g:()=>sel("fg",[["rhythm","Grouper : rythme"],["added","Grouper : date d’ajout"],["diff","Grouper : difficulté"],["pop","Grouper : notoriété"],["sty","Grouper : style"],["comp","Grouper : compositeur"],["key","Grouper : tonalité"],["stars","Grouper : note"],["bars","Grouper : mesures"],["parts","Grouper : parties"],["src","Grouper : source"],["lvl","Grouper : niveau"],["","Sans groupe"]].map(([v,l])=>oo(v,F.g,l)).join("")),
 o:()=>sel("fo",[["title","Tri : titre (A-Z)"],["added","Tri : ajoutés récemment d’abord"],["oldest","Tri : ajoutés il y a longtemps d’abord"],["stars","Tri : meilleure note"],["lvl","Tri : meilleur niveau"]].map(([v,l])=>oo(v,F.o,l)).join(""))};
 const shown=OPT.filter(([k])=>FV.has(k)&&O[k]()),hid=OPT.filter(([k])=>!FV.has(k)&&O[k]());
-$("v").innerHTML=`<div class="row"><input id="q" placeholder="🔍 Taper un titre pour rechercher…" value="${esc(F.q)}"><button id="freset" style="flex:none" title="Réinitialiser tous les filtres">↺ Réinit.</button></div>
+$("v").innerHTML=`<div class="row"><input id="q" placeholder="Rechercher un titre…" value="${esc(F.q)}"><button id="freset" style="flex:none" title="Réinitialiser tous les filtres">↺ Réinit.</button></div>
 <div class="row">${O.o()}</div>${tab==="learn"?`<div class="row">${O.wip()}</div>`:""}
 <div class="row"><select id="fr">${opts(rs,F.r,"Tous rythmes")}</select><select id="fk">${opts(ks,F.k,"Toutes tonalités")}</select></div>
 <div class="row">${O.g()}<select id="fd">${oo("",F.d,"Ajoutés : toutes dates")}${oo("1",F.d,"Aujourd’hui")}${oo("7",F.d,"7 derniers jours")}${oo("30",F.d,"30 derniers jours")}${oo("365",F.d,"12 derniers mois")}</select></div>
@@ -549,7 +549,7 @@ draft.q=draft.q||"";draft.fr=draft.fr||"";draft.fk=draft.fk||"";draft.fs=draft.f
 $("v").innerHTML=`<div class="card"><b>${draft.edit!==undefined?"✏ Modifier la suite":"🎼 Nouvelle suite"}</b>
 <div class="mut">Répertoire (où tu la joues)</div><div class="row" id="sctx" style="gap:6px">${ctxChips(draft.ctx||[],"data-cxd")}</div>
 <div id="dr"></div>
-<div class="row"><input id="sq" placeholder="🔍 Chercher un morceau à ajouter" value="${esc(draft.q)}"></div>
+<div class="row"><input id="sq" placeholder="Chercher un morceau à ajouter" value="${esc(draft.q)}"></div>
 <div class="row"><select id="sfr"><option value="">Tous rythmes</option>${rs.map(x=>`<option value="${esc(x)}" ${draft.fr===x?"selected":""}>${esc(x)}</option>`).join("")}</select><select id="sfk"><option value="">Toutes tonalités</option>${ks.map(x=>`<option value="${esc(x)}" ${draft.fk===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
 ${sts.length?`<div class="row"><select id="sfs"><option value="">Tous styles</option>${sts.map(x=>`<option value="${esc(x)}" ${draft.fs===x?"selected":""}>🗺 ${esc(x)}</option>`).join("")}</select></div>`:""}
 <div id="sres"></div>
@@ -559,7 +559,7 @@ ${sts.length?`<div class="row"><select id="sfs"><option value="">Tous styles</op
 <div class="row"><button id="fpb">👥 Copier une suite d’un autre profil</button></div></div>
 <h3>Mes suites (${S.sets.length})</h3>
 <div class="row"><select id="fcx"><option value="">Tous les répertoires</option>${ctxList().map(c=>`<option value="${esc(c)}" ${SF.c===c?"selected":""}>${esc(c)}</option>`).join("")}<option value="__none" ${SF.c==="__none"?"selected":""}>Sans répertoire</option></select><button id="cxm" style="flex:none">⚙ Répertoires</button></div>
-<div class="row"><input id="fq" placeholder="🔍 Chercher une suite ou un morceau" value="${esc(SF.q)}"></div>
+<div class="row"><input id="fq" placeholder="Chercher une suite ou un morceau" value="${esc(SF.q)}"></div>
 <div class="row"><select id="fgs"><option value="cat" ${SF.g==="cat"?"selected":""}>Grouper : catégorie</option><option value="" ${SF.g===""?"selected":""}>Sans groupe</option></select><select id="fos">${[["name","Tri : nom"],["recent","Tri : récentes"],["bars","Tri : mesures"],["n","Tri : nb de morceaux"]].map(([v,l])=>`<option value="${v}" ${SF.o===v?"selected":""}>${l}</option>`).join("")}</select></div>
 <div id="slist"></div>
 <div class="row"><button id="stp">■ Stop</button><label class="mut">Tempo <b class="bv">${BPM}</b> <input type="range" id="sbpm" min="60" max="300" value="${BPM}"></label></div>`;
@@ -836,7 +836,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v62";
+const APPV="tc-v63";
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
