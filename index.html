@@ -8,7 +8,7 @@
 :root{--bg:#fbf6ef;--fg:#2a2118;--mut:#7a6a5a;--card:#fff;--ac:#c85a0f;--on:#fff;--bd:#ead9c4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1511;--fg:#f0e8dc;--mut:#a89a8a;--card:#251e18;--ac:#f08a3c;--on:#1f1308;--bd:#3a2f26;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#1a1511;--fg:#f0e8dc;--mut:#a89a8a;--card:#251e18;--ac:#f08a3c;--on:#1f1308;--bd:#3a2f26;color-scheme:dark}
-.sect{border:1px solid var(--bd);border-radius:10px;padding:8px 10px 6px;margin-top:10px}.sect.fixs{border-color:var(--ac);background:rgba(200,90,15,.06)}.sh{font-weight:700;margin-bottom:4px}.gr{margin:6px 0}.gr .gl{display:flex;gap:0}.gr .gl.gap{margin-top:12px}.gm{flex:1 1 0;min-width:0;display:flex;border:2px solid var(--fg);margin-left:-2px;min-height:2.3em;cursor:default}.gm.sel{background:rgba(200,90,15,.28);outline:3px solid var(--ac);z-index:1}.gm.edt{cursor:pointer}.gc{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;font-weight:700;padding:2px 1px;overflow:hidden;white-space:nowrap;border-left:1px solid var(--bd)}.gc:first-child{border-left:0}
+.sect{border:1px solid var(--bd);border-radius:10px;padding:8px 10px 6px;margin-top:10px}.sect.fixs{border-color:var(--ac);background:rgba(200,90,15,.06)}.sh{font-weight:700;margin-bottom:4px}.gr{margin:6px 0}.gr .gl{display:flex;gap:0}.gr .gl.gap{margin-top:12px}.gm{flex:1 1 0;min-width:0;display:flex;border:2px solid var(--fg);margin-left:-2px;min-height:2.3em;cursor:default}.gm.pl{background:rgba(40,150,70,.28)}.gc.pc{background:var(--ac);color:var(--on);border-radius:3px}.gm.sel{background:rgba(200,90,15,.28);outline:3px solid var(--ac);z-index:1}.gm.edt{cursor:pointer}.gc{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;font-weight:700;padding:2px 1px;overflow:hidden;white-space:nowrap;border-left:1px solid var(--bd)}.gc:first-child{border-left:0}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
 main{max-width:720px;margin:0 auto;padding:12px 14px 40px}
@@ -90,7 +90,7 @@ function parse(txt){const ds=/Norbeck/i.test(txt.slice(0,3000))?"Henrik Norbeck"
 return txt.split(/^(?=X:)/m).map(s=>s.trim()).filter(s=>/^X:/.test(s)&&/^K:/m.test(s)).map(p=>{
 const g=l=>{const m=p.match(new RegExp("^"+l+":\\s*(.*)$","m"));return m?m[1].trim():""};
 const mt=g("M").replace(/\s/g,"");let r=g("R").toLowerCase().replace(/^double jig$/,"jig");if(!r)r={"6/8":"jig","9/8":"slip jig","12/8":"slide","2/4":"polka","3/4":"waltz","C|":"reel","2/2":"reel"}[mt]||"?";
-return{id:Date.now()+Math.random(),title:fixT(g("T"))||"Sans titre",rhythm:r,key:normKey(g("K")),abc:p,src:srcOf(p,ds),...stats(p)}})}
+return{id:Date.now()+Math.random(),title:fixT(g("T"))||"Sans titre",rhythm:r,key:normKey(g("K")),abc:p,src:srcOf(p,ds),...stats(p),...(()=>{const g=chordGrid(p);return g?{grid:g}:{}})()}})}
 /* audio : synthé simple (pas de soundfont hors ligne) */
 let ctx=null;
 let CUR=null,hlEls=[],hlLast=-1;
@@ -106,7 +106,7 @@ let UA=null;
 function silentWav(){const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);b.fill(128,44);return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
 function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
 try{if(!UA){UA=document.createElement("audio");UA.setAttribute("playsinline","");UA.loop=true;UA.src=silentWav()}const p=UA.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-function stopA(){try{if(UA)UA.pause()}catch(e){}document.querySelectorAll(".tg").forEach(b=>{b.textContent=b.dataset.l;b.dataset.pl=""});hlClear();clearInterval(timer);timer=null;if(ctx){try{ctx.close()}catch(e){}ctx=null}}
+function stopA(){try{if(window.GHK)window.GHK(-1)}catch(e){}try{if(UA)UA.pause()}catch(e){}document.querySelectorAll(".tg").forEach(b=>{b.textContent=b.dataset.l;b.dataset.pl=""});hlClear();clearInterval(timer);timer=null;if(ctx){try{ctx.close()}catch(e){}ctx=null}}
 /* piano synthétique + réverbération ; le tempo (BPM) est relu en continu */
 let INSTR="piano";try{INSTR=localStorage.getItem(KEY+"_ins")||"piano"}catch(e){}
 const INS={piano:{n:"Piano",h:[0,1,.5,.28,.14,.07,.04,.02],a:.004,pk:.2,k:"d",tau:p=>Math.min(.9,Math.max(.18,.9-(p-40)*.012))},
@@ -127,7 +127,7 @@ for(let c=0;c<2;c++){const a=ir.getChannelData(c);for(let i=0;i<n;i++)a[i]=(Math
 rv.buffer=ir;wet.gain.value=.14;dry.gain.value=.9;const I0=INS[INSTR]||INS.piano,fm=C.createBiquadFilter();fm.type="peaking";fm.frequency.value=I0.ff||1000;fm.Q.value=I0.fq||1;fm.gain.value=I0.fg||0;lp.frequency.value=I0.lp||3200;bus.connect(fm);fm.connect(lp);lp.connect(dry);lp.connect(rv);rv.connect(wet);dry.connect(C.destination);wet.connect(C.destination);
 const I=INS[INSTR]||INS.piano,wave=C.createPeriodicWave(new Float32Array(I.h.length),new Float32Array(I.h));let lg=null;if(I.vib){const lfo=C.createOscillator();lg=C.createGain();lfo.frequency.value=5.3;lg.gain.value=I.vib;lfo.connect(lg);lfo.start()}
 let i=0,pos=from||0,ph=C.currentTime+.1;if(pos>0)while(i<ev.length&&ev[i].s<pos-1e-6)i++;
-const tick=()=>{if(ctx!==C)return;const now=C.currentTime;if(now>ph){pos+=(now-ph)*BPM/240;ph=now}if(hl)hlAt(hl,pos);
+const tick=()=>{if(ctx!==C)return;const now=C.currentTime;if(now>ph){pos+=(now-ph)*BPM/240;ph=now}if(hl)hlAt(hl,pos);if(window.GHK)window.GHK(pos);
 const lim=pos+(now+.2-ph)*BPM/240;
 while(i<ev.length&&ev[i].s<lim){const e=ev[i++],t=ph+(e.s-pos)*240/BPM,d=Math.max(e.d*240/BPM,.08),o=C.createOscillator(),g=C.createGain();
 const pp=I.fix!=null?I.fix:e.p+(I.sh||0);o.setPeriodicWave(wave);o.frequency.value=440*Math.pow(2,(pp-69)/12);if(lg)lg.connect(o.detune);
@@ -372,6 +372,20 @@ el.innerHTML=hit.slice(0,60).map(([k,o])=>{const h=o.a!==last?`<div class="sh" s
 $("dsq").oninput=e=>{DS.q=e.target.value;DS.k=null;draw()};
 $("dsr").onclick=e=>{if(e.target.closest("[data-ra]")){resClick(e,draw);return}const b=e.target.closest("[data-ds]");if(!b)return;const a=b.dataset.ds;if(a==="open"){DS.k=b.dataset.k;PV=null;stopA();draw();window.scrollTo(0,0)}else if(a==="back"){DS.k=null;draw()}else{const r=byT.get(String(b.dataset.t));if(r){addFromDb(r,a==="learn");draw()}}};
 draw()}
+const CHRE=/^[A-G][#b]?(?:maj|min|dim|aug|sus|add|m|M|\+|-|\d)*(?:\/[A-G][#b]?)?$/;
+function chordGrid(abc){try{const L=String(abc||"").replace(/\r/g,"").split("\n"),ki=L.findIndex(l=>/^K:/.test(l));if(ki<0)return null;let body=L.slice(ki+1).filter(l=>!/^\s*[A-Za-z]:(?![|:])/.test(l)&&!/^\s*%/.test(l)).join("\n");
+const ms=[];let ch=[],note=false,any=false,i=0,prev="";const push=()=>{if(note)ms.push(ch.slice(0,4));ch=[];note=false};
+while(i<body.length){const c=body[i];
+if(c==='"'){const j=body.indexOf('"',i+1);if(j<0)break;const x=body.slice(i+1,j).trim();if(CHRE.test(x)){if(ch[ch.length-1]!==x)ch.push(x);any=true}i=j+1;prev="";continue}
+if(c==="!"){const j=body.indexOf("!",i+1);i=j<0?i+1:j+1;continue}
+if(c==="+"){const j=body.indexOf("+",i+1);i=j<0?i+1:j+1;continue}
+if(c==="{"){const j=body.indexOf("}",i+1);i=j<0?i+1:j+1;continue}
+if(c==="%"){const j=body.indexOf("\n",i);i=j<0?body.length:j;continue}
+if(c==="["){if(/^\[[A-Za-z]:/.test(body.slice(i,i+3))){const j=body.indexOf("]",i);i=j<0?i+1:j+1;continue}if(body[i+1]==="|"){push();i+=2;prev="|";continue}if(/\d/.test(body[i+1]||"")){i+=2;continue}i++;continue}
+if(c==="|"||c===":"){if(c===":"&&body[i+1]!=="|"&&body[i+1]!==":"&&prev!=="|"){i++;continue}push();while(i<body.length&&/[|:\]]/.test(body[i]))i++;if(/[12]/.test(body[i]||""))i++;prev="|";continue}
+if(/[A-Ga-gzxZ]/.test(c))note=true;
+prev=c;i++}
+push();return any&&ms.length?{m:ms,k:4}:null}catch(e){return null}}
 let GZ=+(localStorage.getItem("tc_gz")||20),GSEL=-1;
 const NOTES_S=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],NOTES_F=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"],PCI={C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11};
 function gPal(key){const m=String(key||"").trim().match(/^([A-G][#b]?)\s*(\w*)/i);if(!m)return["C","F","G","Am"];const r=PCI[m[1][0].toUpperCase()+m[1].slice(1)];if(r==null)return["C","F","G","Am"];const md=m[2].toLowerCase().slice(0,3),add={mix:5,dor:10,min:3,aeo:3,lyd:7,phr:8}[md]||0,mt=(r+add)%12,N=[5,10,3,8,1].includes(mt)?NOTES_F:NOTES_S;
@@ -379,33 +393,43 @@ const ch=[[0,""],[2,"m"],[4,"m"],[5,""],[7,""],[9,"m"]].map(([d,q])=>N[(mt+d)%12
 let out=[ton,...ch.filter(x=>x!==ton)];if(!out.includes(b7))out.push(b7);return out}
 function gridHtml(g,sel,edt,fs){const k=g.k||4,m=g.m||[];let h=`<div class="gr" style="font-size:${fs||GZ}px">`;for(let r=0;r*k<m.length;r++){h+=`<div class="gl${r>0&&(r*k)%8===0?" gap":""}">`;for(let i=r*k;i<Math.min(m.length,(r+1)*k);i++)h+=`<div class="gm${i===sel?" sel":""}${edt?" edt":""}" data-gi="${i}">${(m[i].length?m[i]:[""]).map(c=>`<div class="gc">${esc(c)}</div>`).join("")}</div>`;for(let i=m.length;i<(r+1)*k;i++)h+=`<div class="gm" style="border-style:dashed;opacity:.25"></div>`;h+="</div>"}return h+"</div>"}
 function gSave(){save()}
-function openGrid(id){const t=find(id);if(!t)return;if(!t.grid||!Array.isArray(t.grid.m)){t.grid={m:Array.from({length:Math.max(t.bars||8,1)},()=>[]),k:4};GSEL=0;gSave()}else GSEL=GSEL<0||GSEL>=t.grid.m.length?0:GSEL;
+function openGrid(id){const t=find(id);if(!t)return;if(!t.grid||!Array.isArray(t.grid.m)){t.grid=chordGrid(t.abc)||{m:Array.from({length:Math.max(t.bars||8,1)},()=>[]),k:4};GSEL=0;gSave()}else GSEL=GSEL<0||GSEL>=t.grid.m.length?0:GSEL;
 const mo=document.createElement("div");mo.id="gmod";mo.style.cssText="position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
 mo.innerHTML='<div style="background:var(--bg);color:var(--fg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 12px calc(20px + env(safe-area-inset-bottom,0px))"><div class="row" style="align-items:center;margin-top:0"><b style="flex:1 1 auto">🎸 Grille : '+esc(t.title)+' <span class="mut">'+esc(t.key)+'</span></b><button id="gx" style="flex:none">✕</button></div><div id="gb"></div></div>';
-document.body.appendChild(mo);const g=t.grid,close=()=>{mo.remove();if(tab==="grid")vGrid();else if(tab==="cat"||tab==="learn")list()};mo.onclick=e=>{if(e.target===mo)close()};mo.querySelector("#gx").onclick=close;
-const pal=gPal(t.key);
+document.body.appendChild(mo);const g=t.grid,close=()=>{window.GHK=null;stopA();mo.remove();if(tab==="grid")vGrid();else if(tab==="cat"||tab==="learn")list()};mo.onclick=e=>{if(e.target===mo)close()};mo.querySelector("#gx").onclick=close;
+const pal=gPal(t.key);let GI=null;try{const tn=ABCJS.renderAbc("*",t.abc)[0],mf=tn.getMeterFraction?tn.getMeterFraction():{num:4,den:4},ml=mf.num/mf.den,pick=tn.getPickupLength?(+tn.getPickupLength()||0):0;let end=0;tn.setUpAudio({}).tracks.forEach(tr=>tr.forEach(e=>{if(e.cmd==="note")end=Math.max(end,e.start+e.duration)}));GI={ml,pick,tot:Math.max(1,Math.round((end-pick)/ml))}}catch(e){}
+const GHK=pos=>{const b=mo.querySelector("#gb");if(!b)return;b.querySelectorAll(".gm.pl").forEach(x=>x.classList.remove("pl"));b.querySelectorAll(".gc.pc").forEach(x=>x.classList.remove("pc"));if(pos<0||!GI)return;
+const G=g.m.length,x=Math.max(0,(pos-GI.pick)/GI.ml),mi=Math.floor(x);let idx=mi;if(GI.tot>G){const pl=Math.max(1,Math.round(G/Math.max(1,t.parts||1)));idx=GI.tot===2*G?Math.floor(mi/(2*pl))*pl+mi%pl:mi%G}if(idx>=G)idx=G-1;
+const el=b.querySelector('.gm[data-gi="'+idx+'"]');if(!el)return;el.classList.add("pl");const cs=el.querySelectorAll(".gc"),ci=Math.min(cs.length-1,Math.floor((x-mi)*cs.length));if(cs[ci]&&g.m[idx]&&g.m[idx].length)cs[ci].classList.add("pc");
+if(idx!==GSEL){b.querySelectorAll(".gm.sel").forEach(y=>y.classList.remove("sel"));el.classList.add("sel");GSEL=idx;const gi=b.querySelector("#gi");if(gi&&document.activeElement!==gi)gi.value=(g.m[idx]||[]).join(" ");const gn=b.querySelector("#gnum");if(gn)gn.textContent="Mesure "+(idx+1);try{el.scrollIntoView({block:"nearest"})}catch(e){}}};
 const draw=()=>{const b=mo.querySelector("#gb"),cur=g.m[GSEL]||[];
 b.innerHTML=`<p class="mut">Touche une mesure, tape ses accords (séparés par un espace : « D G » = 2 accords dans la mesure) ou utilise les accords de la tonalité.</p>${gridHtml(g,GSEL,true,Math.min(GZ,22))}
-<div class="row" style="align-items:center"><span class="mut">Mesure ${GSEL+1}</span><input id="gi" value="${esc(cur.join(" "))}" placeholder="ex : D  ou  D G" autocomplete="off" autocapitalize="none" spellcheck="false" style="flex:1 1 120px"><button class="p" id="gn">Suivante ▶</button></div>
+<div class="row" style="align-items:center"><span class="mut" id="gnum">Mesure ${GSEL+1}</span><input id="gi" value="${esc(cur.join(" "))}" placeholder="ex : D  ou  D G" autocomplete="off" autocapitalize="none" spellcheck="false" style="flex:1 1 120px"><button class="p" id="gn">Suivante ▶</button></div>
 <div class="row">${pal.map(c=>`<button data-gp="${esc(c)}" style="flex:0 0 auto;min-width:52px">${esc(c)}</button>`).join("")}<button data-gp="%" style="flex:0 0 auto;min-width:52px">%</button><button data-gp="⌫" style="flex:0 0 auto;min-width:52px">⌫</button></div>
 <div class="row"><button id="ga">＋ Mesure</button><button id="gd">🗑 Cette mesure</button><button id="gc">⧉ Copier la précédente</button><label class="mut">Par ligne <select id="gk">${[2,4,8].map(n=>`<option ${n===(g.k||4)?"selected":""}>${n}</option>`).join("")}</select></label></div>
-<div class="row"><button id="gr">Supprimer la grille</button></div>`;
+<div class="row" style="align-items:center"><button class="p tg" id="gpl" data-l="▶ Écouter">▶ Écouter</button><button class="tg" id="gpf" data-l="▶ Depuis la mesure ${GSEL+1}">▶ Depuis la mesure ${GSEL+1}</button><label class="mut">Tempo <b class="bv">${BPM}</b> <input type="range" id="gbpm" min="60" max="300" value="${BPM}"></label></div>
+<div class="row">${chordGrid(t.abc)?`<button id="gre">↻ Relire les accords de la partition</button>`:""}<button id="gr">Supprimer la grille</button></div>`;
 const gi=b.querySelector("#gi"),setM=v=>{g.m[GSEL]=v.split(/[\s,]+/).filter(Boolean).slice(0,4);gSave()};
 gi.oninput=()=>{setM(gi.value);const gr=b.querySelector(".gr"),tmp=document.createElement("div");tmp.innerHTML=gridHtml(g,GSEL,true,Math.min(GZ,22));gr.replaceWith(tmp.firstChild)};
 b.onclick=e=>{const mm=e.target.closest("[data-gi]");if(mm){GSEL=+mm.dataset.gi;draw();return}const pb=e.target.closest("[data-gp]");if(pb){const v=pb.dataset.gp,c=(g.m[GSEL]||[]).slice();if(v==="⌫")c.pop();else if(v==="%")c.splice(0,c.length,"%");else{if(c[0]==="%")c.length=0;if(c.length<4)c.push(v)}g.m[GSEL]=c;gSave();draw();return}
 const i=e.target.id;if(i==="gn"){if(GSEL>=g.m.length-1)g.m.push([]);GSEL++;gSave();draw()}else if(i==="ga"){g.m.push([]);GSEL=g.m.length-1;gSave();draw()}else if(i==="gd"){if(g.m.length>1){g.m.splice(GSEL,1);GSEL=Math.min(GSEL,g.m.length-1);gSave();draw()}}else if(i==="gc"){if(GSEL>0){g.m[GSEL]=g.m[GSEL-1].slice();gSave();draw()}}else if(i==="gr"){if(confirm("Supprimer la grille de « "+t.title+" » ?")){delete t.grid;gSave();close()}}};
-b.querySelector("#gk").onchange=e=>{g.k=+e.target.value;gSave();draw()}};
+b.querySelector("#gk").onchange=e=>{g.k=+e.target.value;gSave();draw()};
+b.querySelector("#gbpm").oninput=e=>setBpm(e.target.value);
+const start=from=>{if(!t.abc){note("Pas de partition à lire.");return}if(!GI){note("Lecture impossible.");return}const bt=from===undefined?mo.querySelector("#gpl"):mo.querySelector("#gpf");if(bt.dataset.pl==="1"){stopA();return}stopA();setBpm(b.querySelector("#gbpm").value);window.GHK=GHK;bt.dataset.l=bt.textContent;play([t.abc],null,from);bt.textContent="■ Stop";bt.dataset.pl="1"};
+b.querySelector("#gpl").onclick=()=>start();b.querySelector("#gpf").onclick=()=>{const gi=GI;start(gi.pick+gi.ml*Math.max(0,GSEL<0?0:GSEL%Math.max(1,g.m.length)))};
+const re=b.querySelector("#gre");if(re)re.onclick=()=>{if(confirm("Remplacer la grille actuelle par les accords écrits dans la partition ?")){const n=chordGrid(t.abc);if(n){t.grid=n;Object.keys(g).forEach(k=>delete g[k]);Object.assign(g,n);GSEL=0;gSave();draw()}}}};
 draw()}
 function vGrid(){const have=S.tunes.filter(t=>t.grid&&t.grid.m&&t.grid.m.length);const si=window.GSET??"";
-$("v").innerHTML=`<div class="card"><b>🎸 Grilles d’accords</b><p class="mut">Les morceaux qui ont une grille. Pour en créer une : fiche du morceau → « 🎸 Grille d’accords ».</p><div class="row"><select id="gs"><option value="">Tous les morceaux avec grille (${have.length})</option>${S.sets.map((z,i)=>`<option value="${i}" ${String(i)===String(si)?"selected":""}>Suite : ${esc(z.name)}</option>`).join("")}</select><input id="gq" placeholder="Filtrer par titre" style="flex:1 1 120px"><button id="gm">A−</button><button id="gp">A+</button></div></div><div id="gl"></div>`;
+$("v").innerHTML=`<div class="card"><b>🎸 Grilles d’accords</b><p class="mut">Les morceaux qui ont une grille. Pour en créer une : fiche du morceau → « 🎸 Grille d’accords ».</p><div class="row"><select id="gs"><option value="">Tous les morceaux avec grille (${have.length})</option>${S.sets.map((z,i)=>`<option value="${i}" ${String(i)===String(si)?"selected":""}>Suite : ${esc(z.name)}</option>`).join("")}</select><input id="gq" placeholder="Filtrer par titre" style="flex:1 1 120px"><button id="gm">A−</button><button id="gp">A+</button></div><div class="row"><button id="gdet">🔍 Détecter les accords déjà écrits dans mes partitions</button></div></div><div id="gl"></div>`;
 const draw=()=>{const q=norm($("gq").value),v=window.GSET??"";let L;if(v!==""&&S.sets[+v])L=S.sets[+v].ids.map(find).filter(Boolean);else L=have.slice().sort((a,b)=>a.title.localeCompare(b.title));L=L.filter(t=>!q||norm(t.title).includes(q));
 $("gl").innerHTML=L.map(t=>`<div class="card" data-id="${t.id}"><div class="row" style="margin:0;align-items:center"><div class="t" style="cursor:default;flex:1 1 auto">${esc(t.title)}</div><button data-gb="ed" style="flex:none">✏️</button></div><span class="tag">${esc(t.rhythm)}</span><span class="tag">${esc(t.key)}</span>${t.grid&&t.grid.m&&t.grid.m.length?gridHtml(t.grid,-1,false):`<p class="mut">Pas de grille pour ce morceau.</p><div class="row"><button data-gb="ed">＋ Créer la grille</button></div>`}</div>`).join("")||`<p class="mut">Aucune grille.</p>`};
 $("gs").onchange=e=>{window.GSET=e.target.value;draw()};$("gq").oninput=draw;
 const zz=d=>{GZ=Math.max(12,Math.min(44,GZ+d));try{localStorage.setItem("tc_gz",GZ)}catch(e){}draw()};$("gm").onclick=()=>zz(-3);$("gp").onclick=()=>zz(3);
+$("gdet").onclick=()=>{let n=0;S.tunes.forEach(t=>{if(!(t.grid&&t.grid.m&&t.grid.m.length)){const g=chordGrid(t.abc);if(g){t.grid=g;n++}}});if(n){save();note(n+" grille"+(n>1?"s":"")+" créée"+(n>1?"s":"")+" à partir des accords des partitions.");vGrid()}else note("Aucun nouvel accord trouvé dans les partitions.")};
 $("gl").onclick=e=>{const b=e.target.closest("[data-gb]");if(!b)return;openGrid(b.closest("[data-id]").dataset.id)};draw()}
 function addFromDb(r,learn){const t=parse(r.abc)[0];if(!t){note("ABC invalide.");return}t.src=r.prof?"":r.src;if(r.ex)Object.assign(t,r.ex);if(r.tid)t.tsid=r.tid;if(learn)t.learn=true;
 const ph=S.tunes.find(x=>phOk(x,t));
-if(ph){Object.assign(ph,{abc:t.abc,key:t.key,rhythm:t.rhythm!=="?"?t.rhythm:ph.rhythm,parts:t.parts,bars:t.bars,src:t.src,tsid:t.tsid});if(learn){ph.learn=true;ph.lvl=0}}else S.tunes.push(t);
+if(ph){Object.assign(ph,{abc:t.abc,key:t.key,rhythm:t.rhythm!=="?"?t.rhythm:ph.rhythm,parts:t.parts,bars:t.bars,src:t.src,tsid:t.tsid});if(t.grid&&!ph.grid)ph.grid=t.grid;if(learn){ph.learn=true;ph.lvl=0}}else S.tunes.push(t);
 save();nav();toast(learn?"Morceau ajouté à apprendre":"Morceau ajouté",[t.title,t.rhythm!=="?"?t.rhythm:"",t.key!=="?"?t.key:""].filter(Boolean).join(" · "))}
 async function saveFile(name,text){const file=new File([text],name,{type:"text/plain"});
 try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return true}}catch(e){if(e&&e.name==="AbortError")return true}
@@ -807,7 +831,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v60";
+const APPV="tc-v61";
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
