@@ -54,7 +54,7 @@ const pkOf=id=>id==="main"?KEY:KEY+"_p_"+id,PK=pkOf(PR.cur);
 const savePR=()=>{try{localStorage.setItem(PRK,JSON.stringify(PR))}catch(e){}};
 try{const r=localStorage.getItem(PK);if(r)S=JSON.parse(r)}catch(e){}
 if(!Array.isArray(S.ctx))S.ctx=["Session","Ceilidh"];
-if(!Array.isArray(S.sty))S.sty=[];if(!Array.isArray(S.kelly))S.kelly=[];if(!Array.isArray(S.setlists))S.setlists=[];S.tunes.forEach(t=>{if(t.sty&&/\bKelly\b/.test(t.sty)){t.sty=[...new Set(String(t.sty).split(/\s*,\s*/).map(x=>x==="Kelly"?"Céilí":x))].join(", ")}});S.sty=S.sty.map(x=>x==="Kelly"?"Céilí":x);
+if(!Array.isArray(S.sty))S.sty=[];if(!Array.isArray(S.kelly))S.kelly=[];if(!Array.isArray(S.setlists))S.setlists=[];if(!Array.isArray(S.songs))S.songs=[];S.tunes.forEach(t=>{if(t.sty&&/\bKelly\b/.test(t.sty)){t.sty=[...new Set(String(t.sty).split(/\s*,\s*/).map(x=>x==="Kelly"?"Céilí":x))].join(", ")}});S.sty=S.sty.map(x=>x==="Kelly"?"Céilí":x);
 const save=()=>{try{S.tunes.forEach(t=>{if(!t.added)t.added=typeof t.id==="number"&&t.id>1.5e12?Math.floor(t.id):Date.now()});localStorage.setItem(PK,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -515,6 +515,25 @@ const slUid=s=>{if(!s.uid)s.uid="u"+Math.random().toString(36).slice(2,8)+Date.n
 const slSet=it=>S.sets.find(s=>s.uid&&s.uid===it.u);
 function slLines(L){let n=0;return L.items.map(it=>{const o={k:it.k,who:it.who||"",txt:it.txt||""};if(it.k==="t"){o.title=it.title||"";return o}o.num=++n;if(it.k==="c"){o.title=it.title||"Chanson";o.sub=it.sub||"";o.tag="chanson";return o}const s=slSet(it);o.title=s?s.name:(it.n||"(suite supprimée)");o.sub=s?s.ids.map(id=>find(id)).filter(Boolean).map(t=>t.title).join(" · "):"";o.tag=s?catLbl(setCat(s))+(s.num?" n° "+s.num:""):"";return o})}
 function slText(L){return"🎤 "+L.name+(L.info?" — "+L.info:"")+"\n\n"+slLines(L).map(o=>o.k==="t"?"— "+o.title+" —"+(o.who||o.txt?"\n    "+(o.who?"🎙 "+o.who+" ":"")+o.txt:""):o.num+". "+(o.k==="c"?"🎵 ":"")+o.title+(o.tag&&o.k!=="c"?" ("+o.tag+")":"")+(o.sub?(o.k==="c"?" — ":" : ")+o.sub:"")+(o.who||o.txt?"\n    "+(o.who?"🎙 "+o.who+" ":"")+(o.who&&o.txt?"— ":"")+o.txt:"")).join("\n")}
+const SGS=()=>S.songs||(S.songs=[]);
+const slSong=it=>SGS().find(x=>x.id===it.sid);
+function slSongAdd(title,sub,ctx){title=String(title||"").trim();if(!title)return null;let x=SGS().find(y=>norm(y.title)===norm(title));if(!x){x={id:"g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title,sub:sub||"",ctx:[...(ctx||[])]};SGS().push(x)}else{if(sub&&!x.sub)x.sub=sub;(ctx||[]).forEach(c=>{if(!(x.ctx||(x.ctx=[])).includes(c))x.ctx.push(c)})}return x}
+function slSongPick(L,done){
+const old=document.getElementById("slsm");if(old)old.remove();
+const m=document.createElement("div");m.id="slsm";m.style.cssText="position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";document.body.appendChild(m);
+let q="",cx="",sel=[];
+const inL=new Set(L.items.filter(x=>x.k==="c").map(x=>x.sid));
+const draw=()=>{const cl=ctxList(),arr=SGS().filter(g=>(!q||norm(g.title).includes(norm(q)))&&(!cx||(cx==="__none"?!(g.ctx&&g.ctx.length):(g.ctx||[]).includes(cx)))).sort((a,b)=>a.title.localeCompare(b.title));
+m.innerHTML=`<div style="background:var(--bg);color:var(--fg);width:100%;max-width:720px;max-height:88%;overflow:auto;border-radius:14px 14px 0 0;padding:14px;box-sizing:border-box"><div class="row" style="align-items:center"><b style="flex:1 1 auto">🎵 Chansons</b><button id="ssc">Fermer</button></div><div class="card"><b>＋ Nouvelle chanson</b><input id="snt" placeholder="Titre" style="width:100%;margin:4px 0"><input id="sns" placeholder="Artiste / tonalité (facultatif)" style="width:100%;margin:4px 0"><select id="snc" style="width:100%"><option value="">Sans répertoire</option>${cl.map(c=>`<option ${c===cx?"selected":""}>${esc(c)}</option>`).join("")}</select><button class="p" id="snb" style="width:100%;margin-top:6px">Créer et ajouter</button></div><b>Mes chansons</b><div class="row"><select id="scx" style="flex:1 1 auto"><option value="">Tous les répertoires</option><option value="__none" ${cx==="__none"?"selected":""}>Sans répertoire</option>${cl.map(c=>`<option ${c===cx?"selected":""}>${esc(c)}</option>`).join("")}</select></div><input id="sq" placeholder="Rechercher" value="${esc(q)}" style="width:100%;margin:6px 0">`+
+(arr.map(g=>{const has=inL.has(g.id);return`<div class="row" style="align-items:flex-start;gap:8px;margin:4px 0;${has?"opacity:.55":""}"><label style="display:flex;gap:8px;flex:1 1 0;min-width:0"><input type="checkbox" data-g="${g.id}" ${sel.includes(g.id)?"checked":""} style="flex:none;margin-top:4px"><span><b>${esc(g.title)}</b>${g.sub?` <span class="mut">${esc(g.sub)}</span>`:""}${(g.ctx||[]).map(c=>` <span class="tag">${esc(c)}</span>`).join("")}${has?` <span class="tag">déjà dans la setlist</span>`:""}</span></label><button data-gx="${g.id}" style="flex:none">🗑</button></div>`}).join("")||`<p class="mut">Aucune chanson enregistrée${cx||q?" avec ce filtre":""}. Crée-en une ci-dessus : elle sera proposée aux prochaines setlists.</p>`)+`<div style="position:sticky;bottom:-14px;background:var(--bg);padding:8px 0"><button class="p" id="sga" style="width:100%">Ajouter (${sel.length})</button></div></div>`;
+m.querySelector("#ssc").onclick=()=>{m.remove();done()};
+m.querySelector("#scx").onchange=e=>{cx=e.target.value;draw()};
+const qi=m.querySelector("#sq");qi.oninput=()=>{q=qi.value;const k=q.length;draw();const n=m.querySelector("#sq");n.focus();n.setSelectionRange(k,k)};
+m.querySelectorAll("[data-g]").forEach(c=>c.onchange=()=>{const u=c.dataset.g,j=sel.indexOf(u);j<0?sel.push(u):sel.splice(j,1);m.querySelector("#sga").textContent="Ajouter ("+sel.length+")"});
+m.querySelectorAll("[data-gx]").forEach(b=>b.onclick=()=>{if(confirm("Supprimer cette chanson de ta bibliothèque ?")){S.songs=SGS().filter(g=>g.id!==b.dataset.gx);save();draw()}});
+m.querySelector("#snb").onclick=()=>{const t=m.querySelector("#snt").value.trim();if(!t){note("Donne un titre.");return}const c=m.querySelector("#snc").value,g=slSongAdd(t,m.querySelector("#sns").value.trim(),c?[c]:[]);L.items.push({k:"c",sid:g.id,title:g.title,sub:g.sub});save();m.remove();done()};
+m.querySelector("#sga").onclick=()=>{sel.forEach(id=>{const g=SGS().find(x=>x.id===id);if(g)L.items.push({k:"c",sid:g.id,title:g.title,sub:g.sub})});save();m.remove();done()}};
+m.onclick=e=>{if(e.target===m){m.remove();done()}};draw()}
 function vSetlist(){
 const A=SLS();if(SL.cur>=A.length)SL.cur=-1;
 if(SL.cur>=0){slEd();return}
@@ -527,14 +546,16 @@ else if(d.sld2!==undefined){const L=JSON.parse(JSON.stringify(A[+d.sld2]));L.id=
 else if(d.slr!==undefined){if(confirm("Supprimer cette setlist ?")){A.splice(+d.slr,1);save();vSetlist()}}}}
 function slEd(){
 const L=SLS()[SL.cur];if(!L){SL.cur=-1;vSetlist();return}
+L.items.forEach(it=>{if(it.k==='c'&&!slSong(it)&&it.title){const g=slSongAdd(it.title,it.sub);if(g)it.sid=g.id}});
 const lines=slLines(L),mv=SL.mv,n=L.items.length;
 const place=j=>(mv>=0&&j!==mv&&j!==mv+1)?`<button class="p" data-slp="${j}" style="width:100%;margin:2px 0">⤵ Placer ici</button>`:"";
 const card=(it,i)=>{const o=lines[i],ed=SL.ed===i,isT=it.k==="t";
 return place(i)+`<div class="card" style="${mv===i?"outline:2px solid var(--ac);":""}"><div class="row" style="align-items:flex-start;gap:8px;flex-wrap:nowrap"><span class="tag" style="font-size:16px;flex:none">${isT?"•":o.num}</span><div style="flex:1 1 0;min-width:0"><b>${isT?"— ":""}${esc(o.title)}${isT?" —":""}</b>${o.tag?` <span class="tag">${esc(o.tag)}</span>`:""}${o.sub?`<br><span class="mut" style="font-size:13px">${esc(o.sub)}</span>`:""}${o.who||o.txt?`<br><span style="font-size:13px">${o.who?"🎙 <b>"+esc(o.who)+"</b> ":""}${esc(o.txt)}</span>`:""}</div></div><div class="row"><button data-slu="${i}">↑</button><button data-sldn="${i}">↓</button><button data-slm="${i}">${mv===i?"✕ Annuler":"⇅ Déplacer"}</button><button data-sle="${i}">✎</button><button data-slx="${i}">🗑</button></div>`+
-(ed?`<div style="margin-top:6px">${it.k!=="s"?`<input data-slf="title" data-i="${i}" placeholder="${isT?"Texte (ex. Pause)":"Titre de la chanson"}" value="${esc(it.title||"")}" style="width:100%;margin:2px 0">`:""}${it.k==="c"?`<input data-slf="sub" data-i="${i}" placeholder="Artiste / tonalité (facultatif)" value="${esc(it.sub||"")}" style="width:100%;margin:2px 0">`:""}<input data-slf="who" data-i="${i}" placeholder="🎙 Qui présente (prénom)" value="${esc(it.who||"")}" style="width:100%;margin:2px 0"><textarea data-slf="txt" data-i="${i}" rows="3" placeholder="Présentation / pense-bête" style="width:100%;margin:2px 0">${esc(it.txt||"")}</textarea></div>`:"")+`</div>`};
+(ed?`<div style="margin-top:6px">${it.k!=="s"?`<input data-slf="title" data-i="${i}" placeholder="${isT?"Texte (ex. Pause)":"Titre de la chanson"}" value="${esc(it.title||"")}" style="width:100%;margin:2px 0">`:""}${it.k==="c"?`<input data-slf="sub" data-i="${i}" placeholder="Artiste / tonalité (facultatif)" value="${esc(it.sub||"")}" style="width:100%;margin:2px 0">`:""}${it.k==="c"&&slSong(it)&&ctxList().length?`<div class="mut" style="font-size:13px;margin:2px 0">Répertoires de cette chanson :<br>${ctxList().map((c,ci)=>`<label style="margin-right:10px;white-space:nowrap"><input type="checkbox" data-slc="${i}" data-cx="${ci}" ${(slSong(it).ctx||[]).includes(c)?"checked":""}> ${esc(c)}</label>`).join("")}</div>`:""}<input data-slf="who" data-i="${i}" placeholder="🎙 Qui présente (prénom)" value="${esc(it.who||"")}" style="width:100%;margin:2px 0"><textarea data-slf="txt" data-i="${i}" rows="3" placeholder="Présentation / pense-bête" style="width:100%;margin:2px 0">${esc(it.txt||"")}</textarea></div>`:"")+`</div>`};
 $("v").innerHTML=`<div class="row"><button data-slb="1">← Setlists</button></div><div class="card"><input id="sln" value="${esc(L.name)}" style="width:100%;font-weight:700"><input id="sli" value="${esc(L.info||"")}" placeholder="Lieu / date (facultatif)" style="width:100%;margin-top:4px"><div class="mut">${L.items.filter(x=>x.k==="s").length} suites · ${L.items.filter(x=>x.k==="c").length} chansons</div><div class="row"><button class="p" data-sla="s">➕ Suites</button><button data-sla="c">🎵 Chanson</button><button data-sla="t">📝 Note</button></div><div class="row"><button data-slfs="1">👁 Plein écran</button><button data-slpr="1">🖨 Imprimer</button><button data-slsh="t">📤 Partager</button><button data-slsh="a">📲 Envoyer à l'appli</button></div></div>`+(mv>=0?`<p class="mut">Choisis où placer l'élément déplacé :</p>`:"")+(n?L.items.map(card).join("")+place(n):`<p class="mut">Setlist vide. Ajoute des suites ou des chansons.</p>`);
 $("sln").oninput=e=>{L.name=e.target.value;save()};$("sli").oninput=e=>{L.info=e.target.value;save()};
-$("v").oninput=e=>{const t=e.target;if(t.dataset.slf===undefined)return;const it=L.items[+t.dataset.i];if(it){it[t.dataset.slf]=t.value;save()}};
+$("v").oninput=e=>{const t=e.target;if(t.dataset.slf===undefined)return;const it=L.items[+t.dataset.i];if(it){it[t.dataset.slf]=t.value;const g=it.k==="c"&&slSong(it);if(g&&(t.dataset.slf==="title"||t.dataset.slf==="sub"))g[t.dataset.slf]=t.value;save()}};
+$("v").onchange=e=>{const t=e.target;if(t.dataset.slc===undefined)return;const it=L.items[+t.dataset.slc],g=it&&slSong(it),c=ctxList()[+t.dataset.cx];if(!g||!c)return;const a=g.ctx||(g.ctx=[]),j=a.indexOf(c);t.checked&&j<0?a.push(c):!t.checked&&j>=0&&a.splice(j,1);save()};
 $("v").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,re=()=>{save();slEd()};
 if(d.slb){SL.cur=-1;vSetlist();return}
 if(d.slu!==undefined){const i=+d.slu;if(i>0){[L.items[i-1],L.items[i]]=[L.items[i],L.items[i-1]];SL.ed=-1;re()}return}
@@ -544,7 +565,8 @@ if(d.slp!==undefined){const j=+d.slp,x=L.items.splice(mv,1)[0];L.items.splice(j>
 if(d.sle!==undefined){SL.ed=SL.ed===+d.sle?-1:+d.sle;SL.mv=-1;slEd();return}
 if(d.slx!==undefined){if(confirm("Retirer cet élément ?")){L.items.splice(+d.slx,1);SL.ed=-1;SL.mv=-1;re()}return}
 if(d.sla==="s"){slPick(L,slEd);return}
-if(d.sla==="c"||d.sla==="t"){L.items.push({k:d.sla,title:d.sla==="t"?"Pause":""});SL.ed=L.items.length-1;SL.mv=-1;re();return}
+if(d.sla==="c"){slSongPick(L,slEd);return}
+if(d.sla==="t"){L.items.push({k:d.sla,title:d.sla==="t"?"Pause":""});SL.ed=L.items.length-1;SL.mv=-1;re();return}
 if(d.slfs){slFull(L,false);return}
 if(d.slpr){slFull(L,true);return}
 if(d.slsh==="t"){slShare(L);return}
@@ -1488,7 +1510,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v142";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v143";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
