@@ -409,7 +409,7 @@ if(c==="|"||c===":"){if(c===":"&&body[i+1]!=="|"&&body[i+1]!==":"&&prev!=="|"){i
 if(/[A-Ga-gzxZ]/.test(c))note=true;
 prev=c;i++}
 push();return any&&ms.length?{m:ms,k:4}:null}catch(e){return null}}
-let GR=new Set(),GLAB=null,GZ=+(localStorage.getItem("tc_gz")||20),GSEL=-1;
+let GCLIP=[],GR=new Set(),GLAB=null,GZ=+(localStorage.getItem("tc_gz")||20),GSEL=-1;
 const NOTES_S=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],NOTES_F=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"],PCI={C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11};
 function gPal(key){const m=String(key||"").trim().match(/^([A-G][#b]?)\s*(\w*)/i);if(!m)return["C","F","G","Am"];const r=PCI[m[1][0].toUpperCase()+m[1].slice(1)];if(r==null)return["C","F","G","Am"];const md=m[2].toLowerCase().slice(0,3),add={mix:5,dor:10,min:3,aeo:3,lyd:7,phr:8}[md]||0,mt=(r+add)%12,N=[5,10,3,8,1].includes(mt)?NOTES_F:NOTES_S;
 const ch=[[0,""],[2,"m"],[4,"m"],[5,""],[7,""],[9,"m"]].map(([d,q])=>N[(mt+d)%12]+q),ton=N[r]+(["min","aeo","dor","phr"].includes(md)?"m":""),b7=N[(r+10)%12];
@@ -444,7 +444,7 @@ b.innerHTML=`<p class="mut">Touche une mesure, tape ses accords (séparés par u
 <div class="row" style="align-items:center"><button id="grp">${(g.rep||[])[Math.floor(GSEL/8)]>1?"Bloc "+(Math.floor(GSEL/8)+1)+" : ×"+g.rep[Math.floor(GSEL/8)]+" → ×1":"↔ Jouer ce bloc de 8 mesures ×2"}</button>${(g.rep||[])[Math.floor(GSEL/8)]>1?`<button id="gun">⧉ Dérouler le bloc</button>`:""}</div>
 <div class="row"><button id="ga">＋ Mesure</button><button id="gd">🗑 Cette mesure</button><button id="gc">⧉ Copier la précédente</button><label class="mut">Par ligne <select id="gk">${[2,4,8].map(n=>`<option ${n===(g.k||4)?"selected":""}>${n}</option>`).join("")}</select></label></div>
 <div class="row" style="align-items:center"><span class="mut">🎸 Capo</span><select id="gcp" style="flex:0 0 auto">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${n===(g.capo||0)?"selected":""}>${n?"case "+n:"sans capo"}</option>`).join("")}</select>${g.capo?`<span class="mut" style="font-size:12px;flex:1 1 140px">La grille affiche les formes à jouer ; les accords saisis restent les accords réels.</span>`:""}</div>
-<div class="row" style="align-items:center"><button id="gms" class="${MULTI?"p":""}">☑ Plusieurs mesures</button>${MULTI?`<button id="gmb">Bloc de 8</button><button id="gmn">Aucune</button><button id="gmd" ${MSEL.size?"":"disabled"}>🗑 Supprimer (${MSEL.size})</button>`:""}</div>
+<div class="row" style="align-items:center"><button id="gms" class="${MULTI?"p":""}">☑ Plusieurs mesures</button>${MULTI?`<button id="gmb">Bloc de 8</button><button id="gmn">Aucune</button><button id="gmc" ${MSEL.size?"":"disabled"}>⧉ Copier (${MSEL.size})</button><button id="gmd" ${MSEL.size?"":"disabled"}>🗑 Supprimer (${MSEL.size})</button>`:""}${GCLIP.length?`<button id="gmp" class="p">📋 Coller (${GCLIP.length})</button>`:""}</div>
 <div class="row">${chordGrid(t.abc)?`<button id="gre">↻ Relire les accords de la partition</button>`:""}<button id="gr">Supprimer la grille</button></div>`;
 const gi=b.querySelector("#gi"),setM=v=>{g.m[GSEL]=v.split(/[\s,]+/).filter(Boolean).slice(0,4);gSave()};
 gi.oninput=()=>{setM(gi.value);const gr=b.querySelector(".gr"),tmp=document.createElement("div");tmp.innerHTML=gridHtml(g,gsel(),true,Math.min(GZ,22));gr.replaceWith(tmp.firstChild)};
@@ -454,6 +454,9 @@ if(i==="gbs"){const c=(g.m[GSEL]||[]).slice();let li=-1;c.forEach((x,q)=>{if(x!=
 if(i==="gcp"){return}
 if(i==="gms"){MULTI=!MULTI;MSEL.clear();if(MULTI)MSEL.add(GSEL);draw();return}
 if(i==="gmb"){const s0=Math.floor(GSEL/8)*8;for(let q=s0;q<Math.min(g.m.length,s0+8);q++)MSEL.add(q);draw();return}
+if(i==="gmc"){GCLIP=[...MSEL].sort((a,b)=>a-b).map(q=>(g.m[q]||[]).slice());MSEL.clear();draw();note(GCLIP.length+" mesure"+(GCLIP.length>1?"s":"")+" copiée"+(GCLIP.length>1?"s":"")+". Sélectionne la destination puis « Coller ».");return}
+if(i==="gmp"){if(!GCLIP.length)return;const M=GCLIP.length;let tg;if(MULTI&&MSEL.size===M)tg=[...MSEL].sort((a,b)=>a-b);else{const st=MULTI&&MSEL.size?Math.min(...MSEL):GSEL;tg=Array.from({length:M},(_,q)=>st+q)}
+const need=Math.max(...tg)+1;while(g.m.length<need)g.m.push([]);tg.forEach((q,k)=>{g.m[q]=GCLIP[k].slice()});MSEL.clear();MULTI=false;GSEL=tg[0];gSave();draw();note(M+" mesure"+(M>1?"s":"")+" collée"+(M>1?"s":"")+".");return}
 if(i==="gmn"){MSEL.clear();draw();return}
 if(i==="gmd"){if(!MSEL.size)return;if(!confirm("Supprimer "+MSEL.size+" mesure"+(MSEL.size>1?"s":"")+" ?"))return;const B=8,old=g.rep||[],nb=Math.ceil(g.m.length/B),keep=[];for(let bi=0;bi<nb;bi++){const s0=bi*B,e0=Math.min(g.m.length,s0+B);let all=true;for(let q=s0;q<e0;q++)if(!MSEL.has(q)){all=false;break}if(!all)keep.push(old[bi]||1)}
 g.m=g.m.filter((x,q)=>!MSEL.has(q));if(!g.m.length)g.m=[[]];const nn=Math.ceil(g.m.length/B);g.rep=keep.slice(0,nn);while(g.rep.length<nn)g.rep.push(1);if(!g.rep.some(x=>x>1))delete g.rep;MSEL.clear();MULTI=false;GSEL=Math.min(GSEL,g.m.length-1);gSave();draw();return}
@@ -943,7 +946,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v85";
+const APPV="tc-v86";
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
