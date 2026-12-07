@@ -783,7 +783,8 @@ m.innerHTML=`<div style="padding:calc(10px + env(safe-area-inset-top,0px)) 12px 
 <div class="row" style="margin:0">${B("up","▲ Monter")}${B("dn","▼ Descendre")}${B("o1","8va ▲")}${B("o2","8va ▼")}</div>
 <div class="row" style="margin:0">${B("sh","♯","","Dièse")}${B("fl","♭","","Bémol")}${B("na","♮","","Bécarre")}${B("au","Armure")}${B("d2","Plus longue")}${B("dh","Plus courte")}${B("dt","Pointée")}</div>
 <div class="row" style="margin:0">${B("pv","◀","","Note précédente")}${B("nx","▶","","Note suivante")}${B("ad","+ Note")}${B("ar","+ Silence")}${B("tr","Note ⇄ silence")}${B("de","Supprimer")}</div>
-<div class="row" style="margin:0"><button id="fxpl" class="p tg" data-l="▶ Écouter" style="${bs}">▶ Écouter</button><button id="fxpf" class="tg" data-l="▶ Depuis la note" style="${bs}">▶ Depuis la note</button><label class="mut" style="display:flex;align-items:center;gap:6px;flex:1 1 150px">Tempo <b class="bv">${BPM}</b> <input type="range" id="fxbpm" min="40" max="300" value="${BPM}" style="flex:1 1 auto"></label>${B("un","Annuler")}${B("re","Rétablir")}</div></div></div>`;
+<div class="row" style="margin:0"><button id="fxpl" class="p tg" data-l="▶ Écouter" style="${bs}">▶ Écouter</button><button id="fxpf" class="tg" data-l="▶ Depuis la note" style="${bs}">▶ Depuis la note</button><label class="mut" style="display:flex;align-items:center;gap:6px;flex:1 1 150px">Tempo <b class="bv">${BPM}</b> <input type="range" id="fxbpm" min="40" max="300" value="${BPM}" style="flex:1 1 auto"></label>${B("un","Annuler")}${B("re","Rétablir")}</div>
+<div class="row" style="margin:0">${B("ck","📏 Vérifier les mesures")}</div></div></div>`;
 m.insertAdjacentHTML("afterbegin","<style>#fxpaper .hl,#fxpaper .hl *{fill:#1e6fd9!important;stroke:#1e6fd9!important}</style>");document.body.appendChild(m);const q=id=>m.querySelector("#fx"+id),say=(t,w)=>{const e=q("msg");e.textContent=t;e.style.color=w?"#c0392b":""};
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 const pdur=s=>{const r=/^(\d*)((?:\/\d*)*)$/.exec(s||"");if(!r)return[1,1];let n=r[1]?+r[1]:1,d=1;(r[2].match(/\/\d*/g)||[]).forEach(x=>{d*=x.length>1?+x.slice(1):2});return[n,d]};
@@ -852,7 +853,7 @@ b.dataset.l=b.textContent;play([abc],tune,from);b.textContent="■ Stop";b.datas
 const close=()=>{if(dirty&&!confirm("Quitter sans enregistrer les corrections ?"))return;stopA();try{fxC&&fxC.close()}catch(e){}m.remove()};
 q("up").onclick=()=>move(1);q("dn").onclick=()=>move(-1);q("o1").onclick=()=>move(7);q("o2").onclick=()=>move(-7);
 q("sh").onclick=()=>accd("^");q("fl").onclick=()=>accd("_");q("na").onclick=()=>accd("=");q("au").onclick=()=>accd("");
-q("d2").onclick=()=>durf(2,1);q("dh").onclick=()=>durf(1,2);q("dt").onclick=dot;q("pv").onclick=()=>nav(-1);q("nx").onclick=()=>nav(1);q("ad").onclick=()=>addAfter(false);q("ar").onclick=()=>addAfter(true);q("tr").onclick=toggleRest;q("de").onclick=del;
+q("ck").onclick=()=>{draw();const n=q("chk").querySelectorAll("[data-fxb]").length,ok=/Toutes les mesures/.test(q("chk").textContent);say(n?"⚠ "+n+" mesure"+(n>1?"s":"")+" incomplète"+(n>1?"s":"")+" ou trop longue"+(n>1?"s":"")+" : en rouge dans la partition, détail sous la partition.":ok?"✓ Toutes les mesures ont le bon nombre de temps.":"Impossible de vérifier : mètre (M:) non reconnu.",!!n||(!ok));try{q("chk").scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}};q("d2").onclick=()=>durf(2,1);q("dh").onclick=()=>durf(1,2);q("dt").onclick=dot;q("pv").onclick=()=>nav(-1);q("nx").onclick=()=>nav(1);q("ad").onclick=()=>addAfter(false);q("ar").onclick=()=>addAfter(true);q("tr").onclick=toggleRest;q("de").onclick=del;
 q("pl").onclick=()=>playAll(false);q("pf").onclick=()=>playAll(true);q("bpm").oninput=e=>setBpm(e.target.value);q("un").onclick=undo;q("re").onclick=redo;q("x").onclick=close;
 q("sv").onclick=()=>{T.abc=abc;Object.assign(T,stats(abc));save();stopA();try{fxC&&fxC.close()}catch(e){}dirty=false;m.remove();list();note("Partition corrigée.")};
 q("chk").onclick=e=>{const b=e.target.closest("[data-fxb]");if(!b)return;const s=+b.dataset.fxb,el=notes.find(x=>x.startChar===s);if(!el)return;sel={start:el.startChar,end:el.endChar};draw();preview(el);q("paper").scrollIntoView({block:"nearest"})};
@@ -987,7 +988,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v103";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v104";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
