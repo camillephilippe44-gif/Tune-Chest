@@ -352,6 +352,13 @@ res.sort((a,b)=>a.s-b.s||a.r.title.length-b.r.title.length||a.r.title.localeComp
 const bodyOf=a=>(a||"").replace(/^[XI]:.*$/mg,"").replace(/\s+/g,"");
 const isHave=r=>{let n;try{n=parse(r.abc)[0]}catch(e){}if(!n)return false;const b=bodyOf(n.abc);return S.tunes.some(t=>t.abc&&norm(t.title)===norm(n.title)&&t.key===n.key&&bodyOf(t.abc)===b)};
 const phOk=(x,t)=>!x.abc&&norm(x.title)===norm(t.title)&&(x.rhythm==="?"||t.rhythm==="?"||x.rhythm===t.rhythm);
+let CVQ=0,CVC=(()=>{try{return JSON.parse(localStorage.getItem("tc_cov")||"{}")}catch(e){return{}}})();
+const cvBox=(k,sz)=>`<span data-cv="${encodeURIComponent(k)}" style="flex:none;width:${sz}px;height:${sz}px;border-radius:6px;background:var(--bd);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:${Math.round(sz/2.5)}px">💿</span>`;
+function cvShow(el,id){const im=new Image();im.onload=()=>{el.innerHTML="";im.style.cssText="width:100%;height:100%;object-fit:cover";el.appendChild(im)};im.onerror=()=>{};im.alt="";im.referrerPolicy="no-referrer";im.src="https://coverartarchive.org/release-group/"+id+"/front-250"}
+async function cvLoad(){const tk=++CVQ;const els=[...document.querySelectorAll("[data-cv]")];for(const el of els){if(tk!==CVQ||!document.body.contains(el))return;const k=decodeURIComponent(el.dataset.cv);if(CVC[k]){cvShow(el,CVC[k]);continue}if(k in CVC||!navigator.onLine)continue;
+const[a,al]=k.split("\u0001"),cl=x=>String(x||"").replace(/["\\]/g," ").trim();if(!cl(al)){continue}
+let id=0;try{const q='releasegroup:"'+cl(al)+'"'+(cl(a)?' AND artist:"'+cl(a)+'"':"");const r=await fetch("https://musicbrainz.org/ws/2/release-group/?fmt=json&limit=3&query="+encodeURIComponent(q));if(r.ok){const j=await r.json(),g=(j["release-groups"]||[])[0];if(g&&(g.score||0)>=70)id=g.id}else if(r.status===503||r.status===429){await new Promise(z=>setTimeout(z,2500));continue}}catch(e){continue}
+CVC[k]=id||0;try{localStorage.setItem("tc_cov",JSON.stringify(CVC))}catch(e){}if(id)cvShow(el,id);await new Promise(z=>setTimeout(z,1100))}}
 let DSI=null,DS={q:"",k:null};
 async function dsLoad(){if(DSI)return DSI;const d=await dbOpen(),rows=await new Promise((res,rej)=>{const q=d.transaction("rec").objectStore("rec").getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}).catch(()=>[]),m=new Map();
 for(const r of rows)for(const[a,al,tr]of r.l){const k=a+"\u0001"+al;let o=m.get(k);if(!o){o={a,al,tr:[]};m.set(k,o)}if(!o.tr.some(x=>x.tid===r.k&&x.n===tr))o.tr.push({tid:r.k,n:tr})}
@@ -364,11 +371,11 @@ if(DS.k){const o=m.get(DS.k);if(!o){DS.k=null;return draw()}const tr=o.tr.slice(
 const items=[];tr.forEach(x=>{const r=byT.get(String(x.tid));if(!r){items.push({k:"x"+x.tid,title:"Morceau #"+x.tid+" (absent de la base)",rhythm:"?",key:"?",abc:"",tid:x.tid,trk:x.n});return}items.push({...r,trk:x.n});if(r.alts&&ALT.has(r.k))r.alts.forEach((al,j)=>items.push({...r,k:r.k+"#"+j,alts:null,vof:r.k,vn:j+2,abc:al.abc,key:al.key,trk:x.n}))});
 RES=items;const cnt={};items.forEach(r=>{if(!r.vn)cnt[r.trk]=(cnt[r.trk]||0)+1});let last,h="";
 items.forEach((r,i)=>{if(r.trk!==last){if(i)h+="</div>";h+=`<div style="border-left:4px solid var(--ac);padding-left:8px;margin:18px 0 6px"><div style="font-weight:700;font-size:15px;background:var(--ac);color:#fff;border-radius:8px;padding:3px 10px;margin:0 0 4px -12px">${r.trk?"Piste "+esc(r.trk):"Piste ?"}${cnt[r.trk]>1?" · "+cnt[r.trk]+" morceaux":""}</div>`;last=r.trk}h+=rCard(r,i)});
-el.innerHTML=`<div class="row"><button data-ds="back">← Retour</button></div><div class="t" style="cursor:default">${esc(o.al||"?")}</div><div class="mut">${esc(o.a)} · ${tr.length} morceau${tr.length>1?"x":""}</div>`+h+"</div>";rPrev(items);return}
+el.innerHTML=`<div class="row"><button data-ds="back">← Retour</button></div><div style="display:flex;gap:12px;align-items:center;margin:6px 0">${cvBox(DS.k,110)}<div><div class="t" style="cursor:default">${esc(o.al||"?")}</div><div class="mut">${esc(o.a)} · ${tr.length} morceau${tr.length>1?"x":""}</div></div></div>`+h+"</div>";rPrev(items);cvLoad();return}
 const q=norm(DS.q);if(q.length<2){el.innerHTML="Tape au moins 2 lettres.";return}
 const hit=[...m.entries()].filter(([k,o])=>norm(o.a).includes(q)||norm(o.al).includes(q)).sort((x,y)=>x[1].a.localeCompare(y[1].a)||x[1].al.localeCompare(y[1].al));
 if(!hit.length){el.innerHTML="Aucun résultat.";return}let last=null;
-el.innerHTML=hit.slice(0,60).map(([k,o])=>{const h=o.a!==last?`<div class="sh" style="margin-top:10px">${esc(o.a||"?")}</div>`:"";last=o.a;return h+`<button data-ds="open" data-k="${esc(k)}" style="width:100%;text-align:left;margin:3px 0">💿 ${esc(o.al||"?")} <span class="mut">${o.tr.length} morceau${o.tr.length>1?"x":""}</span></button>`}).join("")+(hit.length>60?`<p class="mut">… ${hit.length-60} autres : précise la recherche.</p>`:"")};
+el.innerHTML=hit.slice(0,60).map(([k,o])=>{const h=o.a!==last?`<div class="sh" style="margin-top:10px">${esc(o.a||"?")}</div>`:"";last=o.a;return h+`<button data-ds="open" data-k="${esc(k)}" style="width:100%;text-align:left;margin:3px 0;display:flex;align-items:center;gap:10px;padding:6px">${cvBox(k,48)}<span style="flex:1 1 auto;min-width:0">${esc(o.al||"?")}<br><span class="mut">${o.tr.length} morceau${o.tr.length>1?"x":""}</span></span></button>`}).join("")+(hit.length>60?`<p class="mut">… ${hit.length-60} autres : précise la recherche.</p>`:"");cvLoad()};
 $("dsq").oninput=e=>{DS.q=e.target.value;DS.k=null;draw()};
 $("dsr").onclick=e=>{if(e.target.closest("[data-ra]")){resClick(e,draw);return}const b=e.target.closest("[data-ds]");if(!b)return;const a=b.dataset.ds;if(a==="open"){DS.k=b.dataset.k;PV=null;stopA();draw();window.scrollTo(0,0)}else if(a==="back"){DS.k=null;draw()}else{const r=byT.get(String(b.dataset.t));if(r){addFromDb(r,a==="learn");draw()}}};
 draw()}
@@ -836,7 +843,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v64";
+const APPV="tc-v65";
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
