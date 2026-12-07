@@ -318,10 +318,10 @@ try{localStorage.setItem(KEY+"_ts",JSON.stringify({t:Date.now(),n:recs.length,v:
 try{say("Discographies…");await recUpdate()}catch(e){}return recs.length}
 const REC_URL="https://raw.githubusercontent.com/adactio/TheSession-data/main/json/recordings.json";
 async function recUpdate(){const r=await fetch(REC_URL,{cache:"no-cache"});if(!r.ok)throw new Error("HTTP "+r.status);const arr=await r.json(),g=new Map();
-for(const x of (Array.isArray(arr)?arr:(arr.recordings||[]))){const id=x.tune_id??x.tune;if(id==null)continue;const a=String(x.artist||x.artist_name||"").trim(),al=String(x.recording||x.album||x.recording_name||x.name||"").trim();if(!al&&!a)continue;
-const l=g.get(String(id))||[];if(!l.some(y=>y[0]===a&&y[1]===al)){l.push([a,al,String(x.track??x.number??"")]);g.set(String(id),l)}}
+let un=0;for(const x of (Array.isArray(arr)?arr:(arr.recordings||[]))){const nm=typeof x.tune==="string"?x.tune.trim():"";let id=x.tune_id??(typeof x.tune==="number"?x.tune:null);if(id==null||id==="")id=nm?"n:"+(++un):null;if(id==null)continue;const a=String(x.artist||x.artist_name||"").trim(),al=String(x.recording||x.album||x.recording_name||x.name||"").trim();if(!al&&!a)continue;
+const l=g.get(String(id))||[];if(!l.some(y=>y[0]===a&&y[1]===al&&y[2]===String(x.track??x.number??"")&&y[3]===nm)){l.push([a,al,String(x.track??x.number??""),nm]);g.set(String(id),l)}}
 if(!g.size)throw new Error("vide");const d=await dbOpen();await new Promise((res,rej)=>{const tx=d.transaction("rec","readwrite"),st=tx.objectStore("rec");st.clear();g.forEach((l,k)=>st.put({k,l}));tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
-try{localStorage.setItem(KEY+"_rec",String(Date.now()))}catch(e){}}
+try{localStorage.setItem(KEY+"_rec2",String(Date.now()))}catch(e){}}
 async function recGet(k){try{const d=await dbOpen();return await new Promise((res,rej)=>{const q=d.transaction("rec").objectStore("rec").get(String(k));q.onsuccess=()=>res(q.result?q.result.l:null);q.onerror=()=>rej(q.error)})}catch(e){return null}}
 async function tidOf(t){if(t.tsid)return t.tsid;const all=await dbAll(),n=norm(t.title),m=all.filter(r=>r.src==="thesession.org"&&r.n===n),b=m.find(r=>r.key===t.key)||m[0];return b?b.tid:null}
 function tidSync(t){if(t.tsid)return t.tsid;if(!DBI)return null;const n=norm(t.title),m=DBI.filter(r=>r.src==="thesession.org"&&r.n===n),b=m.find(r=>r.key===t.key)||m[0];return b?b.tid:null}
@@ -361,16 +361,16 @@ let id=0;try{const q='releasegroup:"'+cl(al)+'"'+(cl(a)?' AND artist:"'+cl(a)+'"
 CVC[k]=id||0;try{localStorage.setItem("tc_cov",JSON.stringify(CVC))}catch(e){}if(id)cvShow(el,id);await new Promise(z=>setTimeout(z,1100))}}
 let DSI=null,DS={q:"",k:null};
 async function dsLoad(){if(DSI)return DSI;const d=await dbOpen(),rows=await new Promise((res,rej)=>{const q=d.transaction("rec").objectStore("rec").getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}).catch(()=>[]),m=new Map();
-for(const r of rows)for(const[a,al,tr]of r.l){const k=a+"\u0001"+al;let o=m.get(k);if(!o){o={a,al,tr:[]};m.set(k,o)}if(!o.tr.some(x=>x.tid===r.k&&x.n===tr))o.tr.push({tid:r.k,n:tr})}
+for(const r of rows)for(const[a,al,tr,nm]of r.l){const k=a+"\u0001"+al;let o=m.get(k);if(!o){o={a,al,tr:[]};m.set(k,o)}if(!o.tr.some(x=>x.tid===r.k&&x.n===tr))o.tr.push({tid:r.k,n:tr,nm:nm||""})}
 DSI=m;return m}
 async function vDisco(){const v=$("v");v.innerHTML=`<div class="card"><b>💿 Discographie (The Session)</b><p class="mut">Tape un nom de groupe ou de disque, choisis le CD, et retrouve ses morceaux.</p><input id="dsq" placeholder="Groupe ou disque…" value="${esc(DS.q)}" style="width:100%"><div id="dsr" class="mut">Chargement…</div></div>`;
 const m=await dsLoad(),all=await dbAll();if(!m.size){$("dsr").innerHTML=`<p>Pas de discographie en mémoire. Dans « Ajouter un morceau », touche « Mettre à jour The Session » (elle charge aussi les disques).</p>`;return}
 const byT=new Map();all.filter(r=>r.src==="thesession.org").forEach(r=>byT.set(String(r.tid),r));
 const draw=()=>{const el=$("dsr");if(!el)return;
 if(DS.k){const o=m.get(DS.k);if(!o){DS.k=null;return draw()}const tr=o.tr.slice().sort((x,y)=>(parseFloat(x.n)||999)-(parseFloat(y.n)||999));
-const items=[];tr.forEach(x=>{const r=byT.get(String(x.tid));if(!r){items.push({k:"x"+x.tid,title:"Morceau #"+x.tid+" (absent de la base)",rhythm:"?",key:"?",abc:"",tid:x.tid,trk:x.n});return}items.push({...r,trk:x.n});if(r.alts&&ALT.has(r.k))r.alts.forEach((al,j)=>items.push({...r,k:r.k+"#"+j,alts:null,vof:r.k,vn:j+2,abc:al.abc,key:al.key,trk:x.n}))});
+const items=[];tr.forEach(x=>{const r=byT.get(String(x.tid));if(!r){items.push({k:"x"+x.tid,title:x.nm||"Piste sans nom",rhythm:"?",key:"?",abc:"",tid:x.tid,trk:x.n,nolink:true});return}items.push({...r,trk:x.n});if(r.alts&&ALT.has(r.k))r.alts.forEach((al,j)=>items.push({...r,k:r.k+"#"+j,alts:null,vof:r.k,vn:j+2,abc:al.abc,key:al.key,trk:x.n}))});
 RES=items;const cnt={};items.forEach(r=>{if(!r.vn)cnt[r.trk]=(cnt[r.trk]||0)+1});let last,h="";
-items.forEach((r,i)=>{if(r.trk!==last){if(i)h+="</div>";h+=`<div style="border-left:4px solid var(--ac);padding-left:8px;margin:18px 0 6px"><div style="font-weight:700;font-size:15px;background:var(--ac);color:#fff;border-radius:8px;padding:3px 10px;margin:0 0 4px -12px">${r.trk?"Piste "+esc(r.trk):"Piste ?"}${cnt[r.trk]>1?" · "+cnt[r.trk]+" morceaux":""}</div>`;last=r.trk}h+=rCard(r,i)});
+items.forEach((r,i)=>{if(r.trk!==last){if(i)h+="</div>";h+=`<div style="border-left:4px solid var(--ac);padding-left:8px;margin:18px 0 6px"><div style="font-weight:700;font-size:15px;background:var(--ac);color:#fff;border-radius:8px;padding:3px 10px;margin:0 0 4px -12px">${r.trk?"Piste "+esc(r.trk):"Piste ?"}${cnt[r.trk]>1?" · "+cnt[r.trk]+" morceaux":""}</div>`;last=r.trk}h+=r.nolink?`<div class="card" style="margin:4px 0;padding:7px 9px;opacity:.85"><div class="t" style="cursor:default;line-height:1.25">${esc(r.title)}</div><div class="mut" style="font-size:12px">Pas dans la base des morceaux (chanson, ou morceau non référencé)${/^\d+$/.test(String(r.tid))?` · <a target="_blank" rel="noopener" href="https://thesession.org/tunes/${r.tid}">The Session ↗</a>`:""}</div></div>`:rCard(r,i)});
 el.innerHTML=`<div class="row"><button data-ds="back">← Retour</button></div><div style="display:flex;gap:12px;align-items:center;margin:6px 0">${cvBox(DS.k,110)}<div><div class="t" style="cursor:default">${esc(o.al||"?")}</div><div class="mut">${esc(o.a)} · ${tr.length} morceau${tr.length>1?"x":""}</div></div></div>`+h+"</div>";rPrev(items);cvLoad();return}
 const q=norm(DS.q);if(q.length<2){el.innerHTML="Tape au moins 2 lettres.";return}
 const hit=[...m.entries()].filter(([k,o])=>norm(o.a).includes(q)||norm(o.al).includes(q)).sort((x,y)=>x[1].a.localeCompare(y[1].a)||x[1].al.localeCompare(y[1].al));
@@ -843,7 +843,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v65";
+const APPV="tc-v66";
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
@@ -932,5 +932,5 @@ const CX=["q","st","sq","fq"];
 function cxDeco(){CX.forEach(id=>{const i=document.getElementById(id);if(!i||i.dataset.cx)return;i.dataset.cx=1;const p=i.parentNode;p.style.position="relative";i.style.paddingRight="36px";const b=document.createElement("button");b.type="button";b.textContent="✕";b.setAttribute("aria-label","Effacer");b.style.cssText="position:absolute;right:6px;top:50%;transform:translateY(-50%);flex:none;width:28px;height:28px;padding:0;border-radius:50%;background:var(--bd);border:none;color:var(--fg);line-height:1;font-size:14px";b.hidden=!i.value;b.onclick=()=>{i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));b.hidden=true;i.focus()};i.addEventListener("input",()=>{b.hidden=!i.value});i.after(b)})}
 new MutationObserver(cxDeco).observe($("v"),{childList:true,subtree:true});cxDeco();
 (async()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const m=dbMeta(),wk=7*864e5;if(m&&!localStorage.getItem(KEY+"_rec")&&navigator.onLine)recUpdate().catch(()=>{});if(navigator.onLine&&(!m||Date.now()-m.t>wk)&&m){try{await tsUpdate(true);if(tab==="add"){await dbStatus();doSearch()}}catch(e){}}})();
+const m=dbMeta(),wk=7*864e5;if(m&&!localStorage.getItem(KEY+"_rec2")&&navigator.onLine)recUpdate().catch(()=>{});if(navigator.onLine&&(!m||Date.now()-m.t>wk)&&m){try{await tsUpdate(true);if(tab==="add"){await dbStatus();doSearch()}}catch(e){}}})();
 </script></body></html>
