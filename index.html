@@ -189,6 +189,7 @@ $("list").onchange=e=>{const f=e.target.dataset.f,c=e.target.closest("[data-id]"
 if(f==="rhythm")t.rhythm=v;else if(f==="tonic"||f==="mode"){const[a,b]=(t.key||"?").split(" "),tn=f==="tonic"?v:(a||"?"),md=f==="mode"?v:(b||"maj");t.key=tn==="?"?"?":tn+" "+md}else if(f==="parts")t.parts=v==="?"?0:+v;else if(f==="bars")t.bars=+v||0;else if(f==="note")t.note=v.trim();else if(f==="comp")t.comp=v.trim();
 save();stopA();list()};
 $("list").onclick=ev=>{const gh=ev.target.closest("[data-g]");if(gh){const k=G+"|"+gh.dataset.g;OG.has(k)?OG.delete(k):OG.add(k);list();return}const el=ev.target.closest("[data-id]");if(!el)return;const id=el.dataset.id,a=ev.target.dataset.a;
+if(a==="fix"){openFix(id);return}
 if(a==="info"){IN.has(id)?IN.delete(id):IN.add(id);list();return}
 if(a==="tcx"){const t=find(id),c=ctxList()[+ev.target.dataset.k];if(!t||c===undefined)return;t.ctx=t.ctx||[];const j=t.ctx.indexOf(c);j<0?t.ctx.push(c):t.ctx.splice(j,1);save();list();return}
 if(a==="wip"){const t=find(id);t.wip=!t.wip;save();nav();list();return}
@@ -230,7 +231,7 @@ function diffRow(t){return`<div class="mut">Difficulté</div><div class="row">${
 function popRow(t){return`<div class="mut">Notoriété : qui le connaît ?</div><div class="row">${[3,2,1].map(n=>`<button class="${t.pop===n?"p":""}" data-a="pop" data-n="${n}" title="${POPD[n]}">${POPL[n]}</button>`).join("")}</div>`}
 function lvRow(t){return`<div class="mut">Niveau</div><div class="row">${[1,2,3].map(n=>`<button class="${t.lvl===n?"p":""}" data-a="lvl" data-n="${n}">${LV[n]} ${NM[n]}</button>`).join("")}</div>`}
 function fields(t){const RH=[...RO,"barndance","waltz","strathspey","march","?"],[k1,k2]=(t.key||"?").split(" "),so=(arr,cur,f,lab)=>`<select data-f="${f}">${(arr.includes(cur)?arr:[...arr,cur]).map(x=>`<option value="${esc(x)}" ${x===cur?"selected":""}>${esc(lab?lab(x):x)}</option>`).join("")}</select>`;
-return`<div class="row"><label class="mut">Rythme<br>${so(RH,t.rhythm,"rhythm",x=>x==="?"?"non précisé":x)}</label><label class="mut">Tonalité<br>${so(["?",...TON],k1||"?","tonic",x=>x==="?"?"—":x)} ${so(MODES,k2||"maj","mode")}</label></div><div class="row"><label class="mut">Parties<br>${so(["?","1","2","3","4","5","6","7","8"],String(t.parts||"?"),"parts")}</label><label class="mut">Mesures<br><input type="number" inputmode="numeric" min="1" max="200" data-f="bars" value="${t.bars||""}" style="width:80px"></label>${t.abc?`<button data-a="recalc">↺ Recalculer</button>`:""}</div>`}
+return`<div class="row"><label class="mut">Rythme<br>${so(RH,t.rhythm,"rhythm",x=>x==="?"?"non précisé":x)}</label><label class="mut">Tonalité<br>${so(["?",...TON],k1||"?","tonic",x=>x==="?"?"—":x)} ${so(MODES,k2||"maj","mode")}</label></div><div class="row"><label class="mut">Parties<br>${so(["?","1","2","3","4","5","6","7","8"],String(t.parts||"?"),"parts")}</label><label class="mut">Mesures<br><input type="number" inputmode="numeric" min="1" max="200" data-f="bars" value="${t.bars||""}" style="width:80px"></label>${t.abc?`<button data-a="recalc">↺ Recalculer</button><button data-a="fix">✏️ Corriger la partition</button>`:""}</div>`}
 /* ===== transposition ABC ===== */
 const T_NAT=[0,2,4,5,7,9,11],T_LET="CDEFGAB",T_FB={C:0,G:1,D:2,A:3,E:4,B:5,F:-1},T_MODE={maj:0,ion:0,mix:-1,dor:-2,min:-3,aeo:-3,m:-3,phr:-4,lyd:1,loc:-5},T_SH="FCGDAEB",T_FL="BEADGCF";
 const T_TONICS=["C","C#","Db","D","Eb","E","F","F#","Gb","G","Ab","A","Bb","B"],T_SPELL=[["C"],["C#","Db"],["D"],["D#","Eb"],["E"],["F"],["F#","Gb"],["G"],["G#","Ab"],["A"],["A#","Bb"],["B"]];
@@ -541,6 +542,91 @@ $("xcopy").onclick=async()=>{const t=exBuild().txt;if(!t){note("Rien à exporter
 $("xsave").onclick=async()=>{const t=exBuild().txt;if(!t){note(EX.scope==="some"?"Choisis au moins une suite.":"Rien à exporter.");return}
 const ok=await saveFile("tune-chest-"+(EX.scope==="all"?"catalogue":"suites")+(EX.fmt==="json"?".json":".txt"),t);note(ok?"Fichier prêt.":"Enregistrement impossible : copie le texte.")}}
 const ctxSync=z=>{(z.ids||[]).forEach(id=>{const t=find(id);if(t&&(z.ctx||[]).length){t.ctx=t.ctx||[];z.ctx.forEach(c=>{if(!t.ctx.includes(c))t.ctx.push(c)})}})};
+function openFix(tid){const T=find(tid);if(!T||!T.abc){note("Ce morceau n’a pas de partition à corriger.");return}stopA();
+let abc=T.abc.replace(/\r/g,""),sel=null,tune=null,notes=[],hist=[],fut=[],fxC=null,stT=null,dirty=false;
+const LET="CDEFGAB",FRN={C:"do",D:"ré",E:"mi",F:"fa",G:"sol",A:"la",B:"si"},PRE='(?:"[^"]*"|![^!]*!|\\+[^+]*\\+|[.~HLMOPSTuv])*',DUR="(\\d*(?:\\/\\d*)*)";
+const RN=new RegExp("^("+PRE+")([\\^_=]{0,2})([A-Ga-gzZx])([',]*)"+DUR+"([\\s\\S]*)$"),RC=new RegExp("^("+PRE+")\\[([^\\]]*)\\]"+DUR+"([\\s\\S]*)$");
+const m=document.createElement("div");m.style.cssText="position:fixed;inset:0;z-index:70;background:var(--bg);color:var(--fg);display:flex;flex-direction:column";
+const bs="padding:8px 11px;min-height:40px";
+const B=(id,l,c,a)=>`<button id="fx${id}" ${c?`class="${c}"`:""} ${a?`aria-label="${a}"`:""} style="${bs}">${l}</button>`;
+m.innerHTML=`<div style="padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;border-bottom:1px solid var(--bd);display:flex;gap:8px;align-items:center"><b style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">✏️ ${esc(T.title)}</b><button id="fxsv" class="p" style="${bs}">Enregistrer</button><button id="fxx" style="${bs}" aria-label="Fermer">✕</button></div>
+<div style="flex:1 1 auto;overflow:auto;padding:10px 12px"><div class="card"><div id="fxpaper"></div></div><p class="mut" id="fxmsg" style="margin:8px 2px">Touche une note de la partition, puis corrige-la avec les boutons du bas.</p><div id="fxchk"></div><details><summary>Voir l’ABC</summary><pre id="fxabc" style="white-space:pre-wrap;font-size:12px"></pre></details></div>
+<div style="border-top:1px solid var(--bd);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card)"><div id="fxinfo" style="min-height:24px;font-size:14px"></div><div style="max-height:36vh;overflow:auto;display:flex;flex-direction:column;gap:5px;margin-top:4px">
+<div class="row" style="margin:0">${B("up","▲ Monter")}${B("dn","▼ Descendre")}${B("o1","8va ▲")}${B("o2","8va ▼")}</div>
+<div class="row" style="margin:0">${B("sh","♯","","Dièse")}${B("fl","♭","","Bémol")}${B("na","♮","","Bécarre")}${B("au","Armure")}${B("d2","Plus longue")}${B("dh","Plus courte")}${B("dt","Pointée")}</div>
+<div class="row" style="margin:0">${B("pv","◀","","Note précédente")}${B("nx","▶","","Note suivante")}${B("ad","+ Note")}${B("ar","+ Silence")}${B("tr","Note ⇄ silence")}${B("de","Supprimer")}</div>
+<div class="row" style="margin:0">${B("pl","▶ Écouter","p")}${B("un","Annuler")}${B("re","Rétablir")}</div></div></div>`;
+document.body.appendChild(m);const q=id=>m.querySelector("#fx"+id),say=(t,w)=>{const e=q("msg");e.textContent=t;e.style.color=w?"#c0392b":""};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const pdur=s=>{const r=/^(\d*)((?:\/\d*)*)$/.exec(s||"");if(!r)return[1,1];let n=r[1]?+r[1]:1,d=1;(r[2].match(/\/\d*/g)||[]).forEach(x=>{d*=x.length>1?+x.slice(1):2});return[n,d]};
+const fdur=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;if(d===1)return n===1?"":String(n);if(n===1)return d===2?"/":"/"+d;return n+"/"+d};
+const mul=(s,a,b)=>{const p=pdur(s);return fdur(p[0]*a,p[1]*b)};
+const pitchOf=(l,oct)=>LET.indexOf(l.toUpperCase())+7*((l===l.toLowerCase()?1:0)+(oct.split("'").length-1)-(oct.split(",").length-1));
+const spell=p=>{const o=Math.floor(p/7),i=((p%7)+7)%7,L=LET[i];return o<=0?L+",".repeat(-o):L.toLowerCase()+"'".repeat(o-1)};
+const tok=()=>sel?abc.slice(sel.start,sel.end):"";
+const parse1=()=>{const t=tok();let r=RN.exec(t);if(r)return{k:"n",pre:r[1],acc:r[2],l:r[3],oct:r[4],dur:r[5],post:r[6]};r=RC.exec(t);if(r)return{k:"c",pre:r[1],inner:r[2],dur:r[3],post:r[4]};return null};
+const build=o=>o.k==="c"?o.pre+"["+o.inner+"]"+o.dur+o.post:o.pre+o.acc+o.l+o.oct+o.dur+o.post,isRest=o=>o.k==="n"&&/[zZx]/.test(o.l);
+const unitL=()=>{const r=/^L:\s*(\d+)\/(\d+)/m.exec(abc);return r?[+r[1],+r[2]]:[1,8]};
+const NAMES={"1/1":"ronde","3/4":"blanche pointée","1/2":"blanche","3/8":"noire pointée","1/4":"noire","3/16":"croche pointée","1/8":"croche","3/32":"double-croche pointée","1/16":"double-croche","1/32":"triple-croche"};
+const lenName=o=>{const p=pdur(o.dur),u=unitL();let n=p[0]*u[0],d=p[1]*u[1];const g=gcd(n,d);n/=g;d/=g;return NAMES[n+"/"+d]||(n+"/"+d+" de ronde")};
+const ACC=getComputedStyle(document.documentElement).getPropertyValue("--ac").trim()||"#c85a0f";
+const col=(e,c)=>{try{(e.abselem.elemset||[]).forEach(x=>{x.setAttribute("fill",c);x.setAttribute("stroke",c)})}catch(x){}};
+function describe(){const el=q("info");if(!sel){el.textContent="Aucune note sélectionnée.";return}const o=parse1();if(!o){el.innerHTML="Élément non modifiable ici : <code>"+esc(tok())+"</code>";return}
+const i=notes.findIndex(e=>e.startChar===sel.start),pos=i>=0?" · note "+(i+1)+"/"+notes.length:"";
+if(o.k==="c"){el.innerHTML="<b>Accord</b> <span class='tag'>"+esc(tok())+"</span>"+pos;return}
+if(isRest(o)){el.innerHTML="<b>Silence</b> <span class='tag'>"+lenName(o)+"</span><span class='tag'>"+esc(tok())+"</span>"+pos;return}
+const p=pitchOf(o.l,o.oct),a={"^":"♯","_":"♭","=":"♮","^^":"𝄪","__":"𝄫"}[o.acc]||"";
+el.innerHTML="<b>"+FRN[LET[((p%7)+7)%7]]+a+(4+Math.floor(p/7))+"</b> <span class='tag'>"+lenName(o)+"</span><span class='tag'>"+esc(tok())+"</span>"+pos}
+function checkBars(){const box=q("chk");let tg=0;try{const mf=tune.getMeterFraction();tg=mf.num/mf.den}catch(e){}
+if(!tg||!isFinite(tg)){box.innerHTML="";return[]}
+const segs=[];let cur={sum:0,ns:[]};
+(tune.lines||[]).forEach(l=>(l.staff||[]).slice(0,1).forEach(s=>(s.voices||[]).slice(0,1).forEach(v=>v.forEach(e=>{
+ if(e.el_type==="bar"){if(cur.ns.length)segs.push(cur);cur={sum:0,ns:[]}}
+ else if(e.el_type==="note"&&e.startChar!=null){const d=Array.isArray(e.duration)?e.duration[0]:e.duration;cur.sum+=d||0;cur.ns.push(e)}}))));
+if(cur.ns.length)segs.push(cur);
+const eps=1e-4,bad=[],last=segs.length-1;
+segs.forEach((s,i)=>{s.n=i+1;let ok=Math.abs(s.sum-tg)<eps;
+ if(!ok&&i===0&&s.sum<tg)ok=true;
+ if(!ok&&i===last&&last>0&&segs[0].sum<tg&&Math.abs(segs[0].sum+s.sum-tg)<eps)ok=true;
+ if(!ok)bad.push(s)});
+const u=unitL(),uf=u[0]/u[1],un=NAMES[u[0]+"/"+u[1]]||"unité",pl=x=>un+(x>1?"s":"");
+const fmt=x=>{const r=Math.round(x*100)/100;return String(r).replace(".",",")};
+bad.forEach(s=>s.ns.forEach(e=>col(e,"#c0392b")));
+box.innerHTML=bad.length?`<div class="card"><b>⚠ ${bad.length} mesure${bad.length>1?"s":""} à vérifier</b>`+bad.map(s=>{const a=s.sum/uf,b=tg/uf;return `<div class="row" style="margin:6px 0 0"><button data-fxb="${s.ns[0].startChar}" style="${bs};text-align:left;flex:1 1 auto">Mesure ${s.n} : ${fmt(a)} ${pl(a)} au lieu de ${fmt(b)} ▸</button></div>`}).join("")+`<p class="mut" style="margin:8px 0 0">Touche une ligne pour aller à la mesure. Une première mesure plus courte (levée) est acceptée.</p></div>`:`<p class="mut" style="margin:6px 2px">✓ Toutes les mesures ont la bonne durée.</p>`;
+return bad}
+function draw(){let r;try{r=ABCJS.renderAbc(q("paper"),abc,{responsive:"resize",add_classes:true,selectTypes:["note"],selectionColor:ACC,clickListener:onClick,paddingtop:6,paddingbottom:6,paddingleft:6,paddingright:6,wrap:{minSpacing:1.8,maxSpacing:2.7,preferredMeasuresPerLine:4}})}catch(e){say("ABC invalide : "+e.message,true);return}
+tune=r[0];notes=[];try{tune.setUpAudio({})}catch(e){}
+(tune.lines||[]).forEach(l=>(l.staff||[]).forEach(s=>(s.voices||[]).forEach(v=>v.forEach(e=>{if(e.el_type==="note"&&e.startChar!=null)notes.push(e)}))));notes.sort((a,b)=>a.startChar-b.startChar);
+checkBars();if(sel){const c=notes.find(e=>e.startChar===sel.start);if(c)col(c,ACC);else sel=null}
+q("abc").textContent=abc;describe();btns()}
+function btns(){const o=sel?parse1():null,has=!!o,en=(id,v)=>{q(id).disabled=!v};["d2","dh","dt","ad","ar","tr","de"].forEach(i=>en(i,has));
+["up","dn","o1","o2"].forEach(i=>en(i,o&&!isRest(o)));["sh","fl","na","au"].forEach(i=>en(i,o&&o.k==="n"&&!isRest(o)));en("un",hist.length);en("re",fut.length)}
+function onClick(el){if(!el||el.el_type!=="note")return;sel={start:el.startChar,end:el.endChar};draw();preview(el)}
+function commit(nt){hist.push({abc,sel:sel&&{...sel}});if(hist.length>80)hist.shift();fut=[];dirty=true;abc=abc.slice(0,sel.start)+nt+abc.slice(sel.end);sel={start:sel.start,end:sel.start+nt.length};draw();const e=notes.find(x=>x.startChar===sel.start);if(e)preview(e)}
+function edit(fn){if(!sel)return;const o=parse1();if(!o){say("Cet élément n’est pas modifiable ici.",true);return}const r=fn(o);if(r==null)return;say("");commit(typeof r==="string"?r:build(r))}
+const mvInner=(s,st)=>s.replace(/([\^_=]*)([A-Ga-g])([',]*)/g,(x,a,l,o)=>a+spell(pitchOf(l,o)+st));
+const move=st=>edit(o=>{if(o.k==="c"){o.inner=mvInner(o.inner,st);return o}if(isRest(o)){say("C’est un silence : utilise « Note ⇄ silence ».",true);return null}o.acc="";const p=spell(pitchOf(o.l,o.oct)+st);o.l=p[0];o.oct=p.slice(1);return o});
+const accd=a=>edit(o=>{if(o.k!=="n"||isRest(o)){say("Altération : sélectionne une note simple.",true);return null}o.acc=a;return o});
+const durf=(a,b)=>edit(o=>{o.dur=mul(o.dur,a,b);return o});
+const dot=()=>edit(o=>{const p=pdur(o.dur);o.dur=p[0]%3===0?mul(o.dur,2,3):mul(o.dur,3,2);return o});
+function addAfter(rest){if(!sel)return;const o=parse1();if(!o)return;const t=rest?"z"+o.dur:(o.k==="c"?"["+o.inner+"]"+o.dur:(isRest(o)?"c"+o.dur:o.acc+o.l+o.oct+o.dur));
+hist.push({abc,sel:{...sel}});fut=[];dirty=true;abc=abc.slice(0,sel.end)+" "+t+abc.slice(sel.end);sel={start:sel.end+1,end:sel.end+1+t.length};draw();const e=notes.find(x=>x.startChar===sel.start);if(e)preview(e)}
+const toggleRest=()=>edit(o=>{if(o.k==="c")return"z"+o.dur+o.post;if(isRest(o)){o.l="c";o.oct="";o.acc="";return o}o.l="z";o.oct="";o.acc="";return o});
+function del(){if(!sel)return;hist.push({abc,sel:{...sel}});fut=[];dirty=true;abc=abc.slice(0,sel.start)+abc.slice(sel.end);sel=null;draw();say("Note supprimée : regarde le contrôle des mesures.")}
+function nav(d){if(!notes.length)return;const i=sel?notes.findIndex(e=>e.startChar===sel.start):-1,j=i<0?(d>0?0:notes.length-1):Math.max(0,Math.min(notes.length-1,i+d)),e=notes[j];sel={start:e.startChar,end:e.endChar};draw();preview(e)}
+const undo=()=>{const h=hist.pop();if(!h)return;fut.push({abc,sel});abc=h.abc;sel=h.sel;draw()},redo=()=>{const h=fut.pop();if(!h)return;hist.push({abc,sel});abc=h.abc;sel=h.sel;draw()};
+function actx(){if(!fxC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;fxC=new C()}try{unlockAudio();fxC.resume()}catch(e){}return fxC}
+function beep(C,t,d,midi,v){const o=C.createOscillator(),o2=C.createOscillator(),g=C.createGain(),f=440*Math.pow(2,(midi-69)/12);o.type="triangle";o2.type="sine";o.frequency.value=f;o2.frequency.value=f*2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.22,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+Math.max(d,.12));o.connect(g);o2.connect(g);g.connect(C.destination);o.start(t);o2.start(t);o.stop(t+Math.max(d,.12)+.05);o2.stop(t+Math.max(d,.12)+.05)}
+function preview(el){try{const C=actx();if(!C||!el||!el.midiPitches||!el.midiPitches.length)return;el.midiPitches.forEach(p=>beep(C,C.currentTime+.02,.35,p.pitch,.2))}catch(e){}}
+function playAll(){const b=q("pl");if(b.dataset.on==="1"){stopA();b.dataset.on="0";b.textContent="▶ Écouter";return}try{setBpm(BPM);play([abc]);b.dataset.on="1";b.textContent="■ Stop"}catch(e){say("Lecture impossible.",true)}}
+const close=()=>{if(dirty&&!confirm("Quitter sans enregistrer les corrections ?"))return;stopA();try{fxC&&fxC.close()}catch(e){}m.remove()};
+q("up").onclick=()=>move(1);q("dn").onclick=()=>move(-1);q("o1").onclick=()=>move(7);q("o2").onclick=()=>move(-7);
+q("sh").onclick=()=>accd("^");q("fl").onclick=()=>accd("_");q("na").onclick=()=>accd("=");q("au").onclick=()=>accd("");
+q("d2").onclick=()=>durf(2,1);q("dh").onclick=()=>durf(1,2);q("dt").onclick=dot;q("pv").onclick=()=>nav(-1);q("nx").onclick=()=>nav(1);q("ad").onclick=()=>addAfter(false);q("ar").onclick=()=>addAfter(true);q("tr").onclick=toggleRest;q("de").onclick=del;
+q("pl").onclick=playAll;q("un").onclick=undo;q("re").onclick=redo;q("x").onclick=close;
+q("sv").onclick=()=>{T.abc=abc;Object.assign(T,stats(abc));save();stopA();try{fxC&&fxC.close()}catch(e){}dirty=false;m.remove();list();note("Partition corrigée.")};
+q("chk").onclick=e=>{const b=e.target.closest("[data-fxb]");if(!b)return;const s=+b.dataset.fxb,el=notes.find(x=>x.startChar===s);if(!el)return;sel={start:el.startChar,end:el.endChar};draw();preview(el);q("paper").scrollIntoView({block:"nearest"})};
+draw()}
 function openFromProf(){const others=PR.list.filter(x=>x.id!==PR.cur);if(!others.length){note("Il n’y a pas d’autre profil. Crées-en un avec la pastille en haut.");return}
 const m=document.createElement("div");m.style.cssText="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
 let cur=others[0].id;const rd=id=>{try{return JSON.parse(localStorage.getItem(pkOf(id))||"{}")}catch(e){return{}}};
@@ -660,7 +746,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v50";
+const APPV="tc-v51";
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
