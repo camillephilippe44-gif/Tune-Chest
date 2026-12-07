@@ -800,7 +800,7 @@ $("kd").onclick=()=>{if(R.rolling)return;const ins=$("kr").value,IM={banjo:"A ma
 if(!ks.length){note("Aucune tonalité dans le catalogue.");return}
 R.rolling=true;const el=$("kv"),c=$("kc");c.textContent="";let n=0;const last=R.key,cand=ks.length>1?ks.filter(k=>k!==last):ks,fin=ins==="bod"?"?":(IM[ins]||cand[Math.floor(Math.random()*cand.length)]);
 const step=()=>{if(!$("kv")){R.rolling=false;return}n++;if(n<14){el.textContent=ks[Math.floor(Math.random()*ks.length)];el.style.transform="rotate("+(n%2?-7:7)+"deg) scale(1.08)";setTimeout(step,55+n*16)}
-else if(fin==="?"){el.textContent="?";el.style.transform="none";R.rolling=false;c.textContent="Le bodhrán, lui, joue dans toutes les tonalités 😉"}else{el.textContent=fin;el.style.transform="none";R.key=fin;R.rolling=false;const m=pool.filter(t=>t.key===fin).length;c.textContent=m+" morceau"+(m>1?"x":"")+" dans cette tonalité"}};step()};
+else if(fin==="?"){el.textContent="?";el.style.transform="none";R.rolling=false;c.textContent=""}else{el.textContent=fin;el.style.transform="none";R.key=fin;R.rolling=false;const m=pool.filter(t=>t.key===fin).length;c.textContent=m+" morceau"+(m>1?"x":"")+" dans cette tonalité"}};step()};
 $("rd").onclick=draw;$("rres").oninput=e=>{if(e.target.id==="rb")setBpm(e.target.value)};
 $("rres").onclick=e=>{const b=e.target;if(b.dataset.r!==undefined)reroll(+b.dataset.r);else if(b.id==="rp")play(R.ids.map(find).filter(Boolean).map(t=>t.abc));else if(b.id==="rw"){if(b.dataset.pl==="1"){stopA();return}b.dataset.l=b.textContent;play(R.ids.map(find).filter(t=>t&&t.abc).map(t=>first4(t.abc)));b.textContent="■ Stop";b.dataset.pl="1"}else if(b.id==="rs")stopA();else if(b.id==="rv"){S.sets.push({name:setName(R.ids)||"Suite "+R.r+" "+(S.sets.length+1),ids:[...R.ids],cat:R.r,t:Date.now()});save();note("Suite enregistrée dans l’onglet Suites.")}};res()}
 function draw(){R.r=$("rr").value;R.n=+$("rn").value;R.k=$("rk").checked;R.l=$("rl").checked;R.m=$("rm").value;R.v=+$("rv").value;
@@ -854,7 +854,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v69";
+const APPV="tc-v70";
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
