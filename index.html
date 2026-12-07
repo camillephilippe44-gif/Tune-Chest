@@ -384,8 +384,8 @@ const KSETS=[
 ["Skirdagh (2 premières figures)",[["jig",208],["polka",136]]]
 ];
 const KRH=["reel","jig","slide","hornpipe","polka","slip jig","waltz","barndance"];
-let KL={cur:-1,all:false,pk:null};
-const KS=()=>S.kelly||(S.kelly=[]);
+let KL={cur:-1,st:-1,all:false,pk:null};
+const KS=()=>{const a=S.kelly||(S.kelly=[]);a.forEach(e=>{if(e.figs&&!e.sets){e.sets=[{name:e.name,figs:e.figs}];delete e.figs}});return a};
 const isK=t=>hasSty(t,"Kelly");
 const rhOk=(fr,r)=>fr===r||(fr==="slide"&&r==="jig")||(fr==="jig"&&r==="slide");
 const kBars=it=>{const t=find(it.id);return t&&t.bars?t.bars*(it.k||1):0};
@@ -407,51 +407,74 @@ for(const k of [...kSh([2,3]),4,1]){if(v*k>rem+8)continue;uv[v]=(uv[v]||0)+1;lis
 return false};
 rec(N,[],{});if(!best)return null;
 const tk={};return{d:best.d,items:best.list.map(([v,k])=>{tk[v]=tk[v]||0;return{id:by[v][tk[v]++].id,k}})}}
-function kFillFig(p,fi){
+function kFillFig(p,fi,ev){
 const f=p.figs[fi],used=new Set();
-p.figs.forEach((g,j)=>{if(j!==fi)g.items.forEach(it=>{const t=find(it.id);if(t)used.add(norm(t.title))})});
+((ev&&ev.sets)||[p]).forEach(q=>q.figs.forEach(g=>{if(g!==f)g.items.forEach(it=>{const t=find(it.id);if(t)used.add(norm(t.title))})}));
 const r=kSolve(f,used,kAll())||kSolve(f,new Set(),kAll());
 if(!r){f.items=[];return false}
 f.items=r.items;return r.d===0}
 function kPlayBtn(b,abcs){if(b.dataset.pl==="1"){stopA();return}if(!abcs.length){note("Pas de partition à lire.");return}b.dataset.l=b.textContent;play(abcs);b.textContent="■ Stop";b.dataset.pl="1"}
-function kNew(name,figs){const p={id:Date.now(),name:name,figs:figs.map(([r,b])=>({r,bars:b,items:[]})),t:Date.now()};KS().push(p);save();KL.cur=KS().length-1;return p}
+function kNew(name){const p={id:Date.now(),name:name,sets:[],t:Date.now()};KS().push(p);save();KL.cur=KS().length-1;KL.st=-1;return p}
+const kSetNew=(ev,v)=>{const sp=v===""?null:KSETS[+v];ev.sets.push({name:sp?sp[0]:"Set "+(ev.sets.length+1),figs:(sp?sp[1]:[["reel",128]]).map(([r,b])=>({r,bars:b,items:[]}))});save()};
+const kEvStat=ev=>{const F=ev.sets.flatMap(q=>q.figs);return{n:F.length,T:F.reduce((a,f)=>a+f.bars,0),ok:F.filter(f=>f.items.length&&kTot(f)===f.bars).length}};
 function vKelly(){
 const L=KS();if(KL.cur>=L.length)KL.cur=-1;
-if(KL.cur>=0){kProg();return}
+if(KL.cur>=0){KL.st>=0?kProg():kEve();return}
 const nK=S.tunes.filter(isK).length;
-$("v").innerHTML=`<div class="card"><b>🥁 Programmes Kelly</b><p class="mut">Un programme = une liste de figures (rythme + nombre de mesures). Chaque figure se remplit avec des morceaux dont les mesures tombent juste. <b>${nK}</b> morceau${nK>1?"x":""} tagué${nK>1?"s":""} « Kelly »${nK?"":" — pour taguer un morceau : Mes morceaux → ouvrir le morceau → Style / origine → Kelly"}.</p></div>
-<div class="card"><b>➕ Nouveau programme</b><div class="row"><select id="kps"><option value="">Programme vide</option>${KSETS.map((s,i)=>`<option value="${i}">${esc(s[0])}</option>`).join("")}</select></div><div class="row"><input id="kpn" placeholder="Nom du programme" style="flex:1 1 auto"><button class="p" id="kpc">Créer</button></div><p class="mut" style="font-size:13px">Durées relevées sur mabula.net/setmusic et les fiches de set dancing (total de la figure, intro de 8 mesures comprise). Tout est modifiable ensuite.</p></div>`+
-L.map((p,i)=>{const T=p.figs.reduce((a,f)=>a+f.bars,0),ok=p.figs.filter(f=>kTot(f)===f.bars&&f.items.length).length;return`<div class="card"><div class="t">${esc(p.name)}</div><span class="tag">${p.figs.length} figures</span><span class="tag">${T} mes.</span><span class="tag">${ok}/${p.figs.length} remplies</span><div class="row"><button class="p" data-ko="${i}">Ouvrir</button><button data-kd="${i}">Supprimer</button></div></div>`}).join("");
-$("kpc").onclick=()=>{const v=$("kps").value,s=v===""?null:KSETS[+v];kNew($("kpn").value.trim()||(s?s[0]:"Programme "+(KS().length+1)),s?s[1]:[["reel",128]]);kProg()};
-$("v").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.ko!==undefined){KL.cur=+b.dataset.ko;kProg()}else if(b.dataset.kd!==undefined){if(confirm("Supprimer ce programme ?")){KS().splice(+b.dataset.kd,1);save();vKelly()}}}}
+$("v").innerHTML=`<div class="card"><b>🥁 Programmes Kelly</b><p class="mut">Un programme = une soirée : plusieurs sets, chaque set étant une suite de figures (rythme + nombre de mesures). Chaque figure se remplit avec des morceaux dont les mesures tombent juste. <b>${nK}</b> morceau${nK>1?"x":""} tagué${nK>1?"s":""} « Kelly »${nK?"":" — pour taguer un morceau : Mes morceaux → ouvrir le morceau → Style / origine → Kelly"}.</p></div>
+<div class="card"><b>➕ Nouveau programme</b><div class="row"><input id="kpn" placeholder="Nom (ex. Bal du 14 février)" style="flex:1 1 auto"><button class="p" id="kpc">Créer</button></div></div>`+
+L.map((p,i)=>{const z=kEvStat(p);return`<div class="card"><div class="t">${esc(p.name)}</div><span class="tag">${p.sets.length} set${p.sets.length>1?"s":""}</span><span class="tag">${z.n} figures</span><span class="tag">${z.T} mes.</span><span class="tag">${z.ok}/${z.n} remplies</span><div class="row"><button class="p" data-ko="${i}">Ouvrir</button><button data-kd="${i}">Supprimer</button></div></div>`}).join("");
+$("kpc").onclick=()=>{kNew($("kpn").value.trim()||"Programme "+(KS().length+1));kEve()};
+$("v").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.ko!==undefined){KL.cur=+b.dataset.ko;KL.st=-1;kEve()}else if(b.dataset.kd!==undefined){if(confirm("Supprimer ce programme ?")){KS().splice(+b.dataset.kd,1);save();vKelly()}}}}
+function kEve(){
+const ev=KS()[KL.cur];if(!ev){KL.cur=-1;vKelly();return}
+const z=kEvStat(ev),nK=S.tunes.filter(isK).length;
+const scard=(q,i)=>{const T=q.figs.reduce((a,f)=>a+f.bars,0),ok=q.figs.filter(f=>f.items.length&&kTot(f)===f.bars).length;return`<div class="card"><div class="t">${i+1}. ${esc(q.name)}</div><span class="tag">${q.figs.length} figures</span><span class="tag">${T} mes.</span><span class="tag">${ok}/${q.figs.length} remplies</span><div class="mut" style="font-size:13px">${q.figs.map(f=>f.r+" "+f.bars).join(" · ")}</div><div class="row"><button class="p" data-kso="${i}">Ouvrir</button><button data-ksr="${i}">🎲</button><button data-ksm="${i}:-1">↑</button><button data-ksm="${i}:1">↓</button><button data-ksx="${i}">Supprimer</button></div></div>`};
+$("v").innerHTML=`<div class="row"><button data-kb="1">← Programmes</button></div><div class="card"><input id="kpn2" value="${esc(ev.name)}" style="width:100%;font-weight:700"><div class="mut">${ev.sets.length} set${ev.sets.length>1?"s":""} · ${z.n} figures · ${z.T} mesures · ${z.ok}/${z.n} remplies${nK?"":" · aucun morceau tagué Kelly : tous tes morceaux du bon rythme sont utilisés"}</div><label class="mut" style="display:block;margin:6px 0"><input type="checkbox" id="kall" ${KL.all?"checked":""}> Inclure aussi les morceaux non tagués Kelly</label><div class="row"><button class="p" data-kra="1">🎲 Tout remplir au hasard</button><button class="tg" data-kpa="1">▶ Tout écouter</button></div><div class="row"><button data-kfs="1">👁 Plein écran</button><button data-kex="1">📄 Exporter (page interactive)</button><button data-ksh="1">📤 Partager</button></div></div>`+ev.sets.map(scard).join("")+`<div class="card"><b>➕ Ajouter un set</b><div class="row"><select id="kps" style="flex:1 1 auto"><option value="">Set vide</option>${KSETS.map((q,i)=>`<option value="${i}">${esc(q[0])}</option>`).join("")}</select><button class="p" id="ksa">Ajouter</button></div></div>`;
+$("kpn2").onchange=e=>{ev.name=e.target.value.trim()||ev.name;save()};
+$("kall").onchange=e=>{KL.all=e.target.checked};
+$("ksa").onclick=()=>{kSetNew(ev,$("kps").value);kEve()};
+const abcsOf=q=>q.figs.flatMap(f=>f.items.map(it=>find(it.id)).filter(t=>t&&t.abc).map(t=>t.abc));
+$("v").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if(d.kb){stopA();KL.cur=-1;vKelly();return}
+if(d.kso){KL.st=+d.kso;kProg();return}
+if(d.ksr){const q=ev.sets[+d.ksr];q.figs.forEach(f=>{f.items=[]});let bad=0;q.figs.forEach((f,i)=>{if(!kFillFig(q,i,ev))bad++});save();kEve();note(bad?bad+" figure"+(bad>1?"s":"")+" sans combinaison exacte (voir ⚠).":"Set rempli !");return}
+if(d.ksm){const[i,s2]=d.ksm.split(":").map(Number),j=i+s2;if(j<0||j>=ev.sets.length)return;[ev.sets[i],ev.sets[j]]=[ev.sets[j],ev.sets[i]];save();kEve();return}
+if(d.ksx){if(confirm("Supprimer ce set ?")){ev.sets.splice(+d.ksx,1);save();kEve()}return}
+if(d.kra){let bad=0;ev.sets.forEach(q=>q.figs.forEach(f=>{f.items=[]}));ev.sets.forEach(q=>q.figs.forEach((f,i)=>{if(!kFillFig(q,i,ev))bad++}));save();kEve();note(bad?bad+" figure"+(bad>1?"s":"")+" sans combinaison exacte (voir ⚠).":"Programme rempli !");return}
+if(d.kpa){kPlayBtn(b,ev.sets.flatMap(abcsOf));return}
+if(d.kfs){kFull(ev);return}
+if(d.kex){kExport(ev);return}
+if(d.ksh){kShare(ev);return}}}
+function kShare(ev){const fg=ev.sets.flatMap(q=>q.figs.map((f,i)=>({q,f,i}))).filter(x=>x.f.items.length),tn=[...new Set(fg.flatMap(x=>x.f.items.map(it=>String(it.id))))].map(find).filter(Boolean);if(!tn.length){note("Programme vide.");return}shareTunes(tn,fg.map(x=>({name:ev.name+(ev.sets.length>1||x.q.name!==ev.name?" · "+x.q.name:"")+" · Fig. "+(x.i+1)+" ("+x.f.r+", "+x.f.bars+" mes.)",ids:x.f.items.map(it=>String(it.id)),ctx:[]})),ev.name)}
 function kProg(){
-const p=KS()[KL.cur];if(!p){KL.cur=-1;vKelly();return}
+const ev=KS()[KL.cur],p=ev&&ev.sets[KL.st];if(!p){KL.st=-1;vKelly();return}
 const nK=S.tunes.filter(isK).length;
 const fcard=(f,fi)=>{const st=f.bars-kTot(f),tag=!f.items.length?`<span class="tag">vide</span>`:st===0?`<span class="tag" style="background:#2e7d32;color:#fff">✓ ${f.bars}/${f.bars}</span>`:`<span class="tag" style="background:#c62828;color:#fff">⚠ ${kTot(f)}/${f.bars} (${st>0?"reste "+st:"dépasse de "+(-st)})</span>`;
 return`<div class="card"><div class="row" style="align-items:center;gap:6px"><b style="flex:none">Fig. ${fi+1}</b><select data-fr="${fi}" style="flex:1 1 auto">${KRH.map(r=>`<option ${r===f.r?"selected":""}>${r}</option>`).join("")}</select><input type="number" inputmode="numeric" min="8" max="600" step="8" data-fb="${fi}" value="${f.bars}" style="width:72px"><span class="mut" style="flex:none">mes.</span></div><div style="margin:4px 0">${tag}</div>`+
 f.items.map((it,ii)=>{const t=find(it.id);if(!t)return"";return`<div class="row" style="align-items:center;gap:6px;margin:3px 0"><button class="tg" data-kp="${fi}:${ii}" style="flex:none;padding:3px 9px">▶</button><span style="flex:1 1 0;min-width:0;font-size:14px"><b>${esc(t.title)}</b><br><span class="mut" style="font-size:12px">${esc(t.key)} · ${t.bars} mes.${isK(t)?" · 🥁":""}</span></span><button data-kk="${fi}:${ii}:-1" style="flex:none;padding:3px 9px">−</button><span style="flex:none">×${it.k}</span><button data-kk="${fi}:${ii}:1" style="flex:none;padding:3px 9px">+</button><button data-kx="${fi}:${ii}" style="flex:none;padding:3px 9px">✕</button></div>`}).join("")+
 `<div class="row"><button data-ka="${fi}">＋ Morceau</button><button data-kr="${fi}">🎲 Hasard</button><button class="tg" data-kl="${fi}">▶ Figure</button><button data-kc="${fi}">Vider</button><button data-kf="${fi}">🗑</button></div></div>`};
-$("v").innerHTML=`<div class="row"><button data-kb="1">← Programmes</button></div><div class="card"><input id="kpn2" value="${esc(p.name)}" style="width:100%;font-weight:700"><div class="mut">${p.figs.length} figures · ${p.figs.reduce((a,f)=>a+f.bars,0)} mesures${nK?"":" · aucun morceau tagué Kelly : tous tes morceaux du bon rythme sont utilisés"}</div><label class="mut" style="display:block;margin:6px 0"><input type="checkbox" id="kall" ${KL.all?"checked":""}> Inclure aussi les morceaux non tagués Kelly</label><div class="row"><button class="p" data-kra="1">🎲 Tout remplir au hasard</button><button class="tg" data-kpa="1">▶ Tout écouter</button></div><div class="row"><button data-kfs="1">👁 Plein écran</button><button data-kex="1">📄 Exporter (page interactive)</button><button data-ksh="1">📤 Partager</button></div></div>`+p.figs.map(fcard).join("")+`<div class="row"><button data-kaf="1">➕ Ajouter une figure</button></div>`;
+$("v").innerHTML=`<div class="row"><button data-kb="1">← ${esc(ev.name)}</button></div><div class="card"><input id="kpn2" value="${esc(p.name)}" style="width:100%;font-weight:700"><div class="mut">${p.figs.length} figures · ${p.figs.reduce((a,f)=>a+f.bars,0)} mesures${nK?"":" · aucun morceau tagué Kelly : tous tes morceaux du bon rythme sont utilisés"}</div><label class="mut" style="display:block;margin:6px 0"><input type="checkbox" id="kall" ${KL.all?"checked":""}> Inclure aussi les morceaux non tagués Kelly</label><div class="row"><button class="p" data-kra="1">🎲 Tout remplir au hasard</button><button class="tg" data-kpa="1">▶ Tout écouter</button></div><div class="row"><button data-kfs="1">👁 Plein écran</button><button data-kex="1">📄 Exporter (page interactive)</button><button data-ksh="1">📤 Partager</button></div></div>`+p.figs.map(fcard).join("")+`<div class="row"><button data-kaf="1">➕ Ajouter une figure</button></div>`;
 const re=()=>{save();kProg()};
 $("kpn2").onchange=e=>{p.name=e.target.value.trim()||p.name;save()};
 $("kall").onchange=e=>{KL.all=e.target.checked;kProg()};
 $("v").onchange=e=>{const t=e.target;if(t.dataset.fr!==undefined){p.figs[+t.dataset.fr].r=t.value;re()}else if(t.dataset.fb!==undefined){p.figs[+t.dataset.fb].bars=Math.max(1,+t.value||8);re()}};
 $("v").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-if(d.kb){stopA();KL.cur=-1;vKelly();return}
+if(d.kb){stopA();KL.st=-1;kEve();return}
 if(d.kk){const[fi,ii,s]=d.kk.split(":").map(Number),it=p.figs[fi].items[ii];it.k=Math.max(1,Math.min(8,(it.k||1)+s));re();return}
 if(d.kx){const[fi,ii]=d.kx.split(":").map(Number);p.figs[fi].items.splice(ii,1);re();return}
 if(d.kc){p.figs[+d.kc].items=[];re();return}
 if(d.kf){if(confirm("Supprimer cette figure ?")){p.figs.splice(+d.kf,1);re()}return}
 if(d.kaf){p.figs.push({r:"reel",bars:128,items:[]});re();return}
-if(d.kr){const ok=kFillFig(p,+d.kr);re();note(ok?"Figure remplie, mesures exactes.":"Pas de combinaison exacte avec tes morceaux : la plus proche est proposée (ajoute des morceaux de la bonne longueur).");return}
-if(d.kra){let bad=0;p.figs.forEach((f,i)=>{f.items=[]});p.figs.forEach((f,i)=>{if(!kFillFig(p,i))bad++});re();note(bad?bad+" figure"+(bad>1?"s":"")+" sans combinaison exacte (voir ⚠).":"Programme rempli !");return}
+if(d.kr){const ok=kFillFig(p,+d.kr,ev);re();note(ok?"Figure remplie, mesures exactes.":"Pas de combinaison exacte avec tes morceaux : la plus proche est proposée (ajoute des morceaux de la bonne longueur).");return}
+if(d.kra){let bad=0;p.figs.forEach((f,i)=>{f.items=[]});p.figs.forEach((f,i)=>{if(!kFillFig(p,i,ev))bad++});re();note(bad?bad+" figure"+(bad>1?"s":"")+" sans combinaison exacte (voir ⚠).":"Set rempli !");return}
 if(d.ka){kPick(p,+d.ka,re);return}
 if(d.kp){const[fi,ii]=d.kp.split(":").map(Number),t=find(p.figs[fi].items[ii].id);kPlayBtn(b,t&&t.abc?[t.abc]:[]);return}
 if(d.kl){const f=p.figs[+d.kl];kPlayBtn(b,f.items.map(it=>find(it.id)).filter(t=>t&&t.abc).map(t=>t.abc));return}
 if(d.kpa){kPlayBtn(b,p.figs.flatMap(f=>f.items.map(it=>find(it.id)).filter(t=>t&&t.abc).map(t=>t.abc)));return}
-if(d.kfs){kFull(p);return}
-if(d.kex){kExport(p);return}
-if(d.ksh){const ids=[...new Set(p.figs.flatMap(f=>f.items.map(it=>String(it.id))))],tn=ids.map(find).filter(Boolean);if(!tn.length){note("Programme vide.");return}shareTunes(tn,p.figs.filter(f=>f.items.length).map((f,i)=>({name:p.name+" · Fig. "+(i+1)+" ("+f.r+", "+f.bars+" mes.)",ids:f.items.map(it=>String(it.id)),ctx:[]})),p.name);return}}}
+if(d.kfs){kFull({name:p.name,sets:[p]});return}
+if(d.kex){kExport({name:p.name,sets:[p]});return}
+if(d.ksh){kShare({name:p.name,sets:[p]});return}}}
 function kPick(p,fi,done){
 const f=p.figs[fi],old=document.getElementById("klmod");if(old)old.remove();
 const m=document.createElement("div");m.id="klmod";m.style.cssText="position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";document.body.appendChild(m);
@@ -466,19 +489,21 @@ m.querySelector("#kcl").onclick=()=>{m.remove();done()};
 const qi=m.querySelector("#kq");qi.oninput=()=>{q=qi.value;const pos=q.length;draw();const n=m.querySelector("#kq");n.focus();n.setSelectionRange(pos,pos)};
 m.querySelectorAll("[data-kadd]").forEach(b=>b.onclick=()=>{const[id,k]=b.dataset.kadd.split(":");f.items.push({id:isNaN(+id)?id:(S.tunes.find(t=>String(t.id)===id)||{}).id,k:+k});save();draw()})};
 m.onclick=e=>{if(e.target===m){m.remove();done()}};draw()}
-function kFull(p){
+function kFull(ev){
 const old=document.getElementById("klfs");if(old)old.remove();
 const m=document.createElement("div");m.id="klfs";m.style.cssText="position:fixed;inset:0;z-index:95;background:var(--bg);color:var(--fg);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 56px) 18px 30px;box-sizing:border-box";
-m.innerHTML=`<button id="kfx" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px">Fermer</button><h2 style="margin:0 0 10px">${esc(p.name)}</h2>`+p.figs.map((f,i)=>`<h3 style="margin:16px 0 4px">Figure ${i+1} · ${esc(f.r)} · ${f.bars} mes.</h3>`+f.items.map(it=>{const t=find(it.id);return t?`<div style="font-size:20px;margin:4px 0">${esc(t.title)} <span class="mut" style="font-size:15px">${esc(t.key)} · ×${it.k}</span></div>`:""}).join("")).join("");
+const one=ev.sets.length===1&&ev.sets[0].name===ev.name;
+m.innerHTML=`<button id="kfx" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px">Fermer</button><h2 style="margin:0 0 10px">${esc(ev.name)}</h2>`+ev.sets.map((q,si)=>(one?"":`<h3 style="margin:22px 0 2px;color:var(--ac)">${si+1}. ${esc(q.name)}</h3>`)+q.figs.map((f,i)=>`<h4 style="margin:12px 0 4px">Figure ${i+1} · ${esc(f.r)} · ${f.bars} mes.</h4>`+f.items.map(it=>{const t=find(it.id);return t?`<div style="font-size:20px;margin:4px 0">${esc(t.title)} <span class="mut" style="font-size:15px">${esc(t.key)} · ×${it.k}</span></div>`:""}).join("")).join("")).join("");
 document.body.appendChild(m);m.querySelector("#kfx").onclick=()=>m.remove()}
 function kPage(){const D=JSON.parse(document.getElementById("d").textContent),R=document.getElementById("r");
-D.figs.forEach((f,fi)=>{const h=document.createElement("h2");h.textContent="Figure "+(fi+1)+" · "+f.r+" · "+f.bars+" mesures";R.appendChild(h);
-f.items.forEach((it,ii)=>{const c=document.createElement("div");c.className="c";const b=document.createElement("button");b.textContent="▶ "+it.title+" ("+it.key+", "+it.bars+" mes. × "+it.k+")";const sc=document.createElement("div"),au=document.createElement("div");au.id="a"+fi+"_"+ii;c.appendChild(b);c.appendChild(au);c.appendChild(sc);R.appendChild(c);let done=false;
-b.onclick=()=>{if(!done){done=true;const vis=ABCJS.renderAbc(sc,it.abc,{responsive:"resize"})[0];try{if(ABCJS.synth.supportsAudio()){const sy=new ABCJS.synth.SynthController();sy.load("#"+au.id,null,{displayPlay:true,displayProgress:true});sy.setTune(vis,false).catch(function(){})}}catch(e){}}else{const hid=sc.style.display==="none";sc.style.display=au.style.display=hid?"":"none"}}})})}
+D.sets.forEach((q,si)=>{if(D.sets.length>1||q.name!==D.name){const h=document.createElement("h2");h.textContent=(si+1)+". "+q.name;h.className="s";R.appendChild(h)}
+q.figs.forEach((f,fi)=>{const h=document.createElement("h3");h.textContent="Figure "+(fi+1)+" · "+f.r+" · "+f.bars+" mesures";R.appendChild(h);
+f.items.forEach((it,ii)=>{const c=document.createElement("div");c.className="c";const b=document.createElement("button");b.textContent="▶ "+it.title+" ("+it.key+", "+it.bars+" mes. × "+it.k+")";const sc=document.createElement("div"),au=document.createElement("div");au.id="a"+si+"_"+fi+"_"+ii;c.appendChild(b);c.appendChild(au);c.appendChild(sc);R.appendChild(c);let done=false;
+b.onclick=()=>{if(!done){done=true;const vis=ABCJS.renderAbc(sc,it.abc,{responsive:"resize"})[0];try{if(ABCJS.synth.supportsAudio()){const sy=new ABCJS.synth.SynthController();sy.load("#"+au.id,null,{displayPlay:true,displayProgress:true});sy.setTune(vis,false).catch(function(){})}}catch(e){}}else{const hid=sc.style.display==="none";sc.style.display=au.style.display=hid?"":"none"}}})})})}
 async function kExport(p){
-const D={name:p.name,figs:p.figs.map(f=>({r:f.r,bars:f.bars,items:f.items.map(it=>{const t=find(it.id);return t?{title:t.title,key:t.key,bars:t.bars,k:it.k,abc:t.abc||""}:null}).filter(Boolean)}))};
+const D={name:p.name,sets:p.sets.map(q=>({name:q.name,figs:q.figs.map(f=>({r:f.r,bars:f.bars,items:f.items.map(it=>{const t=find(it.id);return t?{title:t.title,key:t.key,bars:t.bars,k:it.k,abc:t.abc||""}:null}).filter(Boolean)}))}))};
 const js=JSON.stringify(D).replace(/</g,"\\u003c"),title=esc(p.name);
-const html='<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{font:16px system-ui,sans-serif;max-width:760px;margin:0 auto;padding:14px;color:#222}h1{margin:0 0 6px}h2{margin:18px 0 6px;font-size:18px;border-bottom:2px solid #c9a227}.c{margin:6px 0}button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #aaa;background:#f4f4f4;text-align:left;width:100%}@media print{button{border:0;background:none;padding:2px 0}}</style></head><body><h1>'+title+'</h1><p style="color:#666">Touche un morceau pour voir la partition et l’écouter.</p><div id="r"></div><script id="d" type="application/json">'+js+'<\/script><script src="https://cdn.jsdelivr.net/npm/abcjs@6.2.3/dist/abcjs-basic-min.js"><\/script><script>('+kPage.toString()+')()<\/script></body></html>';
+const html='<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{font:16px system-ui,sans-serif;max-width:760px;margin:0 auto;padding:14px;color:#222}h1{margin:0 0 6px}h2.s{margin:26px 0 4px;font-size:22px;color:#8a6d00}h3{margin:16px 0 6px;font-size:17px;border-bottom:2px solid #c9a227}.c{margin:6px 0}button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #aaa;background:#f4f4f4;text-align:left;width:100%}@media print{button{border:0;background:none;padding:2px 0}}</style></head><body><h1>'+title+'</h1><p style="color:#666">Touche un morceau pour voir la partition et l’écouter.</p><div id="r"></div><script id="d" type="application/json">'+js+'<\/script><script src="https://cdn.jsdelivr.net/npm/abcjs@6.2.3/dist/abcjs-basic-min.js"><\/script><script>('+kPage.toString()+')()<\/script></body></html>';
 const nm=(p.name.replace(/[^\p{L}\p{N} ._-]/gu,"").trim()||"Programme Kelly")+".html",f=new File([html],nm,{type:"text/html"});
 try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:p.name});return}}catch(e){if(e&&e.name==="AbortError")return}
 const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000);note("Page exportée : "+nm)}
@@ -1397,7 +1422,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v137";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v138";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
