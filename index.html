@@ -142,12 +142,132 @@ o.connect(g);g.connect(bus);o.start(t);o.stop(t+d+.6)}
 if(i>=ev.length&&pos>=off){clearInterval(timer);hlClear();setTimeout(()=>{if(ctx===C)stopA()},2500)}};
 timer=setInterval(tick,30);tick();
 }catch(e){note("Lecture audio indisponible sur cet appareil.")}}
+/* ===== Reconnaissance audio (analyse en mémoire, rien n'est conservé) ===== */
+const PCN=["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"],FIF=[0,-5,2,-3,4,-1,6,1,-4,3,-2,5],LPC={C:0,D:2,E:4,F:5,G:7,A:9,B:11},MODE={maj:0,ion:0,major:0,dor:2,dorian:2,phr:4,lyd:5,mix:7,mixolydian:7,min:9,m:9,aeo:9,minor:9,loc:11};
+function keyParse(k){const m=/^\s*([A-G])([#b]?)\s*(maj|major|ion|dor|dorian|phr|lyd|mix|mixolydian|min|minor|m|aeo|loc)?/i.exec(String(k||""));if(!m)return null;const pc=(LPC[m[1].toUpperCase()]+(m[2]==="#"?1:m[2]==="b"?-1:0)+12)%12,md=(m[3]||"maj").toLowerCase();return{pc,sh:MODE[md]!=null?MODE[md]:0}}
+function keyFifths(kp){return FIF[((kp.pc-kp.sh)%12+12)%12]}
+function spellMap(f){const alt={};if(f>0)"FCGDAEB".slice(0,f).split("").forEach(l=>alt[l]=1);else if(f<0)"BEADGCF".slice(0,-f).split("").forEach(l=>alt[l]=-1);const mp={};"CDEFGAB".split("").forEach(l=>{mp[((LPC[l]+(alt[l]||0))%12+12)%12]=l});return mp}
+function abcSeq(abc){const L=String(abc||"").replace(/\r/g,"").split("\n"),ki=L.findIndex(l=>/^K:/.test(l));if(ki<0)return{p:[],d:[]};
+const kp=keyParse(L[ki].slice(2))||{pc:0,sh:0},f=keyFifths(kp),sp=spellMap(f),ksig={};for(const pc in sp){const l=sp[pc];ksig[l]=((+pc-LPC[l])%12+12)%12===1?1:((+pc-LPC[l])%12+12)%12===11?-1:0}
+let unit=1/8;const lh=L.slice(0,ki).find(l=>/^L:/.test(l));if(lh){const m=/(\d+)\s*\/\s*(\d+)/.exec(lh);if(m)unit=+m[1]/+m[2]}else{const mh=L.slice(0,ki).find(l=>/^M:/.test(l)),m=mh&&/(\d+)\s*\/\s*(\d+)/.exec(mh);if(m&&+m[1]/+m[2]<.75)unit=1/16}
+const body=L.slice(ki+1).filter(l=>!/^\s*[A-Za-z]:/.test(l)&&!/^\s*%/.test(l)).join(" ").replace(/%.*$/mg,"").replace(/"[^"]*"/g,"").replace(/![^!]*!/g,"").replace(/\+[^+]*\+/g,"").replace(/\{[^}]*\}/g,"").replace(/\[[A-Za-z]:[^\]]*\]/g,"");
+const P=[],D=[];let acc={},tup=0,brk=0,tie=false,i=0;const n=body.length;
+while(i<n){const c=body[i];
+if(c==="|"||c===":"){if(c==="|")acc={};i++;continue}
+if(c==="("&&/\d/.test(body[i+1]||"")){tup=body[i+1]==="3"?3:0;i+=2;while(body[i]===":"||/\d/.test(body[i]||""))i++;continue}
+if(c==="["){const j=body.indexOf("]",i);if(j<0)break;const inner=body.slice(i+1,j);if(!/^\d/.test(inner)){let k=0;const m=/^([\^_=]*)([A-Ga-g])([,']*)/.exec(inner);if(m){/*accord : on garde la note la plus haute n'est pas fiable, on prend la première*/}}i=j+1;continue}
+if(c==="-"){tie=true;i++;continue}
+if(c===">"||c==="<"){brk=c===">"?1:-1;i++;continue}
+const m=/^([\^_=]*)([A-Ga-gzZx])([,']*)(\d*)(\/*)(\d*)/.exec(body.slice(i,i+14));
+if(!m){i++;continue}
+i+=m[0].length;let len=m[4]?+m[4]:1;if(m[5]){const dv=m[6]?+m[6]:Math.pow(2,m[5].length);len=(m[4]?+m[4]:1)/dv}
+if(tup>0){len*=2/3;tup--}let ln=len;if(brk>0){ln*=1.5}else if(brk<0){ln*=.5}
+if(/[zZx]/.test(m[2])){if(D.length)D[D.length-1]+=0;P.push(null);D.push(ln);continue}
+const up=m[2]===m[2].toUpperCase(),Lt=m[2].toUpperCase();let oct=up?0:1;for(const ch of m[3])oct+=ch==="'"?1:-1;
+let a=m[1]?(m[1].split("^").length-1)-(m[1].split("_").length-1):(Lt in acc?acc[Lt]:(ksig[Lt]||0));if(m[1]){acc[Lt]=a}
+const p=60+LPC[Lt]+a+12*oct;
+if(tie&&P.length&&P[P.length-1]===p){D[D.length-1]+=ln;tie=false}else{P.push(p);D.push(ln);tie=false}
+if(brk>0){brk=-1;}else if(brk<0){brk=0}
+}
+const pp=[],dd=[];P.forEach((p,k)=>{if(p!=null){pp.push(p);dd.push(D[k]*unit*8)}});return{p:pp,d:dd,kp}}
+async function pcm16k(ab){const sr=16000,len=Math.max(1,Math.round(ab.duration*sr)),oc=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,len,sr),src=oc.createBufferSource();src.buffer=ab;src.connect(oc.destination);src.start();const r=await oc.startRendering();return r.getChannelData(0)}
+async function yinTrack(x,prog){const sr=16000,W=512,TM=123,Tm=11,hop=192,N=Math.max(0,Math.floor((x.length-W-TM)/hop)),f0=new Float32Array(N),rms=new Float32Array(N),d=new Float32Array(TM+1),cm=new Float32Array(TM+1);
+for(let i=0;i<N;i++){const o=i*hop;let e=0;for(let j=0;j<W;j++)e+=x[o+j]*x[o+j];rms[i]=Math.sqrt(e/W);
+if(rms[i]>=1e-3){for(let t=1;t<=TM;t++){let s=0;for(let j=0;j<W;j++){const a=x[o+j]-x[o+j+t];s+=a*a}d[t]=s}
+let run=0;cm[0]=1;for(let t=1;t<=TM;t++){run+=d[t];cm[t]=run>0?d[t]*t/run:1}
+let tau=-1;for(let t=Tm;t<TM;t++){if(cm[t]<.15){while(t+1<TM&&cm[t+1]<cm[t])t++;tau=t;break}}
+if(tau<0){let mn=1e9,mi=-1;for(let t=Tm;t<=TM;t++)if(cm[t]<mn){mn=cm[t];mi=t}if(mn<.22)tau=mi}
+if(tau>0){const a=cm[tau-1],b=cm[tau],c=cm[Math.min(TM,tau+1)],den=a-2*b+c,sh=den?.5*(a-c)/den:0;f0[i]=sr/(tau+sh)}}
+if(prog&&i%60===0){prog(i/N);await new Promise(r=>setTimeout(r,0))}}
+return{f0,rms,hop:hop/sr}}
+function segNotes(F){const{f0,rms,hop}=F,n=f0.length;if(!n)return[];const sr=[...rms].sort((a,b)=>a-b),mx=sr[Math.floor(n*.95)]||0,thr=Math.max(.004,.06*mx);
+const m=new Float32Array(n).fill(NaN),dev=[];for(let i=0;i<n;i++){if(f0[i]>0&&rms[i]>thr){const v=69+12*Math.log2(f0[i]/440);m[i]=v;dev.push(v-Math.round(v))}}
+if(!dev.length)return[];dev.sort((a,b)=>a-b);const off=dev[dev.length>>1];for(let i=0;i<n;i++)if(!isNaN(m[i]))m[i]-=off;
+const md=new Float32Array(n).fill(NaN);for(let i=0;i<n;i++){if(isNaN(m[i]))continue;const w=[];for(let k=-2;k<=2;k++){const v=m[i+k];if(i+k>=0&&i+k<n&&!isNaN(v))w.push(v)}w.sort((a,b)=>a-b);md[i]=w[w.length>>1]}
+const raw=[];let cur=null,pend=null;const endCur=e=>{if(cur){cur.e=e;raw.push(cur);cur=null}};
+for(let i=0;i<n;i++){const v=md[i];if(isNaN(v)){endCur(i);pend=null;continue}
+if(!cur){cur={s:i,p:Math.round(v)};pend=null;continue}
+if(Math.abs(v-cur.p)<.7){pend=null;continue}
+const r=Math.round(v);if(pend&&pend.p===r)pend.c++;else pend={p:r,c:1,s:i};
+if(pend.c>=3){endCur(pend.s);cur={s:pend.s,p:r};pend=null}}
+endCur(n);
+const out=[];for(const nt of raw){const a=nt.s,b=nt.e;if(b-a<2)continue;const env=[];for(let i=a;i<b;i++)env.push((rms[Math.max(a,i-1)]+rms[i]+rms[Math.min(b-1,i+1)])/3);
+let st=a,rmx=env[0],dipI=-1,dipV=1e9;for(let k=1;k<env.length;k++){const v=env[k];if(v>rmx&&dipI<0)rmx=v;
+if(v<.5*rmx&&v<dipV){dipV=v;dipI=k}
+if(dipI>=0&&v>1.6*dipV&&v>.5*rmx*.9&&(a+k)-st>=3&&(a+dipI)-st>=2){out.push({s:st,e:a+dipI,p:nt.p});st=a+dipI;rmx=v;dipI=-1;dipV=1e9}}
+out.push({s:st,e:b,p:nt.p})}
+return out.filter(o=>(o.e-o.s)*hop>=.05).map(o=>({t:o.s*hop,d:(o.e-o.s)*hop,p:o.p}))}
+function estKey(notes){const h=new Array(12).fill(0);notes.forEach(n=>h[n.p%12]+=n.d);const tot=h.reduce((a,b)=>a+b,0)||1,SC={maj:[0,2,4,5,7,9,11],mix:[0,2,4,5,7,9,10],dor:[0,2,3,5,7,9,10],min:[0,2,3,5,7,8,10]},res=[];
+for(let t=0;t<12;t++)for(const md in SC){const set=new Set(SC[md].map(x=>(x+t)%12));let s=0;for(let pc=0;pc<12;pc++)s+=h[pc]/tot*(set.has(pc)?1:-1.2);s+=.6*h[t]/tot+.25*h[(t+7)%12]/tot+.2*h[(t+(md==="maj"||md==="mix"?4:3))%12]/tot;res.push({pc:t,md,s})}
+res.sort((a,b)=>b.s-a.s);return res}
+const MDN={maj:"majeur",min:"mineur",dor:"dorien",mix:"mixolydien"};
+function keyLabel(k){return PCN[k.pc]+" "+MDN[k.md]}
+function matchOne(Q,D,shifts){let best=0;const nq=Q.length,nd=D.length;if(!nq||!nd)return 0;const medQ=Q.slice().sort((a,b)=>a-b)[nq>>1],medD=D.slice().sort((a,b)=>a-b)[nd>>1],base=12*Math.round((medD-medQ)/12),H=new Float32Array(nd+1),G=new Float32Array(nd+1);
+for(const s of shifts){const off=base+s;H.fill(0);for(let i=0;i<nq;i++){const q=Q[i]+off;let diag=0,left=0;for(let j=1;j<=nd;j++){const dm=D[j-1]-q,ad=dm<0?-dm:dm;const sc=dm===0?2:(ad%12===0?1.3:(ad===1?-.5:-1));const up=H[j];let v=diag+sc;const g1=up-1.2,g2=left-1.2;if(g1>v)v=g1;if(g2>v)v=g2;if(v<0)v=0;diag=up;H[j]=v;left=v;if(v>best)best=v}}}
+return best}
+async function matchAll(Q,tunes,opt,prog){const res=[],cache=matchAll.c||(matchAll.c=new Map());let kq=opt.key?keyParse(opt.key):null;
+for(let ti=0;ti<tunes.length;ti++){const t=tunes[ti];if(opt.rh&&String(t.rhythm||"").toLowerCase()!==opt.rh)continue;const ck=t.id+"|"+(t.abc||"").length;let sq=cache.get(ck);if(!sq){sq=abcSeq(t.abc);cache.set(ck,sq)}if(sq.p.length<8)continue;
+let shifts=[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5];if(kq){const kt=keyParse(t.key);if(kt){let s=((kt.pc-kq.pc)%12+12)%12;if(s>5)s-=12;shifts=[s]}}
+const sc=matchOne(Q,sq.p,shifts);res.push({t,pct:Math.max(0,Math.min(100,100*sc/(2*Q.length)))});
+if(prog&&ti%15===0){prog(ti/tunes.length);await new Promise(r=>setTimeout(r,0))}}
+res.sort((a,b)=>b.pct-a.pct);return res}
+function estUnit(notes){const ds=notes.map((n,i)=>(i+1<notes.length?notes[i+1].t-n.t:n.d)).filter(d=>d>.05&&d<1.5);if(ds.length<4)return .3;let best=.3,bs=-1;for(let u=.12;u<=.45;u+=.004){let ok=0;for(const d of ds){const r=d/u,k=Math.round(r);if(k>=1&&k<=8&&Math.abs(r-k)<.18*Math.max(1,k*.5))ok++}const s=ok/ds.length+u*.05;if(s>bs){bs=s;best=u}}return best}
+function guessMeter(notes,u){let pos=0;const st=[];notes.forEach((n,i)=>{const d=Math.max(1,Math.round((i+1<notes.length?notes[i+1].t-n.t:n.d)/u));st.push({pos,d});pos+=d});const lg=st.filter(x=>x.d>=2);if(lg.length<4)return"reel";const r3=lg.filter(x=>x.pos%3===0).length/lg.length,r4=lg.filter(x=>x.pos%4===0).length/lg.length;return r3>r4+.2&&r3>.7?"jig":"reel"}
+function notesToAbc(notes,o){const u=o.unit||estUnit(notes),rh=o.rh||guessMeter(notes,u),R2={reel:[8,"4/4"],jig:[6,"6/8"],"slip jig":[9,"9/8"],hornpipe:[8,"4/4"],polka:[4,"2/4"],slide:[12,"12/8"],waltz:[6,"3/4"],barndance:[8,"4/4"]},[bl,mt]=R2[rh]||R2.reel;
+const k=o.key||estKey(notes)[0],kp={pc:k.pc,sh:MODE[k.md]},f=keyFifths(kp),sp=spellMap(f);
+const lt=(p)=>{const pc=p%12;let letter,ac="";if(sp[pc])letter=sp[pc];else if([0,2,4,5,7,9,11].includes(pc)){letter=Object.keys(LPC).find(x=>LPC[x]===pc);ac="="}else{letter=Object.keys(LPC).find(x=>LPC[x]===pc-1);ac="^"}
+const lp=LPC[letter]+(ac==="^"?1:(sp[pc]===letter?(((pc-LPC[letter])%12+12)%12===1?1:((pc-LPC[letter])%12+12)%12===11?-1:0):0));const oct=Math.floor((p-(lp-LPC[letter]))/12)-5;let s=ac+(oct>=1?letter.toLowerCase()+"'".repeat(oct-1):letter+",".repeat(Math.max(0,-oct)));return s};
+const toks=[];let pos=0;const put=(tk,len)=>{toks.push(tk+(len>1?len:""));pos+=len;if(pos>=bl){toks.push("|");pos=0}};
+notes.forEach((n,i)=>{const nx=notes[i+1],ioi=nx?nx.t-n.t:n.d;let len=Math.max(1,Math.round(ioi/u));let gap=nx?(nx.t-(n.t+n.d)):0;let rest=0;if(nx&&gap>.8*u&&len>1){rest=Math.min(len-1,Math.round(gap/u));len-=rest}
+let rem=len;while(rem>0){const take=Math.min(rem,bl-pos);const tk=lt(n.p)+(rem>take?"":"");toks.push(tk+(take>1?take:"")+(rem>take?"-":""));pos+=take;rem-=take;if(pos>=bl){toks.push("|");pos=0}}
+let r=rest;while(r>0){const take=Math.min(r,bl-pos);toks.push("z"+(take>1?take:""));pos+=take;r-=take;if(pos>=bl){toks.push("|");pos=0}}});
+let body="",bars=0,line=[];toks.forEach(t=>{line.push(t);if(t==="|"){bars++;if(bars%4===0){body+=line.join(" ")+"\n";line=[]}}});if(line.length)body+=line.join(" ")+"\n";
+body=body.replace(/\s*\|\s*$/,"")+" |]";
+const kn=PCN[k.pc]+(k.md==="maj"?"maj":k.md);
+return["X:1","T:"+(o.title||"Enregistrement"),"R:"+rh,"M:"+mt,"L:1/8","K:"+kn,body.trim()].join("\n")}
+
+const RC={blob:null,notes:null,mr:null,stream:null,an:null,raf:0,t0:0,res:null,busy:false,rh:"",key:"",abc:""};
+async function recDecode(ab){const AC=window.AudioContext||window.webkitAudioContext,c=new AC();try{const buf=await new Promise((ok,ko)=>{const p=c.decodeAudioData(ab,ok,ko);if(p&&p.catch)p.catch(ko)});return buf}finally{try{c.close()}catch(e){}}}
+RC.analyze=async function(x,sr,prog){if(sr!==16000){const n=Math.round(x.length*16000/sr),y=new Float32Array(n);for(let i=0;i<n;i++)y[i]=x[Math.min(x.length-1,Math.floor(i*sr/16000))];x=y}
+if(x.length>16000*60)x=x.subarray(0,16000*60);
+const F=await yinTrack(x,p=>prog&&prog(p*.6,"Analyse des notes…")),notes=segNotes(F);if(notes.length<6)return{notes,res:[],keys:[]};
+const keys=estKey(notes),Q=notes.map(n=>n.p),res=await matchAll(Q,S.tunes.filter(t=>t.abc),{rh:RC.rh,key:RC.key},p=>prog&&prog(.6+p*.4,"Comparaison…"));
+return{notes,res,keys}};
+async function recProcess(ab){if(RC.busy)return;RC.busy=true;const st=$("rcst"),pb=$("rcpb");try{pb.style.display="block";const buf=await recDecode(ab);ab=null;if(buf.duration<5){st.textContent="Enregistrement trop court (10 s minimum conseillées).";return}
+const x=await pcm16k(buf);const o=await RC.analyze(x,16000,(p,m)=>{pb.value=p;st.textContent=m});RC.notes=o.notes;RC.res=o.res;RC.keys=o.keys;RC.blob=null;recShow()}catch(e){st.textContent="Analyse impossible : "+(e&&e.message||e)}finally{RC.busy=false;pb.style.display="none"}}
+function recShow(){const el=$("rcout");if(!el)return;const n=RC.notes||[];if(n.length<6){el.innerHTML='<p class="mut">Pas assez de notes détectées. Rapproche l’appareil, joue une seule voix, au moins 10 secondes.</p>';return}
+const k=RC.keys[0],dur=n[n.length-1].t+n[n.length-1].d-n[0].t;
+let h=`<div class="card"><b>🎯 Résultats</b><p class="mut">${n.length} notes · tonalité probable : ${keyLabel(k)} (ou ${keyLabel(RC.keys[1])}) · ${(n.length/dur).toFixed(1)} notes/s</p>`;
+h+=(RC.res||[]).slice(0,10).map((r,i)=>`<div class="row" style="align-items:center;flex-wrap:nowrap"><div style="flex:1 1 auto;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${i+1}. ${esc(r.t.title)}</b> <span class="mut">${esc(r.t.rhythm||"")} ${esc(r.t.key||"")}</span></div><div style="height:6px;background:rgba(128,128,128,.25);border-radius:3px;margin-top:3px"><div style="height:6px;width:${r.pct.toFixed(0)}%;background:var(--ac,#2a7);border-radius:3px"></div></div></div><b style="flex:none;width:44px;text-align:right">${r.pct.toFixed(0)}%</b><button data-o="${esc(r.t.id)}" style="flex:none">Ouvrir</button></div>`).join("")||'<p class="mut">Aucun morceau comparable dans ta base.</p>';
+h+=`</div><div class="card"><b>✍ Pas trouvé ? Créer la partition</b><p class="mut">Transcrit l’enregistrement en ABC (à corriger ensuite dans l’éditeur).</p><div class="row"><button class="p" id="rcmk">✍ Créer la partition</button></div><div id="rcabc"></div></div>`;
+el.innerHTML=h;el.onclick=e=>{const o=e.target.dataset&&e.target.dataset.o;if(o){const t=find(o);if(t){F.q=t.title;tab="cat";show()}}};
+$("rcmk").onclick=()=>{const rh=RC.rh||undefined,key=RC.key&&keyParse(RC.key)?(()=>{const kp=keyParse(RC.key),md=/min|^[^ ]+ ?m$/i.test(RC.key)?"min":/dor/i.test(RC.key)?"dor":/mix/i.test(RC.key)?"mix":"maj";return{pc:kp.pc,md}})():undefined;
+RC.abc=notesToAbc(RC.notes,{rh,key});$("rcabc").innerHTML=`<textarea id="rcta" style="min-height:140px;font-family:monospace">${esc(RC.abc)}</textarea><div class="row"><button id="rcpl" style="flex:none">▶ Écouter</button><button class="p" id="rcok">Corriger et créer</button></div>`;
+$("rcpl").onclick=()=>play([$("rcta").value]);$("rcok").onclick=()=>{const abc=$("rcta").value;const ti=(prompt("Titre du morceau ?","")||"").trim();if(!ti)return;openFix(null,{title:ti,abc:abc.replace(/^T:.*$/m,"T:"+ti),onSave:a=>{const n=parse(a);if(!n.length){note("Partition invalide.");return}const t=n[0];t.title=fixT(ti);t.added=Date.now();S.tunes.push(t);save();nav();note("« "+t.title+" » créé.");toast("Morceau créé",t.title)}})}}}
+async function recStart(){try{RC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){$("rcst").textContent="Micro refusé ou indisponible.";return}
+const ch=[];RC.mr=new MediaRecorder(RC.stream);RC.mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+RC.mr.onstop=async()=>{cancelAnimationFrame(RC.raf);RC.stream.getTracks().forEach(t=>t.stop());try{RC.ac.close()}catch(e){}const b=new Blob(ch,{type:RC.mr.mimeType});ch.length=0;const ab=await b.arrayBuffer();recProcess(ab)};
+const AC=window.AudioContext||window.webkitAudioContext;RC.ac=new AC();const src=RC.ac.createMediaStreamSource(RC.stream);RC.an=RC.ac.createAnalyser();RC.an.fftSize=1024;src.connect(RC.an);const buf=new Float32Array(1024);RC.t0=Date.now();RC.mr.start();
+const tick=()=>{RC.an.getFloatTimeDomainData(buf);let e=0;for(const v of buf)e+=v*v;const l=Math.min(1,Math.sqrt(e/buf.length)*6),s=(Date.now()-RC.t0)/1000;const lv=$("rcl");if(lv)lv.style.width=(l*100)+"%";const tm=$("rctm");if(tm)tm.textContent=s.toFixed(0)+" s";if(s>=60){recStop();return}RC.raf=requestAnimationFrame(tick)};tick();
+$("rcrec").textContent="⏹ Arrêter";$("rcst").textContent="Enregistrement… joue au moins 10 secondes."}
+function recStop(){if(RC.mr&&RC.mr.state!=="inactive")RC.mr.stop();const b=$("rcrec");if(b)b.textContent="⏺ Enregistrer"}
+function vRec(){const RK=["","D maj","G maj","A maj","C maj","F maj","Bb maj","E maj","E min","A min","B min","D min","G min","E dor","A dor","D dor","G dor","A mix","D mix","G mix"];
+$("v").innerHTML=`<div class="card"><b>🎙 Reconnaître un morceau</b><p class="mut">Joue (ou importe) au moins 10 secondes, un seul instrument, pas trop vite. L’enregistrement n’est pas conservé : il est analysé en mémoire puis effacé.</p>
+<div class="row"><select id="rcr" style="flex:1 1 120px"><option value="">Rythme : auto</option>${Object.keys(RHY).map(r=>`<option${RC.rh===r?" selected":""}>${r}</option>`).join("")}</select><select id="rck" style="flex:1 1 120px">${RK.map(k=>`<option value="${k}"${RC.key===k?" selected":""}>${k||"Tonalité : auto"}</option>`).join("")}</select></div>
+<div class="row" style="align-items:center"><button class="p" id="rcrec" style="flex:none">⏺ Enregistrer</button><label class="btn alt" style="flex:none">📂 Importer<input type="file" id="rcf" accept="audio/*" style="display:none"></label><span id="rctm" class="mut"></span></div>
+<div style="height:6px;background:rgba(128,128,128,.25);border-radius:3px;margin:6px 0"><div id="rcl" style="height:6px;width:0;background:#2a7;border-radius:3px"></div></div>
+<progress id="rcpb" max="1" value="0" style="display:none;width:100%"></progress><div class="mut" id="rcst" style="min-height:18px"></div></div><div id="rcout"></div>`;
+$("rcr").onchange=e=>{RC.rh=e.target.value};$("rck").onchange=e=>{RC.key=e.target.value};
+$("rcrec").onclick=()=>{if(RC.mr&&RC.mr.state==="recording")recStop();else if(!RC.busy)recStart()};
+$("rcf").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;$("rcst").textContent="Lecture du fichier…";recProcess(await f.arrayBuffer())};
+if(RC.notes)recShow()}
+
 /* vues */
 let LRN=null,IN=new Set(),tab="cat",open=null,OG=new Set(),addTo=null,trT=null,F={q:"",r:"",k:"",g:"rhythm",s:"",o:"title",n:"",p:"",src:"",lv:"",d:"",pop:"",diff:"",wip:"",sty:"",comp:""},draft={name:"",ids:[]};
-const TABS=[["cat","🎶 Mes morceaux"],["sets","🎼 Suites"],["rep","📋 Répertoires"],["learn","📚 À apprendre"],["disco","💿 Discographie"],["grid","🎸 Grilles"]],ACTS=[["add","➕ Ajouter un morceau"],["rnd","🎲 Aléatoire"],["cmp","🔁 Importer · Exporter · Comparer"]];
+const TABS=[["cat","🎶 Mes morceaux"],["sets","🎼 Suites"],["rep","📋 Répertoires"],["learn","📚 À apprendre"],["disco","💿 Discographie"],["grid","🎸 Grilles"]],ACTS=[["add","➕ Ajouter un morceau"],["rnd","🎲 Aléatoire"],["rec","🎙 Reconnaître"],["cmp","🔁 Importer · Exporter · Comparer"]];
 function nav(){const bt=(i,l)=>`<button class="${tab===i?"on":""}" data-t="${i}">${l}${i==="learn"&&S.tunes.some(t=>t.learn)?" ("+S.tunes.filter(t=>t.learn).length+")":""}</button>`;$("nav").innerHTML=`<div class="nl">Consulter</div>`+TABS.map(([i,l])=>bt(i,l)).join("")+`<div class="nl">Actions</div>`+ACTS.map(([i,l])=>bt(i,l).replace("<button","<button data-act=\"1\"")).join("");
 $("nav").onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;stopA();show()}}}
-function show(){nav();({cat:vCat,learn:vCat,add:vAdd,disco:vDisco,grid:vGrid,sets:vSets,rep:vRep,rnd:vRnd,cmp:vCmp})[tab]();selBar()}
+function show(){nav();({cat:vCat,learn:vCat,add:vAdd,disco:vDisco,grid:vGrid,sets:vSets,rep:vRep,rnd:vRnd,rec:vRec,cmp:vCmp})[tab]();selBar()}
 const opts=(arr,cur,all)=>`<option value="">${all}</option>`+arr.map(x=>`<option ${x===cur?"selected":""}>${esc(x)}</option>`).join("");
 const OPT=[["sty","Style"],["comp","Compositeur"],["lv","Niveau"],["pop","Notoriété"],["diff","Difficulté"],["n","Mesures"],["p","Parties"],["src","Source"]],FDEF={sty:"",comp:"",s:"",lv:"",pop:"",diff:"",n:"",p:"",src:"",g:"rhythm",o:"title"},FID={sty:"fsty",comp:"fcomp",wip:"fwip",d:"fd",pop:"fpop",diff:"fdiff",s:"fs",lv:"flv",n:"fn",p:"fp",src:"fsrc",g:"fg",o:"fo"};
 let FV=new Set(),fmenu=false;try{FV=new Set(JSON.parse(localStorage.getItem(KEY+"_fv")||"[]"))}catch(e){}
@@ -1040,7 +1160,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v113";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v114";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
