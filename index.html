@@ -120,17 +120,17 @@ trombone:{n:"Trombone",h:[0,1,.95,.75,.6,.45,.32,.22,.15,.1],a:.06,pk:.09,k:"s",
 bodhran:{n:"Bodhrán",h:[0,1,.45,.3,.12,.06,.03],a:.002,pk:.32,k:"d",fix:43,pd:500,nz:.22,tau:()=>.1,ff:180,fq:1.5,fg:6,lp:1800}};
 let LASTB=null;document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(b&&b.dataset.auto==="1"&&b.dataset.pl==="1"){e.stopPropagation();e.preventDefault();stopA();return}LASTB=b;setTimeout(()=>{LASTB=null},0)},true);
 function markB(){const b=LASTB;if(!b||!b.isConnected||(b.classList.contains("tg")&&b.dataset.auto!=="1"))return;if(b.dataset.l==null)b.dataset.l=b.textContent;b.classList.add("tg");b.dataset.auto="1";b.dataset.pl="1";b.textContent=b.dataset.l.trim().length<=3?"■":"■ Stop"}
-function play(abcs,hl,from,ch){stopA();markB();unlockAudio();try{const C=ctx=new(window.AudioContext||window.webkitAudioContext)();try{C.resume()}catch(e){}const ev=[];let off=0,kk=0;window.PLO=[];
+function play(abcs,hl,from,ch,rep){stopA();markB();unlockAudio();try{const C=ctx=new(window.AudioContext||window.webkitAudioContext)();try{C.resume()}catch(e){}const ev=[];let off=0,kk=0;window.PLO=[];
 for(const abc of abcs){window.PLO.push(off);const seq=ABCJS.renderAbc("*",abc)[0].setUpAudio(ch?{chordsOff:true}:{});let end=0;
 seq.tracks.forEach(tr=>tr.forEach(e=>{if(e.cmd==="note"){ev.push({s:off+e.start,d:e.duration,p:e.pitch});end=Math.max(end,e.start+e.duration)}}));if(ch&&ch.per&&ch.per[kk])ch.per[kk].forEach(x=>ev.push({s:x.s+off,d:x.d,c:x.c}));kk++;off+=end+.25}
-if(ch&&!ch.per)ch.forEach(x=>ev.push(x));ev.sort((a,b)=>a.s-b.s);
+if(ch&&!ch.per)ch.forEach(x=>ev.push(x));window.PLEN=0;if(rep>1){const L=off,base=ev.slice();for(let k=1;k<rep;k++)base.forEach(x=>ev.push(Object.assign({},x,{s:x.s+k*L})));off=L*rep;window.PLEN=L}ev.sort((a,b)=>a.s-b.s);
 const bus=C.createGain(),lp=C.createBiquadFilter(),wet=C.createGain(),dry=C.createGain(),rv=C.createConvolver();
 lp.type="lowpass";const n=Math.floor(C.sampleRate*2.2),ir=C.createBuffer(2,n,C.sampleRate);
 for(let c=0;c<2;c++){const a=ir.getChannelData(c);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5)}
 rv.buffer=ir;wet.gain.value=.14;dry.gain.value=.9;const I0=INS[INSTR]||INS.piano,fm=C.createBiquadFilter();fm.type="peaking";fm.frequency.value=I0.ff||1000;fm.Q.value=I0.fq||1;fm.gain.value=I0.fg||0;lp.frequency.value=I0.lp||3200;bus.connect(fm);fm.connect(lp);lp.connect(dry);lp.connect(rv);rv.connect(wet);dry.connect(C.destination);wet.connect(C.destination);
 const I=INS[INSTR]||INS.piano,wave=C.createPeriodicWave(new Float32Array(I.h.length),new Float32Array(I.h));let lg=null;if(I.vib){const lfo=C.createOscillator();lg=C.createGain();lfo.frequency.value=5.3;lg.gain.value=I.vib;lfo.connect(lg);lfo.start()}
 let i=0,pos=from||0,ph=C.currentTime+.1;if(pos>0)while(i<ev.length&&ev[i].s<pos-.03)i++;
-const tick=()=>{if(ctx!==C)return;const now=C.currentTime;if(now>ph){pos+=(now-ph)*BPM/240;ph=now}if(hl)hlAt(hl,pos);if(window.GHK)window.GHK(pos);
+const tick=()=>{if(ctx!==C)return;const now=C.currentTime;if(now>ph){pos+=(now-ph)*BPM/240;ph=now}if(hl)hlAt(hl,window.PLEN?pos%window.PLEN:pos);if(window.GHK)window.GHK(pos);
 const lim=pos+(now+.2-ph)*BPM/240;
 while(i<ev.length&&ev[i].s<lim){const e=ev[i++],t=ph+(e.s-pos)*240/BPM,d=Math.max(e.d*240/BPM,.08),o=C.createOscillator(),g=C.createGain();if(e.c){const dd=Math.max(e.d*240/BPM,.15);if(!C._cw)C._cw=C.createPeriodicWave(new Float32Array(9),new Float32Array([0,1,.55,.32,.2,.11,.06,.03,.015]));e.c.forEach(([m,v])=>{const oo=C.createOscillator(),gg=C.createGain(),pk=v*2.2,fq=440*Math.pow(2,(m-69)/12);oo.setPeriodicWave(C._cw);oo.frequency.value=fq;const tau=Math.min(.9,Math.max(.3,dd*.45));gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(pk,t+.004);gg.gain.setTargetAtTime(pk*.28,t+.004,tau);gg.gain.setTargetAtTime(0,t+dd-.03,.05);oo.connect(gg);gg.connect(dry);gg.connect(rv);oo.start(t);oo.stop(t+dd+.4)});continue}
 const pp=I.fix!=null?I.fix:e.p+(I.sh||0);o.setPeriodicWave(wave);o.frequency.value=440*Math.pow(2,(pp-69)/12);if(lg)lg.connect(o.detune);
@@ -393,7 +393,7 @@ save();addTo=null;list();return}
 if(a==="recalc"){const t=find(id);Object.assign(t,stats(t.abc));save();stopA();list();return}
 if(a==="star"){const t=find(id),n=+ev.target.dataset.n;t.stars=t.stars===n?0:n;save();list();return}if(a==="learn"){const t=find(id);t.learn=!t.learn;if(t.learn)t.lvl=0;save();nav();list();return}
 if(a==="del"){const dt=find(id);if(!confirm("Supprimer le morceau « "+(dt?dt.title:"")+" » ? Il sera aussi retiré de toutes les suites."))return;S.tunes=S.tunes.filter(t=>String(t.id)!==id);S.sets.forEach(s=>s.ids=s.ids.filter(i=>String(i)!==id));save();open=null;list()}
-else if(a==="play"){const b=ev.target;if(b.dataset.pl==="1"){stopA();return}setBpm($("bpm"+id).value);b.dataset.l=b.textContent;play([find(id).abc],CUR);b.textContent="■ Stop";b.dataset.pl="1"}else if(a==="stop")stopA();
+else if(a==="play"){const b=ev.target;if(b.dataset.pl==="1"){stopA();return}setBpm($("bpm"+id).value);b.dataset.l=b.textContent;play([find(id).abc],CUR,0,null,3);b.textContent="■ Stop";b.dataset.pl="1"}else if(a==="stop")stopA();
 else if(ev.target.classList.contains("t")){open=open===id?null:id;addTo=null;stopA();list()}};
 if(open){const t=find(open);if(t&&t.abc&&$("sc"+open)){CUR=ABCJS.renderAbc("sc"+open,t.abc,{responsive:"resize",add_classes:true})[0];prep(CUR)}}}
 const find=id=>S.tunes.find(t=>String(t.id)===String(id));
@@ -1215,7 +1215,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v128";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v129";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
