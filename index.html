@@ -263,7 +263,7 @@ bt.textContent="⏹ Arrêter";st.textContent="Enregistrement… joue au moins 10
 function recCancel(){RC.cd=false;try{RC.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{RC.ac.close()}catch(e){}const b=$("rcrec");if(b)b.textContent="⏺ Enregistrer";const st=$("rcst");if(st)st.textContent=""}
 function recStop(){if(RC.mr&&RC.mr.state!=="inactive")RC.mr.stop();const b=$("rcrec");if(b)b.textContent="⏺ Enregistrer"}
 function vRec(){const RK=["","D maj","G maj","A maj","C maj","F maj","Bb maj","E maj","E min","A min","B min","D min","G min","E dor","A dor","D dor","G dor","A mix","D mix","G mix"];
-$("v").innerHTML=`<div class="card"><b>🎙 Reconnaître un morceau</b><p class="mut">Joue (ou importe) au moins 10 secondes, un seul instrument, pas trop vite. L’enregistrement n’est pas conservé : il est analysé en mémoire puis effacé.</p>
+$("v").innerHTML=`<div class="card"><b>🎙 Reconnaître un morceau</b><p class="mut">💡 Pour de meilleurs résultats : joue la 1ʳᵉ partie une seule fois, puis la 2ᵉ partie une seule fois (et la 3ᵉ s’il y en a une), sans répéter les parties. Ça donne plus d’informations différentes. </p><p class="mut">Joue (ou importe) au moins 10 secondes, un seul instrument, pas trop vite. L’enregistrement n’est pas conservé : il est analysé en mémoire puis effacé.</p>
 <div class="row"><select id="rcr" style="flex:1 1 120px"><option value="">Rythme : auto</option>${Object.keys(RHY).map(r=>`<option${RC.rh===r?" selected":""}>${r}</option>`).join("")}</select><select id="rck" style="flex:1 1 120px">${RK.map(k=>`<option value="${k}"${RC.key===k?" selected":""}>${k||"Tonalité : auto"}</option>`).join("")}</select></div>
 <div class="row" style="align-items:center"><button class="p" id="rcrec" style="flex:none">⏺ Enregistrer</button><label class="btn alt" style="flex:none">📂 Importer<input type="file" id="rcf" accept="audio/*" style="display:none"></label><span id="rctm" class="mut"></span></div>
 <div style="height:6px;background:rgba(128,128,128,.25);border-radius:3px;margin:6px 0"><div id="rcl" style="height:6px;width:0;background:#2a7;border-radius:3px"></div></div>
@@ -1171,7 +1171,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v117";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v118";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
