@@ -567,8 +567,8 @@ if(d.slx!==undefined){if(confirm("Retirer cet élément ?")){L.items.splice(+d.s
 if(d.sla==="s"){slPick(L,slEd);return}
 if(d.sla==="c"){slSongPick(L,slEd);return}
 if(d.sla==="t"){L.items.push({k:d.sla,title:d.sla==="t"?"Pause":""});SL.ed=L.items.length-1;SL.mv=-1;re();return}
-if(d.slfs){slFull(L,false);return}
-if(d.slpr){slFull(L,true);return}
+if(d.slfs){slFull(L);return}
+if(d.slpr){slPrint(L);return}
 if(d.slsh==="t"){slShare(L);return}
 if(d.slsh==="a"){const ss=L.items.map((it,i)=>({it,i})).filter(x=>x.it.k==="s"&&slSet(x.it)),tn=[...new Set(ss.flatMap(x=>slSet(x.it).ids.map(String)))].map(find).filter(Boolean);if(!ss.length){note("Aucune suite dans la setlist.");return}let c=0;shareTunes(tn,L.items.filter(x=>x.k==="s"&&slSet(x)).map(x=>{const s=slSet(x);c++;return Object.assign({},s,{name:(c<10?"0":"")+c+" · "+s.name})}),L.name);return}}}
 async function slShare(L){const txt=slText(L);try{if(navigator.share){await navigator.share({title:L.name,text:txt});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(txt);note("Setlist copiée dans le presse-papiers.")}catch(e){prompt("Copie la setlist :",txt)}}
@@ -587,14 +587,18 @@ const qi=m.querySelector("#slq");qi.oninput=()=>{q=qi.value;const p=q.length;dra
 m.querySelectorAll("[data-u]").forEach(c=>c.onchange=()=>{const u=c.dataset.u,j=sel.indexOf(u);j<0?sel.push(u):sel.splice(j,1);m.querySelector("#sladd").textContent="Ajouter ("+sel.length+")"});
 m.querySelector("#sladd").onclick=()=>{sel.forEach(u=>{const s=S.sets.find(x=>x.uid===u);if(s)L.items.push({k:"s",u:u,n:s.name})});save();m.remove();done()}};
 m.onclick=e=>{if(e.target===m){m.remove();done()}};draw()}
-function slFull(L,pr){
+function slBody(L){const ls=slLines(L),pr=o=>{const t=(o.who||"")+(o.who&&o.txt?" / ":"")+(o.txt||"");return t?`<div style="margin-left:2.2em;font-size:.72em;line-height:1.3;white-space:pre-wrap">${esc(t)}</div>`:""};
+return`<div style="font-family:-apple-system,system-ui,'Helvetica Neue',Arial,sans-serif;line-height:1.3"><div style="font-weight:700;font-size:1.1em;margin-bottom:.7em">${esc(L.name)}${L.info?` <span style="font-weight:400;font-size:.65em">${esc(L.info)}</span>`:""}</div>`+ls.map(o=>o.k==="t"?`<div style="margin:.8em 0 .3em;break-inside:avoid"><div style="font-weight:700;text-align:center">— ${esc(o.title)} —</div>${pr(o)}</div>`:`<div style="margin:.6em 0;break-inside:avoid"><div style="font-weight:700"><span style="display:inline-block;min-width:2.2em">${o.num}.</span>${esc(o.title)}</div>${pr(o)}</div>`).join("")+`</div>`}
+function slPrint(L){
+const html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(L.name)+'</title><style>@page{margin:16mm}body{margin:0;color:#000;background:#fff;font-size:16pt}</style></head><body>'+slBody(L)+'</body></html>';
+try{const old=document.getElementById("slif");if(old)old.remove();const f=document.createElement("iframe");f.id="slif";f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.appendChild(f);const d=f.contentDocument;d.open();d.write(html);d.close();f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),60000);return}catch(e){}
+slFull(L,false);try{window.print()}catch(e){note("Impression indisponible ici : utilise Partager.")}}
+function slFull(L){
 const old=document.getElementById("slfs");if(old)old.remove();
 const m=document.createElement("div");m.id="slfs";m.style.cssText="position:fixed;inset:0;z-index:95;background:var(--bg);color:var(--fg);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 60px) 22px 40px;box-sizing:border-box";
-const body=()=>{const ls=slLines(L),F="font-family:Georgia,'Times New Roman',serif",pres=o=>o.who||o.txt?`<div style="margin:.25em 0 0 0;padding:.15em 0 .15em .6em;border-left:3px solid currentColor;${F};font-size:.6em;line-height:1.35">${o.who?`<span style="font-family:system-ui,sans-serif;font-weight:700;font-size:.85em;letter-spacing:.06em;text-transform:uppercase">Présente : ${esc(o.who)}</span>`:""}${o.who&&o.txt?"<br>":""}${o.txt?`<span style="font-style:italic">${esc(o.txt).replace(/\n/g,"<br>")}</span>`:""}</div>`:"";
-return`<div class="nop" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;left:10px;display:flex;gap:6px;justify-content:flex-end"><button id="slm">A−</button><button id="slp">A+</button><button id="slpr">Imprimer</button><button id="slx">Fermer</button></div><div id="slbody" style="font-size:${SL.fs}px;max-width:900px;margin:0 auto"><h1 style="margin:0;font-size:1.5em">${esc(L.name)}</h1>${L.info?`<div class="mut" style="margin-bottom:.6em">${esc(L.info)}</div>`:""}`+ls.map(o=>o.k==="t"?`<div style="margin:.9em 0 .3em;text-align:center;font-weight:700;border-top:2px solid currentColor;padding-top:.3em">${esc(o.title)}${pres(o)}</div>`:`<div style="display:flex;gap:.6em;margin:.7em 0;align-items:flex-start;break-inside:avoid"><div style="flex:none;min-width:1.6em;text-align:right;font-weight:700;opacity:.7">${o.num}.</div><div style="flex:1 1 0"><div style="font-weight:700;font-size:1.05em">${esc(o.title)}${o.k==="c"?` <span style="font-weight:400;font-size:.5em;letter-spacing:.08em;text-transform:uppercase;opacity:.7">chanson</span>`:o.tag?` <span style="font-weight:400;font-size:.5em;opacity:.7">${esc(o.tag)}</span>`:""}</div>${o.sub?`<div style="font-size:.58em;opacity:.7">${esc(o.sub)}</div>`:""}${pres(o)}</div></div>`).join("")+`</div>`};
-const wire=()=>{m.querySelector("#slx").onclick=()=>m.remove();m.querySelector("#slpr").onclick=()=>window.print();m.querySelector("#slm").onclick=()=>{SL.fs=Math.max(12,SL.fs-2);m.querySelector("#slbody").style.fontSize=SL.fs+"px"};m.querySelector("#slp").onclick=()=>{SL.fs=Math.min(60,SL.fs+2);m.querySelector("#slbody").style.fontSize=SL.fs+"px"}};
-m.innerHTML=body();document.body.appendChild(m);wire();if(pr)setTimeout(()=>window.print(),350)}
-
+m.innerHTML=`<div class="nop" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;left:10px;display:flex;gap:6px;justify-content:flex-end"><button id="slm">A−</button><button id="slp">A+</button><button id="slpr">Imprimer</button><button id="slx">Fermer</button></div><div id="slbody" style="font-size:${SL.fs}px;max-width:900px;margin:0 auto">${slBody(L)}</div>`;
+document.body.appendChild(m);
+m.querySelector("#slx").onclick=()=>m.remove();m.querySelector("#slpr").onclick=()=>slPrint(L);m.querySelector("#slm").onclick=()=>{SL.fs=Math.max(12,SL.fs-2);m.querySelector("#slbody").style.fontSize=SL.fs+"px"};m.querySelector("#slp").onclick=()=>{SL.fs=Math.min(60,SL.fs+2);m.querySelector("#slbody").style.fontSize=SL.fs+"px"}}
 /* vues */
 let LRN=null,IN=new Set(),tab="cat",open=null,OG=new Set(),addTo=null,trT=null,F={q:"",r:"",k:"",g:"rhythm",s:"",o:"title",n:"",p:"",src:"",lv:"",d:"",pop:"",diff:"",wip:"",sty:"",comp:""},draft={name:"",ids:[]};
 const TABS=[["cat","🎶 Mes morceaux"],["sets","🎼 Suites"],["rep","📋 Répertoires"],["learn","📚 À apprendre"],["disco","💿 Discographie"],["grid","🎸 Grilles"],["kelly","🥁 Céilí"],["setlist","🎤 Setlist"]],ACTS=[["add","➕ Ajouter un morceau"],["rnd","🎲 Aléatoire"],["rec","🎙 Reconnaître"],["cmp","🔁 Importer · Exporter · Comparer"]];
@@ -1514,7 +1518,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v148";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v149";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
