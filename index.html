@@ -129,7 +129,7 @@ lp.type="lowpass";const n=Math.floor(C.sampleRate*2.2),ir=C.createBuffer(2,n,C.s
 for(let c=0;c<2;c++){const a=ir.getChannelData(c);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5)}
 rv.buffer=ir;wet.gain.value=.14;dry.gain.value=.9;const I0=INS[INSTR]||INS.piano,fm=C.createBiquadFilter();fm.type="peaking";fm.frequency.value=I0.ff||1000;fm.Q.value=I0.fq||1;fm.gain.value=I0.fg||0;lp.frequency.value=I0.lp||3200;bus.connect(fm);fm.connect(lp);lp.connect(dry);lp.connect(rv);rv.connect(wet);dry.connect(C.destination);wet.connect(C.destination);
 const I=INS[INSTR]||INS.piano,wave=C.createPeriodicWave(new Float32Array(I.h.length),new Float32Array(I.h));let lg=null;if(I.vib){const lfo=C.createOscillator();lg=C.createGain();lfo.frequency.value=5.3;lg.gain.value=I.vib;lfo.connect(lg);lfo.start()}
-let i=0,pos=from||0,ph=C.currentTime+.1;if(pos>0)while(i<ev.length&&ev[i].s<pos-1e-6)i++;
+let i=0,pos=from||0,ph=C.currentTime+.1;if(pos>0)while(i<ev.length&&ev[i].s<pos-.03)i++;
 const tick=()=>{if(ctx!==C)return;const now=C.currentTime;if(now>ph){pos+=(now-ph)*BPM/240;ph=now}if(hl)hlAt(hl,pos);if(window.GHK)window.GHK(pos);
 const lim=pos+(now+.2-ph)*BPM/240;
 while(i<ev.length&&ev[i].s<lim){const e=ev[i++],t=ph+(e.s-pos)*240/BPM,d=Math.max(e.d*240/BPM,.08),o=C.createOscillator(),g=C.createGain();if(e.c){const dd=Math.max(e.d*240/BPM,.15);if(!C._cw)C._cw=C.createPeriodicWave(new Float32Array(9),new Float32Array([0,1,.55,.32,.2,.11,.06,.03,.015]));e.c.forEach(([m,v])=>{const oo=C.createOscillator(),gg=C.createGain(),pk=v*2.2,fq=440*Math.pow(2,(m-69)/12);oo.setPeriodicWave(C._cw);oo.frequency.value=fq;const tau=Math.min(.9,Math.max(.3,dd*.45));gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(pk,t+.004);gg.gain.setTargetAtTime(pk*.28,t+.004,tau);gg.gain.setTargetAtTime(0,t+dd-.03,.05);oo.connect(gg);gg.connect(dry);gg.connect(rv);oo.start(t);oo.stop(t+dd+.4)});continue}
@@ -1215,7 +1215,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v127";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v128";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
