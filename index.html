@@ -313,6 +313,8 @@ timer=setInterval(async()=>{if(busy||v.readyState<2||!v.videoWidth)return;busy=t
 if(c&&rx.feed(c.data)){m.querySelector("#syb").value=rx.p.size/rx.n;m.querySelector("#sym").textContent=rx.p.size+" / "+rx.n+" images reçues ("+Math.round(100*rx.p.size/rx.n)+" %)";
 if(rx.done()){clearInterval(timer);let o;try{o=await rx.result()}catch(e){m.querySelector("#sym").textContent="Données illisibles, recommence.";return}close();if(!o||o.app!=="tune-chest"||!Array.isArray(o.tunes)){note("Données non reconnues.");return}if(confirm("Reçu : "+o.tunes.length+" morceaux et "+(o.sets||[]).length+" suites. Ajouter à cet appareil ce qui manque ?"))impBackup(o)}}}catch(e){}busy=false},110)}
 
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)return;try{stopA()}catch(e){}try{if(RC.cd)recCancel();else if(RC.mr&&RC.mr.state==="recording"){RC.discard=true;recStop()}}catch(e){}try{if(!(RC.mr&&RC.mr.state==="recording"))recRelease()}catch(e){}});
+window.addEventListener("pagehide",()=>{try{stopA()}catch(e){}});
 /* vues */
 let LRN=null,IN=new Set(),tab="cat",open=null,OG=new Set(),addTo=null,trT=null,F={q:"",r:"",k:"",g:"rhythm",s:"",o:"title",n:"",p:"",src:"",lv:"",d:"",pop:"",diff:"",wip:"",sty:"",comp:""},draft={name:"",ids:[]};
 const TABS=[["cat","🎶 Mes morceaux"],["sets","🎼 Suites"],["rep","📋 Répertoires"],["learn","📚 À apprendre"],["disco","💿 Discographie"],["grid","🎸 Grilles"]],ACTS=[["add","➕ Ajouter un morceau"],["rnd","🎲 Aléatoire"],["rec","🎙 Reconnaître"],["cmp","🔁 Importer · Exporter · Comparer"]];
@@ -1219,7 +1221,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v130";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v131";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
