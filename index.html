@@ -445,9 +445,9 @@ b.innerHTML=`<p class="mut">Touche une mesure, tape ses accords (séparés par u
 <div class="row">${chordGrid(t.abc)?`<button id="gre">↻ Relire les accords de la partition</button>`:""}<button id="gr">Supprimer la grille</button></div>`;
 const gi=b.querySelector("#gi"),setM=v=>{g.m[GSEL]=v.split(/[\s,]+/).filter(Boolean).slice(0,4);gSave()};
 gi.oninput=()=>{setM(gi.value);const gr=b.querySelector(".gr"),tmp=document.createElement("div");tmp.innerHTML=gridHtml(g,gsel(),true,Math.min(GZ,22));gr.replaceWith(tmp.firstChild)};
-b.onclick=e=>{const mm=e.target.closest("[data-gi]");if(mm){if(MULTI){const k=+mm.dataset.gi;MSEL.has(k)?MSEL.delete(k):MSEL.add(k);draw();return}GSEL=+mm.dataset.gi;draw();return}const pb=e.target.closest("[data-gp]");if(pb){const v=pb.dataset.gp,c=(g.m[GSEL]||[]).slice();if(v==="⌫")c.pop();else if(v==="%"){if(c[0]==="%")c.shift();else if(c.length<4)c.unshift("%")}else{if(c.length<4)c.push(v)}g.m[GSEL]=c;gSave();draw();return}
+b.onclick=e=>{const mm=e.target.closest("[data-gi]");if(mm){if(MULTI){const k=+mm.dataset.gi;MSEL.has(k)?MSEL.delete(k):MSEL.add(k);draw();return}GSEL=+mm.dataset.gi;draw();return}const pb=e.target.closest("[data-gp]");if(pb){const v=pb.dataset.gp,c=(g.m[GSEL]||[]).slice();if(v==="⌫")c.pop();else if(v==="%"){if(c[c.length-1]!=="%"&&c.length<4)c.push("%")}else{if(c.length<4)c.push(v)}g.m[GSEL]=c;gSave();draw();return}
 const i=e.target.id;if(i==="gaa"){const v=b.querySelector("#gro").value+b.querySelector("#gqu").value,c=(g.m[GSEL]||[]).slice();if(c.length<4)c.push(v);g.m[GSEL]=c;gSave();draw();return}
-if(i==="gbs"){const c=(g.m[GSEL]||[]).slice();if(!c.length||c[c.length-1]==="%"){note("Ajoute d’abord un accord dans cette mesure.");return}const bs=b.querySelector("#gba").value,l=c[c.length-1].replace(/\/[A-G][#b]?$/,"");c[c.length-1]=l+"/"+bs;g.m[GSEL]=c;gSave();draw();return}
+if(i==="gbs"){const c=(g.m[GSEL]||[]).slice();let li=-1;c.forEach((x,q)=>{if(x!=="%")li=q});if(li<0){note("Ajoute d’abord un accord dans cette mesure.");return}const bs=b.querySelector("#gba").value,l=c[li].replace(/\/[A-G][#b]?$/,"");c[li]=l+"/"+bs;g.m[GSEL]=c;gSave();draw();return}
 if(i==="gms"){MULTI=!MULTI;MSEL.clear();if(MULTI)MSEL.add(GSEL);draw();return}
 if(i==="gmb"){const s0=Math.floor(GSEL/8)*8;for(let q=s0;q<Math.min(g.m.length,s0+8);q++)MSEL.add(q);draw();return}
 if(i==="gmn"){MSEL.clear();draw();return}
@@ -938,7 +938,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v82";
+const APPV="tc-v83";
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
