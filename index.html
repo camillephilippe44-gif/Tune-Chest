@@ -54,7 +54,7 @@ const pkOf=id=>id==="main"?KEY:KEY+"_p_"+id,PK=pkOf(PR.cur);
 const savePR=()=>{try{localStorage.setItem(PRK,JSON.stringify(PR))}catch(e){}};
 try{const r=localStorage.getItem(PK);if(r)S=JSON.parse(r)}catch(e){}
 if(!Array.isArray(S.ctx))S.ctx=["Session","Ceilidh"];
-if(!Array.isArray(S.sty))S.sty=[];if(!Array.isArray(S.kelly))S.kelly=[];
+if(!Array.isArray(S.sty))S.sty=[];if(!Array.isArray(S.kelly))S.kelly=[];S.tunes.forEach(t=>{if(t.sty&&/\bKelly\b/.test(t.sty)){t.sty=[...new Set(String(t.sty).split(/\s*,\s*/).map(x=>x==="Kelly"?"Céilí":x))].join(", ")}});S.sty=S.sty.map(x=>x==="Kelly"?"Céilí":x);
 const save=()=>{try{S.tunes.forEach(t=>{if(!t.added)t.added=typeof t.id==="number"&&t.id>1.5e12?Math.floor(t.id):Date.now()});localStorage.setItem(PK,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -357,7 +357,7 @@ if(!o.tunes.length){note("Aucun morceau à exporter pour ce choix.");return}cons
 g("abl").onclick=async()=>{const u=(g("abp").value||"").trim();if(!/^https?:\/\//.test(u)){note("Adresse de publication invalide.");return}const lk=location.origin+location.pathname+"#abo="+encodeURIComponent(u),msg="Tune Chest : rejoins le répertoire de groupe. Touche le lien pour t’abonner :\n"+lk;try{if(navigator.share){await navigator.share({text:msg});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(msg);note("Lien copié.")}catch(e){note("Copie impossible.")}}}
 window.addEventListener("hashchange",hashCheck);setTimeout(()=>{hashCheck();aboCheck()},700);
 
-/* ===== Kelly : programmes de bal (figures à remplir) ===== */
+/* ===== Céilí : programmes de bal (figures à remplir) ===== */
 const KSETS=[
 ["Caledonian (Clare)",[["reel",128],["reel",96],["reel",192],["jig",224],["reel",192],["hornpipe",160]]],
 ["Long Caledonian",[["reel",72],["reel",48],["reel",88],["jig",152],["reel",104],["hornpipe",176]]],
@@ -386,7 +386,7 @@ const KSETS=[
 const KRH=["reel","jig","slide","hornpipe","polka","slip jig","waltz","barndance"];
 let KL={cur:-1,st:-1,all:false,pk:null};
 const KS=()=>{const a=S.kelly||(S.kelly=[]);a.forEach(e=>{if(e.figs&&!e.sets){e.sets=[{name:e.name,figs:e.figs}];delete e.figs}});return a};
-const isK=t=>hasSty(t,"Kelly");
+const isK=t=>hasSty(t,"Céilí");
 const rhOk=(fr,r)=>fr===r||(fr==="slide"&&r==="jig")||(fr==="jig"&&r==="slide");
 const kBars=it=>{const t=find(it.id);return t&&t.bars?t.bars*(it.k||1):0};
 const kTot=f=>f.items.reduce((a,it)=>a+kBars(it),0);
@@ -417,26 +417,26 @@ function kPlayBtn(b,abcs){if(b.dataset.pl==="1"){stopA();return}if(!abcs.length)
 function kNew(name){const p={id:Date.now(),name:name,sets:[],t:Date.now()};KS().push(p);save();KL.cur=KS().length-1;KL.st=-1;return p}
 const kSetNew=(ev,v)=>{const sp=v===""?null:KSETS[+v];ev.sets.push({name:sp?sp[0]:"Set "+(ev.sets.length+1),figs:(sp?sp[1]:[["reel",128]]).map(([r,b])=>({r,bars:b,items:[]}))});save()};
 const kEvStat=ev=>{const F=ev.sets.flatMap(q=>q.figs);return{n:F.length,T:F.reduce((a,f)=>a+f.bars,0),ok:F.filter(f=>f.items.length&&kTot(f)===f.bars).length}};
-function vKelly(){
+function vCéilí(){
 const L=KS();if(KL.cur>=L.length)KL.cur=-1;
 if(KL.cur>=0){KL.st>=0?kProg():kEve();return}
 const nK=S.tunes.filter(isK).length;
-$("v").innerHTML=`<div class="card"><b>🥁 Programmes Kelly</b><p class="mut">Un programme = une soirée : plusieurs sets, chaque set étant une suite de figures (rythme + nombre de mesures). Chaque figure se remplit avec des morceaux dont les mesures tombent juste. <b>${nK}</b> morceau${nK>1?"x":""} tagué${nK>1?"s":""} « Kelly »${nK?"":" — pour taguer un morceau : Mes morceaux → ouvrir le morceau → Style / origine → Kelly"}.</p></div>
+$("v").innerHTML=`<div class="card"><b>🥁 Programmes Céilí</b><p class="mut">Un programme = une soirée : plusieurs sets, chaque set étant une suite de figures (rythme + nombre de mesures). Chaque figure se remplit avec des morceaux dont les mesures tombent juste. <b>${nK}</b> morceau${nK>1?"x":""} tagué${nK>1?"s":""} « Céilí »${nK?"":" — pour taguer un morceau : Mes morceaux → ouvrir le morceau → Style / origine → Céilí"}.</p></div>
 <div class="card"><b>➕ Nouveau programme</b><div class="row"><input id="kpn" placeholder="Nom (ex. Bal du 14 février)" style="flex:1 1 auto"><button class="p" id="kpc">Créer</button></div></div>`+
 L.map((p,i)=>{const z=kEvStat(p);return`<div class="card"><div class="t">${esc(p.name)}</div><span class="tag">${p.sets.length} set${p.sets.length>1?"s":""}</span><span class="tag">${z.n} figures</span><span class="tag">${z.T} mes.</span><span class="tag">${z.ok}/${z.n} remplies</span><div class="row"><button class="p" data-ko="${i}">Ouvrir</button><button data-kd="${i}">Supprimer</button></div></div>`}).join("");
 $("kpc").onclick=()=>{kNew($("kpn").value.trim()||"Programme "+(KS().length+1));kEve()};
-$("v").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.ko!==undefined){KL.cur=+b.dataset.ko;KL.st=-1;kEve()}else if(b.dataset.kd!==undefined){if(confirm("Supprimer ce programme ?")){KS().splice(+b.dataset.kd,1);save();vKelly()}}}}
+$("v").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.ko!==undefined){KL.cur=+b.dataset.ko;KL.st=-1;kEve()}else if(b.dataset.kd!==undefined){if(confirm("Supprimer ce programme ?")){KS().splice(+b.dataset.kd,1);save();vCéilí()}}}}
 function kEve(){
-const ev=KS()[KL.cur];if(!ev){KL.cur=-1;vKelly();return}
+const ev=KS()[KL.cur];if(!ev){KL.cur=-1;vCéilí();return}
 const z=kEvStat(ev),nK=S.tunes.filter(isK).length;
 const scard=(q,i)=>{const T=q.figs.reduce((a,f)=>a+f.bars,0),ok=q.figs.filter(f=>f.items.length&&kTot(f)===f.bars).length;return`<div class="card"><div class="t">${i+1}. ${esc(q.name)}</div><span class="tag">${q.figs.length} figures</span><span class="tag">${T} mes.</span><span class="tag">${ok}/${q.figs.length} remplies</span><div class="mut" style="font-size:13px">${q.figs.map(f=>f.r+" "+f.bars).join(" · ")}</div><div class="row"><button class="p" data-kso="${i}">Ouvrir</button><button data-ksr="${i}">🎲</button><button data-ksm="${i}:-1">↑</button><button data-ksm="${i}:1">↓</button><button data-ksx="${i}">Supprimer</button></div></div>`};
-$("v").innerHTML=`<div class="row"><button data-kb="1">← Programmes</button></div><div class="card"><input id="kpn2" value="${esc(ev.name)}" style="width:100%;font-weight:700"><div class="mut">${ev.sets.length} set${ev.sets.length>1?"s":""} · ${z.n} figures · ${z.T} mesures · ${z.ok}/${z.n} remplies${nK?"":" · aucun morceau tagué Kelly : tous tes morceaux du bon rythme sont utilisés"}</div><label class="mut" style="display:block;margin:6px 0"><input type="checkbox" id="kall" ${KL.all?"checked":""}> Inclure aussi les morceaux non tagués Kelly</label><div class="row"><button class="p" data-kra="1">🎲 Tout remplir au hasard</button><button class="tg" data-kpa="1">▶ Tout écouter</button></div><div class="row"><button data-kfs="1">👁 Plein écran</button><button data-kex="1">📄 Exporter (page interactive)</button><button data-ksh="1">📤 Partager</button></div></div>`+ev.sets.map(scard).join("")+`<div class="card"><b>➕ Ajouter un set</b><div class="row"><select id="kps" style="flex:1 1 auto"><option value="">Set vide</option>${KSETS.map((q,i)=>`<option value="${i}">${esc(q[0])}</option>`).join("")}</select><button class="p" id="ksa">Ajouter</button></div></div>`;
+$("v").innerHTML=`<div class="row"><button data-kb="1">← Programmes</button></div><div class="card"><input id="kpn2" value="${esc(ev.name)}" style="width:100%;font-weight:700"><div class="mut">${ev.sets.length} set${ev.sets.length>1?"s":""} · ${z.n} figures · ${z.T} mesures · ${z.ok}/${z.n} remplies${nK?"":" · aucun morceau tagué Céilí : tous tes morceaux du bon rythme sont utilisés"}</div><label class="mut" style="display:block;margin:6px 0"><input type="checkbox" id="kall" ${KL.all?"checked":""}> Inclure aussi les morceaux non tagués Céilí</label><div class="row"><button class="p" data-kra="1">🎲 Tout remplir au hasard</button><button class="tg" data-kpa="1">▶ Tout écouter</button></div><div class="row"><button data-kfs="1">👁 Plein écran</button><button data-kex="1">📄 Exporter (page interactive)</button><button data-ksh="1">📤 Partager</button></div></div>`+ev.sets.map(scard).join("")+`<div class="card"><b>➕ Ajouter un set</b><div class="row"><select id="kps" style="flex:1 1 auto"><option value="">Set vide</option>${KSETS.map((q,i)=>`<option value="${i}">${esc(q[0])}</option>`).join("")}</select><button class="p" id="ksa">Ajouter</button></div></div>`;
 $("kpn2").onchange=e=>{ev.name=e.target.value.trim()||ev.name;save()};
 $("kall").onchange=e=>{KL.all=e.target.checked};
 $("ksa").onclick=()=>{kSetNew(ev,$("kps").value);kEve()};
 const abcsOf=q=>q.figs.flatMap(f=>f.items.map(it=>find(it.id)).filter(t=>t&&t.abc).map(t=>t.abc));
 $("v").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-if(d.kb){stopA();KL.cur=-1;vKelly();return}
+if(d.kb){stopA();KL.cur=-1;vCéilí();return}
 if(d.kso){KL.st=+d.kso;kProg();return}
 if(d.ksr){const q=ev.sets[+d.ksr];q.figs.forEach(f=>{f.items=[]});let bad=0;q.figs.forEach((f,i)=>{if(!kFillFig(q,i,ev))bad++});save();kEve();note(bad?bad+" figure"+(bad>1?"s":"")+" sans combinaison exacte (voir ⚠).":"Set rempli !");return}
 if(d.ksm){const[i,s2]=d.ksm.split(":").map(Number),j=i+s2;if(j<0||j>=ev.sets.length)return;[ev.sets[i],ev.sets[j]]=[ev.sets[j],ev.sets[i]];save();kEve();return}
@@ -448,13 +448,13 @@ if(d.kex){kExport(ev);return}
 if(d.ksh){kShare(ev);return}}}
 function kShare(ev){const fg=ev.sets.flatMap(q=>q.figs.map((f,i)=>({q,f,i}))).filter(x=>x.f.items.length),tn=[...new Set(fg.flatMap(x=>x.f.items.map(it=>String(it.id))))].map(find).filter(Boolean);if(!tn.length){note("Programme vide.");return}shareTunes(tn,fg.map(x=>({name:ev.name+(ev.sets.length>1||x.q.name!==ev.name?" · "+x.q.name:"")+" · Fig. "+(x.i+1)+" ("+x.f.r+", "+x.f.bars+" mes.)",ids:x.f.items.map(it=>String(it.id)),ctx:[]})),ev.name)}
 function kProg(){
-const ev=KS()[KL.cur],p=ev&&ev.sets[KL.st];if(!p){KL.st=-1;vKelly();return}
+const ev=KS()[KL.cur],p=ev&&ev.sets[KL.st];if(!p){KL.st=-1;vCéilí();return}
 const nK=S.tunes.filter(isK).length;
 const fcard=(f,fi)=>{const st=f.bars-kTot(f),tag=!f.items.length?`<span class="tag">vide</span>`:st===0?`<span class="tag" style="background:#2e7d32;color:#fff">✓ ${f.bars}/${f.bars}</span>`:`<span class="tag" style="background:#c62828;color:#fff">⚠ ${kTot(f)}/${f.bars} (${st>0?"reste "+st:"dépasse de "+(-st)})</span>`;
 return`<div class="card"><div class="row" style="align-items:center;gap:6px"><b style="flex:none">Fig. ${fi+1}</b><select data-fr="${fi}" style="flex:1 1 auto">${KRH.map(r=>`<option ${r===f.r?"selected":""}>${r}</option>`).join("")}</select><input type="number" inputmode="numeric" min="8" max="600" step="8" data-fb="${fi}" value="${f.bars}" style="width:72px"><span class="mut" style="flex:none">mes.</span></div><div style="margin:4px 0">${tag}</div>`+
 f.items.map((it,ii)=>{const t=find(it.id);if(!t)return"";return`<div class="row" style="align-items:center;gap:6px;margin:3px 0"><button class="tg" data-kp="${fi}:${ii}" style="flex:none;padding:3px 9px">▶</button><span style="flex:1 1 0;min-width:0;font-size:14px"><b>${esc(t.title)}</b><br><span class="mut" style="font-size:12px">${esc(t.key)} · ${t.bars} mes.${isK(t)?" · 🥁":""}</span></span><button data-kk="${fi}:${ii}:-1" style="flex:none;padding:3px 9px">−</button><span style="flex:none">×${it.k}</span><button data-kk="${fi}:${ii}:1" style="flex:none;padding:3px 9px">+</button><button data-kx="${fi}:${ii}" style="flex:none;padding:3px 9px">✕</button></div>`}).join("")+
 `<div class="row"><button data-ka="${fi}">＋ Morceau</button><button data-kr="${fi}">🎲 Hasard</button><button class="tg" data-kl="${fi}">▶ Figure</button><button data-kc="${fi}">Vider</button><button data-kf="${fi}">🗑</button></div></div>`};
-$("v").innerHTML=`<div class="row"><button data-kb="1">← ${esc(ev.name)}</button></div><div class="card"><input id="kpn2" value="${esc(p.name)}" style="width:100%;font-weight:700"><div class="mut">${p.figs.length} figures · ${p.figs.reduce((a,f)=>a+f.bars,0)} mesures${nK?"":" · aucun morceau tagué Kelly : tous tes morceaux du bon rythme sont utilisés"}</div><label class="mut" style="display:block;margin:6px 0"><input type="checkbox" id="kall" ${KL.all?"checked":""}> Inclure aussi les morceaux non tagués Kelly</label><div class="row"><button class="p" data-kra="1">🎲 Tout remplir au hasard</button><button class="tg" data-kpa="1">▶ Tout écouter</button></div><div class="row"><button data-kfs="1">👁 Plein écran</button><button data-kex="1">📄 Exporter (page interactive)</button><button data-ksh="1">📤 Partager</button></div></div>`+p.figs.map(fcard).join("")+`<div class="row"><button data-kaf="1">➕ Ajouter une figure</button></div>`;
+$("v").innerHTML=`<div class="row"><button data-kb="1">← ${esc(ev.name)}</button></div><div class="card"><input id="kpn2" value="${esc(p.name)}" style="width:100%;font-weight:700"><div class="mut">${p.figs.length} figures · ${p.figs.reduce((a,f)=>a+f.bars,0)} mesures${nK?"":" · aucun morceau tagué Céilí : tous tes morceaux du bon rythme sont utilisés"}</div><label class="mut" style="display:block;margin:6px 0"><input type="checkbox" id="kall" ${KL.all?"checked":""}> Inclure aussi les morceaux non tagués Céilí</label><div class="row"><button class="p" data-kra="1">🎲 Tout remplir au hasard</button><button class="tg" data-kpa="1">▶ Tout écouter</button></div><div class="row"><button data-kfs="1">👁 Plein écran</button><button data-kex="1">📄 Exporter (page interactive)</button><button data-ksh="1">📤 Partager</button></div></div>`+p.figs.map(fcard).join("")+`<div class="row"><button data-kaf="1">➕ Ajouter une figure</button></div>`;
 const re=()=>{save();kProg()};
 $("kpn2").onchange=e=>{p.name=e.target.value.trim()||p.name;save()};
 $("kall").onchange=e=>{KL.all=e.target.checked;kProg()};
@@ -484,7 +484,7 @@ let L=kPool(f,all).filter(t=>!inF.has(String(t.id))&&(!q||norm(t.title).includes
 const fit=t=>[1,2,3,4].find(k=>t.bars*k===rem)||0;
 L.sort((a,b)=>(fit(b)>0)-(fit(a)>0)||isK(b)-isK(a)||a.title.localeCompare(b.title));
 m.innerHTML=`<div style="background:var(--bg);color:var(--fg);width:100%;max-width:720px;max-height:85%;overflow:auto;border-radius:14px 14px 0 0;padding:14px;box-sizing:border-box"><div class="row" style="align-items:center"><b style="flex:1 1 auto">Fig. ${fi+1} · ${esc(f.r)} · reste ${rem} mes.</b><button id="kcl">Fermer</button></div><input id="kq" placeholder="Rechercher un titre" value="${esc(q)}" style="width:100%;margin:6px 0">`+
-(L.slice(0,60).map(t=>{const k=fit(t)||(rem>0?Math.max(1,Math.min(4,Math.round(rem/t.bars))):1);return`<div class="row" style="align-items:center;gap:6px;margin:3px 0"><span style="flex:1 1 0;min-width:0;font-size:14px"><b>${esc(t.title)}</b><br><span class="mut" style="font-size:12px">${esc(t.key)} · ${t.bars} mes.${isK(t)?" · 🥁":""}${fit(t)?" · ✓ complète la figure":""}</span></span><button data-kadd="${t.id}:${k}" style="flex:none">＋ ×${k}</button></div>`}).join("")||`<p class="mut">Aucun morceau ${esc(f.r)} avec des mesures connues${all?"":" tagué Kelly (coche « Inclure aussi les non tagués » dans le programme ou cherche un titre)"}.</p>`)+`</div>`;
+(L.slice(0,60).map(t=>{const k=fit(t)||(rem>0?Math.max(1,Math.min(4,Math.round(rem/t.bars))):1);return`<div class="row" style="align-items:center;gap:6px;margin:3px 0"><span style="flex:1 1 0;min-width:0;font-size:14px"><b>${esc(t.title)}</b><br><span class="mut" style="font-size:12px">${esc(t.key)} · ${t.bars} mes.${isK(t)?" · 🥁":""}${fit(t)?" · ✓ complète la figure":""}</span></span><button data-kadd="${t.id}:${k}" style="flex:none">＋ ×${k}</button></div>`}).join("")||`<p class="mut">Aucun morceau ${esc(f.r)} avec des mesures connues${all?"":" tagué Céilí (coche « Inclure aussi les non tagués » dans le programme ou cherche un titre)"}.</p>`)+`</div>`;
 m.querySelector("#kcl").onclick=()=>{m.remove();done()};
 const qi=m.querySelector("#kq");qi.oninput=()=>{q=qi.value;const pos=q.length;draw();const n=m.querySelector("#kq");n.focus();n.setSelectionRange(pos,pos)};
 m.querySelectorAll("[data-kadd]").forEach(b=>b.onclick=()=>{const[id,k]=b.dataset.kadd.split(":");f.items.push({id:isNaN(+id)?id:(S.tunes.find(t=>String(t.id)===id)||{}).id,k:+k});save();draw()})};
@@ -504,16 +504,16 @@ async function kExport(p){
 const D={name:p.name,sets:p.sets.map(q=>({name:q.name,figs:q.figs.map(f=>({r:f.r,bars:f.bars,items:f.items.map(it=>{const t=find(it.id);return t?{title:t.title,key:t.key,bars:t.bars,k:it.k,abc:t.abc||""}:null}).filter(Boolean)}))}))};
 const js=JSON.stringify(D).replace(/</g,"\\u003c"),title=esc(p.name);
 const html='<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{font:16px system-ui,sans-serif;max-width:760px;margin:0 auto;padding:14px;color:#222}h1{margin:0 0 6px}h2.s{margin:26px 0 4px;font-size:22px;color:#8a6d00}h3{margin:16px 0 6px;font-size:17px;border-bottom:2px solid #c9a227}.c{margin:6px 0}button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #aaa;background:#f4f4f4;text-align:left;width:100%}@media print{button{border:0;background:none;padding:2px 0}}</style></head><body><h1>'+title+'</h1><p style="color:#666">Touche un morceau pour voir la partition et l’écouter.</p><div id="r"></div><script id="d" type="application/json">'+js+'<\/script><script src="https://cdn.jsdelivr.net/npm/abcjs@6.2.3/dist/abcjs-basic-min.js"><\/script><script>('+kPage.toString()+')()<\/script></body></html>';
-const nm=(p.name.replace(/[^\p{L}\p{N} ._-]/gu,"").trim()||"Programme Kelly")+".html",f=new File([html],nm,{type:"text/html"});
+const nm=(p.name.replace(/[^\p{L}\p{N} ._-]/gu,"").trim()||"Programme Céilí")+".html",f=new File([html],nm,{type:"text/html"});
 try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:p.name});return}}catch(e){if(e&&e.name==="AbortError")return}
 const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000);note("Page exportée : "+nm)}
 
 /* vues */
 let LRN=null,IN=new Set(),tab="cat",open=null,OG=new Set(),addTo=null,trT=null,F={q:"",r:"",k:"",g:"rhythm",s:"",o:"title",n:"",p:"",src:"",lv:"",d:"",pop:"",diff:"",wip:"",sty:"",comp:""},draft={name:"",ids:[]};
-const TABS=[["cat","🎶 Mes morceaux"],["sets","🎼 Suites"],["rep","📋 Répertoires"],["learn","📚 À apprendre"],["disco","💿 Discographie"],["grid","🎸 Grilles"],["kelly","🥁 Kelly"]],ACTS=[["add","➕ Ajouter un morceau"],["rnd","🎲 Aléatoire"],["rec","🎙 Reconnaître"],["cmp","🔁 Importer · Exporter · Comparer"]];
+const TABS=[["cat","🎶 Mes morceaux"],["sets","🎼 Suites"],["rep","📋 Répertoires"],["learn","📚 À apprendre"],["disco","💿 Discographie"],["grid","🎸 Grilles"],["kelly","🥁 Céilí"]],ACTS=[["add","➕ Ajouter un morceau"],["rnd","🎲 Aléatoire"],["rec","🎙 Reconnaître"],["cmp","🔁 Importer · Exporter · Comparer"]];
 function nav(){const bt=(i,l)=>`<button class="${tab===i?"on":""}" data-t="${i}">${l}${i==="learn"&&S.tunes.some(t=>t.learn)?" ("+S.tunes.filter(t=>t.learn).length+")":""}</button>`;$("nav").innerHTML=`<div class="nl">Consulter</div>`+TABS.map(([i,l])=>bt(i,l)).join("")+`<div class="nl">Actions</div>`+ACTS.map(([i,l])=>bt(i,l).replace("<button","<button data-act=\"1\"")).join("");
 $("nav").onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;stopA();show()}}}
-function show(){if(tab!=="rec"&&RC.stream&&!(RC.mr&&RC.mr.state==="recording"))recRelease();nav();({cat:vCat,learn:vCat,add:vAdd,disco:vDisco,grid:vGrid,sets:vSets,rep:vRep,rnd:vRnd,rec:vRec,cmp:vCmp,kelly:vKelly})[tab]();if((tab==="cat"||tab==="add"||tab==="rec")&&drGet())$("v").insertAdjacentHTML("afterbegin",drCard());selBar()}
+function show(){if(tab!=="rec"&&RC.stream&&!(RC.mr&&RC.mr.state==="recording"))recRelease();nav();({cat:vCat,learn:vCat,add:vAdd,disco:vDisco,grid:vGrid,sets:vSets,rep:vRep,rnd:vRnd,rec:vRec,cmp:vCmp,kelly:vCéilí})[tab]();if((tab==="cat"||tab==="add"||tab==="rec")&&drGet())$("v").insertAdjacentHTML("afterbegin",drCard());selBar()}
 const opts=(arr,cur,all)=>`<option value="">${all}</option>`+arr.map(x=>`<option ${x===cur?"selected":""}>${esc(x)}</option>`).join("");
 const OPT=[["sty","Style"],["comp","Compositeur"],["lv","Niveau"],["pop","Notoriété"],["diff","Difficulté"],["n","Mesures"],["p","Parties"],["src","Source"]],FDEF={sty:"",comp:"",s:"",lv:"",pop:"",diff:"",n:"",p:"",src:"",g:"rhythm",o:"title"},FID={sty:"fsty",comp:"fcomp",wip:"fwip",d:"fd",pop:"fpop",diff:"fdiff",s:"fs",lv:"flv",n:"fn",p:"fp",src:"fsrc",g:"fg",o:"fo"};
 let FV=new Set(),fmenu=false;try{FV=new Set(JSON.parse(localStorage.getItem(KEY+"_fv")||"[]"))}catch(e){}
@@ -595,7 +595,7 @@ if(open){const t=find(open);if(t&&t.abc&&$("sc"+open)){CUR=ABCJS.renderAbc("sc"+
 const find=id=>S.tunes.find(t=>String(t.id)===String(id));
 const DIFL=["","🟢 Facile","🟠 Moyen","🔴 Difficile"];
 const POPL=["","🤫 Confidentiel","👥 Assez connu","🌍 Incontournable","🔍 Peu connu"],POPD=["","presque personne ne le joue","pas mal de monde le connaît","tout le monde le joue","connu des initiés seulement"],POPO=["","🤫 Confidentiel","🔍 Peu connu","👥 Assez connu","🌍 Incontournable"],AM={};
-const STY0=["Kelly","Donegal","Sligo","Clare","Kerry","Sliabh Luachra","Galway","Cap-Breton","Écossais"];
+const STY0=["Céilí","Donegal","Sligo","Clare","Kerry","Sliabh Luachra","Galway","Cap-Breton","Écossais"];
 const compList=()=>[...new Set(S.tunes.map(t=>t.comp).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 const compRow=t=>`<label class="mut">Compositeur<br><input data-f="comp" list="complist" value="${esc(t.comp||"")}" placeholder="Ex. : Paddy Fahey, Junior Crehan…" style="width:100%" autocomplete="off"></label><datalist id="complist">${compList().map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`;
 const stys=t=>t&&t.sty?String(t.sty).split(/\s*,\s*/).filter(Boolean):[],hasSty=(t,x)=>stys(t).includes(x),styList=()=>[...new Set([...STY0,...(S.sty||[]),...S.tunes.flatMap(stys)])];
@@ -1423,7 +1423,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v139";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v140";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
