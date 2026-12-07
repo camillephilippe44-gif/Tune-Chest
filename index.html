@@ -249,7 +249,7 @@ el.innerHTML=h;el.onclick=e=>{const d=e.target.dataset||{};if(d.p!=null){const r
 $("rcmk").onclick=()=>{const rh=RC.rh||undefined,key=RC.key&&keyParse(RC.key)?(()=>{const kp=keyParse(RC.key),md=/min|^[^ ]+ ?m$/i.test(RC.key)?"min":/dor/i.test(RC.key)?"dor":/mix/i.test(RC.key)?"mix":"maj";return{pc:kp.pc,md}})():undefined;
 RC.abc=notesToAbc(RC.notes,{rh,key});$("rcabc").innerHTML=`<textarea id="rcta" style="min-height:140px;font-family:monospace">${esc(RC.abc)}</textarea><div class="row"><button id="rcpl" style="flex:none">▶ Écouter</button><button class="p" id="rcok">Corriger et créer</button></div>`;
 $("rcpl").onclick=()=>play([$("rcta").value]);$("rcok").onclick=()=>{const abc=$("rcta").value;const ti=(prompt("Titre du morceau ?","")||"").trim();if(!ti)return;openFix(null,{title:ti,abc:abc.replace(/^T:.*$/m,"T:"+ti),onSave:a=>{const n=parse(a);if(!n.length){note("Partition invalide.");return}const t=n[0];t.title=fixT(ti);t.added=Date.now();S.tunes.push(t);save();nav();note("« "+t.title+" » créé.");toast("Morceau créé",t.title)}})}}}
-async function recStart(){const AC=window.AudioContext||window.webkitAudioContext;if(!RC.ac||RC.ac.state==="closed")RC.ac=new AC();try{RC.ac.resume()}catch(e){}
+async function recStart(){stopA();const AC=window.AudioContext||window.webkitAudioContext;if(!RC.ac||RC.ac.state==="closed")RC.ac=new AC();try{RC.ac.resume()}catch(e){}
 RC.notes=null;RC.res=null;if($("rcout"))$("rcout").innerHTML="";RC.mr=null;
 const gum=()=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}),live=()=>RC.stream&&RC.stream.getAudioTracks().some(t=>t.readyState==="live");
 try{if(!live()){recRelease(true);try{RC.stream=await gum()}catch(e){await new Promise(r=>setTimeout(r,600));RC.stream=await gum()}}RC.stream.getAudioTracks().forEach(t=>t.enabled=true)}catch(e){recRelease(true);$("rcst").textContent="Micro indisponible ("+(e&&e.name||"erreur")+"). Réessaie dans un instant.";return}
@@ -1207,7 +1207,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v122";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v123";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
