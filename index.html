@@ -141,10 +141,10 @@ timer=setInterval(tick,30);tick();
 }catch(e){note("Lecture audio indisponible sur cet appareil.")}}
 /* vues */
 let LRN=null,IN=new Set(),tab="cat",open=null,OG=new Set(),addTo=null,trT=null,F={q:"",r:"",k:"",g:"rhythm",s:"",o:"title",n:"",p:"",src:"",lv:"",d:"",pop:"",diff:"",wip:"",sty:"",comp:""},draft={name:"",ids:[]};
-const TABS=[["cat","🎶 Mes morceaux"],["sets","🎼 Suites"],["rep","📋 Répertoires"],["learn","📚 À apprendre"],["add","➕ Ajouter un morceau"],["rnd","🎲 Aléatoire"],["cmp","📤 Exporter & comparer"]];
+const TABS=[["cat","🎶 Mes morceaux"],["sets","🎼 Suites"],["rep","📋 Répertoires"],["learn","📚 À apprendre"],["disco","💿 Discographie"],["add","➕ Ajouter un morceau"],["rnd","🎲 Aléatoire"],["cmp","📤 Exporter & comparer"]];
 function nav(){$("nav").innerHTML=TABS.map(([i,l])=>`<button class="${tab===i?"on":""}" data-t="${i}">${l}${i==="learn"&&S.tunes.some(t=>t.learn)?" ("+S.tunes.filter(t=>t.learn).length+")":""}</button>`).join("");
 $("nav").onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;stopA();show()}}}
-function show(){nav();({cat:vCat,learn:vCat,add:vAdd,sets:vSets,rep:vRep,rnd:vRnd,cmp:vCmp})[tab]()}
+function show(){nav();({cat:vCat,learn:vCat,add:vAdd,disco:vDisco,sets:vSets,rep:vRep,rnd:vRnd,cmp:vCmp})[tab]()}
 const opts=(arr,cur,all)=>`<option value="">${all}</option>`+arr.map(x=>`<option ${x===cur?"selected":""}>${esc(x)}</option>`).join("");
 const OPT=[["sty","Style"],["comp","Compositeur"],["lv","Niveau"],["pop","Notoriété"],["diff","Difficulté"],["n","Mesures"],["p","Parties"],["src","Source"]],FDEF={sty:"",comp:"",s:"",lv:"",pop:"",diff:"",n:"",p:"",src:"",g:"rhythm",o:"title"},FID={sty:"fsty",comp:"fcomp",wip:"fwip",d:"fd",pop:"fpop",diff:"fdiff",s:"fs",lv:"flv",n:"fn",p:"fp",src:"fsrc",g:"fg",o:"fo"};
 let FV=new Set(),fmenu=false;try{FV=new Set(JSON.parse(localStorage.getItem(KEY+"_fv")||"[]"))}catch(e){}
@@ -351,6 +351,24 @@ res.sort((a,b)=>a.s-b.s||a.r.title.length-b.r.title.length||a.r.title.localeComp
 const bodyOf=a=>(a||"").replace(/^[XI]:.*$/mg,"").replace(/\s+/g,"");
 const isHave=r=>{let n;try{n=parse(r.abc)[0]}catch(e){}if(!n)return false;const b=bodyOf(n.abc);return S.tunes.some(t=>t.abc&&norm(t.title)===norm(n.title)&&t.key===n.key&&bodyOf(t.abc)===b)};
 const phOk=(x,t)=>!x.abc&&norm(x.title)===norm(t.title)&&(x.rhythm==="?"||t.rhythm==="?"||x.rhythm===t.rhythm);
+let DSI=null,DS={q:"",k:null};
+async function dsLoad(){if(DSI)return DSI;const d=await dbOpen(),rows=await new Promise((res,rej)=>{const q=d.transaction("rec").objectStore("rec").getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}).catch(()=>[]),m=new Map();
+for(const r of rows)for(const[a,al,tr]of r.l){const k=a+"\u0001"+al;let o=m.get(k);if(!o){o={a,al,tr:[]};m.set(k,o)}if(!o.tr.some(x=>x.tid===r.k&&x.n===tr))o.tr.push({tid:r.k,n:tr})}
+DSI=m;return m}
+async function vDisco(){const v=$("v");v.innerHTML=`<div class="card"><b>💿 Discographie (The Session)</b><p class="mut">Tape un nom de groupe ou de disque, choisis le CD, et retrouve ses morceaux.</p><input id="dsq" placeholder="Groupe ou disque…" value="${esc(DS.q)}" style="width:100%"><div id="dsr" class="mut">Chargement…</div></div>`;
+const m=await dsLoad(),all=await dbAll();if(!m.size){$("dsr").innerHTML=`<p>Pas de discographie en mémoire. Dans « Ajouter un morceau », touche « Mettre à jour The Session » (elle charge aussi les disques).</p>`;return}
+const byT=new Map();all.filter(r=>r.src==="thesession.org").forEach(r=>byT.set(String(r.tid),r));
+const draw=()=>{const el=$("dsr");if(!el)return;
+if(DS.k){const o=m.get(DS.k);if(!o){DS.k=null;return draw()}const tr=o.tr.slice().sort((x,y)=>(parseFloat(x.n)||999)-(parseFloat(y.n)||999));
+el.innerHTML=`<div class="row"><button data-ds="back">← Retour</button></div><div class="t" style="cursor:default">${esc(o.al||"?")}</div><div class="mut">${esc(o.a)} · ${tr.length} morceau${tr.length>1?"x":""}</div>`+tr.map(x=>{const r=byT.get(String(x.tid)),have=r&&S.tunes.some(t=>String(t.tsid)===String(x.tid)||(norm(t.title)===r.n&&t.rhythm===r.rhythm));
+return`<div class="card" style="margin:6px 0"><div class="t" style="cursor:default">${x.n?esc(x.n)+". ":""}${esc(r?r.title:"Morceau #"+x.tid)}</div><div class="mut">${r?esc(r.rhythm)+" · "+esc(r.key):"absent de la base chargée"}</div><div class="row">${r?(have?`<span class="mut">✓ déjà dans mes morceaux</span>`:`<button data-ds="add" data-t="${x.tid}">➕ Ajouter</button><button data-ds="learn" data-t="${x.tid}">📚 À apprendre</button>`):""}<a class="btn alt" target="_blank" rel="noopener" href="https://thesession.org/tunes/${x.tid}">The Session ↗</a></div></div>`}).join("");return}
+const q=norm(DS.q);if(q.length<2){el.innerHTML="Tape au moins 2 lettres.";return}
+const hit=[...m.entries()].filter(([k,o])=>norm(o.a).includes(q)||norm(o.al).includes(q)).sort((x,y)=>x[1].a.localeCompare(y[1].a)||x[1].al.localeCompare(y[1].al));
+if(!hit.length){el.innerHTML="Aucun résultat.";return}let last=null;
+el.innerHTML=hit.slice(0,60).map(([k,o])=>{const h=o.a!==last?`<div class="sh" style="margin-top:10px">${esc(o.a||"?")}</div>`:"";last=o.a;return h+`<button data-ds="open" data-k="${esc(k)}" style="width:100%;text-align:left;margin:3px 0">💿 ${esc(o.al||"?")} <span class="mut">${o.tr.length} morceau${o.tr.length>1?"x":""}</span></button>`}).join("")+(hit.length>60?`<p class="mut">… ${hit.length-60} autres : précise la recherche.</p>`:"")};
+$("dsq").oninput=e=>{DS.q=e.target.value;DS.k=null;draw()};
+$("dsr").onclick=e=>{const b=e.target.closest("[data-ds]");if(!b)return;const a=b.dataset.ds;if(a==="open"){DS.k=b.dataset.k;draw();window.scrollTo(0,0)}else if(a==="back"){DS.k=null;draw()}else{const r=byT.get(String(b.dataset.t));if(r){addFromDb(r,a==="learn");draw()}}};
+draw()}
 function addFromDb(r,learn){const t=parse(r.abc)[0];if(!t){note("ABC invalide.");return}t.src=r.prof?"":r.src;if(r.ex)Object.assign(t,r.ex);if(r.tid)t.tsid=r.tid;if(learn)t.learn=true;
 const ph=S.tunes.find(x=>phOk(x,t));
 if(ph){Object.assign(ph,{abc:t.abc,key:t.key,rhythm:t.rhythm!=="?"?t.rhythm:ph.rhythm,parts:t.parts,bars:t.bars,src:t.src,tsid:t.tsid});if(learn){ph.learn=true;ph.lvl=0}}else S.tunes.push(t);
@@ -753,7 +771,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v55";
+const APPV="tc-v56";
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
