@@ -340,13 +340,15 @@ async function importAbcFiles(files){const recs=[],srcs=new Set();let i=0;
 for(const f of files){const buf=await f.arrayBuffer();const texts=/\.zip$/i.test(f.name)?await unzip(buf):[new TextDecoder().decode(buf)];
 for(const tx of texts)parse(tx).forEach(t=>{const s=t.src||"Autre base";srcs.add(s);recs.push({k:s+"|"+(i++),src:s,title:t.title,n:norm(t.title),rhythm:t.rhythm,key:t.key,abc:t.abc})})}
 if(!recs.length)throw new Error("vide");await dbPut(recs,[...srcs]);return recs.length}
-async function dbSearch(q,src){const all=await dbAll(),nq=norm(q);if(!nq)return[];const res=[];
+function profRecs(){const out=[];PR.list.filter(x=>x.id!==PR.cur).forEach(p=>{let D;try{D=JSON.parse(localStorage.getItem(pkOf(p.id))||"{}")}catch(e){return}(D.tunes||[]).forEach(t=>{if(!t.abc)return;const ex={};if(t.comp)ex.comp=t.comp;if(t.sty)ex.sty=t.sty;out.push({k:"p|"+p.id+"|"+t.id,prof:p.id,src:"👥 "+p.name,title:t.title,n:norm(t.title),rhythm:t.rhythm||"?",key:t.key||"?",abc:t.abc,ex})})});return out}
+const dbAllP=async()=>[...await dbAll(),...profRecs()];
+async function dbSearch(q,src){const all=await dbAllP(),nq=norm(q);if(!nq)return[];const res=[];
 for(const r of all){if(src&&r.src!==src)continue;const i=r.n.indexOf(nq);if(i<0)continue;res.push({r,s:(r.n===nq?0:i===0?1:2)})}
 res.sort((a,b)=>a.s-b.s||a.r.title.length-b.r.title.length||a.r.title.localeCompare(b.r.title));return res.slice(0,40).map(x=>x.r)}
 const bodyOf=a=>(a||"").replace(/^[XI]:.*$/mg,"").replace(/\s+/g,"");
 const isHave=r=>{let n;try{n=parse(r.abc)[0]}catch(e){}if(!n)return false;const b=bodyOf(n.abc);return S.tunes.some(t=>t.abc&&norm(t.title)===norm(n.title)&&t.key===n.key&&bodyOf(t.abc)===b)};
 const phOk=(x,t)=>!x.abc&&norm(x.title)===norm(t.title)&&(x.rhythm==="?"||t.rhythm==="?"||x.rhythm===t.rhythm);
-function addFromDb(r,learn){const t=parse(r.abc)[0];if(!t){note("ABC invalide.");return}t.src=r.src;if(r.tid)t.tsid=r.tid;if(learn)t.learn=true;
+function addFromDb(r,learn){const t=parse(r.abc)[0];if(!t){note("ABC invalide.");return}t.src=r.prof?"":r.src;if(r.ex)Object.assign(t,r.ex);if(r.tid)t.tsid=r.tid;if(learn)t.learn=true;
 const ph=S.tunes.find(x=>phOk(x,t));
 if(ph){Object.assign(ph,{abc:t.abc,key:t.key,rhythm:t.rhythm!=="?"?t.rhythm:ph.rhythm,parts:t.parts,bars:t.bars,src:t.src,tsid:t.tsid});if(learn){ph.learn=true;ph.lvl=0}}else S.tunes.push(t);
 save();nav();toast(learn?"Morceau ajouté à apprendre":"Morceau ajouté",[t.title,t.rhythm!=="?"?t.rhythm:"",t.key!=="?"?t.key:""].filter(Boolean).join(" · "))}
@@ -360,7 +362,7 @@ const m=dbMeta(),L=Object.keys(c).sort().map(s=>s+" · "+c[s]+" morceaux"+(s==="
 el.textContent=L.length?L.join("\n"):"Aucune base chargée.";el.style.whiteSpace="pre-line"}
 async function tsGo(){const b=$("dbup")||$("dl1");try{await tsUpdate(false);note("Catalogue The Session à jour.");toast("Catalogue The Session à jour","")}catch(e){const s=$("dbst");if(s)s.textContent="Mise à jour impossible (hors ligne ?).";note("Mise à jour impossible (hors ligne ?).")}
 await dbStatus();if($("st"))doSearch()}
-async function doSearch(){const st=$("st");if(!st)return;sq=st.value;const q=sq.trim(),el=$("sres2"),all=await dbAll();
+async function doSearch(){const st=$("st");if(!st)return;sq=st.value;const q=sq.trim(),el=$("sres2"),all=await dbAllP();
 if(!all.length){el.innerHTML=`<p class="mut">Aucune base chargée. Télécharge le catalogue The Session (plusieurs dizaines de Mo : utilise le Wi-Fi). Gestion des bases : ⚙️ en haut à droite.</p><div class="row"><button class="p" id="dl1">⬇ Télécharger The Session</button></div>`;$("sfw").innerHTML="";$("dl1").onclick=tsGo;return}
 const srcs=[...new Set(all.map(r=>r.src))].sort(),cur=$("sf")?$("sf").value:"";
 if(srcs.length>1&&!$("sf")){$("sfw").innerHTML=`<div class="row"><select id="sf"><option value="">Toutes les bases</option>${srcs.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("")}</select></div>`;$("sf").onchange=()=>{PV=null;doSearch()}}
@@ -368,7 +370,7 @@ if(!q){el.innerHTML="";RES=[];return}
 const rs0=await dbSearch(q,cur||($("sf")?$("sf").value:"")),rs=[];rs0.forEach(r=>{rs.push(r);if(r.alts&&ALT.has(r.k))r.alts.forEach((a,j)=>rs.push({...r,k:r.k+"#"+j,alts:null,vof:r.k,vn:j+2,abc:a.abc,key:a.key}))});RES=rs;
 const m2=dbMeta(),hint=m2&&m2.v!==2?`<div class="card" style="margin:4px 0;padding:8px 10px"><span class="mut">Pour voir les autres versions d’un morceau (jusqu’à 8 par air), mets la base à jour une fois (Wi-Fi conseillé).</span><div class="row"><button class="p" id="dl1">🔄 Mettre à jour The Session</button></div></div>`:"";
 el.innerHTML=hint+rs.map((r,i)=>{const have=isHave(r);
-return`<div class="card" data-ri="${i}" style="margin:4px 0;padding:7px 9px"><div style="display:flex;align-items:center;gap:7px"><button class="p tg" data-ra="qp" data-l="▶" aria-label="Écouter" style="flex:none;width:32px;height:32px;padding:0;border-radius:50%;font-size:13px">▶</button><div style="flex:1 1 auto;min-width:0"><div class="t" style="cursor:default;line-height:1.25">${esc(r.title)}</div><div style="line-height:1.1"><span class="tag" style="padding:0 6px;font-size:11px">${esc(r.rhythm)}</span><span class="tag" style="padding:0 6px;font-size:11px">${esc(r.key)}</span>${r.vn?`<span class="tag" style="padding:0 6px;font-size:11px">version ${r.vn}</span>`:""}${have?`<span class="tag" style="padding:0 6px;font-size:11px">✓ ajouté</span>`:""}${r.alts&&r.alts.length?`<button data-ra="alts" style="padding:0 7px;font-size:11px;line-height:1.5;margin-left:3px">${r.alts.length} autre${r.alts.length>1?"s":""} version${r.alts.length>1?"s":""} ${ALT.has(r.k)?"▴":"▾"}</button>`:""}</div></div><button data-ra="pv" aria-label="Partition entière" title="Partition entière" style="padding:4px 9px;font-size:14px;line-height:1.2;flex:none">👁</button>${have?"":`<button class="p" data-ra="add" aria-label="Ajouter au catalogue" title="Ajouter" style="padding:4px 9px;font-size:14px;line-height:1.2;flex:none">＋</button><button data-ra="lrn" aria-label="À apprendre" title="À apprendre" style="padding:4px 9px;font-size:14px;line-height:1.2;flex:none">📚</button>`}</div>
+return`<div class="card" data-ri="${i}" style="margin:4px 0;padding:7px 9px"><div style="display:flex;align-items:center;gap:7px"><button class="p tg" data-ra="qp" data-l="▶" aria-label="Écouter" style="flex:none;width:32px;height:32px;padding:0;border-radius:50%;font-size:13px">▶</button><div style="flex:1 1 auto;min-width:0"><div class="t" style="cursor:default;line-height:1.25">${esc(r.title)}</div><div style="line-height:1.1"><span class="tag" style="padding:0 6px;font-size:11px">${esc(r.rhythm)}</span><span class="tag" style="padding:0 6px;font-size:11px">${esc(r.key)}</span>${r.prof?`<span class="tag" style="padding:0 6px;font-size:11px">${esc(r.src)}</span>`:""}${r.vn?`<span class="tag" style="padding:0 6px;font-size:11px">version ${r.vn}</span>`:""}${have?`<span class="tag" style="padding:0 6px;font-size:11px">✓ ajouté</span>`:""}${r.alts&&r.alts.length?`<button data-ra="alts" style="padding:0 7px;font-size:11px;line-height:1.5;margin-left:3px">${r.alts.length} autre${r.alts.length>1?"s":""} version${r.alts.length>1?"s":""} ${ALT.has(r.k)?"▴":"▾"}</button>`:""}</div></div><button data-ra="pv" aria-label="Partition entière" title="Partition entière" style="padding:4px 9px;font-size:14px;line-height:1.2;flex:none">👁</button>${have?"":`<button class="p" data-ra="add" aria-label="Ajouter au catalogue" title="Ajouter" style="padding:4px 9px;font-size:14px;line-height:1.2;flex:none">＋</button><button data-ra="lrn" aria-label="À apprendre" title="À apprendre" style="padding:4px 9px;font-size:14px;line-height:1.2;flex:none">📚</button>`}</div>
 <div class="score" id="p4_${i}" style="min-height:20px;margin:4px 0 0;padding:2px"></div>${PV===i?`<div class="score" id="pvs"></div><div class="row"><button class="p tg" data-ra="play" data-l="▶ Écouter">▶ Écouter</button><label class="mut">Tempo <b class="bv">${BPM}</b> <input type="range" id="pvb" min="60" max="300" value="${BPM}"></label></div>`:""}</div>`}).join("")||`<p class="mut">Aucun résultat dans les bases.</p>`;if($("dl1"))$("dl1").onclick=tsGo;
 {const tk=++P4T;let k=0;const step=()=>{if(tk!==P4T)return;for(let n=0;n<4&&k<rs.length;n++,k++){const e=document.getElementById("p4_"+k);if(e){try{ABCJS.renderAbc(e,first4(rs[k].abc),{responsive:"resize",paddingtop:2,paddingbottom:2,paddingleft:2,paddingright:2,wrap:{minSpacing:1.8,maxSpacing:2.7,preferredMeasuresPerLine:4}})}catch(x){}}}if(k<rs.length)setTimeout(step,16)};step()}
 if(PV!==null&&RES[PV]&&$("pvs")){try{PVT=ABCJS.renderAbc("pvs",RES[PV].abc,{responsive:"resize",add_classes:true})[0];prep(PVT)}catch(e){}}}
@@ -546,7 +548,7 @@ function openFix(tid){const T=find(tid);if(!T||!T.abc){note("Ce morceau n’a pa
 let abc=T.abc.replace(/\r/g,""),sel=null,tune=null,notes=[],hist=[],fut=[],fxC=null,stT=null,dirty=false;
 const LET="CDEFGAB",FRN={C:"do",D:"ré",E:"mi",F:"fa",G:"sol",A:"la",B:"si"},PRE='(?:"[^"]*"|![^!]*!|\\+[^+]*\\+|[.~HLMOPSTuv])*',DUR="(\\d*(?:\\/\\d*)*)";
 const RN=new RegExp("^("+PRE+")([\\^_=]{0,2})([A-Ga-gzZx])([',]*)"+DUR+"([\\s\\S]*)$"),RC=new RegExp("^("+PRE+")\\[([^\\]]*)\\]"+DUR+"([\\s\\S]*)$");
-const m=document.createElement("div");m.style.cssText="position:fixed;inset:0;z-index:70;background:var(--bg);color:var(--fg);display:flex;flex-direction:column";
+const m=document.createElement("div");m.innerHTML="";m.style.cssText="position:fixed;inset:0;z-index:70;background:var(--bg);color:var(--fg);display:flex;flex-direction:column";
 const bs="padding:8px 11px;min-height:40px";
 const B=(id,l,c,a)=>`<button id="fx${id}" ${c?`class="${c}"`:""} ${a?`aria-label="${a}"`:""} style="${bs}">${l}</button>`;
 m.innerHTML=`<div style="padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;border-bottom:1px solid var(--bd);display:flex;gap:8px;align-items:center"><b style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">✏️ ${esc(T.title)}</b><button id="fxsv" class="p" style="${bs}">Enregistrer</button><button id="fxx" style="${bs}" aria-label="Fermer">✕</button></div>
@@ -555,8 +557,8 @@ m.innerHTML=`<div style="padding:calc(10px + env(safe-area-inset-top,0px)) 12px 
 <div class="row" style="margin:0">${B("up","▲ Monter")}${B("dn","▼ Descendre")}${B("o1","8va ▲")}${B("o2","8va ▼")}</div>
 <div class="row" style="margin:0">${B("sh","♯","","Dièse")}${B("fl","♭","","Bémol")}${B("na","♮","","Bécarre")}${B("au","Armure")}${B("d2","Plus longue")}${B("dh","Plus courte")}${B("dt","Pointée")}</div>
 <div class="row" style="margin:0">${B("pv","◀","","Note précédente")}${B("nx","▶","","Note suivante")}${B("ad","+ Note")}${B("ar","+ Silence")}${B("tr","Note ⇄ silence")}${B("de","Supprimer")}</div>
-<div class="row" style="margin:0">${B("pl","▶ Écouter","p")}${B("un","Annuler")}${B("re","Rétablir")}</div></div></div>`;
-document.body.appendChild(m);const q=id=>m.querySelector("#fx"+id),say=(t,w)=>{const e=q("msg");e.textContent=t;e.style.color=w?"#c0392b":""};
+<div class="row" style="margin:0"><button id="fxpl" class="p tg" data-l="▶ Écouter" style="${bs}">▶ Écouter</button><label class="mut" style="display:flex;align-items:center;gap:6px;flex:1 1 150px">Tempo <b class="bv">${BPM}</b> <input type="range" id="fxbpm" min="40" max="300" value="${BPM}" style="flex:1 1 auto"></label>${B("un","Annuler")}${B("re","Rétablir")}</div></div></div>`;
+m.insertAdjacentHTML("afterbegin","<style>#fxpaper .hl,#fxpaper .hl *{fill:#1e6fd9!important;stroke:#1e6fd9!important}</style>");document.body.appendChild(m);const q=id=>m.querySelector("#fx"+id),say=(t,w)=>{const e=q("msg");e.textContent=t;e.style.color=w?"#c0392b":""};
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 const pdur=s=>{const r=/^(\d*)((?:\/\d*)*)$/.exec(s||"");if(!r)return[1,1];let n=r[1]?+r[1]:1,d=1;(r[2].match(/\/\d*/g)||[]).forEach(x=>{d*=x.length>1?+x.slice(1):2});return[n,d]};
 const fdur=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;if(d===1)return n===1?"":String(n);if(n===1)return d===2?"/":"/"+d;return n+"/"+d};
@@ -594,7 +596,7 @@ const fmt=x=>{const r=Math.round(x*100)/100;return String(r).replace(".",",")};
 bad.forEach(s=>s.ns.forEach(e=>col(e,"#c0392b")));
 box.innerHTML=bad.length?`<div class="card"><b>⚠ ${bad.length} mesure${bad.length>1?"s":""} à vérifier</b>`+bad.map(s=>{const a=s.sum/uf,b=tg/uf;return `<div class="row" style="margin:6px 0 0"><button data-fxb="${s.ns[0].startChar}" style="${bs};text-align:left;flex:1 1 auto">Mesure ${s.n} : ${fmt(a)} ${pl(a)} au lieu de ${fmt(b)} ▸</button></div>`}).join("")+`<p class="mut" style="margin:8px 0 0">Touche une ligne pour aller à la mesure. Une première mesure plus courte (levée) est acceptée.</p></div>`:`<p class="mut" style="margin:6px 2px">✓ Toutes les mesures ont la bonne durée.</p>`;
 return bad}
-function draw(){let r;try{r=ABCJS.renderAbc(q("paper"),abc,{responsive:"resize",add_classes:true,selectTypes:["note"],selectionColor:ACC,clickListener:onClick,paddingtop:6,paddingbottom:6,paddingleft:6,paddingright:6,wrap:{minSpacing:1.8,maxSpacing:2.7,preferredMeasuresPerLine:4}})}catch(e){say("ABC invalide : "+e.message,true);return}
+function draw(){stopA();let r;try{r=ABCJS.renderAbc(q("paper"),abc,{responsive:"resize",add_classes:true,selectTypes:["note"],selectionColor:ACC,clickListener:onClick,paddingtop:6,paddingbottom:6,paddingleft:6,paddingright:6,wrap:{minSpacing:1.8,maxSpacing:2.7,preferredMeasuresPerLine:4}})}catch(e){say("ABC invalide : "+e.message,true);return}
 tune=r[0];notes=[];try{tune.setUpAudio({})}catch(e){}
 (tune.lines||[]).forEach(l=>(l.staff||[]).forEach(s=>(s.voices||[]).forEach(v=>v.forEach(e=>{if(e.el_type==="note"&&e.startChar!=null)notes.push(e)}))));notes.sort((a,b)=>a.startChar-b.startChar);
 checkBars();if(sel){const c=notes.find(e=>e.startChar===sel.start);if(c)col(c,ACC);else sel=null}
@@ -618,12 +620,12 @@ const undo=()=>{const h=hist.pop();if(!h)return;fut.push({abc,sel});abc=h.abc;se
 function actx(){if(!fxC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;fxC=new C()}try{unlockAudio();fxC.resume()}catch(e){}return fxC}
 function beep(C,t,d,midi,v){const o=C.createOscillator(),o2=C.createOscillator(),g=C.createGain(),f=440*Math.pow(2,(midi-69)/12);o.type="triangle";o2.type="sine";o.frequency.value=f;o2.frequency.value=f*2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.22,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+Math.max(d,.12));o.connect(g);o2.connect(g);g.connect(C.destination);o.start(t);o2.start(t);o.stop(t+Math.max(d,.12)+.05);o2.stop(t+Math.max(d,.12)+.05)}
 function preview(el){try{const C=actx();if(!C||!el||!el.midiPitches||!el.midiPitches.length)return;el.midiPitches.forEach(p=>beep(C,C.currentTime+.02,.35,p.pitch,.2))}catch(e){}}
-function playAll(){const b=q("pl");if(b.dataset.on==="1"){stopA();b.dataset.on="0";b.textContent="▶ Écouter";return}try{setBpm(BPM);play([abc]);b.dataset.on="1";b.textContent="■ Stop"}catch(e){say("Lecture impossible.",true)}}
+function playAll(){const b=q("pl");if(b.dataset.pl==="1"){stopA();return}try{if(!tune)return;prep(tune);setBpm(q("bpm").value);b.dataset.l=b.textContent;play([abc],tune);b.textContent="■ Stop";b.dataset.pl="1"}catch(e){say("Lecture impossible.",true)}}
 const close=()=>{if(dirty&&!confirm("Quitter sans enregistrer les corrections ?"))return;stopA();try{fxC&&fxC.close()}catch(e){}m.remove()};
 q("up").onclick=()=>move(1);q("dn").onclick=()=>move(-1);q("o1").onclick=()=>move(7);q("o2").onclick=()=>move(-7);
 q("sh").onclick=()=>accd("^");q("fl").onclick=()=>accd("_");q("na").onclick=()=>accd("=");q("au").onclick=()=>accd("");
 q("d2").onclick=()=>durf(2,1);q("dh").onclick=()=>durf(1,2);q("dt").onclick=dot;q("pv").onclick=()=>nav(-1);q("nx").onclick=()=>nav(1);q("ad").onclick=()=>addAfter(false);q("ar").onclick=()=>addAfter(true);q("tr").onclick=toggleRest;q("de").onclick=del;
-q("pl").onclick=playAll;q("un").onclick=undo;q("re").onclick=redo;q("x").onclick=close;
+q("pl").onclick=playAll;q("bpm").oninput=e=>setBpm(e.target.value);q("un").onclick=undo;q("re").onclick=redo;q("x").onclick=close;
 q("sv").onclick=()=>{T.abc=abc;Object.assign(T,stats(abc));save();stopA();try{fxC&&fxC.close()}catch(e){}dirty=false;m.remove();list();note("Partition corrigée.")};
 q("chk").onclick=e=>{const b=e.target.closest("[data-fxb]");if(!b)return;const s=+b.dataset.fxb,el=notes.find(x=>x.startChar===s);if(!el)return;sel={start:el.startChar,end:el.endChar};draw();preview(el);q("paper").scrollIntoView({block:"nearest"})};
 draw()}
@@ -746,7 +748,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v51";
+const APPV="tc-v52";
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
