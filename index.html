@@ -258,20 +258,20 @@ const beep=(f,d)=>{try{const o=RC.ac.createOscillator(),g=RC.ac.createGain();o.f
 for(let n=4;n>=1;n--){if(!RC.cd)return;st.innerHTML='<b style="font-size:2.4em">'+n+'</b>';tm.textContent="";beep(n===1?1000:700,.12);await new Promise(r=>setTimeout(r,480))}
 if(!RC.cd)return;RC.cd=false;beep(1400,.2);await new Promise(r=>setTimeout(r,250));
 const ch=[];RC.mr=new MediaRecorder(RC.stream);RC.mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-RC.mr.onstop=async()=>{cancelAnimationFrame(RC.raf);try{RC.stream.getAudioTracks().forEach(t=>t.enabled=false)}catch(e){}const b=new Blob(ch,{type:RC.mr.mimeType});ch.length=0;const ab=await b.arrayBuffer();recProcess(ab)};
+RC.mr.onstop=async()=>{cancelAnimationFrame(RC.raf);if(RC.discard){RC.discard=false;ch.length=0;try{RC.stream.getAudioTracks().forEach(t=>t.enabled=false)}catch(e){}const s2=$("rcst");if(s2)s2.textContent="Enregistrement annulé.";return}try{RC.stream.getAudioTracks().forEach(t=>t.enabled=false)}catch(e){}const b=new Blob(ch,{type:RC.mr.mimeType});ch.length=0;const ab=await b.arrayBuffer();recProcess(ab)};
 try{RC.src&&RC.src.disconnect()}catch(e){}RC.src=RC.ac.createMediaStreamSource(RC.stream);RC.an=RC.ac.createAnalyser();RC.an.fftSize=1024;RC.src.connect(RC.an);const buf=new Float32Array(1024);RC.t0=Date.now();RC.ls=RC.t0;RC.pk=0;RC.mr.start();
 const tick=()=>{RC.an.getFloatTimeDomainData(buf);let e=0;for(const v of buf)e+=v*v;const l=Math.min(1,Math.sqrt(e/buf.length)*6),s=(Date.now()-RC.t0)/1000;const lv=$("rcl");if(lv)lv.style.width=(l*100)+"%";const t2=$("rctm");if(t2)t2.textContent=s.toFixed(0)+" s";const rm=Math.sqrt(e/buf.length);RC.pk=Math.max(RC.pk*.999,rm);if(rm>Math.max(.006,.2*RC.pk))RC.ls=Date.now();if(RC.pk>.01&&Date.now()-RC.ls>3500&&s>=8){recStop();return}if(s>=60){recStop();return}RC.raf=requestAnimationFrame(tick)};tick();
-bt.textContent="⏹ Arrêter";st.textContent="Enregistrement… joue au moins 10 secondes (arrêt auto après 3 s de silence)."}
+bt.textContent="⏹ Arrêter";$("rccn").style.display="";RC.discard=false;st.textContent="Enregistrement… joue au moins 10 secondes (arrêt auto après 3 s de silence)."}
 function recRelease(quiet){try{cancelAnimationFrame(RC.raf)}catch(e){}try{RC.src&&RC.src.disconnect()}catch(e){}RC.src=null;if(RC.stream){try{RC.stream.getTracks().forEach(t=>t.stop())}catch(e){}RC.stream=null}if(!quiet&&RC.ac&&RC.ac.state!=="closed"){try{RC.ac.close()}catch(e){}RC.ac=null}}
 function recCancel(){RC.cd=false;try{RC.stream.getAudioTracks().forEach(t=>t.enabled=false)}catch(e){}const b=$("rcrec");if(b)b.textContent="⏺ Enregistrer";const st=$("rcst");if(st)st.textContent=""}
-function recStop(){if(RC.mr&&RC.mr.state!=="inactive")RC.mr.stop();const b=$("rcrec");if(b)b.textContent="⏺ Enregistrer"}
+function recStop(){const c=$("rccn");if(c)c.style.display="none";if(RC.mr&&RC.mr.state!=="inactive")RC.mr.stop();const b=$("rcrec");if(b)b.textContent="⏺ Enregistrer"}
 function vRec(){const RK=["","D maj","G maj","A maj","C maj","F maj","Bb maj","E maj","E min","A min","B min","D min","G min","E dor","A dor","D dor","G dor","A mix","D mix","G mix"];
 $("v").innerHTML=`<div class="card"><b>🎙 Reconnaître un morceau</b><p class="mut">💡 Pour de meilleurs résultats : joue la 1ʳᵉ partie une seule fois, puis la 2ᵉ partie une seule fois (et la 3ᵉ s’il y en a une), sans répéter les parties. Ça donne plus d’informations différentes. </p><p class="mut">Joue (ou importe) au moins 10 secondes, un seul instrument, pas trop vite. L’enregistrement n’est pas conservé : il est analysé en mémoire puis effacé.</p>
 <div class="row"><select id="rcr" style="flex:1 1 120px"><option value="">Rythme : auto</option>${Object.keys(RHY).map(r=>`<option${RC.rh===r?" selected":""}>${r}</option>`).join("")}</select><select id="rck" style="flex:1 1 120px">${RK.map(k=>`<option value="${k}"${RC.key===k?" selected":""}>${k||"Tonalité : auto"}</option>`).join("")}</select></div>
-<div class="row" style="align-items:center"><button class="p" id="rcrec" style="flex:none">⏺ Enregistrer</button><label class="btn alt" style="flex:none">📂 Importer<input type="file" id="rcf" accept="audio/*" style="display:none"></label><span id="rctm" class="mut"></span></div>
+<div class="row" style="align-items:center"><button class="p" id="rcrec" style="flex:none">⏺ Enregistrer</button><button id="rccn" style="flex:none;display:none">✕ Annuler</button><label class="btn alt" style="flex:none">📂 Importer<input type="file" id="rcf" accept="audio/*" style="display:none"></label><span id="rctm" class="mut"></span></div>
 <div style="height:6px;background:rgba(128,128,128,.25);border-radius:3px;margin:6px 0"><div id="rcl" style="height:6px;width:0;background:#2a7;border-radius:3px"></div></div>
 <progress id="rcpb" max="1" value="0" style="display:none;width:100%"></progress><div class="mut" id="rcst" style="min-height:18px"></div></div><div id="rcout"></div>`;
-$("rcr").onchange=e=>{RC.rh=e.target.value};$("rck").onchange=e=>{RC.key=e.target.value};
+$("rccn").onclick=()=>{RC.discard=true;recStop()};$("rcr").onchange=e=>{RC.rh=e.target.value};$("rck").onchange=e=>{RC.key=e.target.value};
 $("rcrec").onclick=()=>{if(RC.cd)recCancel();else if(RC.mr&&RC.mr.state==="recording")recStop();else if(!RC.busy)recStart()};
 $("rcf").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;$("rcst").textContent="Lecture du fichier…";recProcess(await f.arrayBuffer())};
 if(RC.notes)recShow()}
@@ -1207,7 +1207,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v121";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v122";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
