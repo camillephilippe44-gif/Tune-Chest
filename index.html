@@ -116,7 +116,7 @@ flute:{n:"Flûte",h:[0,1,.12,.04,.02],a:.07,pk:.24,k:"s",r:.08,vib:9},
 trumpet:{n:"Trompette",h:[0,.8,1,.95,.9,.8,.65,.5,.4,.3,.22,.15,.1],a:.03,pk:.075,k:"s",r:.05,ov:1.45,sc:40,ff:1500,fq:1.4,fg:10,lp:6000},
 trombone:{n:"Trombone",h:[0,1,.95,.75,.6,.45,.32,.22,.15,.1],a:.06,pk:.09,k:"s",r:.07,ov:1.3,sc:30,sh:-12,ff:750,fq:1.2,fg:9,lp:3800},
 bodhran:{n:"Bodhrán",h:[0,1,.45,.3,.12,.06,.03],a:.002,pk:.32,k:"d",fix:43,pd:500,nz:.22,tau:()=>.1,ff:180,fq:1.5,fg:6,lp:1800}};
-function play(abcs,hl){stopA();unlockAudio();try{const C=ctx=new(window.AudioContext||window.webkitAudioContext)();try{C.resume()}catch(e){}const ev=[];let off=0;
+function play(abcs,hl,from){stopA();unlockAudio();try{const C=ctx=new(window.AudioContext||window.webkitAudioContext)();try{C.resume()}catch(e){}const ev=[];let off=0;
 for(const abc of abcs){const seq=ABCJS.renderAbc("*",abc)[0].setUpAudio({});let end=0;
 seq.tracks.forEach(tr=>tr.forEach(e=>{if(e.cmd==="note"){ev.push({s:off+e.start,d:e.duration,p:e.pitch});end=Math.max(end,e.start+e.duration)}}));off+=end+.25}
 ev.sort((a,b)=>a.s-b.s);
@@ -125,7 +125,7 @@ lp.type="lowpass";const n=Math.floor(C.sampleRate*2.2),ir=C.createBuffer(2,n,C.s
 for(let c=0;c<2;c++){const a=ir.getChannelData(c);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5)}
 rv.buffer=ir;wet.gain.value=.14;dry.gain.value=.9;const I0=INS[INSTR]||INS.piano,fm=C.createBiquadFilter();fm.type="peaking";fm.frequency.value=I0.ff||1000;fm.Q.value=I0.fq||1;fm.gain.value=I0.fg||0;lp.frequency.value=I0.lp||3200;bus.connect(fm);fm.connect(lp);lp.connect(dry);lp.connect(rv);rv.connect(wet);dry.connect(C.destination);wet.connect(C.destination);
 const I=INS[INSTR]||INS.piano,wave=C.createPeriodicWave(new Float32Array(I.h.length),new Float32Array(I.h));let lg=null;if(I.vib){const lfo=C.createOscillator();lg=C.createGain();lfo.frequency.value=5.3;lg.gain.value=I.vib;lfo.connect(lg);lfo.start()}
-let i=0,pos=0,ph=C.currentTime+.1;
+let i=0,pos=from||0,ph=C.currentTime+.1;if(pos>0)while(i<ev.length&&ev[i].s<pos-1e-6)i++;
 const tick=()=>{if(ctx!==C)return;const now=C.currentTime;if(now>ph){pos+=(now-ph)*BPM/240;ph=now}if(hl)hlAt(hl,pos);
 const lim=pos+(now+.2-ph)*BPM/240;
 while(i<ev.length&&ev[i].s<lim){const e=ev[i++],t=ph+(e.s-pos)*240/BPM,d=Math.max(e.d*240/BPM,.08),o=C.createOscillator(),g=C.createGain();
@@ -557,7 +557,7 @@ m.innerHTML=`<div style="padding:calc(10px + env(safe-area-inset-top,0px)) 12px 
 <div class="row" style="margin:0">${B("up","▲ Monter")}${B("dn","▼ Descendre")}${B("o1","8va ▲")}${B("o2","8va ▼")}</div>
 <div class="row" style="margin:0">${B("sh","♯","","Dièse")}${B("fl","♭","","Bémol")}${B("na","♮","","Bécarre")}${B("au","Armure")}${B("d2","Plus longue")}${B("dh","Plus courte")}${B("dt","Pointée")}</div>
 <div class="row" style="margin:0">${B("pv","◀","","Note précédente")}${B("nx","▶","","Note suivante")}${B("ad","+ Note")}${B("ar","+ Silence")}${B("tr","Note ⇄ silence")}${B("de","Supprimer")}</div>
-<div class="row" style="margin:0"><button id="fxpl" class="p tg" data-l="▶ Écouter" style="${bs}">▶ Écouter</button><label class="mut" style="display:flex;align-items:center;gap:6px;flex:1 1 150px">Tempo <b class="bv">${BPM}</b> <input type="range" id="fxbpm" min="40" max="300" value="${BPM}" style="flex:1 1 auto"></label>${B("un","Annuler")}${B("re","Rétablir")}</div></div></div>`;
+<div class="row" style="margin:0"><button id="fxpl" class="p tg" data-l="▶ Écouter" style="${bs}">▶ Écouter</button><button id="fxpf" class="tg" data-l="▶ Depuis la note" style="${bs}">▶ Depuis la note</button><label class="mut" style="display:flex;align-items:center;gap:6px;flex:1 1 150px">Tempo <b class="bv">${BPM}</b> <input type="range" id="fxbpm" min="40" max="300" value="${BPM}" style="flex:1 1 auto"></label>${B("un","Annuler")}${B("re","Rétablir")}</div></div></div>`;
 m.insertAdjacentHTML("afterbegin","<style>#fxpaper .hl,#fxpaper .hl *{fill:#1e6fd9!important;stroke:#1e6fd9!important}</style>");document.body.appendChild(m);const q=id=>m.querySelector("#fx"+id),say=(t,w)=>{const e=q("msg");e.textContent=t;e.style.color=w?"#c0392b":""};
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 const pdur=s=>{const r=/^(\d*)((?:\/\d*)*)$/.exec(s||"");if(!r)return[1,1];let n=r[1]?+r[1]:1,d=1;(r[2].match(/\/\d*/g)||[]).forEach(x=>{d*=x.length>1?+x.slice(1):2});return[n,d]};
@@ -602,7 +602,7 @@ tune=r[0];notes=[];try{tune.setUpAudio({})}catch(e){}
 checkBars();if(sel){const c=notes.find(e=>e.startChar===sel.start);if(c)col(c,ACC);else sel=null}
 q("abc").textContent=abc;describe();btns()}
 function btns(){const o=sel?parse1():null,has=!!o,en=(id,v)=>{q(id).disabled=!v};["d2","dh","dt","ad","ar","tr","de"].forEach(i=>en(i,has));
-["up","dn","o1","o2"].forEach(i=>en(i,o&&!isRest(o)));["sh","fl","na","au"].forEach(i=>en(i,o&&o.k==="n"&&!isRest(o)));en("un",hist.length);en("re",fut.length)}
+["up","dn","o1","o2"].forEach(i=>en(i,o&&!isRest(o)));["sh","fl","na","au"].forEach(i=>en(i,o&&o.k==="n"&&!isRest(o)));en("un",hist.length);en("re",fut.length);en("pf",has)}
 function onClick(el){if(!el||el.el_type!=="note")return;sel={start:el.startChar,end:el.endChar};draw();preview(el)}
 function commit(nt){hist.push({abc,sel:sel&&{...sel}});if(hist.length>80)hist.shift();fut=[];dirty=true;abc=abc.slice(0,sel.start)+nt+abc.slice(sel.end);sel={start:sel.start,end:sel.start+nt.length};draw();const e=notes.find(x=>x.startChar===sel.start);if(e)preview(e)}
 function edit(fn){if(!sel)return;const o=parse1();if(!o){say("Cet élément n’est pas modifiable ici.",true);return}const r=fn(o);if(r==null)return;say("");commit(typeof r==="string"?r:build(r))}
@@ -620,12 +620,14 @@ const undo=()=>{const h=hist.pop();if(!h)return;fut.push({abc,sel});abc=h.abc;se
 function actx(){if(!fxC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;fxC=new C()}try{unlockAudio();fxC.resume()}catch(e){}return fxC}
 function beep(C,t,d,midi,v){const o=C.createOscillator(),o2=C.createOscillator(),g=C.createGain(),f=440*Math.pow(2,(midi-69)/12);o.type="triangle";o2.type="sine";o.frequency.value=f;o2.frequency.value=f*2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.22,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+Math.max(d,.12));o.connect(g);o2.connect(g);g.connect(C.destination);o.start(t);o2.start(t);o.stop(t+Math.max(d,.12)+.05);o2.stop(t+Math.max(d,.12)+.05)}
 function preview(el){try{const C=actx();if(!C||!el||!el.midiPitches||!el.midiPitches.length)return;el.midiPitches.forEach(p=>beep(C,C.currentTime+.02,.35,p.pitch,.2))}catch(e){}}
-function playAll(){const b=q("pl");if(b.dataset.pl==="1"){stopA();return}try{if(!tune)return;prep(tune);setBpm(q("bpm").value);b.dataset.l=b.textContent;play([abc],tune);b.textContent="■ Stop";b.dataset.pl="1"}catch(e){say("Lecture impossible.",true)}}
+function playAll(fromSel){const b=q(fromSel?"pf":"pl");if(b.dataset.pl==="1"){stopA();return}try{if(!tune)return;prep(tune);setBpm(q("bpm").value);let from=0;
+if(fromSel){const T=tune.noteTimings||[],ev=sel&&T.find(x=>x.type==="event"&&x.startChar===sel.start);if(!ev||!tune._mpw){say("Sélectionne d’abord une note.",true);return}from=ev.milliseconds/tune._mpw}
+b.dataset.l=b.textContent;play([abc],tune,from);b.textContent="■ Stop";b.dataset.pl="1"}catch(e){say("Lecture impossible.",true)}}
 const close=()=>{if(dirty&&!confirm("Quitter sans enregistrer les corrections ?"))return;stopA();try{fxC&&fxC.close()}catch(e){}m.remove()};
 q("up").onclick=()=>move(1);q("dn").onclick=()=>move(-1);q("o1").onclick=()=>move(7);q("o2").onclick=()=>move(-7);
 q("sh").onclick=()=>accd("^");q("fl").onclick=()=>accd("_");q("na").onclick=()=>accd("=");q("au").onclick=()=>accd("");
 q("d2").onclick=()=>durf(2,1);q("dh").onclick=()=>durf(1,2);q("dt").onclick=dot;q("pv").onclick=()=>nav(-1);q("nx").onclick=()=>nav(1);q("ad").onclick=()=>addAfter(false);q("ar").onclick=()=>addAfter(true);q("tr").onclick=toggleRest;q("de").onclick=del;
-q("pl").onclick=playAll;q("bpm").oninput=e=>setBpm(e.target.value);q("un").onclick=undo;q("re").onclick=redo;q("x").onclick=close;
+q("pl").onclick=()=>playAll(false);q("pf").onclick=()=>playAll(true);q("bpm").oninput=e=>setBpm(e.target.value);q("un").onclick=undo;q("re").onclick=redo;q("x").onclick=close;
 q("sv").onclick=()=>{T.abc=abc;Object.assign(T,stats(abc));save();stopA();try{fxC&&fxC.close()}catch(e){}dirty=false;m.remove();list();note("Partition corrigée.")};
 q("chk").onclick=e=>{const b=e.target.closest("[data-fxb]");if(!b)return;const s=+b.dataset.fxb,el=notes.find(x=>x.startChar===s);if(!el)return;sel={start:el.startChar,end:el.endChar};draw();preview(el);q("paper").scrollIntoView({block:"nearest"})};
 draw()}
@@ -748,7 +750,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v52";
+const APPV="tc-v53";
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
