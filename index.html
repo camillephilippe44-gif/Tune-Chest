@@ -195,7 +195,7 @@ if(f==="rhythm")t.rhythm=v;else if(f==="tonic"||f==="mode"){const[a,b]=(t.key||"
 save();stopA();list()};
 $("list").onclick=ev=>{const sc=ev.target.closest("[data-sel]");if(sc){selToggle(sc.dataset.sel);return}const gh=ev.target.closest("[data-g]");if(gh){const k=G+"|"+gh.dataset.g;OG.has(k)?OG.delete(k):OG.add(k);list();return}const el=ev.target.closest("[data-id]");if(!el)return;const id=el.dataset.id,a=ev.target.dataset.a;
 if(a==="fix"){openFix(id);return}
-if(a==="grid"){openGrid(id);return}
+if(a==="grid"){const tt=find(id);if(tt&&tt.grid&&tt.grid.m&&tt.grid.m.length)openGridView(id);else openGrid(id);return}
 if(a==="vers"){openVers(id);return}
 if(a==="learned"){LRN=LRN===id?null:id;list();return}
 if(a==="learnok"){const t=find(id);t.learn=false;t.wip=false;t.lvl=+ev.target.dataset.n;LRN=null;save();nav();list();note("« "+t.title+" » est maintenant dans Mes morceaux.");return}
@@ -616,6 +616,13 @@ for(let i=0;i<ch.length;i++){if(notes[i]&&!(skip&&i===fi)){n++;if(n===4){end=i+1
 const out=ch.slice(0,end).join("|").replace(/\s+$/,"")+"|]";
 return["X:1",hd("M"),hd("L"),hd("K"),out].filter(Boolean).join("\n")}
 let TO=new Set();
+function openGridView(id){const t=find(id);if(!t||!t.grid||!t.grid.m)return;stopA();const old=document.getElementById("svmod");if(old)old.remove();let wl=null;try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(x=>wl=x).catch(()=>{})}catch(e){}
+const mo=document.createElement("div");mo.id="svmod";mo.style.cssText="position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;padding-top:calc(env(safe-area-inset-top,0px) + 50px);box-sizing:border-box";
+mo.innerHTML='<div style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--bd)"><b style="flex:1 1 auto;font-size:16px;min-width:0">🎸 '+esc(t.title)+' <span class="mut" style="font-weight:400;font-size:13px">'+esc(t.key)+(t.grid.capo?" · capo "+t.grid.capo:"")+'</span></b><button id="sve" title="Modifier la grille" aria-label="Modifier la grille" style="flex:none;font-size:16px;padding:6px 11px">✏</button><button id="svx" style="flex:none;font-size:18px;padding:6px 14px">✕</button></div><div id="svb" style="flex:1 1 auto;overflow:auto;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))"></div>';
+document.body.appendChild(mo);const bd=mo.querySelector("#svb");
+const draw=()=>{const put=f=>{bd.innerHTML=gridHtml(t.grid,-1,false,f)},fit=()=>bd.scrollHeight<=bd.clientHeight+1&&bd.scrollWidth<=bd.clientWidth+1;const W=bd.clientWidth||innerWidth;let lo=12,hi=Math.max(14,Math.round(W/((t.grid.k||4)*4.2)));put(lo);while(lo<hi){const m=(lo+hi+1)>>1;put(m);if(fit())lo=m;else hi=m-1}put(lo)};
+draw();let rt=null;const rs=()=>{clearTimeout(rt);rt=setTimeout(draw,250)};window.addEventListener("resize",rs);
+const close=()=>{window.removeEventListener("resize",rs);try{wl&&wl.release()}catch(e){}mo.remove()};mo.querySelector("#svx").onclick=close;mo.querySelector("#sve").onclick=()=>{close();openGrid(id)}}
 function openSetView(i,mode){const st=S.sets[i];if(!st)return;stopA();const old=document.getElementById("svmod");if(old)old.remove();let wl=null;try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(x=>wl=x).catch(()=>{})}catch(e){}
 const mo=document.createElement("div");mo.id="svmod";mo.style.cssText="position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;padding-top:calc(env(safe-area-inset-top,0px) + 50px);box-sizing:border-box";
 const ts=st.ids.map(find).filter(Boolean);
@@ -967,7 +974,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v95";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v96";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
