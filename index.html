@@ -961,7 +961,7 @@ const mf=tn.getMeterFraction?tn.getMeterFraction():{num:4,den:4},ml=mf.num/mf.de
 const N=[];let raw=0,has=false,t=0;for(const ln of tn.lines||[]){if(!ln.staff)continue;const v=ln.staff[0]&&ln.staff[0].voices&&ln.staff[0].voices[0];if(!v)continue;for(const el of v){if(el.el_type==="note"){has=true;if(el.startChar!=null)N.push({s:el.startChar,m:raw,t});t+=(el.duration&&el.duration[0])||0}else if(el.el_type==="bar"&&has){raw++;has=false;t=0}}}
 const sh=pk>0&&raw>0?1:0;const by={};N.forEach(n=>{n.m-=sh;if(n.m>=0)(by[n.m]=by[n.m]||[]).push(n)});
 const first={};W.forEach((w,q)=>{if(!(w in first))first[w]=q});const ins=new Map();
-const giOf=w=>use&&(+w in first)?E[first[+w]]:+w;for(const w of Object.keys(by)){const gi=giOf(w);if(only&&!only.has(gi))continue;const c=(g.m[gi]||[]).filter(x=>x),n=c.length;if(!n)continue;const SS=chStarts(c,ml);c.forEach((x,k)=>{if(x==="%")return;const tg=Math.max(0,SS[k])/8,nt=by[w].find(o=>o.t>=tg-1e-6);if(nt&&!ins.has(nt.s))ins.set(nt.s,chSh(x).c)})}
+const kx=!use&&W.length&&E.length%W.length===0?E.length/W.length:1,PB=W.length%8===0?8:4;const giOf=w=>{w=+w;if(!(w in first))return w;const q=first[w];if(use)return E[q];if(kx>1){const z=Math.floor(q/PB)*PB*kx+q%PB;if(z<E.length)return E[z]}return w};for(const w of Object.keys(by)){const gi=giOf(w);if(only&&!only.has(gi))continue;const c=(g.m[gi]||[]).filter(x=>x),n=c.length;if(!n)continue;const SS=chStarts(c,ml);c.forEach((x,k)=>{if(x==="%")return;const tg=Math.max(0,SS[k])/8,nt=by[w].find(o=>o.t>=tg-1e-6);if(nt&&!ins.has(nt.s))ins.set(nt.s,chSh(x).c)})}
 if(!ins.size)return null;const put=[...ins.entries()].map(([p,x])=>[p,'"'+x+'"']);if(only){const Ns=N.slice().sort((a,b)=>a.s-b.s);rem.forEach(r=>{const n=Ns.find(o=>o.s>=r.cp);if(!n||n.m<0||!only.has(giOf(n.m)))put.push([r.cp,r.x])})}let out=clean;put.sort((a,b)=>b[0]-a[0]).forEach(([p,x])=>{out=out.slice(0,p)+x+out.slice(p)});return out}catch(e){return null}finally{if(d)d.remove()}}
 function chordGrid(abc){return chordGridFull(abc)||chordGridA(abc)||chordGridT(abc)}
 function chordGridT(abc){try{const L=String(abc||"").replace(/\r/g,"").split("\n"),ki=L.findIndex(l=>/^K:/.test(l));if(ki<0)return null;let body=L.slice(ki+1).filter(l=>!/^\s*[A-Za-z]:(?![|:])/.test(l)&&!/^\s*%/.test(l)).join("\n");
@@ -1621,7 +1621,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v206";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v207";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
