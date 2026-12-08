@@ -1495,7 +1495,7 @@ m.querySelectorAll("[data-fpc]").forEach(b=>b.onclick=()=>{const z=L[+b.dataset.
 const n0=S.sets.length;impBackup({app:"tune-chest",v:2,tunes:tunes.map(t=>({id:String(t.id),title:t.title,rhythm:t.rhythm,key:t.key,parts:t.parts||0,bars:t.bars||0,src:t.src||"",sty:t.sty||"",kl:t.kl?1:0,comp:t.comp||"",grid:t.grid||null,galt:t.galt||[],abc:t.abc||""})),sets:[{name:z.name,ids:z.ids.map(String),ctx:z.ctx||[]}]});
 if(S.sets.length===n0)note("Cette suite est déjà dans ton profil.");else{m.remove();show()}})};
 m.onclick=e=>{if(e.target===m)m.remove()};document.body.appendChild(m);draw()}
-const VSEL={};const vWho=(id,p)=>(p||"?")+(NMS[id]?" ("+NMS[id]+")":"");
+const VSEL={};const vWho=(id,p)=>NMS[id]||p||"?";
 const vNorm=a=>String(a||"").replace(/^[A-Za-z]:.*$/mg,"").replace(/\s+/g,"");
 const vShown=t=>{const i=VSEL[String(t.id)]||0;return i&&t.alts&&t.alts[i-1]?t.alts[i-1]:null};const vAbc=t=>{const a=vShown(t);return a?a.abc:t.abc};
 function vAddTo(h,t,from){if(!t.abc)return 0;if(!h.abc){h.abc=t.abc;h.key=t.key||h.key;h.parts=t.parts||h.parts;h.bars=t.bars||h.bars;return 1}const n=vNorm(t.abc);if(vNorm(h.abc)===n||(h.alts||[]).some(a=>vNorm(a.abc)===n))return 0;(h.alts=h.alts||[]).push({id:"v"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),abc:t.abc,key:t.key||"",parts:t.parts||0,bars:t.bars||0,lbl:from?"Version de "+from:"Version importée",at:Date.now()});return 1}
@@ -1618,7 +1618,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v199";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v200";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
