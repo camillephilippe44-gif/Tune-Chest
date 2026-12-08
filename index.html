@@ -1605,7 +1605,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v187";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v188";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
@@ -1932,7 +1932,8 @@ if(SES.view==="t"){$("sf_q").oninput=e=>{F.q=e.target.value;SES.open=null;draw()
 const AV={};
 function avHtml(uid,pseudo,sz){sz=sz||30;const u=AV[uid];const st=`width:${sz}px;height:${sz}px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;overflow:hidden`;if(u)return`<img src="${esc(u)}" alt="" style="${st};object-fit:cover;border:1px solid var(--bd)">`;const ch=(String(pseudo||"?").trim()[0]||"?").toUpperCase(),h=[...String(pseudo||"")].reduce((a,c)=>a+c.charCodeAt(0),0)%360;return`<span style="${st};background:hsl(${h},45%,42%);color:#fff;font-weight:700;font-size:${Math.round(sz*.45)}px">${esc(ch)}</span>`}
 async function avLoad(ids){ids=[...new Set(ids.filter(x=>x&&!(x in AV)))];if(!ids.length)return;ids.forEach(x=>AV[x]="");try{const r=await sbF("/rest/v1/members?select=user_id,avatar&user_id=in.("+ids.join(",")+")",{},true)||[];r.forEach(x=>AV[x.user_id]=x.avatar||"")}catch(e){}}
-async function avSet(d){const c=cGet();await sbF("/rest/v1/members?user_id=eq."+c.uid,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({avatar:d})},true);AV[c.uid]=d||""}
+function avShrink(d){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const N=96,cv=document.createElement("canvas");cv.width=cv.height=N;const x=cv.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(im,0,0,N,N);let best=null;for(const ty of["image/webp","image/jpeg"]){for(const q of[.72,.6,.5,.4]){const u=cv.toDataURL(ty,q);if(!u.startsWith("data:"+ty))break;if(!best||u.length<best.length)best=u;if(u.length<6000)break}}if(!best||best.length>9000)rej(new Error("Photo trop lourde, essaie une autre image."));else res(best)};im.onerror=()=>rej(new Error("Photo illisible."));im.src=d})}
+async function avSet(d){const c=cGet();if(d)d=await avShrink(d);await sbF("/rest/v1/members?user_id=eq."+c.uid,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({avatar:d})},true);AV[c.uid]=d||""}
 /* ===== messagerie ===== */
 async function msgUnread(){const c=cGet();if(!c||c.dead||!c.uid)return[];try{return await sbF("/rest/v1/messages?select=id,from_user,from_pseudo,body&to_user=eq."+c.uid+"&read_at=is.null&order=created_at.desc&limit=99",{},true)||[]}catch(e){return[]}}
 async function vMsg(){const v=$("v"),c=cGet();if(MSG.conv){msgThread();return}
