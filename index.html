@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tune Chest</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192-2.png"><link rel="apple-touch-icon" href="apple-touch-icon-2.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192-3.png"><link rel="apple-touch-icon" href="apple-touch-icon-3.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tune Chest"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#c85a0f">
 <style>
 :root{--bg:#fbf6ef;--fg:#2a2118;--mut:#7a6a5a;--card:#fff;--ac:#c85a0f;--on:#fff;--bd:#ead9c4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1605,7 +1605,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v177";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v178";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
