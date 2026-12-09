@@ -1554,7 +1554,12 @@ const mvInner=(s,st)=>s.replace(/([\^_=]*)([A-Ga-g])([',]*)/g,(x,a,l,o)=>a+spell
 const move=st=>edit(o=>{if(o.k==="c"){o.inner=mvInner(o.inner,st);return o}if(isRest(o)){say("C’est un silence : utilise « Note ⇄ silence ».",true);return null}o.acc="";const p=spell(pitchOf(o.l,o.oct)+st);o.l=p[0];o.oct=p.slice(1);return o});
 const accd=a=>edit(o=>{if(o.k!=="n"||isRest(o)){say("Altération : sélectionne une note simple.",true);return null}o.acc=a;return o});
 const durf=(a,b)=>edit(o=>{o.dur=mul(o.dur,a,b);return o});
-const roll=()=>{let MS="";edit(o=>{if(o.k!=="n"||isRest(o))return null;if(/!roll!|~|!irishroll!/.test(o.pre)){o.pre=o.pre.replace(/!roll!|!irishroll!|~/g,"");MS="Roll retiré."}else{o.pre=o.pre+"~";MS="Roll ajouté (affiché, pas joué)."}return o});if(MS)say(MS)};
+const roll=()=>{if(!sel)return;const o=parse1();if(!o||o.k!=="n"||isRest(o))return;const i0=notes.findIndex(e=>e.startChar===sel.start),n2=notes[i0+1],n3=notes[i0+2],PA='"<("',PB='">)"',had=/!roll!|~|!irishroll!/.test(o.pre);
+const pd=pdur(o.dur),u=unitL(),wn=pd[0]*u[0]/(pd[1]*u[1]),t2=n2?abc.slice(n2.startChar,n2.endChar):"",t3=n3?abc.slice(n3.startChar,n3.endChar):"",okBr=n2&&n3&&!/[|:\]]/.test(abc.slice(sel.end,n3.startChar).replace(/"[^"]*"/g,""))&&!/^\s*[zZx]/.test(t2.replace(/"[^"]*"|![^!]*!/g,""))&&!/^\s*[zZx]/.test(t3.replace(/"[^"]*"|![^!]*!/g,""));
+hist.push({abc,sel:{...sel}});fut=[];dirty=true;let A=abc,MS;
+if(had){if(n3&&t3.includes(PB))A=A.slice(0,n3.startChar)+t3.replace(PB,"")+A.slice(n3.endChar);if(n2&&t2.includes(PA))A=A.slice(0,n2.startChar)+t2.replace(PA,"")+A.slice(n2.endChar);const nt=build({...o,pre:o.pre.replace(/!roll!|!irishroll!|~/g,"")});A=A.slice(0,sel.start)+nt+A.slice(sel.end);sel={start:sel.start,end:sel.start+nt.length};MS="Roll retiré."}
+else{const paren=Math.abs(wn-1/8)<1e-9&&okBr&&!t2.includes(PA);if(paren){A=A.slice(0,n3.startChar)+PB+A.slice(n3.startChar);A=A.slice(0,n2.startChar)+PA+A.slice(n2.startChar)}const nt=build({...o,pre:o.pre+"~"});A=A.slice(0,sel.start)+nt+A.slice(sel.end);sel={start:sel.start,end:sel.start+nt.length};MS=paren?"Roll ajouté : les 2 croches suivantes sont entre parenthèses (à jouer si on ne fait pas le roll). Rien ne change à l’écoute.":"Roll ajouté (affiché, pas joué)."}
+abc=A;draw();say(MS)};
 const trip=()=>{if(!sel)return;const o=parse1();if(!o||o.k!=="n"||isRest(o)){say("Triplet : touche une note.",true);return}const i0=notes.findIndex(e=>e.startChar===sel.start);const tokAt=e=>abc.slice(e.startChar,e.endChar),P=t=>{const r=RN.exec(t);return r?{k:"n",pre:r[1],acc:r[2],l:r[3],oct:r[4],dur:r[5],post:r[6]}:null},noBar=(a,b)=>!/[|:\]]/.test(abc.slice(a,b).replace(/"[^"]*"/g,""));
 const sp=t=>{const m=/\s*$/.exec(t);return m?m[0]:""},core=x=>x.pre+x.acc+x.l+x.oct+x.dur,mk=(pre,acc,p,dur)=>{const sx=spell(p);return pre+acc+sx[0]+sx.slice(1)+dur};
 if(!/\(3/.test(o.pre)&&[1,2].some(k=>{const e=notes[i0-k];return e&&/\(3/.test(tokAt(e))&&noBar(e.startChar,sel.start)})){say("Cette note fait déjà partie d’un triplet : touche sa 1re note pour le retirer.",true);return}
@@ -1728,7 +1733,7 @@ e.target.value="";await dbStatus();if($("st"))doSearch()};
 dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v267";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v268";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
