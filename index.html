@@ -1796,7 +1796,7 @@ dbStatus()}
 $("insel").innerHTML=Object.entries(INS).map(([k,v])=>`<option value="${k}" ${k===INSTR?"selected":""}>${v.n}</option>`).join("");
 $("abcvsel").value=S.abcView||"sc";$("abcvsel").onchange=e=>{if(e.target.value==="abc")S.abcView="abc";else delete S.abcView;save();document.querySelectorAll(".abcvE").forEach(E=>{delete E.dataset.v;abcvApply(E)});toast("🎼 Affichage par défaut",e.target.value==="abc"?"Texte ABC":"Partition",true)};
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v293";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v294";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
@@ -2413,5 +2413,8 @@ const CX=["q","st","sq","fq"];
 function cxDeco(){CX.forEach(id=>{const i=document.getElementById(id);if(!i||i.dataset.cx)return;i.dataset.cx=1;const p=i.parentNode;p.style.position="relative";i.style.paddingRight="36px";const b=document.createElement("button");b.type="button";b.textContent="✕";b.setAttribute("aria-label","Effacer");b.style.cssText="position:absolute;right:6px;top:50%;transform:translateY(-50%);flex:none;width:28px;height:28px;padding:0;border-radius:50%;background:var(--bd);border:none;color:var(--fg);line-height:1;font-size:14px";b.hidden=!i.value;b.onclick=()=>{i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));b.hidden=true;i.focus()};i.addEventListener("input",()=>{b.hidden=!i.value});i.after(b)})}
 new MutationObserver(cxDeco).observe($("v"),{childList:true,subtree:true});cxDeco();
 (async()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const m=dbMeta(),wk=7*864e5;if(m&&!localStorage.getItem(KEY+"_rec3")&&navigator.onLine)recUpdate().catch(()=>{});if(navigator.onLine&&(!m||Date.now()-m.t>wk)&&m){try{await tsUpdate(true);if(tab==="add"){await dbStatus();doSearch()}}catch(e){}}})();
+autoDb()})();
+function netOk(){const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;if(!navigator.onLine)return false;if(c&&c.saveData)return false;if(c&&c.type&&c.type!=="unknown")return["wifi","ethernet","wimax"].includes(c.type);return true}
+var ADB=false;async function autoDb(){if(ADB||!netOk())return;const m=dbMeta();if(!m)return;ADB=true;const wk=7*864e5;try{const r=+localStorage.getItem(KEY+"_rec3")||0;if(m.t&&Date.now()-m.t>wk){await tsUpdate(true);if(tab==="add"){try{await dbStatus();doSearch()}catch(e){}}}if(!r||Date.now()-r>wk){await recUpdate();if(tab==="disco")try{vDisco()}catch(e){}}}catch(e){}finally{ADB=false}}
+try{const c=navigator.connection;if(c&&c.addEventListener)c.addEventListener("change",()=>setTimeout(autoDb,3000))}catch(e){}addEventListener("online",()=>setTimeout(autoDb,5000));setInterval(autoDb,6*3600e3);
 </script></body></html>
