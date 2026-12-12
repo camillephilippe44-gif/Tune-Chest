@@ -785,6 +785,13 @@ const isT=TOOLS.some(x=>x[0]===tab),isC=["mus","agd","ses","off","inb"].includes
 $("tbar").innerHTML=[["cat","Morceaux"],["sets","Suites"],["learn","Apprendre"],["add","Ajouter","tadd"],["comm","Communauté"],["tools","Outils"],["more","Menu"]].map(([i,l,c])=>{const on=no?i==="more":(i===tab||(i==="tools"&&isT)||(i==="comm"&&isC)||(i==="add"&&isA)||(i==="more"&&!main));return`<button data-tb="${i}" class="${c||""} ${on?"on":""}">${c?"<i>＋</i>":tbIco(i)}<span>${l}</span>${i==="comm"&&ib?`<span class="nb">${ib}</span>`:""}${i==="learn"&&lc?`<span class="nb">${lc}</span>`:""}</button>`}).join("");
 const G=isT?TOOLS:isC?COMM:isA?ADDG:null,cur=tab==="ses"||tab==="off"?"agd":tab;$("vseg").innerHTML=G?`<div class="seg tseg">${G.map(([i,l])=>{const k=l.indexOf(" ");return`<button data-sg="${i}" class="${i===cur?"on":""}"><i>${l.slice(0,k)}</i>${l.slice(k+1)}${i==="inb"&&ib?` <span class="nb">${ib}</span>`:""}</button>`}).join("")}</div>`:"";
 {const k=cur,f=[...TABS,...ACTS,...SCENE].find(x=>x[0]===k);$("vt").textContent=f&&!G&&!["grid","sets","disco"].includes(k)?f[1]:""}}
+/* iPhone : si le premier appui après un changement d’onglet ne produit pas de clic, on le rejoue */
+(function(){let D=null,LC=0,SC=0;addEventListener("scroll",()=>{SC=Date.now()},{passive:true,capture:true});
+document.addEventListener("click",()=>{LC=Date.now()},true);
+document.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch"||!e.isPrimary){D=null;return}D={x:e.clientX,y:e.clientY,t:Date.now(),el:e.target}},true);
+document.addEventListener("pointercancel",()=>{D=null},true);
+document.addEventListener("pointerup",e=>{const d=D;D=null;if(!d||e.pointerType!=="touch")return;const up=Date.now();if(up-d.t>600||Math.hypot(e.clientX-d.x,e.clientY-d.y)>10)return;const el=d.el;if(!el||!el.isConnected||(el.closest&&el.closest("input,textarea,select,label,[contenteditable],#fxmod svg,#fxpaper")))return;
+setTimeout(()=>{if(LC>=d.t||SC>=d.t||!el.isConnected)return;LC=Date.now();try{if(typeof el.click==="function")el.click();else el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))}catch(x){}},380)},true)})();
 function topScroll(){const y=window.scrollY||0;window.scrollTo(0,0);if(y>0){requestAnimationFrame(()=>{try{window.scrollBy(0,1);requestAnimationFrame(()=>window.scrollBy(0,-1))}catch(e){}})}}
 function navGo(t){tab=t;DS.back=0;DS.ar=null;if(MUS.selm){MUS.selm=false;MUS.sel&&MUS.sel.clear()}if(SSM){SSM=false;SSS.clear()}{const b=document.getElementById("musbar")||document.getElementById("ssbar");if(b){b.remove();document.body.style.paddingBottom=""}}{const b=document.getElementById("ssbar");if(b)b.remove()}document.body.classList.remove("navo");stopA();show();try{topScroll()}catch(e){}}
 var BIP=null;const APPURL="https://camillephilippe44-gif.github.io/Tune-Chest/";
@@ -2043,7 +2050,7 @@ m.querySelector("#adml").onclick=async e=>{const b=e.target.closest("[data-ar]")
 admBox();
 $("abcvsel").value=S.abcView||"sc";$("abcvsel").onchange=e=>{if(e.target.value==="abc")S.abcView="abc";else delete S.abcView;save();document.querySelectorAll(".abcvE").forEach(E=>{delete E.dataset.v;abcvApply(E)});toast("🎼 Affichage par défaut",e.target.value==="abc"?"Texte ABC":"Partition",true)};
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v342";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v343";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
