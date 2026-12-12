@@ -70,5 +70,8 @@
  ",v=/^Retirer/.test(UNDO.m)?",
  ":/^Effacer/.test(UNDO.m)?",
  "Doigt pour la corde ${N-i}",
- "🔗 Associer la grille de « ${esc(d.title)} »"
+ "🔗 Associer la grille de « ${esc(d.title)} »",
+ "base",
+ "👥 Tous les musiciens · ${ot.length}",
+ "🤝 Mes amis · ${fr.length}"
 ]
