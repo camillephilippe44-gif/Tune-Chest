@@ -2264,7 +2264,7 @@ m.querySelector("#adml").onclick=async e=>{const b=e.target.closest("[data-ar]")
 admBox();
 $("abcvsel").value=S.abcView||"sc";$("abcvsel").onchange=e=>{if(e.target.value==="abc")S.abcView="abc";else delete S.abcView;save();document.querySelectorAll(".abcvE").forEach(E=>{delete E.dataset.v;abcvApply(E)});toast("🎼 Affichage par défaut",e.target.value==="abc"?"Texte ABC":"Partition",true)};
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v369";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v370";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
@@ -2350,7 +2350,12 @@ $("lfr").onclick=()=>{$("menu").hidden=true;setLang("fr")};$("len").onclick=()=>
 document.addEventListener("click",e=>{if(!$("menu").contains(e.target))$("menu").hidden=true});$("stgx").onclick=()=>{$("menu").hidden=true};{const ps=$("platsel");try{ps.value=localStorage.getItem("tc_plat")||""}catch(e){}ps.onchange=()=>{try{localStorage.setItem("tc_plat",ps.value)}catch(e){}if(typeof list==="function")try{list()}catch(e){}}};$("prfopen").onclick=()=>{$("menu").hidden=true;openProf()};$("instopen").onclick=()=>{$("menu").hidden=true;navGo("inst")};$("hlpopen").onclick=()=>{$("menu").hidden=true;HQ="";HOPEN=null;navGo("help");try{scrollTo(0,0)}catch(e){}};$("gear").addEventListener("click",()=>{try{const c=cGet(),el=$("stgacc");if(el)el.textContent=c&&!c.dead?"Connecté"+(MEP&&MEP.p?" : "+MEP.p:"")+" · synchro, notifications":"Pas encore de compte : synchro en ligne et partage"}catch(e){}});
 let mig=0;S.tunes.forEach(t=>{const n=fixT(t.title||"");if(n&&n!==t.title){t.title=n;mig=1}});S.tunes.forEach(t=>{if(t.abc&&t.bars===undefined){Object.assign(t,stats(t.abc));mig=1}if(t.src===undefined){t.src=srcOf(t.abc||"","");mig=1}});if(mig)save();
 profLbl();$("prof").onclick=openProf;
-try{menuMark()}catch(e){}show();
+/* après une mise à jour ou un rechargement : revenir là où on était */
+let RSM=null;try{const r=JSON.parse(sessionStorage.getItem("tc_resume")||"null");sessionStorage.removeItem("tc_resume");if(r&&Date.now()-r.t<600000&&r.p===PR.cur)RSM=r}catch(e){}
+if(RSM){try{if(RSM.tab)tab=RSM.tab;if(RSM.open!=null)open=RSM.open;if(RSM.q)F.q=RSM.q;(RSM.lz||[]).forEach(x=>LZ.add(x));(RSM.vz||[]).forEach(x=>VZ.add(x))}catch(e){}}
+try{menuMark()}catch(e){}try{show()}catch(e){tab="cat";open=null;show()}
+if(RSM&&RSM.y){const y=RSM.y;[60,400,1200].forEach(d=>setTimeout(()=>{if(Math.abs(scrollY-y)>40&&!window.__rsmTouched)scrollTo(0,y)},d));addEventListener("touchstart",()=>{window.__rsmTouched=1},{once:true,passive:true});addEventListener("wheel",()=>{window.__rsmTouched=1},{once:true,passive:true})}
+addEventListener("pagehide",()=>{try{sessionStorage.setItem("tc_resume",JSON.stringify({t:Date.now(),p:PR.cur,tab,open,y:Math.round(scrollY),q:F.q||"",lz:[...LZ],vz:[...VZ]}))}catch(e){}});
 
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}));
 /* ===== sauvegarde en ligne (Supabase) ===== */
