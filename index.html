@@ -2011,7 +2011,7 @@ m.querySelector("#adml").onclick=async e=>{const b=e.target.closest("[data-ar]")
 admBox();
 $("abcvsel").value=S.abcView||"sc";$("abcvsel").onchange=e=>{if(e.target.value==="abc")S.abcView="abc";else delete S.abcView;save();document.querySelectorAll(".abcvE").forEach(E=>{delete E.dataset.v;abcvApply(E)});toast("🎼 Affichage par défaut",e.target.value==="abc"?"Texte ABC":"Partition",true)};
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v327";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v328";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
@@ -2055,7 +2055,7 @@ m.querySelector("#cz").oninput=e=>zoomTo(+e.target.value,V/2,V/2);
 m.querySelector("#cno").onclick=()=>{m.remove();res(null)};
 m.querySelector("#cok").onclick=()=>{const s=base*z,c=document.createElement("canvas");c.width=c.height=128;c.getContext("2d").drawImage(src,-ox/s,-oy/s,V/s,V/s,0,0,128,128);m.remove();res(c.toDataURL("image/jpeg",.85))}})}
 function pickPhoto(id,cb){const i=document.createElement("input");i.type="file";i.accept="image/*";i.style.display="none";document.body.appendChild(i);
-i.onchange=async()=>{const f=i.files[0];i.remove();if(!f)return;try{const d=await cropPhoto(f);if(!d)return;const p=PR.list.find(x=>x.id===id);p.photo=d;savePR();cb()}catch(e){note("Photo illisible.")}};i.click()}
+i.onchange=async()=>{const f=i.files[0];i.remove();if(!f)return;try{const d=await cropPhoto(f);if(!d)return;const p=PR.list.find(x=>x.id===id);p.photo=d;savePR();cb();try{if(p.id===PR.cur&&pUid(p)&&pUid(p)===(cGet()||{}).uid)avSet(d).catch(()=>{})}catch(e){}}catch(e){note("Photo illisible.")}};i.click()}
 function loadS(id){if(id===PR.cur)return S;try{const o=JSON.parse(localStorage.getItem(pkOf(id))||"null");if(o&&Array.isArray(o.tunes))return{tunes:o.tunes,sets:o.sets||[],ctx:o.ctx||[]}}catch(e){}return{tunes:[],sets:[]}}
 function mkProfile(name,tunes){const id="p"+Date.now().toString(36)+Math.floor(Math.random()*99),now=Date.now();
 const T=tunes.map((t,i)=>({...t,id:now+i+Math.random(),stars:0,lvl:0,learn:false,added:now}));
@@ -2428,7 +2428,10 @@ function avHtml0(uid,pseudo,sz){sz=sz||30;const u=AV[uid];const st=`width:${sz}p
 const MINS={},MNOM={},MPRE={};let INSOK=true;const insList=uid=>String(MINS[uid]||"").split(/\s*[,;/]\s*/).map(x=>x.trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1));
 async function avLoad(ids){ids=[...new Set(ids.filter(x=>x&&!(x in AV)))];if(!ids.length)return;ids.forEach(x=>AV[x]="");const q=f=>sbF("/rest/v1/members?select=user_id,avatar,prenom,nom"+(f?",instr":"")+"&user_id=in.("+ids.join(",")+")",{},true);try{let r;try{r=INSOK?await q(1):await q(0)}catch(e){if(INSOK&&/instr|column/i.test(String(e&&e.message||e))){INSOK=false;r=await q(0)}else throw e}(r||[]).forEach(x=>{AV[x.user_id]=x.avatar||"";NMS[x.user_id]=[x.prenom,x.nom].filter(Boolean).join(" ");MNOM[x.user_id]=x.nom||"";MPRE[x.user_id]=x.prenom||"";if(x.instr)MINS[x.user_id]=x.instr})}catch(e){}}
 function avShrink(d){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const N=96,cv=document.createElement("canvas");cv.width=cv.height=N;const x=cv.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(im,0,0,N,N);let best=null;for(const ty of["image/webp","image/jpeg"]){for(const q of[.72,.6,.5,.4]){const u=cv.toDataURL(ty,q);if(!u.startsWith("data:"+ty))break;if(!best||u.length<best.length)best=u;if(u.length<6000)break}}if(!best||best.length>9000)rej(new Error("Photo trop lourde, essaie une autre image."));else res(best)};im.onerror=()=>rej(new Error("Photo illisible."));im.src=d})}
-async function avSet(d){const c=cGet();if(d)d=await avShrink(d);await sbF("/rest/v1/members?user_id=eq."+c.uid,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({avatar:d})},true);AV[c.uid]=d||""}
+async function avSet(d){const c=cGet();if(d)d=await avShrink(d);await sbF("/rest/v1/members?user_id=eq."+c.uid,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({avatar:d})},true);AV[c.uid]=d||"";try{const p=PR.list.find(x=>x.id===PR.cur);if(p&&d&&pUid(p)===c.uid&&p.photo!==d){p.photo=d;savePR();profLbl()}}catch(e){}}
+function pUid(p){try{const k=p.acct?CK0+"_p_"+p.id:p.id==="main"?CK0:null;if(!k)return null;const c=JSON.parse(localStorage.getItem(k)||"null");return c&&!c.dead?c.uid:null}catch(e){return null}}
+async function profPhotoSync(){const L=PR.list.map(p=>[p,pUid(p)]).filter(x=>x[1]);if(!L.length)return;L.forEach(x=>{if(AV[x[1]]==="")delete AV[x[1]]});try{await avLoad(L.map(x=>x[1]))}catch(e){}let ch=false;L.forEach(([p,u])=>{const a=AV[u];if(a&&a!==p.photo){p.photo=a;ch=true}});if(ch){savePR();try{profLbl()}catch(e){}}}
+setTimeout(()=>{try{profPhotoSync()}catch(e){}},3000);
 /* ===== messagerie ===== */
 async function msgUnread(){const c=cGet();if(!c||c.dead||!c.uid)return[];try{return await sbF("/rest/v1/messages?select=id,from_user,from_pseudo,body&to_user=eq."+c.uid+"&read_at=is.null&order=created_at.desc&limit=99",{},true)||[]}catch(e){return[]}}
 async function vMsg(){const v=$("v"),c=cGet();if(MSG.conv){msgThread();return}
