@@ -68,5 +68,7 @@
  "📝 Paroles / texte${slSong(it).ltx?\" ✓\":\"\"}",
  "📥 Importer${n?\" (\"+n+\")\":\"\"}",
  ",v=/^Retirer/.test(UNDO.m)?",
- ":/^Effacer/.test(UNDO.m)?"
+ ":/^Effacer/.test(UNDO.m)?",
+ "Doigt pour la corde ${N-i}",
+ "🔗 Associer la grille de « ${esc(d.title)} »"
 ]
