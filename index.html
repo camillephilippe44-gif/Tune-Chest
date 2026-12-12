@@ -2011,7 +2011,7 @@ m.querySelector("#adml").onclick=async e=>{const b=e.target.closest("[data-ar]")
 admBox();
 $("abcvsel").value=S.abcView||"sc";$("abcvsel").onchange=e=>{if(e.target.value==="abc")S.abcView="abc";else delete S.abcView;save();document.querySelectorAll(".abcvE").forEach(E=>{delete E.dataset.v;abcvApply(E)});toast("🎼 Affichage par défaut",e.target.value==="abc"?"Texte ABC":"Partition",true)};
 $("insel").onchange=e=>{INSTR=e.target.value;try{localStorage.setItem(KEY+"_ins",INSTR)}catch(x){}play(["X:1\nM:4/4\nL:1/8\nK:D\nDEFG ABcd|d2 A2 F2 D2|"])};
-const APPV="tc-v329";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
+const APPV="tc-v330";function vlabel(v){const n=Math.max(0,(parseInt(String(v).replace(/\D/g,""),10)||93)-93),M=Math.floor(n/100)+1,m=n%100;return m===0?M+".0":M+"."+String(m).padStart(2,"0")}
 async function refreshApp(){note("Actualisation…");try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
 $("refapp").onclick=refreshApp;
 async function latestV(){try{const t=await(await fetch("index.html?c="+Date.now(),{cache:"no-store"})).text(),m=t.match(/APPV="(tc-v\d+)"/);return m?m[1]:null}catch(e){return null}}
@@ -2601,6 +2601,7 @@ function syNorm(b){if(!ACCT||!b||!isObj(b.data)||!isObj(b.data.data)||PR.cur==="
 function syMark(){delClr();const c=cGet();if(c){c.slast=Date.now();delete c.serr;cSet(c)}}
 setInterval(()=>{if(!document.hidden&&syOn())syncNow()},60000);
 document.addEventListener("visibilitychange",()=>{if(!syOn())return;if(document.hidden){if(SYT)syncNow()}else{syncNow();if(SYDIRTY){SYDIRTY=false;try{nav();show()}catch(e){}}}});
+document.addEventListener("click",e=>{try{const ae=document.activeElement,t=e.target;if(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&!/^(range|checkbox|radio)$/.test(ae.type)&&t!==ae&&t.closest&&t.closest("#v")&&!t.closest("input,textarea,select,label")){const c1=ae.closest(".card");if(!c1||c1!==t.closest(".card"))ae.blur()}}catch(x){}},true);
 document.addEventListener("click",()=>{if(SYDIRTY&&!document.querySelector('[style*="inset:0"],[style*="inset: 0"]')){SYDIRTY=false;setTimeout(()=>{try{nav();show()}catch(e){}},0)}},true);
 async function syncEnable(el){const c=cGet();if(!c)return;let remote=null;try{const rr=await sbF("/rest/v1/sync_state?select=rev,data",{},true);remote=rr&&rr[0]||null}catch(e){note(cErr(e));return false}
 const nloc=syncDoc().profiles.reduce((a,p)=>a+(((syncDoc().data[p.id]||{}).tunes)||[]).length,0);let replace=false;
