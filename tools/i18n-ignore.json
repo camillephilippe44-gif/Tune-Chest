@@ -73,5 +73,9 @@
  "🔗 Associer la grille de « ${esc(d.title)} »",
  "base",
  "👥 Tous les musiciens · ${ot.length}",
- "🤝 Mes amis · ${fr.length}"
+ "🤝 Mes amis · ${fr.length}",
+ "Prochaine fois dans",
+ "e révision",
+ "jour",
+ "pas joué depuis"
 ]
