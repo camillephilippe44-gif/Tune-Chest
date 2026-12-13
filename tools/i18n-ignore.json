@@ -148,5 +148,10 @@
  "⚠ Cette grille joue",
  "✂︎ Enlever la mesure ${GSEL+1}",
  "🗑 Grille de «",
- "🗑 Supprimer cette version (n°"
+ "🗑 Supprimer cette version (n°",
+ "cette mesure",
+ "les mesures sélectionnées",
+ "mesures de la grille ?",
+ "mesures effacées (↶ pour annuler).",
+ "📥 Coller${GCLIP.length?\" (\"+GCLIP.length+\")\":\"\"}"
 ]
