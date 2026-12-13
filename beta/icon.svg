@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><rect width="100" height="100" fill="#c85a0f"/>
+<g transform="translate(50 50) scale(.86) translate(-50 -50)">
+<g transform="rotate(42 50 50)"><rect x="46" y="8" width="8" height="84" rx="4" fill="#f3d9bd"/><circle cx="50" cy="24" r="1.9" fill="#c85a0f"/><circle cx="50" cy="35" r="1.9" fill="#c85a0f"/><circle cx="50" cy="46" r="1.9" fill="#c85a0f"/></g>
+<g transform="rotate(-42 50 50)"><rect x="48.7" y="6" width="2.6" height="86" rx="1.3" fill="#f3d9bd"/><line x1="54" y1="12" x2="54" y2="82" stroke="#fbf6ef" stroke-width="1.1" stroke-linecap="round"/><rect x="46.8" y="78" width="6.4" height="10" rx="1.6" fill="#4a2a12"/></g>
+<rect x="45.5" y="10" width="9" height="40" rx="2" fill="#fbf6ef"/><rect x="42" y="5" width="16" height="10" rx="3" fill="#fbf6ef"/>
+<circle cx="50" cy="68" r="25" fill="#fbf6ef"/><circle cx="50" cy="68" r="19" fill="#c85a0f" fill-opacity=".22" stroke="#c85a0f" stroke-width="1.5"/>
+<path d="M46.2 12 V84 M48.7 12 V84 M51.3 12 V84 M53.8 12 V84" stroke="#c85a0f" stroke-width="1.1" stroke-linecap="round"/>
+<rect x="43.5" y="80" width="13" height="2.4" rx="1.2" fill="#c85a0f"/>
+</g></svg>

@@ -3,7 +3,7 @@
 Liste les textes français de index.html qui n'ont pas encore de traduction
 (dictionnaires EN / EN2 et motifs EP). Usage : python3 tools/i18n_check.py [index.html]"""
 import re,json,sys,os
-P=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(__file__),"..","index.html")
+P=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(__file__),"..","beta","index.html")
 s=open(P,encoding="utf-8").read()
 def grab(name):
     i=s.find("const %s="%name);j=s.find("\n",i);return s[i:j]
