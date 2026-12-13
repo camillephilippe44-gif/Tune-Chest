@@ -139,5 +139,6 @@
  ":/memory|mémoire/i.test(m)?",
  "Chargement impossible :",
  "GitHub : erreur",
- "· miroir : erreur"
+ "· miroir : erreur",
+ "fichier LFS : erreur"
 ]
