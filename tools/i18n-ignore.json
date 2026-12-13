@@ -101,5 +101,8 @@
  "Position de",
  "✓ en ligne",
  "📱 Sur tes autres appareils · ${R2.length}",
- "● en ligne"
+ "● en ligne",
+ ") ? Le reste de l’enregistrement sera effacé.",
+ ") de l’enregistrement ?",
+ "Ne garder que"
 ]
