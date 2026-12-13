@@ -104,5 +104,6 @@
  "● en ligne",
  ") ? Le reste de l’enregistrement sera effacé.",
  ") de l’enregistrement ?",
- "Ne garder que"
+ "Ne garder que",
+ "✂️ Enregistrement rogné (avant : ${dicDur(r.bak.dur||0)})"
 ]
