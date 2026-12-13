@@ -134,5 +134,10 @@
  "💬 Autres",
  "📋 Copier le SQL",
  "📋 Copier pour Claude",
- "📥 Tous les retours"
+ "📥 Tous les retours",
+ ". Réessaie plus tard.",
+ ":/memory|mémoire/i.test(m)?",
+ "Chargement impossible :",
+ "GitHub : erreur",
+ "· miroir : erreur"
 ]
