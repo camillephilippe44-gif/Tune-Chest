@@ -107,5 +107,6 @@
  "Ne garder que",
  "✂️ Enregistrement rogné (avant : ${dicDur(r.bak.dur||0)})",
  "? Il ne sera pas gardé.",
- "Annuler cet enregistrement de"
+ "Annuler cet enregistrement de",
+ "(base non téléchargée : seulement tes morceaux)"
 ]
