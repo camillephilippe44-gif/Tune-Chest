@@ -1,0 +1,30 @@
+# ReelMate (dépôt Tune-Chest)
+
+Appli web installable (PWA) pour les musiciens de musique irlandaise : catalogue de morceaux, suites, grilles d'accords, diagrammes, communauté. Publiée par GitHub Pages : https://camillephilippe44-gif.github.io/Tune-Chest/ (version de test : `/Tune-Chest/beta/`).
+
+Le propriétaire (Camille) n'est pas développeur : réponds en français, simplement, et dis ce qu'il doit tester sur son iPhone.
+
+## Structure
+
+- `beta/index.html` : toute l'appli de test dans un seul fichier (HTML + CSS + JS, environ 1,5 Mo). **On ne modifie que celui-là.**
+- `index.html`, `sw.js`… à la racine : la version publique. Ne jamais les modifier à la main : ils sont copiés depuis `beta/` par `tools/deploy.sh`.
+- `beta/sw.js` : service worker (cache). Son nom de cache `V` doit suivre `APPV`.
+- `tools/deploy.sh` : copie `beta/` vers la racine (déploiement pour tout le monde).
+- `tools/i18n_check.py` : liste les textes français sans traduction anglaise.
+- Données : `localStorage` + synchro Supabase (comptes par code email). Pas de build, pas de dépendances npm.
+
+## Façon de travailler
+
+1. Toute modification va d'abord dans `beta/index.html`, puis commit + push sur `main` (la version de test se met à jour toute seule).
+2. À chaque publication de test : augmenter `APPV` (ex. `tc-v508` → `tc-v509`) dans `beta/index.html` **et** le même code dans `beta/sw.js`, et `APPL` en « 5.4 β1 », « 5.4 β2 »…
+3. « Déploiement pour tout le monde » seulement quand Camille le demande : `APPL` devient « 5.4 » (sans β), ajouter `"tc-vXXX":"5.4"` dans `VMAP`, lancer `sh tools/deploy.sh`, vérifier que `index.html` = `beta/index.html`, commit, push.
+4. Textes : l'appli est en français ; chaque nouveau texte visible a sa traduction anglaise dans `EN2` (texte exact) ou `EP` (motif regex). `python3 tools/i18n_check.py` doit finir à 0 texte à traduire.
+5. Aide : les rubriques d'aide existent en français et en anglais ; mettre les deux à jour pour une nouvelle fonction.
+6. Vérifier la syntaxe des scripts (extraire les `<script>` et `node --check`) et tester dans un navigateur (`cd beta && python3 -m http.server`, puis http://localhost:8000) avant de pousser.
+
+## Repères dans le code
+
+- Grilles d'accords : `openGrid` (éditeur), `vGrid` (onglet Grilles), `openGridView` (plein écran), `gridHtml`, `gridParts` (parties A / A′), `chSh` / `chMk` (décalages : `<` `>` croche, `^` `_` temps), `chordEvsG` (lecture), « NC » = silence.
+- Diagrammes : `DGQ` (types d'accords), `dgParse`, `dgName` (nom automatique), `dgVoicings` (positions, dictionnaire `DGDB` d'après chords-db, MIT), `dgEditor`.
+- Niveaux d'affichage des accords : `chLv` ; lecture en boucle : `GLOOP`.
+- Les commentaires du code sont en français ; garder ce style compact (une ligne par fonction est la norme ici).
