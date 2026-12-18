@@ -153,5 +153,6 @@
  "les mesures sélectionnées",
  "mesures de la grille ?",
  "mesures effacées (↶ pour annuler).",
- "📥 Coller${GCLIP.length?\" (\"+GCLIP.length+\")\":\"\"}"
+ "📥 Coller${GCLIP.length?\" (\"+GCLIP.length+\")\":\"\"}",
+ "🎓 Cours · ${L.name}"
 ]
