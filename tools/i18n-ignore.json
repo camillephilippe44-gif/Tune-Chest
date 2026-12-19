@@ -154,5 +154,4 @@
  "mesures de la grille ?",
  "mesures effacées (↶ pour annuler).",
  "📥 Coller${GCLIP.length?\" (\"+GCLIP.length+\")\":\"\"}",
- "🎓 Cours · ${L.name}"
-]
+ "🎓 Cours · ${L.name}","'Avenir Next Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif","'Avenir Next',Avenir,'Century Gothic',Futura,sans-serif","'Bradley Hand','Segoe Print','Comic Sans MS',cursive","system-ui,-apple-system,'Segoe UI',Roboto,sans-serif","ui-rounded,'Arial Rounded MT Bold',Nunito,system-ui,sans-serif"]
