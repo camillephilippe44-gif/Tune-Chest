@@ -4,7 +4,7 @@ Usage : python3 tools/check.py   → finit en erreur (code 1) si un contrôle é
 Contrôles : syntaxe des scripts (node --check), intégrés et en fichiers séparés (css/, data/, js/, vendor/),
 données JSON intégrées, APPV = cache du service worker, version publique déclarée dans VMAP,
 fichiers chargés au démarrage présents dans la liste CORE de sw.js (hors ligne), traductions anglaises complètes,
-tests unitaires de la logique pure (node --test tests/unit/, sur beta/js/core/)."""
+js/core/ et js/services/ sans accès à l’écran ; tests unitaires (node --test tests/unit/, sur beta/js/core/ et beta/js/services/)."""
 import re, json, os, sys, subprocess, tempfile, glob
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 err = []
@@ -101,7 +101,18 @@ m = re.search(r"(\d+) textes à traduire", r.stdout)
 if m and m.group(1) == "0": ok("aucun texte français sans traduction")
 else: ko("textes sans traduction anglaise :\n" + r.stdout.strip())
 
-print("— tests unitaires (synchro, accords, grilles : beta/js/core/)")
+print("— logique pure et données sans écran (beta/js/core/, beta/js/services/)")
+ECRAN = re.compile(r"document\.|window\.|\$\(|innerHTML|querySelector|\b(?:toast|cfm|note|idForm|show|nav|alert|confirm)\(")
+nb = 0
+for d in ("core", "services"):
+    for f in sorted(glob.glob(os.path.join(R, "beta", "js", d, "*.js"))):
+        nb += 1
+        for i, l in enumerate(open(f, encoding="utf-8"), 1):
+            m = ECRAN.search(l)
+            if m: ko(f"js/{d}/{os.path.basename(f)}:{i} touche l’écran ({m.group(0)}) : ce code va dans js/legacy/ ou dans un écran")
+if not any("touche l’écran" in e for e in err): ok(f"{nb} fichiers sans accès à l’écran")
+
+print("— tests unitaires (synchro, accords, grilles, stockage, Supabase simulé)")
 T = sorted(glob.glob(os.path.join(R, "tests", "unit", "*.test.mjs")))
 r = subprocess.run(["node", "--test", "--test-reporter=spec", *T], capture_output=True, text=True, cwd=R)
 m = re.search(r"^[ℹ#] pass (\d+)", r.stdout, re.M)  # spec (ℹ) ou tap (#) selon la version de Node

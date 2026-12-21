@@ -2,7 +2,7 @@
 
 > Carte **à jour** du code. À modifier dans la même PR que tout changement de structure.
 > Où l'on va : [MIGRATION-ARCHITECTURE.md](MIGRATION-ARCHITECTURE.md). Pourquoi : [adr/](adr/).
-> Étapes de migration faites : **0** (filet de sécurité), **1** (CSS, 6.8 β1) **2** (données, 6.8 β2) et **3** (bibliothèques dans `vendor/`, 6.8 β3). **4** (script découpé dans `js/legacy/`, 6.9 β4) et **5** (logique pure dans `js/core/`, testée, 6.9 β5). Prochaine : 6 (couche de données).
+> Étapes de migration faites : **0** (filet de sécurité), **1** (CSS, 6.8 β1) **2** (données, 6.8 β2) et **3** (bibliothèques dans `vendor/`, 6.8 β3). **4** (script découpé dans `js/legacy/`, 6.9 β4) **5** (logique pure dans `js/core/`, testée, 6.9 β5) et **6** (accès aux données dans `js/services/`, registre des clés de stockage, 6.9 β6). Prochaine : 7 (écrans).
 
 ## Vue d'ensemble
 
@@ -33,7 +33,8 @@ flowchart LR
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Le squelette HTML (~12 Ko) et la liste des scripts |
-| `js/core/*.js` | Logique pure, sans DOM ni stockage, testée par `node --test` : fusion de la synchro, accords, grilles (voir la carte) |
+| `js/core/*.js` | Logique pure, sans DOM ni stockage, testée par `node --test` : fusion de la synchro, accords, grilles ; `storage.js` = registre des clés de stockage (voir la carte) |
+| `js/services/*.js` | Accès aux données, sans écran, testé avec un faux Supabase : appel REST et session, synchro, sauvegardes, membres et catalogues publics |
 | `js/legacy/*.js` | Le code de l'appli (1,4 Mo en 16 fichiers, voir la carte plus bas) ; quelques petits styles restent dans le JS (`GCSS`, `DGCSS`) |
 | `data/i18n-en.js` | Traductions anglaises : `EN2` (texte exact, une entrée par ligne, ordre conservé) et `EP` (motifs) |
 | `data/help.js` | Aide : `HELP` (FR) et `HELP_EN` |
@@ -46,7 +47,7 @@ flowchart LR
 | `vendor/README.md` | Liste des bibliothèques, versions, licences |
 | `qr.svg`, icônes | Images |
 
-Ordre de chargement en fin de `<body>` : `data/i18n-en.js`, `data/help.js`, `data/dgdb.js`, puis `js/core/sync-merge.js`, `chords.js`, `grid-model.js`, puis `js/legacy/00-version.js` … `99-demarrage.js` (scripts classiques, mêmes noms globaux qu'avant).
+Ordre de chargement en fin de `<body>` : `data/i18n-en.js`, `data/help.js`, `data/dgdb.js`, puis `js/core/sync-merge.js`, `chords.js`, `grid-model.js`, `storage.js`, puis `js/services/supabase.js`, `sync.js`, `backups.js`, `members.js`, puis `js/legacy/00-version.js` … `99-demarrage.js` (scripts classiques, mêmes noms globaux qu'avant).
 
 ## Carte du code (`js/legacy/`, étape 4)
 
@@ -57,6 +58,11 @@ Le script principal est découpé **tel quel** en scripts classiques, chargés d
 | `../core/sync-merge.js` | Fusion à trois de la synchro (sorti de la zone 12) | `merge3`, `jEq` |
 | `../core/chords.js` | Instruments, types d'accords, noms, positions (sorti de la zone 09) | `DGT`, `DGQ`, `dgParse`, `dgName`, `dgVoicings` |
 | `../core/grid-model.js` | Décalages d'accords, mesures à plat, parties A / A′ (sorti de la zone 08) | `chSh`, `chMk`, `gridFlat`, `gridParts` |
+| `../core/storage.js` | Registre `TC_KEYS` : chaque clé de stockage de l'appareil et son rôle | `TC_KEYS` |
+| `../services/supabase.js` | Supabase : adresse, session du compte, appel REST, messages d'erreur | `SB`, `cGet`, `cTok`, `sbF`, `cErr` |
+| `../services/sync.js` | État et garde-fous de la synchro (`syncNow` reste dans la zone 12 : dialogues) | `syOn`, `syBase`, `sySetBase`, `sySusp`, `syNorm` |
+| `../services/backups.js` | Sauvegardes en ligne | `buildFull`, `cloudUp`, `cloudList`, `cloudGet` |
+| `../services/members.js` | Pseudo, photos, messages non lus, catalogue public | `myPseudo`, `setPseudo`, `avLoad`, `pubPush`, `commCats` |
 | `00-version.js` | **Version de l'appli** : à changer à chaque publication | `APPV`, `APPL`, `VMAP` |
 | `01-base.js` | Journal d'erreurs, sauvegarde, rendu ABC, état `S` | `errLog`, `svFail`, `save`, `toast`, `parse` |
 | `02-reconnaissance.js` | Entraînement, reconnaissance audio (enregistreur, session) | `recStart`, `recProcess` |

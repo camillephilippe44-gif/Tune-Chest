@@ -11,7 +11,7 @@ def lire(d):
     t=""
     for racine,_,fs in sorted(os.walk(os.path.join(os.path.dirname(P),d))):
         for f in sorted(fs):
-            if f.endswith((".js",".mjs")): t+="\n"+open(os.path.join(racine,f),encoding="utf-8").read()
+            if f.endswith((".js",".mjs")) and f!="storage.js": t+="\n"+open(os.path.join(racine,f),encoding="utf-8").read()  # storage.js : registre des clés, descriptions jamais affichées
     return t
 code=s+lire("js"); s=code+lire("data")
 i=s.find("const EN2=");k=s.find(",EP=[",i);j=s.find(".map(([r,e])",k)

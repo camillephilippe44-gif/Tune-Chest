@@ -441,4 +441,17 @@ Tests : `tests/unit/*.test.mjs` (24 tests, `node --test`, zéro dépendance), la
 
 À noter pour plus tard (comportement actuel, gardé tel quel) : `dgParse("G6/9")` rend `null`, car « /9 » est lu comme une basse ; `G69` fonctionne.
 
-**Ensuite, étape 6 (couche de données)**.
+**Étape 6 (couche de données)** ✅ première tranche faite le 21/12/2026 (6.9 β6, `tc-v586`) :
+- `js/services/supabase.js` : `SB`, session du compte (`cGet`, `cSet`, `cStore`, `cTok`, `cTok2`), appel REST `sbF`, `cErr` ;
+- `js/services/sync.js` : état et garde-fous de la synchro (`syOn`, `syncKick`, `syBase`, `sySetBase`, `delN`/`delGet`/`delClr`, `tIds`, `syLost`, `sySusp`, `syNorm`, `syMark`) ;
+- `js/services/backups.js` : sauvegardes en ligne (`rawS`, `buildFull`, `hashStr`, `cDev`, `cloudKick`, `cloudUp`, `cloudList`, `cloudGet`) ;
+- `js/services/members.js` : pseudo, photos, messages non lus, catalogue public (`myPseudo`, `setPseudo`, `avLoad`, `msgUnread`, `pubBuild`, `pubCheck`, `pubKick`, `pubPush`, `pubSet`, `commCats`) ;
+- `js/core/storage.js` : registre `TC_KEYS` des 92 clés de stockage de l'appareil, avec leur rôle.
+
+35 fonctions déplacées telles quelles (lignes entières, sans aucun accès à l'écran, vérifié par le script de déplacement) ; seule la déclaration `SB` a été séparée de sa ligne dans `01-base.js`. Les appels Supabase encore mêlés à l'affichage (~60, dans les écrans) migreront **avec leur écran** à l'étape 7, en s'appuyant sur ces services.
+
+Règles ajoutées : `check.py` refuse tout accès à l'écran dans `js/core/` et `js/services/` ; `tests/unit/storage.test.mjs` refuse une clé de stockage non déclarée dans `TC_KEYS` (ou déclarée mais plus utilisée).
+
+Tests : 45 (`tests/unit/`, dont 18 pour les services avec un faux Supabase et un faux stockage : en-têtes, erreurs, jeton renouvelé une seule fois pour deux appels simultanés, session morte, garde-fous de synchro, pseudo). Quatre erreurs volontaires sont toutes détectées. Contrôles d'équivalence : 822 globales identiques, captures et styles identiques FR/EN, reprise sur 17 onglets, test de fumée, et **synchro réelle de l'appli entre deux appareils simulés face à un faux serveur : mêmes résultats et mêmes requêtes avant / après**.
+
+**Ensuite, étape 7 (écrans en modules, un écran par version)**.

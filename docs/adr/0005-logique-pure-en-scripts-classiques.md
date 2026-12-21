@@ -13,7 +13,8 @@ L'étape 5 sort la logique pure (fusion de la synchro, accords, grilles) pour la
 1. La logique pure va dans `beta/js/core/*.js` : **scripts classiques**, chargés **avant** `js/legacy/`, mêmes noms globaux, code déplacé tel quel.
 2. Ces fichiers n'utilisent **ni le DOM, ni `localStorage`, ni le réseau** : seulement leurs propres noms (et les données de `data/`).
 3. Les tests (`tests/unit/*.test.mjs`, `node --test`, zéro dépendance) chargent ces fichiers dans un contexte isolé (`node:vm`, voir `tests/unit/charge.mjs`), exactement comme le navigateur. `tools/check.py` les lance, donc GitHub aussi.
-4. Le passage en vrais modules (`export`) se fera quand plus aucun code n'a besoin de ces noms au chargement (étape 7 ou 9) : il suffira d'ajouter les `export` et de changer `charge.mjs` en `import`.
+4. Étape 6 : même règle pour `beta/js/services/` (accès aux données sans écran), testé avec un faux Supabase.
+5. Le passage en vrais modules (`export`) se fera quand plus aucun code n'a besoin de ces noms au chargement (étape 7 ou 9) : il suffira d'ajouter les `export` et de changer `charge.mjs` en `import`.
 
 ## Options écartées
 
