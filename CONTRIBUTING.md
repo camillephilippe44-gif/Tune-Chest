@@ -14,6 +14,7 @@ Il n'y a **pas d'étape de compilation** ni de dépendance npm : le code publié
 |---|---|
 | `beta/index.html` | L'appli de test : HTML + JS (~1,8 Mo). |
 | `beta/css/app.css` | Style principal (sorti de `index.html` à l'étape 1 de la migration). Quelques petits styles restent dans le JS. |
+| `beta/vendor/` | Bibliothèques tierces non modifiées, avec leurs licences (voir `beta/vendor/README.md`). |
 | `beta/data/` | Données sorties à l'étape 2 : `i18n-en.js` (traductions, une par ligne), `help.js` (aide FR/EN), `dgdb.js` (positions d'accords, d'après chords-db, MIT). |
 | `beta/sw.js` | Service worker (cache hors ligne). Son nom de cache suit `APPV`. |
 | `index.html`, `sw.js`… (racine) | Version publique. **Jamais modifiés à la main** : copiés depuis `beta/` par `tools/deploy.sh`. |
@@ -29,7 +30,7 @@ Il n'y a **pas d'étape de compilation** ni de dépendance npm : le code publié
 | `supabase/` | Copie du schéma serveur (`schema.sql`) et relecture de sécurité (`SECURITE.md`). |
 | `CLAUDE.md` | Consignes pour Claude Code (repères dans le code, façon de travailler). |
 
-Bibliothèques chargées depuis un CDN : abcjs (partitions). Fichiers intégrés : `lame.min.js` (MP3), `qrcode.min.js`, dictionnaire de positions d'accords d'après chords-db (MIT).
+Bibliothèques : la liste, les versions et les licences sont dans [`beta/vendor/README.md`](beta/vendor/README.md). Elles restent des fichiers séparés et intacts (LGPL de LAME).
 
 **Données** : `localStorage` sur l'appareil + synchronisation Supabase (comptes par code reçu par email). Tables principales : `members`, `sync_state`, `backups`, `shares`, `shared_docs`, `doc_members`, `public_catalogs`, `sessions` et `session_*`, `messages`, `friend_requests`, `blocks`, `feedback`, `push_subs`, `tc_roles`. La clé Supabase présente dans le code est la clé publique (« anon ») : la sécurité repose sur les règles d'accès (RLS) côté Supabase. **Ne jamais mettre la clé `service_role` ni aucun mot de passe dans le dépôt.**
 
@@ -37,7 +38,7 @@ Bibliothèques chargées depuis un CDN : abcjs (partitions). Fichiers intégrés
 
 Le fichier unique `beta/index.html` va être découpé progressivement en fichiers séparés (CSS, données, puis modules JavaScript), **sans build ni framework**, en gardant GitHub Pages, la PWA hors ligne et le circuit `beta/` → racine. Le plan est dans [`docs/MIGRATION-ARCHITECTURE.md`](docs/MIGRATION-ARCHITECTURE.md), les choix sont justifiés dans [`docs/adr/`](docs/adr/).
 
-Étapes faites : 0 (filet de sécurité), 1 (CSS dans `beta/css/app.css`) et 2 (données dans `beta/data/`). Pendant la migration :
+Étapes faites : 0 (filet de sécurité), 1 (CSS dans `beta/css/app.css`) 2 (données dans `beta/data/`) et 3 (bibliothèques dans `beta/vendor/`). Pendant la migration :
 - une PR = **une seule étape ou une seule zone** du code, sans changement visible pour l'utilisateur, sauf si c'est annoncé ;
 - tout nouveau fichier chargé par l'appli est ajouté à la liste `CORE` de `beta/sw.js` et copié par `tools/deploy.sh` ;
 - la « définition de terminé » du §5.3 du plan s'applique à chaque PR.

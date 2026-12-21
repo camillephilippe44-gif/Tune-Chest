@@ -2,7 +2,7 @@
 
 > Carte **à jour** du code. À modifier dans la même PR que tout changement de structure.
 > Où l'on va : [MIGRATION-ARCHITECTURE.md](MIGRATION-ARCHITECTURE.md). Pourquoi : [adr/](adr/).
-> Étapes de migration faites : **0** (filet de sécurité), **1** (CSS, 6.8 β1) et **2** (données, 6.8 β2). Prochaine : 3 (bibliothèques dans `vendor/`).
+> Étapes de migration faites : **0** (filet de sécurité), **1** (CSS, 6.8 β1) **2** (données, 6.8 β2) et **3** (bibliothèques dans `vendor/`, 6.8 β3). Prochaine : 4 (découpage du script en zones).
 
 ## Vue d'ensemble
 
@@ -38,8 +38,9 @@ flowchart LR
 | `css/app.css` | Style principal (78 Ko), chargé dans `<head>`, dans la liste `CORE` du service worker |
 | `sw.js` | Service worker : préchargement de la liste `CORE`, réseau d'abord puis cache en secours, notifications push |
 | `manifest.webmanifest` | Installation PWA (propre à chaque environnement) |
-| `lame.min.js` | Encodage MP3 des enregistrements (LGPL, `LICENSE-lame.txt`) |
-| `qrcode.min.js` | QR codes (MIT), chargé à la demande |
+| `vendor/lame.min.js` | Encodage MP3 des enregistrements (LGPL, `vendor/LICENSE-lame.txt`), chargé à la demande (aussi dans un Worker), préchargé pour le hors ligne |
+| `vendor/qrcode.min.js` | QR codes (MIT), chargé à la demande |
+| `vendor/README.md` | Liste des bibliothèques, versions, licences |
 | `qr.svg`, icônes | Images |
 
 Ordre de chargement en fin de `<body>` : `data/i18n-en.js`, `data/help.js`, `data/dgdb.js` (scripts classiques, mêmes noms globaux qu'avant), puis le script principal.
@@ -80,6 +81,8 @@ Les écrans sont des fonctions `vXxx()` appelées par `show()` selon la variable
 | Dépendance | Version | Licence | Chargement |
 |---|---|---|---|
 | abcjs | 6.2.3 | MIT | CDN cdnjs, secours jsDelivr, mis en cache par le SW |
-| lame.min.js | — | LGPL | fichier local séparé |
-| qrcode.min.js | — | MIT | fichier local, à la demande |
+| lamejs (LAME) | — | LGPL | `vendor/lame.min.js` |
+| QRCode.js | — | MIT | `vendor/qrcode.min.js`, à la demande |
+| qrcode-generator, jsQR | 1.4.4, 1.4.0 | MIT | CDN, à la demande (synchro par QR) |
+| pdf.js | 3.11.174 | Apache 2.0 | CDN, à la demande (import de PDF) |
 | chords-db (dérivé, `DGDB`) | — | MIT | `data/dgdb.js` |

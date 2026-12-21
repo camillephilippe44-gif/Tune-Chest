@@ -6,7 +6,9 @@
 # un dossier disparu de beta/ est retiré de la racine.
 set -e
 cd "$(dirname "$0")/.."
-for f in index.html sw.js lame.min.js qrcode.min.js qr.svg LICENSE-lame.txt LICENSE-chords-db.txt; do
+# lame.min.js, qrcode.min.js et LICENSE-lame.txt sont dans vendor/ depuis la 6.8 (étape 3). Les anciennes copies
+# à la racine restent une version (pages déjà ouvertes pendant le déploiement) : à supprimer au déploiement suivant.
+for f in index.html sw.js qr.svg LICENSE-chords-db.txt; do
   if [ -f "beta/$f" ]; then cp "beta/$f" "$f"; fi
 done
 for d in css data js vendor; do

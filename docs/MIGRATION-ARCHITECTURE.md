@@ -416,4 +416,6 @@ Un nouvel ADR est écrit à chaque choix difficile à défaire (outil de build, 
 
 **Étape 2 (données)** ✅ faite le 21/12/2026 (6.8 β2, `tc-v578`) : `data/i18n-en.js` (3 411 traductions, une par ligne, **ordre conservé** car il départage les remplacements partiels de même longueur), `data/help.js` (aide FR et EN, 83 Ko), `data/dgdb.js` (48 Ko). `index.html` passe de 1,82 à 1,43 Mo. Contrôle : contenu de `EN2`, `EP`, `ESUB`, `HELP`, `HELP_EN`, `DGDB` identique dans le navigateur avant / après ; styles et captures identiques sur 9 écrans en français et en anglais ; un texte non traduit ajouté exprès est bien détecté ; test de fumée vert.
 
-**Ensuite, étape 3 (bibliothèques dans `vendor/`)**, puis l'étape 4 (découpage du script en zones).
+**Étape 3 (bibliothèques)** ✅ faite le 21/12/2026 (6.8 β3, `tc-v579`) : `lame.min.js`, `qrcode.min.js` et `LICENSE-lame.txt` déplacés intacts dans `beta/vendor/` (+ `README.md` des licences) ; chemins mis à jour dans `loadLib`, le Worker MP3 et la liste `CORE`. `check.py` vérifie aussi les fichiers chargés à la demande. Contrôle : encodage MP3 (Worker, même taille de fichier) et QR code identiques avant / après, en ligne et hors ligne ; test de fumée vert. **À faire au déploiement public qui suivra la 6.8** : supprimer `lame.min.js`, `qrcode.min.js` et `LICENSE-lame.txt` de la racine (gardés une version pour les pages restées ouvertes pendant le déploiement).
+
+**Ensuite, étape 4 (découpage mécanique du script en zones)** : la plus délicate (voir §3.4), à faire en plusieurs PR.
