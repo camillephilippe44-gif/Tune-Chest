@@ -554,4 +554,10 @@ Restent dans `07` : révision espacée (`vRev`), tablatures et affichage des par
 
 Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique (lectures protégées de `DIC` par `awkNeed` seulement), 822 globales identiques, **17 gestes réels** (filtres, exemple, À apprendre, ajouter l'ABC, créer un morceau avec rythme et ton, recherche par notes, fenêtre thesession.org) avec données, textes et captures identiques (un écart d'image passager non reproduit), synchro, styles et captures FR/EN, reprise. Le test de fumée ajoute un morceau en ABC.
 
-**Ensuite** : un écran par version de test (révision, aide, réglages…).
+**Écran 14 : révision du jour** ✅ fait le 22/12/2026 (6.9 β20, `tc-v600`). Les lignes 1-20 de `js/legacy/07-catalogue.js` sont déplacées telles quelles dans `js/features/review/`, chargées juste après `07` :
+- `schedule.js` : calcul (`rvCfg`, `rvDue`, `rvSession`, `rvMark`, `rvStreak`) ;
+- `screen.js` : écran « Séance du jour » (`vRev`) et bandeau (`rvBanner`).
+
+Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique, 822 globales identiques, **11 gestes réels** (bandeau dans À apprendre, séance, « joué », « pas encore au point », nombre de morceaux, âge, autre séance) avec données, textes et captures identiques (2 passages), synchro, styles et captures FR/EN, reprise. Le test de fumée marque un morceau « joué » dans la séance du jour.
+
+**Ensuite** : un écran par version de test (aide, réglages, compte…).
