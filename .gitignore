@@ -1,0 +1,4 @@
+# Fichiers à ne jamais publier
+github-recovery-codes.txt
+*recovery-codes*
+.DS_Store
