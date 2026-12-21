@@ -10,6 +10,8 @@ Le propriétaire (Camille) n'est pas développeur : réponds en français, simpl
 - `index.html`, `sw.js`… à la racine : la version publique. Ne jamais les modifier à la main : ils sont copiés depuis `beta/` par `tools/deploy.sh`.
 - `beta/sw.js` : service worker (cache). Son nom de cache `V` doit suivre `APPV`.
 - `tools/deploy.sh` : copie `beta/` vers la racine (déploiement pour tout le monde).
+- `tools/check.py` : vérifications automatiques (aussi lancées par GitHub, `.github/workflows/verifications.yml`).
+- `CONTRIBUTING.md` : guide pour les développeurs qui rejoignent le projet.
 - `tools/i18n_check.py` : liste les textes français sans traduction anglaise.
 - Données : `localStorage` + synchro Supabase (comptes par code email). Pas de build, pas de dépendances npm.
 
@@ -20,7 +22,7 @@ Le propriétaire (Camille) n'est pas développeur : réponds en français, simpl
 3. « Déploiement pour tout le monde » seulement quand Camille le demande : `APPL` devient « 5.4 » (sans β), ajouter `"tc-vXXX":"5.4"` dans `VMAP`, lancer `sh tools/deploy.sh`, vérifier que `index.html` = `beta/index.html`, commit, push.
 4. Textes : l'appli est en français ; chaque nouveau texte visible a sa traduction anglaise dans `EN2` (texte exact) ou `EP` (motif regex). `python3 tools/i18n_check.py` doit finir à 0 texte à traduire.
 5. Aide : les rubriques d'aide existent en français et en anglais ; mettre les deux à jour pour une nouvelle fonction.
-6. Vérifier la syntaxe des scripts (extraire les `<script>` et `node --check`) et tester dans un navigateur (`cd beta && python3 -m http.server`, puis http://localhost:8000) avant de pousser.
+6. Lancer `python3 tools/check.py` (syntaxe des scripts, APPV = cache de `sw.js`, VMAP, traductions ; GitHub le relance à chaque envoi, onglet Actions) et tester dans un navigateur (`cd beta && python3 -m http.server`, puis http://localhost:8000) avant de pousser.
 
 ## Repères dans le code
 
