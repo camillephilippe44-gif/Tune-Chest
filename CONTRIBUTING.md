@@ -14,6 +14,7 @@ Il n'y a **pas d'étape de compilation** ni de dépendance npm : le code publié
 |---|---|
 | `beta/index.html` | L'appli de test : HTML + JS (~1,8 Mo). |
 | `beta/css/app.css` | Style principal (sorti de `index.html` à l'étape 1 de la migration). Quelques petits styles restent dans le JS. |
+| `beta/data/` | Données sorties à l'étape 2 : `i18n-en.js` (traductions, une par ligne), `help.js` (aide FR/EN), `dgdb.js` (positions d'accords, d'après chords-db, MIT). |
 | `beta/sw.js` | Service worker (cache hors ligne). Son nom de cache suit `APPV`. |
 | `index.html`, `sw.js`… (racine) | Version publique. **Jamais modifiés à la main** : copiés depuis `beta/` par `tools/deploy.sh`. |
 | `tools/check.py` | Vérifications automatiques (voir plus bas). |
@@ -36,7 +37,7 @@ Bibliothèques chargées depuis un CDN : abcjs (partitions). Fichiers intégrés
 
 Le fichier unique `beta/index.html` va être découpé progressivement en fichiers séparés (CSS, données, puis modules JavaScript), **sans build ni framework**, en gardant GitHub Pages, la PWA hors ligne et le circuit `beta/` → racine. Le plan est dans [`docs/MIGRATION-ARCHITECTURE.md`](docs/MIGRATION-ARCHITECTURE.md), les choix sont justifiés dans [`docs/adr/`](docs/adr/).
 
-Étapes faites : 0 (filet de sécurité) et 1 (CSS dans `beta/css/app.css`). Pendant la migration :
+Étapes faites : 0 (filet de sécurité), 1 (CSS dans `beta/css/app.css`) et 2 (données dans `beta/data/`). Pendant la migration :
 - une PR = **une seule étape ou une seule zone** du code, sans changement visible pour l'utilisateur, sauf si c'est annoncé ;
 - tout nouveau fichier chargé par l'appli est ajouté à la liste `CORE` de `beta/sw.js` et copié par `tools/deploy.sh` ;
 - la « définition de terminé » du §5.3 du plan s'applique à chaque PR.
@@ -72,7 +73,7 @@ Si deux demandes de fusion sont ouvertes en même temps, la seconde à fusionner
 
 ### Textes et traductions
 
-L'appli est en français. Chaque nouveau texte visible a sa traduction anglaise dans `EN2` (texte exact) ou `EP` (motif regex). `python3 tools/i18n_check.py` doit annoncer 0 texte à traduire (c'est aussi vérifié par `tools/check.py`). Les rubriques d'aide existent en français et en anglais : mettre les deux à jour pour une nouvelle fonction.
+L'appli est en français. Chaque nouveau texte visible a sa traduction anglaise dans `EN2` (texte exact) ou `EP` (motif regex), dans `beta/data/i18n-en.js` (une entrée par ligne : ajouter une ligne). `python3 tools/i18n_check.py` doit annoncer 0 texte à traduire (c'est aussi vérifié par `tools/check.py`). Les rubriques d'aide (`beta/data/help.js`) existent en français et en anglais : mettre les deux à jour pour une nouvelle fonction.
 
 ### Style du code
 

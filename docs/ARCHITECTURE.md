@@ -2,7 +2,7 @@
 
 > Carte **à jour** du code. À modifier dans la même PR que tout changement de structure.
 > Où l'on va : [MIGRATION-ARCHITECTURE.md](MIGRATION-ARCHITECTURE.md). Pourquoi : [adr/](adr/).
-> Étapes de migration faites : **0** (filet de sécurité) et **1** (CSS, 6.8 β1). Prochaine : 2 (données).
+> Étapes de migration faites : **0** (filet de sécurité), **1** (CSS, 6.8 β1) et **2** (données, 6.8 β2). Prochaine : 3 (bibliothèques dans `vendor/`).
 
 ## Vue d'ensemble
 
@@ -31,7 +31,10 @@ flowchart LR
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | L'appli (1,8 Mo) : HTML (~10 Ko), script principal (1,8 Mo), quelques petits styles dans le JS (`GCSS`, `DGCSS`, écrans) |
+| `index.html` | L'appli (1,4 Mo) : HTML (~10 Ko), script principal (1,4 Mo), quelques petits styles dans le JS (`GCSS`, `DGCSS`, écrans) |
+| `data/i18n-en.js` | Traductions anglaises : `EN2` (texte exact, une entrée par ligne, ordre conservé) et `EP` (motifs) |
+| `data/help.js` | Aide : `HELP` (FR) et `HELP_EN` |
+| `data/dgdb.js` | Positions d'accords `DGDB` (d'après chords-db, MIT) |
 | `css/app.css` | Style principal (78 Ko), chargé dans `<head>`, dans la liste `CORE` du service worker |
 | `sw.js` | Service worker : préchargement de la liste `CORE`, réseau d'abord puis cache en secours, notifications push |
 | `manifest.webmanifest` | Installation PWA (propre à chaque environnement) |
@@ -39,7 +42,7 @@ flowchart LR
 | `qrcode.min.js` | QR codes (MIT), chargé à la demande |
 | `qr.svg`, icônes | Images |
 
-Données intégrées au script : traductions `EN2`/`EP`, aide `HELP`, positions d'accords `DGDB` (d'après chords-db, MIT, `LICENSE-chords-db.txt`).
+Ordre de chargement en fin de `<body>` : `data/i18n-en.js`, `data/help.js`, `data/dgdb.js` (scripts classiques, mêmes noms globaux qu'avant), puis le script principal.
 
 ## Carte du script principal
 
@@ -50,11 +53,11 @@ Le script s'exécute **à la fin du `<body>`** (tout le HTML est déjà là). Zo
 | 1 – 130 | Démarrage, journal d'erreurs, état `S`, sauvegarde | `errLog`, `svFail`, `S`, `save`, `toast` |
 | 130 – 860 | Enregistreur, audio, lecteur | `recStart` |
 | 860 – 1430 | Navigation, barre du bas, espaces, écrans | `show`, `nav`, `SPACE`, `spGo`, `TABS` |
-| 1430 – 1510 | Aide FR/EN (données) | `HELP` |
+| — | Aide FR/EN → `data/help.js` | `HELP`, `HELP_EN` |
 | 1510 – 2240 | Morceaux, fiches, partitions ABC | `find`, `parse` |
 | 2240 – 2840 | Grilles d'accords et diagrammes | `gridHtml`, `dgParse`, `DGDB`, `dgVoicings`, `dgEditor`, `openGrid`, `vGrid`, `openGridView`, `chordEvsG` |
 | 2840 – 3570 | Suites, impression, réglages, statistiques | `vSets`, `stPing`, `useTick` |
-| 3570 – 3600 | Traductions (données + moteur) | `EN2`, `EP`, `trNode`, `cfm` |
+| 3570 – 3600 | Traductions : moteur (données → `data/i18n-en.js`) | `ESUB`, `trNode`, `cfm` |
 | 3600 – 3940 | Administration | `admBox`, `openAdmin`, `openStats`, `openErrLog` |
 | 3940 – 4500 | Comptes, Supabase, partage, communauté, sessions, synchro | `cGet`, `sbF`, `cloudUp`, `shSyncAll`, `vSes`, `msgLoad`, `merge3`, `syncNow`, `inboxCheck` |
 | 4500 – fin | Profils, amis, gestionnaires globaux | `pseudoRow` |
@@ -79,4 +82,4 @@ Les écrans sont des fonctions `vXxx()` appelées par `show()` selon la variable
 | abcjs | 6.2.3 | MIT | CDN cdnjs, secours jsDelivr, mis en cache par le SW |
 | lame.min.js | — | LGPL | fichier local séparé |
 | qrcode.min.js | — | MIT | fichier local, à la demande |
-| chords-db (dérivé, `DGDB`) | — | MIT | intégré au script |
+| chords-db (dérivé, `DGDB`) | — | MIT | `data/dgdb.js` |

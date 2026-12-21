@@ -5,21 +5,23 @@ Liste les textes français de index.html (et des fichiers de data/ et js/) qui n
 import re,json,sys,os
 P=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(__file__),"..","beta","index.html")
 s=open(P,encoding="utf-8").read()
-# Migration : le code est réparti peu à peu dans data/ et js/ (voir docs/MIGRATION-ARCHITECTURE.md) ; on lit tout.
-for d in ("data","js"):
+# Migration (docs/MIGRATION-ARCHITECTURE.md) : le code est réparti dans data/ (traductions, aide, accords) et js/.
+# Les textes à vérifier sont ceux de index.html et de js/ ; data/ ne contient que des données (dont les traductions).
+def lire(d):
+    t=""
     for racine,_,fs in sorted(os.walk(os.path.join(os.path.dirname(P),d))):
         for f in sorted(fs):
-            if f.endswith((".js",".mjs")): s+="\n"+open(os.path.join(racine,f),encoding="utf-8").read()
-def grab(name):
-    i=s.find("const %s="%name);j=s.find("\n",i);return s[i:j]
-line=grab("EN2");ex=json.loads(line[len("const EN2="):line.find(",EP=")])
-pat=json.loads(line[line.find(",EP=")+4:line.find(".map(([r,e])")])
+            if f.endswith((".js",".mjs")): t+="\n"+open(os.path.join(racine,f),encoding="utf-8").read()
+    return t
+code=s+lire("js"); s=code+lire("data")
+i=s.find("const EN2=");k=s.find(",EP=[",i);j=s.find(".map(([r,e])",k)
+ex=json.loads(s[i+len("const EN2="):k]); pat=json.loads(s[k+4:j])
 i=s.find("const EN={");j=s.find("};",i);old=set(re.findall(r'"((?:\\.|[^"\\])*)":"',s[i:j+1]))
 P2=[]
 for r,_ in pat:
     try:P2.append(re.compile(r))
     except re.error:pass
-body=s
+body=code
 for a,b in [("const HELP=[","const hNorm="),("const EN2=","\n"),("const EN={","};")]:
     x=body.find(a);y=body.find(b,x+5)
     if x>=0 and y>x: body=body[:x]+body[y:]

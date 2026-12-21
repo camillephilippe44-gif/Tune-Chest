@@ -313,7 +313,7 @@ beta/                          (identique à la racine après déploiement, sauf
 | Taille | Viser < 400 lignes lisibles par fichier ; un fichier = une responsabilité |
 | Dépendances entre dossiers | `features → services/ui/core → data`, jamais l'inverse ; `core/` sans DOM |
 | Événements | Délégation `data-action="..."` + un écouteur par écran à la place des `onclick="fonction()"` |
-| Textes | Français dans le code ; anglais dans `data/i18n-en.js` (une entrée par ligne, tri alphabétique) |
+| Textes | Français dans le code ; anglais dans `data/i18n-en.js` (une entrée par ligne, ordre d'origine, nouvelles entrées à la fin ; voir ADR 0003) |
 | Commentaires | En français, une ligne par fonction (style actuel du projet) |
 | CSS | Variables de `tokens.css` uniquement (pas de couleur en dur) ; classes préfixées par composant (`.grid-…`, `.dg-…`) ; plus de style inline dans les gabarits JS pour le nouveau code |
 | État | Une seule source : `core/state.js`. Les écrans lisent l'état et demandent une modification ; ils n'écrivent pas directement dans `localStorage` |
@@ -414,4 +414,6 @@ Un nouvel ADR est écrit à chaque choix difficile à défaire (outil de build, 
 
 **Étape 1 (CSS)** ✅ faite le 21/12/2026 (6.8 β1, `tc-v577`) : bloc principal de 78 Ko déplacé tel quel dans `beta/css/app.css`, ajouté à la liste `CORE` de `sw.js`. Contrôle : styles calculés et captures d'écran identiques avant / après sur 9 écrans, test de fumée vert.
 
-**Ensuite, étape 2 (données)** : traductions, aide et dictionnaire d'accords dans `data/`, avec une traduction par ligne.
+**Étape 2 (données)** ✅ faite le 21/12/2026 (6.8 β2, `tc-v578`) : `data/i18n-en.js` (3 411 traductions, une par ligne, **ordre conservé** car il départage les remplacements partiels de même longueur), `data/help.js` (aide FR et EN, 83 Ko), `data/dgdb.js` (48 Ko). `index.html` passe de 1,82 à 1,43 Mo. Contrôle : contenu de `EN2`, `EP`, `ESUB`, `HELP`, `HELP_EN`, `DGDB` identique dans le navigateur avant / après ; styles et captures identiques sur 9 écrans en français et en anglais ; un texte non traduit ajouté exprès est bien détecté ; test de fumée vert.
+
+**Ensuite, étape 3 (bibliothèques dans `vendor/`)**, puis l'étape 4 (découpage du script en zones).

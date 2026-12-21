@@ -23,3 +23,7 @@ Environ 350 Ko du script sont des **données**, pas de la logique : traductions 
 - ➕ Les traductions et l'aide peuvent être relues, voire confiées à quelqu'un d'autre, sans toucher au code.
 - ➖ `tools/i18n_check.py` et `tools/check.py` doivent lire plusieurs fichiers.
 - ➖ Trois fichiers de plus à précharger dans `sw.js`.
+
+## Précision à la mise en œuvre (21/12/2026, étape 2)
+
+Les entrées de `EN2` sont **une par ligne, mais dans l'ordre d'origine, pas triées** : l'ordre départage les remplacements partiels de même longueur (`ESUB`), donc un tri aurait pu changer certaines traductions. Les nouvelles entrées s'ajoutent à la fin.
