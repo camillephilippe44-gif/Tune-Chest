@@ -214,3 +214,15 @@ input{text-overflow:ellipsis}::placeholder{color:var(--mut);opacity:1}
 .zlf{display:flex;align-items:center;gap:8px;padding-top:8px}.zlf label{flex:none;margin:0;font-size:var(--fs-m,13.5px);color:var(--mut)}.zlf input{flex:1 1 0;min-width:0;margin:0;font-size:16px;font-weight:700}
 .zcr{padding:8px 0 2px}.zcg{display:flex;gap:2px}.zcg button{flex:1 1 0;min-width:0;min-height:46px;padding:0;font-size:13px;font-weight:700;border-radius:7px;color:var(--mut);overflow:hidden}.zcg button.tp{border-left:2.5px solid var(--fg)}.zcg button.oc{color:var(--fg);background:var(--soft)}.zcg button.p{color:var(--on)}.zcg button.av{flex:0 0 26px;border-style:dashed;margin-right:3px}.zca{display:flex;align-items:center;gap:5px;margin-top:7px}.zca button{flex:none;min-width:42px;min-height:42px;padding:0;font-size:17px}.zca b{flex:1 1 0;min-width:0;text-align:center;font-size:18px}.zca select{flex:none;width:auto;margin:0;min-height:42px;padding:2px 4px;font-size:16px}
 .zlb{font-size:var(--fs-s,12.5px);margin-top:8px}.zst{display:flex;align-items:center;gap:4px;padding:8px 0 0;font-size:var(--fs-m,13.5px);color:var(--mut)}.zst button{flex:none;width:38px;min-height:40px;padding:0;font-size:18px}.zst b{min-width:1.7em;text-align:center;color:var(--fg);font-size:16px}.zst b+button+span{margin-left:auto}
+
+/* 6.9 : lecteur du dictaphone posé en bas (fichiers joints) ; compact = lecture + volume, 🎚 Réglages = tout */
+#zply.zpx{padding:0;max-height:75vh;overflow:auto}
+#zply.zpx .dpl{margin:0;border:0;box-shadow:none;max-height:none;height:auto;background:var(--card)}
+#zply.zpx.dpmini .dpwv,#zply.zpx.dpmini #dpzs,#zply.zpx.dpmini .dpab,#zply.zpx.dpmini .dpadv>:not(.dpvol),#zply.zpx .dptr,#zply.zpx #dprec{display:none!important}
+.zpimp{display:block;margin:6px 0 0;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;text-align:center;cursor:pointer;font-size:var(--fs-m,13.5px)}
+.attw{font-size:var(--fs-m,13.5px)}
+.attl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 4px}
+.attc{display:inline-flex;gap:2px;max-width:100%}
+.attc [data-attp]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.attc [data-attx]{flex:none;padding:6px 9px}
+.attimp{flex:none;cursor:pointer}

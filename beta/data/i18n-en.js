@@ -3420,8 +3420,13 @@ const EN2={
 "Fichier importé":"File imported",
 "Ce fichier n’a pas pu être lu : format audio non reconnu.":"This file could not be read: audio format not recognised.",
 "Impossible d’importer ce fichier (mémoire pleine ?).":"Could not import this file (storage full?).",
-"Fichier audio":"Audio file"
+"Fichier audio":"Audio file",
+"Choisis le fichier sur ton appareil":"Choose the file on your device",
+"Choisis le même fichier dans l’appli Google Drive":"Choose the same file in the Google Drive app",
+"Lire dans le lecteur ReelMate (vitesse, boucle A-B)":"Play in the ReelMate player (speed, A-B loop)",
+"Retirer le fichier":"Remove the file"
 },EP=[
+["^Retirer « (.*?) » \\? Le fichier est supprimé de cet appareil\\.$","Remove “$1”? The file is deleted from this device."],
 ["^Ce fichier fait (\\S+) Mo : il prendra autant de place sur cet appareil\\. L’importer quand même \\?$","This file is $1 MB: it will take as much space on this device. Import it anyway?"],
 ["^(\\S+) erreur\\(s\\), (\\S+) différente\\(s\\)$","$1 error(s), $2 distinct"],
 ["^ligne (\\S+)$","line $1"],
