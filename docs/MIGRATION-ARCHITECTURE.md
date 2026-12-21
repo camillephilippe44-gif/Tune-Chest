@@ -493,4 +493,13 @@ Restent dans `10` : import The Session, recherche par notes, écran allumé (`aw
 
 Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique, 822 globales identiques, **29 gestes réels** (nouvelle chanson, titre, tonalité, recherche, éditeur de paroles, aperçu, mode accords, chanson en grand, accords, transposition, vue, infos, impression, partage, Live, page suivante, choix de chansons d'une setlist) avec données, textes et images identiques avant / après, styles et captures FR/EN, reprise. Le test de fumée crée une chanson et l'affiche en grand.
 
-**Ensuite** : un écran par version de test (Groupe, Enseignement, communauté, outils…).
+**Écran 6 : espace Groupe** ✅ fait le 21/12/2026 (6.9 β12, `tc-v592`). `js/legacy/05-groupe.js` ne contenait que cet espace : déplacé en entier, tel quel, dans `js/features/band/` et **supprimé** ; les 5 fichiers se chargent à sa place exacte (entre les chansons et `06`) :
+- `base.js` : base de l'espace (`BDS`, `vBand`), membres, photo, options, corbeille et journal ;
+- `agenda.js` : notes de répétition, « à revoir », sondages de dates, agenda (`bdEv`), tâches ;
+- `screen.js` : chansons et setlists du groupe, câblage des boutons (`bdWire`), `bdPick` ;
+- `sets.js` : répertoire, sets, collections des membres, morceaux en commun, page d'un set (`zPage`), lecteur en bas d'écran (`zPlay`) ;
+- `free-grid.js` : grille libre d'un set (`zGrid`).
+
+Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique, 822 globales identiques, **31 gestes réels** (créer le groupe, répétition avec date et lieu, sondage, tâche, « mes tâches », nouveau set, morceau libre, grille libre, vues du répertoire, nouvelle chanson, setlists, options, corbeille) avec données et textes identiques avant / après (captures de cet espace variables d'une fois sur l'autre même sans changement), styles et captures FR/EN des autres écrans, reprise. Le test de fumée crée un groupe et une tâche (le faux compte local reçoit le rôle bêta, sans toucher au serveur).
+
+**Ensuite** : un écran par version de test (Enseignement, communauté, outils…).
