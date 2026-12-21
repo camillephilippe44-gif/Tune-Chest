@@ -508,4 +508,10 @@ Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique, 822 globa
 
 Le reste de `06` (malgré son nom) : écrans Live et setlists (`vLive`, `vSetlist`, `slEd`, PDF, impression), navigation (`nav`, `navGo`), les trois espaces, rôles, aide, installation ; à sortir plus tard avec leurs écrans. Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique, 822 globales identiques, **25 gestes réels** (nouvel élève, cours avec date, heure, contenu et devoirs, question, infos, modifier, atelier, agenda, questions) avec données (hors heure d'envoi), textes et images identiques avant / après, styles et captures FR/EN, reprise. Le test de fumée crée un élève et un cours.
 
-**Ensuite** : un écran par version de test (écrans Live et setlists, communauté, outils…).
+**Écran 8 : Live et setlists** ✅ fait le 21/12/2026 (6.9 β14, `tc-v594`). Les écrans restés dans `js/legacy/06-enseignement.js` sont déplacés tels quels dans `js/features/setlists/`, chargés juste avant `06` (même place) :
+- `live-tab.js` : onglet Live (`vLive`) ;
+- `screen.js` : onglet Setlists (`vSetlist`), édition (`slEd`), partage en texte, choix de suites et morceaux (`slPick`), PDF (`slPdf`, `slExport`), impression, plein écran (`slFull`).
+
+Le modèle des setlists (`slLines`, `slSongPick`…) et le mode Live (`lvOpen`) restent dans `js/features/songs/`. `06` ne garde plus que la navigation, les espaces, les rôles, l'aide et l'installation. Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique, 822 globales identiques, **27 gestes réels** (ouvrir, pause, chanson, morceaux, monter, descendre, éditer, renommer, plein écran, A+, mode concert, nouvelle setlist, supprimer, onglet Live, lancer) avec données, textes et images identiques avant / après, styles et captures FR/EN, reprise. Le test de fumée crée une setlist, y ajoute une pause et l'ouvre en plein écran.
+
+**Ensuite** : un écran par version de test (communauté, outils, catalogue…).
