@@ -161,5 +161,6 @@
  "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",
  "ui-rounded,'Arial Rounded MT Bold',Nunito,system-ui,sans-serif",
  ")&&/^(Espace Enseignement|Teaching space)/.test(y[0]))))]),HSW=new Set(",
- ")&&/^(Espace Groupe|Répertoire du groupe|Band (space|repertoire))/.test(y[0]))||(!spOk("
+ ")&&/^(Espace Groupe|Répertoire du groupe|Band (space|repertoire))/.test(y[0]))||(!spOk(",
+ "🇫🇷 Français"
 ]
