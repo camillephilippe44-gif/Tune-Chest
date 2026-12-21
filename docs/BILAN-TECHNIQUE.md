@@ -137,7 +137,7 @@ union all select 'sauvegardes (taille)', pg_size_pretty(coalesce(sum(pg_column_s
 |---|---|---|---|
 | 1 | Exporter le schéma Supabase (tables, RLS, fonctions) dans `supabase/` et le relire | sécurité, personne ne voit les règles aujourd'hui | ½ journée |
 | 2 | ~~Mesurer la base et vérifier la purge des `backups`~~ ✅ fait le 21/12 : 25 Mo, purge à 10 sauvegardes active | — | — |
-| 3 | Journal d'erreurs (gestionnaire global + table `errors`) | voir les plantages, base de l'espace admin | 1 journée |
+| 3 | ~~Journal d'erreurs~~ ✅ 6.7 β2 : capture globale, table `app_errors` (purge à 30 jours), écran Réglages → Administration → 🐞 Journal d'erreurs | — | — |
 | 4 | Alerter si l'enregistrement local échoue (quota) | éviter des pertes silencieuses (risque lointain : plus gros document 149 Ko) | 1 h |
 | 5 | Sortir du fichier ce qui est du contenu : traductions, aide, `DGDB`, CSS | relectures possibles, −30 % de lignes à lire | 1-2 jours |
 | 6 | Supprimer le code mort (2.4) | propreté | 1 h |
