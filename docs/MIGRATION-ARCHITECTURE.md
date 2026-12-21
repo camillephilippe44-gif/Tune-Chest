@@ -514,4 +514,12 @@ Le reste de `06` (malgré son nom) : écrans Live et setlists (`vLive`, `vSetlis
 
 Le modèle des setlists (`slLines`, `slSongPick`…) et le mode Live (`lvOpen`) restent dans `js/features/songs/`. `06` ne garde plus que la navigation, les espaces, les rôles, l'aide et l'installation. Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique, 822 globales identiques, **27 gestes réels** (ouvrir, pause, chanson, morceaux, monter, descendre, éditer, renommer, plein écran, A+, mode concert, nouvelle setlist, supprimer, onglet Live, lancer) avec données, textes et images identiques avant / après, styles et captures FR/EN, reprise. Le test de fumée crée une setlist, y ajoute une pause et l'ouvre en plein écran.
 
-**Ensuite** : un écran par version de test (communauté, outils, catalogue…).
+**Écran 9 : communauté** ✅ fait le 21/12/2026 (6.9 β15, `tc-v595`). Les écrans de la communauté, pris au milieu de `js/legacy/12-comptes-communaute.js`, sont déplacés tels quels dans `js/features/community/`, chargés juste après `12` :
+- `musicians.js` : onglet Musiciens (`vMus`), catalogue d'un musicien (`musOne`), imports, index alphabétique (`azMount`), ajout à un groupe ou un élève (`mbAdd`) ;
+- `sessions.js` : sessions et concerts (`vSes`), régions, carte (`miniMap`, `agdMap`), agenda (`vAgd`, `agdOne`), `pickMusician` ;
+- `session-rep.js` : répertoire officiel (`vOff`), annonces (`agdPosts`), lieu (`geoFind`), fiche d'une session (`sesEdit`, `sesOne`) ;
+- `messages.js` : messagerie (`vMsg`, `msgThread`, `msgLoad`), musiciens bloqués.
+
+Restent dans `12` : profils, compte, réglages, moteur des documents partagés (`sh…`, utilisé par Groupe, Enseignement, setlists), photos, push, import MusicXML, versions de la communauté, synchro, boîte de réception. Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique (sauf `DIC`, connu), 822 globales identiques, **16 gestes réels avec un faux Supabase** (faux musiciens, sessions, concert, message ; tuiles de carte bloquées) : Musiciens, un musicien, un morceau, Sessions, une session, Agenda, carte, une date, Messages, une conversation, avec données, textes et images identiques avant / après ; synchro entre deux appareils identique (mêmes requêtes) ; styles et captures FR/EN, reprise. Le test de fumée ouvre les 4 onglets de la communauté (hors connexion).
+
+**Ensuite** : un écran par version de test (outils, catalogue, ajout de morceaux…).
