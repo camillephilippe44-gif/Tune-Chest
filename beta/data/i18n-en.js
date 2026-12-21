@@ -3424,7 +3424,8 @@ const EN2={
 "Choisis le fichier sur ton appareil":"Choose the file on your device",
 "Choisis le même fichier dans l’appli Google Drive":"Choose the same file in the Google Drive app",
 "Lire dans le lecteur ReelMate (vitesse, boucle A-B)":"Play in the ReelMate player (speed, A-B loop)",
-"Retirer le fichier":"Remove the file"
+"Retirer le fichier":"Remove the file",
+"⏳ Préparation du lecteur…":"⏳ Preparing the player…"
 },EP=[
 ["^Retirer « (.*?) » \\? Le fichier est supprimé de cet appareil\\.$","Remove “$1”? The file is deleted from this device."],
 ["^Ce fichier fait (\\S+) Mo : il prendra autant de place sur cet appareil\\. L’importer quand même \\?$","This file is $1 MB: it will take as much space on this device. Import it anyway?"],
