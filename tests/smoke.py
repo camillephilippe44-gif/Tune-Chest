@@ -2,7 +2,7 @@
 """Test de fumée de ReelMate : ouvre l'appli dans un navigateur sans écran et vérifie qu'elle ne plante pas.
 Scénario (données fictives, aucun appel à Supabase) :
   1. ouverture sans erreur ;  2. chaque écran connu de show() ;  3. création d'un morceau, rechargement, il est toujours là ;
-  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori), création d'une suite, éditeur de partition (note montée, enregistrée) partition plein écran, nouvelle chanson affichée en grand, groupe créé avec une tâche ;  5. hors ligne : l'appli s'ouvre depuis le cache.
+  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori), création d'une suite, éditeur de partition (note montée, enregistrée) partition plein écran, nouvelle chanson affichée en grand, groupe créé avec une tâche, élève créé avec un cours ;  5. hors ligne : l'appli s'ouvre depuis le cache.
 Usage : python3 tests/smoke.py [dossier]   (dossier = beta par défaut ; « . » pour la version publique)
 Prérequis (CI seulement, rien n'est publié avec l'appli) : pip install playwright && python3 -m playwright install chromium
 En local avec Chrome déjà installé : SMOKE_CHANNEL=chrome python3 tests/smoke.py"""
@@ -144,6 +144,17 @@ def main():
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,["Tâche du test"],true]': err.append(f"[gestes groupe] attendu un groupe créé avec une tâche visible ; obtenu {r}")
         else: print("  ✓ groupe : création du groupe, ajout d'une tâche, affichage")
+
+        etape[0] = "gestes dans l'espace Enseignement"
+        try:
+            page.evaluate("()=>{ROLES[meUid()]={beta:1};tab='crs';show()}"); page.wait_for_timeout(300)
+            page.fill("#crn", "Élève du test"); page.click("#crc"); page.wait_for_timeout(300)
+            page.click("#crnl"); page.wait_for_timeout(300)
+            page.fill("#clt", "Cours du test"); page.click("#clok"); page.wait_for_timeout(300)
+            r = page.evaluate("()=>{const L=(S.studs||[]).find(x=>x.name==='Élève du test');const ok=JSON.stringify([!!L,L?L.les.map(x=>x.ti):null,document.getElementById('v').innerText.includes('Cours du test')]);if(L)S.studs.splice(S.studs.indexOf(L),1);CR.cur=-1;delete ROLES[meUid()];save();tab='cat';show();return ok}")
+        except Exception as e: r = "ERR " + str(e).splitlines()[0]
+        if r != '[true,["Cours du test"],true]': err.append(f"[gestes enseignement] attendu un élève créé avec un cours visible ; obtenu {r}")
+        else: print("  ✓ enseignement : nouvel élève, nouveau cours, affichage")
 
         etape[0] = "hors ligne"
         page.evaluate("navigator.serviceWorker && navigator.serviceWorker.ready.then(()=>1)")

@@ -502,4 +502,10 @@ Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique, 822 globa
 
 Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique, 822 globales identiques, **31 gestes réels** (créer le groupe, répétition avec date et lieu, sondage, tâche, « mes tâches », nouveau set, morceau libre, grille libre, vues du répertoire, nouvelle chanson, setlists, options, corbeille) avec données et textes identiques avant / après (captures de cet espace variables d'une fois sur l'autre même sans changement), styles et captures FR/EN des autres écrans, reprise. Le test de fumée crée un groupe et une tâche (le faux compte local reçoit le rôle bêta, sans toucher au serveur).
 
-**Ensuite** : un écran par version de test (Enseignement, communauté, outils…).
+**Écran 7 : espace Enseignement** ✅ fait le 21/12/2026 (6.9 β13, `tc-v593`). Le début de `js/legacy/06-enseignement.js` (lignes 1-67) est déplacé tel quel dans `js/features/teach/`, chargé juste avant `06` (même place) :
+- `students.js` : élèves (`CRS`), liste (`vCrs`), fiche d'un élève (`crOne`), infos (`crInfo`) ;
+- `lessons.js` : éditeur d'un cours (`crLes`), agenda des cours (`vCrl`), questions (`vCrq`).
+
+Le reste de `06` (malgré son nom) : écrans Live et setlists (`vLive`, `vSetlist`, `slEd`, PDF, impression), navigation (`nav`, `navGo`), les trois espaces, rôles, aide, installation ; à sortir plus tard avec leurs écrans. Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique, 822 globales identiques, **25 gestes réels** (nouvel élève, cours avec date, heure, contenu et devoirs, question, infos, modifier, atelier, agenda, questions) avec données (hors heure d'envoi), textes et images identiques avant / après, styles et captures FR/EN, reprise. Le test de fumée crée un élève et un cours.
+
+**Ensuite** : un écran par version de test (écrans Live et setlists, communauté, outils…).

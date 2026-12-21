@@ -2,7 +2,7 @@
 
 > Carte **à jour** du code. À modifier dans la même PR que tout changement de structure.
 > Où l'on va : [MIGRATION-ARCHITECTURE.md](MIGRATION-ARCHITECTURE.md). Pourquoi : [adr/](adr/).
-> Étapes de migration faites : **0** (filet de sécurité), **1** (CSS, 6.8 β1) **2** (données, 6.8 β2) et **3** (bibliothèques dans `vendor/`, 6.8 β3). **4** (script découpé dans `js/legacy/`, 6.9 β4) **5** (logique pure dans `js/core/`, testée, 6.9 β5) et **6** (accès aux données dans `js/services/`, registre des clés de stockage, 6.9 β6). **7** en cours (écrans un par un dans `js/features/` : grilles 6.9 β7, diagrammes 6.9 β8, suites 6.9 β9, partitions 6.9 β10, chansons 6.9 β11, Groupe 6.9 β12).
+> Étapes de migration faites : **0** (filet de sécurité), **1** (CSS, 6.8 β1) **2** (données, 6.8 β2) et **3** (bibliothèques dans `vendor/`, 6.8 β3). **4** (script découpé dans `js/legacy/`, 6.9 β4) **5** (logique pure dans `js/core/`, testée, 6.9 β5) et **6** (accès aux données dans `js/services/`, registre des clés de stockage, 6.9 β6). **7** en cours (écrans un par un dans `js/features/` : grilles 6.9 β7, diagrammes 6.9 β8, suites 6.9 β9, partitions 6.9 β10, chansons 6.9 β11, Groupe 6.9 β12, Enseignement 6.9 β13).
 
 ## Vue d'ensemble
 
@@ -47,7 +47,7 @@ flowchart LR
 | `vendor/README.md` | Liste des bibliothèques, versions, licences |
 | `qr.svg`, icônes | Images |
 
-Ordre de chargement en fin de `<body>` : `data/i18n-en.js`, `data/help.js`, `data/dgdb.js`, puis `js/core/sync-merge.js`, `chords.js`, `grid-model.js`, `storage.js`, puis `js/services/supabase.js`, `sync.js`, `backups.js`, `members.js`, puis `js/legacy/00-version.js` … `03-echanges-ceili.js`, `js/features/songs/setlists.js`, `live.js`, `lyrics.js`, `screen.js`, `js/features/band/base.js`, `agenda.js`, `screen.js`, `sets.js`, `free-grid.js`, `js/legacy/06-enseignement.js` … `09-stylet-accords.js`, `js/features/diagrams/strip.js`, `editor.js`, `js/legacy/10-grilles-partitions.js`, `js/features/grids/display.js`, `editor.js`, `screen.js`, `manage.js`, `js/features/sets/helpers.js`, `view.js`, `screen.js`, `js/features/scores/full.js`, `editor.js`, puis `js/legacy/11-beta-admin.js` … `99-demarrage.js` (scripts classiques, mêmes noms globaux qu'avant).
+Ordre de chargement en fin de `<body>` : `data/i18n-en.js`, `data/help.js`, `data/dgdb.js`, puis `js/core/sync-merge.js`, `chords.js`, `grid-model.js`, `storage.js`, puis `js/services/supabase.js`, `sync.js`, `backups.js`, `members.js`, puis `js/legacy/00-version.js` … `03-echanges-ceili.js`, `js/features/songs/setlists.js`, `live.js`, `lyrics.js`, `screen.js`, `js/features/band/base.js`, `agenda.js`, `screen.js`, `sets.js`, `free-grid.js`, `js/features/teach/students.js`, `lessons.js`, `js/legacy/06-enseignement.js` … `09-stylet-accords.js`, `js/features/diagrams/strip.js`, `editor.js`, `js/legacy/10-grilles-partitions.js`, `js/features/grids/display.js`, `editor.js`, `screen.js`, `manage.js`, `js/features/sets/helpers.js`, `view.js`, `screen.js`, `js/features/scores/full.js`, `editor.js`, puis `js/legacy/11-beta-admin.js` … `99-demarrage.js` (scripts classiques, mêmes noms globaux qu'avant).
 
 ## Carte du code (`js/legacy/`, étape 4)
 
@@ -76,7 +76,9 @@ Le script principal est découpé **tel quel** en scripts classiques, chargés d
 | `../features/band/screen.js` | Groupe : chansons et setlists du groupe, câblage des boutons | `bdSg`, `bdSl`, `bdWire` |
 | `../features/band/sets.js` | Groupe : sets, répertoire, collections, page d'un set, lecteur | `bdRp`, `zPage`, `zPlay` |
 | `../features/band/free-grid.js` | Groupe : grille libre d'un set | `zGrid`, `zSheet` |
-| `06-enseignement.js` | Espace 🎓 Enseignement, espaces | `SPACE`, `isAdmin` |
+| `../features/teach/students.js` | Enseignement : élèves, liste, fiche d'un élève, infos (chargé juste avant `06`) | `CRS`, `vCrs`, `crOne`, `crInfo` |
+| `../features/teach/lessons.js` | Enseignement : éditeur d'un cours, agenda des cours, questions | `crLes`, `vCrl`, `vCrq` |
+| `06-enseignement.js` | Écrans Live et setlists, navigation, les trois espaces, rôles, aide, installation | `vSetlist`, `nav`, `SPACE`, `isAdmin`, `vHelp` |
 | `07-catalogue.js` | Révision espacée, catalogue, fiches morceaux, liens d'écoute | `vCat`, `find`, `lnkPanel` |
 | `08-abc-recherche.js` | Transposition, bases de recherche, grille automatique, accords habituels, clavier | `autoGrid`, `chHabits`, `gPal`, `transChord` |
 | `09-stylet-accords.js` | Stylet, impression, versions The Session, sélection multiple | `openPrint`, `openVers` |
