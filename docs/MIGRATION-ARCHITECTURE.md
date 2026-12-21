@@ -1,0 +1,415 @@
+# Migration de l'architecture de ReelMate
+
+> Dossier de préparation, 21/12/2026, sur la version 6.7 (`tc-v576`). Mesures faites sur `beta/index.html`.
+> Décisions associées : [docs/adr/](adr/). Rien n'est encore migré : ce document décrit **où l'on va et dans quel ordre**.
+
+## Sommaire
+
+1. [Audit de l'existant](#1-audit-de-lexistant)
+2. [Architecture cible : options et recommandation](#2-architecture-cible--options-et-recommandation)
+3. [Plan de migration incrémental](#3-plan-de-migration-incrémental)
+4. [Structure de fichiers cible](#4-structure-de-fichiers-cible)
+5. [Stratégie de tests et de vérification](#5-stratégie-de-tests-et-de-vérification)
+6. [Documentation à produire](#6-documentation-à-produire)
+7. [Prochaine étape à faire maintenant](#7-prochaine-étape-à-faire-maintenant)
+
+---
+
+## 1. Audit de l'existant
+
+### 1.1 Portrait chiffré
+
+| Élément | Mesure |
+|---|---|
+| `beta/index.html` | **1,90 Mo**, un seul fichier : HTML, CSS et JS |
+| Script principal (inline) | **1,81 Mo**, ~5 050 lignes très longues (≈ 360 caractères / ligne) |
+| Fonctions | ~810 `function` + ~800 fonctions fléchées nommées |
+| Déclarations de premier niveau (`const` / `let` / `var`) | > 1 400, toutes dans la portée globale |
+| CSS | 1 bloc principal de **78 Ko** + ~10 petits blocs, plus du CSS dans des chaînes JS (`GCSS`, `DGCSS`…) |
+| Traductions anglaises `EN2` | **257 Ko sur une seule ligne** (ligne 3572 du script) |
+| Aide `HELP` (FR + EN) | 45 Ko (lignes 1429 à 1510) |
+| Dictionnaire d'accords `DGDB` (d'après chords-db, MIT) | 48 Ko sur une ligne |
+| Gestionnaires `onclick="…"` dans le HTML généré | **658** |
+| `innerHTML` | 392 |
+| `addEventListener` | 221 |
+| `catch(e){}` vides | 457 |
+| `setInterval` | 17 (synchro 1 min, boîte de réception 1 min, sessions 45 s…) |
+| Appels Supabase `sbF(` | 115, dispersés dans tout le code |
+| Clés `localStorage` `tc_*` | ~60, lues et écrites un peu partout |
+| Dépendances | `abcjs` 6.2.3 (CDN, MIT), `lame.min.js` (LGPL, voir `LICENSE-lame.txt`), `qrcode.min.js` (MIT) |
+
+### 1.2 Carte du monolithe (ordre réel dans le script)
+
+Le code est déjà grossièrement rangé par zones, ce qui rend un découpage mécanique possible :
+
+| Lignes (≈) | Zone | Repères |
+|---|---|---|
+| 1 – 130 | Démarrage, journal d'erreurs, état `S`, `save`, `toast` | `errLog`, `save`, `toast` |
+| 130 – 860 | Enregistreur, audio, lecteur | `recStart` |
+| 860 – 1430 | Navigation et écrans | `show` |
+| 1430 – 1510 | Aide FR/EN (données) | `HELP` |
+| 1510 – 2240 | Morceaux, fiches, ABC | |
+| 2240 – 2840 | Grilles d'accords et diagrammes | `gridHtml`, `dgParse`, `DGDB`, `dgEditor`, `openGrid`, `vGrid`, `chordEvsG` |
+| 2840 – 3570 | Sets, impression, réglages, statistiques | `vSets`, `stPing` |
+| 3570 – 3600 | Traductions (données + moteur) | `EN2`, `EP`, `trNode`, `cfm` |
+| 3600 – 3940 | Administration | `admBox`, `openAdmin` |
+| 3940 – 4500 | Comptes, Supabase, partage, communauté, sessions, synchro | `cGet`, `sbF`, `cloudUp`, `shSyncAll`, `vSes`, `msgLoad`, `merge3`, `syncNow`, `inboxCheck` |
+| 4500 – 5055 | Profils, amis, gestionnaires globaux | `pseudoRow` |
+
+### 1.3 Dette technique
+
+- **Monolithe** : tout changement, même d'une ligne d'aide, modifie le même fichier de 1,9 Mo. Deux contributeurs ou deux agents IA se marchent dessus, et une PR n'est lisible que par son diff ligne à ligne.
+- **Lignes géantes** : `EN2` et `DGDB` tiennent chacun sur une ligne de 50 à 257 Ko. Ajouter une traduction produit un diff de 257 Ko, impossible à relire et source de conflits garantis.
+- **Couplage HTML / CSS / JS** : l'interface est fabriquée par gabarits de chaînes (`innerHTML`) qui mêlent structure, style inline et gestionnaires `onclick="fonction()"`. Les 658 `onclick` obligent les fonctions à rester **globales**, ce qui bloque un passage direct aux modules ES.
+- **État global diffus** : l'objet `S` (données utilisateur) plus ~60 clés `localStorage` et des dizaines de variables globales d'interface (`tab`, `SPACE`, `LANG`…) sont lus et écrits depuis n'importe où. Aucun point unique ne dit « voici l'état de l'appli ».
+- **Accès serveur dispersé** : 115 appels `sbF` répartis dans les écrans, sans couche d'accès aux données. Un changement de table oblige à chercher partout.
+- **Erreurs avalées** : 457 `catch(e){}` vides. Le journal d'erreurs (6.7) capte les plantages globaux, pas ces erreurs silencieuses.
+- **Pas de tests automatiques** du comportement : `tools/check.py` vérifie la syntaxe, les versions et les traductions, pas le fonctionnement.
+
+### 1.4 Points de friction (maintien en condition opérationnelle et nouvelles fonctions)
+
+| Friction | Conséquence |
+|---|---|
+| Fichier unique | Conflits Git systématiques dès 2 contributeurs ; relecture de PR difficile |
+| Portée globale unique | Un nom réutilisé (`timer`, `b`, `L`…) casse une autre zone sans erreur visible |
+| Fonctions appelées par `onclick` en chaîne | Renommer une fonction ne provoque aucune erreur de syntaxe : la panne n'apparaît qu'au clic |
+| Pas de test de comportement | Une régression (ex. fusion de synchro) n'est vue que par un utilisateur |
+| Données dans le code | Traduire, corriger l'aide ou enrichir le dictionnaire d'accords = toucher au code de l'appli |
+| Agents IA | Un agent doit charger un fichier de 1,9 Mo pour une petite tâche : il perd le contexte ou modifie trop large |
+
+### 1.5 Ce qui marche bien et qu'il faut garder
+
+- Aucun build, aucune dépendance npm : on modifie un fichier, on recharge, c'est en ligne.
+- PWA hors ligne fiable : service worker « réseau d'abord, cache en secours », un cache par version (`tc-vNNN`, préfixe `b-` pour la beta).
+- Double environnement `beta/` → racine avec `tools/deploy.sh`, versions `APPV` / `APPL` / `VMAP`.
+- CI rapide (< 1 min) et branche `main` protégée (PR + 1 validation + `verifier`).
+
+---
+
+## 2. Architecture cible : options et recommandation
+
+### 2.1 Options comparées
+
+| Critère | **A. Scripts classiques découpés** (même portée globale) | **B. Modules ES natifs, sans build** | **C. Build statique (esbuild ou Vite)** | **D. Framework léger (Preact / Svelte)** |
+|---|---|---|---|---|
+| Principe | `<script src>` par zone, dans l'ordre actuel | `<script type="module">`, `import` / `export` | Sources en modules, un bundle généré, publié par CI | Réécriture en composants |
+| Outils à installer | Aucun | Aucun | Node + esbuild/Vite, étape de build | Node + framework + build |
+| Coût de migration | **Très faible** (copier-coller de lignes) | Moyen, **zone par zone** | Moyen + mise en place du build et du déploiement | **Très élevé** (réécriture) |
+| Risque pour la prod | Faible | Faible si progressif | Moyen (ce qui tourne ≠ ce qu'on édite) | Élevé |
+| GitHub Pages | ✅ tel quel | ✅ tel quel | ✅ mais via un artefact construit en CI | ✅ via build |
+| PWA / hors ligne | ✅ (liste de fichiers à précharger) | ✅ (idem) | ✅ (moins de fichiers) | ✅ |
+| `deploy.sh` actuel | Copie de dossiers en plus | Copie de dossiers en plus | Remplacé par un build + publication | Remplacé |
+| Isolation du code | ❌ toujours globale | ✅ portée par module | ✅ | ✅ |
+| Tests unitaires | Difficiles | ✅ `node --test`, sans dépendance | ✅ | ✅ |
+| Performance | ≈ actuelle | ≈ actuelle (HTTP/2, cache SW) | Meilleure (minification) | Variable |
+| Licence LGPL de `lame` | ✅ fichier séparé | ✅ fichier séparé | ⚠️ ne pas l'intégrer au bundle | ⚠️ idem |
+| Accessible à Camille et aux agents IA | ✅ | ✅ | ⚠️ « ce n'est pas le fichier qu'on modifie qui tourne » | ❌ |
+
+### 2.2 Recommandation : **B, modules ES natifs sans build, atteints en passant par A**
+
+1. **Étape de transition A** : découper mécaniquement le monolithe en scripts classiques, sans changer une ligne de logique. Les scripts classiques partagent la même portée globale (fonctions **et** `const` / `let` de premier niveau). Le comportement est donc identique, et on obtient tout de suite des fichiers séparés, des diffs lisibles et des PR par zone.
+2. **Cible B** : convertir ensuite chaque zone en module ES (`export` explicites), en commençant par la logique pure (synchro, accords, grilles), qui devient testable avec `node --test` **sans aucune dépendance npm**.
+3. **C reste une option ultérieure** (voir [ADR 0002](adr/0002-modules-es-sans-build.md)), seulement si des mesures montrent un besoin réel : temps de premier chargement, nombre de fichiers > 60, minification.
+4. **D est écartée** : réécrire 1,8 Mo de logique éprouvée pour un gain de structure que B apporte aussi n'est pas justifié ([ADR 0001](adr/0001-rester-statique-sans-framework.md)).
+
+**Pourquoi B ?** Pas de build signifie que ce qui tourne est exactement ce qu'on édite. GitHub Pages, `deploy.sh`, le double environnement et la PWA restent identiques. Safari iOS gère les modules ES depuis iOS 11. Le coût est étalé sur des PR courtes et réversibles. Et on reste fidèle à l'esprit du projet : simple, lisible, modifiable par un non-développeur aidé d'une IA.
+
+### 2.3 Vue d'ensemble cible
+
+```mermaid
+flowchart TB
+  subgraph Page["index.html (squelette)"]
+    HTML[Structure HTML statique]
+  end
+  subgraph CSS["css/"]
+    T[tokens.css] --> B[base.css] --> C[composants/*.css]
+  end
+  subgraph JS["js/"]
+    BOOT[boot.js] --> CORE
+    subgraph CORE["core/ : sans DOM, testable"]
+      ST[state.js] --- STO[storage.js]
+      I18N[i18n.js] --- ERR[errors.js]
+    end
+    subgraph SVC["services/ : accès serveur"]
+      SB[supabase.js] --> SY[sync.js]
+      SB --> COM[community.js]
+      SB --> STAT[stats.js]
+    end
+    subgraph FEAT["features/ : écrans"]
+      TU[tunes] --- SE[sets] --- GR[grids] --- DG[diagrams]
+      PL[player] --- REC[recorder] --- SES[sessions] --- ADM[admin]
+    end
+    subgraph UI["ui/ : briques d'interface"]
+      NAV[nav] --- MOD[modal] --- TOA[toast]
+    end
+    FEAT --> SVC
+    FEAT --> UI
+    FEAT --> CORE
+    SVC --> CORE
+  end
+  subgraph DATA["data/ : contenu, pas de logique"]
+    EN[i18n-en.js] --- HE[help.js] --- DB[dgdb.js]
+  end
+  subgraph VENDOR["vendor/ : bibliothèques tierces, licences"]
+    LAME[lame.min.js] --- QR[qrcode.min.js]
+  end
+  CORE --> DATA
+  FEAT --> VENDOR
+  SW[sw.js : précharge toute la liste] -.cache.-> Page & CSS & JS & DATA & VENDOR
+```
+
+**Règle de dépendance** : `features` → `services` / `ui` / `core` → `data`. Jamais l'inverse. `core/` ne touche pas au DOM : c'est ce qui le rend testable dans Node.
+
+---
+
+## 3. Plan de migration incrémental
+
+### 3.1 Flux d'une étape
+
+```mermaid
+flowchart LR
+  A[Branche] --> B[Changement d'une seule zone] --> C[check.py + test de fumée] --> D[PR relue et validée]
+  D --> E[main → /beta/ en ligne] --> F[Test iPhone beta 1-3 jours]
+  F -->|OK| G[Déploiement public sur demande de Camille]
+  F -->|Souci| H[git revert de la PR → beta rétablie]
+```
+
+Chaque étape :
+- ne touche qu'à `beta/`, la racine n'est copiée qu'au déploiement public ;
+- incrémente `APPV` (index.html **et** `sw.js`) et `APPL` (« 6.8 β1 », « 6.8 β2 »…) ;
+- est annulable par un simple `git revert` de sa PR ;
+- **ne change aucun comportement visible**, sauf mention contraire.
+
+### 3.2 Les étapes
+
+| # | Étape | Contenu | Coexistence ancien / nouveau | Fichiers d'outillage touchés | Risque |
+|---|---|---|---|---|---|
+| **0** | **Filet de sécurité** | Test de fumée automatique (ouvrir l'appli, parcourir les onglets, aucune erreur console) ; `check.py` capable de lire plusieurs fichiers ; carte de l'architecture actuelle | Rien ne bouge dans l'appli | `check.py`, workflow CI | Nul |
+| **1** | **CSS** | Bloc principal de 78 Ko → `css/app.css` (un seul fichier, contenu identique) | `<link>` à la place du `<style>` ; petits blocs restés en place | `sw.js` (liste), `deploy.sh` | Faible |
+| **2** | **Données** | `EN2`/`EP` → `data/i18n-en.js` (**une entrée par ligne**), `HELP` → `data/help.js`, `DGDB` → `data/dgdb.js` (en-tête de licence chords-db) | Scripts classiques chargés **avant** le script principal, mêmes noms globaux | `i18n_check.py`, `check.py`, `sw.js`, `deploy.sh` | Faible |
+| **3** | **Vendors** | `lame.min.js`, `qrcode.min.js` → `vendor/` avec leurs licences | Anciens chemins gardés une version (redirection impossible sur Pages : on met à jour les références) | `sw.js`, `deploy.sh` | Faible |
+| **4** | **Découpage mécanique du JS** (option A) | Script principal → `js/legacy/01-boot.js` … `js/legacy/11-profils.js` selon la carte du §1.2, **coupé aux mêmes lignes, sans aucune modification** | Scripts classiques chargés dans le même ordre, à la fin du `<body>` comme aujourd'hui | `check.py` (`node --check` par fichier), `sw.js`, `deploy.sh` | Moyen (voir §3.4) |
+| **5** | **Premiers modules ES** : logique pure | `merge3` → `js/core/sync-merge.js` ; `dgParse`/`dgName`/`dgVoicings` → `js/features/diagrams/chords.js` ; `chSh`/`chMk`/`gridParts` → `js/features/grids/grid-model.js`. **Tests `node --test`** | Le module s'expose aussi sur `window` (« pont ») tant que l'ancien code l'appelle globalement | `check.py` lance les tests | Faible |
+| **6** | **Couche de données** | `sbF` + appels Supabase regroupés par domaine dans `js/services/*.js` ; clés `tc_*` déclarées dans `js/core/storage.js` | Pont `window` ; les écrans migrent un par un | — | Moyen |
+| **7** | **Écrans en modules** | Une PR par écran (grilles, diagrammes, sets, communauté, admin…). `onclick="…"` remplacés par délégation (`data-action`) **dans l'écran touché uniquement** | `js/legacy/` diminue à chaque PR | — | Moyen, isolé par écran |
+| **8** | **CSS structuré** | `app.css` → `tokens.css` + `base.css` + `components/*.css` ; CSS des chaînes JS (`GCSS`, `DGCSS`) sorti dans des fichiers | Ordre de chargement conservé | `sw.js` | Faible |
+| **9** | **Fin de transition** | `js/legacy/` vide et supprimé, pont `window` retiré, `index.html` = squelette | — | Docs | Faible |
+| (10) | **Optionnel : build** | esbuild pour minifier, seulement si les mesures le justifient (nouvel ADR) | — | CI, `deploy.sh` | À évaluer |
+
+Les étapes 1, 2 et 3 sont indépendantes et peuvent être faites dans n'importe quel ordre. Les étapes 5 et suivantes peuvent avancer en parallèle **par zone**, une personne par zone.
+
+### 3.3 Impacts sur l'outillage
+
+**`sw.js` (cache PWA).** La liste `CORE` doit contenir **tous** les fichiers locaux chargés au démarrage. Sinon, au premier lancement hors ligne après une mise à jour, l'appli s'ouvre incomplète. Deux règles :
+- `check.py` vérifie que chaque `<script src>` / `<link href>` local de `index.html` (et chaque `import` d'un module) figure dans `CORE` ;
+- le nom de cache par version (`tc-vNNN`) reste la garantie que tous les fichiers d'une même version sont préchargés ensemble (`cache.addAll` est atomique) : pas de mélange de versions hors ligne.
+
+```js
+// sw.js, à terme : la liste vient d'un seul endroit, vérifié par check.py
+const CORE=["./","index.html","manifest.webmanifest","icon-192-3.png","icon-512-3.png","apple-touch-icon-3.png","qr.svg",
+  "css/app.css","data/i18n-en.js","data/help.js","data/dgdb.js","vendor/lame.min.js",
+  "js/legacy/01-boot.js" /* … */];
+```
+
+**`tools/deploy.sh`.** Il copie aujourd'hui une liste de fichiers. Il doit copier des **dossiers** et supprimer à la racine ce qui a disparu de `beta/`, tout en gardant les icônes et le manifeste propres à chaque environnement :
+
+```sh
+# Copie beta/ → racine, sauf ce qui est propre à chaque environnement
+for d in css js data vendor; do
+  [ -d "beta/$d" ] && rm -rf "$d" && cp -R "beta/$d" "$d"
+done
+for f in index.html sw.js qr.svg LICENSE-lame.txt LICENSE-chords-db.txt; do cp "beta/$f" "$f"; done
+```
+
+**`tools/check.py`.** Évolutions :
+- `node --check` sur chaque fichier `.js` de `beta/` (modules : `node --input-type=module --check` ou extension `.mjs`) ;
+- `APPV` / `APPL` / `VMAP` : lus dans `index.html` tant qu'ils y sont, puis dans `js/core/version.js` ;
+- liste `CORE` de `sw.js` = fichiers réellement chargés (voir plus haut) ;
+- racine = beta pour tous les fichiers copiés (après un déploiement) ;
+- lancement de `node --test tests/` (étape 5).
+
+**`tools/i18n_check.py`.** Il lit le texte de `index.html` : il doit lire tous les `.js` et `.html` de `beta/`, et le dictionnaire `EN2` dans `data/i18n-en.js`.
+
+**GitHub Actions.** Même job `verifier` (Node 22 + Python 3.12 déjà installés). À l'étape 0, on ajoute le test de fumée (§5.2). Il reste le contrôle requis par la protection de `main`.
+
+**`manifest.webmanifest`.** Aucun changement : il reste propre à chaque environnement (non copié par `deploy.sh`), `start_url` et `scope` à `./`.
+
+**Licences.** `data/dgdb.js` garde en tête la mention « d'après chords-db, licence MIT, voir LICENSE-chords-db.txt ». `lame.min.js` (LGPL) reste un **fichier séparé et remplaçable**, jamais fusionné avec notre code. C'est une condition de la LGPL et une raison de plus de ne pas faire de bundle ([ADR 0004](adr/0004-bibliotheques-tierces-separees.md)).
+
+### 3.4 Piège principal de l'étape 4 (découpage mécanique)
+
+Dans **un seul** script, les déclarations `function` sont remontées (*hoisting*) : le code de la ligne 30 peut appeler une fonction définie à la ligne 4 000. Une fois le script découpé, une fonction du fichier 9 **n'existe pas encore** quand le fichier 1 s'exécute.
+
+- Ce n'est un problème que pour le code exécuté **immédiatement au chargement** (initialisations de premier niveau, `setTimeout(…, 0)` exclus), pas pour les fonctions appelées plus tard par un clic ou un minuteur.
+- **Méthode** : déplacer les appels d'initialisation de premier niveau dans `js/legacy/99-start.js`, chargé en dernier, **avant** de couper le reste. Puis vérifier avec le test de fumée (aucune `ReferenceError` au démarrage).
+- Les scripts découpés restent **sans `defer`, à la fin du `<body>`**, là où se trouve le script actuel (tout le HTML est alors déjà analysé) : on ne change pas le moment d'exécution.
+
+---
+
+## 4. Structure de fichiers cible
+
+### 4.1 Arborescence
+
+```
+beta/                          (identique à la racine après déploiement, sauf icônes et manifeste)
+├── index.html                 squelette HTML, <link> CSS, <script> dans l'ordre
+├── sw.js                      service worker : liste CORE, cache tc-vNNN
+├── manifest.webmanifest       propre à chaque environnement (non copié)
+├── icon-*.png, apple-touch-icon-*.png, icon.svg, qr.svg
+├── LICENSE-chords-db.txt, LICENSE-lame.txt
+├── css/
+│   ├── tokens.css             variables : couleurs, espacements, tailles, rayons, thèmes
+│   ├── base.css               reset, typographie, mise en page générale
+│   └── components/            un fichier par brique : card.css, modal.css, nav.css, grid.css, diagram.css…
+├── data/                      contenu pur, aucune logique
+│   ├── i18n-en.js             EN2 (une entrée par ligne) + EP (motifs)
+│   ├── help.js                rubriques d'aide FR et EN
+│   └── dgdb.js                positions d'accords (d'après chords-db, MIT)
+├── vendor/
+│   ├── lame.min.js            encodeur MP3 (LGPL), fichier séparé
+│   └── qrcode.min.js          QR codes (MIT)
+├── js/
+│   ├── boot.js                point d'entrée : charge l'état, lance l'écran, branche les minuteurs
+│   ├── core/                  aucun accès au DOM → testable avec node --test
+│   │   ├── version.js         APPV, APPL, VMAP
+│   │   ├── state.js           état S, lecture, sauvegarde, notifications de changement
+│   │   ├── storage.js         registre des clés tc_*, lecture/écriture localStorage, quota
+│   │   ├── sync-merge.js      fusion à trois (merge3)
+│   │   ├── i18n.js            moteur de traduction (trNode, EN2/EP)
+│   │   └── errors.js          journal d'erreurs (errLog, file d'attente)
+│   ├── services/              tout ce qui parle au réseau
+│   │   ├── supabase.js        sbF, session, jeton
+│   │   ├── sync.js            syncNow, cloudUp, sauvegardes
+│   │   ├── community.js       amis, messages, partages, catalogues
+│   │   ├── sessions.js        sessions, répertoires, présences
+│   │   ├── stats.js           stPing, tc_stats
+│   │   └── push.js            notifications
+│   ├── ui/                    briques réutilisables
+│   │   ├── dom.js             $, esc, délégation d'événements data-action
+│   │   ├── modal.js, toast.js, confirm.js, nav.js
+│   ├── features/              un dossier par fonctionnalité visible
+│   │   ├── tunes/             liste, fiche, ABC
+│   │   ├── sets/
+│   │   ├── grids/             grid-model.js (pur, testé), editor.js, view.js, player.js
+│   │   ├── diagrams/          chords.js (pur, testé), editor.js
+│   │   ├── player/            lecture, tempo, métronome, boucle
+│   │   ├── recorder/          enregistrement, encodage
+│   │   ├── community/, sessions/, admin/, help/, settings/
+│   └── legacy/                transition : morceaux du monolithe pas encore migrés (vide à la fin)
+└── tests/  (à la racine du dépôt, non publiés)
+    ├── sync-merge.test.mjs
+    ├── chords.test.mjs
+    └── smoke.py               test de fumée navigateur
+```
+
+### 4.2 Conventions
+
+| Sujet | Règle |
+|---|---|
+| Fichiers et dossiers | `kebab-case` : `grid-model.js`, `sync-merge.js` |
+| Fonctions et variables | `camelCase` explicite pour tout **nouveau** code (`openGridEditor`) ; les noms courts existants (`chSh`, `dgParse`) gardés pendant la migration, renommés seulement dans la PR qui migre leur zone |
+| Constantes | `UPPER_SNAKE` (`APPV`, `ADMIN_EMAIL`) |
+| Exports | Nommés uniquement (`export function merge3…`), pas d'`export default` |
+| Taille | Viser < 400 lignes lisibles par fichier ; un fichier = une responsabilité |
+| Dépendances entre dossiers | `features → services/ui/core → data`, jamais l'inverse ; `core/` sans DOM |
+| Événements | Délégation `data-action="..."` + un écouteur par écran à la place des `onclick="fonction()"` |
+| Textes | Français dans le code ; anglais dans `data/i18n-en.js` (une entrée par ligne, tri alphabétique) |
+| Commentaires | En français, une ligne par fonction (style actuel du projet) |
+| CSS | Variables de `tokens.css` uniquement (pas de couleur en dur) ; classes préfixées par composant (`.grid-…`, `.dg-…`) ; plus de style inline dans les gabarits JS pour le nouveau code |
+| État | Une seule source : `core/state.js`. Les écrans lisent l'état et demandent une modification ; ils n'écrivent pas directement dans `localStorage` |
+
+### 4.3 Exemple de module avec pont temporaire
+
+```js
+// js/core/sync-merge.js : logique pure, testable dans Node
+/** Fusion à trois de l'état synchronisé : base commune, version locale, version serveur. */
+export function merge3(base, mine, theirs) { /* code déplacé tel quel depuis le monolithe */ }
+
+// Pont de transition : l'ancien code appelle encore merge3(...) en global.
+// À supprimer quand js/legacy/ n'y fait plus référence.
+if (typeof window !== "undefined") window.merge3 = merge3;
+```
+
+```html
+<!-- index.html pendant la transition : modules d'abord, puis l'ancien code -->
+<script type="module" src="js/core/sync-merge.js"></script>
+<script src="js/legacy/01-boot.js"></script>
+```
+
+> ⚠️ Un `<script type="module">` est toujours différé : il s'exécute **après** les scripts classiques. Le pont ne doit donc servir qu'à des fonctions appelées **après** le démarrage (synchro, clic), jamais pendant l'exécution de premier niveau du code `legacy`. Sinon, il faut faire migrer en module l'appelant d'abord. `check.py` et le test de fumée l'attrapent.
+
+---
+
+## 5. Stratégie de tests et de vérification
+
+### 5.1 Trois niveaux
+
+| Niveau | Outil | Ce qu'il attrape | Quand |
+|---|---|---|---|
+| Statique | `tools/check.py` (existant, étendu) | Syntaxe, versions `APPV` = cache, `VMAP`, traductions, liste `CORE` du SW, racine = beta | Chaque push et PR (CI) |
+| Unitaire | `node --test tests/` (intégré à Node, **zéro dépendance**) | Régressions de logique : fusion de synchro, analyse d'accords, décalages de grilles | Chaque push et PR, dès l'étape 5 |
+| Fumée | `tests/smoke.py` : Playwright pour Python, **uniquement en CI** (rien n'est publié avec l'appli) | Page blanche, `ReferenceError` au démarrage, onglet qui plante, fichier manquant hors ligne | Chaque PR, dès l'étape 0 |
+| Manuel | iPhone sur `/beta/` | Sensations, audio, installation PWA, hors ligne réel | Avant chaque déploiement public |
+
+### 5.2 Test de fumée (étape 0)
+
+Scénario, sur un serveur local de `beta/`, avec des données fictives :
+1. Ouvrir l'appli ; aucune erreur dans la console.
+2. Parcourir chaque onglet de chaque espace (Session / Groupe / Enseignement).
+3. Créer un morceau, recharger la page, le retrouver.
+4. Ouvrir une grille d'accords et un diagramme.
+5. Couper le réseau, recharger : l'appli s'ouvre depuis le cache.
+
+Aucun compte réel ni appel Supabase réel : `sbF` répond par une erreur réseau, ce que l'appli gère déjà.
+
+### 5.3 Définition de « terminé » (pour chaque étape)
+
+- [ ] `python3 tools/check.py` → « Tout est bon » (en local et dans GitHub Actions)
+- [ ] Test de fumée vert ; tests unitaires verts si la zone en a
+- [ ] **Aucun changement visible** pour l'utilisateur, sauf si l'étape l'annonce
+- [ ] `APPV` incrémenté dans `beta/index.html` **et** `beta/sw.js`, `APPL` en « x.y βN »
+- [ ] Tous les nouveaux fichiers sont dans `CORE` de `sw.js` et copiés par `deploy.sh`
+- [ ] Testé sur iPhone (`/beta/`) : démarrage, onglets, hors ligne
+- [ ] PR courte, une seule zone, relue et validée ; décrit ce qui a changé, ce qui a été testé et ce qui ne l'a pas été
+- [ ] Doc à jour (`docs/ARCHITECTURE.md` et ce document si la carte change)
+- [ ] Retour arrière possible par `git revert` de la PR
+
+---
+
+## 6. Documentation à produire
+
+| Document | Contenu | Quand |
+|---|---|---|
+| `docs/MIGRATION-ARCHITECTURE.md` | Ce dossier | ✅ maintenant |
+| `docs/adr/0001` à `0004` | Décisions structurantes (voir ci-dessous) | ✅ maintenant |
+| `docs/ARCHITECTURE.md` | Carte **à jour** du code : zones, fichiers, dépendances, état. Commence par la carte du §1.2 | Étape 0, puis à chaque étape |
+| `docs/DATA_MODEL.md` | État `S`, clés `tc_*`, synchro (`rev`, `merge3`), sauvegardes, tables Supabase (renvoi vers `supabase/schema.sql`) | Étape 0 ou 6 |
+| `docs/TESTING.md` | Commandes et scénarios (§5) | Étape 0 |
+| `AGENTS.md` | Règles communes à tous les assistants IA (pas seulement Claude) : lire `ARCHITECTURE.md`, une zone par tâche, tester, rendre compte. `CLAUDE.md` y renvoie | Étape 0 |
+| `CONTRIBUTING.md` | Ajout d'une section « Migration en cours » (fait), puis structure des dossiers à chaque étape | ✅ puis à chaque étape |
+| `CLAUDE.md` | Règle « on ne modifie que `beta/index.html` » remplacée par « on modifie les fichiers de `beta/` » dès l'étape 1 | Étape 1 |
+
+**ADR rédigés :**
+- [0001 : Rester une appli statique, sans framework](adr/0001-rester-statique-sans-framework.md)
+- [0002 : Modules ES natifs sans build, en passant par des scripts classiques](adr/0002-modules-es-sans-build.md)
+- [0003 : Sortir les données (traductions, aide, accords) du code](adr/0003-donnees-hors-du-code.md)
+- [0004 : Bibliothèques tierces en fichiers séparés](adr/0004-bibliotheques-tierces-separees.md)
+
+Un nouvel ADR est écrit à chaque choix difficile à défaire (outil de build, changement de stockage, nouveau service).
+
+---
+
+## 7. Prochaine étape à faire maintenant
+
+**Étape 0 : le filet de sécurité.** Une seule PR, sans toucher au fonctionnement de l'appli :
+
+- [ ] Valider ce document et les ADR entre Camille et le développeur (commentaires dans une PR ou de vive voix)
+- [ ] Écrire `docs/ARCHITECTURE.md` à partir de la carte du §1.2
+- [ ] Ajouter `tests/smoke.py` (Playwright Python, CI seulement) et l'appeler dans `.github/workflows/verifications.yml`
+- [ ] Étendre `tools/check.py` : lire tous les fichiers de `beta/`, vérifier la liste `CORE` de `sw.js`
+- [ ] Étendre `tools/i18n_check.py` à plusieurs fichiers
+- [ ] Rendre `tools/deploy.sh` capable de copier des dossiers (sans effet tant qu'il n'y en a pas)
+- [ ] Créer `AGENTS.md` et `docs/TESTING.md`
+- [ ] PR relue, CI verte, fusion → aucune nouvelle version de l'appli nécessaire (rien ne change dans `beta/`)
+
+**Ensuite, étape 1 (CSS) :** la première PR qui touche `beta/`. Elle est petite et sans risque, et c'est un bon exercice pour roder le circuit complet : branche, PR, beta, iPhone, déploiement public.

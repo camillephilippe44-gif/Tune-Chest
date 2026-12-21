@@ -19,11 +19,23 @@ Il n'y a **pas d'étape de compilation** ni de dépendance npm : le code publié
 | `tools/i18n_check.py` | Liste les textes français sans traduction anglaise. |
 | `tools/deploy.sh` | Déploiement pour tout le monde (copie `beta/` vers la racine). |
 | `docs/BILAN-TECHNIQUE.md` | État des lieux (dette technique, volumétrie) et priorités. Point de départ conseillé. |
+| `docs/MIGRATION-ARCHITECTURE.md` | Plan de passage du fichier unique à une architecture en modules (audit, options, étapes, tests). |
+| `docs/adr/` | Décisions d'architecture (ADR) : pourquoi on a choisi telle structure. |
+| `supabase/` | Copie du schéma serveur (`schema.sql`) et relecture de sécurité (`SECURITE.md`). |
 | `CLAUDE.md` | Consignes pour Claude Code (repères dans le code, façon de travailler). |
 
 Bibliothèques chargées depuis un CDN : abcjs (partitions). Fichiers intégrés : `lame.min.js` (MP3), `qrcode.min.js`, dictionnaire de positions d'accords d'après chords-db (MIT).
 
 **Données** : `localStorage` sur l'appareil + synchronisation Supabase (comptes par code reçu par email). Tables principales : `members`, `sync_state`, `backups`, `shares`, `shared_docs`, `doc_members`, `public_catalogs`, `sessions` et `session_*`, `messages`, `friend_requests`, `blocks`, `feedback`, `push_subs`, `tc_roles`. La clé Supabase présente dans le code est la clé publique (« anon ») : la sécurité repose sur les règles d'accès (RLS) côté Supabase. **Ne jamais mettre la clé `service_role` ni aucun mot de passe dans le dépôt.**
+
+## Migration de l'architecture (en préparation)
+
+Le fichier unique `beta/index.html` va être découpé progressivement en fichiers séparés (CSS, données, puis modules JavaScript), **sans build ni framework**, en gardant GitHub Pages, la PWA hors ligne et le circuit `beta/` → racine. Le plan est dans [`docs/MIGRATION-ARCHITECTURE.md`](docs/MIGRATION-ARCHITECTURE.md), les choix sont justifiés dans [`docs/adr/`](docs/adr/).
+
+Tant que l'étape 1 n'a pas été fusionnée, les règles ci-dessous (un seul fichier d'appli) s'appliquent. Pendant la migration :
+- une PR = **une seule étape ou une seule zone** du code, sans changement visible pour l'utilisateur, sauf si c'est annoncé ;
+- tout nouveau fichier chargé par l'appli est ajouté à la liste `CORE` de `beta/sw.js` et copié par `tools/deploy.sh` ;
+- la « définition de terminé » du §5.3 du plan s'applique à chaque PR.
 
 ## Lancer l'appli sur son ordinateur
 

@@ -1,0 +1,14 @@
+# Décisions d'architecture (ADR)
+
+Un ADR (*Architecture Decision Record*) est une page courte qui explique **un choix difficile à défaire** : le contexte, la décision, les autres options et leurs conséquences. On n'en modifie jamais une acceptée : si l'on change d'avis, on en écrit une nouvelle qui la **remplace**.
+
+| N° | Décision | Statut |
+|---|---|---|
+| [0001](0001-rester-statique-sans-framework.md) | Rester une appli statique, sans framework | Proposée |
+| [0002](0002-modules-es-sans-build.md) | Modules ES natifs sans build, en passant par des scripts classiques | Proposée |
+| [0003](0003-donnees-hors-du-code.md) | Sortir les données (traductions, aide, accords) du code | Proposée |
+| [0004](0004-bibliotheques-tierces-separees.md) | Bibliothèques tierces en fichiers séparés | Proposée |
+
+Statuts : Proposée → Acceptée (validée par Camille) → Remplacée par NNNN.
+
+Modèle : copier un ADR existant, garder les rubriques Contexte / Décision / Options écartées / Conséquences.
