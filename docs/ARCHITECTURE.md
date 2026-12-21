@@ -2,14 +2,14 @@
 
 > Carte **à jour** du code. À modifier dans la même PR que tout changement de structure.
 > Où l'on va : [MIGRATION-ARCHITECTURE.md](MIGRATION-ARCHITECTURE.md). Pourquoi : [adr/](adr/).
-> Étape de migration en cours : **0 terminée** (filet de sécurité). Prochaine : 1 (CSS).
+> Étapes de migration faites : **0** (filet de sécurité) et **1** (CSS, 6.8 β1). Prochaine : 2 (données).
 
 ## Vue d'ensemble
 
 ```mermaid
 flowchart LR
   U[iPhone / navigateur] -->|HTTPS| GP[GitHub Pages<br/>/Tune-Chest/ et /Tune-Chest/beta/]
-  GP --> APP[index.html<br/>HTML + CSS + JS]
+  GP --> APP[index.html<br/>HTML + JS] --> CSS[css/app.css]
   APP <-->|cache hors ligne| SW[sw.js<br/>cache tc-vNNN]
   APP <-->|localStorage| LS[(Appareil<br/>état S + clés tc_*)]
   APP <-->|REST + RPC, clé publique| SB[(Supabase<br/>comptes, synchro, communauté)]
@@ -31,7 +31,8 @@ flowchart LR
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Toute l'appli (1,9 Mo) : HTML (~10 Ko), CSS (~90 Ko en ~11 blocs), script principal (1,8 Mo) |
+| `index.html` | L'appli (1,8 Mo) : HTML (~10 Ko), script principal (1,8 Mo), quelques petits styles dans le JS (`GCSS`, `DGCSS`, écrans) |
+| `css/app.css` | Style principal (78 Ko), chargé dans `<head>`, dans la liste `CORE` du service worker |
 | `sw.js` | Service worker : préchargement de la liste `CORE`, réseau d'abord puis cache en secours, notifications push |
 | `manifest.webmanifest` | Installation PWA (propre à chaque environnement) |
 | `lame.min.js` | Encodage MP3 des enregistrements (LGPL, `LICENSE-lame.txt`) |

@@ -12,7 +12,8 @@ Il n'y a **pas d'étape de compilation** ni de dépendance npm : le code publié
 
 | Fichier | Rôle |
 |---|---|
-| `beta/index.html` | Toute l'appli de test : HTML + CSS + JS dans un seul fichier (~1,9 Mo). **C'est le seul fichier d'appli qu'on modifie.** |
+| `beta/index.html` | L'appli de test : HTML + JS (~1,8 Mo). |
+| `beta/css/app.css` | Style principal (sorti de `index.html` à l'étape 1 de la migration). Quelques petits styles restent dans le JS. |
 | `beta/sw.js` | Service worker (cache hors ligne). Son nom de cache suit `APPV`. |
 | `index.html`, `sw.js`… (racine) | Version publique. **Jamais modifiés à la main** : copiés depuis `beta/` par `tools/deploy.sh`. |
 | `tools/check.py` | Vérifications automatiques (voir plus bas). |
@@ -35,7 +36,7 @@ Bibliothèques chargées depuis un CDN : abcjs (partitions). Fichiers intégrés
 
 Le fichier unique `beta/index.html` va être découpé progressivement en fichiers séparés (CSS, données, puis modules JavaScript), **sans build ni framework**, en gardant GitHub Pages, la PWA hors ligne et le circuit `beta/` → racine. Le plan est dans [`docs/MIGRATION-ARCHITECTURE.md`](docs/MIGRATION-ARCHITECTURE.md), les choix sont justifiés dans [`docs/adr/`](docs/adr/).
 
-Tant que l'étape 1 n'a pas été fusionnée, les règles ci-dessous (un seul fichier d'appli) s'appliquent. Pendant la migration :
+Étapes faites : 0 (filet de sécurité) et 1 (CSS dans `beta/css/app.css`). Pendant la migration :
 - une PR = **une seule étape ou une seule zone** du code, sans changement visible pour l'utilisateur, sauf si c'est annoncé ;
 - tout nouveau fichier chargé par l'appli est ajouté à la liste `CORE` de `beta/sw.js` et copié par `tools/deploy.sh` ;
 - la « définition de terminé » du §5.3 du plan s'applique à chaque PR.
@@ -51,7 +52,7 @@ Puis ouvrir http://localhost:8000. Pour tester sur iPhone : même réseau Wi-Fi,
 ## Façon de travailler
 
 1. **Créer une branche** pour chaque changement : `git switch -c grilles-transposition`.
-2. Modifier `beta/index.html` (et `beta/sw.js` si besoin).
+2. Modifier les fichiers de `beta/` (`index.html`, `css/app.css`, et `sw.js` si besoin).
 3. **Lancer les vérifications** : `python3 tools/check.py` doit finir par « ✓ Tout est bon. »
 4. Tester dans le navigateur (et si possible sur iPhone, c'est l'appareil principal des utilisateurs).
 5. Pousser la branche et ouvrir une **demande de fusion** (pull request) vers `main`, en expliquant ce qui change et ce qu'il faut tester.

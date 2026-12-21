@@ -412,4 +412,6 @@ Un nouvel ADR est écrit à chaque choix difficile à défaire (outil de build, 
 - [x] Créer `AGENTS.md` et `docs/TESTING.md`
 - [x] PR relue, CI verte, fusion → aucune nouvelle version de l'appli nécessaire (rien ne change dans `beta/`)
 
-**Ensuite, étape 1 (CSS) :** la première PR qui touche `beta/`. Elle est petite et sans risque, et c'est un bon exercice pour roder le circuit complet : branche, PR, beta, iPhone, déploiement public.
+**Étape 1 (CSS)** ✅ faite le 21/12/2026 (6.8 β1, `tc-v577`) : bloc principal de 78 Ko déplacé tel quel dans `beta/css/app.css`, ajouté à la liste `CORE` de `sw.js`. Contrôle : styles calculés et captures d'écran identiques avant / après sur 9 écrans, test de fumée vert.
+
+**Ensuite, étape 2 (données)** : traductions, aide et dictionnaire d'accords dans `data/`, avec une traduction par ligne.
