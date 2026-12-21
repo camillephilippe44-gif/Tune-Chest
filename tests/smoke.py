@@ -2,7 +2,7 @@
 """Test de fumée de ReelMate : ouvre l'appli dans un navigateur sans écran et vérifie qu'elle ne plante pas.
 Scénario (données fictives, aucun appel à Supabase) :
   1. ouverture sans erreur ;  2. chaque écran connu de show() ;  3. création d'un morceau, rechargement, il est toujours là ;
-  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori), création d'une suite, éditeur de partition (note montée, enregistrée) partition plein écran, nouvelle chanson affichée en grand, groupe créé avec une tâche, élève créé avec un cours, setlist créée et ouverte en plein écran, onglets de la communauté, métronome et accordeur ;  5. hors ligne : l'appli s'ouvre depuis le cache.
+  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori), création d'une suite, éditeur de partition (note montée, enregistrée) partition plein écran, nouvelle chanson affichée en grand, groupe créé avec une tâche, élève créé avec un cours, setlist créée et ouverte en plein écran, onglets de la communauté, métronome et accordeur, import au dictaphone ;  5. hors ligne : l'appli s'ouvre depuis le cache.
 Usage : python3 tests/smoke.py [dossier]   (dossier = beta par défaut ; « . » pour la version publique)
 Prérequis (CI seulement, rien n'est publié avec l'appli) : pip install playwright && python3 -m playwright install chromium
 En local avec Chrome déjà installé : SMOKE_CHANNEL=chrome python3 tests/smoke.py"""
@@ -182,6 +182,19 @@ def main():
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true]': err.append(f"[outils] attendu le tempo augmenté et l'accordeur affiché ; obtenu {r}")
         else: print("  ✓ outils : tempo du métronome augmenté, accordeur affiché")
+
+        etape[0] = "import d'un fichier audio au dictaphone"
+        try:
+            r = page.evaluate("""async()=>{if(typeof dicImport!=='function')return 'absent';tab='dic';show();const sr=22050,n=sr,x=new Int16Array(n);for(let i=0;i<n;i++)x[i]=Math.round(9000*Math.sin(2*Math.PI*440*i/sr));
+              const h=new DataView(new ArrayBuffer(44)),w=(o,t)=>{for(let k=0;k<t.length;k++)h.setUint8(o+k,t.charCodeAt(k))};w(0,'RIFF');h.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,sr,true);h.setUint32(28,sr*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,n*2,true);
+              await dicImport(new File([h.buffer,x.buffer],'Son du test.wav',{type:'audio/wav'}));await new Promise(z=>setTimeout(z,800));
+              const L=await dicAll(),r=L.find(y=>y.name==='Son du test');const vu=document.getElementById('v').innerText.includes('Son du test');if(r)await dicDel(r.id);tab='cat';show();return JSON.stringify([!!r,r?Math.round(r.dur):0,vu])}""")
+        except Exception as e: r = "ERR " + str(e).splitlines()[0]
+        try: page.evaluate("()=>{if(tab!=='cat'){tab='cat';show()}}")
+        except Exception: pass
+        if r == 'absent': print("  · dictaphone : pas d'import audio dans cette version (ajouté en 6.9)")
+        elif r != '[true,1,true]': err.append(f"[dictaphone] attendu un fichier audio importé (1 s) et visible dans la liste ; obtenu {r}")
+        else: print("  ✓ dictaphone : import d'un fichier audio, durée, liste")
 
         etape[0] = "hors ligne"
         page.evaluate("navigator.serviceWorker && navigator.serviceWorker.ready.then(()=>1)")

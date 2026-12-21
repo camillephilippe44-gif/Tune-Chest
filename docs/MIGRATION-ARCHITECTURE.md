@@ -529,4 +529,14 @@ Restent dans `12` : profils, compte, réglages, moteur des documents partagés (
 
 Le dictaphone (le reste de `13`, très mêlé à la reconnaissance, aux lecteurs et à la synchro des enregistrements) fera une étape à part. Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique (quelques lectures de plus de `DIC` par `awkNeed`, déjà protégées par `typeof`), 822 globales identiques, **17 gestes réels avec un faux micro** (tempo +/−, tempo tapé, mesure, préréglage jig, timbre, volume, démarrer, arrêter, tap ; accordeur : instrument, La 442, démarrer, pause) avec données et textes identiques avant / après (les mesures en direct de l'accordeur, qui varient forcément, sont exclues), enregistrement réel de 3 s au dictaphone identique (MP3, micro libéré), encodage MP3 et QR en ligne et hors ligne, styles et captures FR/EN, reprise. Le test de fumée augmente le tempo du métronome et ouvre l'accordeur.
 
-**Ensuite** : un écran par version de test (dictaphone, catalogue, ajout de morceaux…).
+**Écran 11 : dictaphone** ✅ fait le 21/12/2026 (6.9 β17, `tc-v597`). Le dictaphone, qui occupait l'essentiel de `js/legacy/13-outils-dictaphone.js`, est déplacé tel quel dans `js/features/recorder/`, chargé juste après `13` :
+- `store.js` : enregistrements (IndexedDB), normalisation, décompte, démarrage, MP3 ;
+- `devices.js` : enregistrements sur tous mes appareils (fiches partagées, signalisation temps réel, transfert WebRTC) ;
+- `aac.js` : compression et lecture AAC ;
+- `player.js` : lecteur de travail, moteur « tampon », rogner, choix d'un morceau, lieu ;
+- `scan.js` : reconnaissance en session, infos, transcription, import d'un fichier audio ;
+- `screen.js` : fichiers audio joints, onglet Dictaphone (`vDic`), `bandF`, `bestWin`.
+
+`13` ne garde que trois petits outils généraux (ancrage des listes dépliées, barre A–Z, présence). Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique (une lecture de plus de `DIC` par `awkNeed`, protégée), 822 globales identiques, **15 gestes réels** (import d'un WAV, lecteur, A, B, boucle, vitesse 70 %, volume, effacer la boucle, fermer, modifier, nom) avec données et textes identiques avant / après (captures du lecteur variables d'une fois sur l'autre même sans changement : animation de l'onde), enregistrement réel de 3 s au faux micro identique, import de 8 fichiers audio de test identique (m4a, mp3, wav stéréo et 16 kHz ; 2 faux fichiers refusés pareil), MP3 et QR hors ligne, synchro identique, styles et captures FR/EN, reprise. Le test de fumée importe un fichier audio (sauté sur une version sans import, comme la 6.8 publique).
+
+**Ensuite** : un écran par version de test (catalogue, ajout de morceaux, aide…).
