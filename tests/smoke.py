@@ -2,7 +2,7 @@
 """Test de fumée de ReelMate : ouvre l'appli dans un navigateur sans écran et vérifie qu'elle ne plante pas.
 Scénario (données fictives, aucun appel à Supabase) :
   1. ouverture sans erreur ;  2. chaque écran connu de show() ;  3. création d'un morceau, rechargement, il est toujours là ;
-  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori) ;  5. hors ligne : l'appli s'ouvre depuis le cache.
+  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori), création d'une suite ;  5. hors ligne : l'appli s'ouvre depuis le cache.
 Usage : python3 tests/smoke.py [dossier]   (dossier = beta par défaut ; « . » pour la version publique)
 Prérequis (CI seulement, rien n'est publié avec l'appli) : pip install playwright && python3 -m playwright install chromium
 En local avec Chrome déjà installé : SMOKE_CHANNEL=chrome python3 tests/smoke.py"""
@@ -100,6 +100,17 @@ def main():
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[["Am/E 002210"],false]': err.append(f"[gestes diagrammes] attendu le favori « Am/E 002210 » et l'éditeur fermé ; obtenu {r}")
         else: print("  ✓ diagrammes : cases touchées, nom automatique (Am/E), favori, validation")
+
+        etape[0] = "gestes dans l'onglet Suites"
+        try:
+            n0 = page.evaluate("()=>{document.querySelectorAll('#dgmod,#gmod,#svmod').forEach(x=>x.remove());const t=S.tunes.find(x=>x.abc);window.__st=t&&t.title;tab='newset';show();return S.sets.length}")
+            page.fill("#sq", page.evaluate("()=>window.__st||''")); page.wait_for_timeout(500)
+            page.click("#sres [data-add]"); page.wait_for_timeout(200)
+            page.fill("#sn", "Suite du test"); page.click("#ss"); page.wait_for_timeout(400)
+            r = page.evaluate(f"()=>JSON.stringify([S.sets.length-{n0},(S.sets.find(x=>x.name==='Suite du test')||{{}}).ids?.length||0,!!document.querySelector('#slist [data-o]')])")
+        except Exception as e: r = "ERR " + str(e).splitlines()[0]
+        if r != '[1,1,true]': err.append(f"[gestes suites] attendu une suite créée avec un morceau et visible dans la liste ; obtenu {r}")
+        else: print("  ✓ suites : recherche d'un morceau, ajout, nom, enregistrement, liste")
 
         etape[0] = "hors ligne"
         page.evaluate("navigator.serviceWorker && navigator.serviceWorker.ready.then(()=>1)")

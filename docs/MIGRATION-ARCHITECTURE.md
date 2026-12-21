@@ -472,4 +472,11 @@ Contrôles : aucune lecture avant définition au démarrage (piège sur 836 noms
 
 Pas d'`onclick="…"` dans le HTML (délégation déjà en place : `data-dc`, `data-dga`, `data-dgon`…). Contrôles : démarrage identique (piège sur 836 noms), 822 globales identiques, **19 gestes réels** (cases, corde à vide, déplacement, type, nom tapé, position, favori, validation, bandeau, mandoline, choix d'une position depuis une grille) identiques avant / après, styles et captures FR/EN, reprise. Le test de fumée ajoute des gestes dans l'éditeur de diagrammes (cases touchées → nom « Am/E », favori, validation).
 
-**Ensuite** : un écran par version de test (suites, chansons, Groupe, communauté, outils…).
+**Écran 3 : suites** ✅ fait le 21/12/2026 (6.9 β9, `tc-v589`). Les blocs « suites » de `js/legacy/10` sont déplacés tels quels dans `js/features/sets/`, chargés juste après `js/features/grids/` (même place relative qu'avant) :
+- `helpers.js` : outils partagés aussi par Groupe, Enseignement et le catalogue (`autoCat`, `setName`, `first4`, transitions `endSplit` / `withEnd` / `trBlue`, `gAccSet`, `setPrev`) ;
+- `view.js` : plein écran « pour jouer » (`openSetView`) et aperçus de la liste (`rend4`) ;
+- `screen.js` : onglet Suites (`vSets`), recherche, liste, sélection multiple, export, partage (`shareSet`), suites d'un autre profil (`openFromProf`).
+
+Restent dans `10` : écran allumé (`awk…`), zoom à deux doigts, partition plein écran, répertoires (`ctxList`), export MusicXML, onglet Répertoires (`vRep`), éditeur de partition (`openFix`). Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique (sauf la lecture prudente de `DIC`, connue), 822 globales identiques, 20 gestes réels dans l'onglet Suites (créer, chercher, ajouter, nommer, enregistrer, détails, plein écran, grilles, modifier, sélection, export, supprimer) avec **données et textes identiques** avant / après (les captures de cet écran varient d'une fois sur l'autre même sans changement : messages et minuteries), styles et captures FR/EN des autres écrans, reprise. Le test de fumée crée une suite par de vrais gestes.
+
+**Ensuite** : un écran par version de test (partition plein écran et éditeur de partition, chansons, Groupe, communauté, outils…).

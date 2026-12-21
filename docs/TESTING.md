@@ -28,7 +28,7 @@ Ouvre l'appli dans un navigateur sans écran, avec des données fictives et **sa
 1. ouverture sans erreur dans la console ;
 2. passage par chacun des écrans connus de `show()` ;
 3. création d'un morceau, rechargement : il est toujours là ;
-4. éditeur de grille, grille plein écran, éditeur de diagramme ; puis vrais gestes dans l'écran des grilles et dans l'éditeur de diagrammes (cases, nom automatique, favori) (onglet, saisie d'accords, ajout de mesure, réglage, enregistrement à la fermeture) ;
+4. éditeur de grille, grille plein écran, éditeur de diagramme ; puis vrais gestes dans l'écran des grilles et dans l'éditeur de diagrammes (cases, nom automatique, favori) et création d'une suite dans l'onglet Suites (onglet, saisie d'accords, ajout de mesure, réglage, enregistrement à la fermeture) ;
 5. réseau coupé, rechargement : l'appli s'ouvre depuis le cache.
 
 Installation (une fois, sur l'ordinateur de développement ; rien n'est publié avec l'appli) :
