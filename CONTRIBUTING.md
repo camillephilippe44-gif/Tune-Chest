@@ -12,7 +12,8 @@ Il n'y a **pas d'étape de compilation** ni de dépendance npm : le code publié
 
 | Fichier | Rôle |
 |---|---|
-| `beta/index.html` | L'appli de test : HTML + JS (~1,8 Mo). |
+| `beta/index.html` | Le squelette HTML de l'appli de test. |
+| `beta/js/legacy/` | Le code de l'appli, découpé par zone à l'étape 4 (carte dans `docs/ARCHITECTURE.md`). `00-version.js` contient `APPV`, `APPL`, `VMAP`. |
 | `beta/css/app.css` | Style principal (sorti de `index.html` à l'étape 1 de la migration). Quelques petits styles restent dans le JS. |
 | `beta/vendor/` | Bibliothèques tierces non modifiées, avec leurs licences (voir `beta/vendor/README.md`). |
 | `beta/data/` | Données sorties à l'étape 2 : `i18n-en.js` (traductions, une par ligne), `help.js` (aide FR/EN), `dgdb.js` (positions d'accords, d'après chords-db, MIT). |
@@ -38,7 +39,7 @@ Bibliothèques : la liste, les versions et les licences sont dans [`beta/vendor/
 
 Le fichier unique `beta/index.html` va être découpé progressivement en fichiers séparés (CSS, données, puis modules JavaScript), **sans build ni framework**, en gardant GitHub Pages, la PWA hors ligne et le circuit `beta/` → racine. Le plan est dans [`docs/MIGRATION-ARCHITECTURE.md`](docs/MIGRATION-ARCHITECTURE.md), les choix sont justifiés dans [`docs/adr/`](docs/adr/).
 
-Étapes faites : 0 (filet de sécurité), 1 (CSS dans `beta/css/app.css`) 2 (données dans `beta/data/`) et 3 (bibliothèques dans `beta/vendor/`). Pendant la migration :
+Étapes faites : 0 (filet de sécurité), 1 (CSS dans `beta/css/app.css`) 2 (données dans `beta/data/`) 3 (bibliothèques dans `beta/vendor/`) et 4 (code découpé dans `beta/js/legacy/`). Pendant la migration :
 - une PR = **une seule étape ou une seule zone** du code, sans changement visible pour l'utilisateur, sauf si c'est annoncé ;
 - tout nouveau fichier chargé par l'appli est ajouté à la liste `CORE` de `beta/sw.js` et copié par `tools/deploy.sh` ;
 - la « définition de terminé » du §5.3 du plan s'applique à chaque PR.
@@ -54,7 +55,7 @@ Puis ouvrir http://localhost:8000. Pour tester sur iPhone : même réseau Wi-Fi,
 ## Façon de travailler
 
 1. **Créer une branche** pour chaque changement : `git switch -c grilles-transposition`.
-2. Modifier les fichiers de `beta/` (`index.html`, `css/app.css`, et `sw.js` si besoin).
+2. Modifier les fichiers de `beta/` (`js/legacy/*.js`, `css/app.css`, `index.html`, et `sw.js` si besoin). Un nouveau fichier chargé au démarrage doit aussi être ajouté à la liste `CORE` de `sw.js` (`check.py` le vérifie).
 3. **Lancer les vérifications** : `python3 tools/check.py` doit finir par « ✓ Tout est bon. »
 4. Tester dans le navigateur (et si possible sur iPhone, c'est l'appareil principal des utilisateurs).
 5. Pousser la branche et ouvrir une **demande de fusion** (pull request) vers `main`, en expliquant ce qui change et ce qu'il faut tester.
@@ -63,7 +64,7 @@ Puis ouvrir http://localhost:8000. Pour tester sur iPhone : même réseau Wi-Fi,
 ### Numéro de version
 
 À chaque publication de test :
-- augmenter `APPV` dans `beta/index.html` (ex. `tc-v573` → `tc-v574`) **et** le même code dans `beta/sw.js` ;
+- augmenter `APPV` dans `beta/js/legacy/00-version.js` (ex. `tc-v573` → `tc-v574`) **et** le même code dans `beta/sw.js` ;
 - `APPL` suit la forme « 6.7 β1 », « 6.7 β2 »…
 
 Si deux demandes de fusion sont ouvertes en même temps, la seconde à fusionner reprend le numéro suivant.

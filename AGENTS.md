@@ -10,7 +10,7 @@ Ce fichier s'applique à **tout** agent qui modifie ce dépôt. `CLAUDE.md` en r
 ## Pendant
 
 - Modifier `beta/`, jamais la racine (copiée par `tools/deploy.sh`, seulement sur demande de Camille).
-- Chaque version de test : `APPV` (index.html **et** `sw.js`) et `APPL` « x.y βN ».
+- Chaque version de test : `APPV` (`js/legacy/00-version.js` **et** `sw.js`) et `APPL` « x.y βN ».
 - Chaque texte visible : sa traduction anglaise ; chaque nouvelle fonction : l'aide FR et EN.
 - Tout nouveau fichier chargé au démarrage : dans la liste `CORE` de `beta/sw.js`.
 - Pas de nouvelle dépendance, de framework ni d'outil de build sans nouvel ADR accepté.

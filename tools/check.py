@@ -58,7 +58,7 @@ def fichiers(dossier, nom):
     refs += [re.search(r'href="([^"]+)"', t).group(1) for t in re.findall(r"<link\b[^>]*>", html) if 'rel="stylesheet"' in t and 'href="' in t]
     refs = [r.split("?")[0].lstrip("./") for r in refs if not re.match(r"(https?:)?//", r)]
     # Bibliothèques chargées à la demande (loadLib("…"), Worker) : le fichier doit exister.
-    for r in re.findall(r'(?:loadLib\(|new URL\()"([^"]+\.js)"', html):
+    for r in re.findall(r'(?:loadLib\(|new URL\()"([^"]+\.js)"', code(base)):
         if not re.match(r"(https?:)?//", r) and not os.path.exists(os.path.join(base, r)): ko(f"{nom} : {r} chargé à la demande mais absent du dossier")
     manque = [r for r in refs if r not in core]
     for r in refs:
@@ -66,17 +66,26 @@ def fichiers(dossier, nom):
     if manque: ko(f"{nom} : à ajouter à la liste CORE de sw.js (sinon l'appli s'ouvre incomplète hors ligne) : {', '.join(manque)}")
     else: ok(f"{nom} : {len(refs)} fichier(s) local(aux) chargé(s) au démarrage, tous dans la liste CORE de sw.js")
 
+def code(base):
+    "index.html + tous les scripts de js/ (depuis l'étape 4, le code est dans js/legacy/*.js)."
+    t = open(os.path.join(base, "index.html"), encoding="utf-8").read()
+    for racine, _, fs in sorted(os.walk(os.path.join(base, "js"))):
+        for f in sorted(fs):
+            if f.endswith((".js", ".mjs")): t += "\n" + open(os.path.join(racine, f), encoding="utf-8").read()
+    return t
+
 def version(dossier, nom):
-    "APPV de index.html doit être le nom de cache V de sw.js ; une version publique (sans β) doit être dans VMAP."
+    "APPV (js/legacy/00-version.js) doit être le nom de cache V de sw.js ; une version publique (sans β) doit être dans VMAP."
     html = open(os.path.join(R, dossier, "index.html"), encoding="utf-8").read()
+    tout = code(os.path.join(R, dossier))
     sw = open(os.path.join(R, dossier, "sw.js"), encoding="utf-8").read()
-    appv = re.search(r'APPV="(tc-v\d+)"', html); appl = re.search(r'APPL="([^"]+)"', html)
+    appv = re.search(r'APPV="(tc-v\d+)"', tout); appl = re.search(r'APPL="([^"]+)"', tout)
     cache = re.search(r'\+"(tc-v\d+)"', sw)
     if not (appv and appl and cache): ko(f"{nom} : APPV, APPL ou le cache de sw.js introuvable"); return html
     if appv.group(1) == cache.group(1): ok(f"{nom} : APPV {appv.group(1)} = cache de sw.js")
     else: ko(f"{nom} : APPV {appv.group(1)} ≠ cache de sw.js {cache.group(1)} (augmenter les deux ensemble)")
     if "β" not in appl.group(1):
-        if f'"{appv.group(1)}":"{appl.group(1)}"' in html: ok(f"{nom} : version {appl.group(1)} déclarée dans VMAP")
+        if f'"{appv.group(1)}":"{appl.group(1)}"' in tout: ok(f"{nom} : version {appl.group(1)} déclarée dans VMAP")
         else: ko(f'{nom} : version {appl.group(1)} sans β mais "{appv.group(1)}":"{appl.group(1)}" absent de VMAP')
     return html
 

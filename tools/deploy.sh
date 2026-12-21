@@ -15,4 +15,4 @@ for d in css data js vendor; do
   rm -rf "$d"
   if [ -d "beta/$d" ]; then cp -R "beta/$d" "$d"; fi
 done
-grep -o 'APPV="tc-v[0-9]*"' index.html
+grep -ho 'APPV="tc-v[0-9]*"' index.html js/legacy/00-version.js 2>/dev/null || true

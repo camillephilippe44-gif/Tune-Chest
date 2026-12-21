@@ -418,4 +418,16 @@ Un nouvel ADR est écrit à chaque choix difficile à défaire (outil de build, 
 
 **Étape 3 (bibliothèques)** ✅ faite le 21/12/2026 (6.8 β3, `tc-v579`) : `lame.min.js`, `qrcode.min.js` et `LICENSE-lame.txt` déplacés intacts dans `beta/vendor/` (+ `README.md` des licences) ; chemins mis à jour dans `loadLib`, le Worker MP3 et la liste `CORE`. `check.py` vérifie aussi les fichiers chargés à la demande. Contrôle : encodage MP3 (Worker, même taille de fichier) et QR code identiques avant / après, en ligne et hors ligne ; test de fumée vert. **À faire au déploiement public qui suivra la 6.8** : supprimer `lame.min.js`, `qrcode.min.js` et `LICENSE-lame.txt` de la racine (gardés une version pour les pages restées ouvertes pendant le déploiement).
 
-**Ensuite, étape 4 (découpage mécanique du script en zones)** : la plus délicate (voir §3.4), à faire en plusieurs PR.
+**Étape 4 (découpage mécanique)** ✅ faite le 21/12/2026 (6.9 β4, `tc-v584`) : le script principal est coupé en 14 fichiers `js/legacy/01-base.js` … `14-amis.js` aux titres de section existants, **sans modification**, plus deux déplacements de lignes entières :
+- `00-version.js` : la ligne `APPV` / `APPL` / `VMAP` (valeurs fixes), pour qu'on la trouve facilement ;
+- `99-demarrage.js` : le premier affichage (`show()` et la reprise de l'onglet) et `admBox()`, qui appelaient pendant le chargement des fonctions désormais définies dans des fichiers suivants (§3.4).
+
+Contrôles :
+- un « piège » posé sur les 836 noms de fonctions et `var` relève toute lecture avant définition pendant le chargement, avant / après : seules différences restantes, `DIC` (lu par `awkNeed` via `typeof`, sans effet) et `MET` ;
+- les 822 noms globaux et le texte de chaque fonction sont identiques après chargement ;
+- la reprise sur 17 onglets est identique, sauf métronome, accordeur et dictaphone, qui **se rouvrent maintenant correctement** (avant : retour au catalogue, ou page blanche avec erreur pour le dictaphone, car `show()` tournait avant leur initialisation) ;
+- styles et captures identiques sur 9 écrans en FR et EN ; MP3, QR, import audio et test de fumée verts.
+
+`check.py` lit `APPV` dans `js/` et cherche les `loadLib` dans tout le code ; `i18n_check.py` ignore les chemins de fichiers.
+
+**Ensuite, étape 5 (premiers modules ES, logique pure testée avec `node --test`)**.

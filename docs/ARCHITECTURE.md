@@ -2,14 +2,15 @@
 
 > Carte **à jour** du code. À modifier dans la même PR que tout changement de structure.
 > Où l'on va : [MIGRATION-ARCHITECTURE.md](MIGRATION-ARCHITECTURE.md). Pourquoi : [adr/](adr/).
-> Étapes de migration faites : **0** (filet de sécurité), **1** (CSS, 6.8 β1) **2** (données, 6.8 β2) et **3** (bibliothèques dans `vendor/`, 6.8 β3). Prochaine : 4 (découpage du script en zones).
+> Étapes de migration faites : **0** (filet de sécurité), **1** (CSS, 6.8 β1) **2** (données, 6.8 β2) et **3** (bibliothèques dans `vendor/`, 6.8 β3). **4** (script découpé dans `js/legacy/`, 6.9 β4). Prochaine : 5 (premiers modules ES testés).
 
 ## Vue d'ensemble
 
 ```mermaid
 flowchart LR
   U[iPhone / navigateur] -->|HTTPS| GP[GitHub Pages<br/>/Tune-Chest/ et /Tune-Chest/beta/]
-  GP --> APP[index.html<br/>HTML + JS] --> CSS[css/app.css]
+  GP --> APP[index.html<br/>HTML] --> CSS[css/app.css]
+  APP --> JS[js/legacy/*.js]
   APP <-->|cache hors ligne| SW[sw.js<br/>cache tc-vNNN]
   APP <-->|localStorage| LS[(Appareil<br/>état S + clés tc_*)]
   APP <-->|REST + RPC, clé publique| SB[(Supabase<br/>comptes, synchro, communauté)]
@@ -31,7 +32,8 @@ flowchart LR
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | L'appli (1,4 Mo) : HTML (~10 Ko), script principal (1,4 Mo), quelques petits styles dans le JS (`GCSS`, `DGCSS`, écrans) |
+| `index.html` | Le squelette HTML (~12 Ko) et la liste des scripts |
+| `js/legacy/*.js` | Le code de l'appli (1,4 Mo en 16 fichiers, voir la carte plus bas) ; quelques petits styles restent dans le JS (`GCSS`, `DGCSS`) |
 | `data/i18n-en.js` | Traductions anglaises : `EN2` (texte exact, une entrée par ligne, ordre conservé) et `EP` (motifs) |
 | `data/help.js` | Aide : `HELP` (FR) et `HELP_EN` |
 | `data/dgdb.js` | Positions d'accords `DGDB` (d'après chords-db, MIT) |
@@ -43,25 +45,32 @@ flowchart LR
 | `vendor/README.md` | Liste des bibliothèques, versions, licences |
 | `qr.svg`, icônes | Images |
 
-Ordre de chargement en fin de `<body>` : `data/i18n-en.js`, `data/help.js`, `data/dgdb.js` (scripts classiques, mêmes noms globaux qu'avant), puis le script principal.
+Ordre de chargement en fin de `<body>` : `data/i18n-en.js`, `data/help.js`, `data/dgdb.js`, puis `js/legacy/00-version.js` … `99-demarrage.js` (scripts classiques, mêmes noms globaux qu'avant).
 
-## Carte du script principal
+## Carte du code (`js/legacy/`, étape 4)
 
-Le script s'exécute **à la fin du `<body>`** (tout le HTML est déjà là). Zones dans l'ordre :
+Le script principal est découpé **tel quel** en scripts classiques, chargés dans cet ordre à la fin du `<body>` (tout le HTML est déjà là). Ils partagent la même portée globale : une fonction d'un fichier peut appeler celle d'un autre, **mais pas pendant le chargement** si elle est définie dans un fichier suivant (voir `99-demarrage.js`).
 
-| Lignes (≈) | Zone | Repères |
+| Fichier | Contenu | Repères |
 |---|---|---|
-| 1 – 130 | Démarrage, journal d'erreurs, état `S`, sauvegarde | `errLog`, `svFail`, `S`, `save`, `toast` |
-| 130 – 860 | Enregistreur, audio, lecteur | `recStart` |
-| 860 – 1430 | Navigation, barre du bas, espaces, écrans | `show`, `nav`, `SPACE`, `spGo`, `TABS` |
-| — | Aide FR/EN → `data/help.js` | `HELP`, `HELP_EN` |
-| 1510 – 2240 | Morceaux, fiches, partitions ABC | `find`, `parse` |
-| 2240 – 2840 | Grilles d'accords et diagrammes | `gridHtml`, `dgParse`, `DGDB`, `dgVoicings`, `dgEditor`, `openGrid`, `vGrid`, `openGridView`, `chordEvsG` |
-| 2840 – 3570 | Suites, impression, réglages, statistiques | `vSets`, `stPing`, `useTick` |
-| 3570 – 3600 | Traductions : moteur (données → `data/i18n-en.js`) | `ESUB`, `trNode`, `cfm` |
-| 3600 – 3940 | Administration | `admBox`, `openAdmin`, `openStats`, `openErrLog` |
-| 3940 – 4500 | Comptes, Supabase, partage, communauté, sessions, synchro | `cGet`, `sbF`, `cloudUp`, `shSyncAll`, `vSes`, `msgLoad`, `merge3`, `syncNow`, `inboxCheck` |
-| 4500 – fin | Profils, amis, gestionnaires globaux | `pseudoRow` |
+| `00-version.js` | **Version de l'appli** : à changer à chaque publication | `APPV`, `APPL`, `VMAP` |
+| `01-base.js` | Journal d'erreurs, sauvegarde, rendu ABC, état `S` | `errLog`, `svFail`, `save`, `toast`, `parse` |
+| `02-reconnaissance.js` | Entraînement, reconnaissance audio (enregistreur, session) | `recStart`, `recProcess` |
+| `03-echanges-ceili.js` | Synchro par QR codes, échanges, Céilí | `loadLib`, `SYNC` |
+| `04-chansons-live.js` | Setlists de concert, Live, paroles, onglet Chansons, navigation | `sgView`, `show` |
+| `05-groupe.js` | Espace 👥 Groupe, sets du groupe, grille libre | `vBand`, `zPage`, `zPlay` |
+| `06-enseignement.js` | Espace 🎓 Enseignement, espaces | `SPACE`, `isAdmin` |
+| `07-catalogue.js` | Révision espacée, catalogue, fiches morceaux, liens d'écoute | `vCat`, `find`, `lnkPanel` |
+| `08-abc-recherche.js` | Transposition, bases de recherche, grille automatique, accords habituels, clavier | |
+| `09-stylet-accords.js` | Stylet, diagrammes d'accords, grilles | `dgParse`, `dgEditor`, `gridHtml`, `openGrid`, `vGrid` |
+| `10-grilles-partitions.js` | Gestion des grilles, écran allumé, export MusicXML, suites | `openGridView`, `chordEvsG`, `vSets` |
+| `11-beta-admin.js` | Versions d'amis, version β, retours, statistiques, traductions (moteur), administration | `trNode`, `cfm`, `stPing`, `admBox`, `openAdmin` |
+| `12-comptes-communaute.js` | Profils, compte et Supabase, communauté, sessions, carte, messagerie, push, synchro, partage | `cGet`, `sbF`, `cloudUp`, `shSyncAll`, `vSes`, `msgLoad`, `merge3`, `syncNow`, `inboxCheck` |
+| `13-outils-dictaphone.js` | Métronome, accordeur, dictaphone, lecteurs, fichiers joints | `vDic`, `dicPlayerBind`, `BufPlayer`, `xpOpen` |
+| `14-amis.js` | Carte morceau unifiée, amis | `frLoad` |
+| `99-demarrage.js` | Premier affichage (reprise de l'onglet), case d'administration : lignes déplacées telles quelles pour s'exécuter après tous les fichiers | `show()` |
+
+Pour trouver une fonction : `grep -n "function nom" beta/js/legacy/*.js`.
 
 Les écrans sont des fonctions `vXxx()` appelées par `show()` selon la variable globale `tab` (37 écrans). Les espaces Session / Groupe / Enseignement (`SPACE` = `s` / `b` / `e`) filtrent la barre du bas.
 
