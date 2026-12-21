@@ -1,5 +1,5 @@
 # Vérifications automatiques : lancées à chaque envoi sur GitHub et à chaque demande de fusion (pull request).
-# 1. tools/check.py : syntaxe des scripts, versions, cache hors ligne, traductions.
+# 1. tools/check.py : syntaxe des scripts, versions, cache hors ligne, traductions, tests unitaires (node --test tests/unit/).
 # 2. tests/smoke.py : ouvre l'appli dans un navigateur sans écran (écrans, morceau, grille, hors ligne).
 # Un ✗ rouge = ne pas publier. Le job « verifier » est obligatoire pour fusionner dans main.
 name: Vérifications
@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: tests/requirements.txt
-      - name: Vérifier syntaxe, versions et traductions
+      - name: Vérifier syntaxe, versions, traductions et tests unitaires
         run: python3 tools/check.py
       - name: Installer l'outil de test
         # Google Chrome est déjà installé sur les machines GitHub : on s'en sert (pas de téléchargement de navigateur).

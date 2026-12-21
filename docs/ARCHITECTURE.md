@@ -2,7 +2,7 @@
 
 > Carte **à jour** du code. À modifier dans la même PR que tout changement de structure.
 > Où l'on va : [MIGRATION-ARCHITECTURE.md](MIGRATION-ARCHITECTURE.md). Pourquoi : [adr/](adr/).
-> Étapes de migration faites : **0** (filet de sécurité), **1** (CSS, 6.8 β1) **2** (données, 6.8 β2) et **3** (bibliothèques dans `vendor/`, 6.8 β3). **4** (script découpé dans `js/legacy/`, 6.9 β4). Prochaine : 5 (premiers modules ES testés).
+> Étapes de migration faites : **0** (filet de sécurité), **1** (CSS, 6.8 β1) **2** (données, 6.8 β2) et **3** (bibliothèques dans `vendor/`, 6.8 β3). **4** (script découpé dans `js/legacy/`, 6.9 β4) et **5** (logique pure dans `js/core/`, testée, 6.9 β5). Prochaine : 6 (couche de données).
 
 ## Vue d'ensemble
 
@@ -33,6 +33,7 @@ flowchart LR
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Le squelette HTML (~12 Ko) et la liste des scripts |
+| `js/core/*.js` | Logique pure, sans DOM ni stockage, testée par `node --test` : fusion de la synchro, accords, grilles (voir la carte) |
 | `js/legacy/*.js` | Le code de l'appli (1,4 Mo en 16 fichiers, voir la carte plus bas) ; quelques petits styles restent dans le JS (`GCSS`, `DGCSS`) |
 | `data/i18n-en.js` | Traductions anglaises : `EN2` (texte exact, une entrée par ligne, ordre conservé) et `EP` (motifs) |
 | `data/help.js` | Aide : `HELP` (FR) et `HELP_EN` |
@@ -45,7 +46,7 @@ flowchart LR
 | `vendor/README.md` | Liste des bibliothèques, versions, licences |
 | `qr.svg`, icônes | Images |
 
-Ordre de chargement en fin de `<body>` : `data/i18n-en.js`, `data/help.js`, `data/dgdb.js`, puis `js/legacy/00-version.js` … `99-demarrage.js` (scripts classiques, mêmes noms globaux qu'avant).
+Ordre de chargement en fin de `<body>` : `data/i18n-en.js`, `data/help.js`, `data/dgdb.js`, puis `js/core/sync-merge.js`, `chords.js`, `grid-model.js`, puis `js/legacy/00-version.js` … `99-demarrage.js` (scripts classiques, mêmes noms globaux qu'avant).
 
 ## Carte du code (`js/legacy/`, étape 4)
 
@@ -53,6 +54,9 @@ Le script principal est découpé **tel quel** en scripts classiques, chargés d
 
 | Fichier | Contenu | Repères |
 |---|---|---|
+| `../core/sync-merge.js` | Fusion à trois de la synchro (sorti de la zone 12) | `merge3`, `jEq` |
+| `../core/chords.js` | Instruments, types d'accords, noms, positions (sorti de la zone 09) | `DGT`, `DGQ`, `dgParse`, `dgName`, `dgVoicings` |
+| `../core/grid-model.js` | Décalages d'accords, mesures à plat, parties A / A′ (sorti de la zone 08) | `chSh`, `chMk`, `gridFlat`, `gridParts` |
 | `00-version.js` | **Version de l'appli** : à changer à chaque publication | `APPV`, `APPL`, `VMAP` |
 | `01-base.js` | Journal d'erreurs, sauvegarde, rendu ABC, état `S` | `errLog`, `svFail`, `save`, `toast`, `parse` |
 | `02-reconnaissance.js` | Entraînement, reconnaissance audio (enregistreur, session) | `recStart`, `recProcess` |
@@ -62,15 +66,15 @@ Le script principal est découpé **tel quel** en scripts classiques, chargés d
 | `06-enseignement.js` | Espace 🎓 Enseignement, espaces | `SPACE`, `isAdmin` |
 | `07-catalogue.js` | Révision espacée, catalogue, fiches morceaux, liens d'écoute | `vCat`, `find`, `lnkPanel` |
 | `08-abc-recherche.js` | Transposition, bases de recherche, grille automatique, accords habituels, clavier | |
-| `09-stylet-accords.js` | Stylet, diagrammes d'accords, grilles | `dgParse`, `dgEditor`, `gridHtml`, `openGrid`, `vGrid` |
+| `09-stylet-accords.js` | Stylet, écrans des diagrammes d'accords, grilles | `dgEditor`, `gridHtml`, `openGrid`, `vGrid` |
 | `10-grilles-partitions.js` | Gestion des grilles, écran allumé, export MusicXML, suites | `openGridView`, `chordEvsG`, `vSets` |
 | `11-beta-admin.js` | Versions d'amis, version β, retours, statistiques, traductions (moteur), administration | `trNode`, `cfm`, `stPing`, `admBox`, `openAdmin` |
-| `12-comptes-communaute.js` | Profils, compte et Supabase, communauté, sessions, carte, messagerie, push, synchro, partage | `cGet`, `sbF`, `cloudUp`, `shSyncAll`, `vSes`, `msgLoad`, `merge3`, `syncNow`, `inboxCheck` |
+| `12-comptes-communaute.js` | Profils, compte et Supabase, communauté, sessions, carte, messagerie, push, synchro, partage | `cGet`, `sbF`, `cloudUp`, `shSyncAll`, `vSes`, `msgLoad`, `syncNow`, `inboxCheck` |
 | `13-outils-dictaphone.js` | Métronome, accordeur, dictaphone, lecteurs, fichiers joints | `vDic`, `dicPlayerBind`, `BufPlayer`, `xpOpen` |
 | `14-amis.js` | Carte morceau unifiée, amis | `frLoad` |
 | `99-demarrage.js` | Premier affichage (reprise de l'onglet), case d'administration : lignes déplacées telles quelles pour s'exécuter après tous les fichiers | `show()` |
 
-Pour trouver une fonction : `grep -n "function nom" beta/js/legacy/*.js`.
+Pour trouver une fonction : `grep -rn "function nom" beta/js/`.
 
 Les écrans sont des fonctions `vXxx()` appelées par `show()` selon la variable globale `tab` (37 écrans). Les espaces Session / Groupe / Enseignement (`SPACE` = `s` / `b` / `e`) filtrent la barre du bas.
 

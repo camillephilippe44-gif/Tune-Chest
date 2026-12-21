@@ -8,6 +8,7 @@ Un ADR (*Architecture Decision Record*) est une page courte qui explique **un ch
 | [0002](0002-modules-es-sans-build.md) | Modules ES natifs sans build, en passant par des scripts classiques | Acceptée |
 | [0003](0003-donnees-hors-du-code.md) | Sortir les données (traductions, aide, accords) du code | Acceptée |
 | [0004](0004-bibliotheques-tierces-separees.md) | Bibliothèques tierces en fichiers séparés | Acceptée |
+| [0005](0005-logique-pure-en-scripts-classiques.md) | Logique pure en scripts classiques testés, en attendant les modules ES | Proposée |
 
 Statuts : Proposée → Acceptée (validée par Camille) → Remplacée par NNNN.
 

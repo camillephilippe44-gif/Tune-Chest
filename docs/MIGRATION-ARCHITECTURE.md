@@ -336,6 +336,8 @@ if (typeof window !== "undefined") window.merge3 = merge3;
 <script src="js/legacy/01-boot.js"></script>
 ```
 
+> ℹ️ Étape 5 : comme l'ancien code lit ces noms pendant le chargement, la logique pure est d'abord sortie en scripts classiques sans DOM, testés tels quels dans Node ([ADR 0005](adr/0005-logique-pure-en-scripts-classiques.md)). Les `export` viendront quand plus rien ne les lit au chargement.
+
 > ⚠️ Un `<script type="module">` est toujours différé : il s'exécute **après** les scripts classiques. Le pont ne doit donc servir qu'à des fonctions appelées **après** le démarrage (synchro, clic), jamais pendant l'exécution de premier niveau du code `legacy`. Sinon, il faut faire migrer en module l'appelant d'abord. `check.py` et le test de fumée l'attrapent.
 
 ---
@@ -430,4 +432,13 @@ Contrôles :
 
 `check.py` lit `APPV` dans `js/` et cherche les `loadLib` dans tout le code ; `i18n_check.py` ignore les chemins de fichiers.
 
-**Ensuite, étape 5 (premiers modules ES, logique pure testée avec `node --test`)**.
+**Étape 5 (logique pure testée)** ✅ faite le 21/12/2026 (6.9 β5, `tc-v585`), avec un ajustement décrit dans l'[ADR 0005](adr/0005-logique-pure-en-scripts-classiques.md) : la logique pure est sortie en **scripts classiques sans DOM**, chargés avant `js/legacy/`, et non en modules ES (un module s'exécute après l'ancien code, qui lit déjà `DGT` au chargement).
+- `js/core/sync-merge.js` : `jEq`, `isObj`, `kOf`, `keyedOk`, `kList`, `merge3` ;
+- `js/core/chords.js` : `DGT`, `DGQ`… `dgParse`, `dgName`, `dgVoicings` (et leurs aides) ;
+- `js/core/grid-model.js` : `chSh`, `chTxt`, `chRaw`, `chMk`, `gridFlat`, `gridParts`.
+
+Tests : `tests/unit/*.test.mjs` (24 tests, `node --test`, zéro dépendance), lancés par `check.py`. Un essai avec trois erreurs volontaires (fusion, décalage, type d'accord) fait échouer 9 tests. Contrôles d'équivalence : 822 globales identiques, styles et captures identiques FR/EN, reprise sur 17 onglets, test de fumée.
+
+À noter pour plus tard (comportement actuel, gardé tel quel) : `dgParse("G6/9")` rend `null`, car « /9 » est lu comme une basse ; `G69` fonctionne.
+
+**Ensuite, étape 6 (couche de données)**.

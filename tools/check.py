@@ -3,8 +3,9 @@
 Usage : python3 tools/check.py   → finit en erreur (code 1) si un contrôle échoue.
 Contrôles : syntaxe des scripts (node --check), intégrés et en fichiers séparés (css/, data/, js/, vendor/),
 données JSON intégrées, APPV = cache du service worker, version publique déclarée dans VMAP,
-fichiers chargés au démarrage présents dans la liste CORE de sw.js (hors ligne), traductions anglaises complètes."""
-import re, json, os, sys, subprocess, tempfile
+fichiers chargés au démarrage présents dans la liste CORE de sw.js (hors ligne), traductions anglaises complètes,
+tests unitaires de la logique pure (node --test tests/unit/, sur beta/js/core/)."""
+import re, json, os, sys, subprocess, tempfile, glob
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 err = []
 def ok(m): print("  ✓", m)
@@ -99,6 +100,13 @@ r = subprocess.run([sys.executable, os.path.join(R, "tools", "i18n_check.py")], 
 m = re.search(r"(\d+) textes à traduire", r.stdout)
 if m and m.group(1) == "0": ok("aucun texte français sans traduction")
 else: ko("textes sans traduction anglaise :\n" + r.stdout.strip())
+
+print("— tests unitaires (synchro, accords, grilles : beta/js/core/)")
+T = sorted(glob.glob(os.path.join(R, "tests", "unit", "*.test.mjs")))
+r = subprocess.run(["node", "--test", *T], capture_output=True, text=True, cwd=R)
+m = re.search(r"^ℹ pass (\d+)", r.stdout, re.M)
+if r.returncode == 0 and m: ok(f"{m.group(1)} tests réussis ({len(T)} fichiers)")
+else: ko("tests unitaires en échec :\n" + "\n".join(l for l in r.stdout.splitlines() if l.startswith(("not ok", "✖")) or "expected" in l or "actual" in l)[:3000])
 
 print()
 if err: print(f"✗ {len(err)} problème(s) à corriger avant de publier."); sys.exit(1)

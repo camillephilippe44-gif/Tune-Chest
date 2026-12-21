@@ -311,11 +311,7 @@ let out=[ton,...ch.filter(x=>x!==ton)];if(!out.includes(b7))out.push(b7);{const 
 /* CHPREF : ♭ ou ♯ imposés par la tonalité d’arrivée d’une chanson transposée (le temps d’un affichage) */let CHPREF=null;
 function transChord(x,n){x=String(x);if(x==="%"||!n)return x;{const z0=chSh(x);if(z0.sh||z0.ant)return chMk(transChord(z0.c,n),z0.sh,z0.ant)}const f=(r,sh,fl)=>{const pc=PCI[r[0].toUpperCase()+r.slice(1)];if(pc==null)return r;const q=((pc+n)%12+12)%12;return CHPREF==="f"?NOTES_F[q]:CHPREF==="s"?NOTES_S[q]:sh?NOTES_S[q]:fl?NOTES_F[q]:["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"][q]};
 const m=x.match(/^([A-G][#b]?)([^\/]*)(?:\/([A-G][#b]?))?$/);if(!m)return x;const sh=/#/.test(m[1])||/#/.test(m[3]||""),fl=/^.b/.test(m[1])||/^.b/.test(m[3]||"");return f(m[1],sh,fl)+m[2]+(m[3]?"/"+f(m[3],sh,fl):"")}
-/* décalages d’un accord : « < » « > » = une croche plus tôt / plus tard ; « ^ » « _ » = un temps plus tôt / plus tard. ant = décalage en temps (négatif = plus tôt). */
-const chSh=x=>{x=String(x);const m=/^(.*?)([<>^_]*)$/.exec(x),r=m[2],k=ch=>r.split(ch).length-1;return{c:m[1],sh:r?k(">")-k("<"):0,ant:r?k("_")-k("^"):0}};
-/* affichage des décalages dans les champs texte : ← → (temps), ◀ ▶ (croche) */
-const chTxt=x=>String(x).replace(/([<>^_]+)$/,m=>m.replace(/>/g,"▶").replace(/</g,"◀").replace(/_/g,"→").replace(/\^/g,"←")),chRaw=x=>String(x).replace(/(^|\s)(?:N\.?C\.?|silence|∅|𝄽)(?=[<>^_▶◀←→]*(\s|$))/gi,"$1NC").replace(/[▶▸►]/g,">").replace(/[◀◂◄]/g,"<").replace(/→/g,"_").replace(/←/g,"^");
-const chMk=(c,sh,ant)=>{const b=ant===true?-1:+ant||0;return c+(sh>0?">".repeat(sh):sh<0?"<".repeat(-sh):"")+(b<0?"^".repeat(-b):b>0?"_".repeat(b):"")};
+/* chSh, chTxt, chRaw, chMk (décalages d’un accord) : js/core/grid-model.js */
 function chStarts(c,ml){const n=c.length,E8=Math.max(1,Math.round(ml*8)),bt=E8%3===0?3:2;return c.map((x,j)=>{if(x==="%")return Math.round(j/n*E8);const z=chSh(x),a=z.ant*bt;return Math.max(Math.min(-1,a-1),Math.min(E8-1,Math.round(j/n*E8)+z.sh+a))})}
 function chIdx(c,posE,ml){const S=chStarts(c,ml);let b=-1,bs=-9;S.forEach((q,j)=>{if(q<=posE+1e-6&&q>=bs){bs=q;b=j}});return b<0?0:b}
 /* notation des accords (Δ ø ° +) et accords de transition */
@@ -336,13 +332,7 @@ return`<div class="grul" title="Les ${E8} croches de la mesure : chaque accord e
 /* 5.3 : silence (pas d’accord) = « NC » */
 const RESTSVG=`<svg class="rest" viewBox="0 0 10 24" aria-label="Silence" role="img"><path d="M3 1L7.6 6.6Q5.2 9 6.1 11.6L8.6 15.2Q5.2 13.6 4.2 16.1Q4 19.2 6.6 22.4Q1.6 19.6 2.1 16.4Q2.6 13.4 5.6 14.1L2.1 9.6Q4.6 7.2 4.1 4.6Z" fill="currentColor"/></svg>`;
 function chHtml(x){const z=chSh(x);x=z.c;if(x==="NC")return`<span class="chnc" title="Silence : pas d’accord">${RESTSVG}</span>`;const nb=Math.abs(z.ant),an=z.ant?`<small class="chbt" title="${z.ant<0?"Un temps plus tôt":"Un temps plus tard"}">${z.ant<0?"←":"→"}${nb>1?nb:""}</small>`:"",ar=z.sh?`<small class="ch8" title="${z.sh<0?"Une croche plus tôt":"Une croche plus tard"}">${z.sh>0?"▶":"◀"}${Math.abs(z.sh)>1?Math.abs(z.sh):""}</small>`:"",m=x.match(/^(.+?)\/([A-G][#b]?)$/),core=m?`<span>${esc(chDisp(m[1]))}<sup>${esc(m[2])}</sup></span>`:esc(chDisp(x));return(z.ant<0?an:"")+(z.sh<0?ar+core:core+ar)+(z.ant>0?an:"")}
-function gridFlat(g){const m=g.m||[],B=8,rep=g.rep||[],E=[];for(let b=0;b*B<m.length;b++){const n=rep[b]||1;for(let c=0;c<n;c++)for(let i=b*B;i<Math.min(m.length,b*B+B);i++)E.push(i)}return E}
-function gridParts(g){const m=g.m||[],B=8,k=g.k||4,rep=g.rep||[],rows=[];let off=0;for(let b=0;b*B<m.length;b++){const s0=b*B,e0=Math.min(m.length,s0+B),n=rep[b]||1;for(let r=s0;r<e0;r+=k)rows.push({b,r,e:Math.min(e0,r+k),n,bs:r===s0,o:off+(r-s0),be:off+(e0-s0)*n});off+=(e0-s0)*n}
-const T=off,pp=g.pp;if(pp==="off"||!rows.length)return null;let P=+pp||0;if(!P){if(T<8)return null;P=T===16||T===24||T%16?8:16;if(T%8)return null}
-const nrm=ix=>{let last="";return ix.map(i=>{const c=(m[i]||[]).filter(x=>x!=="%");if(c.length)last=c.map(x=>chSh(x).c).join(" ");return last})};
-const L=q=>String.fromCharCode(65+(q%26));const parts={};rows.forEach(w=>{w.p=Math.floor(w.o/P);(parts[w.p]=parts[w.p]||[]).push(w)});
-Object.keys(parts).forEach(q=>{const R=parts[q],l=L(+q);if(R.every(w=>w.n>1)||R[0].be-R[0].o>=P&&R[0].n>1){R.forEach(w=>{w.l=l;w.g=q});return}const h=P/2,a=R.filter(w=>w.o-q*P<h),z=R.filter(w=>w.o-q*P>=h);let sim=false;if(a.length&&z.length&&a.length===z.length&&h>=4){const ia=[],iz=[];a.forEach(w=>{for(let i=w.r;i<w.e;i++)ia.push(i)});z.forEach(w=>{for(let i=w.r;i<w.e;i++)iz.push(i)});if(ia.length===iz.length&&ia.length){const A=nrm(ia),Z=nrm(iz);if(A.some(x=>x)){let eq=0,hd=true;A.forEach((x,j)=>{if(x===Z[j])eq++;else if(j<A.length/2)hd=false});sim=hd&&eq>=A.length/2}}}
-if((sim||P>=16&&a.length&&a.length===z.length&&R.every(w=>w.n===1))&&g.ps!=="span"||g.ps==="split"&&a.length&&z.length){a.forEach(w=>{w.l=l;w.g=q+"a"});z.forEach(w=>{w.l=l+"'";w.g=q+"b"})}else R.forEach(w=>{w.l=l;w.g=q})});if(g.pn)rows.forEach(w=>{const v=w.g!=null&&g.pn[w.g];if(v)w.l=v});return rows}
+/* gridFlat, gridParts (parties A / A′) : js/core/grid-model.js */
 /* grille « alternative » (diagonales, à la française) */
 /* GWID : 0 mesures égales, 1 un peu, 2 adaptées, 3 très adaptées (élargit les mesures chargées) */
 let GALT=false,GDIR="cw",GWID=1;const GWF=[0,.1,.25,.45];try{GWID=Math.max(0,Math.min(3,+(localStorage.getItem("tc_gwid")??1)||0));GALT=localStorage.getItem("tc_galt")==="1";GDIR=localStorage.getItem("tc_gdir")==="ccw"?"ccw":"cw"}catch(e){}

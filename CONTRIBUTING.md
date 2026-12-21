@@ -13,6 +13,7 @@ Il n'y a **pas d'étape de compilation** ni de dépendance npm : le code publié
 | Fichier | Rôle |
 |---|---|
 | `beta/index.html` | Le squelette HTML de l'appli de test. |
+| `beta/js/core/` | Logique pure (synchro, accords, grilles), sans DOM, testée par `tests/unit/` (étape 5). |
 | `beta/js/legacy/` | Le code de l'appli, découpé par zone à l'étape 4 (carte dans `docs/ARCHITECTURE.md`). `00-version.js` contient `APPV`, `APPL`, `VMAP`. |
 | `beta/css/app.css` | Style principal (sorti de `index.html` à l'étape 1 de la migration). Quelques petits styles restent dans le JS. |
 | `beta/vendor/` | Bibliothèques tierces non modifiées, avec leurs licences (voir `beta/vendor/README.md`). |
@@ -39,7 +40,7 @@ Bibliothèques : la liste, les versions et les licences sont dans [`beta/vendor/
 
 Le fichier unique `beta/index.html` va être découpé progressivement en fichiers séparés (CSS, données, puis modules JavaScript), **sans build ni framework**, en gardant GitHub Pages, la PWA hors ligne et le circuit `beta/` → racine. Le plan est dans [`docs/MIGRATION-ARCHITECTURE.md`](docs/MIGRATION-ARCHITECTURE.md), les choix sont justifiés dans [`docs/adr/`](docs/adr/).
 
-Étapes faites : 0 (filet de sécurité), 1 (CSS dans `beta/css/app.css`) 2 (données dans `beta/data/`) 3 (bibliothèques dans `beta/vendor/`) et 4 (code découpé dans `beta/js/legacy/`). Pendant la migration :
+Étapes faites : 0 (filet de sécurité), 1 (CSS dans `beta/css/app.css`) 2 (données dans `beta/data/`) 3 (bibliothèques dans `beta/vendor/`), 4 (code découpé dans `beta/js/legacy/`) et 5 (logique pure testée dans `beta/js/core/`). Pendant la migration :
 - une PR = **une seule étape ou une seule zone** du code, sans changement visible pour l'utilisateur, sauf si c'est annoncé ;
 - tout nouveau fichier chargé par l'appli est ajouté à la liste `CORE` de `beta/sw.js` et copié par `tools/deploy.sh` ;
 - la « définition de terminé » du §5.3 du plan s'applique à chaque PR.
@@ -92,7 +93,8 @@ L'appli est en français. Chaque nouveau texte visible a sa traduction anglaise 
 - syntaxe de chaque script de `beta/index.html` et de `index.html` (`node --check`), données JSON intégrées ;
 - `APPV` identique au nom de cache de `sw.js`, pour la version de test et la version publique ;
 - version publique (sans β) bien déclarée dans `VMAP` ;
-- aucun texte français sans traduction anglaise.
+- aucun texte français sans traduction anglaise ;
+- tests unitaires de `beta/js/core/` (`node --test tests/unit/*.test.mjs`).
 
 Puis `tests/smoke.py` (test de fumée) ouvre l'appli dans un navigateur sans écran, pour la version de test et la version publique : tous les écrans, création d'un morceau, grille et diagramme, ouverture hors ligne. Aucun appel à Supabase. Installation et usage en local : [`docs/TESTING.md`](docs/TESTING.md).
 

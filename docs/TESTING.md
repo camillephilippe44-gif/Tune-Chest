@@ -12,6 +12,13 @@ python3 tools/check.py
 - `APPV` = nom de cache de `sw.js` ; version publique déclarée dans `VMAP`.
 - Tout fichier local chargé par `index.html` (`<script src>`, `<link rel="stylesheet">`) est dans la liste `CORE` de `sw.js`. Sinon, l'appli s'ouvre incomplète hors ligne.
 - Aucun texte français sans traduction anglaise (`tools/i18n_check.py`).
+- Tests unitaires de la logique pure (`beta/js/core/`) : fusion de la synchro, accords, grilles. À lancer seuls avec :
+
+```bash
+node --test tests/unit/*.test.mjs
+```
+
+Chaque fichier de `js/core/` est chargé dans Node tel quel par `tests/unit/charge.mjs` ([ADR 0005](adr/0005-logique-pure-en-scripts-classiques.md)) : il ne doit donc utiliser ni le DOM, ni `localStorage`, ni le réseau.
 
 ## 2. Test de fumée : `tests/smoke.py`
 
@@ -55,4 +62,4 @@ Sur `/Tune-Chest/beta/`, version installée sur l'écran d'accueil :
 ## Règles
 
 - Jamais de test avec les vrais comptes ou les données d'utilisateurs : compte de test et données fictives.
-- Un bug corrigé dans la logique pure (synchro, accords, grilles) gagne un test unitaire dès que la zone est sortie en module (étape 5 de la migration, `node --test tests/`).
+- Un bug corrigé dans la logique pure (synchro, accords, grilles) gagne un test unitaire dans `tests/unit/` (la zone doit être dans `js/core/`).
