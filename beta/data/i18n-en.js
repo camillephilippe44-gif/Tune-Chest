@@ -3413,8 +3413,16 @@ const EN2={
 "⚠️ Plus assez de place sur cet appareil":"⚠️ Not enough space on this device",
 "Tes dernières modifications n’ont pas pu être enregistrées ici.":"Your latest changes could not be saved here.",
 "Elles sont quand même envoyées sur ton compte.":"They are still sent to your account.",
-"Crée un compte (⚙️ Réglages → Compte) ou fais une sauvegarde (⚙️ Réglages → Données et partage → Sauvegardes) pour ne rien perdre.":"Create an account (⚙️ Settings → Account) or make a backup (⚙️ Settings → Data and sharing → Backups) so you lose nothing."
+"Crée un compte (⚙️ Réglages → Compte) ou fais une sauvegarde (⚙️ Réglages → Données et partage → Sauvegardes) pour ne rien perdre.":"Create an account (⚙️ Settings → Account) or make a backup (⚙️ Settings → Data and sharing → Backups) so you lose nothing.",
+"Importer un fichier audio":"Import an audio file",
+"Fichiers, Google Drive, pièce jointe enregistrée dans Fichiers…":"Files, Google Drive, an attachment saved to Files…",
+"📂 Fichier importé":"📂 File imported",
+"Fichier importé":"File imported",
+"Ce fichier n’a pas pu être lu : format audio non reconnu.":"This file could not be read: audio format not recognised.",
+"Impossible d’importer ce fichier (mémoire pleine ?).":"Could not import this file (storage full?).",
+"Fichier audio":"Audio file"
 },EP=[
+["^Ce fichier fait (\\S+) Mo : il prendra autant de place sur cet appareil\\. L’importer quand même \\?$","This file is $1 MB: it will take as much space on this device. Import it anyway?"],
 ["^(\\S+) erreur\\(s\\), (\\S+) différente\\(s\\)$","$1 error(s), $2 distinct"],
 ["^ligne (\\S+)$","line $1"],
 ["^Supprimer « (.*?) » pour de bon, pour tout le groupe \\? Ça ne pourra plus être restauré\\.$","Delete “$1” for good, for the whole band? It can no longer be restored."],
