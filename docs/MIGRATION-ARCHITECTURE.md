@@ -560,4 +560,6 @@ Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique (lectures 
 
 Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique, 822 globales identiques, **11 gestes réels** (bandeau dans À apprendre, séance, « joué », « pas encore au point », nombre de morceaux, âge, autre séance) avec données, textes et captures identiques (2 passages), synchro, styles et captures FR/EN, reprise. Le test de fumée marque un morceau « joué » dans la séance du jour.
 
-**Ensuite** : un écran par version de test (aide, réglages, compte…).
+**Écran 15 : aide et installation** ✅ fait le 22/12/2026 (6.9 β21, `tc-v601`). L'installation (bandeau, explications, écran Installer) et l'aide (recherche, écran Aide) quittent `js/legacy/06-enseignement.js` telles quelles pour `js/features/help/install.js` et `help.js`, chargés juste après `06`. La navigation (onglets, espaces, rôles) reste dans `06` : ses variables (`tab`, `SPACE`, `ROLES`…) sont lues par presque tous les fichiers dès le démarrage, elle se déplacera avec le découpage du démarrage. Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique, 822 globales identiques, **16 gestes réels** (rubriques, saut de section, recherche, aucun résultat, aide en anglais, écran Installer, bandeau) avec données, textes et captures identiques, synchro, styles et captures FR/EN, reprise. Le test de fumée cherche « grille » dans l'aide et ouvre l'écran Installer.
+
+**Ensuite** : un écran par version de test (réglages et compte dans `12`, amis `14`, administration bêta `11`…).
