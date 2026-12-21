@@ -135,12 +135,12 @@ union all select 'sauvegardes (taille)', pg_size_pretty(coalesce(sum(pg_column_s
 
 | # | Action | Pourquoi | Effort |
 |---|---|---|---|
-| 1 | Exporter le schéma Supabase (tables, RLS, fonctions) dans `supabase/` et le relire | sécurité, personne ne voit les règles aujourd'hui | ½ journée |
+| 1 | Exporter le schéma Supabase dans `supabase/` et le relire (requête prête : `supabase/export-schema.sql`) | sécurité, personne ne voit les règles aujourd'hui | ½ journée |
 | 2 | ~~Mesurer la base et vérifier la purge des `backups`~~ ✅ fait le 21/12 : 25 Mo, purge à 10 sauvegardes active | — | — |
 | 3 | ~~Journal d'erreurs~~ ✅ 6.7 β2 : capture globale, table `app_errors` (purge à 30 jours), écran Réglages → Administration → 🐞 Journal d'erreurs | — | — |
-| 4 | Alerter si l'enregistrement local échoue (quota) | éviter des pertes silencieuses (risque lointain : plus gros document 149 Ko) | 1 h |
+| 4 | ~~Alerter si l'enregistrement local échoue~~ ✅ 6.7 : bandeau d'alerte + journal d'erreurs (`svFail`) | — | — |
 | 5 | Sortir du fichier ce qui est du contenu : traductions, aide, `DGDB`, CSS | relectures possibles, −30 % de lignes à lire | 1-2 jours |
-| 6 | Supprimer le code mort (2.4) | propreté | 1 h |
+| 6 | ~~Supprimer le code mort~~ ✅ 6.7 : 5 fonctions retirées ; restent `inkPath`, `shiftN`, `wavToAac`, `slPrint`, `syncRecv`, `syncSend` (sur plusieurs lignes ou mêlées à d'autres définitions, à retirer à la main) | — | — |
 | 7 | Regrouper les vérifications de la boîte de réception en un seul appel (fonction SQL) | ÷4 requêtes par minute | ½ journée |
 | 8 | Découper la logique en fichiers par domaine | travail à plusieurs | progressif |
 | 9 | Premiers tests automatiques sur la fusion de synchro (`merge3`) et l'analyse des accords (`dgParse`) | les deux endroits où une erreur coûte cher | 1-2 jours |

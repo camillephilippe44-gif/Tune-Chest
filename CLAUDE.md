@@ -11,6 +11,7 @@ Le propriétaire (Camille) n'est pas développeur : réponds en français, simpl
 - `beta/sw.js` : service worker (cache). Son nom de cache `V` doit suivre `APPV`.
 - `tools/deploy.sh` : copie `beta/` vers la racine (déploiement pour tout le monde).
 - `tools/check.py` : vérifications automatiques (aussi lancées par GitHub, `.github/workflows/verifications.yml`).
+- `supabase/` : copie du schéma serveur (`export-schema.sql` pour le regénérer) ; tout changement fait dans Supabase y est recopié.
 - `CONTRIBUTING.md` : guide pour les développeurs qui rejoignent le projet.
 - `tools/i18n_check.py` : liste les textes français sans traduction anglaise.
 - Données : `localStorage` + synchro Supabase (comptes par code email). Pas de build, pas de dépendances npm.
