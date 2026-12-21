@@ -2,7 +2,7 @@
 """Test de fumée de ReelMate : ouvre l'appli dans un navigateur sans écran et vérifie qu'elle ne plante pas.
 Scénario (données fictives, aucun appel à Supabase) :
   1. ouverture sans erreur ;  2. chaque écran connu de show() ;  3. création d'un morceau, rechargement, il est toujours là ;
-  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage) et éditeur de diagramme ;  5. hors ligne : l'appli s'ouvre depuis le cache.
+  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori) ;  5. hors ligne : l'appli s'ouvre depuis le cache.
 Usage : python3 tests/smoke.py [dossier]   (dossier = beta par défaut ; « . » pour la version publique)
 Prérequis (CI seulement, rien n'est publié avec l'appli) : pip install playwright && python3 -m playwright install chromium
 En local avec Chrome déjà installé : SMOKE_CHANNEL=chrome python3 tests/smoke.py"""
@@ -90,6 +90,16 @@ def main():
         if not vu: err.append("[gestes grilles] le morceau n'apparaît pas dans l'onglet Grilles")
         if r != '[["Em","D"],5,8,false]': err.append(f"[gestes grilles] attendu Em D, 5 mesures, 8 par ligne, éditeur fermé ; obtenu {r}")
         if vu and r == '[["Em","D"],5,8,false]': print("  ✓ grilles : onglet, saisie d'accords, ajout de mesure, réglage, enregistrement à la fermeture")
+
+        etape[0] = "gestes dans l'éditeur de diagrammes"
+        D = ["()=>dgEditor({})", "()=>document.querySelector('#dgmod [data-dc=\"2:2\"]').click()", "()=>document.querySelector('#dgmod [data-dc=\"3:2\"]').click()",
+             "()=>document.querySelector('#dgmod [data-dc=\"4:1\"]').click()", "()=>document.getElementById('dgfv').click()", "()=>document.getElementById('dgok').click()"]
+        try:
+            for js in D: page.evaluate(js); page.wait_for_timeout(200)
+            r = page.evaluate("()=>JSON.stringify([((S.dgfav||{})[DGTUN]||[]).map(x=>x.n+' '+x.f),!!document.getElementById('dgmod')])")
+        except Exception as e: r = "ERR " + str(e).splitlines()[0]
+        if r != '[["Am/E 002210"],false]': err.append(f"[gestes diagrammes] attendu le favori « Am/E 002210 » et l'éditeur fermé ; obtenu {r}")
+        else: print("  ✓ diagrammes : cases touchées, nom automatique (Am/E), favori, validation")
 
         etape[0] = "hors ligne"
         page.evaluate("navigator.serviceWorker && navigator.serviceWorker.ready.then(()=>1)")

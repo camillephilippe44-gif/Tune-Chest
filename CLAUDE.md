@@ -13,7 +13,7 @@ Le propriétaire (Camille) n'est pas développeur : réponds en français, simpl
 - `tools/check.py` : vérifications automatiques (aussi lancées par GitHub, `.github/workflows/verifications.yml`).
 - `supabase/` : copie du schéma serveur (`export-schema.sql` pour le regénérer) ; tout changement fait dans Supabase y est recopié.
 - `CONTRIBUTING.md` : guide pour les développeurs qui rejoignent le projet.
-- `docs/MIGRATION-ARCHITECTURE.md` + `docs/adr/` : plan de découpage du fichier unique (modules ES sans build). Étapes 0 à 6 faites, étape 7 en cours (écrans un par un dans `beta/js/features/` : grilles fait) (ADR 0005 : scripts classiques) ; suivre ce plan (une étape ou une zone par PR) et tenir `docs/ARCHITECTURE.md` à jour.
+- `docs/MIGRATION-ARCHITECTURE.md` + `docs/adr/` : plan de découpage du fichier unique (modules ES sans build). Étapes 0 à 6 faites, étape 7 en cours (écrans un par un dans `beta/js/features/` : grilles, diagrammes) (ADR 0005 : scripts classiques) ; suivre ce plan (une étape ou une zone par PR) et tenir `docs/ARCHITECTURE.md` à jour.
 - `tools/i18n_check.py` : liste les textes français sans traduction anglaise.
 - Données : `localStorage` + synchro Supabase (comptes par code email). Pas de build, pas de dépendances npm.
 
@@ -30,6 +30,6 @@ Le propriétaire (Camille) n'est pas développeur : réponds en français, simpl
 ## Repères dans le code
 
 - Grilles d'accords (`beta/js/features/grids/`) : `openGrid` (éditeur), `vGrid` (onglet Grilles), `openGridView` (plein écran), `gridHtml`, `gridParts` (parties A / A′), `chSh` / `chMk` (décalages : `<` `>` croche, `^` `_` temps), `chordEvsG` (lecture), « NC » = silence.
-- Diagrammes : `DGQ` (types d'accords), `dgParse`, `dgName` (nom automatique), `dgVoicings` (positions, dictionnaire `DGDB` d'après chords-db, MIT), `dgEditor`.
+- Diagrammes (`beta/js/features/diagrams/`, théorie dans `beta/js/core/chords.js`) : `DGQ` (types d'accords), `dgParse`, `dgName` (nom automatique), `dgVoicings` (positions, dictionnaire `DGDB` d'après chords-db, MIT), `dgEditor`.
 - Niveaux d'affichage des accords : `chLv` ; lecture en boucle : `GLOOP`.
 - Les commentaires du code sont en français ; garder ce style compact (une ligne par fonction est la norme ici).

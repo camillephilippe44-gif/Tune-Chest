@@ -466,4 +466,10 @@ Restent dans `js/legacy/08` car partagés avec d'autres écrans : grille automat
 
 Contrôles : aucune lecture avant définition au démarrage (piège sur 836 noms) ; 822 globales identiques ; **20 gestes réels dans l'écran** (onglet, filtre, éditeur : saisie, copie, ajout et retrait de mesure, réglages, annuler / refaire, fermeture ; plein écran et capo ; nouvelle grille) identiques avant / après (données, texte, captures, aucune erreur) ; styles et captures FR/EN ; reprise sur 17 onglets. Le test de fumée fait maintenant de vrais gestes dans l'éditeur de grilles (saisie, ajout de mesure, réglage, enregistrement à la fermeture), y compris sur la version publique.
 
-**Ensuite** : un écran par version de test ; prochain candidat, les diagrammes d'accords (`dgEditor`, déjà appuyé sur `js/core/chords.js`).
+**Écran 2 : diagrammes d'accords** ✅ fait le 21/12/2026 (6.9 β8, `tc-v588`). Le bloc `js/legacy/09` (lignes « diagrammes d'accords ») est déplacé tel quel dans `js/features/diagrams/`, chargé juste après `09-stylet-accords.js`, à la place exacte de l'ancien code :
+- `strip.js` : instrument (`DGON`, `DGTUN`), positions d'une grille (`dgPick`), favoris (`dgFav…`), bandeau (`dgStrip`), doigtés et barré (`dgFing…`), dessin (`dgSvg`) ;
+- `editor.js` : éditeur (`dgEditor`, `dgChoose`) et styles `DGCSS`.
+
+Pas d'`onclick="…"` dans le HTML (délégation déjà en place : `data-dc`, `data-dga`, `data-dgon`…). Contrôles : démarrage identique (piège sur 836 noms), 822 globales identiques, **19 gestes réels** (cases, corde à vide, déplacement, type, nom tapé, position, favori, validation, bandeau, mandoline, choix d'une position depuis une grille) identiques avant / après, styles et captures FR/EN, reprise. Le test de fumée ajoute des gestes dans l'éditeur de diagrammes (cases touchées → nom « Am/E », favori, validation).
+
+**Ensuite** : un écran par version de test (suites, chansons, Groupe, communauté, outils…).
