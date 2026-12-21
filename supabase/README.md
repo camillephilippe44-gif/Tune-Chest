@@ -5,16 +5,18 @@ La sécurité de l'appli repose sur Supabase : la clé présente dans le code es
 | Fichier | Contenu |
 |---|---|
 | `export-schema.sql` | Requête **en lecture seule** qui liste tout le schéma : tables, contraintes, index, RLS, règles, fonctions, déclencheurs, droits. |
-| `schema.sql` | Photo du schéma réel, issue de cet export (à regénérer après chaque changement fait dans Supabase). |
+| `schema.sql` | Photo du schéma réel, issue de cet export (à regénérer après chaque changement fait dans Supabase). Secrets masqués. |
+| `SECURITE.md` | Relecture de sécurité du 21/12/2026 : ce qui va bien, ce qui a été corrigé, les points connus. |
+| `2026-12-21-securite.sql` | Corrections issues de cette relecture (à exécuter une fois dans Supabase). |
 
 ## Mettre à jour `schema.sql`
 
 1. Supabase → **SQL Editor** → coller `export-schema.sql` → **Run**.
 2. **Export → Download CSV**.
-3. Transformer le CSV en `schema.sql` (colonne `ddl`, dans l'ordre), relire le diff, commit.
+3. `python3 tools/schema_from_csv.py ~/Downloads/<fichier>.csv` (masque les secrets), relire le diff, commit.
 
 ## Règles
 
 - Un changement de structure (nouvelle table, nouvelle règle, nouvelle fonction) se fait dans l'éditeur SQL **et** est recopié ici dans le même commit que le code qui l'utilise.
 - Les textes SQL proposés par l'appli aux administrateurs (`fbSQL`, `errSQL`, `statSQL` dans `beta/index.html`) doivent rester cohérents avec `schema.sql`.
-- Ne jamais mettre ici la clé `service_role`, un mot de passe ou des données d'utilisateurs.
+- Ne jamais mettre ici la clé `service_role`, le secret `x-tc-secret`, un mot de passe ou des données d'utilisateurs.

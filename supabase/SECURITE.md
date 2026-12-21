@@ -1,0 +1,31 @@
+# Relecture de sécurité du serveur (21/12/2026)
+
+Faite sur `schema.sql` (export du 21/12/2026) et par des appels à l'API avec la clé publique, en lecture seule.
+
+## Ce qui va bien
+
+- Les 21 tables ont la sécurité par ligne (RLS) activée. Une fonction (`rls_auto_enable`) l'active d'office sur toute nouvelle table.
+- Un visiteur non connecté ne peut rien lire. Il peut seulement écrire dans `app_errors` et `feedback` (insertion seule) et appeler `tc_ping`.
+- Les données personnelles (synchro, sauvegardes, messages, partages) ne sont lisibles que par leur propriétaire, ou par les deux personnes d'un échange.
+- Les déclencheurs `*_fill` remplissent l'expéditeur et le pseudo côté serveur : impossible de se faire passer pour quelqu'un d'autre.
+- Chaque champ volumineux a une taille maximale (`*_taille`).
+- Les fonctions sensibles (`tc_subs_of`, `tc_push_test_result`, `tc_stats`) refusent les visiteurs.
+
+## Corrigé par `2026-12-21-securite.sql`
+
+1. **Droit TRUNCATE** (vider une table entière) accordé par défaut aux visiteurs et aux comptes. L'API ne l'expose pas, mais ce droit est retiré par précaution.
+2. **Sessions** : la règle de modification (`with check (true)`) laissait un co-administrateur changer le créateur (`created_by`) d'une session, puis la supprimer. Le créateur est maintenant verrouillé, sauf pour l'administrateur de l'appli.
+
+## Points connus, acceptés pour l'instant
+
+- **Secret des notifications** (`x-tc-secret`) écrit en clair dans 3 fonctions. Il est masqué dans `schema.sql`. Si un jour il fuit, il faut le changer à la fois dans les fonctions et dans la fonction Edge `tc-push`.
+- `tc_roles` est lisible par tous (qui est bêta, honoré ou bloqué) : l'appli en a besoin pour afficher les badges.
+- `tc_are_friends` répond « vrai/faux » même à un visiteur : cela ne révèle que l'amitié entre deux identifiants qu'il faudrait déjà connaître.
+- `tc_session_rep` : tout compte connecté peut activer le répertoire d'une session. C'est sans danger : l'option est déjà activée par défaut.
+- Le destinataire d'un message peut techniquement modifier ce message (la règle « marquer lu » couvre toute la ligne). Le texte reste stocké chez lui seul, donc le risque est faible ; à restreindre aux colonnes `read_at` si besoin.
+
+## Règles pour les développeurs
+
+- Ne jamais mettre dans le dépôt la clé `service_role`, un mot de passe, le secret `x-tc-secret` ou des données d'utilisateurs.
+- Toute nouvelle table : RLS (automatique), puis des règles explicites ; vérifier avec la clé publique qu'un visiteur ne lit rien.
+- Après un changement dans Supabase, regénérer `schema.sql` (voir `README.md`).
