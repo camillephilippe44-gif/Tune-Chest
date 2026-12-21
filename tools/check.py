@@ -103,8 +103,8 @@ else: ko("textes sans traduction anglaise :\n" + r.stdout.strip())
 
 print("— tests unitaires (synchro, accords, grilles : beta/js/core/)")
 T = sorted(glob.glob(os.path.join(R, "tests", "unit", "*.test.mjs")))
-r = subprocess.run(["node", "--test", *T], capture_output=True, text=True, cwd=R)
-m = re.search(r"^ℹ pass (\d+)", r.stdout, re.M)
+r = subprocess.run(["node", "--test", "--test-reporter=spec", *T], capture_output=True, text=True, cwd=R)
+m = re.search(r"^[ℹ#] pass (\d+)", r.stdout, re.M)  # spec (ℹ) ou tap (#) selon la version de Node
 if r.returncode == 0 and m: ok(f"{m.group(1)} tests réussis ({len(T)} fichiers)")
 else: ko("tests unitaires en échec :\n" + "\n".join(l for l in r.stdout.splitlines() if l.startswith(("not ok", "✖")) or "expected" in l or "actual" in l)[:3000])
 
