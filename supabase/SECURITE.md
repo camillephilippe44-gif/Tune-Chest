@@ -11,7 +11,7 @@ Faite sur `schema.sql` (export du 21/12/2026) et par des appels à l'API avec la
 - Chaque champ volumineux a une taille maximale (`*_taille`).
 - Les fonctions sensibles (`tc_subs_of`, `tc_push_test_result`, `tc_stats`) refusent les visiteurs.
 
-## Corrigé par `2026-12-21-securite.sql`
+## Corrigé par `2026-12-21-securite.sql` (appliqué le 21/12/2026)
 
 1. **Droit TRUNCATE** (vider une table entière) accordé par défaut aux visiteurs et aux comptes. L'API ne l'expose pas, mais ce droit est retiré par précaution.
 2. **Sessions** : la règle de modification (`with check (true)`) laissait un co-administrateur changer le créateur (`created_by`) d'une session, puis la supprimer. Le créateur est maintenant verrouillé, sauf pour l'administrateur de l'appli.

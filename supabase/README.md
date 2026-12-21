@@ -7,7 +7,7 @@ La sécurité de l'appli repose sur Supabase : la clé présente dans le code es
 | `export-schema.sql` | Requête **en lecture seule** qui liste tout le schéma : tables, contraintes, index, RLS, règles, fonctions, déclencheurs, droits. |
 | `schema.sql` | Photo du schéma réel, issue de cet export (à regénérer après chaque changement fait dans Supabase). Secrets masqués. |
 | `SECURITE.md` | Relecture de sécurité du 21/12/2026 : ce qui va bien, ce qui a été corrigé, les points connus. |
-| `2026-12-21-securite.sql` | Corrections issues de cette relecture (à exécuter une fois dans Supabase). |
+| `2026-12-21-securite.sql` | Corrections issues de cette relecture (appliquées dans Supabase le 21/12/2026). |
 
 ## Mettre à jour `schema.sql`
 
