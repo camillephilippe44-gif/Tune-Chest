@@ -2,7 +2,7 @@
 """Test de fumée de ReelMate : ouvre l'appli dans un navigateur sans écran et vérifie qu'elle ne plante pas.
 Scénario (données fictives, aucun appel à Supabase) :
   1. ouverture sans erreur ;  2. chaque écran connu de show() ;  3. création d'un morceau, rechargement, il est toujours là ;
-  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori), création d'une suite, éditeur de partition (note montée, enregistrée) partition plein écran, nouvelle chanson affichée en grand, groupe créé avec une tâche, élève créé avec un cours, setlist créée et ouverte en plein écran, onglets de la communauté, métronome et accordeur, import au dictaphone ;  5. hors ligne : l'appli s'ouvre depuis le cache.
+  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori), création d'une suite, éditeur de partition (note montée, enregistrée) partition plein écran, nouvelle chanson affichée en grand, groupe créé avec une tâche, élève créé avec un cours, setlist créée et ouverte en plein écran, onglets de la communauté, métronome et accordeur, import au dictaphone, recherche et réglage d'un morceau du catalogue ;  5. hors ligne : l'appli s'ouvre depuis le cache.
 Usage : python3 tests/smoke.py [dossier]   (dossier = beta par défaut ; « . » pour la version publique)
 Prérequis (CI seulement, rien n'est publié avec l'appli) : pip install playwright && python3 -m playwright install chromium
 En local avec Chrome déjà installé : SMOKE_CHANNEL=chrome python3 tests/smoke.py"""
@@ -195,6 +195,18 @@ def main():
         if r == 'absent': print("  · dictaphone : pas d'import audio dans cette version (ajouté en 6.9)")
         elif r != '[true,1,true]': err.append(f"[dictaphone] attendu un fichier audio importé (1 s) et visible dans la liste ; obtenu {r}")
         else: print("  ✓ dictaphone : import d'un fichier audio, durée, liste")
+
+        etape[0] = "gestes dans le catalogue"
+        try:
+            r = page.evaluate("""async()=>{tab='cat';show();const t=S.tunes.find(x=>x.abc&&!x.learn);if(!t)return 'aucun';const d0=t.diff;
+              const q=document.getElementById('q');q.value=t.title;q.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(z=>setTimeout(z,400));
+              const vu=document.getElementById('list').innerText.includes(t.title);open=t.id;OG.add(t.rhythm||'?');list();await new Promise(z=>setTimeout(z,300));
+              [...document.querySelectorAll('#list button')].find(b=>b.textContent.trim()==='Infos')?.click();await new Promise(z=>setTimeout(z,300));
+              document.querySelector('[data-a="diff"][data-n="3"]')?.click();await new Promise(z=>setTimeout(z,300));const ok=t.diff===3;
+              t.diff=d0;if(d0==null)delete t.diff;save();open=null;q.value='';F.q='';tab='cat';show();return JSON.stringify([vu,ok])}""")
+        except Exception as e: r = "ERR " + str(e).splitlines()[0]
+        if r != '[true,true]': err.append(f"[catalogue] attendu un morceau trouvé par la recherche, ouvert, et sa difficulté changée ; obtenu {r}")
+        else: print("  ✓ catalogue : recherche, morceau ouvert, difficulté changée")
 
         etape[0] = "hors ligne"
         page.evaluate("navigator.serviceWorker && navigator.serviceWorker.ready.then(()=>1)")

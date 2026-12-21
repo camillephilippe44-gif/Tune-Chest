@@ -539,4 +539,11 @@ Le dictaphone (le reste de `13`, très mêlé à la reconnaissance, aux lecteurs
 
 `13` ne garde que trois petits outils généraux (ancrage des listes dépliées, barre A–Z, présence). Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique (une lecture de plus de `DIC` par `awkNeed`, protégée), 822 globales identiques, **15 gestes réels** (import d'un WAV, lecteur, A, B, boucle, vitesse 70 %, volume, effacer la boucle, fermer, modifier, nom) avec données et textes identiques avant / après (captures du lecteur variables d'une fois sur l'autre même sans changement : animation de l'onde), enregistrement réel de 3 s au faux micro identique, import de 8 fichiers audio de test identique (m4a, mp3, wav stéréo et 16 kHz ; 2 faux fichiers refusés pareil), MP3 et QR hors ligne, synchro identique, styles et captures FR/EN, reprise. Le test de fumée importe un fichier audio (sauté sur une version sans import, comme la 6.8 publique).
 
-**Ensuite** : un écran par version de test (catalogue, ajout de morceaux, aide…).
+**Écran 12 : catalogue** ✅ fait le 21/12/2026 (6.9 β18, `tc-v598`). La fin de `js/legacy/07-catalogue.js` (lignes 61-191) est déplacée telle quelle dans `js/features/catalog/`, chargée juste après `07` (même place) :
+- `screen.js` : onglet Mes morceaux / À apprendre (`vCat`), filtres (`OPT`, `FV`) ;
+- `links.js` : liens d'écoute (`lnkPanel`, `openExt`, `ytAuthor`) ;
+- `list.js` : liste (`list`), `find`, carte d'un morceau, infos, renommer (`renT`), champs (`fields`).
+
+Restent dans `07` : révision espacée (`vRev`), tablatures et affichage des partitions (`RAbc`, `tabAbc`), navigation (`show`). Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique, 822 globales identiques, **20 gestes réels** (recherche, groupe, ouvrir un morceau, Infos, niveau, difficulté, notoriété, style céilí, compositeur, mesures, filtres rythme et tonalité, réinitialiser, À apprendre) avec données et textes identiques avant / après (captures de cet écran variables d'une fois sur l'autre même sans changement), synchro identique, styles et captures FR/EN, reprise. Le test de fumée cherche un morceau, l'ouvre et change sa difficulté.
+
+**Ensuite** : un écran par version de test (ajout de morceaux, révision, aide…).
