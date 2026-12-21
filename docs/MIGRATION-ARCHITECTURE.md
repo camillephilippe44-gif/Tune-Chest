@@ -522,4 +522,11 @@ Le modèle des setlists (`slLines`, `slSongPick`…) et le mode Live (`lvOpen`) 
 
 Restent dans `12` : profils, compte, réglages, moteur des documents partagés (`sh…`, utilisé par Groupe, Enseignement, setlists), photos, push, import MusicXML, versions de la communauté, synchro, boîte de réception. Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique (sauf `DIC`, connu), 822 globales identiques, **16 gestes réels avec un faux Supabase** (faux musiciens, sessions, concert, message ; tuiles de carte bloquées) : Musiciens, un musicien, un morceau, Sessions, une session, Agenda, carte, une date, Messages, une conversation, avec données, textes et images identiques avant / après ; synchro entre deux appareils identique (mêmes requêtes) ; styles et captures FR/EN, reprise. Le test de fumée ouvre les 4 onglets de la communauté (hors connexion).
 
-**Ensuite** : un écran par version de test (outils, catalogue, ajout de morceaux…).
+**Écran 10 : outils (métronome, accordeur)** ✅ fait le 21/12/2026 (6.9 β16, `tc-v596`). Le début de `js/legacy/13-outils-dictaphone.js` (lignes 1-112) est déplacé tel quel dans `js/features/tools/`, chargé juste avant `13` (même place) :
+- `mic.js` : micro partagé par toute l'appli (`micGet`, `micIdle`, `micLevel`), `toolLeave`, `wavBlob`, `mkRes` ;
+- `metronome.js` : métronome (`MET`, `vMet`) ;
+- `tuner.js` : accordeur (`TUN`, `vTun`, `tunYin`).
+
+Le dictaphone (le reste de `13`, très mêlé à la reconnaissance, aux lecteurs et à la synchro des enregistrements) fera une étape à part. Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique (quelques lectures de plus de `DIC` par `awkNeed`, déjà protégées par `typeof`), 822 globales identiques, **17 gestes réels avec un faux micro** (tempo +/−, tempo tapé, mesure, préréglage jig, timbre, volume, démarrer, arrêter, tap ; accordeur : instrument, La 442, démarrer, pause) avec données et textes identiques avant / après (les mesures en direct de l'accordeur, qui varient forcément, sont exclues), enregistrement réel de 3 s au dictaphone identique (MP3, micro libéré), encodage MP3 et QR en ligne et hors ligne, styles et captures FR/EN, reprise. Le test de fumée augmente le tempo du métronome et ouvre l'accordeur.
+
+**Ensuite** : un écran par version de test (dictaphone, catalogue, ajout de morceaux…).
