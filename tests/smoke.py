@@ -2,7 +2,7 @@
 """Test de fumée de ReelMate : ouvre l'appli dans un navigateur sans écran et vérifie qu'elle ne plante pas.
 Scénario (données fictives, aucun appel à Supabase) :
   1. ouverture sans erreur ;  2. chaque écran connu de show() ;  3. création d'un morceau, rechargement, il est toujours là ;
-  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori), création d'une suite ;  5. hors ligne : l'appli s'ouvre depuis le cache.
+  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori), création d'une suite, éditeur de partition (note montée, enregistrée) et partition plein écran ;  5. hors ligne : l'appli s'ouvre depuis le cache.
 Usage : python3 tests/smoke.py [dossier]   (dossier = beta par défaut ; « . » pour la version publique)
 Prérequis (CI seulement, rien n'est publié avec l'appli) : pip install playwright && python3 -m playwright install chromium
 En local avec Chrome déjà installé : SMOKE_CHANNEL=chrome python3 tests/smoke.py"""
@@ -111,6 +111,18 @@ def main():
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[1,1,true]': err.append(f"[gestes suites] attendu une suite créée avec un morceau et visible dans la liste ; obtenu {r}")
         else: print("  ✓ suites : recherche d'un morceau, ajout, nom, enregistrement, liste")
+
+        etape[0] = "gestes dans l'éditeur de partition"
+        try:
+            page.evaluate("()=>{tab='cat';show();const t=S.tunes.find(x=>x.abc);window.__sc=[t.id,t.abc];openFix(t.id)}"); page.wait_for_timeout(600)
+            for b in ["fxnx", "fxup", "fxsv"]: page.evaluate(f"()=>document.getElementById('{b}').click()"); page.wait_for_timeout(250)
+            page.wait_for_timeout(400)
+            r = page.evaluate("()=>{const[id,a0]=window.__sc,t=S.tunes.find(x=>String(x.id)===String(id));return JSON.stringify([!!t&&t.abc!==a0,!!document.getElementById('fxmod')])}")
+            page.evaluate("()=>{const t=S.tunes.find(x=>x.abc);scoreFull(t.id)}"); page.wait_for_timeout(600)
+            r += " " + page.evaluate("()=>String(!!document.querySelector('#scfs svg'))"); page.evaluate("()=>document.getElementById('fsx').click()")
+        except Exception as e: r = "ERR " + str(e).splitlines()[0]
+        if r != '[true,false] true': err.append(f"[gestes partition] attendu une note montée puis enregistrée, et la partition plein écran dessinée ; obtenu {r}")
+        else: print("  ✓ partitions : note choisie, montée, enregistrée ; plein écran dessiné")
 
         etape[0] = "hors ligne"
         page.evaluate("navigator.serviceWorker && navigator.serviceWorker.ready.then(()=>1)")

@@ -479,4 +479,10 @@ Pas d'`onclick="…"` dans le HTML (délégation déjà en place : `data-dc`, `d
 
 Restent dans `10` : écran allumé (`awk…`), zoom à deux doigts, partition plein écran, répertoires (`ctxList`), export MusicXML, onglet Répertoires (`vRep`), éditeur de partition (`openFix`). Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique (sauf la lecture prudente de `DIC`, connue), 822 globales identiques, 20 gestes réels dans l'onglet Suites (créer, chercher, ajouter, nommer, enregistrer, détails, plein écran, grilles, modifier, sélection, export, supprimer) avec **données et textes identiques** avant / après (les captures de cet écran varient d'une fois sur l'autre même sans changement : messages et minuteries), styles et captures FR/EN des autres écrans, reprise. Le test de fumée crée une suite par de vrais gestes.
 
-**Ensuite** : un écran par version de test (partition plein écran et éditeur de partition, chansons, Groupe, communauté, outils…).
+**Écran 4 : partitions** ✅ fait le 21/12/2026 (6.9 β10, `tc-v590`). Deux blocs de `js/legacy/10` déplacés tels quels dans `js/features/scores/`, chargés après `js/features/sets/` :
+- `full.js` : partition plein écran d'un morceau (`scoreFull`), réglages gardés (`FSD`, `tc_fsv`), `abcBreak` (aussi utilisé par l'impression) ;
+- `editor.js` : éditeur de partition (`openFix`, avec `fx4` / `fxMap`, 268 lignes).
+
+Restent dans `10` : import The Session, recherche par notes, écran allumé (`awk…`) et zoom à deux doigts (`pzAttach`), partagés par plusieurs plein écrans, répertoires, export MusicXML, partage et QR code, onglet Répertoires. Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique (sauf `DIC`, connu), 822 globales identiques, **25 gestes réels** (éditeur : note suivante, monter, dièse, descendre, octave, point, triolet, annuler, refaire, ajouter, silence, lien, vérifier, vue, supprimer, enregistrer ; plein écran : réglages, taille, mesures par ligne, fond, fermer) avec données et textes identiques avant / après, styles et captures FR/EN, reprise. Le test de fumée monte une note dans l'éditeur, l'enregistre et ouvre la partition plein écran.
+
+**Ensuite** : un écran par version de test (chansons, Groupe, Enseignement, communauté, outils…).
