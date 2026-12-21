@@ -18,6 +18,7 @@ Il n'y a **pas d'étape de compilation** ni de dépendance npm : le code publié
 | `tools/check.py` | Vérifications automatiques (voir plus bas). |
 | `tools/i18n_check.py` | Liste les textes français sans traduction anglaise. |
 | `tools/deploy.sh` | Déploiement pour tout le monde (copie `beta/` vers la racine). |
+| `docs/BILAN-TECHNIQUE.md` | État des lieux (dette technique, volumétrie) et priorités. Point de départ conseillé. |
 | `CLAUDE.md` | Consignes pour Claude Code (repères dans le code, façon de travailler). |
 
 Bibliothèques chargées depuis un CDN : abcjs (partitions). Fichiers intégrés : `lame.min.js` (MP3), `qrcode.min.js`, dictionnaire de positions d'accords d'après chords-db (MIT).
