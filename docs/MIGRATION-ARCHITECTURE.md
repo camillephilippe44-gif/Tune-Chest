@@ -546,4 +546,12 @@ Le dictaphone (le reste de `13`, très mêlé à la reconnaissance, aux lecteurs
 
 Restent dans `07` : révision espacée (`vRev`), tablatures et affichage des partitions (`RAbc`, `tabAbc`), navigation (`show`). Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique, 822 globales identiques, **20 gestes réels** (recherche, groupe, ouvrir un morceau, Infos, niveau, difficulté, notoriété, style céilí, compositeur, mesures, filtres rythme et tonalité, réinitialiser, À apprendre) avec données et textes identiques avant / après (captures de cet écran variables d'une fois sur l'autre même sans changement), synchro identique, styles et captures FR/EN, reprise. Le test de fumée cherche un morceau, l'ouvre et change sa difficulté.
 
-**Ensuite** : un écran par version de test (ajout de morceaux, révision, aide…).
+**Écran 13 : ajout de morceaux** ✅ fait le 21/12/2026 (6.9 β19, `tc-v599`). Les lignes 2-78 de `js/legacy/10-grilles-partitions.js` sont déplacées telles quelles dans `js/features/add/`, chargées juste après `10` :
+- `thesession.js` : import du carnet et des suites thesession.org ;
+- `notes.js` : chercher un morceau par quelques notes ;
+- `create.js` : créer un morceau vierge ;
+- `screen.js` : onglet Ajouter (`vAdd`).
+
+Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique (lectures protégées de `DIC` par `awkNeed` seulement), 822 globales identiques, **17 gestes réels** (filtres, exemple, À apprendre, ajouter l'ABC, créer un morceau avec rythme et ton, recherche par notes, fenêtre thesession.org) avec données, textes et captures identiques (un écart d'image passager non reproduit), synchro, styles et captures FR/EN, reprise. Le test de fumée ajoute un morceau en ABC.
+
+**Ensuite** : un écran par version de test (révision, aide, réglages…).

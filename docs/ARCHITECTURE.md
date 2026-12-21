@@ -2,7 +2,7 @@
 
 > Carte **à jour** du code. À modifier dans la même PR que tout changement de structure.
 > Où l'on va : [MIGRATION-ARCHITECTURE.md](MIGRATION-ARCHITECTURE.md). Pourquoi : [adr/](adr/).
-> Étapes de migration faites : **0** (filet de sécurité), **1** (CSS, 6.8 β1) **2** (données, 6.8 β2) et **3** (bibliothèques dans `vendor/`, 6.8 β3). **4** (script découpé dans `js/legacy/`, 6.9 β4) **5** (logique pure dans `js/core/`, testée, 6.9 β5) et **6** (accès aux données dans `js/services/`, registre des clés de stockage, 6.9 β6). **7** en cours (écrans un par un dans `js/features/` : grilles 6.9 β7, diagrammes 6.9 β8, suites 6.9 β9, partitions 6.9 β10, chansons 6.9 β11, Groupe 6.9 β12, Enseignement 6.9 β13, Live et setlists 6.9 β14, communauté 6.9 β15, outils 6.9 β16, dictaphone 6.9 β17, catalogue 6.9 β18).
+> Étapes de migration faites : **0** (filet de sécurité), **1** (CSS, 6.8 β1) **2** (données, 6.8 β2) et **3** (bibliothèques dans `vendor/`, 6.8 β3). **4** (script découpé dans `js/legacy/`, 6.9 β4) **5** (logique pure dans `js/core/`, testée, 6.9 β5) et **6** (accès aux données dans `js/services/`, registre des clés de stockage, 6.9 β6). **7** en cours (écrans un par un dans `js/features/` : grilles 6.9 β7, diagrammes 6.9 β8, suites 6.9 β9, partitions 6.9 β10, chansons 6.9 β11, Groupe 6.9 β12, Enseignement 6.9 β13, Live et setlists 6.9 β14, communauté 6.9 β15, outils 6.9 β16, dictaphone 6.9 β17, catalogue 6.9 β18, ajout de morceaux 6.9 β19).
 
 ## Vue d'ensemble
 
@@ -47,7 +47,7 @@ flowchart LR
 | `vendor/README.md` | Liste des bibliothèques, versions, licences |
 | `qr.svg`, icônes | Images |
 
-Ordre de chargement en fin de `<body>` : `data/i18n-en.js`, `data/help.js`, `data/dgdb.js`, puis `js/core/sync-merge.js`, `chords.js`, `grid-model.js`, `storage.js`, puis `js/services/supabase.js`, `sync.js`, `backups.js`, `members.js`, puis `js/legacy/00-version.js` … `03-echanges-ceili.js`, `js/features/songs/setlists.js`, `live.js`, `lyrics.js`, `screen.js`, `js/features/band/base.js`, `agenda.js`, `screen.js`, `sets.js`, `free-grid.js`, `js/features/teach/students.js`, `lessons.js`, `js/features/setlists/live-tab.js`, `screen.js`, `js/legacy/06-enseignement.js`, `07-catalogue.js`, `js/features/catalog/screen.js`, `links.js`, `list.js`, `js/legacy/08-abc-recherche.js`, `09-stylet-accords.js`, `js/features/diagrams/strip.js`, `editor.js`, `js/legacy/10-grilles-partitions.js`, `js/features/grids/display.js`, `editor.js`, `screen.js`, `manage.js`, `js/features/sets/helpers.js`, `view.js`, `screen.js`, `js/features/scores/full.js`, `editor.js`, puis `js/legacy/11-beta-admin.js`, `12-comptes-communaute.js`, `js/features/community/musicians.js`, `sessions.js`, `session-rep.js`, `messages.js`, `js/features/tools/mic.js`, `metronome.js`, `tuner.js`, `js/legacy/13-outils-dictaphone.js`, `js/features/recorder/store.js`, `devices.js`, `aac.js`, `player.js`, `scan.js`, `screen.js`, `js/legacy/14-amis.js`, `99-demarrage.js` (scripts classiques, mêmes noms globaux qu'avant).
+Ordre de chargement en fin de `<body>` : `data/i18n-en.js`, `data/help.js`, `data/dgdb.js`, puis `js/core/sync-merge.js`, `chords.js`, `grid-model.js`, `storage.js`, puis `js/services/supabase.js`, `sync.js`, `backups.js`, `members.js`, puis `js/legacy/00-version.js` … `03-echanges-ceili.js`, `js/features/songs/setlists.js`, `live.js`, `lyrics.js`, `screen.js`, `js/features/band/base.js`, `agenda.js`, `screen.js`, `sets.js`, `free-grid.js`, `js/features/teach/students.js`, `lessons.js`, `js/features/setlists/live-tab.js`, `screen.js`, `js/legacy/06-enseignement.js`, `07-catalogue.js`, `js/features/catalog/screen.js`, `links.js`, `list.js`, `js/legacy/08-abc-recherche.js`, `09-stylet-accords.js`, `js/features/diagrams/strip.js`, `editor.js`, `js/legacy/10-grilles-partitions.js`, `js/features/add/thesession.js`, `notes.js`, `create.js`, `screen.js`, `js/features/grids/display.js`, `editor.js`, `screen.js`, `manage.js`, `js/features/sets/helpers.js`, `view.js`, `screen.js`, `js/features/scores/full.js`, `editor.js`, puis `js/legacy/11-beta-admin.js`, `12-comptes-communaute.js`, `js/features/community/musicians.js`, `sessions.js`, `session-rep.js`, `messages.js`, `js/features/tools/mic.js`, `metronome.js`, `tuner.js`, `js/legacy/13-outils-dictaphone.js`, `js/features/recorder/store.js`, `devices.js`, `aac.js`, `player.js`, `scan.js`, `screen.js`, `js/legacy/14-amis.js`, `99-demarrage.js` (scripts classiques, mêmes noms globaux qu'avant).
 
 ## Carte du code (`js/legacy/`, étape 4)
 
@@ -89,7 +89,11 @@ Le script principal est découpé **tel quel** en scripts classiques, chargés d
 | `09-stylet-accords.js` | Stylet, impression, versions The Session, sélection multiple | `openPrint`, `openVers` |
 | `../features/diagrams/strip.js` | Diagrammes : instrument, favoris, bandeau, doigtés, dessin (chargé juste après `09`) | `DGON`, `DGTUN`, `dgStrip`, `dgSvg`, `dgFing` |
 | `../features/diagrams/editor.js` | Diagrammes : éditeur, styles | `dgEditor`, `dgChoose`, `DGCSS` |
-| `10-grilles-partitions.js` | Import The Session, recherche par notes, écran allumé, zoom à deux doigts, répertoires, export MusicXML, partage | `vAdd`, `pzAttach`, `vRep`, `shareTunes` |
+| `10-grilles-partitions.js` | Écran allumé, zoom à deux doigts, menu des répertoires, export MusicXML, QR, partage, répertoires, versions | `awkSync`, `pzAttach`, `vRep`, `shareTunes` |
+| `../features/add/thesession.js` | Ajouter : import du carnet thesession.org (chargé juste après `10`) | `openTsImport`, `tsImportRun` |
+| `../features/add/notes.js` | Ajouter : chercher un morceau par quelques notes | `openFrag`, `fragPitches` |
+| `../features/add/create.js` | Ajouter : créer un morceau vierge | `openCreate` |
+| `../features/add/screen.js` | Ajouter : onglet Ajouter, recherche dans les bases, ABC collé | `vAdd`, `SSC` |
 | `../features/grids/display.js` | Grilles : affichage (chargé après `10`, comme les trois suivants) | `gridHtml`, `chHtml`, `chLv`, `fitGrid` |
 | `../features/grids/editor.js` | Grilles : éditeur plein écran | `openGrid`, `chordMidi`, `hwParse` |
 | `../features/grids/screen.js` | Grilles : onglet 🎸 Grilles | `vGrid` |
