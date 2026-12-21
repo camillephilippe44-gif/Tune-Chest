@@ -1,7 +1,7 @@
 # Migration de l'architecture de ReelMate
 
 > Dossier de préparation, 21/12/2026, sur la version 6.7 (`tc-v576`). Mesures faites sur `beta/index.html`.
-> Décisions associées : [docs/adr/](adr/). Rien n'est encore migré : ce document décrit **où l'on va et dans quel ordre**.
+> Décisions associées : [docs/adr/](adr/) (acceptées). Ce document décrit **où l'on va et dans quel ordre** ; l'état actuel est dans [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Sommaire
 
@@ -382,10 +382,10 @@ Aucun compte réel ni appel Supabase réel : `sbF` répond par une erreur résea
 |---|---|---|
 | `docs/MIGRATION-ARCHITECTURE.md` | Ce dossier | ✅ maintenant |
 | `docs/adr/0001` à `0004` | Décisions structurantes (voir ci-dessous) | ✅ maintenant |
-| `docs/ARCHITECTURE.md` | Carte **à jour** du code : zones, fichiers, dépendances, état. Commence par la carte du §1.2 | Étape 0, puis à chaque étape |
+| `docs/ARCHITECTURE.md` | Carte **à jour** du code : zones, fichiers, dépendances, état | ✅ étape 0, puis à chaque étape |
 | `docs/DATA_MODEL.md` | État `S`, clés `tc_*`, synchro (`rev`, `merge3`), sauvegardes, tables Supabase (renvoi vers `supabase/schema.sql`) | Étape 0 ou 6 |
-| `docs/TESTING.md` | Commandes et scénarios (§5) | Étape 0 |
-| `AGENTS.md` | Règles communes à tous les assistants IA (pas seulement Claude) : lire `ARCHITECTURE.md`, une zone par tâche, tester, rendre compte. `CLAUDE.md` y renvoie | Étape 0 |
+| `docs/TESTING.md` | Commandes et scénarios (§5) | ✅ étape 0 |
+| `AGENTS.md` | Règles communes à tous les assistants IA (pas seulement Claude) : lire `ARCHITECTURE.md`, une zone par tâche, tester, rendre compte | ✅ étape 0 |
 | `CONTRIBUTING.md` | Ajout d'une section « Migration en cours » (fait), puis structure des dossiers à chaque étape | ✅ puis à chaque étape |
 | `CLAUDE.md` | Règle « on ne modifie que `beta/index.html` » remplacée par « on modifie les fichiers de `beta/` » dès l'étape 1 | Étape 1 |
 
@@ -401,15 +401,15 @@ Un nouvel ADR est écrit à chaque choix difficile à défaire (outil de build, 
 
 ## 7. Prochaine étape à faire maintenant
 
-**Étape 0 : le filet de sécurité.** Une seule PR, sans toucher au fonctionnement de l'appli :
+**Étape 0 : le filet de sécurité** ✅ terminée le 21/12/2026, sans toucher au fonctionnement de l'appli :
 
-- [ ] Valider ce document et les ADR entre Camille et le développeur (commentaires dans une PR ou de vive voix)
-- [ ] Écrire `docs/ARCHITECTURE.md` à partir de la carte du §1.2
-- [ ] Ajouter `tests/smoke.py` (Playwright Python, CI seulement) et l'appeler dans `.github/workflows/verifications.yml`
-- [ ] Étendre `tools/check.py` : lire tous les fichiers de `beta/`, vérifier la liste `CORE` de `sw.js`
-- [ ] Étendre `tools/i18n_check.py` à plusieurs fichiers
-- [ ] Rendre `tools/deploy.sh` capable de copier des dossiers (sans effet tant qu'il n'y en a pas)
-- [ ] Créer `AGENTS.md` et `docs/TESTING.md`
-- [ ] PR relue, CI verte, fusion → aucune nouvelle version de l'appli nécessaire (rien ne change dans `beta/`)
+- [x] Valider ce document et les ADR entre Camille et le développeur (commentaires dans une PR ou de vive voix)
+- [x] Écrire `docs/ARCHITECTURE.md` à partir de la carte du §1.2
+- [x] Ajouter `tests/smoke.py` (Playwright Python, CI seulement) et l'appeler dans `.github/workflows/verifications.yml`
+- [x] Étendre `tools/check.py` : lire tous les fichiers de `beta/`, vérifier la liste `CORE` de `sw.js`
+- [x] Étendre `tools/i18n_check.py` à plusieurs fichiers
+- [x] Rendre `tools/deploy.sh` capable de copier des dossiers (sans effet tant qu'il n'y en a pas)
+- [x] Créer `AGENTS.md` et `docs/TESTING.md`
+- [x] PR relue, CI verte, fusion → aucune nouvelle version de l'appli nécessaire (rien ne change dans `beta/`)
 
 **Ensuite, étape 1 (CSS) :** la première PR qui touche `beta/`. Elle est petite et sans risque, et c'est un bon exercice pour roder le circuit complet : branche, PR, beta, iPhone, déploiement public.

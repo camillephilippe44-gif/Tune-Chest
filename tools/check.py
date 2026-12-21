@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Vérifications automatiques de ReelMate (lancées par GitHub à chaque envoi, et à la main avant de pousser).
 Usage : python3 tools/check.py   → finit en erreur (code 1) si un contrôle échoue.
-Contrôles : syntaxe des scripts (node --check), données JSON intégrées, APPV = cache du service worker,
-version publique déclarée dans VMAP, traductions anglaises complètes (tools/i18n_check.py)."""
+Contrôles : syntaxe des scripts (node --check), intégrés et en fichiers séparés (css/, data/, js/, vendor/),
+données JSON intégrées, APPV = cache du service worker, version publique déclarée dans VMAP,
+fichiers chargés au démarrage présents dans la liste CORE de sw.js (hors ligne), traductions anglaises complètes."""
 import re, json, os, sys, subprocess, tempfile
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 err = []
@@ -28,6 +29,40 @@ def scripts(html, nom):
             ligne = html.count("\n", 0, m.start(2)) + int(l.group(1)) if l else "?"
             ko(f"{nom} : script n°{n} en erreur de syntaxe vers la ligne {ligne} de index.html — {msg.strip()}")
 
+def node_check(chemin, nom):
+    "node --check sur un fichier .js séparé ; un fichier avec import/export est vérifié comme module ES."
+    code = open(chemin, encoding="utf-8").read()
+    module = chemin.endswith(".mjs") or re.search(r"^\s*(import|export)\s", code, re.M)
+    with tempfile.NamedTemporaryFile("w", suffix=".mjs" if module else ".js", delete=False, encoding="utf-8") as f: f.write(code)
+    r = subprocess.run(["node", "--check", f.name], capture_output=True, text=True); os.unlink(f.name)
+    rel = os.path.relpath(chemin, R)
+    if r.returncode == 0: return True
+    l = re.search(r"\.m?js:(\d+)", r.stderr); msg = next((x for x in r.stderr.splitlines() if "Error" in x), r.stderr[:200])
+    ko(f"{nom} : {rel} en erreur de syntaxe vers la ligne {l.group(1) if l else '?'} — {msg.strip()}"); return False
+
+def fichiers(dossier, nom):
+    "Fichiers séparés (migration, voir docs/MIGRATION-ARCHITECTURE.md) : syntaxe JS, et présence dans la liste CORE de sw.js."
+    base = os.path.join(R, dossier); n = bons = 0
+    for d in ("data", "js", "vendor"):
+        for racine, _, fs in sorted(os.walk(os.path.join(base, d))):
+            for f in sorted(fs):
+                if f.endswith((".js", ".mjs")): n += 1; bons += node_check(os.path.join(racine, f), nom)
+    if n and bons == n: ok(f"{nom} : {n} fichier(s) JavaScript séparé(s) sans erreur de syntaxe")
+    html = open(os.path.join(base, "index.html"), encoding="utf-8").read()
+    sw = open(os.path.join(base, "sw.js"), encoding="utf-8").read()
+    m = re.search(r"CORE=\[([^\]]*)\]", sw)
+    if not m: ko(f"{nom} : liste CORE introuvable dans sw.js"); return
+    core = set(re.findall(r'"([^"]+)"', m.group(1)))
+    hors = [m.group(0) for m in re.finditer(r"<script\b[^>]*>", html)]
+    refs = [re.search(r'src="([^"]+)"', t).group(1) for t in hors if 'src="' in t]
+    refs += [re.search(r'href="([^"]+)"', t).group(1) for t in re.findall(r"<link\b[^>]*>", html) if 'rel="stylesheet"' in t and 'href="' in t]
+    refs = [r.split("?")[0].lstrip("./") for r in refs if not re.match(r"(https?:)?//", r)]
+    manque = [r for r in refs if r not in core]
+    for r in refs:
+        if not os.path.exists(os.path.join(base, r)): ko(f"{nom} : {r} chargé par index.html mais absent du dossier")
+    if manque: ko(f"{nom} : à ajouter à la liste CORE de sw.js (sinon l'appli s'ouvre incomplète hors ligne) : {', '.join(manque)}")
+    else: ok(f"{nom} : {len(refs)} fichier(s) local(aux) chargé(s) au démarrage, tous dans la liste CORE de sw.js")
+
 def version(dossier, nom):
     "APPV de index.html doit être le nom de cache V de sw.js ; une version publique (sans β) doit être dans VMAP."
     html = open(os.path.join(R, dossier, "index.html"), encoding="utf-8").read()
@@ -45,6 +80,7 @@ def version(dossier, nom):
 for dossier, nom in [("beta", "version de test"), ("", "version publique")]:
     print(f"— {nom} ({dossier or 'racine'}/index.html)")
     scripts(version(dossier, nom), nom)
+    fichiers(dossier, nom)
 
 print("— traductions anglaises (version de test)")
 r = subprocess.run([sys.executable, os.path.join(R, "tools", "i18n_check.py")], capture_output=True, text=True)

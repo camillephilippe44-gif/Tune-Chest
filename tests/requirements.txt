@@ -1,0 +1,2 @@
+# Outils de test (CI seulement, jamais publiés avec l’appli)
+playwright==1.60.0

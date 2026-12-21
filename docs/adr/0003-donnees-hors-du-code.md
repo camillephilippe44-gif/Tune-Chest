@@ -1,6 +1,6 @@
 # ADR 0003 : Sortir les données (traductions, aide, accords) du code
 
-- **Statut** : Proposée (21/12/2026)
+- **Statut** : Acceptée (21/12/2026, validée par Camille et le développeur)
 
 ## Contexte
 

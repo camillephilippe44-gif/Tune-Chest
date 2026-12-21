@@ -25,6 +25,7 @@ Le propriétaire (Camille) n'est pas développeur : réponds en français, simpl
 4. Textes : l'appli est en français ; chaque nouveau texte visible a sa traduction anglaise dans `EN2` (texte exact) ou `EP` (motif regex). `python3 tools/i18n_check.py` doit finir à 0 texte à traduire.
 5. Aide : les rubriques d'aide existent en français et en anglais ; mettre les deux à jour pour une nouvelle fonction.
 6. Lancer `python3 tools/check.py` (syntaxe des scripts, APPV = cache de `sw.js`, VMAP, traductions ; GitHub le relance à chaque envoi, onglet Actions) et tester dans un navigateur (`cd beta && python3 -m http.server`, puis http://localhost:8000) avant de pousser.
+7. Si possible, lancer aussi le test de fumée `python3 tests/smoke.py beta` (voir `docs/TESTING.md` ; GitHub le lance de toute façon). Consignes communes aux assistants IA : `AGENTS.md` ; carte du code : `docs/ARCHITECTURE.md`.
 
 ## Repères dans le code
 

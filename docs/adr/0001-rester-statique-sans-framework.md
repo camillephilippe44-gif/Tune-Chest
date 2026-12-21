@@ -1,6 +1,6 @@
 # ADR 0001 : Rester une appli statique, sans framework
 
-- **Statut** : Proposée (21/12/2026)
+- **Statut** : Acceptée (21/12/2026, validée par Camille et le développeur)
 - **Voir** : [MIGRATION-ARCHITECTURE.md](../MIGRATION-ARCHITECTURE.md) §2
 
 ## Contexte

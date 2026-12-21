@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Vérifie la traduction anglaise de ReelMate.
-Liste les textes français de index.html qui n'ont pas encore de traduction
+Liste les textes français de index.html (et des fichiers de data/ et js/) qui n'ont pas encore de traduction
 (dictionnaires EN / EN2 et motifs EP). Usage : python3 tools/i18n_check.py [index.html]"""
 import re,json,sys,os
 P=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(__file__),"..","beta","index.html")
 s=open(P,encoding="utf-8").read()
+# Migration : le code est réparti peu à peu dans data/ et js/ (voir docs/MIGRATION-ARCHITECTURE.md) ; on lit tout.
+for d in ("data","js"):
+    for racine,_,fs in sorted(os.walk(os.path.join(os.path.dirname(P),d))):
+        for f in sorted(fs):
+            if f.endswith((".js",".mjs")): s+="\n"+open(os.path.join(racine,f),encoding="utf-8").read()
 def grab(name):
     i=s.find("const %s="%name);j=s.find("\n",i);return s[i:j]
 line=grab("EN2");ex=json.loads(line[len("const EN2="):line.find(",EP=")])

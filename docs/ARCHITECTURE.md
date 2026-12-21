@@ -1,0 +1,81 @@
+# Architecture de ReelMate (état actuel)
+
+> Carte **à jour** du code. À modifier dans la même PR que tout changement de structure.
+> Où l'on va : [MIGRATION-ARCHITECTURE.md](MIGRATION-ARCHITECTURE.md). Pourquoi : [adr/](adr/).
+> Étape de migration en cours : **0 terminée** (filet de sécurité). Prochaine : 1 (CSS).
+
+## Vue d'ensemble
+
+```mermaid
+flowchart LR
+  U[iPhone / navigateur] -->|HTTPS| GP[GitHub Pages<br/>/Tune-Chest/ et /Tune-Chest/beta/]
+  GP --> APP[index.html<br/>HTML + CSS + JS]
+  APP <-->|cache hors ligne| SW[sw.js<br/>cache tc-vNNN]
+  APP <-->|localStorage| LS[(Appareil<br/>état S + clés tc_*)]
+  APP <-->|REST + RPC, clé publique| SB[(Supabase<br/>comptes, synchro, communauté)]
+  SB -->|déclencheurs| PUSH[fonction Edge tc-push] -->|notifications| U
+  APP -->|CDN| ABC[abcjs 6.2.3]
+```
+
+## Environnements
+
+| | Version de test | Version publique |
+|---|---|---|
+| Adresse | `/Tune-Chest/beta/` | `/Tune-Chest/` |
+| Fichiers | `beta/` | racine (copiée par `tools/deploy.sh`) |
+| Mise à jour | à chaque fusion dans `main` | sur décision de Camille |
+| Cache du service worker | `b-tc-vNNN` | `tc-vNNN` |
+| Manifeste et icônes | « ReelMate β », icônes β | propres à la racine, jamais copiés |
+
+## Fichiers servis (dans `beta/`, identiques à la racine après déploiement)
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | Toute l'appli (1,9 Mo) : HTML (~10 Ko), CSS (~90 Ko en ~11 blocs), script principal (1,8 Mo) |
+| `sw.js` | Service worker : préchargement de la liste `CORE`, réseau d'abord puis cache en secours, notifications push |
+| `manifest.webmanifest` | Installation PWA (propre à chaque environnement) |
+| `lame.min.js` | Encodage MP3 des enregistrements (LGPL, `LICENSE-lame.txt`) |
+| `qrcode.min.js` | QR codes (MIT), chargé à la demande |
+| `qr.svg`, icônes | Images |
+
+Données intégrées au script : traductions `EN2`/`EP`, aide `HELP`, positions d'accords `DGDB` (d'après chords-db, MIT, `LICENSE-chords-db.txt`).
+
+## Carte du script principal
+
+Le script s'exécute **à la fin du `<body>`** (tout le HTML est déjà là). Zones dans l'ordre :
+
+| Lignes (≈) | Zone | Repères |
+|---|---|---|
+| 1 – 130 | Démarrage, journal d'erreurs, état `S`, sauvegarde | `errLog`, `svFail`, `S`, `save`, `toast` |
+| 130 – 860 | Enregistreur, audio, lecteur | `recStart` |
+| 860 – 1430 | Navigation, barre du bas, espaces, écrans | `show`, `nav`, `SPACE`, `spGo`, `TABS` |
+| 1430 – 1510 | Aide FR/EN (données) | `HELP` |
+| 1510 – 2240 | Morceaux, fiches, partitions ABC | `find`, `parse` |
+| 2240 – 2840 | Grilles d'accords et diagrammes | `gridHtml`, `dgParse`, `DGDB`, `dgVoicings`, `dgEditor`, `openGrid`, `vGrid`, `openGridView`, `chordEvsG` |
+| 2840 – 3570 | Suites, impression, réglages, statistiques | `vSets`, `stPing`, `useTick` |
+| 3570 – 3600 | Traductions (données + moteur) | `EN2`, `EP`, `trNode`, `cfm` |
+| 3600 – 3940 | Administration | `admBox`, `openAdmin`, `openStats`, `openErrLog` |
+| 3940 – 4500 | Comptes, Supabase, partage, communauté, sessions, synchro | `cGet`, `sbF`, `cloudUp`, `shSyncAll`, `vSes`, `msgLoad`, `merge3`, `syncNow`, `inboxCheck` |
+| 4500 – fin | Profils, amis, gestionnaires globaux | `pseudoRow` |
+
+Les écrans sont des fonctions `vXxx()` appelées par `show()` selon la variable globale `tab` (37 écrans). Les espaces Session / Groupe / Enseignement (`SPACE` = `s` / `b` / `e`) filtrent la barre du bas.
+
+## État et données
+
+- **`S`** : données de l'utilisateur (`tunes`, `sets`, grilles, répertoires…), enregistrées dans `localStorage` par `save()` ; une alerte s'affiche si l'appareil est plein (`svFail`).
+- **~60 clés `tc_*`** dans `localStorage` : réglages d'affichage, identifiant d'appareil (`tc_devid`), file d'erreurs (`tc_errq`), statistiques (`tc_use`, `tc_nostat`)…
+- **Synchro** : `syncNow` toutes les minutes ; fusion à trois `merge3` ; écriture par `tc_sync_push` avec numéro de révision (`rev`). Sauvegarde complète (`backups`) 2 min après un changement, 10 gardées par compte.
+- **Serveur** : schéma complet dans [`supabase/schema.sql`](../supabase/schema.sql), sécurité dans [`supabase/SECURITE.md`](../supabase/SECURITE.md).
+
+## Minuteurs (charge réseau)
+
+`syncNow` 1 min · `inboxCheck` 1 min (~4 requêtes) · `shSyncAll` 45 s · `stPing` 10 min (si visible) · catalogue TheSession (24,6 Mo) une fois par semaine. Détails : [BILAN-TECHNIQUE.md](BILAN-TECHNIQUE.md).
+
+## Dépendances externes
+
+| Dépendance | Version | Licence | Chargement |
+|---|---|---|---|
+| abcjs | 6.2.3 | MIT | CDN cdnjs, secours jsDelivr, mis en cache par le SW |
+| lame.min.js | — | LGPL | fichier local séparé |
+| qrcode.min.js | — | MIT | fichier local, à la demande |
+| chords-db (dérivé, `DGDB`) | — | MIT | intégré au script |

@@ -21,6 +21,9 @@ Il n'y a **pas d'étape de compilation** ni de dépendance npm : le code publié
 | `docs/BILAN-TECHNIQUE.md` | État des lieux (dette technique, volumétrie) et priorités. Point de départ conseillé. |
 | `docs/MIGRATION-ARCHITECTURE.md` | Plan de passage du fichier unique à une architecture en modules (audit, options, étapes, tests). |
 | `docs/adr/` | Décisions d'architecture (ADR) : pourquoi on a choisi telle structure. |
+| `docs/ARCHITECTURE.md` | Carte à jour du code (zones, état, minuteurs, dépendances). |
+| `docs/TESTING.md` | Vérifications automatiques, test de fumée, test manuel sur iPhone. |
+| `AGENTS.md` | Consignes communes à tous les assistants IA. |
 | `supabase/` | Copie du schéma serveur (`schema.sql`) et relecture de sécurité (`SECURITE.md`). |
 | `CLAUDE.md` | Consignes pour Claude Code (repères dans le code, façon de travailler). |
 
@@ -80,12 +83,16 @@ L'appli est en français. Chaque nouveau texte visible a sa traduction anglaise 
 
 À chaque envoi sur GitHub et à chaque demande de fusion, GitHub lance `tools/check.py` (onglet **Actions** du dépôt) :
 
+- syntaxe des fichiers séparés (`data/`, `js/`, `vendor/`) et présence de tout fichier chargé au démarrage dans la liste `CORE` de `sw.js` ;
+
 - syntaxe de chaque script de `beta/index.html` et de `index.html` (`node --check`), données JSON intégrées ;
 - `APPV` identique au nom de cache de `sw.js`, pour la version de test et la version publique ;
 - version publique (sans β) bien déclarée dans `VMAP` ;
 - aucun texte français sans traduction anglaise.
 
-Une croix rouge = ne pas fusionner. Le message indique la ligne de `index.html` en cause.
+Puis `tests/smoke.py` (test de fumée) ouvre l'appli dans un navigateur sans écran, pour la version de test et la version publique : tous les écrans, création d'un morceau, grille et diagramme, ouverture hors ligne. Aucun appel à Supabase. Installation et usage en local : [`docs/TESTING.md`](docs/TESTING.md).
+
+Une croix rouge = ne pas fusionner. Le message indique le fichier ou l'écran en cause.
 
 ## Accès et responsabilités
 
