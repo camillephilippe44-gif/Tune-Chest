@@ -454,4 +454,16 @@ Règles ajoutées : `check.py` refuse tout accès à l'écran dans `js/core/` et
 
 Tests : 45 (`tests/unit/`, dont 18 pour les services avec un faux Supabase et un faux stockage : en-têtes, erreurs, jeton renouvelé une seule fois pour deux appels simultanés, session morte, garde-fous de synchro, pseudo). Quatre erreurs volontaires sont toutes détectées. Contrôles d'équivalence : 822 globales identiques, captures et styles identiques FR/EN, reprise sur 17 onglets, test de fumée, et **synchro réelle de l'appli entre deux appareils simulés face à un faux serveur : mêmes résultats et mêmes requêtes avant / après**.
 
-**Ensuite, étape 7 (écrans en modules, un écran par version)**.
+**Étape 7 (écrans), écran 1 : grilles d'accords** ✅ fait le 21/12/2026 (6.9 β7, `tc-v587`). 7 blocs de lignes déplacés tels quels de `js/legacy/08`, `09` et `10` vers `js/features/grids/`, chargés juste après `10-grilles-partitions.js` :
+- `display.js` : affichage d'une grille (`gRuler`, `chHtml`, grille alternative `GALT` / `gAltCell`, niveau d'accords `CHLV` / `chLv`, `gridHtml`, `fitGrid`) ;
+- `editor.js` : éditeur plein écran (`chPrev`, `chordMidi`, `GCSS`, écriture manuscrite `hwParse`, `openGrid`) ;
+- `screen.js` : onglet 🎸 Grilles (`vGrid`) ;
+- `manage.js` : grille d'abord (`openGridNew`, `gWrite`, `gLink`), lecture suivie (`buildGI`, `gridIdx`, `chordEvsG`), structure et versions (`gAll`, `gStruct`, `gDelete`), plein écran « pour jouer » (`openGridView`).
+
+Restent dans `js/legacy/08` car partagés avec d'autres écrans : grille automatique (`autoGrid`, `gStyle`), accords habituels (`chHabits`), palette et transposition (`gPal`, `transChord`, `chDisp`).
+
+`onclick` : l'écran des grilles n'avait **aucun** `onclick="…"` dans son HTML ; ses boutons passent déjà par un écouteur par zone (`b.onclick` + `closest("[data-…]")` ou `id`), ce que visait la délégation. Rien à convertir.
+
+Contrôles : aucune lecture avant définition au démarrage (piège sur 836 noms) ; 822 globales identiques ; **20 gestes réels dans l'écran** (onglet, filtre, éditeur : saisie, copie, ajout et retrait de mesure, réglages, annuler / refaire, fermeture ; plein écran et capo ; nouvelle grille) identiques avant / après (données, texte, captures, aucune erreur) ; styles et captures FR/EN ; reprise sur 17 onglets. Le test de fumée fait maintenant de vrais gestes dans l'éditeur de grilles (saisie, ajout de mesure, réglage, enregistrement à la fermeture), y compris sur la version publique.
+
+**Ensuite** : un écran par version de test ; prochain candidat, les diagrammes d'accords (`dgEditor`, déjà appuyé sur `js/core/chords.js`).

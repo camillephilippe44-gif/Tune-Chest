@@ -2,7 +2,7 @@
 
 > Carte **à jour** du code. À modifier dans la même PR que tout changement de structure.
 > Où l'on va : [MIGRATION-ARCHITECTURE.md](MIGRATION-ARCHITECTURE.md). Pourquoi : [adr/](adr/).
-> Étapes de migration faites : **0** (filet de sécurité), **1** (CSS, 6.8 β1) **2** (données, 6.8 β2) et **3** (bibliothèques dans `vendor/`, 6.8 β3). **4** (script découpé dans `js/legacy/`, 6.9 β4) **5** (logique pure dans `js/core/`, testée, 6.9 β5) et **6** (accès aux données dans `js/services/`, registre des clés de stockage, 6.9 β6). Prochaine : 7 (écrans).
+> Étapes de migration faites : **0** (filet de sécurité), **1** (CSS, 6.8 β1) **2** (données, 6.8 β2) et **3** (bibliothèques dans `vendor/`, 6.8 β3). **4** (script découpé dans `js/legacy/`, 6.9 β4) **5** (logique pure dans `js/core/`, testée, 6.9 β5) et **6** (accès aux données dans `js/services/`, registre des clés de stockage, 6.9 β6). **7** en cours (écrans un par un dans `js/features/` : grilles fait, 6.9 β7).
 
 ## Vue d'ensemble
 
@@ -47,7 +47,7 @@ flowchart LR
 | `vendor/README.md` | Liste des bibliothèques, versions, licences |
 | `qr.svg`, icônes | Images |
 
-Ordre de chargement en fin de `<body>` : `data/i18n-en.js`, `data/help.js`, `data/dgdb.js`, puis `js/core/sync-merge.js`, `chords.js`, `grid-model.js`, `storage.js`, puis `js/services/supabase.js`, `sync.js`, `backups.js`, `members.js`, puis `js/legacy/00-version.js` … `99-demarrage.js` (scripts classiques, mêmes noms globaux qu'avant).
+Ordre de chargement en fin de `<body>` : `data/i18n-en.js`, `data/help.js`, `data/dgdb.js`, puis `js/core/sync-merge.js`, `chords.js`, `grid-model.js`, `storage.js`, puis `js/services/supabase.js`, `sync.js`, `backups.js`, `members.js`, puis `js/legacy/00-version.js` … `10-grilles-partitions.js`, `js/features/grids/display.js`, `editor.js`, `screen.js`, `manage.js`, puis `js/legacy/11-beta-admin.js` … `99-demarrage.js` (scripts classiques, mêmes noms globaux qu'avant).
 
 ## Carte du code (`js/legacy/`, étape 4)
 
@@ -71,9 +71,13 @@ Le script principal est découpé **tel quel** en scripts classiques, chargés d
 | `05-groupe.js` | Espace 👥 Groupe, sets du groupe, grille libre | `vBand`, `zPage`, `zPlay` |
 | `06-enseignement.js` | Espace 🎓 Enseignement, espaces | `SPACE`, `isAdmin` |
 | `07-catalogue.js` | Révision espacée, catalogue, fiches morceaux, liens d'écoute | `vCat`, `find`, `lnkPanel` |
-| `08-abc-recherche.js` | Transposition, bases de recherche, grille automatique, accords habituels, clavier | |
-| `09-stylet-accords.js` | Stylet, écrans des diagrammes d'accords, grilles | `dgEditor`, `gridHtml`, `openGrid`, `vGrid` |
-| `10-grilles-partitions.js` | Gestion des grilles, écran allumé, export MusicXML, suites | `openGridView`, `chordEvsG`, `vSets` |
+| `08-abc-recherche.js` | Transposition, bases de recherche, grille automatique, accords habituels, clavier | `autoGrid`, `chHabits`, `gPal`, `transChord` |
+| `09-stylet-accords.js` | Stylet, impression, écrans des diagrammes d'accords | `dgEditor` |
+| `10-grilles-partitions.js` | Import The Session, recherche par notes, écran allumé, export MusicXML, suites | `vSets` |
+| `../features/grids/display.js` | Grilles : affichage (chargé après `10`, comme les trois suivants) | `gridHtml`, `chHtml`, `chLv`, `fitGrid` |
+| `../features/grids/editor.js` | Grilles : éditeur plein écran | `openGrid`, `chordMidi`, `hwParse` |
+| `../features/grids/screen.js` | Grilles : onglet 🎸 Grilles | `vGrid` |
+| `../features/grids/manage.js` | Grilles : création, lecture suivie, versions, plein écran « pour jouer » | `openGridNew`, `chordEvsG`, `gAll`, `gDelete`, `openGridView` |
 | `11-beta-admin.js` | Versions d'amis, version β, retours, statistiques, traductions (moteur), administration | `trNode`, `cfm`, `stPing`, `admBox`, `openAdmin` |
 | `12-comptes-communaute.js` | Profils, compte et Supabase, communauté, sessions, carte, messagerie, push, synchro, partage | `cGet`, `sbF`, `cloudUp`, `shSyncAll`, `vSes`, `msgLoad`, `syncNow`, `inboxCheck` |
 | `13-outils-dictaphone.js` | Métronome, accordeur, dictaphone, lecteurs, fichiers joints | `vDic`, `dicPlayerBind`, `BufPlayer`, `xpOpen` |

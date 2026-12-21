@@ -2,7 +2,7 @@
 """Test de fumée de ReelMate : ouvre l'appli dans un navigateur sans écran et vérifie qu'elle ne plante pas.
 Scénario (données fictives, aucun appel à Supabase) :
   1. ouverture sans erreur ;  2. chaque écran connu de show() ;  3. création d'un morceau, rechargement, il est toujours là ;
-  4. grille d'accords (éditeur + plein écran) et éditeur de diagramme ;  5. hors ligne : l'appli s'ouvre depuis le cache.
+  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage) et éditeur de diagramme ;  5. hors ligne : l'appli s'ouvre depuis le cache.
 Usage : python3 tests/smoke.py [dossier]   (dossier = beta par défaut ; « . » pour la version publique)
 Prérequis (CI seulement, rien n'est publié avec l'appli) : pip install playwright && python3 -m playwright install chromium
 En local avec Chrome déjà installé : SMOKE_CHANNEL=chrome python3 tests/smoke.py"""
@@ -73,6 +73,23 @@ def main():
             return [ok1,ok2,ok3].join(',')}catch(e){return 'ERR '+(e&&e.stack||e)}}""", tid)
         if r != "true,true,true": err.append(f"[grille et diagramme] {r.splitlines()[0]} (éditeur de grille, plein écran, diagramme)")
         else: print("  ✓ grille (éditeur + plein écran) et diagramme")
+
+        etape[0] = "gestes dans l'éditeur de grilles"
+        page.evaluate("id=>{const t=S.tunes.find(x=>String(x.id)===id);t.grid={m:[['D'],['G'],['D'],['A']],k:4};save();tab='grid';show()}", tid)
+        page.wait_for_timeout(200)
+        vu = page.evaluate("()=>document.getElementById('v').innerText.includes('Test')")
+        G = [("id=>openGrid(id)", 400), ("()=>document.querySelector('#gb .gm[data-gi=\"1\"]').click()", 200),
+             ("()=>{const i=document.getElementById('gi');i.value='Em D';i.dispatchEvent(new Event('input',{bubbles:true}))}", 200),
+             ("()=>document.getElementById('ga').click()", 200),
+             ("()=>{const k=document.getElementById('gk');k.value='8';k.dispatchEvent(new Event('change',{bubbles:true}))}", 200),
+             ("()=>document.getElementById('gx').click()", 300), ("()=>document.querySelector('[data-gk=\"s\"]').click()", 400)]  # ✕ puis « 💾 Enregistrer »
+        try:
+            for js, w in G: page.evaluate(js, tid) if js.startswith("id") else page.evaluate(js); page.wait_for_timeout(w)
+            r = page.evaluate("id=>{const g=S.tunes.find(x=>String(x.id)===id).grid;return JSON.stringify([g.m[1],g.m.length,g.k,!!document.getElementById('gmod')])}", tid)
+        except Exception as e: r = "ERR " + str(e).splitlines()[0]
+        if not vu: err.append("[gestes grilles] le morceau n'apparaît pas dans l'onglet Grilles")
+        if r != '[["Em","D"],5,8,false]': err.append(f"[gestes grilles] attendu Em D, 5 mesures, 8 par ligne, éditeur fermé ; obtenu {r}")
+        if vu and r == '[["Em","D"],5,8,false]': print("  ✓ grilles : onglet, saisie d'accords, ajout de mesure, réglage, enregistrement à la fermeture")
 
         etape[0] = "hors ligne"
         page.evaluate("navigator.serviceWorker && navigator.serviceWorker.ready.then(()=>1)")
