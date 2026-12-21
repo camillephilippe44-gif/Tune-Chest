@@ -485,4 +485,12 @@ Restent dans `10` : écran allumé (`awk…`), zoom à deux doigts, partition pl
 
 Restent dans `10` : import The Session, recherche par notes, écran allumé (`awk…`) et zoom à deux doigts (`pzAttach`), partagés par plusieurs plein écrans, répertoires, export MusicXML, partage et QR code, onglet Répertoires. Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique (sauf `DIC`, connu), 822 globales identiques, **25 gestes réels** (éditeur : note suivante, monter, dièse, descendre, octave, point, triolet, annuler, refaire, ajouter, silence, lien, vérifier, vue, supprimer, enregistrer ; plein écran : réglages, taille, mesures par ligne, fond, fermer) avec données et textes identiques avant / après, styles et captures FR/EN, reprise. Le test de fumée monte une note dans l'éditeur, l'enregistre et ouvre la partition plein écran.
 
-**Ensuite** : un écran par version de test (chansons, Groupe, Enseignement, communauté, outils…).
+**Écran 5 : chansons** ✅ fait le 21/12/2026 (6.9 β11, `tc-v591`). `js/legacy/04-chansons-live.js` ne contenait que cet écran : il est déplacé en entier, tel quel, dans `js/features/songs/` et **supprimé** ; les 4 fichiers se chargent à sa place exacte (entre `03` et `05`) :
+- `setlists.js` : setlists de concert (`slLines`, `slSongPick`, `slPack`) ;
+- `live.js` : mode Live (`lvOpen`), import de paroles depuis un PDF ;
+- `lyrics.js` : mise en forme des paroles, accords sur les mots, capo et transposition, stylet, éditeur de paroles (`lvEdit`) ;
+- `screen.js` : onglet Chansons (`vSongs`), carte, partage, impression, infos, chanson en grand (`sgView`).
+
+Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique, 822 globales identiques, **29 gestes réels** (nouvelle chanson, titre, tonalité, recherche, éditeur de paroles, aperçu, mode accords, chanson en grand, accords, transposition, vue, infos, impression, partage, Live, page suivante, choix de chansons d'une setlist) avec données, textes et images identiques avant / après, styles et captures FR/EN, reprise. Le test de fumée crée une chanson et l'affiche en grand.
+
+**Ensuite** : un écran par version de test (Groupe, Enseignement, communauté, outils…).

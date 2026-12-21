@@ -2,7 +2,7 @@
 
 > Carte **à jour** du code. À modifier dans la même PR que tout changement de structure.
 > Où l'on va : [MIGRATION-ARCHITECTURE.md](MIGRATION-ARCHITECTURE.md). Pourquoi : [adr/](adr/).
-> Étapes de migration faites : **0** (filet de sécurité), **1** (CSS, 6.8 β1) **2** (données, 6.8 β2) et **3** (bibliothèques dans `vendor/`, 6.8 β3). **4** (script découpé dans `js/legacy/`, 6.9 β4) **5** (logique pure dans `js/core/`, testée, 6.9 β5) et **6** (accès aux données dans `js/services/`, registre des clés de stockage, 6.9 β6). **7** en cours (écrans un par un dans `js/features/` : grilles 6.9 β7, diagrammes 6.9 β8, suites 6.9 β9, partitions 6.9 β10).
+> Étapes de migration faites : **0** (filet de sécurité), **1** (CSS, 6.8 β1) **2** (données, 6.8 β2) et **3** (bibliothèques dans `vendor/`, 6.8 β3). **4** (script découpé dans `js/legacy/`, 6.9 β4) **5** (logique pure dans `js/core/`, testée, 6.9 β5) et **6** (accès aux données dans `js/services/`, registre des clés de stockage, 6.9 β6). **7** en cours (écrans un par un dans `js/features/` : grilles 6.9 β7, diagrammes 6.9 β8, suites 6.9 β9, partitions 6.9 β10, chansons 6.9 β11).
 
 ## Vue d'ensemble
 
@@ -35,7 +35,7 @@ flowchart LR
 | `index.html` | Le squelette HTML (~12 Ko) et la liste des scripts |
 | `js/core/*.js` | Logique pure, sans DOM ni stockage, testée par `node --test` : fusion de la synchro, accords, grilles ; `storage.js` = registre des clés de stockage (voir la carte) |
 | `js/services/*.js` | Accès aux données, sans écran, testé avec un faux Supabase : appel REST et session, synchro, sauvegardes, membres et catalogues publics |
-| `js/legacy/*.js` | Le code de l'appli (1,4 Mo en 16 fichiers, voir la carte plus bas) ; quelques petits styles restent dans le JS (`GCSS`, `DGCSS`) |
+| `js/legacy/*.js` | Le code de l'appli (15 fichiers, le reste est parti dans `js/features/`, voir la carte plus bas) ; quelques petits styles restent dans le JS (`GCSS`, `DGCSS`) |
 | `data/i18n-en.js` | Traductions anglaises : `EN2` (texte exact, une entrée par ligne, ordre conservé) et `EP` (motifs) |
 | `data/help.js` | Aide : `HELP` (FR) et `HELP_EN` |
 | `data/dgdb.js` | Positions d'accords `DGDB` (d'après chords-db, MIT) |
@@ -47,7 +47,7 @@ flowchart LR
 | `vendor/README.md` | Liste des bibliothèques, versions, licences |
 | `qr.svg`, icônes | Images |
 
-Ordre de chargement en fin de `<body>` : `data/i18n-en.js`, `data/help.js`, `data/dgdb.js`, puis `js/core/sync-merge.js`, `chords.js`, `grid-model.js`, `storage.js`, puis `js/services/supabase.js`, `sync.js`, `backups.js`, `members.js`, puis `js/legacy/00-version.js` … `09-stylet-accords.js`, `js/features/diagrams/strip.js`, `editor.js`, `js/legacy/10-grilles-partitions.js`, `js/features/grids/display.js`, `editor.js`, `screen.js`, `manage.js`, `js/features/sets/helpers.js`, `view.js`, `screen.js`, `js/features/scores/full.js`, `editor.js`, puis `js/legacy/11-beta-admin.js` … `99-demarrage.js` (scripts classiques, mêmes noms globaux qu'avant).
+Ordre de chargement en fin de `<body>` : `data/i18n-en.js`, `data/help.js`, `data/dgdb.js`, puis `js/core/sync-merge.js`, `chords.js`, `grid-model.js`, `storage.js`, puis `js/services/supabase.js`, `sync.js`, `backups.js`, `members.js`, puis `js/legacy/00-version.js` … `03-echanges-ceili.js`, `js/features/songs/setlists.js`, `live.js`, `lyrics.js`, `screen.js`, `js/legacy/05-groupe.js` … `09-stylet-accords.js`, `js/features/diagrams/strip.js`, `editor.js`, `js/legacy/10-grilles-partitions.js`, `js/features/grids/display.js`, `editor.js`, `screen.js`, `manage.js`, `js/features/sets/helpers.js`, `view.js`, `screen.js`, `js/features/scores/full.js`, `editor.js`, puis `js/legacy/11-beta-admin.js` … `99-demarrage.js` (scripts classiques, mêmes noms globaux qu'avant).
 
 ## Carte du code (`js/legacy/`, étape 4)
 
@@ -67,7 +67,10 @@ Le script principal est découpé **tel quel** en scripts classiques, chargés d
 | `01-base.js` | Journal d'erreurs, sauvegarde, rendu ABC, état `S` | `errLog`, `svFail`, `save`, `toast`, `parse` |
 | `02-reconnaissance.js` | Entraînement, reconnaissance audio (enregistreur, session) | `recStart`, `recProcess` |
 | `03-echanges-ceili.js` | Synchro par QR codes, échanges, Céilí | `loadLib`, `SYNC` |
-| `04-chansons-live.js` | Setlists de concert, Live, paroles, onglet Chansons, navigation | `sgView`, `show` |
+| `../features/songs/setlists.js` | Chansons : setlists de concert (à la place de l'ancien `04`) | `slLines`, `slSongPick`, `slPack` |
+| `../features/songs/live.js` | Chansons : mode Live, import PDF | `lvOpen`, `lvPdfText` |
+| `../features/songs/lyrics.js` | Chansons : paroles (mise en forme, accords, capo, stylet), éditeur | `lyHtml`, `lyTr`, `lvEdit` |
+| `../features/songs/screen.js` | Chansons : onglet, carte, partage, impression, infos, en grand | `vSongs`, `sgCard`, `sgView` |
 | `05-groupe.js` | Espace 👥 Groupe, sets du groupe, grille libre | `vBand`, `zPage`, `zPlay` |
 | `06-enseignement.js` | Espace 🎓 Enseignement, espaces | `SPACE`, `isAdmin` |
 | `07-catalogue.js` | Révision espacée, catalogue, fiches morceaux, liens d'écoute | `vCat`, `find`, `lnkPanel` |
