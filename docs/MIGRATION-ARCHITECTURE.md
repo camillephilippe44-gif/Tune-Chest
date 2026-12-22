@@ -573,4 +573,12 @@ Le moteur (synchro, documents partagés, boîte de réception, photos des musici
 
 **Écran 17 : amis** ✅ fait le 22/12/2026 (6.9 β23, `tc-v603`). Le système d'amis (lignes 28-45 de `js/legacy/14-amis.js`) est déplacé tel quel dans `js/features/friends/friends.js`, chargé juste après `14`. Restent dans `14` : la carte morceau unifiée, le renvoi de l'abonnement aux notifications et l'anti-zoom iPhone. Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique, 822 globales identiques, **9 gestes réels** connecté à un faux serveur (un ami, une demande reçue : chargement, icône, demandes dans Messages, accepter, onglet Musiciens, envoyer et annuler une demande) avec données, textes et requêtes envoyées identiques (captures variables même d'une version à elle-même : notification passagère), synchro, styles et captures FR/EN, reprise. Le test de fumée vérifie les fonctions des amis sans compte.
 
-**Ensuite** : un écran par version de test (administration bêta `11`…).
+**Écran 18 : administration** ✅ fait le 22/12/2026 (6.9 β24, `tc-v604`). Les lignes 174-369 de `js/legacy/11-beta-admin.js` sont déplacées telles quelles dans `js/features/admin/`, chargées juste après `11` :
+- `feedback.js` : version β et boîte à retours ;
+- `errors.js` : journal des erreurs (la capture reste dans `01-base.js`) ;
+- `stats.js` : statistiques d'usage ;
+- `roles.js` : administration, rôles des musiciens.
+
+Restent dans `11` des outils généraux (traductions, fenêtres de confirmation, corbeille, recherche globale…). Pas d'`onclick="…"` à convertir. Contrôles : démarrage identique, 822 globales identiques, **20 gestes réels** à un faux serveur (envoyer un retour, menu, fenêtres Rôles, Erreurs et Statistiques avec un faux compte administrateur limité à la page de test, envoi d'une erreur au journal) avec données, textes (seul écart : le numéro de version) et requêtes identiques, synchro, styles et captures FR/EN, reprise. Le test de fumée ouvre la boîte à retours.
+
+**Ensuite** : les outils généraux restants (`11`), le moteur de `12`, la navigation (`06`) et le démarrage, puis l'étape 8.

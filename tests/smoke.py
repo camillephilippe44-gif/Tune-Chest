@@ -2,7 +2,7 @@
 """Test de fumée de ReelMate : ouvre l'appli dans un navigateur sans écran et vérifie qu'elle ne plante pas.
 Scénario (données fictives, aucun appel à Supabase) :
   1. ouverture sans erreur ;  2. chaque écran connu de show() ;  3. création d'un morceau, rechargement, il est toujours là ;
-  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori), création d'une suite, éditeur de partition (note montée, enregistrée) partition plein écran, nouvelle chanson affichée en grand, groupe créé avec une tâche, élève créé avec un cours, setlist créée et ouverte en plein écran, onglets de la communauté, métronome et accordeur, import au dictaphone, recherche et réglage d'un morceau du catalogue, ajout d'un morceau en ABC, séance du jour, recherche dans l'aide, réglages, profils et compte, amis ;  5. hors ligne : l'appli s'ouvre depuis le cache.
+  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori), création d'une suite, éditeur de partition (note montée, enregistrée) partition plein écran, nouvelle chanson affichée en grand, groupe créé avec une tâche, élève créé avec un cours, setlist créée et ouverte en plein écran, onglets de la communauté, métronome et accordeur, import au dictaphone, recherche et réglage d'un morceau du catalogue, ajout d'un morceau en ABC, séance du jour, recherche dans l'aide, réglages, profils et compte, amis, boîte à retours ;  5. hors ligne : l'appli s'ouvre depuis le cache.
 Usage : python3 tests/smoke.py [dossier]   (dossier = beta par défaut ; « . » pour la version publique)
 Prérequis (CI seulement, rien n'est publié avec l'appli) : pip install playwright && python3 -m playwright install chromium
 En local avec Chrome déjà installé : SMOKE_CHANNEL=chrome python3 tests/smoke.py"""
@@ -254,6 +254,14 @@ def main():
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,"f",true,"",0,true]': err.append(f"[amis] attendu les fonctions des amis sans compte (état par défaut, pas de bouton) ; obtenu {r}")
         else: print("  ✓ amis : fonctions présentes, état sans compte")
+
+        etape[0] = "boîte à retours et outils d'administration"
+        try:
+            r = page.evaluate("""async()=>{fbOpen();await new Promise(z=>setTimeout(z,200));const o=!!document.getElementById('fbmod')&&!!document.getElementById('fbtx');document.getElementById('fbx')?.click();document.getElementById('fbmod')?.remove();
+              return JSON.stringify([o,typeof useTick,typeof openAdmin,typeof openStats,typeof openErrLog,isAdmin()])}""")
+        except Exception as e: r = "ERR " + str(e).splitlines()[0]
+        if r != '[true,"function","function","function","function",false]': err.append(f"[admin] attendu la boîte à retours et les fonctions d'administration (sans droits) ; obtenu {r}")
+        else: print("  ✓ admin : boîte à retours ouverte, fonctions d'administration présentes (sans droits)")
 
         etape[0] = "hors ligne"
         page.evaluate("navigator.serviceWorker && navigator.serviceWorker.ready.then(()=>1)")
