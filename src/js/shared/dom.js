@@ -1,4 +1,4 @@
-/** Petits outils d'affichage communs aux écrans : gabarits HTML et listes déroulantes. */
+/** Petits outils d'affichage communs aux écrans : gabarits HTML, listes déroulantes, fenêtres. */
 
 /**
  * Lit un fichier de gabarits (`<template id="…">`) et rend une fonction qui en crée des copies.
@@ -38,4 +38,35 @@ export function toHtml(content) {
   const holder = document.createElement("div");
   holder.append(content);
   return holder.innerHTML;
+}
+
+/** Écrit un texte, ou retire l'élément s'il n'y a rien à écrire. */
+export function setTextOrRemove(element, text) {
+  if (text) element.textContent = text;
+  else element.remove();
+}
+
+/**
+ * Donne des valeurs calculées au style, par des variables CSS : `{ "--rc": "#1e6fe0" }`.
+ * L'attribut est écrit en entier, car la feuille de style reconnaît les cartes de couleur à `--rc`.
+ */
+export function setCssVariables(element, variables) {
+  const declarations = Object.entries(variables).map(([name, value]) => `${name}:${value}`);
+  element.setAttribute("style", declarations.join(";"));
+}
+
+/**
+ * Ouvre une fenêtre ; toucher le fond la ferme. Rend la fonction qui la ferme.
+ * `onClose` est appelée à chaque fermeture.
+ */
+export function openDialog(dialog, onClose = () => {}) {
+  const close = () => {
+    dialog.remove();
+    onClose();
+  };
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) close();
+  });
+  document.body.append(dialog);
+  return close;
 }

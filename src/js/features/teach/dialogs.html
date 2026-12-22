@@ -1,0 +1,103 @@
+<!-- Fenêtres de l'espace Enseignement : infos d'un élève, cours. -->
+
+<template id="student-dialog">
+  <div class="overlay sheet-backdrop teach-dialog" data-ref="dialog">
+    <div class="sheet">
+      <b>✏️ Infos de l’élève</b>
+      <label class="mut">
+        Nom
+        <input data-ref="name" />
+      </label>
+      <label class="mut">
+        Instrument
+        <input data-ref="instrument" />
+      </label>
+      <label class="mut">
+        Niveau
+        <input placeholder="ex. débutant, 2e année" data-ref="level" />
+      </label>
+      <label class="mut">
+        Mémo (visible par l’élève s’il est invité)
+        <textarea rows="3" data-ref="memo"></textarea>
+      </label>
+      <div class="row teach-dialog-buttons">
+        <button class="p" data-ref="save">Enregistrer</button>
+        <button class="teach-danger" data-ref="remove">🗑 Supprimer l’élève</button>
+        <button data-ref="cancel" data-close>Annuler</button>
+      </div>
+      <p class="mut teach-small" data-ref="sharedNotice">
+        Pour supprimer cette fiche, arrête d’abord le partage (👥 Membres).
+      </p>
+    </div>
+  </div>
+</template>
+
+<template id="lesson-editor">
+  <div class="overlay sheet-backdrop teach-dialog" data-ref="dialog">
+    <div class="sheet">
+      <b data-ref="title"></b>
+      <div class="row">
+        <label class="mut">
+          Date
+          <input type="date" data-ref="day" />
+        </label>
+        <label class="mut">
+          Heure
+          <input type="time" data-ref="time" />
+        </label>
+      </div>
+      <label class="mut">
+        Titre (ex. Ornements, Jigs en ré)
+        <input data-ref="name" />
+      </label>
+      <label class="mut">
+        Parcours (pour regrouper les cours)
+        <input
+          list="teach-paths"
+          placeholder="ex. Débuter, Ornements, Répertoire de session"
+          data-ref="path"
+        />
+      </label>
+      <datalist id="teach-paths" data-ref="paths"></datalist>
+      <label class="mut">
+        Ce qu’on a travaillé
+        <textarea rows="4" data-ref="text"></textarea>
+      </label>
+      <div class="mut teach-label">
+        Morceaux du cours (partition et grille visibles par l’élève)
+      </div>
+      <div class="row teach-chips" data-ref="chosen"></div>
+      <input placeholder="Chercher dans Mes morceaux…" autocomplete="off" data-ref="search" />
+      <div data-ref="suggestions"></div>
+      <label class="mut">
+        Liens (vidéo YouTube, enregistrement…) : une adresse par ligne, suivie si tu veux d’un titre
+        <textarea
+          rows="3"
+          placeholder="https://youtu.be/… La jig jouée lentement"
+          data-ref="links"
+        ></textarea>
+      </label>
+      <label class="mut">
+        À travailler d’ici le prochain cours : une chose par ligne
+        <textarea rows="3" data-ref="homework"></textarea>
+      </label>
+      <div class="row teach-dialog-buttons">
+        <button class="p" data-ref="save">Enregistrer</button>
+        <button class="teach-danger" aria-label="Supprimer le cours" data-ref="remove">🗑</button>
+        <button data-ref="cancel" data-close>Annuler</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="chosen-tune">
+  <button data-ref="button"></button>
+</template>
+
+<template id="tune-suggestion">
+  <button class="teach-suggestion" data-ref="button">
+    <span data-ref="title"></span>
+    &#32;
+    <span class="mut" data-ref="details"></span>
+  </button>
+</template>

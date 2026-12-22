@@ -1,0 +1,226 @@
+/* Espace Enseignement */
+
+.teach-heading {
+  margin: 14px 4px 4px;
+}
+
+.teach-first-heading {
+  margin: 10px 4px 4px;
+}
+
+.teach-link {
+  cursor: pointer;
+}
+
+.teach-small,
+.teach-note {
+  font-size: var(--fs-s, 12.5px);
+}
+
+.teach-details,
+.teach-memo {
+  font-size: var(--fs-m, 13.5px);
+}
+
+.teach-section {
+  margin-top: 14px;
+}
+
+.teach-section-title {
+  margin: 14px 4px 4px;
+  font-weight: 600;
+}
+
+/* Texte écrit par une personne : ses retours à la ligne sont gardés. */
+.teach-text,
+.teach-message {
+  white-space: pre-wrap;
+}
+
+/* Liste des élèves */
+.row > .teach-new-name {
+  flex: 1 1 auto;
+}
+
+.teach-new-buttons {
+  margin-top: 0;
+}
+
+.teach-note {
+  margin: 2px 0 0;
+}
+
+.teach-badges {
+  margin-top: 3px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.tag.teach-messages {
+  background: rgb(30 111 217 / 12%);
+  color: var(--play);
+}
+
+/* Fiche */
+.teach-back {
+  margin: 0 0 6px;
+}
+
+.teach-back > button,
+.teach-title > button,
+.teach-send > button,
+.teach-question button {
+  flex: none;
+}
+
+.teach-title {
+  align-items: center;
+  margin: 0;
+}
+
+.teach-title > b {
+  flex: 1 1 auto;
+  font-size: var(--fs-l, 17px);
+}
+
+.teach-members {
+  margin-top: 6px;
+}
+
+.teach-invite {
+  margin: 6px 0;
+}
+
+.teach-chips {
+  gap: 6px;
+}
+
+.teach-chips > button {
+  flex: none;
+  padding: 4px 10px;
+}
+
+.teach-new-question {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 6px;
+}
+
+/* Cours */
+.card.teach-lesson {
+  padding: 8px 10px;
+}
+
+.teach-lesson-header {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.teach-lesson-header > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.teach-lesson-header > button {
+  flex: none;
+  padding: 4px 9px;
+}
+
+.teach-text {
+  margin-top: 4px;
+}
+
+.teach-tunes {
+  margin: 6px 0 0;
+}
+
+.teach-part {
+  margin-top: 6px;
+}
+
+.teach-task {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 3px 0;
+}
+
+.teach-task input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.teach-task-done {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+/* Questions */
+.card.teach-question {
+  padding: 7px 10px;
+}
+
+.teach-question .row {
+  margin: 5px 0 0;
+}
+
+.teach-question button {
+  padding: 3px 10px;
+}
+
+.teach-answer {
+  margin: 5px 0 0 14px;
+  padding-left: 8px;
+  border-left: 3px solid var(--bd);
+}
+
+/* Fenêtres */
+.teach-dialog {
+  z-index: 91;
+}
+
+.teach-dialog label,
+.teach-label {
+  display: block;
+  margin-top: 6px;
+}
+
+.teach-dialog input,
+.teach-dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.teach-dialog-buttons > button:not(.p) {
+  flex: none;
+}
+
+.teach-danger {
+  color: var(--danger);
+}
+
+.teach-suggestion {
+  display: block;
+  width: 100%;
+  margin: 3px 0;
+  text-align: left;
+}
+
+/* 16 px au moins : en dessous, l'iPhone zoome quand on touche un champ. */
+.teach-dialog input:not([type="checkbox"]),
+.teach-dialog textarea {
+  color: var(--fg);
+}
+
+.teach-dialog input:not([type="checkbox"]) {
+  font-size: 16px;
+}
+
+/* Sur iPhone, ces champs débordent de leur cadre s'ils gardent l'aspect du système. */
+.teach-dialog input[type="date"],
+.teach-dialog input[type="time"] {
+  min-width: 0;
+  min-height: 44px;
+  appearance: none;
+}

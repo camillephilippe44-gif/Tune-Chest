@@ -147,10 +147,10 @@ def main():
         etape[0] = "gestes dans l'espace Enseignement"
         try:
             page.evaluate("()=>{ROLES[meUid()]={beta:1};tab='crs';show()}"); page.wait_for_timeout(300)
-            page.fill("#crn", "Élève du test"); page.click("#crc"); page.wait_for_timeout(300)
-            page.click("#crnl"); page.wait_for_timeout(300)
-            page.fill("#clt", "Cours du test"); page.click("#clok"); page.wait_for_timeout(300)
-            r = page.evaluate("()=>{const L=(S.studs||[]).find(x=>x.name==='Élève du test');const ok=JSON.stringify([!!L,L?L.les.map(x=>x.ti):null,document.getElementById('v').innerText.includes('Cours du test')]);if(L)S.studs.splice(S.studs.indexOf(L),1);CR.cur=-1;delete ROLES[meUid()];save();tab='cat';show();return ok}")
+            page.fill(".teach-new-name", "Élève du test"); page.click("[data-ref=addStudent]"); page.wait_for_timeout(300)
+            page.click("[data-ref=newLesson]"); page.wait_for_timeout(300)
+            page.fill(".teach-dialog [data-ref=name]", "Cours du test"); page.click(".teach-dialog [data-ref=save]"); page.wait_for_timeout(300)
+            r = page.evaluate("()=>{const L=(S.studs||[]).find(x=>x.name==='Élève du test');const ok=JSON.stringify([!!L,L?L.les.map(x=>x.ti):null,document.getElementById('v').innerText.includes('Cours du test')]);if(L)S.studs.splice(S.studs.indexOf(L),1);crClose();delete ROLES[meUid()];save();tab='cat';show();return ok}")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,["Cours du test"],true]': err.append(f"[gestes enseignement] attendu un élève créé avec un cours visible ; obtenu {r}")
         else: print("  ✓ enseignement : nouvel élève, nouveau cours, affichage")
@@ -158,10 +158,10 @@ def main():
         etape[0] = "gestes dans l'onglet Setlists"
         try:
             page.evaluate("()=>{ROLES[meUid()]={beta:1};tab='setlist';show()}"); page.wait_for_timeout(300)
-            page.fill("#sln0", "Setlist du test"); page.click("#slc"); page.wait_for_timeout(300)
-            page.click('[data-sla="t"]'); page.wait_for_timeout(300)
-            page.evaluate("()=>document.querySelector('[data-slfs]').click()"); page.wait_for_timeout(300)
-            r = page.evaluate("()=>{const L=(S.setlists||[]).find(x=>x.name==='Setlist du test');const ok=JSON.stringify([!!L,L?L.items.map(x=>x.k):null,!!document.getElementById('slfs')]);document.getElementById('slfs')?.remove();if(L)S.setlists.splice(S.setlists.indexOf(L),1);SL.cur=-1;delete ROLES[meUid()];save();tab='cat';show();return ok}")
+            page.fill("#v [data-ref=name]", "Setlist du test"); page.click("#v [data-ref=create]"); page.wait_for_timeout(300)
+            page.click("#v [data-ref=addNote]"); page.wait_for_timeout(300)
+            page.evaluate("()=>document.querySelector('#v [data-ref=fullScreen]').click()"); page.wait_for_timeout(300)
+            r = page.evaluate("()=>{const L=(S.setlists||[]).find(x=>x.name==='Setlist du test');const ok=JSON.stringify([!!L,L?L.items.map(x=>x.k):null,!!document.querySelector('.setlists-full-screen')]);document.querySelector('.setlists-full-screen')?.remove();if(L)S.setlists.splice(S.setlists.indexOf(L),1);openSetlist(-1);delete ROLES[meUid()];save();tab='cat';show();return ok}")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,["t"],true]': err.append(f"[gestes setlists] attendu une setlist créée avec une pause, ouverte en plein écran ; obtenu {r}")
         else: print("  ✓ setlists : nouvelle setlist, pause ajoutée, plein écran")
@@ -176,8 +176,8 @@ def main():
         etape[0] = "gestes dans le métronome et l'accordeur"
         try:
             page.evaluate("()=>{tab='met';show()}"); page.wait_for_timeout(300)
-            b0 = page.evaluate("()=>MET.bpm"); page.click("#metp"); page.click("#metp"); page.wait_for_timeout(200)
-            r = page.evaluate(f"()=>{{const a=MET.bpm-{b0};tab='tun';show();const ok=!!document.getElementById('tungo')&&!!document.getElementById('tunins');tunStop();MET.bpm={b0};metSave();tab='cat';show();return JSON.stringify([a>0,ok])}}")
+            b0 = page.evaluate("()=>+document.querySelector('.metronome-number').textContent"); page.click("[data-ref=faster]"); page.click("[data-ref=faster]"); page.wait_for_timeout(200)
+            r = page.evaluate(f"()=>{{const a=JSON.parse(localStorage.tc_met).bpm-{b0};tab='tun';show();const ok=!!document.querySelector('.tuner-needle')&&!!document.querySelector('[data-ref=tuning]');localStorage.removeItem('tc_met');tab='cat';show();return JSON.stringify([a>0,ok])}}")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true]': err.append(f"[outils] attendu le tempo augmenté et l'accordeur affiché ; obtenu {r}")
         else: print("  ✓ outils : tempo du métronome augmenté, accordeur affiché")

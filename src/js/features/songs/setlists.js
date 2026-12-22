@@ -1,6 +1,5 @@
 /* Chansons, setlists de concert : liste, texte, choix de chansons (slSongPick), paquet à partager (slPack). Étape 7 : code déplacé tel quel depuis js/legacy/04-chansons-live.js, chargé à sa place. */
 /* ===== Setlists de concert ===== */
-let SL={cur:-1,mv:-1,ed:-1,fs:24};
 const SLS=()=>S.setlists||(S.setlists=[]);
 const slUid=s=>{if(!s.uid)s.uid="u"+Math.random().toString(36).slice(2,8)+Date.now().toString(36);return s.uid};
 const slCol=it=>it.k==="t"?"#8e8e93":it.k==="m"?rhC((find(it.tid)||{}).rhythm):it.k==="c"?(it.ty==="m"?(it.r&&it.r!=="?"?rhC(it.r):"#6b7cff"):"#ff3b30"):(slSet(it)?rhC(setCat(slSet(it))):"#8e8e93");

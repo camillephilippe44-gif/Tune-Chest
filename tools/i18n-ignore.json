@@ -206,5 +206,18 @@
  "suite,",
  "tune-chest-sauvegarde-${day}.json",
  "version ajoutée",
- "versions ajoutées"
+ "versions ajoutées",
+ "${frequency.toFixed(1)} Hz · cible ${target} Hz",
+ "${gap} · trop bas, monte",
+ "${gap} · trop haut, descends",
+ "${gap} ✓ juste",
+ "${setlist.name} (copie)",
+ "(échantillons, débit)",
+ "PDF créé : ${file.name}",
+ "onBeat(temps)",
+ "(ou « Arrêter le partage »), avant de la supprimer.",
+ "Déconnecte-les pour accorder avec le micro de l’appareil.",
+ "Setlist partagée : ouvre-la, touche « Membres » puis « Quitter »",
+ "airpods|bluetooth|buds|headset|hands-free|mains libres|casque|écouteur|",
+ "⚠️ Le micro utilisé est celui de tes écouteurs (${name}) : il capte mal les instruments."
 ]

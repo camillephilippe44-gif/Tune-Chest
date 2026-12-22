@@ -1,0 +1,37 @@
+/** Setlist en PDF. Mise en page seulement ; l'écriture du fichier est dans pdf-writer.js. */
+import { describePresenter, NOTE } from "./items.js";
+import { PdfPages } from "./pdf-writer.js";
+
+const TITLE = { size: 17, bold: true };
+const ITEM = { size: 12.5, bold: true };
+const NUMBER = { size: 12.5, bold: false };
+const EVENT = { size: 10.5, bold: false };
+const PRESENTER = { size: 10.5, bold: false, blue: true };
+
+const TEXT_INDENT = 34;
+const NUMBER_GAP = 8;
+const SPACE_AFTER_HEADER = 16;
+const SPACE_BEFORE_NOTE = 8;
+const SPACE_AFTER_ITEM = 11;
+
+/** `lines` : éléments décrits par `describeItems`. Rend les octets du fichier. */
+export function createSetlistPdf({ name, event, lines }) {
+  const pages = new PdfPages();
+  pages.writeParagraph(name, TITLE);
+  if (event) pages.writeParagraph(event, EVENT);
+  pages.skip(SPACE_AFTER_HEADER);
+
+  for (const line of lines) {
+    if (line.k === NOTE) {
+      pages.skip(SPACE_BEFORE_NOTE);
+      pages.writeParagraph(line.title, ITEM, { indent: TEXT_INDENT });
+    } else {
+      const label = { text: `${line.num}.`, font: NUMBER, gap: NUMBER_GAP };
+      pages.writeParagraph(line.title, ITEM, { indent: TEXT_INDENT, label });
+    }
+    const presenter = describePresenter(line);
+    if (presenter) pages.writeParagraph(presenter, PRESENTER, { indent: TEXT_INDENT });
+    pages.skip(SPACE_AFTER_ITEM);
+  }
+  return pages.toBytes();
+}

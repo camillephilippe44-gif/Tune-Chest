@@ -1,0 +1,73 @@
+/** Onglets Cours et Questions : tous les élèves à la fois. */
+import { formatLongDay, formatTimeAgo, goToTab, showScreen } from "../../shared/legacy.js";
+import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
+import { getMyPseudo } from "../../shared/legacy-sharing.js";
+import { getLastMessage, getToday, splitByDate } from "./lessons.js";
+import { getSheets, normalizeSheet, openSheet } from "./store.js";
+import { createEmptyMessage, createHeading, getSheetLabel, render } from "./templates.js";
+
+export function showLessonsScreen() {
+  const lessons = getSheets().flatMap((sheet, index) =>
+    normalizeSheet(sheet).les.map((lesson) => ({ sheet, index, lesson })),
+  );
+  const { upcoming, past } = splitByDate(lessons, getToday());
+
+  const { content, refs } = render("lessons-screen");
+  refs.upcoming.append(...listOrMessage(upcoming, createLessonCard, "Aucun cours prévu."));
+  if (past.length) refs.past.append(createHeading("Derniers cours"), ...past.map(createLessonCard));
+  showScreen(content);
+}
+
+function createLessonCard({ sheet, index, lesson }) {
+  const { content, refs } = render("lesson-summary");
+  refs.sheet.textContent = getSheetLabel(sheet);
+  refs.title.textContent = lesson.ti || "Cours";
+  refs.title.classList.toggle("notr", Boolean(lesson.ti));
+  setTextOrRemove(refs.path, lesson.pc && `🧭 ${lesson.pc}`);
+  refs.date.textContent = `📅 ${formatLongDay(lesson.d)}`;
+  setTextOrRemove(refs.time, lesson.h && ` · ${lesson.h}`);
+  setCssVariables(refs.card, { "--rc": lesson.d >= getToday() ? "var(--play)" : "var(--bd)" });
+  refs.card.addEventListener("click", () => showSheet(index));
+  return content;
+}
+
+export function showQuestionsScreen() {
+  const questions = getSheets()
+    .flatMap((sheet, index) =>
+      normalizeSheet(sheet).qa.map((question) => ({ sheet, index, question })),
+    )
+    .sort((a, b) => getLastDate(b).localeCompare(getLastDate(a)));
+  const isAnswered = ({ question }) => getLastMessage(question).by === getMyPseudo();
+  const waiting = questions.filter((entry) => !isAnswered(entry));
+  const answered = questions.filter(isAnswered);
+
+  const { content, refs } = render("questions-screen");
+  refs.waiting.append(...listOrMessage(waiting, createQuestionCard, "Rien en attente."));
+  if (answered.length) {
+    refs.answered.append(createHeading("Déjà répondu"), ...answered.map(createQuestionCard));
+  }
+  showScreen(content);
+}
+
+const getLastDate = ({ question }) => String(getLastMessage(question).at || "");
+
+function createQuestionCard({ sheet, index, question }) {
+  const { content, refs } = render("question-summary");
+  const answers = question.re?.length;
+  refs.sheet.textContent = getSheetLabel(sheet);
+  refs.date.textContent = formatAge(getLastMessage(question).at);
+  refs.text.textContent = `${question.by || "?"} : ${question.tx}`;
+  setTextOrRemove(refs.answers, answers && `${answers} réponse(s)`);
+  refs.card.addEventListener("click", () => showSheet(index));
+  return content;
+}
+
+const formatAge = (date) => (date ? formatTimeAgo(date) : "");
+
+const listOrMessage = (entries, createCard, message) =>
+  entries.length ? entries.map(createCard) : [createEmptyMessage(message)];
+
+function showSheet(index) {
+  openSheet(index);
+  goToTab("crs");
+}

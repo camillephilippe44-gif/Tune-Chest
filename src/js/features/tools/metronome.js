@@ -1,43 +1,103 @@
-/* Outils, métronome (MET, vMet) : mesures, accents, timbre, préréglages par rythme. Étape 7 : code déplacé tel quel depuis le début de js/legacy/13-outils-dictaphone.js, chargé juste avant lui. */
-/* --- Métronome --- */
-var MET={bpm:100,sig:"4/4",sub:1,acc:null,on:false,ac:null,next:0,beat:0,tick:0,tmr:0,raf:0,q:[],taps:[],wl:null};
-try{Object.assign(MET,JSON.parse(localStorage.getItem("tc_met")||"{}"),{on:false,ac:null,q:[],taps:[],tmr:0,raf:0,wl:null})}catch(e){}MET.sub=1;
-var MSIG={"2/4":[2,1],"3/4":[3,1],"4/4":[4,1],"2/2":[2,1],"5/4":[5,1],"6/8":[2,3],"9/8":[3,3],"12/8":[4,3],"7/8":[7,1]};
-var METP=[["Reel","4/4",112],["Jig","6/8",127],["Slip jig","9/8",96],["Hornpipe","4/4",90],["Polka","2/4",136],["Slide","12/8",136],["Valse","3/4",150],["Mazurka","3/4",140],["Marche","4/4",100],["Slow air","3/4",60]];
-function metBeats(){return(MSIG[MET.sig]||[4,1])[0]}
-function metAcc(){const n=metBeats();if(!Array.isArray(MET.acc)||MET.acc.length!==n)MET.acc=Array.from({length:n},(_,i)=>i?1:2);return MET.acc}
-function metSave(){try{localStorage.setItem("tc_met",JSON.stringify({bpm:MET.bpm,sig:MET.sig,sub:MET.sub,acc:MET.acc}))}catch(e){}}
-const metVol=()=>{try{const v=+localStorage.getItem("tc_mvol");return isFinite(v)&&localStorage.getItem("tc_mvol")!==null?v:50}catch(e){return 50}};
-function metOut(){const c=MET.ac;if(!MET.mg||MET.mg.context!==c){const g=c.createGain(),l=c.createDynamicsCompressor();try{l.threshold.value=-12;l.knee.value=6;l.ratio.value=20;l.attack.value=.0005;l.release.value=.06}catch(e){}const mk=c.createGain();mk.gain.value=2.2;const ws=c.createWaveShaper(),cv=new Float32Array(1025);for(let i=0;i<1025;i++){const x=i/512-1;cv[i]=Math.tanh(1.6*x)/Math.tanh(1.6)*.98}ws.curve=cv;g.connect(l);l.connect(mk);mk.connect(ws);ws.connect(c.destination);MET.mg=g}{const v=metVol();MET.mg.gain.value=v<=50?v/50:1+(v-50)/50*5}return MET.mg}
-const metTim=()=>{try{const v=localStorage.getItem("tc_mtim");return v===null?50:+v}catch(e){return 50}};
-function metNoise(c){if(MET.nb&&MET.nb.sampleRate===c.sampleRate)return MET.nb;const n=Math.round(c.sampleRate*.12),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return MET.nb=b}
-/* timbre : 0 = doux (« toc » de bois, presque sans note) · 50 = clic d’avant · 100 = tranchant (carré + claquement aigu) */
-function metClick(t,lvl){const c=MET.ac,out=metOut(),x=metTim()/100,f=lvl===2?1760:lvl===1?1100:760,v=lvl===2?.9:lvl===1?.6:.3;
-const env=(node,a,d,att)=>{const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+(att||.0015));g.gain.exponentialRampToValueAtTime(.0008,t+d);node.connect(g);g.connect(out);return g};
-const soft=Math.max(0,1-x*2),mid=1-Math.abs(x-.5)*2,hard=Math.max(0,x*2-1);
-if(soft>.01){const ns=c.createBufferSource();ns.buffer=metNoise(c);const bp=c.createBiquadFilter();bp.type="bandpass";bp.frequency.value=f*.55;bp.Q.value=9;ns.connect(bp);env(bp,v*soft*2.4,.045,.001);ns.start(t);ns.stop(t+.06);const o=c.createOscillator();o.type="sine";o.frequency.setValueAtTime(f*.6,t);o.frequency.exponentialRampToValueAtTime(f*.4,t+.03);env(o,v*soft*.35,.03);o.start(t);o.stop(t+.05)}
-if(mid>.01){const d=lvl?.075:.05;[[lvl===3?"square":"sine",f,v],["triangle",f*2,v*.35]].forEach(([ty,fr,a])=>{const o=c.createOscillator();o.type=ty;o.frequency.value=fr;env(o,a*mid,d);o.start(t);o.stop(t+d+.02)})}
-if(hard>.01){const o=c.createOscillator();o.type="square";o.frequency.value=f*1.2;env(o,v*hard*.8,.07,.0005);o.start(t);o.stop(t+.09);const ns=c.createBufferSource();ns.buffer=metNoise(c);const hp=c.createBiquadFilter();hp.type="highpass";hp.frequency.value=3500;ns.connect(hp);env(hp,v*hard*1.4,.02,.0003);ns.start(t);ns.stop(t+.03)}}
-function metSched(){const c=MET.ac;if(!c)return;const A=metAcc(),n=A.length,sub=Math.max(1,MET.sub);while(MET.next<c.currentTime+.12){const b=MET.beat,k=MET.tick;const lvl=k===0?A[b]:(A[b]?0:-1);if(lvl>0||lvl===0)metClick(MET.next,k===0?lvl:0);if(k===0)MET.q.push({t:MET.next,b});MET.tick++;if(MET.tick>=sub){MET.tick=0;MET.beat=(MET.beat+1)%n}MET.next+=60/MET.bpm/sub}}
-function metDraw(){if(!MET.on)return;const c=MET.ac;while(MET.q.length&&MET.q[0].t<=c.currentTime){const x=MET.q.shift();document.querySelectorAll("#metdots [data-mb]").forEach((d,i)=>d.classList.toggle("hit",i===x.b));const f=$("metfl");if(f){f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}}MET.raf=requestAnimationFrame(metDraw)}
-async function metStart(){unlockAudio();try{audioPlayback()}catch(e){}const AC=window.AudioContext||window.webkitAudioContext;if(!MET.ac||MET.ac.state==="closed")MET.ac=MET.ac0&&MET.ac0.state!=="closed"?MET.ac0:(MET.ac0=new AC());try{await MET.ac.resume()}catch(e){}MET.on=true;MET.beat=0;MET.tick=0;MET.q=[];MET.next=MET.ac.currentTime+.08;clearInterval(MET.tmr);MET.tmr=setInterval(metSched,25);metSched();cancelAnimationFrame(MET.raf);metDraw();try{MET.wl=await navigator.wakeLock.request("screen")}catch(e){}metUI()}
-function metStop(){if(!MET.on&&!MET.ac)return;MET.on=false;clearInterval(MET.tmr);cancelAnimationFrame(MET.raf);try{MET.ac&&MET.ac.suspend()}catch(e){}MET.ac=null;try{MET.wl&&MET.wl.release()}catch(e){}MET.wl=null;document.querySelectorAll("#metdots [data-mb]").forEach(d=>d.classList.remove("hit"));metUI()}
-function metUI(){const b=$("metgo");if(b){b.textContent=MET.on?"■ Stop":"▶ Démarrer";b.classList.toggle("p",!MET.on)}}
-function metSet(bpm){MET.bpm=Math.max(30,Math.min(300,Math.round(+bpm||MET.bpm)));const v=$("metbpm");if(v)v.textContent=MET.bpm;const r=$("metr");if(r&&+r.value!==MET.bpm)r.value=MET.bpm;metSave()}
-function vMet(){const A=metAcc(),sig=MET.sig;
-$("v").innerHTML=`<style>#metdots{display:flex;justify-content:center;gap:10px;margin:8px 0 2px;flex-wrap:wrap}#metdots button{width:34px;height:34px;border-radius:50%;padding:0;font-size:var(--fs-xs,11.5px);font-weight:700;border:2px solid var(--bd);background:var(--card);color:var(--mut);transition:transform .06s}#metdots button.a2{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 25%,var(--card))}#metdots button.a0{opacity:.35;border-style:dashed}#metdots button.hit{transform:scale(1.25);background:var(--ac);color:var(--on);border-color:var(--ac)}#metfl{height:6px;border-radius:3px;background:var(--ac);opacity:0;margin:6px 20%}#metfl.go{animation:mfl .18s ease-out}@keyframes mfl{0%{opacity:.9}100%{opacity:0}}.mbig{font:800 64px/1 system-ui,sans-serif;text-align:center;color:var(--ac);letter-spacing:-2px}.mpm{display:flex;align-items:center;justify-content:center;gap:12px}.mpm button{width:46px;height:46px;border-radius:50%;padding:0;font-size:22px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{flex:none;padding:5px 11px;font-size:var(--fs-m,13.5px);border-radius:16px}</style>
-<div class="card" style="text-align:center"><div class="mpm"><button id="metm" aria-label="Moins vite">−</button><div><div class="mbig" id="metbpm">${MET.bpm}</div><div class="mut" style="font-size:var(--fs-s,12.5px)">battements / minute</div></div><button id="metp" aria-label="Plus vite">+</button></div>
-<input type="range" id="metr" min="30" max="300" value="${MET.bpm}" style="width:100%;box-sizing:border-box;margin:12px 0 4px" aria-label="Tempo">
-<div id="metdots">${A.map((a,i)=>`<button data-mb="${i}" class="a${a}" title="Touche pour changer : fort / normal / muet">${i+1}</button>`).join("")}</div><div id="metfl"></div>
-<p class="mut" style="font-size:var(--fs-s,12.5px);margin:0 0 8px">Touche un temps pour le passer en fort (accentué), normal ou muet.</p>
-<div class="row" style="justify-content:center"><button id="metgo" class="${MET.on?"":"p"}" style="flex:0 1 220px;font-size:18px;padding:12px">${MET.on?"■ Stop":"▶ Démarrer"}</button><button id="mettap" style="flex:0 1 110px">👆 Tap</button></div></div>
-<div class="card"><div class="row" style="margin:2px 0"><label class="mut">Mesure<br><select id="metsig">${Object.keys(MSIG).map(k=>`<option ${k===sig?"selected":""}>${k}</option>`).join("")}</select></label></div>
-<div class="dpctl" style="grid-template-columns:80px 1fr 52px;margin:4px 0 8px"><span>🔊 Volume</span><input type="range" id="metvol" min="0" max="100" step="5" value="${metVol()}" aria-label="Volume du métronome"><b id="metvolv">${metVol()*2} %</b></div><div class="dpctl" style="grid-template-columns:80px 1fr 52px;margin:0 0 8px"><span>🥁 Son</span><input type="range" id="mettim" min="0" max="100" step="5" value="${metTim()}" aria-label="Son du métronome : doux à tranchant"><b id="mettimv" style="font-weight:600;font-size:var(--fs-s,12.5px)">${metTim()<34?"Doux":metTim()>66?"Tranchant":"Clic"}</b></div><div class="mut" style="display:flex;justify-content:space-between;font-size:var(--fs-xs,11.5px);margin:-6px 52px 8px 88px"><span>doux</span><span>tranchant</span></div><div class="mut" style="margin:8px 0 4px">Rythmes irlandais</div><div class="chips">${METP.map(([l,s,b],i)=>`<button data-mp="${i}">${l} <span class="mut">${s} · ${b}</span></button>`).join("")}</div></div>`;
-toolSegBind();{const mt=$("mettim");if(mt){mt.oninput=e=>{try{localStorage.setItem("tc_mtim",e.target.value)}catch(x){}const v=+e.target.value;$("mettimv").textContent=v<34?"Doux":v>66?"Tranchant":"Clic"};mt.onchange=()=>{if(!MET.on){try{const AC=window.AudioContext||window.webkitAudioContext;MET.ac=MET.ac||MET.ac0||(MET.ac0=new AC());MET.ac.resume();metClick(MET.ac.currentTime+.03,2)}catch(x){}}}}}{const mv=$("metvol");if(mv)mv.oninput=e=>{try{localStorage.setItem("tc_mvol",e.target.value)}catch(x){}$("metvolv").textContent=(e.target.value*2)+" %";try{MET.ac&&metOut()}catch(x){}if(MET.mg)MET.mg.gain.value=+e.target.value/50}}
-$("metm").onclick=()=>metSet(MET.bpm-(MET.bpm>160?4:2));$("metp").onclick=()=>metSet(MET.bpm+(MET.bpm>=160?4:2));$("metr").oninput=e=>metSet(e.target.value);
-$("metgo").onclick=()=>MET.on?metStop():metStart();
-$("mettap").onclick=()=>{const n=performance.now(),T=MET.taps,b=$("mettap");if(T.length&&n-T[T.length-1]>2000)T.length=0;if(T.length>=2){const avg=(T[T.length-1]-T[0])/(T.length-1),d=n-T[T.length-1];if(d<avg*.6||d>avg*1.6)T.length=0}T.push(n);if(T.length>12)T.shift();if(T.length<4){b.textContent="👆 Tap "+"●".repeat(T.length)+"○".repeat(4-T.length);return}const avg=(T[T.length-1]-T[0])/(T.length-1);metSet(60000/avg);b.textContent="👆 Tap ✓"};
-$("metdots").onclick=e=>{const b=e.target.closest("[data-mb]");if(!b)return;const i=+b.dataset.mb,A=metAcc();A[i]=A[i]===2?1:A[i]===1?0:2;b.className="a"+A[i];metSave()};
-$("metsig").onchange=e=>{MET.sig=e.target.value;MET.acc=null;MET.sub=1;metSave();const on=MET.on;metStop();vMet();if(on)metStart()};
+/** Moteur du métronome : programme les clics un peu à l'avance, pour un tempo exact. */
+import { preparePlayback } from "../../shared/legacy-audio.js";
+import { settings } from "./metronome-settings.js";
+import { createClicker } from "./metronome-sound.js";
+import { MUTED, STRONG } from "./tempo.js";
 
-document.querySelectorAll("[data-mp]").forEach(b=>b.onclick=()=>{const[,s,bp,sb]=METP[+b.dataset.mp];MET.sig=s;MET.sub=1;MET.acc=null;metSet(bp);const on=MET.on;metStop();vMet();if(on)metStart()})}
+const CHECK_INTERVAL_MS = 25;
+const LOOKAHEAD_SECONDS = 0.12;
+const START_DELAY_SECONDS = 0.08;
+const PREVIEW_DELAY_SECONDS = 0.03;
+
+let context = null;
+let clicker = null;
+let running = false;
+let nextTime = 0;
+let nextBeat = 0;
+/** Temps déjà programmés, pas encore affichés : `{ time, beat }`. */
+let pendingBeats = [];
+let timer = 0;
+let frame = 0;
+let wakeLock = null;
+let listeners = { onBeat() {}, onStateChange() {} };
+
+/** `onBeat(temps)` à chaque battement, `onStateChange()` au départ et à l'arrêt. */
+export function watchMetronome(newListeners) {
+  listeners = newListeners;
+}
+export const isMetronomeRunning = () => running;
+export const updateVolume = () => clicker?.updateVolume();
+
+/** À appeler dans le geste de la personne : l'iPhone refuse le son autrement. */
+export async function startMetronome() {
+  preparePlayback();
+  await resumeContext();
+  running = true;
+  nextBeat = 0;
+  pendingBeats = [];
+  nextTime = context.currentTime + START_DELAY_SECONDS;
+  clearInterval(timer);
+  timer = setInterval(scheduleBeats, CHECK_INTERVAL_MS);
+  scheduleBeats();
+  cancelAnimationFrame(frame);
+  showBeats();
+  listeners.onStateChange();
+  keepScreenOn();
+}
+
+export function stopMetronome() {
+  if (!context) return;
+  running = false;
+  clearInterval(timer);
+  cancelAnimationFrame(frame);
+  context.suspend().catch(() => {});
+  wakeLock?.release().catch(() => {});
+  wakeLock = null;
+  listeners.onStateChange();
+}
+
+/** Fait entendre un clic, pour régler le son métronome arrêté. */
+export async function previewClick() {
+  if (running) return;
+  await resumeContext();
+  clicker.click(context.currentTime + PREVIEW_DELAY_SECONDS, STRONG);
+}
+
+function resumeContext() {
+  if (!context || context.state === "closed") {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    context = new AudioContext();
+    clicker = createClicker(context);
+  }
+  return context.resume().catch(() => {});
+}
+
+async function keepScreenOn() {
+  try {
+    const lock = await navigator.wakeLock.request("screen");
+    if (running) wakeLock = lock;
+    else lock.release();
+  } catch {
+    // Appareil sans cette fonction, ou batterie faible : le métronome marche quand même.
+  }
+}
+
+function scheduleBeats() {
+  const { accents, tempo } = settings;
+  while (nextTime < context.currentTime + LOOKAHEAD_SECONDS) {
+    const accent = accents[nextBeat];
+    if (accent !== MUTED) clicker.click(nextTime, accent);
+    pendingBeats.push({ time: nextTime, beat: nextBeat });
+    nextBeat = (nextBeat + 1) % accents.length;
+    nextTime += 60 / tempo;
+  }
+}
+
+/** Allume chaque temps au moment où on l'entend. */
+function showBeats() {
+  if (!running) return;
+  while (pendingBeats[0]?.time <= context.currentTime) {
+    listeners.onBeat(pendingBeats.shift().beat);
+  }
+  frame = requestAnimationFrame(showBeats);
+}

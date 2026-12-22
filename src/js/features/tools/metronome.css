@@ -1,0 +1,157 @@
+/* Métronome */
+
+.metronome {
+  text-align: center;
+}
+
+.metronome-small {
+  font-size: var(--fs-s, 12.5px);
+}
+
+.metronome-tempo {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+
+.metronome-tempo > button {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 22px;
+}
+
+.metronome-number {
+  color: var(--ac);
+  font:
+    800 64px/1 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -2px;
+}
+
+.metronome-slider {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 12px 0 4px;
+}
+
+/* Un rond par temps */
+.metronome-beats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin: 8px 0 2px;
+}
+
+.metronome-beats > button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid var(--bd);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--mut);
+  font-weight: 700;
+  font-size: var(--fs-xs, 11.5px);
+  transition: transform 0.06s;
+}
+
+.metronome-beats > .metronome-strong {
+  border-color: var(--ac);
+  background: color-mix(in srgb, var(--ac) 25%, var(--card));
+  color: var(--fg);
+}
+
+.metronome-beats > .metronome-muted {
+  border-style: dashed;
+  opacity: 0.35;
+}
+
+.metronome-beats > .hit {
+  border-color: var(--ac);
+  background: var(--ac);
+  color: var(--on);
+  transform: scale(1.25);
+}
+
+.metronome-flash {
+  height: 6px;
+  margin: 6px 20%;
+  border-radius: 3px;
+  background: var(--ac);
+  opacity: 0;
+}
+
+.metronome-flash.go {
+  animation: metronome-flash 0.18s ease-out;
+}
+
+@keyframes metronome-flash {
+  0% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.metronome-help {
+  margin: 0 0 8px;
+}
+
+.metronome-buttons {
+  justify-content: center;
+}
+
+.metronome-buttons > .metronome-start {
+  flex: 0 1 220px;
+  padding: 12px;
+  font-size: 18px;
+}
+
+.metronome-buttons > .metronome-tap {
+  flex: 0 1 110px;
+}
+
+/* Réglages */
+.metronome-signature {
+  margin: 2px 0;
+}
+
+.dpctl.metronome-control {
+  grid-template-columns: 80px 1fr 52px;
+  margin: 4px 0 8px;
+}
+
+.dpctl b.metronome-small {
+  font-weight: 600;
+}
+
+.metronome-scale {
+  display: flex;
+  justify-content: space-between;
+  margin: -6px 52px 8px 88px;
+  font-size: var(--fs-xs, 11.5px);
+}
+
+.metronome-presets-title {
+  margin: 8px 0 4px;
+}
+
+.metronome-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.metronome-presets > button {
+  flex: none;
+  padding: 5px 11px;
+  border-radius: 16px;
+  font-size: var(--fs-m, 13.5px);
+}

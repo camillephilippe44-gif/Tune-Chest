@@ -1,0 +1,264 @@
+<!-- Gabarits des setlists. notr : texte écrit par une personne, jamais traduit. -->
+
+<!-- Liste des setlists -->
+<template id="list">
+  <div class="card">
+    <b>🎤 Setlists de concert</b>
+    <p class="mut">
+      Compose l'ordre du concert avec tes suites (choisies par répertoire) et des chansons. Les
+      numéros suivent l'ordre automatiquement. Plein écran, impression et partage inclus.
+    </p>
+  </div>
+  <div class="card">
+    <b>＋ Nouvelle setlist</b>
+    <div class="row">
+      <input class="setlists-grow" placeholder="Nom (ex. Concert du 12 mars)" data-ref="name" />
+      <button class="p" data-ref="create">Créer</button>
+    </div>
+  </div>
+  <div data-ref="setlists"></div>
+</template>
+
+<template id="list-card">
+  <div class="card setlists-card">
+    <div class="t" data-ref="name"></div>
+    <div class="mut setlists-small" data-ref="author"></div>
+    <span class="tag" data-ref="sets"></span>
+    <span class="tag" data-ref="tunes"></span>
+    <span class="tag" data-ref="songs"></span>
+    <div class="row">
+      <button class="p" data-ref="open">Ouvrir</button>
+      <button data-ref="duplicate">Dupliquer</button>
+      <button data-ref="remove">Supprimer</button>
+    </div>
+  </div>
+</template>
+
+<!-- Setlist ouverte -->
+<template id="editor">
+  <div class="row"><button data-ref="back">← Setlists</button></div>
+  <div data-ref="sharing"></div>
+  <div class="card setlists-header">
+    <div class="mut setlists-label">🎤 Setlist</div>
+    <input class="setlists-name" aria-label="Nom de la setlist" data-ref="name" />
+    <div class="row setlists-event">
+      <input type="date" aria-label="Date" data-ref="date" />
+      <input placeholder="Lieu" data-ref="place" />
+    </div>
+    <div class="mut" data-ref="count"></div>
+    <div class="row">
+      <button class="p" data-ref="addTunes">＋ Suites / morceaux</button>
+      <button data-ref="addSong">🎵 Chanson / titre libre</button>
+      <button data-ref="addNote">📝 Note</button>
+    </div>
+    <div class="row">
+      <button class="p" data-ref="live">🎬 Mode concert</button>
+      <button data-ref="fullScreen">⛶ Plein écran</button>
+      <button data-ref="exportPdf">📄 Exporter / Imprimer (PDF)</button>
+      <button data-ref="shareText">📤 Partager</button>
+      <button data-ref="sendToApp">📲 Envoyer à l'appli</button>
+    </div>
+  </div>
+  <p class="mut" data-ref="moving">Choisis où placer l'élément déplacé :</p>
+  <div data-ref="items"></div>
+  <p class="mut" data-ref="empty">Setlist vide. Ajoute des suites ou des chansons.</p>
+</template>
+
+<template id="place">
+  <button class="p setlists-place" data-ref="button">⤵ Placer ici</button>
+</template>
+
+<template id="item">
+  <div class="card setlists-item" data-ref="card">
+    <div class="setlists-item-row">
+      <span class="tag setlists-number" data-ref="number"></span>
+      <div class="setlists-item-text">
+        <b data-ref="title"></b>
+        &#32;
+        <span class="tag setlists-item-tag" data-ref="tag"></span>
+        <div class="mut setlists-item-subtitle" data-ref="subtitle"></div>
+        <div class="setlists-small setlists-presenter" data-ref="presenter"></div>
+      </div>
+      <div class="setlists-item-buttons">
+        <button aria-label="Monter" data-ref="up">↑</button>
+        <button aria-label="Descendre" data-ref="down">↓</button>
+        <button title="Déplacer" data-ref="move"></button>
+        <button aria-label="Modifier" data-ref="edit">✏️</button>
+        <button aria-label="Retirer" data-ref="remove">🗑</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Réglages d'un élément -->
+<template id="details">
+  <div class="setlists-details">
+    <div data-ref="specific"></div>
+    <label class="mut">
+      Qui présente
+      <input placeholder="Prénom" data-ref="presenter" />
+    </label>
+    <label class="mut">
+      Pense-bête
+      <textarea
+        rows="3"
+        placeholder="Détails à se rappeler à cet endroit"
+        data-ref="reminder"
+      ></textarea>
+    </label>
+  </div>
+</template>
+
+<template id="naming">
+  <label class="mut">
+    Nom affiché dans cette setlist (vide = nom d'origine, l'original n'est pas modifié)
+    <input data-ref="name" />
+  </label>
+  <label class="mut">
+    Détail affiché sous le nom (ex. les morceaux à garder ; vide = d'origine)
+    <input data-ref="subtitle" />
+  </label>
+</template>
+
+<template id="title">
+  <input data-ref="title" />
+</template>
+
+<template id="artist">
+  <input placeholder="Artiste / tonalité (facultatif)" data-ref="artist" />
+</template>
+
+<template id="contexts">
+  <div class="mut setlists-contexts">
+    <div>Répertoires de cette chanson :</div>
+    <div data-ref="contexts"></div>
+  </div>
+</template>
+
+<template id="context">
+  <label class="setlists-context">
+    <input type="checkbox" data-ref="checked" />
+    &#32;
+    <span data-ref="name"></span>
+  </label>
+</template>
+
+<template id="song-actions">
+  <div class="row setlists-song-actions" data-ref="actions">
+    <button class="p" aria-label="Afficher en grand" title="Afficher en grand" data-ref="show">
+      👁
+    </button>
+  </div>
+</template>
+
+<!-- Choix de suites et de morceaux -->
+<template id="picker">
+  <div class="overlay sheet-backdrop setlists-picker" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>Ajouter à la setlist</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="row">
+        <button data-ref="showSets">Suites</button>
+        <button data-ref="showTunes">Morceaux seuls</button>
+      </div>
+      <div class="row">
+        <select class="setlists-grow" aria-label="Répertoire" data-ref="context">
+          <option value="">Tous les répertoires</option>
+          <option value="__none">Sans répertoire</option>
+        </select>
+      </div>
+      <input class="setlists-search" placeholder="Rechercher" data-ref="search" />
+      <div data-ref="choices"></div>
+      <p class="mut" data-ref="noResult">Aucun résultat.</p>
+      <div class="setlists-picker-footer"><button class="p" data-ref="add"></button></div>
+    </div>
+  </div>
+</template>
+
+<template id="choice">
+  <label class="row setlists-choice" data-ref="choice">
+    <input type="checkbox" data-ref="checked" />
+    <span>
+      <b data-ref="title"></b>
+      &#32;
+      <span class="tag" data-ref="tag"></span>
+      &#32;
+      <span class="mut setlists-small" data-ref="key"></span>
+      &#32;
+      <span class="tag" data-ref="present">déjà dans la setlist</span>
+      <span class="mut setlists-small setlists-choice-details" data-ref="details"></span>
+    </span>
+  </label>
+</template>
+
+<!-- Plein écran et impression -->
+<template id="full-screen">
+  <div class="overlay setlists-full-screen" data-ref="screen">
+    <div class="setlists-toolbar">
+      <button aria-label="Texte plus petit" data-ref="smaller">A−</button>
+      <button aria-label="Texte plus grand" data-ref="bigger">A+</button>
+      <button data-ref="exportPdf">Exporter / Imprimer</button>
+      <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+    </div>
+    <div class="setlists-page notr" data-ref="page">
+      <div class="setlists-page-title" data-ref="name"></div>
+      <div class="setlists-page-event" data-ref="event"></div>
+      <div data-ref="lines"></div>
+    </div>
+  </div>
+</template>
+
+<template id="page-line">
+  <div class="setlists-page-line">
+    <div class="setlists-page-number" data-ref="number"></div>
+    <div class="setlists-page-text">
+      <b data-ref="title"></b>
+      <div class="setlists-page-presenter" data-ref="presenter"></div>
+    </div>
+  </div>
+</template>
+
+<template id="page-note">
+  <div class="setlists-page-note">
+    <b data-ref="title"></b>
+    <div class="setlists-page-presenter" data-ref="presenter"></div>
+  </div>
+</template>
+
+<!-- Onglet Live -->
+<template id="live">
+  <div class="card setlists-warning">
+    <b>🚧 En construction</b>
+    <p class="mut">
+      Live n’est pas terminé : il est visible seulement par les testeurs, et certaines choses
+      peuvent ne pas marcher.
+    </p>
+  </div>
+  <div class="card">
+    <b>🎬 Live</b>
+    <p class="mut">
+      Pour jouer sur scène : la setlist s’affiche d’abord, puis tu fais glisser pour passer, dans
+      l’ordre, aux paroles des chansons ou aux grilles d’accords des suites. Taille du texte, mode
+      clair ou sombre et police réglables en haut de l’écran Live.
+    </p>
+    <div data-ref="launcher">
+      <div class="row"><select class="setlists-grow" data-ref="setlist"></select></div>
+      <div class="row"><button class="p" data-ref="start">▶ Lancer le Live</button></div>
+    </div>
+    <p class="mut" data-ref="noSetlist">Crée d’abord une setlist dans l’onglet 🎤 Setlist.</p>
+  </div>
+  <div class="card">
+    <b>📝 Paroles et textes</b>
+    <p class="mut">Les chansons de ta bibliothèque, les mêmes que dans 🎵 Chansons.</p>
+    <div class="row">
+      <input class="setlists-grow" placeholder="Filtrer" data-ref="filter" />
+      <button data-ref="newSong">＋ Nouvelle</button>
+    </div>
+    <div data-ref="songs"></div>
+    <p class="mut" data-ref="noSong">
+      Aucune chanson. Ajoute-en dans une setlist ou avec « Nouvelle ».
+    </p>
+  </div>
+</template>

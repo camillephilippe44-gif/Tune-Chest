@@ -1,10 +1,11 @@
 /**
  * Pont vers l'ancien code (js/legacy/ et écrans pas encore réécrits).
  *
- * C'est le SEUL fichier moderne qui a le droit de lire les anciens noms globaux.
- * Quand une fonction ancienne est réécrite, seul ce fichier change.
+ * Ce fichier et ses compléments (legacy-*.js : partage, setlists, son) sont les SEULS fichiers
+ * modernes qui ont le droit de lire les anciens noms globaux. Quand une fonction ancienne est
+ * réécrite, seuls ces fichiers changent.
  */
-/* global S, KEY, BPM, ctx, F, LANG, LV, HELP, HELP_EN, SL, BDV, NMS, MUS,
+/* global S, KEY, BPM, ctx, F, LANG, LV, HELP, HELP_EN, BDV, NMS, MUS,
    save, find, note, cfm, ask, norm, fixT, rk, first4, setName, pAbc, vAbc, shAgo, trN,
    play, stopA, setBpm, RAbc, tRow, trRender, trClick, nav, navGo, show, topScroll,
    SGS, SLS, BDS, KS, spOk, zNm, bdDay, bdDs, sgView, openSetView, isStand,
@@ -20,7 +21,7 @@ const SCORE_OPTIONS = {
 };
 
 /** Élément dessiné par l'ancien code, qui rend du texte HTML. */
-function toElement(html) {
+export function toElement(html) {
   const holder = document.createElement("template");
   holder.innerHTML = html;
   return holder.content;
@@ -107,10 +108,7 @@ export function openTuneCard(tune) {
 export const getSongs = () => SGS();
 export const openSong = (song) => sgView(song);
 export const getSetlists = () => SLS();
-export function openSetlist(index) {
-  Object.assign(SL, { cur: index, mv: -1, ed: -1 });
-  navGo("setlist");
-}
+export const openSetlist = (index) => window.openSetlist(index);
 
 /** Ajoute une chanson, ou complète celle qui a le même titre. */
 export const addSong = ({ title, sub, ctx: contexts, ty, r }) =>

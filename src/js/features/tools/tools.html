@@ -1,0 +1,157 @@
+<!-- Gabarits du métronome et de l'accordeur -->
+
+<template id="metronome">
+  <div class="card metronome">
+    <div class="metronome-tempo">
+      <button aria-label="Moins vite" data-ref="slower">−</button>
+      <div>
+        <div class="metronome-number" data-ref="tempo"></div>
+        <div class="mut metronome-small">battements / minute</div>
+      </div>
+      <button aria-label="Plus vite" data-ref="faster">+</button>
+    </div>
+    <input
+      type="range"
+      class="metronome-slider"
+      min="30"
+      max="300"
+      aria-label="Tempo"
+      data-ref="slider"
+    />
+    <div class="metronome-beats" data-ref="beats"></div>
+    <div class="metronome-flash" data-ref="flash"></div>
+    <p class="mut metronome-small metronome-help">
+      Touche un temps pour le passer en fort (accentué), normal ou muet.
+    </p>
+    <div class="row metronome-buttons">
+      <button class="metronome-start" data-ref="start"></button>
+      <button class="metronome-tap" data-ref="tap">👆 Tap</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row metronome-signature">
+      <label class="mut">
+        Mesure
+        <br />
+        <select data-ref="signature"></select>
+      </label>
+    </div>
+    <div class="dpctl metronome-control">
+      <span>🔊 Volume</span>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        step="5"
+        aria-label="Volume du métronome"
+        data-ref="volume"
+      />
+      <b data-ref="volumeValue"></b>
+    </div>
+    <div class="dpctl metronome-control">
+      <span>🥁 Son</span>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        step="5"
+        aria-label="Son du métronome : doux à tranchant"
+        data-ref="timbre"
+      />
+      <b class="metronome-small" data-ref="timbreValue"></b>
+    </div>
+    <div class="mut metronome-scale">
+      <span>doux</span>
+      <span>tranchant</span>
+    </div>
+    <div class="mut metronome-presets-title">Rythmes irlandais</div>
+    <div class="metronome-presets" data-ref="presets"></div>
+  </div>
+</template>
+
+<template id="beat">
+  <button title="Touche pour changer : fort / normal / muet" data-ref="beat"></button>
+</template>
+
+<template id="preset">
+  <button data-ref="button">
+    <span data-ref="name"></span>
+    &#32;
+    <span class="mut" data-ref="details"></span>
+  </button>
+</template>
+
+<template id="tuner">
+  <div class="card tuner">
+    <div class="tuner-gauge">
+      <div class="tuner-arc"></div>
+      <div class="tuner-target"></div>
+      <div class="tuner-needle" data-ref="needle"></div>
+    </div>
+    <div class="tuner-note" data-ref="silence"><span class="mut">—</span></div>
+    <div class="tuner-note" data-ref="note" hidden>
+      <span data-ref="name"></span>
+      <small>
+        &#32;
+        <span data-ref="letter"></span>
+        <sub data-ref="octave"></sub>
+      </small>
+    </div>
+    <div class="mut tuner-advice" data-ref="advice"></div>
+    <div class="mut tuner-small tuner-frequency" data-ref="frequency"></div>
+    <div class="tuner-strings" data-ref="strings"></div>
+    <div class="mut tuner-status" data-ref="status">Démarrage du micro…</div>
+    <div class="tuner-level" title="Niveau du micro"><div data-ref="level"></div></div>
+    <div class="row tuner-buttons"><button data-ref="toggle">⏸ Pause</button></div>
+  </div>
+  <div class="card">
+    <label class="mut">
+      Accordage
+      <br />
+      <select data-ref="tuning"></select>
+    </label>
+    <label class="mut tuner-reference">
+      Diapason (La)
+      <br />
+      <select data-ref="reference"></select>
+    </label>
+    <div data-ref="explanation"></div>
+  </div>
+</template>
+
+<template id="tuner-string">
+  <span data-ref="string">
+    <span data-ref="letter"></span>
+    <sub data-ref="octave"></sub>
+    <small data-ref="cents"></small>
+  </span>
+</template>
+
+<!-- Explications sous le choix de l'accordage -->
+<template id="explain-default">
+  <p class="mut tuner-small tuner-explanation">
+    Approche le téléphone de ton instrument et joue une corde à la fois. L’aiguille devient verte
+    quand tu es juste (à ±3 cents).
+  </p>
+</template>
+
+<template id="explain-fifths">
+  <p class="mut tuner-small tuner-explanation">
+    Les cordes sont accordées en quintes justes à partir du La, comme à l’oreille : le Mi est un peu
+    plus haut (+2 cents), le Ré un peu plus bas (−2), le Sol encore un peu plus (−4).
+  </p>
+</template>
+
+<template id="explain-soft-guitar">
+  <p class="mut tuner-small tuner-explanation">
+    Accordage « adouci » utilisé par les accordeurs Peterson : les deux Mi et le Si légèrement
+    baissés pour que les accords sonnent plus justes.
+  </p>
+</template>
+
+<template id="explain-dadgad">
+  <p class="mut tuner-small tuner-explanation">
+    Les Ré et La forment des quintes justes à partir du La : le bourdon sonne pur, et la guitare est
+    en accord avec les violons accordés en quintes.
+  </p>
+</template>

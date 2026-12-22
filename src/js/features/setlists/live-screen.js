@@ -1,0 +1,72 @@
+/** Onglet Live : choisir la setlist à jouer, retrouver les paroles des chansons. */
+import {
+  addSong,
+  askText,
+  getSetlists,
+  getSongs,
+  normalizeTitle,
+  saveData,
+  showScreen,
+} from "../../shared/legacy.js";
+import {
+  createSongCard,
+  editLyrics,
+  openLive,
+  rewindLive,
+  wireSongButtons,
+} from "../../shared/legacy-setlists.js";
+import { addOptions, selectValue } from "../../shared/dom.js";
+import { render } from "./templates.js";
+
+let selectedIndex = 0;
+
+export function showLiveScreen() {
+  const { content, refs } = render("live");
+  mountLauncher(refs);
+  mountSongs(refs);
+  showScreen(content);
+}
+
+function mountLauncher({ launcher, setlist, start, noSetlist }) {
+  const setlists = getSetlists();
+  if (!setlists.length) {
+    launcher.remove();
+    return;
+  }
+  noSetlist.remove();
+  addOptions(
+    setlist,
+    setlists.map(({ name }, index) => ({ value: index, label: name })),
+  );
+  selectValue(setlist, Math.min(selectedIndex, setlists.length - 1));
+  setlist.addEventListener("change", () => {
+    selectedIndex = Number(setlist.value);
+  });
+  start.addEventListener("click", () => {
+    rewindLive();
+    openLive(setlists[Number(setlist.value)]);
+  });
+}
+
+function mountSongs({ filter, newSong, songs, noSong }) {
+  const draw = () => {
+    const words = normalizeTitle(filter.value);
+    const found = getSongs()
+      .filter((song) => normalizeTitle(song.title).includes(words))
+      .sort((a, b) => a.title.localeCompare(b.title));
+    songs.replaceChildren(...found.map(createSongCard));
+    noSong.hidden = found.length > 0;
+    wireSongButtons(songs, findSong, showLiveScreen);
+  };
+  filter.addEventListener("input", draw);
+  newSong.addEventListener("click", async () => {
+    const title = ((await askText("Titre de la chanson")) || "").trim();
+    if (!title) return;
+    const song = addSong({ title });
+    saveData();
+    editLyrics(song, showLiveScreen);
+  });
+  draw();
+}
+
+const findSong = (id) => getSongs().find((song) => song.id === id);

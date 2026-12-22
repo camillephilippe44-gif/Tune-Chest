@@ -5,7 +5,7 @@ rd(d){let p=this.w-1-d;while(p<0)p+=this.N;const i=Math.floor(p),f=p-i,a=this.b[
 process(I,O,P){const o=O[0],x=I[0]&&I[0][0];if(!o||!o[0])return true;const r=P.ratio[0],W=this.W;for(let n=0;n<o[0].length;n++){const v=x?x[n]:0;this.b[this.w]=v;let y=v;if(Math.abs(r-1)>1e-4){this.ph+=(1-r)/W;if(this.ph>=1)this.ph-=1;if(this.ph<0)this.ph+=1;const p2=(this.ph+.5)%1,g1=Math.sin(Math.PI*this.ph),g2=Math.sin(Math.PI*p2);y=this.rd(this.ph*W)*g1*g1+this.rd(p2*W)*g2*g2}for(let c=0;c<o.length;c++)o[c][n]=y;this.w=(this.w+1)%this.N}return true}}
 registerProcessor("tc-ps",PS);`;
 const DPL={rate:1,semi:0,cent:0,vol:1,A:null,B:null,loop:false,id:null};
-function audioPlayback(){const busy=(DIC.mr&&DIC.mr.state==="recording")||TUN.on||(MIC.sinks&&MIC.sinks.size);if(busy)return;try{if(RC.stream){recRelease(true);MIC.sid=null}}catch(e){}try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}}
+function audioPlayback(){const busy=(DIC.mr&&DIC.mr.state==="recording")||micUsed();if(busy)return;try{if(RC.stream){recRelease(true);micForget()}}catch(e){}try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}}
 function dpRatio(){return Math.pow(2,(DPL.semi+DPL.cent/100)/12)}
 function dicEl(){if(!DIC.el||!DIC.el.isConnected){const a=document.createElement("audio");a.id="dicau";a.setAttribute("playsinline","");a.preload="auto";a.style.display="none";document.body.appendChild(a);DIC.el=a;DIC.gr=null}return DIC.el}
 function dicPlayerHtml(r){const pr=[50,60,70,80,90,100];let adv=true;try{adv=localStorage.getItem("tc_dpadv")==="1"}catch(e){}return`<div class="dpl">

@@ -1,0 +1,215 @@
+<!-- Gabarits de l'espace Enseignement. notr : texte écrit par une personne, jamais traduit. -->
+
+<template id="empty">
+  <p class="mut" data-ref="text"></p>
+</template>
+
+<template id="heading">
+  <h3 class="teach-heading" data-ref="text"></h3>
+</template>
+
+<!-- Onglet Élèves -->
+<template id="students-screen">
+  <div class="card">
+    <b>🎓 Mes élèves</b>
+    <p class="mut">
+      Une fiche par élève : ses cours (classés par parcours), les morceaux travaillés, les liens
+      vidéo, les devoirs et vos questions. Invite l’élève pour qu’il retrouve tout dans son appli.
+    </p>
+    <div class="row">
+      <input
+        class="teach-new-name"
+        placeholder="Prénom et nom de l’élève, ou nom de l’atelier"
+        data-ref="name"
+      />
+    </div>
+    <div class="row teach-new-buttons">
+      <button class="p" data-ref="addStudent">＋ Élève</button>
+      <button data-ref="addWorkshop">＋ Atelier (groupe d’élèves)</button>
+    </div>
+    <p class="mut teach-note">
+      Un atelier réunit plusieurs élèves sur une même fiche : un stage, un cours collectif, un
+      groupe de niveau…
+    </p>
+  </div>
+  <div data-ref="students"></div>
+  <div data-ref="workshops">
+    <div class="mut teach-section-title">👥 Mes ateliers</div>
+  </div>
+  <div data-ref="attended">
+    <div class="card teach-section"><b>🎻 Mes cours (en tant qu’élève)</b></div>
+  </div>
+</template>
+
+<template id="student-card">
+  <div class="card tc teach-link" data-ref="card">
+    <div class="tct" data-ref="title"></div>
+    <div class="tcm" data-ref="details"></div>
+    <div class="teach-badges" data-ref="badges">
+      <span class="tag" data-ref="homework"></span>
+      &#32;
+      <span class="tag teach-messages" data-ref="messages"></span>
+    </div>
+  </div>
+</template>
+
+<!-- Fiche d'un élève ou d'un atelier -->
+<template id="sheet">
+  <div class="row teach-back"><button data-ref="back"></button></div>
+  <div class="card">
+    <div class="row teach-title">
+      <b data-ref="name"></b>
+      <button aria-label="Infos de l’élève" title="Infos de l’élève" data-ref="edit">✏️</button>
+    </div>
+    <div class="mut teach-details" data-ref="details"></div>
+    <div class="sgn notr teach-memo" data-ref="memo"></div>
+    <div data-ref="sharing"></div>
+  </div>
+  <div class="row teach-chips" data-ref="paths"></div>
+  <div class="row"><button class="p" data-ref="newLesson">＋ Nouveau cours</button></div>
+  <div data-ref="lessons"></div>
+  <div class="card teach-section">
+    <b>❓ Questions et messages</b>
+    <textarea class="teach-new-question" rows="2" data-ref="newQuestion"></textarea>
+    <div class="row teach-send"><button class="p" data-ref="send">Envoyer</button></div>
+  </div>
+  <div data-ref="questions"></div>
+</template>
+
+<template id="members">
+  <div class="row teach-members"><button data-ref="button"></button></div>
+</template>
+
+<template id="invite-student">
+  <p class="mut teach-invite">
+    L’élève ne voit pas encore cette fiche. Pour être invité, il lui faut un compte ReelMate.
+  </p>
+  <div class="row"><button class="sf" data-ref="invite">👥 Inviter l’élève</button></div>
+</template>
+
+<template id="invite-workshop">
+  <p class="mut teach-invite">
+    Les élèves ne voient pas encore cet atelier. Pour être invités, il leur faut un compte ReelMate.
+  </p>
+  <div class="row"><button class="sf" data-ref="invite">👥 Inviter les élèves</button></div>
+</template>
+
+<template id="path">
+  <button data-ref="button"></button>
+</template>
+
+<!-- Un cours sur la fiche -->
+<template id="lesson-card">
+  <div class="card teach-lesson" data-ref="card">
+    <div class="teach-lesson-header">
+      <div>
+        <b data-ref="title"></b>
+        &#32;
+        <span class="tag" data-ref="path"></span>
+        <div class="mut teach-details" data-ref="date"></div>
+      </div>
+      <button aria-label="Modifier" title="Modifier" data-ref="edit">✏️</button>
+    </div>
+    <div class="notr teach-text" data-ref="text"></div>
+    <div class="row teach-chips teach-tunes" data-ref="tunes"></div>
+    <div class="teach-part" data-ref="links"></div>
+    <div class="teach-part" data-ref="homework">
+      <b class="teach-details">📝 À travailler</b>
+      <div data-ref="tasks"></div>
+    </div>
+  </div>
+</template>
+
+<template id="lesson-tune">
+  <button data-ref="open"></button>
+  <button title="Ajouter à Mes morceaux" data-ref="add">＋</button>
+</template>
+
+<template id="lesson-link">
+  <div><a target="_blank" rel="noopener" data-ref="link"></a></div>
+</template>
+
+<template id="task">
+  <label class="teach-task" data-ref="task">
+    <input type="checkbox" data-ref="done" />
+    <span class="notr" data-ref="text"></span>
+  </label>
+</template>
+
+<!-- Questions et réponses -->
+<template id="question">
+  <div class="card teach-question">
+    <div data-ref="question"></div>
+    <div data-ref="answers"></div>
+    <div class="row"><button data-ref="reply">↩ Répondre</button></div>
+  </div>
+</template>
+
+<template id="message">
+  <div>
+    <b class="notr" data-ref="author"></b>
+    &#32;
+    <span class="mut teach-small" data-ref="date"></span>
+  </div>
+  <div class="notr teach-message" data-ref="text"></div>
+</template>
+
+<template id="answer">
+  <div class="teach-answer">
+    <b class="notr" data-ref="author"></b>
+    &#32;
+    <span class="mut teach-small" data-ref="date"></span>
+    <div class="notr teach-message" data-ref="text"></div>
+  </div>
+</template>
+
+<!-- Onglets Cours et Questions -->
+<template id="lessons-screen">
+  <div class="card">
+    <b>📅 Cours</b>
+    <p class="mut">
+      Tous les cours, de tous les élèves. Pour programmer un cours : 🎓 Élèves → l’élève → ＋
+      Nouveau cours.
+    </p>
+  </div>
+  <h3 class="teach-first-heading">À venir</h3>
+  <div data-ref="upcoming"></div>
+  <div data-ref="past"></div>
+</template>
+
+<template id="lesson-summary">
+  <div class="card teach-lesson teach-link" data-ref="card">
+    <b data-ref="sheet"></b>
+    <span>&#32;·&#32;</span>
+    <span data-ref="title"></span>
+    &#32;
+    <span class="tag" data-ref="path"></span>
+    <div class="mut teach-details">
+      <span data-ref="date"></span>
+      <span data-ref="time"></span>
+    </div>
+  </div>
+</template>
+
+<template id="questions-screen">
+  <div class="card">
+    <b>❓ Questions et messages</b>
+    <p class="mut">
+      Les questions de tes élèves (et celles que tu poses à tes professeurs). Touche une question
+      pour répondre sur la fiche.
+    </p>
+  </div>
+  <h3 class="teach-first-heading">À lire ou à répondre</h3>
+  <div data-ref="waiting"></div>
+  <div data-ref="answered"></div>
+</template>
+
+<template id="question-summary">
+  <div class="card teach-lesson teach-link" data-ref="card">
+    <b data-ref="sheet"></b>
+    &#32;
+    <span class="mut teach-small" data-ref="date"></span>
+    <div class="notr teach-message" data-ref="text"></div>
+    <div class="mut teach-small" data-ref="answers"></div>
+  </div>
+</template>
