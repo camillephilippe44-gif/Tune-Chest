@@ -13,7 +13,7 @@ Le propriétaire (Camille) n'est pas développeur : réponds en français, simpl
 - `tools/check.py` : vérifications automatiques (aussi lancées par GitHub, `.github/workflows/verifications.yml`).
 - `supabase/` : copie du schéma serveur (`export-schema.sql` pour le regénérer) ; tout changement fait dans Supabase y est recopié.
 - `CONTRIBUTING.md` : guide pour les développeurs qui rejoignent le projet.
-- `docs/MIGRATION-ARCHITECTURE.md` + `docs/adr/` : plan de découpage du fichier unique (modules ES sans build). Étapes 0 à 6 faites, étape 7 en cours (écrans un par un dans `beta/js/features/` : grilles, diagrammes, suites, partitions, chansons, Groupe, Enseignement, setlists, communauté, outils, dictaphone, catalogue, ajout de morceaux, révision, aide, réglages) (ADR 0005 : scripts classiques) ; suivre ce plan (une étape ou une zone par PR) et tenir `docs/ARCHITECTURE.md` à jour.
+- `docs/MIGRATION-ARCHITECTURE.md` + `docs/adr/` : plan de découpage du fichier unique (modules ES sans build). Étapes 0 à 6 faites, étape 7 en cours (écrans un par un dans `beta/js/features/` : grilles, diagrammes, suites, partitions, chansons, Groupe, Enseignement, setlists, communauté, outils, dictaphone, catalogue, ajout de morceaux, révision, aide, réglages, amis) (ADR 0005 : scripts classiques) ; suivre ce plan (une étape ou une zone par PR) et tenir `docs/ARCHITECTURE.md` à jour.
 - `tools/i18n_check.py` : liste les textes français sans traduction anglaise.
 - Données : `localStorage` + synchro Supabase (comptes par code email). Pas de build, pas de dépendances npm.
 
