@@ -1,0 +1,47 @@
+/* Amis */
+
+.friends-count {
+  margin-left: -6px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #e02424;
+  box-shadow: 0 0 0 2px var(--bg);
+  color: #fff;
+  font-weight: 700;
+  font-size: var(--fs-xs, 11.5px);
+  vertical-align: top;
+}
+
+.tcb.friends-ok {
+  border-color: #2e9e5b;
+  color: #2e9e5b;
+}
+
+.card.friends-requests {
+  border: 2px solid var(--ac);
+}
+
+.friends-requests p {
+  margin: 8px 0 0;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.friends-request {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.friends-request-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.friends-full-name {
+  font-size: var(--fs-m, 13.5px);
+}
+
+.friends-wish {
+  font-size: var(--fs-s, 12.5px);
+}

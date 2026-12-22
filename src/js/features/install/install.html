@@ -1,0 +1,99 @@
+<!-- Gabarits de l'installation. -->
+
+<template id="banner">
+  <div class="install-banner" data-ref="banner">
+    <img src="icon-192-3.png" alt="" />
+    <div class="install-banner-text">
+      <b>Installe ReelMate</b>
+      <br />
+      <span class="mut" data-ref="description">
+        Une icône sur ton écran d’accueil, comme une vraie appli.
+      </span>
+    </div>
+    <button class="p install-banner-go" data-ref="install">Installer</button>
+    <button class="install-banner-later" aria-label="Plus tard" title="Plus tard" data-ref="later">
+      ✕
+    </button>
+  </div>
+</template>
+
+<template id="screen">
+  <div class="card install-share">
+    <b class="install-title">📲 ReelMate</b>
+    <p class="mut">Fais scanner ce QR code pour installer l’appli sur un autre téléphone.</p>
+    <img class="install-qr" src="qr.svg" alt="QR code vers ReelMate" />
+    <p class="mut install-url" data-ref="url"></p>
+    <div class="row install-actions">
+      <button data-ref="copy">📋 Copier le lien</button>
+      <button data-ref="share">📤 Envoyer le lien</button>
+    </div>
+  </div>
+
+  <div class="card" data-ref="thisDevice"></div>
+
+  <div class="card install-guide">
+    <b>Comment installer</b>
+    <p>
+      <b>iPhone / iPad :</b>
+      &#32;ouvre le lien dans Safari →
+      <svg class="install-share-icon" viewBox="0 0 17 20" aria-hidden="true">
+        <path d="M8.5 13V1.5M4.5 5.5l4-4 4 4" />
+        <path d="M5.5 8H3v10.5h11V8h-2.5" />
+      </svg>
+      Partager (ou ••• puis Partager) → « Sur l’écran d’accueil ».
+    </p>
+    <p>
+      <b>Android :</b>
+      &#32;ouvre le lien dans Chrome → bouton « Installer » du bandeau, ou menu ⋮ → « Installer
+      l’application ».
+    </p>
+    <p class="mut install-free">Gratuit, sans pub, sans store.</p>
+  </div>
+</template>
+
+<template id="already-installed">
+  <b>✅ ReelMate est installée sur cet appareil</b>
+  <p class="mut install-status">
+    Pour l’installer sur un autre appareil, scanne le QR code ci-dessus.
+  </p>
+</template>
+
+<template id="one-tap">
+  <b>⬇️ Installer sur cet appareil</b>
+  <p class="mut install-status">Un geste, et l’icône arrive sur ton écran d’accueil.</p>
+  <button class="p install-now" data-ref="install">📲 Installer ReelMate</button>
+</template>
+
+<template id="by-hand">
+  <b>⬇️ Installer sur cet appareil</b>
+  <p class="install-status" data-ref="instructions"></p>
+</template>
+
+<template id="how-ios">
+  Dans Safari, touche
+  <b>
+    <svg class="install-share-icon" viewBox="0 0 17 20" aria-hidden="true">
+      <path d="M8.5 13V1.5M4.5 5.5l4-4 4 4" />
+      <path d="M5.5 8H3v10.5h11V8h-2.5" />
+    </svg>
+    Partager
+  </b>
+  (sur iOS récent :
+  <b>•••</b>
+  puis Partager), puis
+  <b>« Sur l’écran d’accueil »</b>
+  <span>.</span>
+</template>
+
+<template id="how-android">
+  Dans Chrome, ouvre le menu
+  <b>⋮</b>
+  puis
+  <b>« Installer l’application »</b>
+  (ou « Ajouter à l’écran d’accueil »).
+</template>
+
+<template id="how-computer">
+  Dans Chrome ou Edge, clique sur l’icône d’installation à droite de la barre d’adresse (ou menu ⋮ →
+  « Installer ReelMate »).
+</template>

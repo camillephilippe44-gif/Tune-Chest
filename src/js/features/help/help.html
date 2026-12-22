@@ -1,0 +1,73 @@
+<!-- Gabarits de l'écran Aide. translate="no" : textes déjà écrits dans la langue choisie. -->
+
+<template id="screen">
+  <div class="help">
+    <div class="help-title"><b>💡 Aide et mode d’emploi</b></div>
+    <div class="help-search">
+      <input
+        type="text"
+        enterkeyhint="search"
+        placeholder="Pose ta question ou tape un mot…"
+        autocomplete="off"
+        data-ref="input"
+      />
+      <button aria-label="Effacer" data-ref="clear">✕</button>
+    </div>
+    <div data-ref="content"></div>
+    <p class="mut help-footer">
+      Une question sans réponse ? Écris au créateur de l’appli 🛠️ : chaque question aide à compléter
+      cette page.
+    </p>
+  </div>
+</template>
+
+<template id="answers">
+  <p class="mut help-count" data-ref="count"></p>
+  <div class="help-articles" data-ref="articles"></div>
+</template>
+
+<template id="no-answer">
+  <div class="card help-no-answer">
+    <p>
+      Aucune réponse pour
+      <span translate="no" data-ref="search"></span>
+      <span>.</span>
+    </p>
+    <p class="mut">
+      Essaie un autre mot (par ex. « suite », « grille », « son »), ou parcours les thèmes
+      ci-dessous.
+    </p>
+    <button>Voir tous les thèmes</button>
+  </div>
+</template>
+
+<template id="topics">
+  <div class="help-shortcuts" translate="no" data-ref="shortcuts"></div>
+</template>
+
+<template id="shortcut">
+  <button data-ref="button"></button>
+</template>
+
+<template id="section">
+  <div class="stg-l" translate="no" data-ref="title"></div>
+  <div class="help-articles" data-ref="articles"></div>
+</template>
+
+<template id="article-section">
+  <div class="help-article-section" translate="no" data-ref="name"></div>
+</template>
+
+<template id="article">
+  <div class="help-article" translate="no" data-ref="article">
+    <button class="help-question" data-ref="question">
+      <span data-ref="title"></span>
+      <em data-ref="sign"></em>
+    </button>
+    <div class="help-answer" data-ref="answer"></div>
+  </div>
+</template>
+
+<template id="match">
+  <mark data-ref="text"></mark>
+</template>

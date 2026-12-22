@@ -1,0 +1,53 @@
+<!-- Gabarits des amis. data-fr : action lue par la liste des musiciens (js/features/community/). -->
+
+<template id="badge">
+  👥
+  <sup class="friends-count" data-ref="count"></sup>
+</template>
+
+<template id="is-friend">
+  <button class="tcb friends-ok" data-fr="del" title="Vous êtes amis">✓ Ami</button>
+</template>
+
+<template id="request-sent">
+  <button class="tcb" data-fr="cancel" title="Demande envoyée : touche pour l’annuler">
+    ⏳ Envoyée
+  </button>
+</template>
+
+<template id="request-received">
+  <button class="p tcb" data-fr="acc">Accepter</button>
+  <button class="tcb" data-fr="ref" aria-label="Refuser">✕</button>
+</template>
+
+<template id="accept-after-refusal">
+  <button class="tcb" data-fr="acc">＋ Ami</button>
+</template>
+
+<template id="add-friend">
+  <button class="tcb" data-fr="add">＋ Ami</button>
+</template>
+
+<template id="requests">
+  <div class="card friends-requests">
+    <b data-ref="title"></b>
+    <div data-ref="requests"></div>
+    <p class="mut">
+      Entre amis, vous pouvez voir vos morceaux, vous écrire et vous envoyer des morceaux. Refuser
+      ne prévient pas l’autre musicien.
+    </p>
+  </div>
+</template>
+
+<template id="request">
+  <div class="friends-request">
+    <span data-ref="avatar"></span>
+    <div class="friends-request-text">
+      <b data-ref="pseudo"></b>
+      <span class="mut friends-full-name" data-ref="fullName"></span>
+      <div class="mut friends-wish">veut devenir ton ami</div>
+    </div>
+    <button class="p tcb" data-ref="accept">Accepter</button>
+    <button class="tcb" aria-label="Refuser" data-ref="refuse">✕</button>
+  </div>
+</template>

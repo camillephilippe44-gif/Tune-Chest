@@ -1,0 +1,40 @@
+/** Message de fin d'import. */
+import { notify, toast } from "../../shared/legacy.js";
+
+export function showReport(received, counts) {
+  if (received.onImported) showShortReport(received, counts);
+  else notify(describeImport(counts));
+}
+
+export function describeImport(counts) {
+  const parts = [
+    `${counts.added} ajouté(s)`,
+    counts.versions && `${counts.versions} version(s) alternative(s) ajoutée(s)`,
+    counts.updated && `${counts.updated} mis à jour`,
+    counts.alreadyThere && `${counts.alreadyThere} déjà présent(s)`,
+    `${counts.sets} suite(s) importée(s)`,
+    counts.setlists && `${counts.setlists} setlist(s) importée(s)`,
+    counts.ceilidhs && `${counts.ceilidhs} programme(s) céilí`,
+    counts.songs && `${counts.songs} chanson(s)`,
+  ];
+  return `${parts.filter(Boolean).join(", ")}.`;
+}
+
+/** Depuis la page d'un autre musicien, où l'on importe un morceau à la fois. */
+function showShortReport({ tunes }, { added, versions, updated, sets, alreadyThere }) {
+  const hasChanged = Boolean(added || versions || updated || sets);
+  const parts = [
+    added &&
+      `${added} ${plural(added, "morceau", "morceaux")} ${plural(added, "importé", "importés")}`,
+    versions && `${versions} ${plural(versions, "version ajoutée", "versions ajoutées")}`,
+    updated && `${updated} mis à jour`,
+    sets && `${sets} ${plural(sets, "suite", "suites")}`,
+    alreadyThere && !added && !versions && !updated && "déjà chez toi",
+  ];
+  toast(
+    hasChanged ? "📥 Importé chez toi" : "Déjà chez toi",
+    parts.filter(Boolean).join(" · ") || tunes[0]?.title || "",
+  );
+}
+
+const plural = (count, one, many) => (count > 1 ? many : one);

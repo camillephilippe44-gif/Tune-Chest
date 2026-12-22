@@ -1,12 +1,20 @@
 # Prettier ne s'applique qu'au code déjà réécrit (ADR 0007). Ajouter ici chaque écran converti.
 *
 !*/
+!src/js/features/backup/**
+!src/js/features/friends/**
+!src/js/features/help/**
+!src/js/features/import/**
+!src/js/features/install/**
 !src/js/features/random/**
 !src/js/features/review/**
 !src/js/features/search/**
 !src/js/features/trash/**
 !src/js/shared/**
 !src/js/core/rhythms.js
+!tests/unit/friends.test.mjs
+!tests/unit/help.test.mjs
+!tests/unit/import.test.mjs
 !tests/unit/random.test.mjs
 !tests/unit/review.test.mjs
 !tests/unit/search.test.mjs

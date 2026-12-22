@@ -32,3 +32,10 @@ export function selectValue(select, value) {
   const wanted = String(value ?? "");
   if ([...select.options].some((option) => option.value === wanted)) select.value = wanted;
 }
+
+/** Texte HTML d'un gabarit rempli, pour les écrans que l'ancien code dessine encore. */
+export function toHtml(content) {
+  const holder = document.createElement("div");
+  holder.append(content);
+  return holder.innerHTML;
+}

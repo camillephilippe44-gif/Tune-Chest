@@ -4,11 +4,14 @@
  * C'est le SEUL fichier moderne qui a le droit de lire les anciens noms globaux.
  * Quand une fonction ancienne est réécrite, seul ce fichier change.
  */
-/* global S, KEY, BPM, ctx, F, LANG, LV, HELP, HELP_EN, SL, BDV,
-   save, find, note, cfm, norm, fixT, rk, first4, setName, pAbc, vAbc, shAgo, trN,
+/* global S, KEY, BPM, ctx, F, LANG, LV, HELP, HELP_EN, SL, BDV, NMS, MUS,
+   save, find, note, cfm, ask, norm, fixT, rk, first4, setName, pAbc, vAbc, shAgo, trN,
    play, stopA, setBpm, RAbc, tRow, trRender, trClick, nav, navGo, show, topScroll,
-   SGS, SLS, BDS, spOk, zNm, bdDay, bdDs, sgView, openSetView */
-/* global tab:writable, open:writable, SPACE:writable, HQ:writable, HOPEN:writable */
+   SGS, SLS, BDS, KS, spOk, zNm, bdDay, bdDs, sgView, openSetView, isStand,
+   gAll, gK, gPut, vNorm, vAddTo, autoCat, slUid, ctxSync, slSongAdd, lyP, sgImp,
+   buildFull, restoreFull, saveFile, snapList, snapRestore, rEx, vAbo,
+   sbF, cGet, cErr, meUid, isAdmin, avHtml, inboxCheck */
+/* global tab:writable, open:writable, SPACE:writable */
 
 const SCORE_OPTIONS = {
   responsive: "resize",
@@ -18,6 +21,13 @@ const SCORE_OPTIONS = {
 
 /** Le temps que l'ancien code dessine la liste. */
 const CARD_DELAY_MS = 80;
+
+/** Élément dessiné par l'ancien code, qui rend du texte HTML. */
+function toElement(html) {
+  const holder = document.createElement("template");
+  holder.innerHTML = html;
+  return holder.content;
+}
 
 /** Rend des fonctions modernes appelables par l'ancien code. */
 export function exposeToLegacy(functions) {
@@ -40,6 +50,13 @@ export function showScreen(content) {
 export const refreshNavigation = () => nav();
 export const scrollToTop = () => topScroll();
 export const closeMobileMenu = () => document.body.classList.remove("navo");
+export function closeSettingsMenu() {
+  document.getElementById("menu").hidden = true;
+}
+export const getActiveTab = () => tab;
+/** Change d'onglet comme le fait la barre du bas. */
+export const goToTab = (name) => navGo(name);
+export const isInstalledApp = () => isStand();
 export function openTab(name) {
   tab = name;
   show();
@@ -104,8 +121,31 @@ export function openSetlist(index) {
   navGo("setlist");
 }
 
+/** Ajoute une chanson, ou complète celle qui a le même titre. */
+export const addSong = ({ title, sub, ctx: contexts, ty, r }) =>
+  slSongAdd(title, sub, contexts, ty, r);
+/** Paroles mises en forme, grille, tonalité… : tout ce qui accompagne le texte d'une chanson. */
+export const copySongDetails = (song) => lyP(song);
+/** Rend `true` si la chanson a été ajoutée ou complétée. */
+export const importSong = (song) => Boolean(sgImp(song));
+export const getCeilidhPrograms = () => KS();
+
+// Partitions, grilles et suites : outils de l'import
+/** Partition sans en-têtes ni espaces, pour comparer. */
+export const normalizeAbc = (abc) => vNorm(abc);
+/** Ajoute la partition de `other` comme version de `tune`. Rend `false` si elle y est déjà. */
+export const addVersion = (tune, other, from) => Boolean(vAddTo(tune, other, from));
+export const getGrids = (tune) => gAll(tune);
+export const setGrids = (tune, grids) => gPut(tune, grids);
+export const gridKey = (grid) => gK(grid);
+export const guessSetCategory = (tuneIds) => autoCat(tuneIds);
+export const ensureSetUid = (set) => slUid(set);
+/** Donne aux morceaux d'une suite les contextes de la suite (Session, Ceilidh…). */
+export const addTuneContexts = (set) => ctxSync(set);
+
 // Groupes
 export const canUseBandSpace = () => spOk("b");
+export const canUseTeachingSpace = () => spOk("e");
 export const getBands = () => BDS();
 export const getBandSetName = (band, set) => zNm(band, set);
 export const openBandSets = (bandIndex) => openBandRepertoire(bandIndex, "s");
@@ -120,16 +160,17 @@ export function openBandAgenda(bandIndex) {
 }
 
 // Aide
-/** Rubriques de l'aide, dans la langue de l'appli : `[{ title, body }]`. */
-export function getHelpTopics() {
+/** Rubriques de l'aide, dans la langue de l'appli (data/help.js). */
+export function getHelpSections() {
   const sections = LANG === "en" ? HELP_EN : HELP;
-  return sections.flatMap((section) => section[3]).map(([title, body]) => ({ title, body }));
+  return sections.map(([id, icon, name, articles]) => ({
+    id,
+    icon,
+    name,
+    articles: articles.map(([title, keywords, body]) => ({ title, keywords, body })),
+  }));
 }
-export function openHelp(searchText) {
-  HQ = searchText;
-  HOPEN = null;
-  navGo("help");
-}
+export const openHelp = (searchText) => window.openHelpScreen(searchText);
 
 // Messages, dates et langue
 export const notify = (message) => note(message);
@@ -137,10 +178,46 @@ export const notify = (message) => note(message);
 export const toast = (message, detail) => window.toast(message, detail, true);
 /** Demande une confirmation. Rend une promesse : `true` si la personne accepte. */
 export const confirmAction = (question) => cfm(question);
+/** Demande un texte ; `initialText` est déjà écrit dans le champ. */
+export const askText = (question, initialText) => ask(question, initialText);
 export const translate = (text) => trN(text);
 export const formatTimeAgo = (timestamp) => shAgo(new Date(timestamp).toISOString());
 export const formatLongDay = (day) => bdDay(day);
 export const formatShortDay = (day) => bdDs(day);
+
+// Compte, serveur et musiciens
+export function isSignedIn() {
+  const account = cGet();
+  return Boolean(account && !account.dead);
+}
+export const getMyId = () => meUid();
+export const isAdministrator = () => isAdmin();
+/** Appelle le serveur avec le compte de la personne. Rend la réponse, ou échoue avec une erreur. */
+export const requestServer = (path, options = {}) => sbF(path, options, true);
+export const describeError = (error) => cErr(error);
+export const checkInbox = () => inboxCheck();
+export const openAccount = () => window.openAccount();
+export const getFullName = (userId) => NMS[userId] || "";
+export const createAvatar = (userId, pseudo, size) => toElement(avHtml(userId, pseudo, size));
+export function openMusicianRequests() {
+  window.MUSNEXT = "req";
+  if (tab === "mus") {
+    MUS.fv = "req";
+    show();
+  } else {
+    navGo("mus");
+  }
+  topScroll();
+}
+
+// Sauvegarde et export
+export const buildFullBackup = () => buildFull();
+export const restoreFullBackup = (backup) => restoreFull(backup);
+export const saveTextFile = (name, text) => saveFile(name, text);
+export const listSnapshots = () => snapList();
+export const restoreSnapshot = (snapshot) => snapRestore(snapshot);
+export const drawExportCard = () => rEx();
+export const drawSubscriptionCard = () => vAbo();
 
 // Lecture audio
 export const getTempo = () => BPM;
@@ -164,9 +241,7 @@ export function renderScore(element, abc) {
 // Carte d'un morceau, commune à tous les écrans
 /** Crée la carte d'un morceau ; `before` et `after` sont des éléments placés autour du titre. */
 export function createTuneRow(tune, { before, after }) {
-  const holder = document.createElement("template");
-  holder.innerHTML = tRow(tune, { pre: `${before.outerHTML} `, right: after.outerHTML });
-  return holder.content;
+  return toElement(tRow(tune, { pre: `${before.outerHTML} `, right: after.outerHTML }));
 }
 export const renderTuneRows = (container) => trRender(container);
 /** Traite un clic sur une carte. Rend `true` si le clic était pour elle. */

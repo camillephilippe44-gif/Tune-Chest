@@ -1,0 +1,50 @@
+/** Import des suites. */
+import { addTuneContexts, ensureSetUid, getSets, guessSetCategory } from "../../shared/legacy.js";
+import { addContexts } from "./tunes.js";
+
+/** Rend le nombre de suites ajoutées, et la table « suite reçue → suite chez moi » pour les setlists. */
+export function importSets({ sets, from }, tuneIds) {
+  const setIds = {};
+  let addedCount = 0;
+  for (const received of sets || []) {
+    const ids = (received.ids || [])
+      .map((id) => tuneIds[id])
+      .filter(Boolean)
+      .map(String);
+    if (!ids.length) continue;
+    let mine = findSameSet(received.name, ids);
+    if (!mine) {
+      mine = toSet(received, ids, tuneIds, from);
+      getSets().push(mine);
+      addContexts(received.ctx);
+      addTuneContexts(mine);
+      addedCount += 1;
+    }
+    if (received.uid) setIds[received.uid] = ensureSetUid(mine);
+  }
+  return { addedCount, setIds };
+}
+
+const findSameSet = (name, ids) =>
+  getSets().find((set) => set.name === name && set.ids.map(String).join() === ids.join());
+
+function toSet(received, ids, tuneIds, from) {
+  return {
+    name: received.name,
+    ids,
+    cat: guessSetCategory(ids),
+    t: Date.now(),
+    ctx: Array.isArray(received.ctx) ? received.ctx : [],
+    tr: translateTransitions(received.tr, tuneIds),
+    num: Number(received.num) > 0 ? Number(received.num) : undefined,
+    from: from || received.from || undefined,
+  };
+}
+
+/** Notes de transition, rangées par numéro de morceau : on remplace chaque numéro par le mien. */
+function translateTransitions(transitions, tuneIds) {
+  const entries = Object.entries(transitions || {})
+    .filter(([id, text]) => tuneIds[id] != null && typeof text === "string")
+    .map(([id, text]) => [String(tuneIds[id]), text]);
+  return entries.length ? Object.fromEntries(entries) : undefined;
+}

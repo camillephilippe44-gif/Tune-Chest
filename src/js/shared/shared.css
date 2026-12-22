@@ -1,12 +1,53 @@
 /* Styles communs aux écrans réécrits */
 
-/* Fenêtre qui couvre tout l'écran. L'ancien code la reconnaît à sa classe (touche Échap, synchro). */
-.full-panel {
+/* Couvre tout l'écran. L'ancien code reconnaît une fenêtre ouverte à cette classe (Échap, synchro). */
+.overlay {
   position: fixed;
   inset: 0;
+}
+
+/* Fenêtre plein écran */
+.full-panel {
   display: flex;
   flex-direction: column;
   padding-top: var(--st);
   background: var(--bg);
   color: var(--fg);
+}
+
+/* Fenêtre qui monte du bas, sur un fond assombri */
+.sheet-backdrop {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  box-sizing: border-box;
+  padding-top: calc(var(--st) + 54px);
+  background: rgb(0 0 0 / 55%);
+}
+
+.sheet {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 720px;
+  max-height: 100%;
+  padding: 16px 14px calc(20px + env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+  border-radius: 16px 16px 0 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* Reste visible quand on fait défiler la fenêtre. */
+.sheet .sheet-header {
+  position: sticky;
+  top: -16px;
+  z-index: 1;
+  align-items: center;
+  margin: -16px -14px 6px;
+  padding: 12px 14px 8px;
+  background: var(--bg);
+}
+
+.sheet-header b {
+  flex: 1 1 auto;
 }

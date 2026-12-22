@@ -86,7 +86,7 @@ const xr=out.length;out+="xref\n0 "+objs.length+"\n0000000000 65535 f \n"+off.sl
 const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u}
 async function slExport(L){
 const nm=(L.name.replace(/[^\p{L}\p{N} ._-]/gu,"").trim()||"Setlist")+".pdf",f=new File([slPdf(L)],nm,{type:"application/pdf"});
-try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:L.name});return}}catch(e){if(e&&e.name==="AbortError")return}
+try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==="AbortError")return}
 const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000);note("PDF créé : "+nm)}
 const SLB="#2f6fd1";
 function slBody(L){const ls=slLines(L),pr=o=>{const t=(o.who||"")+(o.who&&o.txt?" / ":"")+(o.txt||"");return t?`<div style="color:${SLB};font-size:.78em;margin-top:.15em;white-space:pre-wrap">${esc(t)}</div>`:""},inf=slInfo(L);

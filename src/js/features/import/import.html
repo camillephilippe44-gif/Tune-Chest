@@ -1,0 +1,28 @@
+<!-- Gabarits de l'import : morceaux déjà présents. -->
+
+<template id="dialog">
+  <div class="overlay sheet-backdrop import-dialog" data-ref="dialog">
+    <div class="sheet">
+      <b>Morceaux déjà présents</b>
+      <p class="mut import-intro">
+        Les autres morceaux sont importés normalement. Pour ceux-ci, choisis :
+      </p>
+      <div data-ref="conflicts"></div>
+      <div class="row">
+        <button class="import-replace-all" data-ref="replaceAll">Tout remplacer</button>
+      </div>
+      <div class="row">
+        <button class="p" data-ref="confirm">Importer</button>
+        <button data-ref="cancel">Annuler</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="conflict">
+  <div class="card import-conflict">
+    <b data-ref="title"></b>
+    <div class="mut import-description" data-ref="description"></div>
+    <select class="import-choice" data-ref="choice"></select>
+  </div>
+</template>

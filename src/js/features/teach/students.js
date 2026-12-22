@@ -30,7 +30,7 @@ const inf=Q("#crinf");if(inf)inf.onclick=()=>crInfo(L);const sh=Q("#crsh");if(sh
 v.querySelectorAll("[data-crp]").forEach(b=>b.onclick=()=>{CR.pc=b.dataset.crp;vCrs()});
 const nl=Q("#crnl");if(nl)nl.onclick=()=>crLes(L);v.querySelectorAll("[data-cre]").forEach(b=>b.onclick=()=>crLes(L,L.les.find(x=>x.id===b.dataset.cre)));
 v.querySelectorAll("[data-crt]").forEach(b=>b.onclick=()=>{const t=crT(L,b.dataset.crt);if(!t||!t.abc){note("Pas de partition pour ce morceau.");return}scoreFull(t.id)});
-v.querySelectorAll("[data-cri]").forEach(b=>b.onclick=()=>{const t=crT(L,b.dataset.cri);if(t)impBackup({app:"tune-chest",v:2,tunes:[{...t}],sets:[]})});
+v.querySelectorAll("[data-cri]").forEach(b=>b.onclick=()=>{const t=crT(L,b.dataset.cri);if(t)importCatalogue({app:"tune-chest",v:2,tunes:[{...t}],sets:[]})});
 v.querySelectorAll("[data-crh]").forEach(c=>c.onchange=()=>{const[a,b]=c.dataset.crh.split("|"),x=L.les.find(z=>z.id===a),h=x&&(x.hw||[]).find(z=>z.id===b);if(!h)return;if(c.checked)h.ok=1;else delete h.ok;crSv(L);vCrs()});
 Q("#crqa").onclick=async()=>{const tx=Q("#crqt").value.trim();if(!tx)return;const by=me||(await myPseudo())||(own?"Prof":"Élève");L.qa.push({id:bdU(),by,tx,at:new Date().toISOString()});crSv(L);vCrs()};
 v.querySelectorAll("[data-crr]").forEach(b=>b.onclick=async()=>{const x=L.qa.find(z=>z.id===b.dataset.crr);const tx=(await ask("Ta réponse :")||"").trim();if(!x||!tx)return;(x.re=x.re||[]).push({by:me||(await myPseudo())||"?",tx,at:new Date().toISOString()});crSv(L);vCrs()})}

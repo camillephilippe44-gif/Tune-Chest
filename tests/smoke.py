@@ -228,9 +228,9 @@ def main():
 
         etape[0] = "recherche dans l'aide"
         try:
-            r = page.evaluate("""async()=>{tab='help';show();const q=document.getElementById('hlpq');q.value='grille';q.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(z=>setTimeout(z,300));
-              const n=document.querySelectorAll('#v .hlp-q').length,a0=document.querySelector('#v .hlp-a'),id=a0&&a0.dataset.hid,w0=a0&&a0.classList.contains('on');a0?.querySelector('.hlp-q')?.click();await new Promise(z=>setTimeout(z,200));const a1=document.querySelector('#v [data-hid="'+id+'"]'),o=!!a1&&a1.classList.contains('on')!==w0;
-              document.getElementById('hlpclr')?.click();tab='inst';show();const ins=!!document.getElementById('iscp');tab='cat';show();return JSON.stringify([n>0,o,ins])}""")
+            r = page.evaluate("""async()=>{tab='help';show();const q=document.querySelector('.help-search input');q.value='grille';q.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(z=>setTimeout(z,300));
+              const n=document.querySelectorAll('#v .help-question').length,q0=document.querySelector('#v .help-question'),id=q0?.dataset.question,on=()=>document.querySelector('#v [data-question="'+id+'"]')?.parentElement.classList.contains('on'),w0=on();q0?.click();await new Promise(z=>setTimeout(z,200));const o=!!q0&&on()===!w0;
+              tab='inst';show();const ins=!!document.querySelector('#v .install-qr');tab='cat';show();return JSON.stringify([n>0,o,ins])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true,true]': err.append(f"[aide] attendu des réponses pour « grille », une rubrique ouverte ou refermée au toucher et l'écran Installer ; obtenu {r}")
         else: print("  ✓ aide : recherche « grille », rubrique ouverte ou refermée ; écran Installer")
@@ -249,7 +249,7 @@ def main():
 
         etape[0] = "amis (sans compte)"
         try:
-            r = page.evaluate("""async()=>{const f=await frLoad(true);const b=frBtn('u9');return JSON.stringify([!!f,frSt('u9'),frOk('u9'),b,frIn().length,frReqHtml()===''||typeof frReqHtml()==='string'])}""")
+            r = page.evaluate("""async()=>{const f=await frLoad(true);const b=frBtn('u9');return JSON.stringify([!!f,frSt('u9'),frOk('u9'),b,frIn().length,typeof mountFriendRequests==='function'])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,"f",true,"",0,true]': err.append(f"[amis] attendu les fonctions des amis sans compte (état par défaut, pas de bouton) ; obtenu {r}")
         else: print("  ✓ amis : fonctions présentes, état sans compte")
@@ -267,7 +267,7 @@ def main():
             r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));document.getElementById('gsr').click();await w(150);const q=document.querySelector('.search-input');q.value=S.tunes[0].title.slice(0,5);q.dispatchEvent(new Event('input',{bubbles:true}));await w(400);
               const g=document.querySelectorAll('.search-result').length;document.querySelector('.search-panel .xb').click();
               tab='rnd';show();await w(150);document.querySelector('[data-tab="set"]')?.click();document.querySelector('[data-ref="drawSet"]')?.click();await w(200);const rn=document.querySelectorAll('[data-ref="setResult"] [data-tr]').length;
-              tab='pbin';show();const pb=document.getElementById('v').innerText.includes('Corbeille');openBackup();await w(150);const bk=!!document.getElementById('bk');document.getElementById('bkx')?.click();document.getElementById('bk')?.remove();
+              tab='pbin';show();const pb=document.getElementById('v').innerText.includes('Corbeille');document.getElementById('bkopen').click();await w(150);const bp=document.querySelector('.backup-panel'),bk=!!bp?.querySelector('[data-ref=save]');bp?.querySelector('[data-ref=close]')?.click();
               stopA();tab='cat';show();return JSON.stringify([g>0,rn>0,pb,bk])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true,true,true]': err.append(f"[outils] attendu des résultats de recherche, un tirage aléatoire, la corbeille et la sauvegarde ; obtenu {r}")

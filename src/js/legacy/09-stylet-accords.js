@@ -51,7 +51,7 @@ document.documentElement.classList.toggle("wide",wideOn());try{document.document
 setTimeout(()=>{const c=document.getElementById("widesel");if(c){c.checked=wideOn();c.onchange=()=>{wideSet(c.checked);toast(c.checked?"🖥 Deux colonnes activées":"🖥 Une seule colonne","",true)}}},0);
 document.addEventListener("keydown",e=>{if((e.key==="w"||e.key==="W")&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!kbTyping(e)&&!kbTop()&&!document.getElementById("gmod")&&!document.getElementById("fxmod")&&innerWidth>=1100){wideSet(!wideOn());toast(wideOn()?"🖥 Deux colonnes activées":"🖥 Une seule colonne","Touche W pour changer",true)}});
 /* (grilles d’accords : déplacé dans js/features/grids/display.js) */
-const FXC=new Set(["accx","bkx","cmx","crx","cx0","dbx","dmx","fpx","ifx","inbx","mx","ofx","pkx","px","sdx","shx","smx","svx","sx","syx","vx"]);
+const FXC=new Set(["accx","cmx","crx","cx0","dbx","dmx","fpx","ifx","inbx","mx","ofx","pkx","px","sdx","shx","smx","svx","sx","syx","vx"]);
 function openPrint(id,abc0){const t=find(id);if(!t||!(abc0||t.abc))return;stopA();const SRC=String(abc0||t.abc).replace(/\r/g,"");let P={sz:1,mp:"auto",or:"p",sp:"n",hd:true,ch:true,abc:false};try{Object.assign(P,JSON.parse(localStorage.getItem("tc_print")||"{}"))}catch(e){}
 const src=()=>{let a=SRC;if(!P.hd)a=a.replace(/^[RCOZSN]:.*\n?/gm,"");else if(t.comp)a=a.replace(/^C:.*\n?/gm,"").replace(/^(T:.*)$/m,(m,x)=>x+"\nC:"+t.comp);if(!P.ch)a=a.replace(/"[^"]*"/g,"");const ss={s:28,n:45,a:75}[P.sp]||45;a=/^X:.*$/m.test(a)?a.replace(/^(X:.*)$/m,"$1\n%%staffsep "+ss):"%%staffsep "+ss+"\n"+a;return a};
 const rend=el=>{const o={responsive:"resize",staffwidth:Math.round((P.or==="l"?1000:700)/P.sz),oneSvgPerLine:true,paddingtop:4,paddingbottom:4,paddingleft:0,paddingright:0};let ab=src();if(P.mp!=="auto"){const r=abcBreak(ab,+P.mp);if(r)ab=r;else o.wrap={minSpacing:1.5,maxSpacing:3.2,preferredMeasuresPerLine:+P.mp}}try{RAbc(el,ab,o)}catch(e){el.textContent="Impossible d’afficher la partition."}};
@@ -123,7 +123,7 @@ const ph=S.tunes.find(x=>phOk(x,t));
 if(ph){Object.assign(ph,{abc:t.abc,key:t.key,rhythm:t.rhythm!=="?"?t.rhythm:ph.rhythm,parts:t.parts,bars:t.bars,src:t.src,tsid:t.tsid});if(t.grid&&!ph.grid)ph.grid=t.grid;if(learn){ph.learn=true;ph.lvl=0}}else S.tunes.push(t);
 save();nav();toast(learn?"Morceau ajouté à apprendre":"Morceau ajouté",[t.title,t.rhythm!=="?"?t.rhythm:"",t.key!=="?"?t.key:""].filter(Boolean).join(" · "));return ph||t}
 async function saveFile(name,text){const file=new File([text],name,{type:"text/plain"});
-try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return true}}catch(e){if(e&&e.name==="AbortError")return true}
+try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]})/* sans titre : l’iPhone l’enregistrerait comme un 2e fichier */;return true}}catch(e){if(e&&e.name==="AbortError")return true}
 try{const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);return true}catch(e){return false}}
 
 let ALT=new Set(),PV=null,PVT=null,RES=[],sq="",P4T=0;

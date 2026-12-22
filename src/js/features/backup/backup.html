@@ -1,0 +1,69 @@
+<!-- Gabarits de la sauvegarde et de l'export. -->
+
+<template id="panel">
+  <div class="overlay sheet-backdrop backup-panel" data-ref="panel">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>💾 Sauvegardes</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut backup-online">
+        ☁️ La sauvegarde automatique en ligne se règle dans ⚙ →
+        <a href="#" data-ref="account">👤 Compte</a>
+        <span>.</span>
+      </p>
+      <b>Sauvegarde complète</b>
+      <p class="mut">
+        L’appli garde automatiquement une copie interne de ton catalogue (à chaque ouverture et
+        quand il change). Pour une vraie sécurité, enregistre aussi un fichier de temps en temps.
+        Tout ton catalogue : morceaux avec partitions et corrections (tonalité, parties, mesures),
+        notes, niveaux, « à apprendre », suites, et la langue. Si l’appli bug ou si tu changes de
+        téléphone, ce fichier remet tout comme avant.
+      </p>
+      <p class="mut" data-ref="state"></p>
+      <div class="row">
+        <button class="p" data-ref="save">💾 Enregistrer une sauvegarde</button>
+      </div>
+      <div class="row">
+        <label class="mut">
+          ♻️ Restaurer depuis un fichier de sauvegarde
+          <br />
+          <input type="file" data-ref="file" />
+        </label>
+      </div>
+      <div data-ref="snapshots"></div>
+      <p class="mut">
+        Sur iPhone, « Enregistrer dans Fichiers » dans la fenêtre qui s’ouvre. La restauration
+        remplace le catalogue actuel (une copie de sécurité est gardée). Les bases de recherche (The
+        Session, Norbeck) ne sont pas dans le fichier : elles se rechargent depuis ⚙️.
+      </p>
+    </div>
+  </div>
+</template>
+
+<template id="no-snapshot">
+  <p class="mut">Pas encore de sauvegarde automatique.</p>
+</template>
+
+<template id="snapshots-title">
+  <b class="mut">🕘 Sauvegardes automatiques de l’appli (les 10 dernières)</b>
+</template>
+
+<template id="snapshot">
+  <div class="row backup-snapshot">
+    <span class="mut" data-ref="description"></span>
+    <button data-ref="restore">Restaurer</button>
+  </div>
+</template>
+
+<template id="export">
+  <p class="mut">
+    Pour imprimer tes morceaux ou les utiliser dans un autre logiciel (EasyABC, MuseScore…). Pour
+    partager avec un autre musicien : onglet 👥 Musiciens ou bouton 📤 d’un morceau.
+  </p>
+  <div id="excard"></div>
+</template>
+
+<template id="subscription">
+  <div id="abocard"></div>
+</template>

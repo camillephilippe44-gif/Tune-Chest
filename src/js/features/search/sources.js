@@ -9,7 +9,7 @@ import {
   formatShortDay,
   getBands,
   getBandSetName,
-  getHelpTopics,
+  getHelpSections,
   getSetlists,
   getSets,
   getSongs,
@@ -140,7 +140,8 @@ function searchBandEvents(band, bandIndex, query) {
 }
 
 function searchHelp(query, typedText) {
-  return getHelpTopics()
-    .filter((topic) => anyMatches([topic.title, topic.body], query))
+  return getHelpSections()
+    .flatMap((section) => section.articles)
+    .filter((topic) => anyMatches([topic.title, topic.keywords], query))
     .map((topic) => ({ label: topic.title, detail: "", open: () => openHelp(typedText) }));
 }

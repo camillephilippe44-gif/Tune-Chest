@@ -1,0 +1,21 @@
+/* Sauvegardes */
+
+.backup-panel {
+  z-index: 60;
+}
+
+.backup-online {
+  margin: 4px 0 10px;
+}
+
+.backup-snapshot {
+  align-items: center;
+}
+
+.backup-snapshot span {
+  flex: 1 1 auto;
+}
+
+.backup-snapshot button {
+  flex: none;
+}
