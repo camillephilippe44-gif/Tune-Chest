@@ -23,12 +23,13 @@ flowchart LR
 | | Version de test | Version publique |
 |---|---|---|
 | Adresse | `/Tune-Chest/beta/` | `/Tune-Chest/` |
-| Fichiers | `beta/` | racine (copiée par `tools/deploy.sh`) |
-| Mise à jour | à chaque fusion dans `main` | sur décision de Camille |
+| Branche git | `beta` | `main` |
+| Fichiers | `src/` + `channels/beta/` | `src/` + `channels/public/` |
+| Mise à jour | à chaque envoi sur `beta`, si les vérifications sont vertes | fusion de `beta` dans `main`, sur décision de Camille |
 | Cache du service worker | `b-tc-vNNN` | `tc-vNNN` |
-| Manifeste et icônes | « ReelMate β », icônes β | propres à la racine, jamais copiés |
+| Manifeste et icônes | « ReelMate β », icônes β | « ReelMate » |
 
-## Fichiers servis (dans `beta/`, identiques à la racine après déploiement)
+## Fichiers servis (dans `src/`, assemblés dans `dist/` par `tools/build.mjs`)
 
 | Fichier | Rôle |
 |---|---|
@@ -141,7 +142,7 @@ Le script principal est découpé **tel quel** en scripts classiques, chargés d
 | `../features/friends/friends.js` | Amis : demandes, état, bouton, actions (chargé juste après `14`) | `frLoad`, `frBtn`, `frAct`, `frReqHtml` |
 | `99-demarrage.js` | Premier affichage (reprise de l'onglet), case d'administration : lignes déplacées telles quelles pour s'exécuter après tous les fichiers | `show()` |
 
-Pour trouver une fonction : `grep -rn "function nom" beta/js/`.
+Pour trouver une fonction : `grep -rn "function nom" src/js/`.
 
 Les écrans sont des fonctions `vXxx()` appelées par `show()` selon la variable globale `tab` (37 écrans). Les espaces Session / Groupe / Enseignement (`SPACE` = `s` / `b` / `e`) filtrent la barre du bas.
 

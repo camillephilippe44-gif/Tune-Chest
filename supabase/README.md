@@ -18,5 +18,5 @@ La sécurité de l'appli repose sur Supabase : la clé présente dans le code es
 ## Règles
 
 - Un changement de structure (nouvelle table, nouvelle règle, nouvelle fonction) se fait dans l'éditeur SQL **et** est recopié ici dans le même commit que le code qui l'utilise.
-- Les textes SQL proposés par l'appli aux administrateurs (`fbSQL`, `errSQL`, `statSQL` dans `beta/index.html`) doivent rester cohérents avec `schema.sql`.
+- Les textes SQL proposés par l'appli aux administrateurs (`fbSQL`, `errSQL`, `statSQL` dans `src/index.html`) doivent rester cohérents avec `schema.sql`.
 - Ne jamais mettre ici la clé `service_role`, le secret `x-tc-secret`, un mot de passe ou des données d'utilisateurs.

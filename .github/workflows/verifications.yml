@@ -2,6 +2,7 @@
 # 1. tools/check.py : syntaxe des scripts, versions, cache hors ligne, traductions, tests unitaires (node --test tests/unit/).
 # 2. tests/smoke.py : ouvre l'appli dans un navigateur sans écran (écrans, morceau, grille, hors ligne).
 # Un ✗ rouge = ne pas publier. Le job « verifier » est obligatoire pour fusionner dans main.
+# Quand tout est vert sur main ou beta, publication.yml met le site à jour.
 name: Vérifications
 on:
   push:
@@ -28,11 +29,11 @@ jobs:
           cache: pip
           cache-dependency-path: tests/requirements.txt
       - name: Vérifier syntaxe, versions, traductions et tests unitaires
-        run: python3 tools/check.py
+        run: python3 tools/check.py ${{ (github.ref == 'refs/heads/main' || github.base_ref == 'main') && '--public' || '' }}
       - name: Installer l'outil de test
         # Google Chrome est déjà installé sur les machines GitHub : on s'en sert (pas de téléchargement de navigateur).
         run: pip install -r tests/requirements.txt
-      - name: Test de fumée (version de test)
-        run: python3 tests/smoke.py beta
-      - name: Test de fumée (version publique)
-        run: python3 tests/smoke.py .
+      - name: Assembler l'appli comme pour la publication
+        run: node tools/build.mjs ${{ (github.ref == 'refs/heads/main' || github.base_ref == 'main') && 'public' || 'beta' }} dist
+      - name: Test de fumée
+        run: python3 tests/smoke.py dist
