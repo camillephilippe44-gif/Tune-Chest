@@ -10,17 +10,14 @@
    SGS, SLS, BDS, KS, spOk, zNm, bdDay, bdDs, sgView, openSetView, isStand,
    gAll, gK, gPut, vNorm, vAddTo, autoCat, slUid, ctxSync, slSongAdd, lyP, sgImp,
    buildFull, restoreFull, saveFile, snapList, snapRestore, rEx, vAbo,
-   sbF, cGet, cErr, meUid, isAdmin, avHtml, inboxCheck */
-/* global tab:writable, open:writable, SPACE:writable */
+   sbF, cGet, cErr, meUid, isAdmin, avHtml, inboxCheck, openMine */
+/* global tab:writable, SPACE:writable */
 
 const SCORE_OPTIONS = {
   responsive: "resize",
   add_classes: true,
   wrap: { minSpacing: 1.8, maxSpacing: 2.7, preferredMeasuresPerLine: 4 },
 };
-
-/** Le temps que l'ancien code dessine la liste. */
-const CARD_DELAY_MS = 80;
 
 /** Élément dessiné par l'ancien code, qui rend du texte HTML. */
 function toElement(html) {
@@ -103,13 +100,7 @@ export function addSet(set) {
 /** Ouvre la carte d'un morceau dans son onglet (Mes morceaux ou À apprendre). */
 export function openTuneCard(tune) {
   SPACE = "s";
-  open = String(tune.id);
-  F.q = "";
-  openTab(tune.learn ? "learn" : "cat");
-  setTimeout(() => {
-    const card = document.querySelector(`.card.tc[data-id="${tune.id}"]`);
-    card?.scrollIntoView({ block: "start" });
-  }, CARD_DELAY_MS);
+  openMine(tune.id);
 }
 
 // Chansons et setlists

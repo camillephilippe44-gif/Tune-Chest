@@ -265,12 +265,12 @@ def main():
         etape[0] = "recherche globale, Aléatoire, corbeille"
         try:
             r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));document.getElementById('gsr').click();await w(150);const q=document.querySelector('.search-input');q.value=S.tunes[0].title.slice(0,5);q.dispatchEvent(new Event('input',{bubbles:true}));await w(400);
-              const g=document.querySelectorAll('.search-result').length;document.querySelector('.search-panel .xb').click();
+              const g=document.querySelectorAll('.search-result').length;OG.clear();document.querySelector('.search-result').click();await w(400);const op=!!document.querySelector('.card.tc[data-id="'+S.tunes[0].id+'"]');F.q='';
               tab='rnd';show();await w(150);document.querySelector('[data-tab="set"]')?.click();document.querySelector('[data-ref="drawSet"]')?.click();await w(200);const rn=document.querySelectorAll('[data-ref="setResult"] [data-tr]').length;
               tab='pbin';show();const pb=document.getElementById('v').innerText.includes('Corbeille');document.getElementById('bkopen').click();await w(150);const bp=document.querySelector('.backup-panel'),bk=!!bp?.querySelector('[data-ref=save]');bp?.querySelector('[data-ref=close]')?.click();
-              stopA();tab='cat';show();return JSON.stringify([g>0,rn>0,pb,bk])}""")
+              stopA();tab='cat';show();return JSON.stringify([g>0,op,rn>0,pb,bk])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
-        if r != '[true,true,true,true]': err.append(f"[outils] attendu des résultats de recherche, un tirage aléatoire, la corbeille et la sauvegarde ; obtenu {r}")
+        if r != '[true,true,true,true,true]': err.append(f"[outils] attendu des résultats de recherche, le morceau touché ouvert même si son groupe est replié, un tirage aléatoire, la corbeille et la sauvegarde ; obtenu {r}")
         else: print("  ✓ recherche globale, tirage aléatoire, corbeille, fenêtre Sauvegarde")
 
         etape[0] = "hors ligne"

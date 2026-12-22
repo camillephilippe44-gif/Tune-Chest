@@ -9,7 +9,6 @@ const render = loadTemplates(html);
 
 const MIN_QUERY_LENGTH = 2;
 const TYPING_PAUSE_MS = 120;
-const FOCUS_DELAY_MS = 30;
 
 let closeCurrentPanel = null;
 
@@ -53,7 +52,8 @@ function openPanel() {
   closeCurrentPanel = close;
   document.body.append(content);
   refresh();
-  setTimeout(() => input.focus(), FOCUS_DELAY_MS);
+  // Tout de suite : après un délai, l'iPhone n'ouvrirait pas le clavier.
+  input.focus();
 }
 
 function showResults(container, typedText, choose) {
