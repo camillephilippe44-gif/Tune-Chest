@@ -1,0 +1,64 @@
+# Publication du site (GitHub Pages) : branche main → /Tune-Chest/ (tout le monde), branche beta → /Tune-Chest/beta/ (test).
+# Se lance quand les vérifications d'un envoi sur main ou beta sont vertes. Pour chaque branche, on publie
+# le dernier commit VÉRIFIÉ : une branche en échec garde sa version précédente en ligne.
+# Réglage nécessaire (une fois) : Settings → Pages → Source = « GitHub Actions ».
+name: Publication
+on:
+  workflow_run:
+    workflows: [Vérifications]
+    types: [completed]
+    branches: [main, beta]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: publication
+  cancel-in-progress: false
+jobs:
+  publier:
+    # Jamais depuis une demande de fusion ni une copie (fork) du dépôt.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Trouver le dernier commit vérifié de chaque branche
+        id: commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for branche in main beta; do
+            sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/verifications.yml/runs?branch=$branche&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')
+            if [ -z "$sha" ]; then echo "Aucun commit vérifié sur $branche"; exit 1; fi
+            echo "$branche : $sha"
+            echo "$branche=$sha" >> "$GITHUB_OUTPUT"
+          done
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.commits.outputs.main }}
+          path: public
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.commits.outputs.beta }}
+          path: beta
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Assembler le site
+        run: |
+          node public/tools/build.mjs public site
+          node beta/tools/build.mjs beta site/beta
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@v4

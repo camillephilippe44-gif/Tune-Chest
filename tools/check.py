@@ -4,7 +4,7 @@ Usage : python3 tools/check.py   → finit en erreur (code 1) si un contrôle é
 Contrôles : syntaxe des scripts (node --check), intégrés et en fichiers séparés (css/, data/, js/, vendor/),
 données JSON intégrées, APPV = cache du service worker, version publique déclarée dans VMAP,
 fichiers chargés au démarrage présents dans la liste CORE de sw.js (hors ligne), traductions anglaises complètes,
-js/core/ et js/services/ sans accès à l’écran ; tests unitaires (node --test tests/unit/, sur beta/js/core/ et beta/js/services/)."""
+js/core/ et js/services/ sans accès à l’écran ; tests unitaires (node --test tests/unit/, sur src/js/core/ et src/js/services/)."""
 import re, json, os, sys, subprocess, tempfile, glob
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 err = []
@@ -90,22 +90,24 @@ def version(dossier, nom):
         else: ko(f'{nom} : version {appl.group(1)} sans β mais "{appv.group(1)}":"{appl.group(1)}" absent de VMAP')
     return html
 
-for dossier, nom in [("beta", "version de test"), ("", "version publique")]:
-    print(f"— {nom} ({dossier or 'racine'}/index.html)")
-    scripts(version(dossier, nom), nom)
-    fichiers(dossier, nom)
+nom = "appli"
+print("— appli (src/index.html)")
+scripts(version("src", nom), nom)
+fichiers("src", nom)
+# Branche main = version de tout le monde : jamais de numéro β (option --public, utilisée par GitHub).
+if "--public" in sys.argv and re.search(r'APPL="[^"]*β', code(os.path.join(R, "src"))): ko("version β sur la branche main : retirer le β de APPL avant de publier pour tout le monde")
 
-print("— traductions anglaises (version de test)")
+print("— traductions anglaises")
 r = subprocess.run([sys.executable, os.path.join(R, "tools", "i18n_check.py")], capture_output=True, text=True)
 m = re.search(r"(\d+) textes à traduire", r.stdout)
 if m and m.group(1) == "0": ok("aucun texte français sans traduction")
 else: ko("textes sans traduction anglaise :\n" + r.stdout.strip())
 
-print("— logique pure et données sans écran (beta/js/core/, beta/js/services/)")
+print("— logique pure et données sans écran (src/js/core/, src/js/services/)")
 ECRAN = re.compile(r"document\.|window\.|\$\(|innerHTML|querySelector|\b(?:toast|cfm|note|idForm|show|nav|alert|confirm)\(")
 nb = 0
 for d in ("core", "services"):
-    for f in sorted(glob.glob(os.path.join(R, "beta", "js", d, "*.js"))):
+    for f in sorted(glob.glob(os.path.join(R, "src", "js", d, "*.js"))):
         nb += 1
         for i, l in enumerate(open(f, encoding="utf-8"), 1):
             m = ECRAN.search(l)
@@ -114,9 +116,11 @@ if not any("touche l’écran" in e for e in err): ok(f"{nb} fichiers sans accè
 
 print("— tests unitaires (synchro, accords, grilles, stockage, Supabase simulé)")
 T = sorted(glob.glob(os.path.join(R, "tests", "unit", "*.test.mjs")))
-r = subprocess.run(["node", "--test", "--test-reporter=spec", *T], capture_output=True, text=True, cwd=R)
-m = re.search(r"^[ℹ#] pass (\d+)", r.stdout, re.M)  # spec (ℹ) ou tap (#) selon la version de Node
-if r.returncode == 0 and m: ok(f"{m.group(1)} tests réussis ({len(T)} fichiers)")
+if not os.path.isdir(os.path.join(R, "src", "js", "core")): T = []  # version publique d'avant la 6.9 : pas encore de js/core/
+r = subprocess.run(["node", "--test", "--test-reporter=spec", *T], capture_output=True, text=True, cwd=R) if T else None
+m = r and re.search(r"^[ℹ#] pass (\d+)", r.stdout, re.M)  # spec (ℹ) ou tap (#) selon la version de Node
+if not T: ok("pas de js/core/ dans cette version : aucun test unitaire")
+elif r.returncode == 0 and m: ok(f"{m.group(1)} tests réussis ({len(T)} fichiers)")
 else: ko("tests unitaires en échec :\n" + "\n".join(l for l in r.stdout.splitlines() if l.startswith(("not ok", "✖")) or "expected" in l or "actual" in l)[:3000])
 
 print()

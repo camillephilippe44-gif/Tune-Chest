@@ -1,5 +1,17 @@
 # Migration de l'architecture de ReelMate
 
+> **Mise à jour du 22/12/2026.** Le code est maintenant dans `src/` (branches `beta` et `main`, [ADR 0006](adr/0006-branches-et-publication.md)) : lire `src/` partout où ce document dit `beta/`. Suite du plan, qui remplace les étapes 8 à 10 du §3.2 ([ADR 0007](adr/0007-code-lisible-et-compilation.md)) :
+>
+> | # | Étape | Terminé quand |
+> |---|---|---|
+> | **A** | Une branche par version, publication par GitHub Actions | le site est publié depuis `beta` et `main` |
+> | **B** | Compilation (esbuild) : compression et *source maps* | la version de test compressée se comporte à l'identique |
+> | **C** | Écran pilote : `random/` (Aléatoire), réécrit selon l'ADR 0007 | relu et accepté par le développeur, ADR 0007 acceptée |
+> | **D** | Les autres écrans, un par un, du plus petit au plus gros (`scores/editor.js` et `grids/editor.js` à la fin) | aucun `.js` de `features/` ne contient de HTML ni de style |
+> | **E** | Le socle commun (`js/legacy/`), morceau par morceau | `js/legacy/` supprimé, pont `window` retiré |
+>
+> L'ancienne étape 8 (CSS) se fait au fil de C et D : chaque écran reprend son style, `app.css` ne garde que les couleurs et les éléments communs.
+
 > Dossier de préparation, 21/12/2026, sur la version 6.7 (`tc-v576`). Mesures faites sur `beta/index.html`.
 > Décisions associées : [docs/adr/](adr/) (acceptées). Ce document décrit **où l'on va et dans quel ordre** ; l'état actuel est dans [ARCHITECTURE.md](ARCHITECTURE.md).
 

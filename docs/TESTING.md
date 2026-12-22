@@ -12,14 +12,14 @@ python3 tools/check.py
 - `APPV` = nom de cache de `sw.js` ; version publique déclarée dans `VMAP`.
 - Tout fichier local chargé par `index.html` (`<script src>`, `<link rel="stylesheet">`) est dans la liste `CORE` de `sw.js`. Sinon, l'appli s'ouvre incomplète hors ligne.
 - Aucun texte français sans traduction anglaise (`tools/i18n_check.py`).
-- Aucun accès à l'écran (`document`, `innerHTML`, `toast`…) dans `beta/js/core/` et `beta/js/services/`.
-- Tests unitaires de `beta/js/core/` et `beta/js/services/` : fusion de la synchro, accords, grilles, registre des clés de stockage, appels Supabase (simulés, jamais réels). À lancer seuls avec :
+- Aucun accès à l'écran (`document`, `innerHTML`, `toast`…) dans `src/js/core/` et `src/js/services/`.
+- Tests unitaires de `src/js/core/` et `src/js/services/` : fusion de la synchro, accords, grilles, registre des clés de stockage, appels Supabase (simulés, jamais réels). À lancer seuls avec :
 
 ```bash
 node --test tests/unit/*.test.mjs
 ```
 
-Chaque fichier de `js/core/` et `js/services/` est chargé dans Node tel quel par `tests/unit/charge.mjs` ([ADR 0005](adr/0005-logique-pure-en-scripts-classiques.md)), qui fournit au besoin un faux `localStorage` (`faux_stockage`) et un faux réseau (`faux_fetch`). Une nouvelle clé de stockage doit être déclarée dans `beta/js/core/storage.js` (`TC_KEYS`), sinon `storage.test.mjs` échoue.
+Chaque fichier de `js/core/` et `js/services/` est chargé dans Node tel quel par `tests/unit/charge.mjs` ([ADR 0005](adr/0005-logique-pure-en-scripts-classiques.md)), qui fournit au besoin un faux `localStorage` (`faux_stockage`) et un faux réseau (`faux_fetch`). Une nouvelle clé de stockage doit être déclarée dans `src/js/core/storage.js` (`TC_KEYS`), sinon `storage.test.mjs` échoue.
 
 ## 2. Test de fumée : `tests/smoke.py`
 
@@ -44,10 +44,10 @@ python3 -m playwright install chromium
 Lancer :
 
 ```bash
-python3 tests/smoke.py beta
+node tools/build.mjs && python3 tests/smoke.py dist
 ```
 
-Pour la version publique : `python3 tests/smoke.py .`. Avec Google Chrome déjà installé, on peut éviter le téléchargement de Chromium : `SMOKE_CHANNEL=chrome python3 tests/smoke.py beta`.
+Pour la version publique : même commande sur la branche `main`, avec `node tools/build.mjs public`. Avec Google Chrome déjà installé, on peut éviter le téléchargement de Chromium : `node tools/build.mjs && SMOKE_CHANNEL=chrome python3 tests/smoke.py dist`.
 
 ## 3. Test manuel sur iPhone (avant chaque déploiement public)
 

@@ -1,10 +1,10 @@
-/* Charge des fichiers de beta/js/core/ et beta/js/services/ (scripts classiques, sans DOM) dans un contexte isolé, comme le navigateur les charge : node --test tests/unit/*.test.mjs
+/* Charge des fichiers de src/js/core/ et src/js/services/ (scripts classiques, sans DOM) dans un contexte isolé, comme le navigateur les charge : node --test tests/unit/*.test.mjs
    charge("a.js","b.js") ; ou charge({globaux, avant:"code JS"}, "a.js") pour fournir ce que l'appli définit ailleurs (KEY, localStorage, fetch…). */
 import vm from "node:vm";import fs from "node:fs";import path from "node:path";import {fileURLToPath} from "node:url";
-export const BETA=path.join(path.dirname(fileURLToPath(import.meta.url)),"..","..",process.env.TC_DIR||"beta");
+export const SRC=path.join(path.dirname(fileURLToPath(import.meta.url)),"..","..",process.env.TC_DIR||"src");
 export function charge(...fichiers){const o=typeof fichiers[0]==="object"?fichiers.shift():{};const c=vm.createContext({...(o.globaux||{})});
 if(o.avant)vm.runInContext(o.avant,c,{filename:"avant.js"});
-for(const f of fichiers)vm.runInContext(fs.readFileSync(path.join(BETA,f),"utf8"),c,{filename:f});
+for(const f of fichiers)vm.runInContext(fs.readFileSync(path.join(SRC,f),"utf8"),c,{filename:f});
 /* lecture d'un nom global (const / let compris) ; g.json : copie JSON, pour comparer avec assert.deepEqual */
 const g=n=>vm.runInContext(n,c);g.json=s=>JSON.parse(JSON.stringify(vm.runInContext(s,c)));return g}
 /* faux localStorage (Map) */

@@ -3,7 +3,7 @@
 Liste les textes français de index.html (et des fichiers de data/ et js/) qui n'ont pas encore de traduction
 (dictionnaires EN / EN2 et motifs EP). Usage : python3 tools/i18n_check.py [index.html]"""
 import re,json,sys,os
-P=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(__file__),"..","beta","index.html")
+P=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(__file__),"..","src","index.html")
 s=open(P,encoding="utf-8").read()
 # Migration (docs/MIGRATION-ARCHITECTURE.md) : le code est réparti dans data/ (traductions, aide, accords) et js/.
 # Les textes à vérifier sont ceux de index.html et de js/ ; data/ ne contient que des données (dont les traductions).

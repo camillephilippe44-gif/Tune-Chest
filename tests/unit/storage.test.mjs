@@ -1,8 +1,8 @@
 /* Registre des clés de stockage (js/core/storage.js) : chaque clé utilisée par le code y est déclarée, et chaque clé déclarée est utilisée */
-import test from "node:test";import assert from "node:assert/strict";import fs from "node:fs";import path from "node:path";import {charge,BETA} from "./charge.mjs";
+import test from "node:test";import assert from "node:assert/strict";import fs from "node:fs";import path from "node:path";import {charge,SRC} from "./charge.mjs";
 const K=charge("js/core/storage.js").json("TC_KEYS"),noms=Object.keys(K);
 /* tout le code de js/ (legacy, core, services, features…) */
-const js=d=>fs.readdirSync(path.join(BETA,d),{withFileTypes:true}).flatMap(e=>e.isDirectory()?js(path.join(d,e.name)):e.name.endsWith(".js")?[fs.readFileSync(path.join(BETA,d,e.name),"utf8")]:[]);
+const js=d=>fs.readdirSync(path.join(SRC,d),{withFileTypes:true}).flatMap(e=>e.isDirectory()?js(path.join(d,e.name)):e.name.endsWith(".js")?[fs.readFileSync(path.join(SRC,d,e.name),"utf8")]:[]);
 const code=js("js").join("\n").replace(/^const TC_KEYS=\{[\s\S]*?\n\};/m,"");
 /* clés écrites en dur ("tc_…"), hors tables et fonctions Supabase (/rest/v1/…), et clés construites avec KEY (KEY+"_…") */
 const vues=new Set();for(const m of code.matchAll(/(\/rest\/v1\/(?:rpc\/)?)?"(tc_\w+)"/g))if(!m[1])vues.add(m[2]);

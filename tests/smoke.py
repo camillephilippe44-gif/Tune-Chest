@@ -3,14 +3,14 @@
 Scénario (données fictives, aucun appel à Supabase) :
   1. ouverture sans erreur ;  2. chaque écran connu de show() ;  3. création d'un morceau, rechargement, il est toujours là ;
   4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori), création d'une suite, éditeur de partition (note montée, enregistrée) partition plein écran, nouvelle chanson affichée en grand, groupe créé avec une tâche, élève créé avec un cours, setlist créée et ouverte en plein écran, onglets de la communauté, métronome et accordeur, import au dictaphone, recherche et réglage d'un morceau du catalogue, ajout d'un morceau en ABC, séance du jour, recherche dans l'aide, réglages, profils et compte, amis, boîte à retours, recherche globale, Aléatoire, corbeille et sauvegarde ;  5. hors ligne : l'appli s'ouvre depuis le cache.
-Usage : python3 tests/smoke.py [dossier]   (dossier = beta par défaut ; « . » pour la version publique)
+Usage : python3 tests/smoke.py [dossier]   (dossier assemblé par tools/build.mjs, dist par défaut)
 Prérequis (CI seulement, rien n'est publié avec l'appli) : pip install playwright && python3 -m playwright install chromium
 En local avec Chrome déjà installé : SMOKE_CHANNEL=chrome python3 tests/smoke.py"""
 import os, sys, threading, functools, http.server, socketserver
 from playwright.sync_api import sync_playwright
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-DOSSIER = os.path.normpath(os.path.join(R, sys.argv[1] if len(sys.argv) > 1 else "beta"))
+DOSSIER = os.path.normpath(os.path.join(R, sys.argv[1] if len(sys.argv) > 1 else "dist"))
 ABC = "X:1\nT:Test fumée\nR:reel\nM:4/4\nL:1/8\nK:D\n|:dB|A2FA dAFA|B2GB dBGB|A2FA dAFA|BAGF E2dB:|\n"
 # Erreurs attendues quand le réseau vers Supabase est coupé : elles ne comptent pas.
 BRUIT = ("Failed to load resource", "net::ERR_", "ERR_INTERNET_DISCONNECTED", "Failed to fetch", "Load failed", "NetworkError")

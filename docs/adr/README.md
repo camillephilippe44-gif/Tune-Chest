@@ -9,6 +9,8 @@ Un ADR (*Architecture Decision Record*) est une page courte qui explique **un ch
 | [0003](0003-donnees-hors-du-code.md) | Sortir les données (traductions, aide, accords) du code | Acceptée |
 | [0004](0004-bibliotheques-tierces-separees.md) | Bibliothèques tierces en fichiers séparés | Acceptée |
 | [0005](0005-logique-pure-en-scripts-classiques.md) | Logique pure en scripts classiques testés, en attendant les modules ES | Proposée |
+| [0006](0006-branches-et-publication.md) | Une branche par version, publication par GitHub Actions | Acceptée |
+| [0007](0007-code-lisible-et-compilation.md) | Code lisible, HTML / CSS / JS séparés, compilation avant publication | Proposée |
 
 Statuts : Proposée → Acceptée (validée par Camille) → Remplacée par NNNN.
 

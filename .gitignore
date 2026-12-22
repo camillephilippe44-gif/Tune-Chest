@@ -2,3 +2,6 @@
 github-recovery-codes.txt
 *recovery-codes*
 .DS_Store
+# Appli assemblée par tools/build.mjs
+dist/
+node_modules/

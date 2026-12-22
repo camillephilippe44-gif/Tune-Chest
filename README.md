@@ -1,11 +1,18 @@
-# Tune-Chest
-## Version de test et version publique
+# ReelMate (dépôt Tune-Chest)
 
-- `beta/` : version de test (https://camillephilippe44-gif.github.io/Tune-Chest/beta/). Toutes les modifications y sont publiées d'abord. Elle s'installe comme une appli à part (« ReelMate β ») et a son propre cache.
-- racine : version publique, celle des utilisateurs. Elle ne change que lors d'un déploiement : `tools/deploy.sh` copie `beta/` vers la racine, puis commit.
+Appli web installable pour les musiciens de musique irlandaise.
 
-Numérotation (depuis 5.0) : le numéro affiché est `APPL` dans index.html (5.0, 5.1…). Dans la version de test, les étapes intermédiaires s'appellent « 5.1 β1 », « 5.1 β2 »… ; au déploiement, `APPL` devient « 5.1 » et on ajoute le code `APPV` dans `VMAP`.
+## Branches et publication
+
+| Branche | Rôle | Adresse |
+|---|---|---|
+| `beta` | développement et version de test : tout le travail arrive ici | `/Tune-Chest/beta/` |
+| `main` | version de tout le monde, mise à jour seulement à la demande de Camille | `/Tune-Chest/` |
+
+Les deux branches ont la même structure : `src/` (le code, une seule fois), `channels/beta/` et `channels/public/` (nom et icônes de chaque version). `tools/build.mjs` assemble l'appli dans `dist/` (jamais versionné). GitHub vérifie chaque envoi, puis `publication.yml` publie le dernier commit vérifié de chaque branche. Voir l'[ADR 0006](docs/adr/0006-branches-et-publication.md).
+
+Numérotation : le numéro affiché est `APPL` (`src/js/legacy/00-version.js`) : « 6.9 β1 », « 6.9 β2 »… en test, « 6.9 » pour tout le monde.
 
 ## Contribuer
 
-Voir [CONTRIBUTING.md](CONTRIBUTING.md) : structure du projet, façon de travailler, vérifications automatiques (`python3 tools/check.py`).
+Voir [CONTRIBUTING.md](CONTRIBUTING.md).

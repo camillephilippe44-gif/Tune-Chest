@@ -9,11 +9,12 @@ Ce fichier s'applique à **tout** agent qui modifie ce dépôt. `CLAUDE.md` en r
 
 ## Pendant
 
-- Modifier `beta/`, jamais la racine (copiée par `tools/deploy.sh`, seulement sur demande de Camille).
+- Travailler sur la branche `beta`, dans `src/`. `main` = version de tout le monde, seulement sur demande de Camille.
+- Code réécrit ou nouveau : règles de `docs/adr/0007-code-lisible-et-compilation.md` (HTML, CSS et JS séparés, noms explicites, fonctions courtes).
 - Chaque version de test : `APPV` (`js/legacy/00-version.js` **et** `sw.js`) et `APPL` « x.y βN ».
 - Chaque texte visible : sa traduction anglaise ; chaque nouvelle fonction : l'aide FR et EN.
-- Tout nouveau fichier chargé au démarrage : dans la liste `CORE` de `beta/sw.js`.
-- Toute nouvelle clé de stockage : déclarée dans `beta/js/core/storage.js` (`TC_KEYS`). Rien qui touche l'écran dans `js/core/` ni `js/services/`.
+- Tout nouveau fichier chargé au démarrage : dans la liste `CORE` de `src/sw.js`.
+- Toute nouvelle clé de stockage : déclarée dans `src/js/core/storage.js` (`TC_KEYS`). Rien qui touche l'écran dans `js/core/` ni `js/services/`.
 - Pas de nouvelle dépendance, de framework ni d'outil de build sans nouvel ADR accepté.
 - Ne jamais écrire dans le dépôt la clé `service_role`, un mot de passe, le secret des notifications ou des données d'utilisateurs.
 - Ne jamais tester avec de vrais comptes.
@@ -25,7 +26,7 @@ python3 tools/check.py
 ```
 
 ```bash
-python3 tests/smoke.py beta
+node tools/build.mjs && python3 tests/smoke.py dist
 ```
 
 Puis rendre compte en quatre points : **ce qui a changé**, **ce qui a été testé**, **ce qui n'a pas pu l'être** et **les risques repérés**. Dire à Camille ce qu'il doit vérifier sur son iPhone.
