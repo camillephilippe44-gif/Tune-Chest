@@ -4,6 +4,7 @@
 !src/js/features/add/**
 !src/js/features/admin/**
 !src/js/features/backup/**
+!src/js/features/fresh-page/**
 !src/js/features/friends/**
 !src/js/features/help/**
 !src/js/features/import/**
@@ -21,6 +22,7 @@
 !tests/unit/add.test.mjs
 !tests/unit/admin.test.mjs
 !tests/unit/audio.test.mjs
+!tests/unit/fresh-page.test.mjs
 !tests/unit/friends.test.mjs
 !tests/unit/help.test.mjs
 !tests/unit/import.test.mjs

@@ -6,7 +6,7 @@ Scénario (données fictives, aucun appel à Supabase) :
 Usage : python3 tests/smoke.py [dossier]   (dossier assemblé par tools/build.mjs, dist par défaut)
 Prérequis (CI seulement, rien n'est publié avec l'appli) : pip install playwright && python3 -m playwright install chromium
 En local avec Chrome déjà installé : SMOKE_CHANNEL=chrome python3 tests/smoke.py"""
-import os, sys, threading, functools, http.server, socketserver
+import os, re, sys, threading, functools, http.server, socketserver
 from playwright.sync_api import sync_playwright
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -272,6 +272,24 @@ def main():
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true,true,true,true]': err.append(f"[outils] attendu des résultats de recherche, le morceau touché ouvert même si son groupe est replié, un tirage aléatoire, la corbeille et la sauvegarde ; obtenu {r}")
         else: print("  ✓ recherche globale, tirage aléatoire, corbeille, fenêtre Sauvegarde")
+
+        etape[0] = "page pas à jour"
+        # Juste après une publication : ancienne page, fichier disparu. L'appli doit se recharger une fois, toute seule.
+        vieux = nav.new_context(service_workers="block"); vieux.route("**/*.supabase.co/**", lambda r: r.abort())
+        page2 = vieux.new_page(); vues = []
+        with open(os.path.join(DOSSIER, "index.html"), encoding="utf-8") as f:
+            ancienne = f.read().replace("js/legacy/99-demarrage.js", "js/legacy/disparu.js")
+        def accueil(r):
+            vues.append(r.request.url)
+            if "maj=" in r.request.url: r.continue_()
+            else: r.fulfill(body=ancienne, content_type="text/html; charset=utf-8")
+        vieux.route(re.compile(r"/(\?[^/]*)?$"), accueil)
+        page2.goto(url); page2.wait_for_url(url, timeout=8000); pret(page2)
+        r = page2.evaluate("[document.getElementById('v').children.length>0,location.search,/APPV/.test(document.querySelector('meta[name=app-version]').content)]")
+        maj = page2.evaluate("(async()=>await latestV()===APPV)()")
+        if r != [True, "", True] or len(vues) != 2 or not maj: err.append(f"[page pas à jour] attendu un seul rechargement puis l'appli ; obtenu {r}, {len(vues)} chargement(s), version trouvée : {maj}")
+        else: print("  ✓ page pas à jour : rechargée une fois, dernière version trouvée")
+        vieux.close()
 
         etape[0] = "hors ligne"
         page.evaluate("navigator.serviceWorker && navigator.serviceWorker.ready.then(()=>1)")

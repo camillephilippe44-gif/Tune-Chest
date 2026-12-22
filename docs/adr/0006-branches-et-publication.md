@@ -23,4 +23,5 @@ Le dépôt contenait deux copies de l'appli : `beta/` (test) et la racine (tout 
 
 - ➕ Plus de code en double ; `git diff main beta` montre exactement ce que la prochaine publication apportera.
 - ➖ Un réglage à faire une fois : Settings → Pages → Source = « GitHub Actions ».
+- ➖ GitHub Pages garde une copie de chaque adresse jusqu'à 10 minutes : après une publication, l'ancienne page peut réclamer des fichiers disparus. `tools/build.mjs` ajoute donc la version aux adresses (`?v=tc-vNNN`) et `src/js/features/fresh-page/` recharge la page une fois si elle n'est pas à jour.
 - ➖ Retour en arrière : `git revert` sur la branche concernée, puis republication automatique.

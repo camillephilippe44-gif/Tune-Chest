@@ -1,4 +1,4 @@
-/* Registre des clés de stockage de l’appareil (localStorage, et sessionStorage pour tc_resume) : toute clé lue ou écrite par le code est déclarée ici (vérifié par tests/unit/storage.test.mjs). « * » = suite variable (identifiant de profil). KEY = "sessioncat" (js/legacy/01-base.js). */
+/* Registre des clés de stockage de l’appareil (localStorage, et sessionStorage pour tc_resume et tc_fresh) : toute clé lue ou écrite par le code est déclarée ici (vérifié par tests/unit/storage.test.mjs). « * » = suite variable (identifiant de profil). KEY = "sessioncat" (js/legacy/01-base.js). */
 const TC_KEYS={
 /* données de l’utilisateur */
 "sessioncat":"catalogue du profil principal (état S : morceaux, suites, grilles…)",
@@ -32,6 +32,7 @@ const TC_KEYS={
 "tc_space":"espace en cours (Session / Groupe / Enseignement)",
 "tc_spl":"dernier onglet ouvert dans chaque espace",
 "tc_resume":"(sessionStorage) écran à rouvrir après une mise à jour",
+"tc_fresh":"(sessionStorage) dernier rechargement parce que la page n’était pas à jour (date)",
 "tc_stgo":"rubrique ouverte dans les réglages",
 "tc_instx":"bandeau « installer l’appli » fermé (date)",
 "tc_toolt":"outil choisi dans Outils",

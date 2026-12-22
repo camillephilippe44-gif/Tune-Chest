@@ -3,6 +3,8 @@
  *
  * - Écran converti (dossier avec un index.js) : ses modules et ses gabarits HTML deviennent un seul fichier.
  * - Ancien code (scripts classiques) : compressé fichier par fichier, sans changer les noms partagés.
+ * - index.html : annonce sa version, et l'ajoute aux adresses de ses fichiers (`?v=tc-v612`), pour ne
+ *   jamais mélanger deux versions quand GitHub Pages garde d'anciennes copies (ADR 0006).
  * - vendor/ (bibliothèques tierces) et data/ : copiés tels quels.
  *
  * Usage : node tools/build.mjs [public|beta] [dossier de sortie]
@@ -79,6 +81,26 @@ async function buildScripts(outputDir) {
   ]);
 }
 
+function readVersion() {
+  const source = fs.readFileSync(path.join(SRC, "js", "legacy", "00-version.js"), "utf8");
+  const match = /APPV="(tc-v\d+)",APPL="([^"]+)"/.exec(source);
+  if (!match) throw new Error("Version introuvable dans 00-version.js");
+  return { code: match[1], label: match[2] };
+}
+
+/** `APPV="…"` est aussi ce que lisent les applis déjà installées pour annoncer une nouvelle version. */
+function stampPage(outputDir) {
+  const { code, label } = readVersion();
+  const file = path.join(outputDir, "index.html");
+  const emptyMeta = '<meta name="app-version" content="">';
+  const page = fs.readFileSync(file, "utf8");
+  if (!page.includes(emptyMeta)) throw new Error("Balise app-version introuvable dans index.html");
+  const stamped = page
+    .replace(emptyMeta, `<meta name="app-version" content='APPV="${code}",APPL="${label}"'>`)
+    .replace(/(<(?:script src|link rel="stylesheet" href)="(?!https?:)[^"?]+)"/g, `$1?v=${code}"`);
+  fs.writeFileSync(file, stamped);
+}
+
 async function main() {
   const { channel, outputDir } = parseArguments();
   prepareOutput(outputDir);
@@ -86,6 +108,7 @@ async function main() {
   fs.cpSync(SRC, outputDir, { recursive: true, filter: (file) => file !== scriptsDir });
   fs.cpSync(path.join(ROOT, "channels", channel), outputDir, { recursive: true });
   await buildScripts(outputDir);
+  stampPage(outputDir);
   console.log(`Canal ${channel} assemblé dans ${outputDir}`);
 }
 
