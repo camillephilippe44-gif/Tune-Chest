@@ -1,13 +1,13 @@
 # ADR 0007 : Code lisible, HTML / CSS / JS séparés, compilation avant publication
 
-- **Statut** : Proposée (22/12/2026). L'objectif vient du développeur ; les moyens ci-dessous sont à valider sur l'écran pilote.
+- **Statut** : Acceptée (22/12/2026), validée sur l'écran pilote Aléatoire (6.9 β26).
 - **Remplacera** : [ADR 0002](0002-modules-es-sans-build.md), point 4 (« pas d'étape de build »), et la fin de l'[ADR 0005](0005-logique-pure-en-scripts-classiques.md)
 
 ## Contexte
 
 L'étape 7 a rangé le code par écran, sans le réécrire. Mesures sur la 6.9 β25 : 85 fichiers JavaScript, 1,4 Mo, 2 373 lignes de plus de 200 caractères (jusqu'à 8 492), environ 3 900 balises HTML et 1 975 styles écrits dans le JavaScript. Le développeur demande lisibilité, modularité et simplification : à terme, aucun fichier ne mélange HTML, CSS et JavaScript.
 
-## Décision proposée
+## Décision
 
 1. **Un dossier par écran**, avec des fichiers à rôle unique. L'écran pilote, `src/js/features/random/`, sert de modèle :
 
