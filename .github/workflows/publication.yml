@@ -12,13 +12,11 @@ on:
 permissions:
   contents: read
   actions: read
-  pages: write
-  id-token: write
 concurrency:
   group: publication
   cancel-in-progress: false
 jobs:
-  publier:
+  assembler:
     # Jamais depuis une demande de fusion ni une copie (fork) du dépôt.
     if: >-
       github.event_name == 'workflow_dispatch' ||
@@ -27,9 +25,6 @@ jobs:
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
     steps:
       - name: Trouver le dernier commit vérifié de chaque branche
         id: commits
@@ -54,11 +49,27 @@ jobs:
         with:
           node-version: 22
       - name: Assembler le site
+        # Les outils de compression s'installent seulement pour une branche qui en a (package-lock.json).
         run: |
+          for branche in public beta; do
+            if [ -f "$branche/package-lock.json" ]; then npm ci --ignore-scripts --prefix "$branche"; fi
+          done
           node public/tools/build.mjs public site
           node beta/tools/build.mjs beta site/beta
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+  publier:
+    # Seule cette étape a le droit de publier ; elle n'exécute aucun code du dépôt ni d'outil installé.
+    needs: assembler
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
       - id: pages
         uses: actions/deploy-pages@v4
