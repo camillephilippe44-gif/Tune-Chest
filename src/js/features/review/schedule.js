@@ -1,13 +1,115 @@
-/* Révision espacée, calcul : réglages (rvCfg), jours (rvDay), morceaux dus (rvDue), séance du jour (rvSession), réponse (rvMark), série (rvStreak). Étape 7 : code déplacé tel quel depuis le début de js/legacy/07-catalogue.js, chargé juste après lui. */
-/* ===== 🔁 révision espacée : « séance du jour » (morceaux en apprentissage souvent, morceaux connus quand ils n’ont pas été joués depuis un moment) ===== */
-const RVI=[1,1,2,2,3,5,8,13],DAY=864e5;
-const rvCfg=()=>Object.assign({n:6,age:21},S.rvc||{});
-const rvDay=(ts)=>Math.floor((ts-new Date().getTimezoneOffset()*6e4)/DAY);
-function rvDue(t,now){const r=t.rv||{},c=rvCfg(),lv=+t.lvl||0;if(t.learn||(r.n||0)<RVI.length&&r.n){if(!r.l)return now;return r.l+RVI[Math.min(r.n||0,RVI.length-1)]*DAY}const age=c.age*(lv>=3?1.4:lv===1?.6:1);if(!r.l){let hh=0;for(const ch of String(t.id))hh=(hh*31+ch.charCodeAt(0))>>>0;const t0=Math.max(t.added||0,S.rvt0||now),h=hh%Math.max(1,Math.round(age*2));return t0+h*DAY}return r.l+age*DAY}
-function rvEligible(t){return !t.draft&&!t.priv0&&(t.learn||(+t.lvl||0)>=1)}
-function rvSession(force){const now=Date.now(),today=rvDay(now),c=rvCfg();if(!S.rvt0){S.rvt0=now;save()}if(!force&&S.rvs&&S.rvs.d===today){const L=S.rvs.ids.map(find).filter(Boolean);if(L.length)return L}
-const E=S.tunes.filter(rvEligible).map(t=>({t,due:rvDue(t,now)})).filter(x=>x.due<=now+DAY*.5||force).sort((a,b)=>a.due-b.due),nw=E.filter(x=>x.t.learn),old=E.filter(x=>!x.t.learn);let L=nw.slice(0,Math.ceil(c.n/2)).concat(old.slice(0,c.n)).slice(0,c.n);if(L.length<c.n)L=L.concat(E.filter(x=>!L.includes(x)).slice(0,c.n-L.length));S.rvs={d:today,ids:L.map(x=>String(x.t.id)),done:[]};save();return L.map(x=>x.t)}
-function rvMark(t,ok){const r=t.rv=t.rv||{},now=Date.now();if(ok){r.n=(r.n||0)+1;r.l=now}else{r.n=Math.max(0,(r.n||0)-2);r.l=now-RVI[0]*DAY*.5}S.rvlog=S.rvlog||{};const d=rvDay(now);S.rvlog[d]=(S.rvlog[d]||0)+1;const ks=Object.keys(S.rvlog).map(Number).sort((a,b)=>b-a);ks.slice(60).forEach(k=>delete S.rvlog[k]);if(S.rvs&&!S.rvs.done.includes(String(t.id)))S.rvs.done.push(String(t.id));save()}
-function rvWhy(t){const r=t.rv||{},now=Date.now();if(t.learn)return r.n?"📚 en apprentissage · "+(r.n+1)+"e révision":"📚 en apprentissage · première fois";if(!r.l)return"pas encore révisé ici";const d=Math.round((now-r.l)/DAY);return"pas joué depuis "+d+" jour"+(d>1?"s":"")}
-function rvCount(){const now=Date.now();return S.tunes.filter(t=>rvEligible(t)&&rvDue(t,now)<=now).length}
-function rvStreak(){const L=S.rvlog||{};let d=rvDay(Date.now()),n=0;if(!L[d])d--;while(L[d]){n++;d--}return n}
+/**
+ * Révision espacée : quels morceaux rejouer, et quand. Logique pure, sans écran ni stockage.
+ *
+ * Un morceau en apprentissage revient souvent (1, 1, 2, 2, 3, 5, 8 puis 13 jours).
+ * Un morceau connu revient quand on ne l'a pas joué depuis `settings.age` jours, selon son niveau.
+ *
+ * `tune.rv` = `{ n: révisions réussies, l: date de la dernière }` (format enregistré et synchronisé).
+ */
+export const DAY_MS = 24 * 60 * 60 * 1000;
+export const DEFAULT_SETTINGS = { n: 6, age: 21 };
+const LEARNING_INTERVALS = [1, 1, 2, 2, 3, 5, 8, 13];
+const MAX_LOG_DAYS = 60;
+
+/** Numéro du jour, à l'heure locale. */
+export function dayNumber(timestamp) {
+  const offsetMs = new Date(timestamp).getTimezoneOffset() * 60 * 1000;
+  return Math.floor((timestamp - offsetMs) / DAY_MS);
+}
+
+/** Suivi par la révision : à apprendre, ou connu (niveau 1 et plus) ; jamais un brouillon. */
+export function isTracked(tune) {
+  if (tune.draft || tune.priv0) return false;
+  return Boolean(tune.learn) || levelOf(tune) >= 1;
+}
+
+/** Date à laquelle rejouer le morceau. `startedAt` : premier jour d'utilisation de la révision. */
+export function dueDate(tune, { settings, startedAt, now }) {
+  const review = tune.rv || {};
+  const successes = review.n || 0;
+  if (tune.learn || (successes && successes < LEARNING_INTERVALS.length)) {
+    if (!review.l) return now;
+    const step = Math.min(successes, LEARNING_INTERVALS.length - 1);
+    return review.l + LEARNING_INTERVALS[step] * DAY_MS;
+  }
+  const interval = settings.age * levelFactor(levelOf(tune));
+  if (review.l) return review.l + interval * DAY_MS;
+  // Jamais révisé : on étale les morceaux connus, pour ne pas tous les proposer le même jour.
+  const start = Math.max(tune.added || 0, startedAt || now);
+  const spread = Math.max(1, Math.round(interval * 2));
+  return start + (hashId(tune.id) % spread) * DAY_MS;
+}
+
+const levelOf = (tune) => Number(tune.lvl) || 0;
+
+function levelFactor(level) {
+  if (level >= 3) return 1.4;
+  return level === 1 ? 0.6 : 1;
+}
+
+function hashId(id) {
+  let hash = 0;
+  for (const character of String(id)) hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
+  return hash;
+}
+
+/**
+ * Choisit les morceaux d'une séance : la moitié en apprentissage au plus, puis les connus,
+ * puis de quoi compléter. `anyDate` : même ceux qui ne sont pas encore à rejouer.
+ */
+export function pickSession(tunes, context, anyDate = false) {
+  const { settings, now } = context;
+  const candidates = tunes
+    .filter(isTracked)
+    .map((tune) => ({ tune, due: dueDate(tune, context) }))
+    .filter(({ due }) => anyDate || due <= now + DAY_MS / 2)
+    .sort((a, b) => a.due - b.due)
+    .map(({ tune }) => tune);
+  const learning = candidates.filter((tune) => tune.learn).slice(0, Math.ceil(settings.n / 2));
+  const known = candidates.filter((tune) => !tune.learn);
+  const picked = [...learning, ...known].slice(0, settings.n);
+  const others = candidates.filter((tune) => !picked.includes(tune));
+  return [...picked, ...others].slice(0, settings.n);
+}
+
+export const countDue = (tunes, context) =>
+  tunes.filter((tune) => isTracked(tune) && dueDate(tune, context) <= context.now).length;
+
+/** Nouvel état de révision après une réponse. Raté : deux crans de moins, à rejouer très vite. */
+export function answerReview(review, isSuccess, now) {
+  const successes = review.n || 0;
+  if (isSuccess) return { ...review, n: successes + 1, l: now };
+  return { ...review, n: Math.max(0, successes - 2), l: now - DAY_MS / 2 };
+}
+
+/** Ajoute un morceau joué au journal `{ jour: nombre }`, limité aux derniers jours joués. */
+export function logPlayedTune(log, today) {
+  const updated = { ...log, [today]: (log[today] || 0) + 1 };
+  const recentDays = Object.keys(updated)
+    .sort((a, b) => b - a)
+    .slice(0, MAX_LOG_DAYS);
+  return Object.fromEntries(recentDays.map((day) => [day, updated[day]]));
+}
+
+/** Nombre de jours de suite avec au moins un morceau joué ; aujourd'hui peut encore être vide. */
+export function countStreak(log, today) {
+  let day = log[today] ? today : today - 1;
+  let streak = 0;
+  while (log[day]) {
+    streak += 1;
+    day -= 1;
+  }
+  return streak;
+}
+
+/** Pourquoi ce morceau est proposé. */
+export function explainReview(tune, now) {
+  const review = tune.rv || {};
+  if (tune.learn) {
+    const rank = review.n ? `${review.n + 1}e révision` : "première fois";
+    return `📚 en apprentissage · ${rank}`;
+  }
+  if (!review.l) return "pas encore révisé ici";
+  const days = Math.round((now - review.l) / DAY_MS);
+  return `pas joué depuis ${days} jour${days > 1 ? "s" : ""}`;
+}

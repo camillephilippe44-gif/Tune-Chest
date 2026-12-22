@@ -2,7 +2,13 @@
 *
 !*/
 !src/js/features/random/**
+!src/js/features/review/**
+!src/js/features/search/**
+!src/js/features/trash/**
 !src/js/shared/**
 !src/js/core/rhythms.js
 !tests/unit/random.test.mjs
+!tests/unit/review.test.mjs
+!tests/unit/search.test.mjs
+!tests/unit/trash.test.mjs
 !tools/build.mjs

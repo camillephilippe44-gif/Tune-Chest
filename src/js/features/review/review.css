@@ -1,0 +1,91 @@
+/* Révision espacée : séance du jour et bandeau */
+
+.review-intro {
+  margin: 4px 0;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.review-statistics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 6px;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.review-tune {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+}
+
+.review-tune.review-done {
+  opacity: 0.55;
+}
+
+.review-tune-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.review-tune-title {
+  cursor: pointer;
+}
+
+.review-tune-detail {
+  font-size: var(--fs-s, 12.5px);
+}
+
+.review-buttons {
+  display: flex;
+  flex: none;
+  gap: 5px;
+}
+
+.review-buttons button {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 17px;
+}
+
+.review-another button {
+  flex: 1 1 auto;
+}
+
+.review-another,
+.review-settings {
+  gap: 8px;
+  align-items: center;
+}
+
+.review-settings {
+  flex-wrap: wrap;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.review-settings label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.review-settings label input {
+  width: 60px;
+  margin: 0;
+}
+
+.review-banner {
+  display: block;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  border: 1.5px solid color-mix(in srgb, var(--ac) 50%, var(--bd));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ac) 8%, var(--card));
+  font-size: var(--fs-l, 15px);
+  text-align: left;
+}

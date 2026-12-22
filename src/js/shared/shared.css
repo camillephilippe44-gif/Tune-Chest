@@ -1,0 +1,12 @@
+/* Styles communs aux écrans réécrits */
+
+/* Fenêtre qui couvre tout l'écran. L'ancien code la reconnaît à sa classe (touche Échap, synchro). */
+.full-panel {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--st);
+  background: var(--bg);
+  color: var(--fg);
+}

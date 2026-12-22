@@ -1,0 +1,43 @@
+<!-- Gabarits de la recherche globale. -->
+
+<template id="panel">
+  <div class="full-panel search-panel" data-ref="panel">
+    <div class="search-bar">
+      <input
+        class="search-input"
+        type="search"
+        placeholder="Rechercher partout…"
+        autocomplete="off"
+        data-ref="input"
+      />
+      <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+    </div>
+    <div class="search-results" data-ref="results"></div>
+  </div>
+</template>
+
+<template id="hint">
+  <p class="mut search-message">
+    Tape au moins 2 lettres : morceaux, suites, chansons (et leurs paroles), setlists, répertoire du
+    groupe, aide.
+  </p>
+</template>
+
+<template id="nothing-found">
+  <p class="mut search-message">Rien trouvé.</p>
+</template>
+
+<template id="group">
+  <div class="prl mut search-heading">
+    <span data-ref="heading"></span>
+    &#32;
+    <span class="search-count" data-ref="count"></span>
+  </div>
+</template>
+
+<template id="result">
+  <button class="search-result" data-ref="button">
+    <b translate="no" data-ref="label"></b>
+    <div class="mut search-detail" translate="no" data-ref="detail"></div>
+  </button>
+</template>

@@ -166,5 +166,13 @@
  "${count} morceau${count > 1 ? \"x\" : \"\"} dans cette tonalité",
  "Gabarit introuvable : ${name}",
  "Partition illisible",
- "Suite ${options.rhythm} ${countSets() + 1}"
+ "Suite ${options.rhythm} ${countSets() + 1}",
+ "${dueCount} morceau${dueCount > 1 ? \"x\" : \"\"} à réviser",
+ "${review.n + 1}e révision",
+ "Prochaine fois dans ${days} j",
+ "Stockage plein",
+ "jour${statistics.streak > 1 ? \"s\" : \"\"} de suite",
+ "pas joué depuis ${days} jour${days > 1 ? \"s\" : \"\"}",
+ "première fois",
+ ")||/position:\\s*fixed/.test(st)&&/inset:\\s*0/.test(st))&&d.getClientRects().length>0&&getComputedStyle(d).display!=="
 ]

@@ -1,0 +1,88 @@
+<!-- Gabarits de la révision espacée. -->
+
+<template id="screen">
+  <div class="card">
+    <b>🔁 Séance du jour</b>
+    <p class="mut review-intro">
+      Quelques morceaux à rejouer aujourd’hui : ceux que tu apprends reviennent souvent, ceux que tu
+      connais reviennent quand tu ne les as pas joués depuis un moment. Touche ✅ quand tu l’as
+      joué.
+    </p>
+    <div class="review-statistics">
+      <span>
+        ✅
+        <b data-ref="playedToday"></b>
+        aujourd’hui
+      </span>
+      <span>
+        🔥
+        <b data-ref="streak"></b>
+        &#32;
+        <span data-ref="streakUnit"></span>
+      </span>
+      <span>
+        🎶
+        <b data-ref="trackedCount"></b>
+        morceaux suivis
+      </span>
+    </div>
+  </div>
+
+  <div data-ref="tunes"></div>
+
+  <div class="card" data-ref="nothing">
+    <p class="mut">Rien à réviser aujourd’hui 🎉</p>
+    <p class="mut" data-ref="advice">
+      Donne un niveau (♪) à tes morceaux connus, ou ajoute des morceaux « À apprendre », pour qu’ils
+      entrent dans la révision.
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="row review-another">
+      <button data-ref="another">🎲 Autre séance</button>
+    </div>
+    <div class="row review-settings">
+      <label>
+        Morceaux par séance
+        <input type="number" min="2" max="20" data-ref="tuneCount" />
+      </label>
+      <label>
+        Revoir un morceau connu tous les
+        <input type="number" min="5" max="120" data-ref="age" />
+        jours
+      </label>
+    </div>
+  </div>
+</template>
+
+<template id="tune">
+  <div class="card review-tune" data-ref="card">
+    <div class="review-tune-text">
+      <b class="review-tune-title" data-ref="title"></b>
+      <div class="mut review-tune-detail">
+        <span data-ref="detail"></span>
+        ·
+        <span data-ref="reason"></span>
+      </div>
+    </div>
+    <div class="review-buttons" data-ref="buttons">
+      <button title="Écouter" aria-label="Écouter" data-ref="play">▶</button>
+      <button title="Pas encore au point : il reviendra vite" data-ref="failed">😕</button>
+      <button class="p" title="Je l’ai joué" data-ref="played">✅</button>
+    </div>
+  </div>
+</template>
+
+<template id="done">
+  <span class="mut">✔ fait</span>
+</template>
+
+<template id="banner">
+  <button class="review-banner" data-ref="banner">
+    🔁
+    <b>Séance du jour</b>
+    ·
+    <span data-ref="status"></span>
+  </button>
+</template>

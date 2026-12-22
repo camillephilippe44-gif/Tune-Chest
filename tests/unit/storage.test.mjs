@@ -7,6 +7,7 @@ const code=js("js").join("\n").replace(/^const TC_KEYS=\{[\s\S]*?\n\};/m,"");
 /* clés écrites en dur ("tc_…"), hors tables et fonctions Supabase (/rest/v1/…), et clés construites avec KEY (KEY+"_…") */
 const vues=new Set();for(const m of code.matchAll(/(\/rest\/v1\/(?:rpc\/)?)?"(tc_\w+)"/g))if(!m[1])vues.add(m[2]);
 for(const m of code.matchAll(/KEY\+"(_\w+)"(\+)?/g))vues.add("sessioncat"+m[1]+(m[2]?"*":""));
+for(const m of code.matchAll(/STORAGE_NAME = "(_\w+)"/g))vues.add("sessioncat"+m[1]);/* écrans réécrits : readStored / writeStored */
 for(const m of code.matchAll(/CK0\+"(_\w+)"\+/g))vues.add("sessioncat_cloud"+m[1]+"*");
 const declare=k=>noms.includes(k);
 test("chaque clé utilisée est déclarée",()=>{assert.deepEqual([...vues].filter(k=>!declare(k)).sort(),[])});

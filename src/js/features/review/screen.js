@@ -1,9 +1,96 @@
-/* Révision espacée, écran « Séance du jour » (vRev) et bandeau d’accueil (rvBanner, #rvban). Étape 7 : code déplacé tel quel depuis le début de js/legacy/07-catalogue.js, chargé juste après lui. */
-function vRev(){const v=$("v"),c=rvCfg(),L=rvSession(false),done=new Set((S.rvs&&S.rvs.done)||[]),tod=(S.rvlog||{})[rvDay(Date.now())]||0,sk=rvStreak(),el=S.tunes.filter(rvEligible).length;
-v.innerHTML=`<div class="card"><b>🔁 Séance du jour</b><p class="mut" style="font-size:var(--fs-m,13.5px);margin:4px 0">Quelques morceaux à rejouer aujourd’hui : ceux que tu apprends reviennent souvent, ceux que tu connais reviennent quand tu ne les as pas joués depuis un moment. Touche ✅ quand tu l’as joué.</p><div class="rvst"><span>✅ <b>${tod}</b> aujourd’hui</span><span>🔥 <b>${sk}</b> jour${sk>1?"s":""} de suite</span><span>🎶 <b>${el}</b> morceaux suivis</span></div></div>
-${L.length?L.map(t=>{const d=done.has(String(t.id));return`<div class="card rvc${d?" rvdone":""}" data-rv="${esc(String(t.id))}"><div style="flex:1 1 auto;min-width:0"><b class="rvt">${esc(fixT(t.title))}</b><div class="mut" style="font-size:var(--fs-s,12.5px)">${esc(t.rhythm||"")} · ${esc(t.key||"")}${t.lvl>0?" · "+LV[t.lvl]:""} · ${rvWhy(t)}</div></div><div class="rvb">${d?`<span class="mut">✔ fait</span>`:`<button data-rva="play" title="Écouter" aria-label="Écouter">▶</button><button data-rva="ko" title="Pas encore au point : il reviendra vite">😕</button><button data-rva="ok" class="p" title="Je l’ai joué">✅</button>`}</div></div>`}).join(""):`<div class="card"><p class="mut">Rien à réviser aujourd’hui 🎉</p>${el?"":`<p class="mut">Donne un niveau (♪) à tes morceaux connus, ou ajoute des morceaux « À apprendre », pour qu’ils entrent dans la révision.</p>`}</div>`}
-<div class="card"><div class="row" style="align-items:center;gap:8px"><button id="rvnew" style="flex:1 1 auto">🎲 Autre séance</button></div><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;font-size:var(--fs-m,13.5px)"><label style="display:flex;align-items:center;gap:6px">Morceaux par séance <input type="number" id="rvn" min="2" max="20" value="${c.n}" style="width:60px;margin:0"></label><label style="display:flex;align-items:center;gap:6px">Revoir un morceau connu tous les <input type="number" id="rva" min="5" max="120" value="${c.age}" style="width:60px;margin:0"> jours</label></div></div>`;
-$("rvnew").onclick=()=>{rvSession(true);vRev()};const sv=()=>{S.rvc={n:Math.max(2,Math.min(20,+$("rvn").value||6)),age:Math.max(5,Math.min(120,+$("rva").value||21))};save()};$("rvn").onchange=()=>{sv();rvSession(true);vRev()};$("rva").onchange=sv;
-v.onclick=e=>{const c2=e.target.closest("[data-rv]");if(!c2)return;const t=find(c2.dataset.rv);if(!t)return;const b=e.target.closest("[data-rva]");if(b){const a=b.dataset.rva;if(a==="play"){if(t.abc){stopA();play([pAbc(t,vAbc(t))],null,0,null,1)}return}rvMark(t,a==="ok");if(a==="ok")toast("✅ "+fixT(t.title),"Prochaine fois dans "+Math.round((rvDue(t,Date.now())-Date.now())/DAY)+" j",true);vRev();return}if(e.target.closest(".rvt")){stopA();tab=t.learn?"learn":"cat";open=String(t.id);F.q="";show();setTimeout(()=>{const x=document.querySelector('.card.tc[data-id="'+t.id+'"]');if(x)x.scrollIntoView({block:"start"})},80)}}}
-function rvBanner(){const n=Math.min(rvCount(),rvCfg().n),done=S.rvs&&S.rvs.d===rvDay(Date.now())?S.rvs.done.length:0;if(!n&&!done)return"";return`<button id="rvban" class="rvban">🔁 <b>Séance du jour</b> · ${n?n+" morceau"+(n>1?"x":"")+" à réviser":"✔ terminée"}</button>`}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#rvban");if(!b)return;tab="rev";show()});
+/** Écran « Séance du jour ». */
+import {
+  displayTitle,
+  levelSymbol,
+  openTuneCard,
+  playShownVersion,
+  showScreen,
+  stopPlayback,
+  toast,
+} from "../../shared/legacy.js";
+import { DAY_MS, explainReview } from "./schedule.js";
+import {
+  getDoneIds,
+  getDueDate,
+  getSettings,
+  getStatistics,
+  getTodaySession,
+  recordAnswer,
+  saveSettings,
+  startAnotherSession,
+} from "./session.js";
+import { render } from "./templates.js";
+
+export function showReviewScreen() {
+  const { content, refs } = render("screen");
+  const tunes = getTodaySession();
+  const doneIds = getDoneIds();
+  const statistics = getStatistics();
+
+  refs.playedToday.textContent = statistics.playedToday;
+  refs.streak.textContent = statistics.streak;
+  refs.streakUnit.textContent = `jour${statistics.streak > 1 ? "s" : ""} de suite`;
+  refs.trackedCount.textContent = statistics.trackedCount;
+
+  refs.tunes.replaceWith(...tunes.map((tune) => createCard(tune, doneIds.has(String(tune.id)))));
+  if (tunes.length) refs.nothing.remove();
+  else if (statistics.trackedCount) refs.advice.remove();
+
+  mountSettings(refs);
+  showScreen(content);
+}
+
+function mountSettings({ another, tuneCount, age }) {
+  const settings = getSettings();
+  tuneCount.value = settings.n;
+  age.value = settings.age;
+  const save = () => saveSettings({ tuneCount: Number(tuneCount.value), age: Number(age.value) });
+  const restart = () => {
+    startAnotherSession();
+    showReviewScreen();
+  };
+  another.addEventListener("click", restart);
+  age.addEventListener("change", save);
+  tuneCount.addEventListener("change", () => {
+    save();
+    restart();
+  });
+}
+
+function createCard(tune, isDone) {
+  const { content, refs } = render("tune");
+  refs.card.dataset.tune = tune.id;
+  refs.title.textContent = displayTitle(tune.title);
+  refs.detail.textContent = describeTune(tune);
+  refs.reason.textContent = explainReview(tune, Date.now());
+  refs.title.addEventListener("click", () => {
+    stopPlayback();
+    openTuneCard(tune);
+  });
+  if (isDone) {
+    refs.card.classList.add("review-done");
+    refs.buttons.replaceChildren(render("done").content);
+    return content;
+  }
+  refs.play.addEventListener("click", () => {
+    if (tune.abc) playShownVersion(tune);
+  });
+  refs.failed.addEventListener("click", () => answer(tune, false));
+  refs.played.addEventListener("click", () => answer(tune, true));
+  return content;
+}
+
+function describeTune(tune) {
+  const details = [tune.rhythm || "", tune.key || ""];
+  if (tune.lvl > 0) details.push(levelSymbol(tune.lvl));
+  return details.join(" · ");
+}
+
+function answer(tune, isSuccess) {
+  recordAnswer(tune, isSuccess);
+  if (isSuccess) {
+    const days = Math.round((getDueDate(tune) - Date.now()) / DAY_MS);
+    toast(`✅ ${displayTitle(tune.title)}`, `Prochaine fois dans ${days} j`);
+  }
+  showReviewScreen();
+}

@@ -1,0 +1,56 @@
+/* Recherche globale */
+
+.search-panel {
+  z-index: 95;
+}
+
+.search-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--bd);
+}
+
+/* 16 px au moins : en dessous, l'iPhone agrandit la page quand on touche le champ. */
+.search-bar .search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 16px;
+}
+
+.search-results {
+  flex: 1 1 auto;
+  padding: 6px 12px calc(20px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+}
+
+.search-message {
+  margin-top: 30px;
+  text-align: center;
+}
+
+.search-heading {
+  margin: 12px 0 4px;
+  font-weight: 600;
+}
+
+.search-count {
+  font-weight: 400;
+}
+
+.search-results .search-result {
+  display: block;
+  width: 100%;
+  margin: 3px 0;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.search-detail {
+  overflow: hidden;
+  font-weight: 400;
+  font-size: var(--fs-s, 12.5px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

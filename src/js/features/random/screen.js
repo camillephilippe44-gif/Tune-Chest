@@ -1,5 +1,11 @@
 /** Assemble l'écran : les trois onglets et leurs panneaux. */
-import { compareRhythms, getScreenRoot, getTunes, stopPlayback } from "../../shared/legacy.js";
+import {
+  compareRhythms,
+  getScreenRoot,
+  getTunes,
+  showScreen,
+  stopPlayback,
+} from "../../shared/legacy.js";
 import { mountBlindTest } from "./blind-test.js";
 import { mountKeyDie } from "./key-die.js";
 import { mountRandomSet } from "./random-set.js";
@@ -8,15 +14,15 @@ import { render } from "./templates.js";
 let activeTab = "set";
 
 export function showRandomScreen() {
-  const screen = getScreenRoot();
   const rhythms = listRhythms();
   if (!rhythms.length) {
-    screen.replaceChildren(render("empty").content);
+    showScreen(render("empty").content);
     return;
   }
 
   const { content, refs } = render("screen");
-  screen.replaceChildren(content);
+  showScreen(content);
+  const screen = getScreenRoot();
   selectTab(screen, activeTab);
   refs.tabs.addEventListener("click", (event) => {
     const button = event.target.closest("[data-tab]");

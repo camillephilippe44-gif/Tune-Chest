@@ -1,0 +1,29 @@
+/* Écran Corbeille */
+
+.trash-intro {
+  margin-top: 0;
+}
+
+.trash-entry {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+}
+
+.trash-entry-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.trash-entry-detail {
+  font-size: var(--fs-s, 12.5px);
+}
+
+.trash-restore {
+  flex: none;
+}
+
+.trash-empty {
+  color: var(--danger);
+}

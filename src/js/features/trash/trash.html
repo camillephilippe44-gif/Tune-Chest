@@ -1,0 +1,39 @@
+<!-- Gabarits de l'écran Corbeille. -->
+
+<template id="screen">
+  <div class="h2">🗑 Corbeille</div>
+  <p class="mut trash-intro">
+    Les morceaux, suites et chansons que tu supprimes restent ici 30 jours, sur cet appareil. Touche
+    ↩ pour les remettre.
+  </p>
+  <div data-ref="entries"></div>
+  <div class="row" data-ref="actions">
+    <button class="trash-empty" data-ref="emptyButton">Vider la corbeille</button>
+  </div>
+  <p class="mut" data-ref="emptyMessage">La corbeille est vide.</p>
+</template>
+
+<template id="entry">
+  <div class="card trash-entry">
+    <span class="trash-entry-text">
+      <span data-ref="icon"></span>
+      &#32;
+      <b translate="no" data-ref="name"></b>
+      <br />
+      <span class="mut trash-entry-detail">
+        <span data-ref="kind"></span>
+        ·
+        <span>supprimé</span>
+        &#32;
+        <span data-ref="age"></span>
+        ·
+        <span>encore</span>
+        &#32;
+        <span data-ref="daysLeft"></span>
+        &#32;
+        <span>j</span>
+      </span>
+    </span>
+    <button class="trash-restore" data-ref="restore">↩ Restaurer</button>
+  </div>
+</template>

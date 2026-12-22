@@ -219,7 +219,7 @@ def main():
         etape[0] = "séance du jour (révision)"
         try:
             r = page.evaluate("""async()=>{const sv=JSON.stringify([S.rvs||null,S.rvlog||null]);const t=S.tunes.find(x=>x.abc&&!x.draft&&!x.priv0);if(!t)return 'aucun';const l0=t.learn,rv0=t.rv;t.learn=1;
-              rvSession(true);tab='rev';show();await new Promise(z=>setTimeout(z,300));const b=document.querySelector('[data-rv="'+t.id+'"] [data-rva="ok"]');if(b)b.click();await new Promise(z=>setTimeout(z,300));
+              tab='rev';show();[...document.querySelectorAll('#v button')].find(b=>b.textContent.includes('Autre séance')).click();await new Promise(z=>setTimeout(z,300));const b=document.querySelector('[data-tune="'+t.id+'"] [data-ref="played"]');if(b)b.click();await new Promise(z=>setTimeout(z,300));
               const ok=!!(t.rv&&t.rv.n>=1)&&document.getElementById('v').innerText.includes('Séance du jour');
               if(l0==null)delete t.learn;else t.learn=l0;if(rv0==null)delete t.rv;else t.rv=rv0;const [a,b2]=JSON.parse(sv);if(a)S.rvs=a;else delete S.rvs;if(b2)S.rvlog=b2;else delete S.rvlog;save();tab='cat';show();return JSON.stringify([!!b,ok])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
@@ -264,8 +264,8 @@ def main():
 
         etape[0] = "recherche globale, Aléatoire, corbeille"
         try:
-            r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));gsOpen();await w(150);const q=document.getElementById('gsq');q.value=S.tunes[0].title.slice(0,5);q.dispatchEvent(new Event('input',{bubbles:true}));await w(400);
-              const g=document.querySelectorAll('#gsl [data-gs]').length;document.getElementById('gsm')?.remove();
+            r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));document.getElementById('gsr').click();await w(150);const q=document.querySelector('.search-input');q.value=S.tunes[0].title.slice(0,5);q.dispatchEvent(new Event('input',{bubbles:true}));await w(400);
+              const g=document.querySelectorAll('.search-result').length;document.querySelector('.search-panel .xb').click();
               tab='rnd';show();await w(150);document.querySelector('[data-tab="set"]')?.click();document.querySelector('[data-ref="drawSet"]')?.click();await w(200);const rn=document.querySelectorAll('[data-ref="setResult"] [data-tr]').length;
               tab='pbin';show();const pb=document.getElementById('v').innerText.includes('Corbeille');openBackup();await w(150);const bk=!!document.getElementById('bk');document.getElementById('bkx')?.click();document.getElementById('bk')?.remove();
               stopA();tab='cat';show();return JSON.stringify([g>0,rn>0,pb,bk])}""")
