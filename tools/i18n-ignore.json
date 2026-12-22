@@ -162,5 +162,9 @@
  "ui-rounded,'Arial Rounded MT Bold',Nunito,system-ui,sans-serif",
  ")&&/^(Espace Enseignement|Teaching space)/.test(y[0]))))]),HSW=new Set(",
  ")&&/^(Espace Groupe|Répertoire du groupe|Band (space|repertoire))/.test(y[0]))||(!spOk(",
- "🇫🇷 Français"
+ "🇫🇷 Français",
+ "${count} morceau${count > 1 ? \"x\" : \"\"} dans cette tonalité",
+ "Gabarit introuvable : ${name}",
+ "Partition illisible",
+ "Suite ${options.rhythm} ${countSets() + 1}"
 ]

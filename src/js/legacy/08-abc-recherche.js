@@ -149,7 +149,7 @@ const haveT=r=>{let n;try{n=parse(r.abc)[0]}catch(e){}if(!n)return null;const b=
 /* ouvre un morceau dans « Mes morceaux » (ou « À apprendre ») */
 function openMine(id){const t=find(id);if(!t)return;stopA();const go=q=>{tab=t.learn?"learn":"cat";open=String(t.id);F.q=q;show();setTimeout(()=>{const x=document.querySelector('.card.tc[data-id="'+t.id+'"]');if(x)x.scrollIntoView({block:"start"});else if(!q)go(t.title)},80)};go("")}
 const phOk=(x,t)=>!x.abc&&norm(x.title)===norm(t.title)&&(x.rhythm==="?"||t.rhythm==="?"||x.rhythm===t.rhythm);
-let BT={t:null,rev:false,ok:0,n:0,sc:false},CVQ=0,CVC=(()=>{try{return JSON.parse(localStorage.getItem("tc_cov")||"{}")}catch(e){return{}}})();
+let CVQ=0,CVC=(()=>{try{return JSON.parse(localStorage.getItem("tc_cov")||"{}")}catch(e){return{}}})();
 const cvBox=(k,sz)=>`<span data-cv="${encodeURIComponent(k)}" style="flex:none;width:${sz}px;height:${sz}px;border-radius:6px;background:var(--bd);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:${Math.round(sz/2.5)}px">💿</span>`;
 function cvShow(el,id){const im=new Image();im.onload=()=>{el.innerHTML="";im.style.cssText="width:100%;height:100%;object-fit:cover";el.appendChild(im)};im.onerror=()=>{};im.alt="";im.referrerPolicy="no-referrer";im.src="https://coverartarchive.org/release-group/"+id+"/front-250"}
 async function cvLoad(){const tk=++CVQ;const els=[...document.querySelectorAll("[data-cv]")];for(const el of els){if(tk!==CVQ||!document.body.contains(el))return;const k=decodeURIComponent(el.dataset.cv);if(CVC[k]){cvShow(el,CVC[k]);continue}if(k in CVC||!navigator.onLine)continue;

@@ -5,8 +5,8 @@
 > | # | Étape | Terminé quand |
 > |---|---|---|
 > | **A** | Une branche par version, publication par GitHub Actions | le site est publié depuis `beta` et `main` |
-> | **B** | Compilation (esbuild) : compression et *source maps* | la version de test compressée se comporte à l'identique |
-> | **C** | Écran pilote : `random/` (Aléatoire), réécrit selon l'ADR 0007 | relu et accepté par le développeur, ADR 0007 acceptée |
+> | **B** | Compilation (esbuild) : compression et *source maps* | fait le 22/12/2026 sur la branche `ecran-pilote`, à relire |
+> | **C** | Écran pilote : `random/` (Aléatoire), réécrit selon l'ADR 0007 | fait le 22/12/2026 sur la branche `ecran-pilote` ; à relire par le développeur avant d'accepter l'ADR 0007 |
 > | **D** | Les autres écrans, un par un, du plus petit au plus gros (`scores/editor.js` et `grids/editor.js` à la fin) | aucun `.js` de `features/` ne contient de HTML ni de style |
 > | **E** | Le socle commun (`js/legacy/`), morceau par morceau | `js/legacy/` supprimé, pont `window` retiré |
 >

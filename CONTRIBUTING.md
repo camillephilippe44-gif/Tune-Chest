@@ -8,7 +8,9 @@ ReelMate est une appli web installable (PWA) pour les musiciens de musique irlan
 
 ## Comment le projet est construit
 
-`tools/build.mjs` assemble l'appli (`src/` + nom et icônes du canal) dans `dist/`. Aucune dépendance npm pour l'instant ; la compression du code arrive avec l'[ADR 0007](docs/adr/0007-code-lisible-et-compilation.md).
+`tools/build.mjs` assemble et compresse l'appli (`src/` + nom et icônes du canal) dans `dist/`. Une fois après le téléchargement du projet : `npm ci`. Les deux outils (esbuild, Prettier) ne sont pas embarqués dans l'appli.
+
+**Écrire ou réécrire un écran** : prendre `src/js/features/random/` comme modèle, puis lancer `npm run format`. Règles : [ADR 0007](docs/adr/0007-code-lisible-et-compilation.md).
 
 | Fichier | Rôle |
 |---|---|

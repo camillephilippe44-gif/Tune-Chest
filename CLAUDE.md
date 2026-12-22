@@ -15,7 +15,7 @@ Le propriétaire (Camille) n'est pas développeur : réponds en français, simpl
 - `CONTRIBUTING.md` : guide pour les développeurs qui rejoignent le projet.
 - `docs/MIGRATION-ARCHITECTURE.md` + `docs/adr/` : plan de découpage du fichier unique (modules ES sans build). Étapes 0 à 6 faites, étape 7 en cours (écrans un par un dans `src/js/features/` : grilles, diagrammes, suites, partitions, chansons, Groupe, Enseignement, setlists, communauté, outils, dictaphone, catalogue, ajout de morceaux, révision, aide, réglages, amis, administration, sauvegarde, Aléatoire, corbeille, recherche) (ADR 0005 : scripts classiques) ; suivre ce plan (une étape ou une zone par PR) et tenir `docs/ARCHITECTURE.md` à jour.
 - `tools/i18n_check.py` : liste les textes français sans traduction anglaise.
-- Données : `localStorage` + synchro Supabase (comptes par code email). Pas de build, pas de dépendances npm.
+- Données : `localStorage` + synchro Supabase (comptes par code email). Compilation par `tools/build.mjs` (esbuild ; `npm ci` une fois). Écran modèle, réécrit : `src/js/features/random/`.
 
 ## Branches et publication
 

@@ -50,8 +50,7 @@ def main():
         print(f"  ✓ ouverture ({page.evaluate('APPV')}, {page.evaluate('APPL')})")
 
         etape[0] = "écrans"; avant = len(err)
-        ecrans = page.evaluate(r"""(()=>{const s=show.toString(),i=s.indexOf('({'),j=s.indexOf('})[tab]',i);
-            return [...s.slice(i,j).matchAll(/(\w+):\w+/g)].map(m=>m[1])})()""")
+        ecrans = page.evaluate(r"""[...show.toString().matchAll(/(\w+):v[A-Z]\w*/g)].map(m=>m[1])""")
         if len(ecrans) < 10: err.append(f"[écrans] liste des écrans introuvable dans show() ({len(ecrans)})")
         for k in ecrans:
             etape[0] = f"écran {k}"
@@ -267,7 +266,7 @@ def main():
         try:
             r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));gsOpen();await w(150);const q=document.getElementById('gsq');q.value=S.tunes[0].title.slice(0,5);q.dispatchEvent(new Event('input',{bubbles:true}));await w(400);
               const g=document.querySelectorAll('#gsl [data-gs]').length;document.getElementById('gsm')?.remove();
-              tab='rnd';show();await w(150);document.querySelector('[data-rsb="s"]')?.click();document.getElementById('rd')?.click();await w(200);const rn=document.querySelectorAll('#rres [data-tr], #rres .card').length;
+              tab='rnd';show();await w(150);document.querySelector('[data-tab="set"]')?.click();document.querySelector('[data-ref="drawSet"]')?.click();await w(200);const rn=document.querySelectorAll('[data-ref="setResult"] [data-tr]').length;
               tab='pbin';show();const pb=document.getElementById('v').innerText.includes('Corbeille');openBackup();await w(150);const bk=!!document.getElementById('bk');document.getElementById('bkx')?.click();document.getElementById('bk')?.remove();
               stopA();tab='cat';show();return JSON.stringify([g>0,rn>0,pb,bk])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]

@@ -114,6 +114,27 @@ for d in ("core", "services"):
             if m: ko(f"js/{d}/{os.path.basename(f)}:{i} touche l’écran ({m.group(0)}) : ce code va dans js/legacy/ ou dans un écran")
 if not any("touche l’écran" in e for e in err): ok(f"{nb} fichiers sans accès à l’écran")
 
+print("— lisibilité des écrans réécrits (ADR 0007)")
+# Un écran est « réécrit » quand son dossier a un index.js ; js/shared/ suit les mêmes règles.
+JS = os.path.join(R, "src", "js")
+REECRITS = sorted(os.path.dirname(f) for f in glob.glob(os.path.join(JS, "features", "*", "index.js")))
+if os.path.isdir(os.path.join(JS, "shared")): REECRITS.append(os.path.join(JS, "shared"))
+REGLES = {
+    ".js": [(r"</?[a-z][a-z0-9]*[\s>]", "HTML dans le JavaScript"), (r"\.style\b|cssText", "style dans le JavaScript")],
+    ".html": [(r"\sstyle=|<style", "style dans le HTML"), (r"\son[a-z]+=|<script", "JavaScript dans le HTML")],
+}
+MAX_LIGNES, MAX_LARGEUR, defauts = 300, 100, 0
+for dossier in REECRITS:
+    for f in sorted(glob.glob(os.path.join(dossier, "**", "*.*"), recursive=True)):
+        rel, lignes = os.path.relpath(f, R), open(f, encoding="utf-8").read().splitlines()
+        if len(lignes) > MAX_LIGNES: defauts += 1; ko(f"{rel} : {len(lignes)} lignes (maximum {MAX_LIGNES}) : à découper")
+        for i, l in enumerate(lignes, 1):
+            if len(l) > MAX_LARGEUR + 10: defauts += 1; ko(f"{rel}:{i} : ligne de {len(l)} caractères")
+            if re.match(r"\s*(//|/?\*)", l): continue  # commentaires
+            for motif, probleme in REGLES.get(os.path.splitext(f)[1], []):
+                if re.search(motif, l): defauts += 1; ko(f"{rel}:{i} : {probleme}")
+if not defauts: ok(f"{len(REECRITS)} dossier(s) réécrit(s) : HTML, CSS et JavaScript séparés, fichiers courts")
+
 print("— tests unitaires (synchro, accords, grilles, stockage, Supabase simulé)")
 T = sorted(glob.glob(os.path.join(R, "tests", "unit", "*.test.mjs")))
 if not os.path.isdir(os.path.join(R, "src", "js", "core")): T = []  # version publique d'avant la 6.9 : pas encore de js/core/

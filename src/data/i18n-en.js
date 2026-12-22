@@ -3,6 +3,7 @@
  Ordre conservé : à longueur égale, il décide de l'ordre des remplacements partiels (ESUB).
  Vérification : python3 tools/i18n_check.py (0 texte à traduire). */
 const EN2={
+"Suivant ▶":"Next ▶",
 "Plein écran : tout le texte visible, sans défiler":"Full screen: all the text visible, no scrolling",
 "Quitter le plein écran":"Leave full screen",
 "Quitter le plein écran (Échap)":"Leave full screen (Esc)",

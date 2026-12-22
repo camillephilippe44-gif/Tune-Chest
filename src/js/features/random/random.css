@@ -1,0 +1,52 @@
+/* Écran Aléatoire */
+
+.random-tabs {
+  margin: 2px 0 10px;
+}
+
+.random-die {
+  padding: 18px 0 6px;
+  color: var(--ac);
+  font:
+    700 54px Georgia,
+    serif;
+  text-align: center;
+  transition: transform 0.15s;
+}
+
+.random-die.tilt-left {
+  transform: rotate(-7deg) scale(1.08);
+}
+
+.random-die.tilt-right {
+  transform: rotate(7deg) scale(1.08);
+}
+
+.random-die-count {
+  min-height: 22px;
+  text-align: center;
+}
+
+.random-number {
+  color: var(--ac);
+}
+
+.random-mystery {
+  padding: 10px 0 2px;
+  color: var(--ac);
+  font:
+    700 40px Georgia,
+    serif;
+  text-align: center;
+}
+
+.t.random-answer-title {
+  cursor: default;
+  font-size: 19px;
+}
+
+button.random-reset {
+  margin-left: 6px;
+  padding: 1px 8px;
+  font-size: var(--fs-s, 12.5px);
+}

@@ -73,7 +73,7 @@ if(r==="reel"&&stats(p).bars===16)r="single reel";return{id:Date.now()+Math.rand
 /* audio : synthé simple (pas de soundfont hors ligne) */
 let ctx=null;
 /* toucher une note d’une partition entière : lecture à partir de là (l’éditeur a son propre fonctionnement) */
-const CLKS='#pvs,#fss,.svfull,[id^="sf_"],#owpv,#tspv,[id^="vup_"],#bts,#musc,#ofsc,#sesc,#cmsc,.trvs,[id^="svps"],[id^="trs_"],.vsf';
+const CLKS='#pvs,#fss,.svfull,[id^="sf_"],#owpv,#tspv,[id^="vup_"],#random-answer-score,#musc,#ofsc,#sesc,#cmsc,.trvs,[id^="svps"],[id^="trs_"],.vsf';
 function noteAt(sc,tn,e){let n=e.target.closest&&e.target.closest(".abcjs-note");if(!n){let bd=1e9;sc.querySelectorAll(".abcjs-note").forEach(el=>{const r=el.getBoundingClientRect();if(e.clientY<r.top-30||e.clientY>r.bottom+30)return;const dx=Math.abs(e.clientX-(r.left+r.right)/2)+(e.clientY<r.top||e.clientY>r.bottom?8:0);if(dx<bd){bd=dx;n=el}});if(bd>28)n=null}if(!n||!tn||!tn.noteTimings||!tn._mpw)return-1;
 const T=tn.noteTimings,k=T.findIndex(ev=>ev.type==="event"&&(ev.elements||[]).some(a=>(Array.isArray(a)?a:[a]).some(x=>x&&(x===n||(x.contains&&x.contains(n))||(n.contains&&n.contains(x))))));return k<0?-1:T[k].milliseconds/tn._mpw}
 function clkBtn(E){if(E.id==="fss")return document.getElementById("fsp");const L=r=>r?[...r.querySelectorAll("button")]:[],ok=b=>/^(▶|■|👂)/.test(b.textContent.trim())&&!b.dataset.ci;if(E.classList.contains("svfull"))return E.closest(".svbk").querySelector("[data-sw]");const c=E.closest("[data-ri],[data-tr],[data-own],[data-tsi],[data-vi],[data-vk],[data-tv],.card");return L(E.nextElementSibling).find(ok)||L(E.previousElementSibling).find(ok)||L(c).find(ok)||null}

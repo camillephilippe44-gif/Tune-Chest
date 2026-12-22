@@ -1,0 +1,154 @@
+<!-- Gabarits de l'écran Aléatoire. data-ref : élément rempli ou écouté par le JavaScript. -->
+
+<template id="empty">
+  <p class="mut">Ajoute d’abord des morceaux avec leur ABC.</p>
+</template>
+
+<template id="screen">
+  <div class="seg tseg random-tabs" data-ref="tabs">
+    <button data-tab="key">
+      <i>🔑</i>
+      Tonalité
+    </button>
+    <button data-tab="set">
+      <i>📑</i>
+      Suite
+    </button>
+    <button data-tab="blind">
+      <i>❓</i>
+      Blind test
+    </button>
+  </div>
+
+  <div class="card" data-panel="key">
+    <b>🔑 Tonalité aléatoire</b>
+    <p class="mut">Le dé des tonalités, parmi celles de ton catalogue.</p>
+    <div class="random-die" data-ref="dieFace">?</div>
+    <div class="mut random-die-count" data-ref="dieCount"></div>
+    <div class="row">
+      <select data-ref="instrument">
+        <option value="">Tous instruments</option>
+        <option value="flute">Flûte, whistle, pipes</option>
+        <option value="flute2">Flûte, whistle, pipes +</option>
+        <option value="bod">Bodhrán</option>
+      </select>
+      <button class="p" data-ref="rollDie">🎲 Lancer le dé</button>
+    </div>
+  </div>
+
+  <div class="card" data-panel="set">
+    <b>📑 Suite aléatoire</b>
+    <p class="mut">Des idées de suites pour la session.</p>
+    <div class="row">
+      <select data-ref="rhythm"></select>
+      <select data-ref="size"></select>
+      <select data-ref="bars">
+        <option value="">Toutes mesures</option>
+      </select>
+    </div>
+    <div class="row">
+      <select data-ref="level">
+        <option value="0">Tous niveaux</option>
+        <option value="1">🎵 Un peu et plus</option>
+        <option value="2">🎵🎵 Assez bien et plus</option>
+        <option value="3">🎵🎵🎵 Parfaitement</option>
+      </select>
+    </div>
+    <label class="mut">
+      <input type="checkbox" data-ref="differentKeys" />
+      Tonalités différentes si possible
+    </label>
+    <br />
+    <label class="mut">
+      <input type="checkbox" data-ref="knownOnly" />
+      Seulement des morceaux que je connais
+    </label>
+    <div class="row">
+      <button class="p" data-ref="drawSet">🎲 Tirer une suite</button>
+    </div>
+  </div>
+
+  <div class="card" data-panel="blind">
+    <b>❓ Blind test</b>
+    <p class="mut">
+      Un morceau de ton catalogue est lancé au hasard. Devine-le à l’oral, puis dévoile la réponse.
+    </p>
+    <div class="row">
+      <select data-ref="blindRhythm">
+        <option value="">Tous rythmes</option>
+      </select>
+      <button class="p" data-ref="blindStart">❓ Morceau mystère</button>
+    </div>
+    <div data-ref="blindRound"></div>
+  </div>
+
+  <div data-panel="set" data-ref="setResult"></div>
+</template>
+
+<template id="tune-number">
+  <span class="random-number" data-ref="number"></span>
+</template>
+
+<template id="reroll">
+  <button class="tcb" data-ref="button" title="Tirer un autre morceau" aria-label="Autre morceau">
+    ↻
+  </button>
+</template>
+
+<template id="set-actions">
+  <p class="mut" data-ref="total"></p>
+  <div class="row">
+    <button class="p" data-action="listen">▶ Écouter</button>
+    <button class="tg" data-action="openings" data-l="👂 Débuts (4 mesures)">
+      👂 Débuts (4 mesures)
+    </button>
+    <button data-action="stop">■ Stop</button>
+    <button data-action="save">Enregistrer</button>
+  </div>
+  <label class="mut">
+    Tempo
+    <b class="bv" data-ref="tempoValue"></b>
+    &#32;
+    <input type="range" data-ref="tempo" min="60" max="300" />
+  </label>
+</template>
+
+<template id="blind-round">
+  <div class="random-mystery" data-ref="symbol"></div>
+  <div class="row">
+    <button class="p tg" data-action="replay" data-ref="replay" data-l="▶ Relancer"></button>
+    <button data-action="reveal" data-ref="reveal">👁 Voir la réponse</button>
+    <label class="mut">
+      Tempo
+      <b class="bv" data-ref="tempoValue"></b>
+      &#32;
+      <input type="range" data-ref="tempo" min="60" max="300" />
+    </label>
+  </div>
+  <div data-ref="answer"></div>
+  <div class="row">
+    <button data-action="next">Suivant ▶</button>
+  </div>
+</template>
+
+<template id="blind-answer">
+  <div class="card">
+    <div class="t random-answer-title" data-ref="title"></div>
+    <span class="tag" data-ref="rhythm"></span>
+    <span class="tag" data-ref="key"></span>
+    <span class="tag" data-ref="composer"></span>
+    <div class="score" id="random-answer-score" data-ref="score"></div>
+    <div class="row" data-ref="verdict">
+      <button class="p" data-action="correct">✔ Je l’avais</button>
+      <button data-action="wrong">✘ Raté</button>
+    </div>
+  </div>
+</template>
+
+<template id="blind-score">
+  <p class="mut">
+    <span data-ref="score"></span>
+    &#32;
+    <button class="random-reset" data-action="reset">↺ Remettre à 0</button>
+  </p>
+</template>

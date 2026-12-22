@@ -28,6 +28,10 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: tests/requirements.txt
+      - name: Installer les outils (esbuild, Prettier)
+        run: npm ci --ignore-scripts
+      - name: Vérifier la mise en forme du code réécrit
+        run: npm run format:check
       - name: Vérifier syntaxe, versions, traductions et tests unitaires
         run: python3 tools/check.py ${{ (github.ref == 'refs/heads/main' || github.base_ref == 'main') && '--public' || '' }}
       - name: Installer l'outil de test
