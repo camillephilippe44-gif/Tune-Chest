@@ -1,0 +1,233 @@
+/* Onglet Ajouter */
+
+.add-kind {
+  margin: 8px 0 2px;
+}
+
+.add-kind select {
+  width: 100%;
+}
+
+/* La recherche (js/legacy/09) montre ou cache ensuite les filtres elle-même. */
+.add-no-filter {
+  display: none;
+}
+
+.add-web {
+  justify-content: flex-end;
+}
+
+.add-web a {
+  text-decoration: none;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.add-heading {
+  margin: 18px 2px 6px;
+  font-size: var(--fs-s, 12.5px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.add-way {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  box-shadow: var(--sh);
+  font-weight: 600;
+  text-align: left;
+}
+
+.add-way + .add-way {
+  margin-top: 8px;
+}
+
+.add-way > span {
+  font-size: var(--fs-m, 13.5px);
+  font-weight: 400;
+}
+
+/* Coller un ABC, importer une liste ou des fichiers */
+.card.add-links {
+  margin: 8px 0;
+  padding: 8px 10px;
+}
+
+.add-links > p {
+  margin: 6px 0;
+}
+
+.add-links > p,
+.add-links > div,
+.add-check,
+.add-musescore {
+  font-size: var(--fs-m, 13.5px);
+}
+
+.add-links > textarea {
+  min-height: 90px;
+}
+
+.add-musescore {
+  margin: 2px 0 6px;
+}
+
+.add-check,
+.add-learn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.add-check {
+  margin: 4px 0;
+}
+
+.add-check > input {
+  width: auto;
+  margin: 0;
+}
+
+.row > .add-learn {
+  flex: 1 1 120px;
+}
+
+/* Fenêtres. En dessous de 16 px, l'iPhone agrandit la page quand on touche un champ. */
+.add-new-tune input,
+.add-new-tune select,
+.add-dialog input,
+.add-dialog select {
+  font-size: 16px;
+}
+
+.add-new-tune {
+  z-index: 75;
+}
+
+.add-new-tune p {
+  margin: 4px 0;
+}
+
+.row > .add-rhythm {
+  flex: 1 1 120px;
+}
+
+.row > .add-key {
+  flex: 1 1 100px;
+}
+
+.add-dialog {
+  z-index: 76;
+  padding-top: calc(var(--st) + 34px);
+}
+
+.add-melody {
+  padding-top: calc(var(--st) + 14px);
+}
+
+.add-intro {
+  margin: 2px 0 8px;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.add-status {
+  min-height: 1.2em;
+}
+
+.add-search {
+  align-items: center;
+}
+
+.add-search > input,
+.add-search > select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.add-search > button,
+.add-search > span {
+  flex: none;
+}
+
+/* Chercher par la mélodie */
+.add-notes {
+  font-family: ui-monospace, monospace;
+}
+
+.add-keyboard {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  margin: 8px 0;
+}
+
+.add-keyboard button {
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 0;
+  font-weight: 700;
+}
+
+.add-keyboard sup {
+  font-size: 9px;
+  opacity: 0.6;
+}
+
+.card.add-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  padding: 8px 10px;
+}
+
+.add-result-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.add-result-text > div {
+  font-size: var(--fs-s, 12.5px);
+}
+
+.add-play {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.add-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+/* Importer depuis The Session */
+.add-member {
+  display: block;
+  width: 100%;
+  margin: 0 0 6px;
+  text-align: left;
+}
+
+.card.add-choice {
+  margin: 8px 0;
+}
+
+.add-choice > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+
+.add-choice > .row {
+  margin-top: 8px;
+}
+
+.add-choice .add-status {
+  font-weight: 600;
+}

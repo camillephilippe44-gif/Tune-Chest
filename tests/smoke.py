@@ -209,8 +209,8 @@ def main():
 
         etape[0] = "ajout d'un morceau en ABC"
         try:
-            r = page.evaluate("""async()=>{tab='add';show();const n0=S.tunes.length;document.getElementById('abc').value='X:1\\nT:Morceau du test\\nR:reel\\nM:4/4\\nL:1/8\\nK:Dmaj\\nABcd efge|';
-              document.getElementById('ok').click();await new Promise(z=>setTimeout(z,500));const t=S.tunes.find(x=>x.title==='Morceau du test');
+            r = page.evaluate("""async()=>{tab='add';show();const n0=S.tunes.length;document.querySelector('[data-ref=abc]').value='X:1\\nT:Morceau du test\\nR:reel\\nM:4/4\\nL:1/8\\nK:Dmaj\\nABcd efge|';
+              document.querySelector('[data-ref=add]').click();await new Promise(z=>setTimeout(z,500));const t=S.tunes.find(x=>x.title==='Morceau du test');
               const r=[!!t,S.tunes.length-n0,t?t.rhythm:null];if(t){S.tunes=S.tunes.filter(x=>x!==t);save()}tab='cat';show();return JSON.stringify(r)}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,1,"reel"]': err.append(f"[ajouter] attendu un morceau ABC ajouté au catalogue ; obtenu {r}")
@@ -239,10 +239,10 @@ def main():
         try:
             r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));document.getElementById('gear').click();await w(200);const mo=!document.getElementById('menu').hidden;
               document.querySelector('[data-stg="cpt"]')?.click();await w(150);document.getElementById('stgx')?.click();
-              const n0=PR.list.length;openProf();await w(200);const pn=document.getElementById('pn');pn.value='Profil du test';document.getElementById('pc').click();await w(300);
-              const p=PR.list.find(x=>x.name==='Profil du test');document.getElementById('prfx')?.click();
+              const n0=PR.list.length;openProf();await w(200);document.querySelector('.profiles-new-name').value='Profil du test';document.querySelector('.profiles-create').click();await w(300);
+              const p=PR.list.find(x=>x.name==='Profil du test');document.querySelector('.profiles-dialog [aria-label="Fermer"]').click();
               if(p){PR.list=PR.list.filter(x=>x!==p);savePR();try{localStorage.removeItem(pkOf(p.id))}catch(e){}}
-              openAccount();await w(300);const ac=!!document.getElementById('accmod');document.getElementById('accx')?.click();tab='cat';show();return JSON.stringify([mo,!!p,PR.list.length===n0,ac])}""")
+              openAccount();await w(300);const a=document.querySelector('.account-dialog'),ac=!!a?.querySelector('input[type=email]');a?.querySelector('[aria-label="Fermer"]').click();tab='cat';show();return JSON.stringify([mo,!!p,PR.list.length===n0,ac])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true,true,true]': err.append(f"[réglages] attendu le menu ouvert, un profil créé puis retiré, la fenêtre du compte ; obtenu {r}")
         else: print("  ✓ réglages : menu, profil créé puis retiré, fenêtre du compte")
@@ -256,10 +256,10 @@ def main():
 
         etape[0] = "boîte à retours et outils d'administration"
         try:
-            r = page.evaluate("""async()=>{fbOpen();await new Promise(z=>setTimeout(z,200));const o=!!document.getElementById('fbmod')&&!!document.getElementById('fbtx');document.getElementById('fbx')?.click();document.getElementById('fbmod')?.remove();
-              return JSON.stringify([o,typeof useTick,typeof openAdmin,typeof openStats,typeof openErrLog,isAdmin()])}""")
+            r = page.evaluate("""async()=>{fbOpen();await new Promise(z=>setTimeout(z,200));const f=document.querySelector('.admin-feedback'),o=!!f?.querySelector('textarea');f?.querySelector('[aria-label="Fermer"]').click();
+              return JSON.stringify([o,typeof useTick,typeof admBox,typeof errFlush,!!document.querySelector('.admin-feedback'),isAdmin()])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
-        if r != '[true,"function","function","function","function",false]': err.append(f"[admin] attendu la boîte à retours et les fonctions d'administration (sans droits) ; obtenu {r}")
+        if r != '[true,"function","function","function",false,false]': err.append(f"[admin] attendu la boîte à retours et les fonctions d'administration (sans droits) ; obtenu {r}")
         else: print("  ✓ admin : boîte à retours ouverte, fonctions d'administration présentes (sans droits)")
 
         etape[0] = "recherche globale, Aléatoire, corbeille"

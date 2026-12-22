@@ -1,0 +1,25 @@
+<!-- Gabarit des notifications, dans la fenêtre du compte. -->
+
+<template id="push">
+  <div class="push">
+    <div class="row push-title">
+      <span>
+        🔔 Notifications sur cet appareil
+        <span class="mut account-small" data-ref="state"></span>
+      </span>
+      <button data-ref="toggle"></button>
+    </div>
+    <p class="mut account-small" data-ref="installFirst">
+      Sur iPhone/iPad : ouvre l’appli depuis son icône sur l’écran d’accueil pour activer les
+      notifications.
+    </p>
+    <p class="mut account-small" data-ref="explanation">
+      Un message, un morceau reçu ou une invitation s’affiche même appli fermée. À activer sur
+      chaque appareil (téléphone, tablette…).
+    </p>
+    <div data-ref="testBlock">
+      <button data-ref="test">🧪 Tester (s’envoyer une notification)</button>
+      <div class="push-result" hidden data-ref="testResult"></div>
+    </div>
+  </div>
+</template>

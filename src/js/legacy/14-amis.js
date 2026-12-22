@@ -17,11 +17,6 @@ e.stopPropagation();if(a==="qp"){if(b.dataset.pl==="1"){stopA();return true}stop
 else if(a==="pv"){if(!t.abc)return true;const id=String(t.id);TRX.has(id)?TRX.delete(id):TRX.add(id);stopA();redo()}
 else if(a==="play"){if(b.dataset.pl==="1"){stopA();return true}const r=c.querySelector('[data-tra="bpm"]');if(r)setBpm(r.value);stopA();play([pAbc(t,vAbc(t))],TRT[String(t.id)]);b.textContent="■ Stop";b.dataset.pl="1"}return true}
 
-/* 3.03 : l’abonnement aux notifications est renvoyé au serveur à chaque ouverture (l’iPhone le change parfois) */
-async function pushSave(body){try{await sbF("/rest/v1/push_subs?on_conflict=endpoint,user_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body},true)}catch(e){await sbF("/rest/v1/push_subs?on_conflict=endpoint",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body},true)}}
-async function pushResync(force){try{if(pushSupport()!=="ok"||Notification.permission!=="granted")return;const c=cGet();if(!c||!c.uid||c.dead)return;const r=await Promise.race([navigator.serviceWorker.ready,new Promise(z=>setTimeout(()=>z(null),4000))]);if(!r)return;let s=await r.pushManager.getSubscription();if(!s){try{s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)})}catch(e){return}}const j=s.toJSON(),k="tc_pushep";if(!force&&localStorage.getItem(k)===j.endpoint+"|"+c.uid)return;await pushSave(JSON.stringify({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_id:c.uid,dev:cDev()}));localStorage.setItem(k,j.endpoint+"|"+c.uid)}catch(e){if(force)throw e}}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pushResync(false)});
-setTimeout(()=>pushResync(false),6000);
 /* iPhone : pas de zoom automatique quand on touche un champ de texte (le zoom à deux doigts reste possible) */
 (function(){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);if(!ios)return;const m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute("content","width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover")})();
 

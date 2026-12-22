@@ -1,0 +1,83 @@
+/* Tableau de bord */
+
+.admin-dashboard h4 {
+  margin: 16px 0 6px;
+}
+
+.dashboard-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 8px 0 14px;
+}
+
+.dashboard-tiles > div {
+  padding: 8px 10px;
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+}
+
+.dashboard-tiles b {
+  display: block;
+  font-size: 24px;
+}
+
+.dashboard-tiles small {
+  display: block;
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.dashboard-link {
+  cursor: pointer;
+}
+
+/* --share : part du plus grand nombre, écrite par dashboard.js */
+.dashboard-bar {
+  display: grid;
+  grid-template-columns: minmax(90px, 38%) 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  margin: 3px 0;
+  font-size: 13.5px;
+}
+
+.dashboard-bar > i {
+  display: block;
+  width: var(--share);
+  min-width: 2px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--ac);
+}
+
+.dashboard-bar > b {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.dashboard-account {
+  grid-template-columns: 1fr auto;
+}
+
+.dashboard-days {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 90px;
+  border-bottom: 1px solid var(--bd);
+}
+
+.dashboard-days > i {
+  flex: 1;
+  height: var(--share);
+  min-height: 1px;
+  border-radius: 3px 3px 0 0;
+  background: var(--ac);
+}
+
+.dashboard-dates {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}

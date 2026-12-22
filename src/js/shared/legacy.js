@@ -5,7 +5,8 @@
  * modernes qui ont le droit de lire les anciens noms globaux. Quand une fonction ancienne est
  * réécrite, seuls ces fichiers changent.
  */
-/* global S, KEY, BPM, ctx, F, LANG, LV, HELP, HELP_EN, BDV, NMS, MUS,
+/* global APPV, vlabel, TABS, COMM, ACTS, TOOLS, ADDG, BANDT, TEACHT, SCENE */
+/* global RO, stats, srcOf, list, S, KEY, BPM, ctx, F, LANG, LV, HELP, HELP_EN, BDV, NMS, MUS,
    save, find, note, cfm, ask, norm, fixT, rk, first4, setName, pAbc, vAbc, shAgo, trN,
    play, stopA, setBpm, RAbc, tRow, trRender, trClick, nav, navGo, show, topScroll,
    SGS, SLS, BDS, KS, spOk, zNm, bdDay, bdDs, sgView, openSetView, isStand,
@@ -89,6 +90,16 @@ export const normalizeTitle = (title) => norm(title);
 export const displayTitle = (title) => fixT(title);
 export const compareRhythms = (a, b) => rk(a) - rk(b) || a.localeCompare(b);
 export const suggestSetName = (tuneIds) => setName(tuneIds);
+/** Rythmes connus, dans l'ordre où ils sont proposés (core/rhythms.js). */
+export const listRhythms = () => RO;
+/** Rend `{ parts, bars }`. */
+export const countPartsAndBars = (abc) => stats(abc);
+/** Recueil d'où vient une partition, s'il y est écrit. */
+export const readAbcSource = (abc) => srcOf(abc, "");
+/** Redessine Mes morceaux ou À apprendre, si l'un des deux est affiché. */
+export function redrawTuneList() {
+  if (document.getElementById("list")) list();
+}
 export const levelSymbol = (level) => LV[level];
 export const getSets = () => S.sets;
 export const countSets = () => S.sets.length;
@@ -161,14 +172,34 @@ export function getHelpSections() {
 }
 export const openHelp = (searchText) => window.openHelpScreen(searchText);
 
+// Version et écrans de l'appli
+/** Code de la version installée, comme « tc-v610 ». */
+export const getVersionCode = () => APPV;
+/** Version installée, comme « 6.9 β30 ». */
+export const getVersionLabel = () => vlabel(APPV);
+/** Espace affiché : `s` (Session), `b` (Groupe) ou `e` (Enseignement). */
+export const getSpace = () => SPACE;
+/** Nom d'un onglet avec son symbole, ou rien s'il n'existe pas. */
+export function findTabName(id) {
+  const tabs = [TABS, COMM, ACTS, TOOLS, ADDG, BANDT, TEACHT, SCENE].flat();
+  return tabs.find(([tabId]) => tabId === id)?.[1];
+}
+
+/** Boîte à retours : signaler un bug, proposer une idée. */
+export const openFeedback = () => window.fbOpen();
+
 // Messages, dates et langue
 export const notify = (message) => note(message);
 /** Message de réussite, avec un détail en dessous. */
 export const toast = (message, detail) => window.toast(message, detail, true);
+/** Message d'attention : ce qui était demandé n'a pas été fait. */
+export const toastWarning = (message, detail) => window.toast(message, detail, false);
 /** Demande une confirmation. Rend une promesse : `true` si la personne accepte. */
 export const confirmAction = (question) => cfm(question);
 /** Demande un texte ; `initialText` est déjà écrit dans le champ. */
 export const askText = (question, initialText) => ask(question, initialText);
+/** `fr` ou `en`. */
+export const getLanguage = () => LANG;
 export const translate = (text) => trN(text);
 export const formatTimeAgo = (timestamp) => shAgo(new Date(timestamp).toISOString());
 export const formatLongDay = (day) => bdDay(day);
@@ -214,6 +245,8 @@ export const setTempo = (beatsPerMinute) => setBpm(beatsPerMinute);
 export const isPlaying = () => Boolean(ctx);
 export const playTunes = (abcList) => play(abcList);
 export const stopPlayback = () => stopA();
+/** Joue une seule partition, reprises comprises. */
+export const playAbc = (abc) => play([abc], null, 0, null, 1);
 /** Joue la version affichée du morceau, avec ses accords s'ils sont activés. */
 export const playShownVersion = (tune) => play([pAbc(tune, vAbc(tune))], null, 0, null, 1);
 export const openingBars = (tune) => pAbc(tune, first4(tune.abc));

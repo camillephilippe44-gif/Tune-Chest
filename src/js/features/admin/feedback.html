@@ -1,0 +1,90 @@
+<!-- Gabarits de la boîte à retours. -->
+
+<template id="feedback">
+  <div class="overlay admin-panel admin-feedback" data-ref="panel">
+    <div class="feedback-page">
+      <div class="row admin-title">
+        <b>💬 Un bug, une idée ?</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="row feedback-tabs" data-ref="tabs">
+        <button class="p" data-ref="writeTab">✏️ Écrire</button>
+        <button data-ref="listTab">📥 Tous les retours</button>
+      </div>
+      <div data-ref="form">
+        <p class="mut admin-text">
+          Quelque chose ne marche pas, te manque ou pourrait être plus simple ? Dis-le en quelques
+          lignes. Tous les messages sont lus.
+        </p>
+        <div class="row feedback-kinds" data-ref="kinds"></div>
+        <textarea
+          class="feedback-text"
+          rows="7"
+          maxlength="4000"
+          placeholder="Ex. : quand je touche ▶ dans une suite, le son se coupe au 2ᵉ morceau (sur iPhone)…"
+          data-ref="text"
+        ></textarea>
+        <p class="mut feedback-hint" data-ref="hint"></p>
+        <label class="mut feedback-name">
+          Ton prénom (facultatif)
+          <input maxlength="60" data-ref="name" />
+        </label>
+        <p class="mut feedback-details" data-ref="details"></p>
+        <button class="p feedback-send" data-ref="send">Envoyer</button>
+        <p class="mut feedback-message" data-ref="message"></p>
+      </div>
+      <div hidden data-ref="list"></div>
+    </div>
+  </div>
+</template>
+
+<template id="feedback-kind">
+  <button data-ref="kind"></button>
+</template>
+
+<template id="feedback-thanks">
+  <div class="feedback-thanks">
+    <div class="feedback-thanks-icon">🙏</div>
+    <b>Merci, c’est envoyé !</b>
+    <p class="mut">Ton message sera lu et pris en compte dans une prochaine version.</p>
+    <button class="p" data-ref="close">Fermer</button>
+    <button data-ref="writeAgain">Écrire autre chose</button>
+  </div>
+</template>
+
+<template id="feedback-list">
+  <div class="row feedback-filter">
+    <select data-ref="filter">
+      <option value="open">À traiter (nouveaux + vus)</option>
+      <option value="all">Tous</option>
+      <option value="bug">🐞 Bugs</option>
+      <option value="idee">💡 Idées</option>
+      <option value="autre">💬 Autres</option>
+    </select>
+    <button
+      class="p"
+      title="Copier ces retours pour les coller dans la conversation avec Claude"
+      data-ref="copy"
+    >
+      📋 Copier pour Claude
+    </button>
+  </div>
+  <p class="mut feedback-hint" data-ref="summary"></p>
+  <div data-ref="feedback"></div>
+</template>
+
+<template id="feedback-card">
+  <div class="card feedback-card" data-ref="card">
+    <div class="mut feedback-card-title">
+      <b>
+        <span data-ref="icon"></span>
+        <span class="notr" data-ref="author"></span>
+      </b>
+      <span data-ref="date"></span>
+      <span data-ref="version"></span>
+      <span data-ref="device"></span>
+      <select data-ref="status"></select>
+    </div>
+    <div class="feedback-body notr" data-ref="body"></div>
+  </div>
+</template>

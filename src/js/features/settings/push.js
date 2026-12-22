@@ -1,20 +1,151 @@
-/* Notifications push : prise en charge, abonnement (pushOn, pushOff), réglage (pushRow). Étape 7 : code déplacé tel quel depuis js/legacy/12-comptes-communaute.js, chargé juste après lui. */
-/* ===== notifications push ===== */
-const VAPID_PUB="BLQZH5ACsvT0V2Dr8c-ATrsOaXMv3PAqRjjJBzTHOI5LLYYSimCBCkRURx9LqK4ZYM1bIWB8vSnJ_uxlG8RktJ4";
-const b64u=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
-function pushSupport(){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);if(!("serviceWorker"in navigator)||!("PushManager"in window)||!("Notification"in window))return ios&&!isStand()?"ios-browser":"no";if(ios&&!isStand())return"ios-browser";return"ok"}
-async function pushSub(){try{const r=await Promise.race([navigator.serviceWorker.ready,new Promise(z=>setTimeout(()=>z(null),3000))]);return r?await r.pushManager.getSubscription():null}catch(e){return null}}
-async function pushOn(){const st=pushSupport();if(st==="ios-browser")throw new Error("Sur iPhone/iPad, les notifications ne marchent que dans l’appli installée sur l’écran d’accueil (pas dans Safari).");if(st!=="ok")throw new Error("Cet appareil ou ce navigateur ne gère pas les notifications.");
-const p=await Notification.requestPermission();if(p!=="granted")throw new Error(p==="denied"?"Notifications refusées. Pour les réactiver : Réglages de l’iPhone → Notifications → ReelMate.":"Notifications non autorisées.");
-const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});const j=s.toJSON(),c=cGet();
-await pushSave(JSON.stringify({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_id:c.uid,dev:cDev()}));return true}
-async function pushOff(){const s=await pushSub();if(s){try{await sbF("/rest/v1/push_subs?endpoint=eq."+encodeURIComponent(s.endpoint),{method:"DELETE",headers:{Prefer:"return=minimal"}},true)}catch(e){}try{await s.unsubscribe()}catch(e){}}}
-async function pushRow(el){const box=el.querySelector("#cpush");if(!box)return;const st=pushSupport(),s=st==="ok"?await pushSub():null,on=!!(s&&Notification.permission==="granted");
-box.innerHTML=`<div style="margin-top:10px;border-top:1px solid var(--bd);padding-top:8px"><div class="row" style="align-items:center;margin:0"><span style="flex:1 1 auto">🔔 Notifications sur cet appareil <span class="mut" style="font-size:var(--fs-s,12.5px)">${on?"· activées":""}</span></span><button id="cpbtn" class="${on?"":"p"}" style="flex:none">${on?"Désactiver":"Activer"}</button></div><p class="mut" style="font-size:var(--fs-s,12.5px);margin:4px 0 0">${st==="ios-browser"?"Sur iPhone/iPad : ouvre l’appli depuis son icône sur l’écran d’accueil pour activer les notifications.":"Un message, un morceau reçu ou une invitation s’affiche même appli fermée. À activer sur chaque appareil (téléphone, tablette…)."}</p></div>`;
-if(on){const tb=document.createElement("div");tb.className="row";tb.style.margin="6px 0 0";tb.innerHTML=`<button id="cptest" style="flex:none">🧪 Tester (s’envoyer une notification)</button><div id="cptres" style="flex:1 1 100%;font-size:var(--fs-m,13.5px);line-height:1.4;margin-top:6px;white-space:normal"></div>`;box.firstChild.appendChild(tb);box.querySelector("#cptest").onclick=async ev=>{const bt=ev.target;bt.disabled=true;const out=box.querySelector("#cptres"),say=m=>{bt.textContent="🧪 Tester (s’envoyer une notification)";if(out){out.textContent=m;out.style.padding="8px 10px";out.style.borderRadius="10px";out.style.background="color-mix(in srgb,var(--ac) 12%,var(--card))"}else alert(m)};if(out)out.textContent="";try{bt.textContent="⏳ Test en cours…";if(Notification.permission!=="granted"){say("🧪 Les notifications ne sont pas autorisées sur cet appareil : touche « Activer ».");bt.disabled=false;return}try{await pushResync(true)}catch(x){say("🧪 L’appareil n’a pas pu être enregistré pour ce compte : "+cErr(x)+". Il manque sans doute la mise à jour SQL « tune-chest-push-test.sql » (nouvelle version).");bt.disabled=false;return}const rid=await sbF("/rest/v1/rpc/tc_push_test",{method:"POST",body:"{}"},true);let r=null;for(let k=0;k<12&&!r;k++){await new Promise(z=>setTimeout(z,1000));try{r=await sbF("/rest/v1/rpc/tc_push_test_result",{method:"POST",body:JSON.stringify({rid})},true)}catch(x){}}
-if(!r)say("🧪 Le serveur n’a pas répondu en 12 s. L’appel est peut-être bloqué côté Supabase.");else if(r.status!==200)say("🧪 Erreur "+(r.status||"")+" de la fonction tc-push : "+(r.error||r.content||"")+(r.status===401?" → désactive « Verify JWT » sur la fonction tc-push dans Supabase.":r.status===404?" → la fonction tc-push n’est pas déployée.":""));else{let j={};try{j=JSON.parse(r.content)}catch(x){}const n=j.sent||0,er=(j.errors||[]).join(" ; ");if(j.gone&&j.gone.length){try{await sbF("/rest/v1/rpc/tc_push_gone",{method:"POST",body:JSON.stringify({eps:j.gone})},true)}catch(x){}}
-if(j.subs===undefined)say("🧪 La fonction tc-push est encore l’ancienne version"+(n?"":" (0 envoi)")+" : redéploie-la avec le nouveau code tc-push.ts, puis relance le fichier SQL « tune-chest-notifications-2.sql ».");
-else if(!j.subs)say("🧪 Aucun appareil abonné pour ce compte. Touche « Désactiver » puis « Activer » et réessaie.");
-else say(n?"🧪 Notification envoyée à "+n+" appareil"+(n>1?"s":"")+" sur "+j.subs+". Elle doit apparaître dans quelques secondes (verrouille l’écran si tu ne la vois pas)."+(er?" Appareils refusés : "+er:""):"🧪 "+j.subs+" appareil"+(j.subs>1?"s":"")+" trouvé"+(j.subs>1?"s":"")+", mais Apple a refusé l’envoi : "+(er||"raison inconnue")+(/403|BadJwt|Vapid/i.test(er)?" → les clés VAPID de la fonction ne correspondent pas à celles de l’appli.":/410|404/.test(er)?" → abonnement périmé, touche « Désactiver » puis « Activer ».":""))}}catch(x){say(/tc_push_test/.test(String(x&&x.message||x))||/404|PGRST202/.test(String(x&&x.message||x))?"🧪 Il manque la mise à jour SQL « tune-chest-push-test.sql » dans Supabase.":"Test impossible : "+cErr(x))}bt.disabled=false}}
-box.querySelector("#cpbtn").onclick=async e=>{e.target.disabled=true;try{if(on){await pushOff();toast("🔕 Notifications désactivées","",true)}else{await pushOn();toast("🔔 Notifications activées","Tu seras prévenu des messages, partages et invitations",true)}}catch(x){note(cErr(x))}pushRow(el)}}
-if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tc==="open-inbox"){tab="inb";try{show();topScroll()}catch(x){}inboxCheck()}});
+/** Notifications de cet appareil : autorisation, abonnement, renvoi régulier au serveur. */
+import { checkInbox, describeError, isInstalledApp, requestServer } from "../../shared/legacy.js";
+import { getAccount, getDeviceKind, openMessages } from "../../shared/legacy-account.js";
+import { readText, writeText } from "./local-settings.js";
+
+const PUBLIC_KEY =
+  "BLQZH5ACsvT0V2Dr8c-ATrsOaXMv3PAqRjjJBzTHOI5LLYYSimCBCkRURx9LqK4ZYM1bIWB8vSnJ_uxlG8RktJ4";
+const TABLE = "/rest/v1/push_subs";
+const REGISTERED_KEY = "tc_pushep";
+const WORKER_TIMEOUT_MS = 4000;
+const FIRST_CHECK_DELAY_MS = 6000;
+
+export const SUPPORTED = "ok";
+/** Sur iPhone et iPad, les notifications n'existent que dans l'appli installée. */
+export const NEEDS_INSTALLATION = "ios-browser";
+export const UNSUPPORTED = "no";
+
+export function getPushSupport() {
+  if (isAppleMobile() && !isInstalledApp()) return NEEDS_INSTALLATION;
+  const isSupported =
+    "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  return isSupported ? SUPPORTED : UNSUPPORTED;
+}
+
+/** Un iPad se présente comme un Mac, mais avec un écran tactile. */
+const isAppleMobile = () =>
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+export const isPushAllowed = () => Notification.permission === "granted";
+export async function isPushOn() {
+  if (getPushSupport() !== SUPPORTED || !isPushAllowed()) return false;
+  return Boolean(await getSubscription());
+}
+
+/** À appeler au moment du toucher : l'iPhone n'accepte pas la demande plus tard. */
+export async function enablePush() {
+  const support = getPushSupport();
+  if (support === NEEDS_INSTALLATION) {
+    throw new Error(
+      "Sur iPhone/iPad, les notifications ne marchent que dans l’appli installée " +
+        "sur l’écran d’accueil (pas dans Safari).",
+    );
+  }
+  if (support !== SUPPORTED) {
+    throw new Error("Cet appareil ou ce navigateur ne gère pas les notifications.");
+  }
+  const permission = await Notification.requestPermission();
+  if (permission === "denied") {
+    throw new Error(
+      "Notifications refusées. Pour les réactiver : " +
+        "Réglages de l’iPhone → Notifications → ReelMate.",
+    );
+  }
+  if (permission !== "granted") throw new Error("Notifications non autorisées.");
+  await registerDevice();
+}
+
+export async function disablePush() {
+  const subscription = await getSubscription();
+  if (!subscription) return;
+  try {
+    await requestServer(`${TABLE}?endpoint=eq.${encodeURIComponent(subscription.endpoint)}`, {
+      method: "DELETE",
+      headers: { Prefer: "return=minimal" },
+    });
+  } catch (error) {
+    console.warn("Abonnement non effacé du serveur", error);
+  }
+  writeText(REGISTERED_KEY, "");
+  await subscription.unsubscribe().catch(() => {});
+}
+
+/** Abonne l'appareil si besoin, et le déclare au serveur pour le compte utilisé. */
+export async function registerDevice() {
+  const registration = await navigator.serviceWorker.ready;
+  const subscription =
+    (await registration.pushManager.getSubscription()) ||
+    (await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: decodeKey(PUBLIC_KEY),
+    }));
+  const { endpoint, keys } = subscription.toJSON();
+  const { uid } = getAccount();
+  await saveSubscription({
+    endpoint,
+    p256dh: keys.p256dh,
+    auth: keys.auth,
+    user_id: uid,
+    dev: getDeviceKind(),
+  });
+  writeText(REGISTERED_KEY, `${endpoint}|${uid}`);
+}
+
+async function saveSubscription(subscription) {
+  const save = (conflict) =>
+    requestServer(`${TABLE}?on_conflict=${conflict}`, {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify(subscription),
+    });
+  try {
+    await save("endpoint,user_id");
+  } catch {
+    await save("endpoint");
+  }
+}
+
+/** Abonnement de l'appareil, ou `null`. N'attend pas un service worker absent. */
+async function getSubscription() {
+  if (!("serviceWorker" in navigator)) return null;
+  const timeout = new Promise((resolve) => setTimeout(resolve, WORKER_TIMEOUT_MS));
+  try {
+    const registration = await Promise.race([navigator.serviceWorker.ready, timeout]);
+    return (await registration?.pushManager.getSubscription()) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function decodeKey(base64Url) {
+  const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+  const padding = "=".repeat((4 - (base64.length % 4)) % 4);
+  return Uint8Array.from(atob(base64 + padding), (character) => character.charCodeAt(0));
+}
+
+export function startPushTasks() {
+  setTimeout(refreshRegistration, FIRST_CHECK_DELAY_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshRegistration();
+  });
+  navigator.serviceWorker?.addEventListener("message", (event) => {
+    if (event.data?.tc !== "open-inbox") return;
+    openMessages();
+    checkInbox();
+  });
+}
+
+/** L'iPhone change parfois l'abonnement : on le renvoie au serveur quand il n'est plus le même. */
+async function refreshRegistration() {
+  const account = getAccount();
+  if (getPushSupport() !== SUPPORTED || !isPushAllowed()) return;
+  if (!account?.uid || account.dead) return;
+  const endpoint = (await getSubscription())?.endpoint;
+  if (endpoint && readText(REGISTERED_KEY) === `${endpoint}|${account.uid}`) return;
+  try {
+    await registerDevice();
+  } catch (error) {
+    console.warn("Abonnement non renvoyé :", describeError(error));
+  }
+}

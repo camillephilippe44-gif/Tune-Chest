@@ -1,0 +1,32 @@
+/** Réglages : menu ⚙, compte, profils de l'appareil, notifications. */
+import { exposeToLegacy } from "../../shared/legacy.js";
+import { openAccountDialog } from "./account-dialog.js";
+import { publishAutomatically, startAccountTasks } from "./after-sign-in.js";
+import { createInvitationHtml, mountInvitationButtons } from "./invitation.js";
+import { mountMenu, showLanguage } from "./menu.js";
+import { cropPhoto } from "./photo-crop.js";
+import { showProfileButton } from "./profile-button.js";
+import { startPushTasks } from "./push.js";
+import { restoreFull } from "./restore.js";
+import { tidyCatalogue } from "./tidy-catalogue.js";
+import { openProfilesDialog } from "./profiles-dialog.js";
+
+// Anciens noms, utilisés par js/legacy/, js/features/community/ et js/features/band/.
+exposeToLegacy({
+  openAccount: openAccountDialog,
+  openProf: openProfilesDialog,
+  profLbl: showProfileButton,
+  invHtml: createInvitationHtml,
+  pubAuto: publishAutomatically,
+  menuMark: showLanguage,
+  cropPhoto,
+  restoreFull,
+});
+
+mountMenu();
+tidyCatalogue();
+showProfileButton();
+document.getElementById("prof").addEventListener("click", openProfilesDialog);
+mountInvitationButtons();
+startAccountTasks();
+startPushTasks();

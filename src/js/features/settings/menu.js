@@ -1,11 +1,142 @@
-/* Menu ⚙ et réglages : langue (setLang, menuMark), rubriques repliables, remise en forme des titres au démarrage, bouton du profil. Étape 7 : code déplacé tel quel depuis js/legacy/12-comptes-communaute.js, chargé juste après lui. */
-function setLang(l){if(l===LANG)return;try{localStorage.setItem(KEY+"_lang",l)}catch(e){}location.reload()}
-function menuMark(){$("lfr").textContent="Français";$("len").textContent="English";$("lfr").classList.toggle("on",LANG==="fr");$("len").classList.toggle("on",LANG==="en")}
-try{menuMark()}catch(e){}
-{const mn=$("menu"),bd=$("stgbd");document.body.appendChild(mn);document.body.appendChild(bd)}$("gear").onclick=e=>{e.stopPropagation();$("menu").hidden=!$("menu").hidden;if(!$("menu").hidden){try{const d=$("devnm");if(d&&document.activeElement!==d)d.value=devName()}catch(x){}try{const q=$("scnsel");if(q)q.value=scnAuto()?"1":"0"}catch(x){}try{const a=$("rqsel");if(a)a.value=recQ()}catch(x){}}};
-/* réglages : rubriques repliables, une ouverte à la fois */
-{const mn=document.getElementById("menu"),op=k=>{mn.querySelectorAll("[data-stg]").forEach(b=>{const on=b.dataset.stg===k;b.setAttribute("aria-expanded",on);mn.querySelector(`[data-stgb="${b.dataset.stg}"]`).hidden=!on});try{localStorage.setItem("tc_stgo",k||"")}catch(e){}};mn.addEventListener("click",e=>{const b=e.target.closest("[data-stg]");if(!b)return;e.stopPropagation();const k=b.dataset.stg;op(b.getAttribute("aria-expanded")==="true"?"":k);if(b.getAttribute("aria-expanded")==="true")setTimeout(()=>b.scrollIntoView({block:"nearest",behavior:"smooth"}),30)});try{op(localStorage.getItem("tc_stgo")||"")}catch(e){}}
-$("lfr").onclick=()=>{$("menu").hidden=true;setLang("fr")};$("len").onclick=()=>{$("menu").hidden=true;setLang("en")};
-document.addEventListener("click",e=>{if(!$("menu").contains(e.target))$("menu").hidden=true});$("stgx").onclick=()=>{$("menu").hidden=true};{const ps=$("platsel");try{ps.value=localStorage.getItem("tc_plat")||""}catch(e){}ps.onchange=()=>{try{localStorage.setItem("tc_plat",ps.value)}catch(e){}if(typeof list==="function")try{list()}catch(e){}}};$("prfopen").onclick=()=>{$("menu").hidden=true;openProf()};$("instopen").onclick=()=>{$("menu").hidden=true;navGo("inst")};$("fbopen").onclick=()=>{$("menu").hidden=true;fbOpen()};$("hlpopen").onclick=()=>{$("menu").hidden=true;openHelpScreen();try{scrollTo(0,0)}catch(e){}};$("gear").addEventListener("click",()=>{try{const c=cGet(),el=$("stgacc");if(el)el.textContent=c&&!c.dead?"Connecté"+(MEP&&MEP.p?" : "+MEP.p:"")+" · synchro, notifications":"Pas encore de compte : synchro en ligne et partage"}catch(e){}});
-let mig=0;S.tunes.forEach(t=>{const n=fixT(t.title||"");if(n&&n!==t.title){t.title=n;mig=1}});S.tunes.forEach(t=>{if(t.abc&&t.bars===undefined){Object.assign(t,stats(t.abc));mig=1}if(t.src===undefined){t.src=srcOf(t.abc||"","");mig=1}});if(mig)save();
-profLbl();$("prof").onclick=openProf;
+/** Menu ⚙ : ouverture, rubriques repliables, langue, et liens vers les autres écrans. */
+import {
+  goToTab,
+  openFeedback,
+  openHelp,
+  redrawTuneList,
+  scrollToTop,
+  getLanguage,
+} from "../../shared/legacy.js";
+import {
+  getAccount,
+  getDeviceName,
+  getKnownPseudo,
+  getRecordingQuality,
+  isAutoRecognitionOn,
+} from "../../shared/legacy-account.js";
+import { STORAGE } from "../../shared/legacy-profiles.js";
+import { openAccountDialog } from "./account-dialog.js";
+import { openProfilesDialog } from "./profiles-dialog.js";
+import { readText, writeText } from "./local-settings.js";
+
+const OPEN_SECTION_KEY = "tc_stgo";
+const LISTENING_PLATFORM_KEY = "tc_plat";
+const SCROLL_DELAY_MS = 30;
+
+const find = (id) => document.getElementById(id);
+const menu = find("menu");
+
+export function mountMenu() {
+  // Dans <body>, le menu passe au-dessus de tous les écrans.
+  document.body.append(menu, find("stgbd"));
+  find("gear").addEventListener("click", (event) => {
+    event.stopPropagation();
+    menu.hidden = !menu.hidden;
+    if (!menu.hidden) showCurrentValues();
+  });
+  find("stgx").addEventListener("click", closeMenu);
+  document.addEventListener("click", (event) => {
+    if (!menu.contains(event.target)) closeMenu();
+  });
+  mountSections();
+  mountLanguage();
+  mountListeningPlatform();
+  mountLinks();
+}
+
+function closeMenu() {
+  menu.hidden = true;
+}
+
+function showCurrentValues() {
+  const deviceName = find("devnm");
+  if (document.activeElement !== deviceName) deviceName.value = getDeviceName();
+  find("scnsel").value = isAutoRecognitionOn() ? "1" : "0";
+  find("rqsel").value = getRecordingQuality();
+  find("stgacc").textContent = describeAccount();
+}
+
+function describeAccount() {
+  const account = getAccount();
+  if (!account || account.dead) return "Pas encore de compte : synchro en ligne et partage";
+  const pseudo = getKnownPseudo();
+  return `Connecté${pseudo ? ` : ${pseudo}` : ""} · synchro, notifications`;
+}
+
+/** Une seule rubrique ouverte à la fois, la même en revenant dans les réglages. */
+function mountSections() {
+  menu.addEventListener("click", (event) => {
+    const header = event.target.closest("[data-stg]");
+    if (!header) return;
+    event.stopPropagation();
+    const wasOpen = header.getAttribute("aria-expanded") === "true";
+    openSection(wasOpen ? "" : header.dataset.stg);
+    if (wasOpen) return;
+    setTimeout(
+      () => header.scrollIntoView({ block: "nearest", behavior: "smooth" }),
+      SCROLL_DELAY_MS,
+    );
+  });
+  openSection(readText(OPEN_SECTION_KEY));
+}
+
+function openSection(name) {
+  for (const header of menu.querySelectorAll("[data-stg]")) {
+    const isOpen = header.dataset.stg === name;
+    header.setAttribute("aria-expanded", isOpen);
+    menu.querySelector(`[data-stgb="${header.dataset.stg}"]`).hidden = !isOpen;
+  }
+  writeText(OPEN_SECTION_KEY, name);
+}
+
+function mountLanguage() {
+  find("lfr").addEventListener("click", () => changeLanguage("fr"));
+  find("len").addEventListener("click", () => changeLanguage("en"));
+  showLanguage();
+}
+
+export function showLanguage() {
+  const buttons = [
+    { button: find("lfr"), language: "fr", label: "Français" },
+    { button: find("len"), language: "en", label: "English" },
+  ];
+  for (const { button, language, label } of buttons) {
+    button.textContent = label;
+    button.classList.toggle("on", getLanguage() === language);
+  }
+}
+
+function changeLanguage(language) {
+  closeMenu();
+  if (language === getLanguage()) return;
+  writeText(STORAGE.language, language);
+  location.reload();
+}
+
+function mountListeningPlatform() {
+  const select = find("platsel");
+  select.value = readText(LISTENING_PLATFORM_KEY);
+  select.addEventListener("change", () => {
+    writeText(LISTENING_PLATFORM_KEY, select.value);
+    redrawTuneList();
+  });
+}
+
+function mountLinks() {
+  const links = {
+    acopen: openAccountDialog,
+    prfopen: openProfilesDialog,
+    instopen: () => goToTab("inst"),
+    fbopen: openFeedback,
+    hlpopen() {
+      openHelp();
+      scrollToTop();
+    },
+  };
+  for (const [id, open] of Object.entries(links)) {
+    find(id).addEventListener("click", () => {
+      closeMenu();
+      open();
+    });
+  }
+}

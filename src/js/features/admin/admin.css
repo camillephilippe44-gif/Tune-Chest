@@ -1,0 +1,136 @@
+/* Administration et version de test */
+
+.beta-badge {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 2px);
+  left: 50%;
+  z-index: 300;
+  padding: 4px 7px;
+  border-radius: 9px;
+  background: #6b3fa0;
+  color: #fff;
+  font:
+    700 11px/1 system-ui,
+    sans-serif;
+  opacity: 0.85;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+#menu .version-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.admin-panel {
+  z-index: 250;
+  box-sizing: border-box;
+  padding: calc(12px + var(--st)) 12px calc(30px + env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* En dessous de 16 px, l'iPhone agrandit la page quand on touche un champ. */
+.admin-panel input,
+.admin-panel textarea {
+  color: var(--fg);
+  font-size: 16px;
+}
+
+.admin-title {
+  align-items: center;
+}
+
+.admin-title > b {
+  flex: 1 1 auto;
+  font-size: 18px;
+}
+
+.admin-title > button {
+  flex: none;
+}
+
+.admin-text {
+  font-size: var(--fs-m, 13.5px);
+}
+
+.admin-roles-help {
+  margin: -4px 0 8px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.admin-search {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.card.admin-member {
+  margin: 5px 0;
+  padding: 8px 10px;
+}
+
+.admin-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.admin-full-name {
+  font-size: var(--fs-m, 13.5px);
+}
+
+.admin-roles {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+}
+
+.admin-roles > button {
+  flex: none;
+  padding: 4px 9px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.admin-roles > .admin-blocked {
+  border-color: var(--danger);
+  background: #c0392b;
+}
+
+/* Journal des erreurs */
+.card.admin-error {
+  margin-bottom: 8px;
+}
+
+.admin-error > b {
+  word-break: break-word;
+}
+
+.admin-code {
+  font:
+    12px ui-monospace,
+    monospace;
+}
+
+.admin-details {
+  margin: 4px 0;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.admin-error pre {
+  max-height: 220px;
+  overflow: auto;
+  font-size: 11px;
+  white-space: pre-wrap;
+}
+
+.admin-occurrences {
+  font-size: var(--fs-s, 12.5px);
+  white-space: pre-line;
+}
+
+.admin-error > button {
+  margin-top: 6px;
+}

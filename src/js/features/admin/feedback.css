@@ -1,0 +1,126 @@
+/* Boîte à retours */
+
+.feedback-page {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.feedback-page > .admin-title {
+  margin-top: 0;
+}
+
+.feedback-tabs {
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+
+.feedback-tabs > button {
+  flex: 1;
+}
+
+.feedback-kinds,
+.feedback-filter {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.feedback-kinds > button {
+  flex: 1 1 auto;
+}
+
+.admin-panel .feedback-text {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.feedback-hint {
+  margin: 4px 0 0;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.feedback-name {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.feedback-name > input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 3px;
+}
+
+.feedback-details {
+  font-size: var(--fs-xs, 11.5px);
+}
+
+.feedback-send {
+  width: 100%;
+  padding: 10px;
+  font-size: 16px;
+}
+
+.feedback-message {
+  text-align: center;
+}
+
+.feedback-thanks {
+  padding: 30px 0;
+  text-align: center;
+}
+
+.feedback-thanks > button {
+  margin: 0 3px;
+}
+
+.feedback-thanks > b {
+  font-size: 17px;
+}
+
+.feedback-thanks > .feedback-thanks-icon {
+  font-size: 44px;
+}
+
+/* Tous les retours */
+.feedback-filter {
+  align-items: center;
+}
+
+.feedback-filter > select {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+.feedback-filter > button {
+  flex: none;
+}
+
+.card.feedback-card {
+  margin: 6px 0;
+  padding: 8px 10px;
+}
+
+.feedback-card-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.feedback-card-title > b {
+  color: var(--fg);
+}
+
+.feedback-card-title > select {
+  width: auto;
+  margin-left: auto;
+  padding: 2px 4px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.feedback-body {
+  margin-top: 4px;
+  white-space: pre-wrap;
+}

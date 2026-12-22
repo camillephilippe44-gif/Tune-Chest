@@ -1,0 +1,156 @@
+<!-- Gabarits des fenêtres de l'onglet Ajouter. -->
+
+<template id="new-tune">
+  <div class="overlay sheet-backdrop add-new-tune" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>✍ Nouveau morceau</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="row">
+        <input placeholder="Titre du morceau" autocomplete="off" data-ref="title" />
+      </div>
+      <div class="row">
+        <select class="add-rhythm" data-ref="rhythm"></select>
+        <select class="add-key" data-ref="key"></select>
+      </div>
+      <p class="mut">
+        La partition commence vide. Choisis une durée, puis joue les notes sur le petit clavier 🎹 :
+        elles s’ajoutent l’une après l’autre, et les barres de mesure se placent toutes seules.
+      </p>
+      <div class="row">
+        <button class="p" data-ref="open">Ouvrir l’éditeur de partition</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="melody">
+  <div class="overlay sheet-backdrop add-dialog add-melody" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>🎹 Chercher par la mélodie</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut add-intro">
+        Tape ou joue au clavier les premières notes que tu as en tête (une dizaine suffit). La
+        tonalité n’a pas d’importance : l’appli compare les intervalles. Minuscules = octave du haut
+        (d e f…), F# ou ^F pour un dièse.
+      </p>
+      <input
+        class="add-notes"
+        placeholder="ex : D F# A F# d F# A F#"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        data-ref="notes"
+      />
+      <div class="add-keyboard" data-ref="keyboard">
+        <button data-note="#" title="Dièse sur la note précédente">♯</button>
+        <button data-note="⌫" title="Effacer la dernière note">⌫</button>
+      </div>
+      <div class="row add-search">
+        <select data-ref="rhythm">
+          <option value="">Tous les rythmes</option>
+        </select>
+        <button class="p" data-ref="search">🔎 Chercher</button>
+      </div>
+      <p class="mut add-status" data-ref="status"></p>
+      <div data-ref="results"></div>
+    </div>
+  </div>
+</template>
+
+<template id="low-key">
+  <button data-ref="key"><span data-ref="name"></span></button>
+</template>
+
+<template id="high-key">
+  <button data-ref="key">
+    <span data-ref="name"></span>
+    <sup>8</sup>
+  </button>
+</template>
+
+<template id="melody-result">
+  <div class="card add-result">
+    <div class="add-result-text">
+      <b data-ref="title"></b>
+      <div class="mut" data-ref="details"></div>
+    </div>
+    <button class="add-play" aria-label="Écouter" data-ref="play">▶</button>
+    <span class="add-actions" data-ref="actions"></span>
+  </div>
+</template>
+
+<template id="melody-open">
+  <button data-ref="open">Ouvrir</button>
+</template>
+
+<template id="melody-add">
+  <button class="p" aria-label="Ajouter au catalogue" data-ref="add">＋</button>
+  <button title="À apprendre" data-ref="learn">📚</button>
+</template>
+
+<template id="melody-added">
+  <span class="mut">✓</span>
+</template>
+
+<template id="the-session">
+  <div class="overlay sheet-backdrop add-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>🌐 Importer depuis The Session</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut add-intro">
+        Récupère le carnet (tunebook) et les suites de ton compte thesession.org. Les morceaux que
+        tu as déjà ne sont pas dupliqués.
+      </p>
+      <div class="row add-search">
+        <input
+          placeholder="Ton pseudo ou ton numéro de membre The Session"
+          autocomplete="off"
+          data-ref="member"
+        />
+        <button class="p" data-ref="search">Chercher</button>
+      </div>
+      <div data-ref="content"></div>
+    </div>
+  </div>
+</template>
+
+<template id="the-session-member">
+  <button class="add-member" data-ref="member">
+    👤
+    <b class="notr" data-ref="name"></b>
+  </button>
+</template>
+
+<template id="the-session-choice">
+  <div class="card add-choice">
+    <b>
+      👤
+      <span class="notr" data-ref="name"></span>
+    </b>
+    <label>
+      <input type="checkbox" checked data-ref="withTunebook" />
+      Son carnet (tunebook)
+    </label>
+    <label>
+      <input type="checkbox" checked data-ref="withSets" />
+      Ses suites
+    </label>
+    <div class="row add-search">
+      <span class="mut">Ajouter comme</span>
+      <select data-ref="destination">
+        <option value="known">Morceaux que je connais</option>
+        <option value="learn">📚 À apprendre</option>
+      </select>
+    </div>
+    <div class="row">
+      <button class="p" data-ref="import">📥 Importer</button>
+    </div>
+    <p class="mut add-status" data-ref="status"></p>
+  </div>
+</template>

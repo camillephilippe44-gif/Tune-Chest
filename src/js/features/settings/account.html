@@ -1,0 +1,263 @@
+<!-- Gabarits du compte. Les id et data-inv sont lus par js/legacy/ et js/features/community/. -->
+
+<template id="account-dialog">
+  <div class="overlay sheet-backdrop account-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>👤 Compte</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div data-ref="content"></div>
+    </div>
+  </div>
+</template>
+
+<template id="sign-in">
+  <b>
+    ☁️ Ton compte ReelMate
+    <span class="mut account-profile" data-ref="profile"></span>
+  </b>
+  <p class="mut">
+    Crée ton compte avec ton email : tu peux envoyer des morceaux et des suites aux autres
+    musiciens, et ton catalogue (tous les profils, suites, grilles, réglages) est alors sauvegardé
+    automatiquement en ligne. Si ton téléphone lâche, tu te reconnectes sur le nouveau et tout
+    revient. Pas de mot de passe : tu reçois un code par email à chaque connexion.
+  </p>
+  <p class="mut" data-ref="otherAddress">
+    Utilise une adresse différente de celle de ton compte principal. Avec Gmail, ajoute « +prénom »
+    avant le @ : le message arrive quand même dans ta boîte.
+  </p>
+  <p class="mut account-warning" data-ref="expired">Ta session a expiré : reconnecte-toi.</p>
+  <div class="row">
+    <input
+      class="account-wide"
+      type="email"
+      inputmode="email"
+      autocomplete="email"
+      autocapitalize="none"
+      spellcheck="false"
+      placeholder="ton.email@exemple.com"
+      data-ref="email"
+    />
+    <button class="p" data-ref="send">📩 Recevoir un code</button>
+  </div>
+  <div data-ref="codeForm"></div>
+  <p class="mut account-message" data-ref="message"></p>
+</template>
+
+<template id="sign-in-code">
+  <div class="row">
+    <input
+      class="account-code"
+      inputmode="numeric"
+      autocomplete="one-time-code"
+      maxlength="10"
+      placeholder="Code reçu"
+      data-ref="code"
+    />
+    <button class="p" data-ref="confirm">Se connecter</button>
+  </div>
+  <p class="mut account-details" data-ref="sent"></p>
+</template>
+
+<template id="account">
+  <b>
+    ☁️ Mon compte
+    <span class="mut account-profile" data-ref="profile"></span>
+  </b>
+  <p class="mut account-email">
+    Connecté :
+    <b class="notr" data-ref="email"></b>
+  </p>
+  <label class="mut account-option">
+    <input type="checkbox" class="sw" data-ref="sync" />
+    🔄 Synchroniser tous mes appareils connectés à ce compte (téléphone, tablette, ordinateur)
+  </label>
+  <p class="mut account-hint">
+    <span data-ref="syncState"></span>
+    <span class="account-warning" data-ref="syncError"></span>
+  </p>
+  <label class="mut account-option">
+    <input type="checkbox" class="sw" data-ref="auto" />
+    Sauvegarder automatiquement en ligne quand je modifie quelque chose
+  </label>
+  <label class="mut account-option">
+    <input type="checkbox" class="sw" data-ref="presence" />
+    🟢 Montrer aux autres musiciens quand je suis connecté
+  </label>
+  <p class="mut account-hint">
+    Désactivé, personne ne voit si tu es en ligne (tu vois quand même les musiciens qui le
+    partagent). Rien n’est enregistré : seulement « en ligne maintenant ».
+  </p>
+  <p class="mut account-details">
+    <span data-ref="lastBackup"></span>
+    <span class="account-warning account-line" data-ref="backupError"></span>
+  </p>
+  <div class="row">
+    <button class="p" data-ref="backUpNow">☁️ Sauvegarder maintenant</button>
+    <button data-ref="showBackups">☁️ Mes sauvegardes en ligne</button>
+  </div>
+  <div data-ref="backups"></div>
+  <div data-ref="profileForm"></div>
+  <div data-ref="push"></div>
+  <div id="cpub"></div>
+  <div id="cblk"></div>
+  <div class="row">
+    <button class="account-button" data-ref="signOut">Se déconnecter</button>
+  </div>
+  <p class="mut account-message" data-ref="message"></p>
+</template>
+
+<template id="backups-loading">
+  <p class="mut">Chargement…</p>
+</template>
+
+<template id="no-backup">
+  <p class="mut">Aucune sauvegarde en ligne pour l’instant.</p>
+</template>
+
+<template id="backups-title">
+  <p class="mut account-details">Les 10 dernières, plus une par jour sur 30 jours :</p>
+</template>
+
+<template id="backup">
+  <div class="row account-backup">
+    <span class="mut" data-ref="description"></span>
+    <button data-ref="restore">Restaurer</button>
+  </div>
+</template>
+
+<template id="profile-form">
+  <div class="account-photo">
+    <span data-ref="photo"></span>
+    <div class="account-photo-buttons" data-ref="photoButtons">
+      <button data-ref="choosePhoto">📷 Ma photo</button>
+      <button data-ref="removePhoto">Retirer</button>
+    </div>
+    <span class="mut account-small" data-ref="photoNeedsPseudo">
+      Choisis d’abord un pseudo pour ajouter ta photo.
+    </span>
+  </div>
+  <div class="row account-names">
+    <input placeholder="Nom" maxlength="40" autocapitalize="words" data-ref="lastName" />
+    <input placeholder="Prénom" maxlength="40" autocapitalize="words" data-ref="firstName" />
+  </div>
+  <div class="mut account-tiny">
+    Prénom et nom aident les autres à te retrouver, même sans connaître ton pseudo.
+  </div>
+  <div class="row account-instruments">
+    <input
+      class="account-wide"
+      list="account-instruments"
+      placeholder="Instrument(s) joué(s) : ex. Violon, Tin whistle"
+      maxlength="80"
+      autocapitalize="sentences"
+      data-ref="instruments"
+    />
+    <datalist id="account-instruments">
+      <option value="Violon"></option>
+      <option value="Flûte"></option>
+      <option value="Tin whistle"></option>
+      <option value="Low whistle"></option>
+      <option value="Uilleann pipes"></option>
+      <option value="Accordéon"></option>
+      <option value="Concertina"></option>
+      <option value="Mélodéon"></option>
+      <option value="Banjo"></option>
+      <option value="Mandoline"></option>
+      <option value="Bouzouki"></option>
+      <option value="Guitare"></option>
+      <option value="Bodhrán"></option>
+      <option value="Harpe"></option>
+      <option value="Piano"></option>
+      <option value="Contrebasse"></option>
+      <option value="Chant"></option>
+      <option value="Cornemuse"></option>
+      <option value="Harmonica"></option>
+    </datalist>
+  </div>
+  <div class="mut account-tiny">Sépare plusieurs instruments par des virgules.</div>
+  <div class="mut account-pseudo-label" data-ref="pseudoLabel">
+    👤 Ton pseudo pour recevoir des morceaux et des suites
+  </div>
+  <div class="row account-pseudo">
+    <input
+      class="account-wide"
+      placeholder="ex. Camille"
+      maxlength="30"
+      autocapitalize="words"
+      data-ref="pseudo"
+    />
+    <button data-ref="savePseudo"></button>
+  </div>
+  <div class="row">
+    <button data-ref="messages"></button>
+  </div>
+</template>
+
+<template id="identity">
+  <div class="overlay identity-dialog" data-ref="dialog">
+    <div class="identity-card">
+      <b class="identity-title">👤 Qui es-tu ?</b>
+      <p class="mut identity-intro" data-ref="introAgain">
+        Ajoute ton nom et ton prénom : les autres musiciens sauront tout de suite qui tu es.
+      </p>
+      <p class="mut identity-intro" data-ref="introNew">
+        C’est ce que verront les autres musiciens de ReelMate. Tu pourras le modifier dans ⚙ → 👤
+        Compte.
+      </p>
+      <label class="mut">
+        Nom
+        <input
+          maxlength="40"
+          autocapitalize="words"
+          autocomplete="family-name"
+          data-ref="lastName"
+        />
+      </label>
+      <label class="mut">
+        Prénom
+        <input
+          maxlength="40"
+          autocapitalize="words"
+          autocomplete="given-name"
+          data-ref="firstName"
+        />
+      </label>
+      <label class="mut">
+        Pseudo
+        <input maxlength="30" autocapitalize="words" placeholder="ex. Camille" data-ref="pseudo" />
+      </label>
+      <div class="mut account-small">
+        Le pseudo sert à t’envoyer des morceaux et des suites. Laisse-le vide pour utiliser ton
+        prénom et ton nom.
+      </div>
+      <p class="identity-message" data-ref="message"></p>
+      <div class="row identity-buttons">
+        <button data-ref="later">Plus tard</button>
+        <button class="p" data-ref="save">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="session-expired">
+  <div class="card invitation-expired" id="invban" data-ref="banner">
+    <span>⚠️ Ta connexion au compte a expiré : sauvegarde et synchro en pause.</span>
+    <button class="p" data-inv="go">Se reconnecter</button>
+  </div>
+</template>
+
+<template id="invitation">
+  <div class="card" id="invban" data-ref="banner">
+    <b>☁️ Crée ton compte ReelMate</b>
+    <p class="mut invitation-text">
+      Sauvegarde automatique en ligne (rien de perdu si ton téléphone lâche) et envoi de morceaux
+      directement aux autres musiciens. Juste ton email, sans mot de passe.
+    </p>
+    <div class="row">
+      <button class="p" data-inv="go">👤 Créer mon compte</button>
+      <button class="account-button" data-inv="later">Plus tard</button>
+    </div>
+  </div>
+</template>

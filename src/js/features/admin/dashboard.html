@@ -1,0 +1,126 @@
+<!-- Gabarits du tableau de bord. -->
+
+<template id="dashboard">
+  <div class="overlay admin-panel admin-dashboard" data-ref="panel">
+    <div class="row admin-title">
+      <b>📊 Tableau de bord</b>
+      <button data-ref="refresh">↻ Actualiser</button>
+      <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+    </div>
+    <p class="mut admin-text">
+      Un appareil compte une fois par jour. Les utilisateurs peuvent désactiver l’envoi dans les
+      réglages.
+    </p>
+    <div data-ref="statistics"></div>
+  </div>
+</template>
+
+<template id="statistics">
+  <h4>Appareils actifs</h4>
+  <div class="dashboard-tiles">
+    <div>
+      <b data-ref="devicesToday"></b>
+      <small>aujourd’hui</small>
+    </div>
+    <div>
+      <b data-ref="devicesWeek"></b>
+      <small>sur 7 jours</small>
+    </div>
+    <div>
+      <b data-ref="devicesMonth"></b>
+      <small>sur 30 jours</small>
+    </div>
+    <div>
+      <b data-ref="newDevices"></b>
+      <small>nouveaux appareils (7 j)</small>
+    </div>
+  </div>
+  <h4>Comptes</h4>
+  <div class="dashboard-tiles">
+    <div>
+      <b data-ref="accounts"></b>
+      <small>comptes au total</small>
+    </div>
+    <div>
+      <b data-ref="accountsWeek"></b>
+      <small>créés sur 7 jours</small>
+    </div>
+    <div>
+      <b data-ref="accountsMonth"></b>
+      <small>créés sur 30 jours</small>
+    </div>
+    <div>
+      <b data-ref="signedInWeek"></b>
+      <small>connectés sur 7 jours</small>
+    </div>
+  </div>
+  <h4>Appareils actifs par jour (30 jours)</h4>
+  <div class="dashboard-days" data-ref="days"></div>
+  <div class="mut dashboard-dates">
+    <span data-ref="firstDay"></span>
+    <span data-ref="lastDay"></span>
+  </div>
+  <h4>Écrans les plus ouverts (30 jours)</h4>
+  <div data-ref="screens"></div>
+  <h4>Versions (7 jours)</h4>
+  <div data-ref="versions"></div>
+  <h4>Type d’appareil (30 jours)</h4>
+  <div data-ref="devices"></div>
+  <h4>Espaces (7 jours)</h4>
+  <div data-ref="spaces"></div>
+  <h4>Langue (30 jours)</h4>
+  <div data-ref="languages"></div>
+  <h4>Installée sur l’écran d’accueil (7 jours)</h4>
+  <div data-ref="installations"></div>
+  <h4>Communauté</h4>
+  <div class="dashboard-tiles">
+    <div>
+      <b data-ref="publicCatalogues"></b>
+      <small>catalogues publics</small>
+    </div>
+    <div>
+      <b data-ref="messages"></b>
+      <small>messages (30 j)</small>
+    </div>
+    <div>
+      <b data-ref="shares"></b>
+      <small>partages (30 j)</small>
+    </div>
+    <div>
+      <b data-ref="sessions"></b>
+      <small>sessions</small>
+    </div>
+  </div>
+  <h4>À traiter</h4>
+  <div class="dashboard-tiles">
+    <div>
+      <b data-ref="newFeedback"></b>
+      <small>retours non lus</small>
+    </div>
+    <div class="dashboard-link" data-ref="openErrors">
+      <b data-ref="recentErrors"></b>
+      <small>erreurs (7 j) ›</small>
+    </div>
+  </div>
+  <h4>Derniers comptes actifs (30 jours)</h4>
+  <div data-ref="recent"></div>
+</template>
+
+<template id="day">
+  <i data-ref="day"></i>
+</template>
+
+<template id="bar">
+  <div class="dashboard-bar">
+    <span data-ref="label"></span>
+    <i data-ref="bar"></i>
+    <b data-ref="count"></b>
+  </div>
+</template>
+
+<template id="recent-account">
+  <div class="dashboard-bar dashboard-account">
+    <span class="notr" data-ref="pseudo"></span>
+    <small class="mut" data-ref="details"></small>
+  </div>
+</template>

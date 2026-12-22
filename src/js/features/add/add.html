@@ -1,0 +1,138 @@
+<!-- Gabarits de l'onglet Ajouter. Les id sont lus par la recherche (js/legacy/08 et 09). -->
+
+<template id="screen">
+  <div class="srow">
+    <span class="sq">
+      <input
+        id="st"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        data-ref="search"
+      />
+    </span>
+    <button class="fbtn" data-ref="filterButton"></button>
+  </div>
+  <div class="fpan" data-ref="filterPanel">
+    <div class="row add-kind">
+      <select aria-label="Chercher dans" data-ref="kind">
+        <option value="">🔎 Tout</option>
+        <option value="t">🎵 Morceaux</option>
+        <option value="a">🎤 Artistes</option>
+        <option value="d">💿 Disques</option>
+      </select>
+    </div>
+    <div id="sflt" data-ref="tuneFilters"></div>
+    <div id="sfw"></div>
+  </div>
+  <div id="sdisc" data-ref="discs"></div>
+  <div id="sres2" data-ref="results"></div>
+  <div class="lbar add-web">
+    <a class="lnk" target="_blank" rel="noopener" href="https://thesession.org/tunes/search">
+      Chercher sur le web ↗
+    </a>
+  </div>
+  <div class="mut add-heading">Autres façons d’ajouter</div>
+  <button class="add-way" data-ref="newTune">
+    ✍ Créer un morceau
+    <span class="mut">· partition vierge</span>
+  </button>
+  <button class="add-way" data-ref="newGrid">
+    🎸 Commencer par la grille d’accords
+    <span class="mut">· en répétition, la partition viendra plus tard</span>
+  </button>
+  <button class="add-way" data-ref="theSession">
+    🌐 Importer mon carnet The Session
+    <span class="mut">· morceaux et suites de ton compte thesession.org</span>
+  </button>
+  <button class="add-way" data-ref="melody">
+    🎹 Chercher par la mélodie
+    <span class="mut">· tape quelques notes, l’appli retrouve le morceau</span>
+  </button>
+  <button class="add-way" data-ref="recording">
+    🎙 Créer un morceau à partir d’un enregistrement
+    <span class="mut">· joue-le, il devient une partition</span>
+  </button>
+  <details class="more">
+    <summary>📋 Coller un ABC ou importer un fichier</summary>
+    <div class="card">
+      <p class="mut">
+        Pas de résultat ? Tape le titre ci-dessus, laisse la zone ABC vide et ajoute-le sans
+        partition.
+      </p>
+      <textarea
+        placeholder="X:1&#10;T:Titre&#10;R:reel&#10;M:4/4&#10;L:1/8&#10;K:Dmaj&#10;..."
+        data-ref="abc"
+      ></textarea>
+      <details class="card add-links">
+        <summary><b>🔗 Importer une liste de morceaux The Session</b></summary>
+        <p class="mut">
+          Colle ici des liens thesession.org (un par ligne, ou une colonne copiée depuis un
+          tableur), ou le lien d’un onglet Google Sheets partagé. Les partitions viennent de la base
+          The Session de l’appli : tout est importé d’un coup.
+        </p>
+        <textarea
+          placeholder="https://thesession.org/tunes/1155&#10;…  ou  https://docs.google.com/spreadsheets/d/…"
+          data-ref="links"
+        ></textarea>
+        <label class="mut add-check">
+          <input type="checkbox" data-ref="linksToLearn" />
+          Les mettre dans « 📚 À apprendre »
+        </label>
+        <div class="row">
+          <button class="p" data-ref="importLinks">📥 Importer tous ces morceaux</button>
+        </div>
+        <div class="mut" data-ref="linksReport"></div>
+      </details>
+      <div class="row">
+        <label class="mut">
+          Ou importer des fichiers : .abc (export « Email all tunes » de TunePal) ou partitions
+          MuseScore exportées en MusicXML (.mxl, .musicxml)
+          <br />
+          <input
+            type="file"
+            multiple
+            accept=".abc,.txt,.mxl,.musicxml,.xml,.mscz,text/plain,
+              application/vnd.recordare.musicxml,application/vnd.recordare.musicxml+xml"
+            data-ref="files"
+          />
+        </label>
+      </div>
+      <details class="mut add-musescore">
+        <summary>Depuis MuseScore, comment faire ?</summary>
+        Dans MuseScore :
+        <b>Fichier → Exporter… → MusicXML</b>
+        (compressé .mxl ou non compressé .musicxml), puis importe le fichier ici. Tu peux en choisir
+        plusieurs d’un coup. Seule la mélodie (1re portée, 1re voix) et les accords chiffrés sont
+        repris ; vérifie la partition après l’import avec 🛠 Corriger.
+      </details>
+      <div class="row">
+        <select data-ref="rhythm">
+          <option value="?">Rythme (si pas d’ABC)</option>
+        </select>
+        <label class="mut add-learn">
+          <input type="checkbox" data-ref="isToLearn" />
+          📚 À apprendre
+        </label>
+      </div>
+      <div class="row">
+        <button class="p" data-ref="add">Ajouter au catalogue</button>
+        <button data-ref="example">Charger un exemple</button>
+      </div>
+    </div>
+  </details>
+</template>
+
+<template id="links-report">
+  <div>
+    ✅
+    <b data-ref="count"></b>
+    <span data-ref="added"></span>
+  </div>
+  <div data-ref="known"></div>
+  <div data-ref="missing"></div>
+</template>
+
+<template id="message">
+  <p class="mut" data-ref="text"></p>
+</template>

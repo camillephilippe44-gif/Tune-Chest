@@ -1,0 +1,243 @@
+/* Compte, invitation, notifications */
+
+.account-dialog {
+  z-index: 60;
+}
+
+/* En dessous de 16 px, l'iPhone agrandit la page quand on touche un champ. */
+.account-dialog input,
+.identity-card input {
+  color: var(--fg);
+  font-size: 16px;
+}
+
+.account-profile {
+  font-weight: 400;
+}
+
+.account-warning {
+  color: var(--ac);
+}
+
+.row > .account-wide {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.row > .account-wide + button,
+.row > .account-code + button,
+.row > .account-button {
+  flex: none;
+}
+
+.account-dialog .account-code {
+  flex: 1 1 110px;
+  min-width: 0;
+  font-size: 18px;
+  letter-spacing: 0.2em;
+}
+
+.account-message {
+  min-height: 16px;
+}
+
+.account-details {
+  font-size: var(--fs-m, 13.5px);
+}
+
+.account-small {
+  font-size: var(--fs-s, 12.5px);
+}
+
+.account-tiny {
+  font-size: var(--fs-xs, 11.5px);
+}
+
+.account-line {
+  display: block;
+}
+
+.account-email {
+  margin: 4px 0;
+}
+
+.account-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.account-option > input {
+  flex: none;
+  margin: 0;
+}
+
+.account-hint {
+  margin: 0 0 0 28px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.account-backup {
+  align-items: center;
+  margin: 3px 0;
+}
+
+.account-backup > span {
+  flex: 1 1 auto;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.account-backup > button {
+  flex: none;
+  padding: 3px 10px;
+}
+
+/* Profil public */
+.account-photo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.account-photo-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.account-photo-buttons > button {
+  flex: none;
+  padding: 4px 12px;
+}
+
+.account-names {
+  margin-top: 8px;
+}
+
+.account-names > input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.account-instruments {
+  margin-top: 6px;
+}
+
+.account-pseudo-label {
+  margin-top: 8px;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.account-pseudo {
+  margin-top: 4px;
+}
+
+/* « Qui es-tu ? » */
+.identity-dialog {
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 16px;
+  background: rgb(0 0 0 / 55%);
+}
+
+.identity-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 16px 14px;
+  border-radius: 16px;
+  background: var(--bg);
+  box-shadow: 0 6px 30px rgb(0 0 0 / 35%);
+  color: var(--fg);
+}
+
+.identity-title {
+  font-size: 17px;
+}
+
+.identity-intro {
+  margin: 6px 0 10px;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.identity-card > label {
+  font-size: var(--fs-m, 13.5px);
+}
+
+.identity-card input {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 2px 0 8px;
+}
+
+.identity-message {
+  min-height: 18px;
+  margin: 6px 0;
+  color: var(--danger);
+  font-size: var(--fs-m, 13.5px);
+}
+
+.identity-buttons {
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.identity-buttons > button {
+  flex: none;
+}
+
+/* Bandeaux en haut de Mes morceaux */
+.invitation-expired {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.invitation-expired > span {
+  flex: 1 1 auto;
+}
+
+.invitation-expired > button {
+  flex: none;
+}
+
+.invitation-text {
+  margin: 4px 0;
+}
+
+/* Notifications */
+.push {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bd);
+}
+
+.push-title {
+  align-items: center;
+  margin: 0;
+}
+
+.push-title > span {
+  flex: 1 1 auto;
+}
+
+.push-title > button {
+  flex: none;
+}
+
+.push > p {
+  margin: 4px 0 6px;
+}
+
+.push-result {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ac) 12%, var(--card));
+  font-size: var(--fs-m, 13.5px);
+  line-height: 1.4;
+}

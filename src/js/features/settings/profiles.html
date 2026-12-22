@@ -1,0 +1,93 @@
+<!-- Gabarits des profils et du recadrage de photo. -->
+
+<template id="profile-button">
+  <span data-ref="icon">👤</span>
+  <span class="profile-button-name notr" data-ref="name"></span>
+  <span class="profile-button-key" data-ref="ownAccount"></span>
+</template>
+
+<template id="profile-photo">
+  <img class="profile-photo" alt="" data-ref="photo" />
+</template>
+
+<template id="no-profile-photo">
+  <span class="profile-photo" data-ref="photo">👤</span>
+</template>
+
+<template id="profiles">
+  <div class="overlay sheet-backdrop profiles-dialog" data-ref="dialog">
+    <div class="sheet profiles-sheet">
+      <div class="stg-h">
+        <b>👥 Profils</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut profiles-intro">
+        Chaque profil a son propre catalogue, ses suites et ses notes. Touche un profil pour passer
+        dessus, ou sa photo pour la changer.
+      </p>
+      <div class="stg-l">Sur cet appareil</div>
+      <div class="stg-g" data-ref="profiles"></div>
+      <div class="stg-l">Nouveau profil</div>
+      <div class="stg-g">
+        <div class="stg-r">
+          <i>＋</i>
+          <input
+            class="profiles-new-name"
+            placeholder="Prénom ou nom du profil"
+            data-ref="newName"
+          />
+          <button class="p profiles-create" data-ref="create">Créer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="profile">
+  <div class="stg-r profile">
+    <button class="profile-change-photo" aria-label="Changer la photo" data-ref="changePhoto">
+      <span class="profile-camera">📷</span>
+    </button>
+    <button class="profile-select" data-ref="select">
+      <b class="notr" data-ref="name"></b>
+      <small data-ref="details"></small>
+    </button>
+    <span class="profile-current" data-ref="current">Actif</span>
+    <button class="profile-more" aria-label="Options" data-ref="options">⋯</button>
+  </div>
+</template>
+
+<template id="profile-options">
+  <div class="profile-options">
+    <button data-ref="rename">✏️ Renommer</button>
+    <button data-ref="separate">🔑 Lui donner son propre compte</button>
+    <button data-ref="reattach">↩️ Revenir sous mon compte</button>
+    <button class="profile-delete" data-ref="delete">🗑 Supprimer</button>
+  </div>
+</template>
+
+<template id="photo-crop">
+  <div class="overlay crop-dialog" data-ref="dialog">
+    <div class="crop-card">
+      <b>Recadrer la photo</b>
+      <p class="mut crop-intro">
+        Fais glisser la photo, et zoome avec le curseur ou avec deux doigts.
+      </p>
+      <div class="crop-frame" data-ref="frame"></div>
+      <input
+        class="crop-zoom"
+        type="range"
+        min="1"
+        max="4"
+        step="0.01"
+        value="1"
+        aria-label="Zoom"
+        data-ref="zoom"
+      />
+      <div class="row">
+        <button data-ref="cancel">Annuler</button>
+        <button class="p" data-ref="confirm">Valider</button>
+      </div>
+    </div>
+  </div>
+</template>

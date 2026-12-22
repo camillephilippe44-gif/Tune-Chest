@@ -189,10 +189,10 @@ setInterval(()=>{if(!document.hidden&&syOn())syncNow()},60000);
 document.addEventListener("visibilitychange",()=>{if(!syOn())return;if(document.hidden){if(SYT)syncNow()}else{syncNow();if(SYDIRTY){SYDIRTY=false;try{nav();show()}catch(e){}}}});
 document.addEventListener("click",e=>{try{const ae=document.activeElement,t=e.target;if(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&!/^(range|checkbox|radio)$/.test(ae.type)&&t!==ae&&t.closest&&t.closest("#v")&&!t.closest("input,textarea,select,label")){const c1=ae.closest(".card");if(!c1||c1!==t.closest(".card"))ae.blur()}}catch(x){}},true);
 document.addEventListener("click",()=>{if(SYDIRTY&&!document.querySelector('[style*="inset:0"],[style*="inset: 0"],.overlay')){SYDIRTY=false;setTimeout(()=>{try{nav();show()}catch(e){}},0)}},true);
-async function syncEnable(el){const c=cGet();if(!c)return;let remote=null;try{const rr=await sbF("/rest/v1/sync_state?select=rev,data",{},true);remote=rr&&rr[0]||null}catch(e){note(cErr(e));return false}
+async function syncEnable(){const c=cGet();if(!c)return;let remote=null;try{const rr=await sbF("/rest/v1/sync_state?select=rev,data",{},true);remote=rr&&rr[0]||null}catch(e){note(cErr(e));return false}
 const nloc=syncDoc().profiles.reduce((a,p)=>a+(((syncDoc().data[p.id]||{}).tunes)||[]).length,0);let replace=false;
 if(remote&&nloc){const nr=Object.values(remote.data.data||{}).reduce((a,s)=>a+((s&&s.tunes)||[]).length,0);replace=!await cfm("Ton compte contient déjà un catalogue synchronisé ("+nr+" morceaux).\n\nOK : fusionner avec ce que contient cet appareil ("+nloc+" morceaux) — rien n’est perdu.\nAnnuler : remplacer le contenu de cet appareil par celui du compte.")}
-const x=cGet();x.sync=true;cSet(x);sySetBase(null);const ok=await syncNow({full:true,replace});if(el)cloudUI(el);if(ok)toast("🔄 Synchronisation activée","Tes appareils connectés à ce compte restent à jour",true);return ok}
+const x=cGet();x.sync=true;cSet(x);sySetBase(null);const ok=await syncNow({full:true,replace});if(ok)toast("🔄 Synchronisation activée","Tes appareils connectés à ce compte restent à jour",true);return ok}
 
 /* ===== partage entre utilisateurs (Supabase) ===== */
 
