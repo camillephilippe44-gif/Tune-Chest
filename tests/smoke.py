@@ -2,7 +2,7 @@
 """Test de fumée de ReelMate : ouvre l'appli dans un navigateur sans écran et vérifie qu'elle ne plante pas.
 Scénario (données fictives, aucun appel à Supabase) :
   1. ouverture sans erreur ;  2. chaque écran connu de show() ;  3. création d'un morceau, rechargement, il est toujours là ;
-  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori), création d'une suite, éditeur de partition (note montée, enregistrée) partition plein écran, nouvelle chanson affichée en grand, groupe créé avec une tâche, élève créé avec un cours, setlist créée et ouverte en plein écran, onglets de la communauté, métronome et accordeur, import au dictaphone, recherche et réglage d'un morceau du catalogue, ajout d'un morceau en ABC, séance du jour, recherche dans l'aide, réglages, profils et compte, amis, boîte à retours ;  5. hors ligne : l'appli s'ouvre depuis le cache.
+  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori), création d'une suite, éditeur de partition (note montée, enregistrée) partition plein écran, nouvelle chanson affichée en grand, groupe créé avec une tâche, élève créé avec un cours, setlist créée et ouverte en plein écran, onglets de la communauté, métronome et accordeur, import au dictaphone, recherche et réglage d'un morceau du catalogue, ajout d'un morceau en ABC, séance du jour, recherche dans l'aide, réglages, profils et compte, amis, boîte à retours, recherche globale, Aléatoire, corbeille et sauvegarde ;  5. hors ligne : l'appli s'ouvre depuis le cache.
 Usage : python3 tests/smoke.py [dossier]   (dossier = beta par défaut ; « . » pour la version publique)
 Prérequis (CI seulement, rien n'est publié avec l'appli) : pip install playwright && python3 -m playwright install chromium
 En local avec Chrome déjà installé : SMOKE_CHANNEL=chrome python3 tests/smoke.py"""
@@ -262,6 +262,17 @@ def main():
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,"function","function","function","function",false]': err.append(f"[admin] attendu la boîte à retours et les fonctions d'administration (sans droits) ; obtenu {r}")
         else: print("  ✓ admin : boîte à retours ouverte, fonctions d'administration présentes (sans droits)")
+
+        etape[0] = "recherche globale, Aléatoire, corbeille"
+        try:
+            r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));gsOpen();await w(150);const q=document.getElementById('gsq');q.value=S.tunes[0].title.slice(0,5);q.dispatchEvent(new Event('input',{bubbles:true}));await w(400);
+              const g=document.querySelectorAll('#gsl [data-gs]').length;document.getElementById('gsm')?.remove();
+              tab='rnd';show();await w(150);document.querySelector('[data-rsb="s"]')?.click();document.getElementById('rd')?.click();await w(200);const rn=document.querySelectorAll('#rres [data-tr], #rres .card').length;
+              tab='pbin';show();const pb=document.getElementById('v').innerText.includes('Corbeille');openBackup();await w(150);const bk=!!document.getElementById('bk');document.getElementById('bkx')?.click();document.getElementById('bk')?.remove();
+              stopA();tab='cat';show();return JSON.stringify([g>0,rn>0,pb,bk])}""")
+        except Exception as e: r = "ERR " + str(e).splitlines()[0]
+        if r != '[true,true,true,true]': err.append(f"[outils] attendu des résultats de recherche, un tirage aléatoire, la corbeille et la sauvegarde ; obtenu {r}")
+        else: print("  ✓ recherche globale, tirage aléatoire, corbeille, fenêtre Sauvegarde")
 
         etape[0] = "hors ligne"
         page.evaluate("navigator.serviceWorker && navigator.serviceWorker.ready.then(()=>1)")
