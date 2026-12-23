@@ -1,9 +1,9 @@
 /** Pont vers l'ancien code : compte, synchro, sauvegarde en ligne, membres (js/services/). */
-/* global MEP:writable, INBOX:writable */
-/* global ACCT, AV, NMS, MINS, MSG, SB, cGet, cSet, cStore, cTok, sbF, syncEnable,
-   syncKick, syOn, sySetBase, cloudUp, cloudKick, cloudList, cloudGet, hashStr, cDev, myPseudo,
+/* global MEP:writable */
+/* global ACCT, AV, NMS, MINS, SB, cGet, cSet, cStore, cTok, sbF,
+   DeviceSync, cloudUp, cloudKick, cloudList, cloudGet, hashStr, cDev, myPseudo,
    setPseudo, avLoad, pubSet, pubPush, pubCheck, pubKick, PUBT, CT, acctList, blocksRow,
-   Presence, inboxBanner, topScroll, show */
+   Presence, Inbox, topScroll, show */
 /* global tab:writable */
 import { toElement } from "./legacy.js";
 
@@ -31,17 +31,15 @@ export async function forgetAccount() {
     console.warn("Déconnexion du serveur impossible", error);
   }
   cSet(null);
-  sySetBase(null);
+  DeviceSync.forgetBase();
   MEP = null;
-  Object.assign(MSG, { conv: null, un: 0 });
   window.forgetMusicians();
   window.forgetSessions();
-  INBOX = { n: 0, l: [] };
-  inboxBanner();
+  Inbox.forget();
 }
 
 // Synchro et sauvegarde en ligne
-export const isSyncOn = () => syOn();
+export const isSyncOn = () => DeviceSync.isOn();
 /** Adresse du temps réel de Supabase. */
 export function getRealtimeUrl() {
   const server = SB.u.replace(/^http/, "ws");
@@ -53,12 +51,12 @@ export async function getRealtimeAccess() {
   return { url: getRealtimeUrl(), token: await cTok().catch(() => null) };
 }
 /** Rend `true` si la synchro est en marche. */
-export const enableSync = async () => Boolean(await syncEnable());
+export const enableSync = () => DeviceSync.enable();
 export function disableSync() {
   updateAccount({ sync: false });
-  sySetBase(null);
+  DeviceSync.forgetBase();
 }
-export const scheduleSync = () => syncKick();
+export const scheduleSync = () => DeviceSync.schedule();
 /** Envoie une sauvegarde tout de suite. Rend `true` si elle est partie. */
 export const uploadBackup = () => cloudUp(true);
 export const scheduleBackup = () => cloudKick();
@@ -126,7 +124,7 @@ export const listAccountProfiles = () => acctList();
 export const drawBlockedMusicians = (panel) => blocksRow(panel);
 /** Entrées du menu Réglages réservées à l'administrateur (js/features/admin/). */
 export const refreshAdminMenu = () => window.admBox();
-export const countMessages = () => INBOX.n;
+export const countMessages = () => Inbox.count();
 export function openMessages() {
   tab = "inb";
   show();

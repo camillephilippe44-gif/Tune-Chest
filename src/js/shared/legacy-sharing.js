@@ -1,8 +1,9 @@
 /** Pont vers l'ancien code : pseudo, travail à plusieurs (élèves, setlists partagées). */
-/* global MEP, SHBUSY, myPseudo, shAll, shSyncAll, shStart, shMembers, shTune, shBar,
-   scoreFull, Share */
+/* global MEP, myPseudo, SharedDocuments, scoreFull, Share */
 import { createRandomId } from "./ids.js";
-import { toElement } from "./legacy.js";
+import { scheduleBackup, scheduleSync } from "./legacy-account.js";
+import { getCurrentProfileId, storeCatalogue } from "./legacy-profiles.js";
+import { getData } from "./legacy.js";
 
 /** Pseudo déjà connu, sans interroger le serveur. */
 export const getMyPseudo = () => MEP?.p;
@@ -11,23 +12,32 @@ export const fetchMyPseudo = async () => MEP?.p || (await myPseudo()) || "";
 
 export const createId = () => createRandomId("b");
 /** Copie d'un morceau à joindre à une fiche partagée. */
-export const copyTuneForSharing = (tune) => shTune(tune);
+export const copyTuneForSharing = (tune) => SharedDocuments.copyTune(tune);
 export const openFullScore = (tuneId) => scoreFull(tuneId);
 
 /** Va chercher les changements des autres musiciens, s'il y a des fiches partagées. */
-export function syncSharedDocuments() {
-  if (shAll().length && !SHBUSY) shSyncAll();
-}
+export const syncSharedDocuments = () => SharedDocuments.syncAll();
 /** Partage une fiche ou une setlist. Rend `false` si la personne n'a pas de compte. */
-export const startSharing = (shared) => shStart(shared);
-export const openMembers = (shared, onChange) => shMembers(shared, onChange);
+export const startSharing = (shared) => SharedDocuments.startSharing(shared);
+export const openMembers = (shared, onChange) => SharedDocuments.openMembers(shared, onChange);
 
 /** Bandeau « Travailler à plusieurs » ou « Setlist partagée », et ses boutons. */
-export function createSharingBar(shared, { onStart, onMembers }) {
-  const bar = toElement(shBar(shared));
-  bar.getElementById("shgo")?.addEventListener("click", onStart);
-  bar.getElementById("shmem")?.addEventListener("click", onMembers);
-  return bar;
+export const createSharingBar = (shared, actions) =>
+  SharedDocuments.createSharingBar(shared, actions);
+
+/** Enregistre sans relancer l'échange avec les autres membres : le changement en vient. */
+export function saveSharedOnly() {
+  storeCatalogue(getCurrentProfileId(), getData());
+  scheduleBackup();
+  scheduleSync();
+}
+
+const isShared = (item) => Boolean(item?.sh?.id);
+export const listSharedSetlists = () => (getData().setlists || []).filter(isShared);
+/** Setlists, programmes de céilí, groupes et cours partagés. */
+export function listShared() {
+  const { kelly = [], bands = [], studs = [] } = getData();
+  return [...listSharedSetlists(), ...[...kelly, ...bands, ...studs].filter(isShared)];
 }
 
 /** Fenêtre « 📤 Partager » : `{ tunes, sets, label, setlist }` (js/features/share/). */

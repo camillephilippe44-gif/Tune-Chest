@@ -1,5 +1,6 @@
 /** Fil du groupe : qui a retiré ou restauré quelque chose, lancé un sondage, retenu une date. */
-import { formatTimeAgo } from "../../shared/legacy.js";
+import { formatTimeAgo } from "../../shared/dates.js";
+
 import { createId, getMyPseudo } from "../../shared/legacy-sharing.js";
 import { last } from "../../shared/lists.js";
 import { render } from "./templates.js";

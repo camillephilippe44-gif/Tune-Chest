@@ -1,12 +1,6 @@
 /** Onglet Setlists : la liste, ou la setlist ouverte. */
-import {
-  confirmAction,
-  formatTimeAgo,
-  getSetlists,
-  notify,
-  saveData,
-  showScreen,
-} from "../../shared/legacy.js";
+import { formatTimeAgo } from "../../shared/dates.js";
+import { confirmAction, getSetlists, notify, saveData, showScreen } from "../../shared/legacy.js";
 import { countItems } from "../../shared/legacy-setlists.js";
 import { syncSharedDocuments } from "../../shared/legacy-sharing.js";
 import { createEditor } from "./editor.js";

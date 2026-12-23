@@ -1,6 +1,6 @@
 /** Pont vers l'ancien code : musiciens, amis, membres des groupes, grilles et chansons d'un catalogue. */
 /* global MINS, MNOM, MPRE, Presence, FR, frLoad, frSt, frOk, frIn, frAct, frBtn,
-   CRS, crMine, BDM, bdMem, AppUpdate, NM, POPL, DIFL, FINB, pAbc, play, Grids,
+   CRS, crMine, crClose, BDM, bdMem, AppUpdate, NM, POPL, DIFL, FINB, pAbc, play, Grids,
    sgTmp, importCatalogue, msgOpen */
 import { toElement } from "./legacy.js";
 
@@ -29,6 +29,10 @@ export const createFriendButtons = (userId) => toElement(frBtn(userId));
 export const changeFriend = (userId, action, pseudo) => frAct(userId, action, pseudo);
 
 // Groupes et fiches d'élèves
+/** Fiches de cours, comme professeur ou comme élève. */
+export const listCourseSheets = () => CRS();
+/** Revient à la liste des élèves. */
+export const closeCourseSheet = () => crClose();
 export const listTaughtSheets = () => CRS().filter((sheet) => crMine(sheet));
 export const isMemberOf = ({ sh: sharing }, userId) =>
   Boolean(sharing && (BDM[sharing.id] || []).some((member) => member.user_id === userId));

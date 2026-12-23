@@ -1,10 +1,10 @@
 /** Répertoire d'une session, choisi par ses administrateurs. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
+import { formatTimeAgo } from "../../../shared/dates.js";
 import {
   compareRhythms,
   describeError,
   displayTitle,
-  formatTimeAgo,
   normalizeTitle,
   notify,
   openTab,

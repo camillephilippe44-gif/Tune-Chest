@@ -16,7 +16,7 @@ import {
 const FIRST_LOAD_DELAY_MS = 3000;
 const REFRESH_INTERVAL_MS = 2 * 60 * 1000;
 
-// Anciens noms, utilisés par js/features/community/ et js/legacy/12-comptes-communaute.js.
+// Anciens noms, utilisés par js/features/community/.
 exposeToLegacy({
   FR: friendships,
   frLoad: loadFriends,

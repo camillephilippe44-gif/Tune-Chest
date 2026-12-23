@@ -7,6 +7,9 @@ const BLOCKS = "/rest/v1/blocks";
 const MEMBERS = "/rest/v1/members";
 const LATEST_COUNT = 400;
 const THREAD_COUNT = 300;
+const UNREAD_COUNT = 99;
+const RECEIVED_COUNT = 50;
+const MUSICIAN_COUNT = 1000;
 
 const read = async (path) => (await requestServer(path)) || [];
 const write = (path, method, body) =>
@@ -51,6 +54,27 @@ export function markAsRead(userId) {
   return write(`${MESSAGES}?${received}`, "PATCH", { read_at: new Date().toISOString() });
 }
 
+/** Messages reçus et pas encore lus. */
+export const fetchUnreadIds = () =>
+  read(`${MESSAGES}?select=id&to_user=eq.${getMyId()}&read_at=is.null&limit=${UNREAD_COUNT}`);
+
+/** Morceaux et suites reçus, pas encore ajoutés ni ignorés. */
+export function fetchReceivedShares() {
+  const columns = "id,from_user,from_pseudo,label,msg,nt,ns,created_at";
+  const order = `order=created_at.desc&limit=${RECEIVED_COUNT}`;
+  return read(`${SHARES}?select=${columns}&to_user=eq.${getMyId()}&${order}`);
+}
+/** Envoie un catalogue `{ tunes, sets… }` à un musicien. */
+export const sendShare = (userId, { content, label, message }) =>
+  write(SHARES, "POST", {
+    to_user: userId,
+    label,
+    msg: message || null,
+    nt: content.tunes?.length || 0,
+    ns: content.sets?.length || 0,
+    payload: content,
+  });
+
 /** Contenu d'un partage, ou rien s'il a déjà été ajouté ou ignoré. */
 export async function fetchSharePayload(shareId) {
   const [share] = await read(`${SHARES}?select=payload&id=eq.${shareId}`);
@@ -61,6 +85,10 @@ export const deleteShare = (shareId) => write(`${SHARES}?id=eq.${shareId}`, "DEL
 /** Pseudos de plusieurs musiciens : `[{ user_id, pseudo }]`. */
 export const fetchPseudos = (userIds) =>
   read(`${MEMBERS}?select=user_id,pseudo&user_id=in.(${userIds.join(",")})`);
+
+/** Tous les musiciens qui ont un pseudo. */
+export const fetchMusicians = () =>
+  read(`${MEMBERS}?select=user_id,pseudo&pseudo=not.is.null&order=pseudo&limit=${MUSICIAN_COUNT}`);
 
 export async function fetchBlockedIds() {
   const blocks = await read(`${BLOCKS}?select=blocked`);

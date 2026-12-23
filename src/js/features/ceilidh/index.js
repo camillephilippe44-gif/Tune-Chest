@@ -6,6 +6,6 @@ import { showCeilidhs } from "./screen.js";
 exposeToLegacy({
   // Appelé par js/shared/legacy-screens.js quand on ouvre l'onglet « kelly ».
   vCéilí: showCeilidhs,
-  // Programmes partagés (js/legacy/12-comptes-communaute.js), sauvegarde et import
+  // Programmes partagés (js/features/shared-documents/), sauvegarde et import
   KS: listPrograms,
 });

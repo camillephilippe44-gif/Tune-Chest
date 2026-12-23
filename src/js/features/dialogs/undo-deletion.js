@@ -14,7 +14,7 @@ import { captureDeleted, forgetDeleted } from "../../shared/legacy-trash.js";
 import { describeDeletion } from "./questions.js";
 import { showUndoBar } from "./undo-bar.js";
 
-/** Nombre de suppressions depuis la dernière synchro (js/services/sync.js). */
+/** Nombre de suppressions depuis la dernière synchro (js/features/device-sync/base.js). */
 const DELETED_COUNT = "_deln";
 /** Le temps que l'écran supprime et enregistre, juste après avoir reçu la réponse. */
 const DELETION_DELAY_MS = 40;

@@ -1,0 +1,44 @@
+/* Morceaux reçus et invitations */
+.received-note {
+  margin: 4px 0;
+}
+
+.card.received-item {
+  padding: 8px 10px;
+}
+
+.card.received-item.is-invitation {
+  border-color: color-mix(in srgb, #2e9e5b 34%, var(--bd));
+  background: color-mix(in srgb, #2e9e5b 5%, var(--card));
+}
+
+.received-item > .mut {
+  font-size: var(--fs-m, 13.5px);
+}
+
+.received-message {
+  margin-top: 4px;
+  font-style: italic;
+}
+
+.received-item .received-small {
+  flex: none;
+}
+
+/* Coller un lien */
+.received-paste {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bd);
+}
+
+.received-paste > .mut {
+  margin: 0 0 4px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.received-paste > button {
+  width: auto;
+  padding: 4px 12px;
+  font-size: var(--fs-m, 13.5px);
+}

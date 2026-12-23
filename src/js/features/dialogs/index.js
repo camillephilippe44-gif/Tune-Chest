@@ -15,8 +15,6 @@ async function confirmAction(question) {
 exposeToLegacy({
   // Pour les autres écrans, par les ponts js/shared/legacy-*.js.
   Dialogs: { askText, confirmAction, showUndoBar },
-  // js/legacy/12-comptes-communaute.js
-  cfm: confirmAction,
 });
 
 mountUndoShortcut();

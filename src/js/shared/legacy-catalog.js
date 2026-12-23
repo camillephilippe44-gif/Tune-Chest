@@ -1,5 +1,5 @@
 /** Pont vers le catalogue : filtres et morceau déplié (js/features/catalog/state.js), suites. */
-/* global S, Databases, shPoolT, shPoolC, bdSong */
+/* global S, Databases, SharedDocuments, bdSong */
 /* global catalogFilters, openTuneId:writable */
 import {
   getActiveTab,
@@ -61,10 +61,15 @@ export function startSet(tuneIds) {
 /** Morceau d'une setlist partagée, ou chanson : ce qui n'est pas dans Mes morceaux. */
 export function findOutsideCatalog(id) {
   const hasShared = [S.setlists, S.kelly, S.studs].some((items) => items?.length);
-  const shared = hasShared && shPoolT(id);
+  const shared = hasShared && SharedDocuments.findTune(id);
   if (shared) return shared;
   if (!id.startsWith("g")) return undefined;
-  return getSongs().find((song) => song.id === id) || bdSong(id) || shPoolC(id) || undefined;
+  return (
+    getSongs().find((song) => song.id === id) ||
+    bdSong(id) ||
+    SharedDocuments.findSong(id) ||
+    undefined
+  );
 }
 
 /** Même chose depuis un autre espace (Groupe, Enseignement). */

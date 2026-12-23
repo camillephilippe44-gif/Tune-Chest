@@ -24,13 +24,6 @@ const LISTS = ["ev", "todo", "songs", "sl", "rt", "rs", "zs", "polls"];
 export const getBands = () => getCollection("bands");
 export const isBandTab = () => /^(band|bd[atcrs])$/.test(getActiveTab());
 
-/** Vrai si l'invitation reçue concerne un groupe. */
-export function isBandInvitation(invitation) {
-  const document = invitation?.shared_docs;
-  if (!document) return false;
-  return document.kind === "band" || /^👥 Groupe · /.test(document.title || "");
-}
-
 /** Morceau ou chanson de l'un des groupes. */
 export function findBandItem(id) {
   const hasId = (item) => item.id === String(id);

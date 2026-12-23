@@ -9,7 +9,9 @@ Object.assign(globalThis, {
   Translation: { language: "fr", translate: (text) => text },
   MEP: { p: "Alice" },
   norm: (text) => text.toLowerCase(),
-  shTune: ({ title, rhythm, key }) => ({ id: "x", title, rhythm, key, grid: undefined }),
+  SharedDocuments: {
+    copyTune: ({ title, rhythm, key }) => ({ id: "x", title, rhythm, key, grid: undefined }),
+  },
   Grids: { isFilled: (grid) => Boolean(grid?.m?.some((bar) => bar?.length)) },
   ...Object.fromEntries(["DGT", "DGQ", "DGQG", "DGQS", "DGDB"].map((name) => [name, []])),
 });

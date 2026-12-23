@@ -19,13 +19,6 @@ export const getSheets = () => getCollection("studs");
 export const isTeacherOf = (sheet) => !sheet.sh || sheet.sh.own;
 export const isTeachingTab = () => /^cr[slq]$/.test(getActiveTab());
 
-/** Vrai si l'invitation reçue concerne une fiche de cours. */
-export function isCourseInvitation(invitation) {
-  const document = invitation?.shared_docs;
-  if (!document) return false;
-  return document.kind === "cours" || /^🎓 Cours · /.test(document.title || "");
-}
-
 /** Complète une fiche ancienne ou reçue : chaque liste existe. */
 export function normalizeSheet(sheet) {
   if (!Array.isArray(sheet.les)) sheet.les = [];

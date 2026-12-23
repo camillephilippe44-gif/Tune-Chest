@@ -1,5 +1,6 @@
 /** Pont vers l'ancien code : bases de morceaux (The Session…), recherche, partitions. */
-/* global Databases, Recognition, Grids, parse, openFix, qWords, cGet, commCats, vWho */
+/* global Databases, Recognition, Grids, parse, openFix, qWords, cGet, commCats */
+import { getFullName } from "./legacy.js";
 
 /** Lit un texte ABC. Rend un morceau par partition valide (au moins X: et K:). */
 export const parseAbc = (text) => parse(text);
@@ -59,4 +60,4 @@ export function isConnected() {
 }
 /** Catalogues partagés : `[{ user_id, pseudo, data }]`. */
 export const fetchSharedCatalogs = () => commCats();
-export const getMusicianLabel = (userId, pseudo) => vWho(userId, pseudo);
+export const getMusicianLabel = (userId, pseudo) => getFullName(userId) || pseudo || "?";

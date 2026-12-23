@@ -30,7 +30,7 @@ export function openShareWindow({ tunes, sets = [], label, setlist }) {
 
   if (isSignedIn()) refs.signedOut.remove();
   else refs.signedIn.remove();
-  refs.send.addEventListener("click", () => sendToMusician(content, label));
+  refs.send.addEventListener("click", () => sendToMusician(content, label, close));
   refs.createAccount.addEventListener("click", () => {
     close();
     openAccount();

@@ -1,0 +1,108 @@
+/* Travail à plusieurs */
+.card.sharing-bar {
+  --rc: #2e9e5b;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-color: color-mix(in srgb, var(--rc) 34%, var(--bd));
+  background: color-mix(in srgb, var(--rc) 5%, var(--card));
+}
+
+.sharing-bar-text {
+  flex: 1 1 auto;
+}
+
+.sharing-bar-text > .mut {
+  font-size: var(--fs-s, 12.5px);
+}
+
+.sharing-bar > button {
+  flex: none;
+  padding: 4px 10px;
+}
+
+/* Membres */
+.sharing-members {
+  z-index: 78;
+}
+
+.sharing-members-intro {
+  margin: 4px 0;
+}
+
+.sharing-member {
+  align-items: center;
+  margin: 4px 0;
+}
+
+.sharing-member-name {
+  flex: 1 1 auto;
+}
+
+.sharing-member-name > .mut {
+  font-size: var(--fs-s, 12.5px);
+}
+
+.sharing-member > button {
+  flex: none;
+  padding: 3px 10px;
+}
+
+.sharing-invite {
+  margin-top: 10px;
+}
+
+.sharing-invite > b {
+  font-size: var(--fs-l, 15px);
+}
+
+.sharing-invite input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sharing-found {
+  display: block;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 6px 12px;
+  text-align: left;
+}
+
+.sharing-nobody {
+  font-size: var(--fs-m, 13.5px);
+}
+
+.sharing-stop {
+  margin-top: 12px;
+}
+
+/* Invitation reçue */
+.sharing-join {
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 16px;
+  background: rgb(0 0 0 / 60%);
+}
+
+.sharing-join-box {
+  width: 100%;
+  max-width: 460px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.sharing-join-question {
+  margin: 6px 0 2px;
+}
+
+.sharing-join-note {
+  font-size: var(--fs-s, 12.5px);
+}

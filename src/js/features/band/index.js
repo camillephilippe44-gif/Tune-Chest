@@ -4,7 +4,7 @@ import { moveToBin } from "./bin.js";
 import { knownMembers, loadMembers } from "./members.js";
 import { describeSetItems, getSetName, getSetRhythm } from "./repertoire/sets.js";
 import { showBand } from "./screen.js";
-import { findBandItem, getBands, isBandInvitation, isBandTab, updateView, view } from "./store.js";
+import { findBandItem, getBands, isBandTab, updateView, view } from "./store.js";
 
 exposeToLegacy({
   // Appelée par js/shared/legacy-screens.js : onglets « bda », « bdt », « bdr » et « bds ».
@@ -16,7 +16,6 @@ exposeToLegacy({
   updateBandView: updateView,
   BDM: knownMembers,
   isBdT: isBandTab,
-  bdInv: isBandInvitation,
   bdMem: loadMembers,
   bdSong: findBandItem,
   zNm: getSetName,

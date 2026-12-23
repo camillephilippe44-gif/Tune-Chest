@@ -1,5 +1,6 @@
 /** Onglets Cours et Questions : tous les élèves à la fois. */
-import { formatLongDay, formatTimeAgo, goToTab, showScreen } from "../../shared/legacy.js";
+import { formatTimeAgo } from "../../shared/dates.js";
+import { formatLongDay, goToTab, showScreen } from "../../shared/legacy.js";
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { getMyPseudo } from "../../shared/legacy-sharing.js";
 import { getLastMessage, getToday, splitByDate } from "./lessons.js";

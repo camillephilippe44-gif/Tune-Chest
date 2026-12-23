@@ -1,13 +1,13 @@
 /** Contenu d'une conversation : bulles des messages et des partages. */
 import { last } from "../../shared/lists.js";
-import { checkInbox, describeError, getMyId, notify } from "../../shared/legacy.js";
+import { describeError, getMyId, notify } from "../../shared/legacy.js";
 import {
   describeMusician,
   getConversation,
   importReceivedCatalogue,
-  removeFromUnreadCount,
 } from "../../shared/legacy-messages.js";
 import { countUnreadFrom, mergeThread } from "./grouping.js";
+import { checkInbox, removeFromCount } from "./inbox.js";
 import {
   deleteShare,
   fetchMessagesWith,
@@ -94,7 +94,7 @@ async function readNewMessages(messages, userId) {
   if (!count) return;
   try {
     await markAsRead(userId);
-    removeFromUnreadCount(count);
+    removeFromCount(count);
   } catch (error) {
     console.warn("Messages non marqués comme lus", error);
   }

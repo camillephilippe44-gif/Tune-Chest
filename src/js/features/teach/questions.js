@@ -1,5 +1,6 @@
 /** Questions et messages entre le professeur et l'élève, en bas de la fiche. */
-import { askText, formatTimeAgo } from "../../shared/legacy.js";
+import { formatTimeAgo } from "../../shared/dates.js";
+import { askText } from "../../shared/legacy.js";
 import { createId, fetchMyPseudo } from "../../shared/legacy-sharing.js";
 import { isTeacherOf, saveSheet } from "./store.js";
 import { render } from "./templates.js";

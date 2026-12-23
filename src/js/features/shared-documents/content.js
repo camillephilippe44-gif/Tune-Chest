@@ -1,0 +1,84 @@
+/** Contenu d'un partage : ce qui part vers les autres membres, et ce qui en revient. */
+import { getSets, getSongs, getTunes, copySongDetails } from "../../shared/legacy.js";
+import { getPublicGrid } from "../../shared/legacy-grids.js";
+import { getSetCategory } from "../../shared/legacy-setlists.js";
+import { copyData } from "../../shared/lists.js";
+import { getKind, SETLIST } from "./kinds.js";
+import { fillPool } from "./pool.js";
+
+/** Copie d'un morceau à joindre à un partage : sans notes personnelles. */
+export const copyTune = (tune) => ({
+  id: String(tune.id),
+  title: tune.title,
+  ot: tune.ot || undefined,
+  rhythm: tune.rhythm,
+  key: tune.key,
+  parts: tune.parts || 0,
+  bars: tune.bars || 0,
+  comp: tune.comp || "",
+  abc: tune.abc || "",
+  grid: getPublicGrid(tune),
+});
+
+const copySet = (set) => ({
+  uid: set.uid,
+  name: set.name,
+  ids: set.ids.map(String),
+  cat: getSetCategory(set),
+  tr: set.tr || undefined,
+});
+
+const copySong = (song) => ({
+  id: song.id,
+  title: song.title,
+  sub: song.sub || "",
+  ty: song.ty || "",
+  r: song.r || "",
+  ltx: song.ltx || "",
+  ...copySongDetails(song),
+});
+
+const catalog = {
+  findTune: (id) => copyIfFound(getTunes(), (tune) => String(tune.id) === String(id), copyTune),
+  findSet: (uid) => copyIfFound(getSets(), (set) => set.uid === uid, copySet),
+  findSong: (id) => copyIfFound(getSongs(), (song) => song.id === id, copySong),
+};
+function copyIfFound(items, isWanted, copy) {
+  const found = items.find(isWanted);
+  return found && copy(found);
+}
+
+/** Contenu à envoyer. */
+export function readContent(shared) {
+  fillPool(shared, catalog);
+  if (getKind(shared) === SETLIST) {
+    const { name, date = "", lieu = "", info = "", items, pool } = shared;
+    return { name, date, lieu, info, items, pool };
+  }
+  const content = { ...shared };
+  delete content.sh;
+  delete content.shb;
+  return content;
+}
+
+/** Remplace le contenu par celui des autres ; le partage lui-même ne change pas. */
+export function writeContent(shared, content) {
+  const isSetlist = getKind(shared) === SETLIST && (shared.items || !content.sets);
+  if (!isSetlist) {
+    const { sh: sharing, shb: base } = shared;
+    for (const key of Object.keys(shared)) delete shared[key];
+    Object.assign(shared, copyData(content));
+    if (sharing) shared.sh = sharing;
+    if (base) shared.shb = base;
+    return;
+  }
+  const { name, date, lieu, info, items, pool } = content;
+  Object.assign(shared, {
+    name: name || "Setlist",
+    date: date || "",
+    lieu: lieu || "",
+    info: info || "",
+    items: copyData(items || []),
+    pool: copyData(pool || { t: {}, s: {}, c: {} }),
+  });
+}

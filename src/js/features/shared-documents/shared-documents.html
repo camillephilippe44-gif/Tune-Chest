@@ -1,0 +1,108 @@
+<!-- Travail à plusieurs : bandeau, membres, invitation reçue. notr : texte jamais traduit. -->
+<template id="not-shared">
+  <div class="row">
+    <button data-ref="start"></button>
+  </div>
+</template>
+
+<template id="shared">
+  <div class="card sharing-bar">
+    <span class="sharing-bar-text">
+      <b data-ref="title"></b>
+      <span class="mut" data-ref="change"></span>
+    </span>
+    <button data-ref="members">Membres</button>
+  </div>
+</template>
+
+<template id="members">
+  <div class="overlay sheet-backdrop sharing-members" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>
+          👥&#32;
+          <span class="notr" data-ref="title"></span>
+        </b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div data-ref="content">
+        <p class="mut">Chargement…</p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="error">
+  <p class="mut" data-ref="text"></p>
+</template>
+
+<template id="member-list">
+  <p class="mut sharing-members-intro" data-ref="intro"></p>
+  <div data-ref="members"></div>
+  <div class="sharing-invite" data-ref="invite">
+    <b>Inviter un musicien</b>
+    <div class="row">
+      <input
+        placeholder="Pseudo, prénom ou nom"
+        autocapitalize="none"
+        autocomplete="off"
+        data-ref="search"
+      />
+    </div>
+    <div data-ref="found"></div>
+  </div>
+  <div class="row sharing-stop">
+    <button data-ref="stop">Arrêter le partage</button>
+    <button data-ref="leave">Quitter ce partage</button>
+  </div>
+</template>
+
+<template id="member">
+  <div class="row sharing-member">
+    <span class="sharing-member-name">
+      <span data-ref="role">👤</span>
+      &#32;
+      <b class="notr" data-ref="name"></b>
+      <span data-ref="me">&#32;(toi)</span>
+      <span class="mut" data-ref="invited">&#32;· invité(e), pas encore rejoint</span>
+    </span>
+    <button data-ref="remove">Retirer</button>
+  </div>
+</template>
+
+<template id="found">
+  <button class="sharing-found" data-ref="add">
+    ＋&#32;
+    <b class="notr" data-ref="pseudo"></b>
+    <span class="mut notr" data-ref="fullName"></span>
+  </button>
+</template>
+
+<template id="nobody">
+  <p class="mut sharing-nobody">Personne ne correspond (pseudo, prénom ou nom).</p>
+</template>
+
+<template id="join">
+  <div class="overlay sharing-join" data-ref="dialog">
+    <div class="sharing-join-box">
+      <b data-ref="title"></b>
+      <p class="mut" data-ref="summary"></p>
+      <div data-ref="choice">
+        <p class="mut sharing-join-question">Que faire des morceaux que tu n’as pas ?</p>
+        <div class="row">
+          <button class="p" data-ref="addAll">＋ Les ajouter à Mes morceaux</button>
+        </div>
+        <div class="row">
+          <button data-ref="keepThere"></button>
+        </div>
+        <p class="mut sharing-join-note" data-ref="note"></p>
+      </div>
+      <div class="row" data-ref="joinRow">
+        <button class="p" data-ref="join">👥 Rejoindre</button>
+      </div>
+      <div class="row">
+        <button data-ref="cancel">Annuler</button>
+      </div>
+    </div>
+  </div>
+</template>

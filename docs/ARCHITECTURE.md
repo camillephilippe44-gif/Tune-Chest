@@ -34,8 +34,8 @@ flowchart LR
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Le squelette HTML (~12 Ko) et la liste des scripts |
-| `js/core/*.js` | Logique pure, sans DOM ni stockage, testée par `node --test` : fusion de la synchro, accords, grilles ; `storage.js` = registre des clés de stockage (voir la carte) |
-| `js/services/*.js` | Accès aux données, sans écran, testé avec un faux Supabase : appel REST et session, synchro, sauvegardes, membres et catalogues publics |
+| `js/core/*.js` | Logique pure, sans DOM ni stockage, testée par `node --test` : accords, grilles ; `storage.js` = registre des clés de stockage (voir la carte) |
+| `js/services/*.js` | Accès aux données, sans écran, testé avec un faux Supabase : appel REST et session, sauvegardes, membres et catalogues publics |
 | `js/legacy/*.js` | Le code de l'appli (3 fichiers, le reste est parti dans `js/features/`, voir la carte plus bas)  |
 | `data/i18n-en.js` | Traductions anglaises (module lu par `features/translation/`) : `EN2` (texte exact, une entrée par ligne, ordre conservé) et `EP` (motifs) |
 | `data/help.js` | Aide : `HELP` (FR) et `HELP_EN` |
@@ -56,12 +56,13 @@ Le script principal est découpé **tel quel** en scripts classiques, chargés d
 
 | Fichier | Contenu | Repères |
 |---|---|---|
-| `../core/sync-merge.js` | Fusion à trois de la synchro (sorti de la zone 12) | `merge3`, `jEq` |
+| `../shared/merge.js` | Fusion à trois de la synchro et du travail à plusieurs. **Réécrit**, testé | `mergeChanges`, `isSameData` |
 | `../core/chords.js` | Instruments, types d'accords, noms, positions (sorti de la zone 09) | `DGT`, `DGQ`, `dgParse`, `dgName`, `dgVoicings` |
 | `../core/rhythms.js` | Ordre des rythmes, commun à toute l'appli | `RHYTHM_ORDER`, `rhythmRank` (anciens noms `RO`, `rk`) |
 | `../core/storage.js` | Registre `TC_KEYS` : chaque clé de stockage de l'appareil et son rôle | `TC_KEYS` |
 | `../services/supabase.js` | Supabase : adresse, session du compte, appel REST, messages d'erreur | `SB`, `cGet`, `cTok`, `sbF`, `cErr` |
-| `../services/sync.js` | État et garde-fous de la synchro (`syncNow` reste dans la zone 12 : dialogues) | `syOn`, `syBase`, `sySetBase`, `sySusp`, `syNorm` |
+| `../features/device-sync/` | Synchro entre appareils. **Réécrit** : `safety.js` (garde-fous contre les pertes) et `profiles.js` (contenu échangé) = calcul pur, testés ; `sync.js` = l'échange, `base.js` = dernière version commune | `DeviceSync` |
+| `../features/shared-documents/` | Travail à plusieurs : setlists, céilí, groupes, cours. **Réécrit** : `kinds.js`, `pool.js` et `musician-search.js` = calcul pur, testés ; `sync.js`, `join.js`, `members-dialog.js` | `SharedDocuments`, `Invitations` |
 | `../services/backups.js` | Sauvegardes en ligne | `buildFull`, `cloudUp`, `cloudList`, `cloudGet` |
 | `../services/members.js` | Pseudo, photos, messages non lus, catalogue public | `myPseudo`, `setPseudo`, `avLoad`, `pubPush`, `commCats` |
 | `00-version.js` | **Version de l'appli** : à changer à chaque publication | `APPV`, `APPL`, `VMAP` |
@@ -99,7 +100,6 @@ Le script principal est découpé **tel quel** en scripts classiques, chargés d
 | `../features/trash/` | Corbeille personnelle (30 jours). **Réécrit** : `entries.js` = calcul pur, testé | `store.js`, `Trash` |
 | `../features/search/` | Recherche globale 🔍. **Réécrit** : `sources.js` = où chercher ; ajouter une source = une ligne | `index.js`, `sources.js` |
 | `../features/admin/` | Version β, boîte à retours, journal des erreurs, statistiques, tableau de bord, modération (chargé juste après `friend-updates/`). Les tables sont créées par `supabase/schema.sql`. **Réécrit** | `beta.js`, `feedback-*.js`, `errors-*.js`, `usage.js`, `dashboard.js`, `moderation.js`, `roles.js` et `error-groups.js` (calculs), `server.js` ; vers l'ancien code : `BETA`, `admBox`, `fbOpen`, `errFlush`, `useTick` |
-| `12-comptes-communaute.js` | Documents partagés (`sh…`), synchro entre appareils, boîte de réception, envoi à un musicien | `shSyncAll`, `shStart`, `syncNow`, `inboxCheck` |
 | `../features/settings/` | Menu ⚙, compte et connexion par code, sauvegardes en ligne, profil public, notifications, profils de l'appareil, photo recadrée (chargé juste après `12`). Le HTML du menu est dans `src/index.html`. **Réécrit** | `menu.js`, `account-dialog.js`, `sign-in.js`, `after-sign-in.js`, `account-panel.js`, `restore.js`, `push.js`, `push-test.js` et `crop-frame.js` (calculs), `profiles.js`, `profiles-dialog.js` ; vers l'ancien code : `openAccount`, `openProf`, `profLbl`, `invHtml`, `pubAuto`, `menuMark`, `cropPhoto`, `restoreFull` |
 | `../features/musicians/` | Musiciens : liste, amis, ajout à un groupe ou à un élève (chargé juste après `12`) ; `catalogue/` : morceaux, suites, grilles et chansons d'un musicien ; `importing/` : reprendre ses morceaux, grilles et infos. **Réécrit** : `sections.js`, `catalogue/filters.js`, `importing/info-changes.js` = calcul pur, testé ; `store.js` = serveur | `vMus`, `musImport`, `musMine`, `azL` |
 | `../features/sessions/` | Sessions et concerts : `agenda/` (liste par dates, carte OpenStreetMap sans bibliothèque, sessions recensées sur The Session), `page/` (lieu, inscrits, présences, administrateurs, discussion et annonces, fiche à remplir, recherche d'adresse), `common/` (morceaux en commun des inscrits), `repertoire/` (choisi par les administrateurs). **Réécrit** : `schedule.js`, `places.js`, `agenda/agenda-items.js`, `agenda/projection.js`, `page/session-form.js`, `page/map-links.js`, `common/merge.js`, `repertoire/contents.js` = calcul pur, testé ; `store.js` = serveur | `vAgd`, `vSes`, `vOff`, `pickMusician` |

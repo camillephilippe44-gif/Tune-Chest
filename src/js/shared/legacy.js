@@ -7,12 +7,12 @@
  */
 /* global APPV, APPL, VMAP, AppUpdate, Navigation */
 /* global RO, stats, srcOf, list, S, KEY, BPM, ctx,  LV, HELP, HELP_EN, BDV, NMS,
-   save, find, note, norm, fixT, rk, first4, setName, pAbc, shAgo, Translation, Dialogs,
+   save, find, note, norm, fixT, rk, first4, setName, pAbc, Translation, Dialogs,
    play, stopA, setBpm, RAbc, trRender, trClick, nav, navGo, show, topScroll,
    BDS, KS, zNm,
    gAll, gK, gPut, Versions, autoCat, ctxSync,
    buildFull, restoreFull, rEx, vAbo,
-   sbF, cGet, cErr, meUid, isAdmin, inboxCheck */
+   sbF, cGet, cErr, meUid, isAdmin */
 /* global tab:writable, SPACE:writable */
 
 const SCORE_OPTIONS = {
@@ -58,6 +58,8 @@ export function closeSettingsMenu() {
   document.getElementById("menu").hidden = true;
 }
 export const getActiveTab = () => tab;
+/** Redessine l'écran affiché. */
+export const refreshCurrentTab = () => show();
 /** Change d'onglet comme le fait la barre du bas. */
 export const goToTab = (name) => navGo(name);
 export function openTab(name) {
@@ -202,7 +204,6 @@ export const getLanguage = () => Translation.language;
 /** Façon d'écrire les dates. */
 export const getLocale = () => (getLanguage() === "en" ? "en-GB" : "fr-FR");
 export const translate = (text) => Translation.translate(text);
-export const formatTimeAgo = (timestamp) => shAgo(new Date(timestamp).toISOString());
 /** Jour « 2026-12-25 » → « vendredi 25 décembre 2026 ». */
 export const formatLongDay = (day) =>
   formatDay(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -225,7 +226,7 @@ export const isAdministrator = () => isAdmin();
 /** Appelle le serveur avec le compte de la personne. Rend la réponse, ou échoue avec une erreur. */
 export const requestServer = (path, options = {}) => sbF(path, options, true);
 export const describeError = (error) => cErr(error);
-export const checkInbox = () => inboxCheck();
+export const checkInbox = () => window.Inbox.check();
 export const openAccount = () => window.openAccount();
 export const getFullName = (userId) => NMS[userId] || "";
 /** Onglet Musiciens, sur les demandes d'amis reçues. */

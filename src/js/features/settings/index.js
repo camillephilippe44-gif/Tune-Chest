@@ -1,5 +1,4 @@
 /** Réglages : menu ⚙, compte, profils de l'appareil, notifications. */
-import { createAvatar } from "../../shared/avatar/avatar.js";
 import { exposeToLegacy } from "../../shared/legacy.js";
 import { openAccountDialog } from "./account-dialog.js";
 import { startAccountTasks } from "./after-sign-in.js";
@@ -19,8 +18,6 @@ import { openProfilesDialog } from "./profiles-dialog.js";
 
 // Anciens noms, utilisés par js/legacy/, js/features/community/ et js/features/band/.
 exposeToLegacy({
-  // Fenêtre « Envoyer à un musicien » (js/legacy/12)
-  avHtml: (userId, pseudo, size) => createAvatar(userId, pseudo, size).outerHTML,
   openAccount: openAccountDialog,
   openProf: openProfilesDialog,
   profLbl: showProfileButton,

@@ -1,6 +1,7 @@
 /** Pont vers l'ancien code : boîte de réception, conversation ouverte, membres des groupes. */
-/* global MSG, INBOX, BDS, CRS, BDM, bdMem, avLoad, NMS, openInbox, inboxBanner, pickMusician,
-   importCatalogue, mountFriendRequests, vWho */
+/* global MSG, BDS, CRS, BDM, bdMem, avLoad, NMS, pickMusician, importCatalogue,
+   mountFriendRequests, impAny, Invitations */
+import { getFullName } from "./legacy.js";
 
 /** Conversation ouverte : `{ id, p: pseudo }`, ou `null` pour la liste. */
 export const getConversation = () => MSG.conv;
@@ -12,7 +13,7 @@ export function setConversation(conversation) {
 export const loadProfiles = (userIds) => avLoad(userIds);
 export const isNameLoaded = (userId) => userId in NMS;
 /** « Prénom (pseudo) », pour dire de qui vient un partage. */
-export const describeMusician = (userId, pseudo) => vWho(userId, pseudo);
+export const describeMusician = (userId, pseudo) => getFullName(userId) || pseudo || "?";
 /** Fenêtre de choix d'un ami ; `onChoice({ user_id, pseudo })`. */
 export const chooseFriend = (title, onChoice) => pickMusician(title, onChoice, null, true);
 
@@ -25,12 +26,16 @@ export async function loadSpaceMembers(space) {
 }
 
 // Boîte de réception
-export const mountReceivedShares = (container) => openInbox(container);
+/** Un lien ou un code ReelMate, collé depuis un message. */
+export const importText = (text) => impAny(text);
 export const showFriendRequests = (container) => mountFriendRequests(container);
 export const importReceivedCatalogue = (payload) => importCatalogue(payload);
-/** Retire des messages lus de la pastille 💬, sans attendre le serveur. */
-export function removeFromUnreadCount(count) {
-  INBOX.n = Math.max(0, INBOX.n - count);
-  MSG.un = Math.max(0, MSG.un - count);
-  inboxBanner();
-}
+
+// Invitations à travailler à plusieurs (js/features/shared-documents/)
+/** `[{ doc_id, invited_by, shared_docs: { title, kind } }]` ; vide sans connexion. */
+export const listInvitations = () => Invitations.list();
+/** « cette setlist », « ce groupe »… */
+export const describeInvitation = (invitation) => Invitations.describeKind(invitation);
+/** `onDone` est appelée si l'invitation a été acceptée. */
+export const joinSharing = (invitation, onDone) => Invitations.join(invitation, onDone);
+export const refuseInvitation = (invitation) => Invitations.refuse(invitation);

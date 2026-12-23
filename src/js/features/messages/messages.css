@@ -5,6 +5,19 @@
   font-size: var(--fs-m, 13.5px);
 }
 
+/* Pastille du bouton 💬, en haut de l'écran */
+.messages-count {
+  margin-left: -6px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #e02424;
+  box-shadow: 0 0 0 2px var(--bg);
+  color: #fff;
+  font-size: var(--fs-xs, 11.5px);
+  font-weight: 700;
+  vertical-align: top;
+}
+
 /* Liste */
 
 .card.messages-row {

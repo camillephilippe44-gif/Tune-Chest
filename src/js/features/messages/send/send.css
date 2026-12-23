@@ -1,0 +1,43 @@
+/* Envoyer à un musicien */
+.send-dialog {
+  z-index: 78;
+}
+
+.send-dialog input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.send-list {
+  max-height: 42vh;
+  margin: 4px 0;
+  overflow: auto;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+}
+
+.send-musician {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--bd);
+  cursor: pointer;
+}
+
+.send-musician.is-chosen {
+  background: rgb(200 90 15 / 15%);
+  font-weight: 700;
+}
+
+.send-name {
+  flex: 1 1 auto;
+}
+
+.send-name > .mut {
+  font-size: var(--fs-s, 12.5px);
+}
+
+.send-status {
+  min-height: 16px;
+}

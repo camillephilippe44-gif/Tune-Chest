@@ -1,9 +1,9 @@
 /** Liste des conversations, avec les demandes d'amis et les partages reçus. */
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { createAvatar } from "../../shared/avatar/avatar.js";
+import { formatTimeAgo } from "../../shared/dates.js";
 import {
   describeError,
-  formatTimeAgo,
   getActiveTab,
   getFullName,
   getMyId,
@@ -16,14 +16,15 @@ import {
   getConversation,
   loadProfiles,
   loadSpaceMembers,
-  mountReceivedShares,
   showFriendRequests,
 } from "../../shared/legacy-messages.js";
 import { groupByMusician } from "./grouping.js";
+import { createReceived } from "./received/received.js";
 import { fetchBlockedIds, fetchLatestMessages, fetchPseudos } from "./store.js";
 import { render } from "./templates.js";
 
 const AVATAR_SIZE = 34;
+
 export async function showConversations(openConversation) {
   const { content, refs } = render("messages");
   const signedIn = isSignedIn();
@@ -34,9 +35,7 @@ export async function showConversations(openConversation) {
   });
   showScreen(content);
   if (signedIn) showFriendRequests(refs.friendRequests);
-  mountReceivedShares(refs.received);
-  const title = refs.received.querySelector(".card b");
-  if (title) title.textContent = "📥 Morceaux reçus et invitations";
+  refs.received.append(createReceived());
   if (signedIn) await fillList(refs.list, openConversation);
 }
 

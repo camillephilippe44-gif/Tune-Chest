@@ -1,10 +1,10 @@
 /** Pont vers l'ancien code : ce dont les grilles d'accords ont besoin (partition, lecture, éditeur). */
-/* global stats, TON, MODES,
+/* global gPubG, stats, TON, MODES,
    play, BPM, ciBtn, melBtn, GLOOP, gLoopSet, tzHas, zGrid, openFix,
-   OtherVersions, Dialogs, kbHelp, syOn, syncNow, useTick, vSongs, catalogFilters, S,
+   OtherVersions, Dialogs, kbHelp, DeviceSync, useTick, vSongs, catalogFilters, S,
    dgFavL, dgFavEff, dgFavRemove, dgFavAttach, dgStrip, dgPick, dgWasLong, dgSave,
    chPrevA, cpH, Grids */
-/* global DGKEY:writable, DGFO:writable, DGFE:writable, DGFK:writable */
+/* global gPubG, DGKEY:writable, DGFO:writable, DGFE:writable, DGFK:writable */
 import { openTuneCard } from "./legacy-catalog.js";
 import { findMeter } from "./music/rhythms.js";
 import { removeWrittenChords } from "./music/written-chords.js";
@@ -121,10 +121,13 @@ export function revealTune(tune) {
 export async function saveAndSync() {
   saveData();
   try {
-    return syOn() ? (await syncNow()) === true : null;
+    return DeviceSync.isOn() ? (await DeviceSync.syncNow()) === true : null;
   } catch {
     return false;
   }
 }
 /** Grilles que l'on accepte de montrer : ni automatiques, ni privées. */
 export const listPublicGrids = (tune) => Grids.listPublicGrids(tune);
+
+/** Grille à montrer aux autres musiciens. */
+export const getPublicGrid = (tune) => gPubG(tune);

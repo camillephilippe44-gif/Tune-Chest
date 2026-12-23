@@ -89,7 +89,7 @@ exposeToLegacy({
   vGrid: showGridScreen,
   openGrid: openGridEditor,
   gK: getGridKey,
-  // Partage des grilles (js/services/, js/legacy/12-comptes-communaute.js)
+  // Partage des grilles (js/services/, js/features/shared-documents/)
   gAll: listGrids,
   gPut: setGrids,
   gFull: isFilled,

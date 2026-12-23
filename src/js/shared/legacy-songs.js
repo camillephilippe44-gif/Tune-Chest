@@ -1,13 +1,13 @@
 /** Pont vers l'ancien code : ce dont les chansons ont besoin (grilles, groupes, stylet, liens). */
-/* global BDS, bdTrash, shPoolC, shPoolS, hashStr,
+/* global BDS, bdTrash, SharedDocuments, hashStr,
    Grids,
-   Recorder, openSendTo, pubPush, cGet, isBdT, isCrT, vBand, vCrs, vLive, vSetlist, KEY */
+   Recorder, Inbox, pubPush, cGet, isBdT, isCrT, vBand, vCrs, vLive, vSetlist, KEY */
 import { createRandomId } from "./ids.js";
 
 // Chansons des autres : groupes et setlists partagées
 export const listBandsWithSongs = () => BDS();
-export const findSharedSong = (id) => shPoolC(id) || undefined;
-export const findSharedSet = (uid) => shPoolS(uid) || undefined;
+export const findSharedSong = (id) => SharedDocuments.findSong(id) || undefined;
+export const findSharedSet = (uid) => SharedDocuments.findSet(uid) || undefined;
 /** Met la chanson dans la corbeille du groupe. */
 export const moveToBandTrash = (band, song) => bdTrash(band, "c", song);
 
@@ -31,6 +31,8 @@ export const fitGrids = (root) => Grids.fitGrids(root);
 export const keepScreenOn = () => window.updateWakeLock();
 /** Menu en bas de l'écran. `actions` : `[{ label, detail, isDanger, action }]`. */
 export const openActionSheet = (title, actions) => Grids.openActionSheet(title, actions);
+export const isBandTab = () => isBdT();
+export const isCourseTab = () => isCrT();
 /** Redessine l'écran en cours s'il montre des chansons (Live, setlists, Groupe, Enseignement). */
 export function redrawSongScreens(tab) {
   if (tab === "live") vLive();
@@ -51,7 +53,8 @@ export const isSignedInToShare = () => {
   return Boolean(account && !account.dead);
 };
 export const isCataloguePublic = () => Boolean(cGet()?.pub);
-export const sendToMusician = (content, label) => openSendTo(content, label);
+export const sendToMusician = (content, label, onSent) =>
+  Inbox.openSendDialog(content, label, onSent);
 export function publishSoon() {
   pubPush().catch?.(() => {});
 }

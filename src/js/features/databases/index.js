@@ -49,7 +49,7 @@ exposeToLegacy({
   },
   // Onglet « disco », par js/shared/legacy-screens.js
   vDisco: showDiscScreen,
-  // Sauvegardes automatiques, js/legacy/12-comptes-communaute.js
+  // Sauvegardes automatiques, js/features/backup/
   dbOpen: openDatabase,
 });
 

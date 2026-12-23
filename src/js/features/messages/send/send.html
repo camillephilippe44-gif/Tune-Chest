@@ -1,0 +1,48 @@
+<!-- Envoyer à un musicien. notr : texte jamais traduit. -->
+
+<template id="send">
+  <div class="overlay sheet-backdrop send-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut received-note">
+        Choisis un musicien dans la liste (ou tape le début de son nom). Il le retrouvera dans ses
+        💬 Messages.
+      </p>
+      <div class="row">
+        <input
+          placeholder="Chercher un pseudo, un prénom, un nom…"
+          autocapitalize="none"
+          autocomplete="off"
+          spellcheck="false"
+          data-ref="search"
+        />
+      </div>
+      <div data-ref="found"></div>
+      <div class="row">
+        <input placeholder="Petit message (facultatif)" maxlength="200" data-ref="message" />
+      </div>
+      <div class="row">
+        <button class="p" data-ref="send">📤 Envoyer</button>
+      </div>
+      <p class="mut send-status" data-ref="status"></p>
+    </div>
+  </div>
+</template>
+
+<template id="send-list">
+  <div class="send-list" data-ref="list"></div>
+</template>
+
+<template id="send-musician">
+  <div class="send-musician" data-ref="row">
+    <span data-ref="avatar"></span>
+    <span class="send-name notr">
+      <b data-ref="pseudo"></b>
+      <span class="mut" data-ref="fullName"></span>
+    </span>
+    <span data-ref="check">✓</span>
+  </div>
+</template>

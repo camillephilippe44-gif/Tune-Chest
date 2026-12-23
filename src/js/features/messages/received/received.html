@@ -1,0 +1,54 @@
+<!-- Morceaux reçus et invitations. notr : texte jamais traduit. -->
+
+<template id="received">
+  <div class="card">
+    <b>📥 Morceaux reçus et invitations</b>
+    <p class="mut received-note">Les morceaux et suites que t’envoient les autres musiciens.</p>
+    <div data-ref="list"><p class="mut">Chargement…</p></div>
+    <div class="received-paste">
+      <p class="mut">On t’a envoyé un lien ReelMate par message ? Copie-le, puis :</p>
+      <button data-ref="paste">📋 Coller le lien reçu</button>
+    </div>
+  </div>
+</template>
+
+<template id="received-signed-out">
+  <p class="mut">
+    Avec un compte, les morceaux et suites que t’envoient les autres musiciens arrivent ici
+    directement.
+  </p>
+  <div class="row">
+    <button class="p" data-ref="signIn">👤 Créer mon compte / me connecter</button>
+  </div>
+</template>
+
+<template id="received-intro">
+  <p class="mut received-note" data-ref="note"></p>
+</template>
+
+<template id="received-invitation">
+  <div class="card received-item is-invitation">
+    <b data-ref="title"></b>
+    <div class="mut" data-ref="summary"></div>
+    <div class="row">
+      <button class="p" data-ref="join">👥 Rejoindre</button>
+      <button class="received-small" data-ref="refuse">Refuser</button>
+    </div>
+  </div>
+</template>
+
+<template id="received-share">
+  <div class="card received-item">
+    <b class="notr" data-ref="label"></b>
+    <div class="mut">
+      De&#32;
+      <b class="notr" data-ref="sender"></b>
+      <span data-ref="details"></span>
+    </div>
+    <div class="received-message notr" data-ref="message"></div>
+    <div class="row">
+      <button class="p" data-ref="add">＋ Ajouter à mon appli</button>
+      <button class="received-small" data-ref="ignore">Ignorer</button>
+    </div>
+  </div>
+</template>

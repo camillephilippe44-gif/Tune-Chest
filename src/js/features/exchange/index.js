@@ -7,7 +7,7 @@ import { checkForUpdate } from "./subscription.js";
 const STARTUP_DELAY_MS = 700;
 
 exposeToLegacy({
-  // Bouton 📥 (js/legacy/12-comptes-communaute.js)
+  // Bouton 📥 (js/features/messages/)
   impAny: importFromText,
   // Écran Répertoire de groupe (js/features/backup/)
   vAbo: drawSubscriptionCard,

@@ -13,7 +13,7 @@ python3 tools/check.py
 - Tout fichier local chargé par `index.html` (`<script src>`, `<link rel="stylesheet">`) est dans la liste `CORE` de `sw.js`. Sinon, l'appli s'ouvre incomplète hors ligne.
 - Aucun texte français sans traduction anglaise (`tools/i18n_check.py`).
 - Aucun accès à l'écran (`document`, `innerHTML`, `toast`…) dans `src/js/core/` et `src/js/services/`.
-- Tests unitaires de `src/js/core/` et `src/js/services/` : fusion de la synchro, accords, grilles, registre des clés de stockage, appels Supabase (simulés, jamais réels). À lancer seuls avec :
+- Tests unitaires de `src/js/core/` et `src/js/services/` : accords, registre des clés de stockage, appels Supabase (simulés, jamais réels). À lancer seuls avec :
 
 ```bash
 node --test tests/unit/*.test.mjs

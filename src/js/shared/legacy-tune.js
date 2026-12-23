@@ -1,12 +1,12 @@
 /** Pont vers l'ancien code : partition affichée, versions, grille et lecture d'un morceau. */
 /* global Versions, pAbc, Tablature, first4, hasAcc, Grids, tzHas,
    gAccEvs, FriendUpdates, Training, ciBtn, Ink, BPM, prep, noteAt,
-   play, stopA, setBpm, normKey, parse, stats, delN, norm, fixT,
+   play, stopA, setBpm, normKey, parse, stats, norm, fixT,
    openFix, openPrint, zGrid, gPick, scoreFull, Databases, OtherVersions,
    Recorder, RAbc, tq, rk, setCat, catLbl, abcvMode, abcvDef,
-   tKey, commCats, vWho, hasSty, styList */
+   tKey, commCats, hasSty, styList */
 /* global CUR:writable */
-import { findTune, toElement } from "./legacy.js";
+import { findTune, getFullName, toElement } from "./legacy.js";
 
 // Partition
 export const getShownAbc = (tune) => Versions.getShownAbc(tune);
@@ -136,7 +136,7 @@ export const rememberSessionId = (tune) => {
 export const normalizeKey = (key) => normKey(key);
 export const recomputeStats = (tune) => Object.assign(tune, stats(tune.abc));
 /** Compte les suppressions voulues, pour que la synchro ne les prenne pas pour une perte. */
-export const declareDeletions = (count) => delN(count);
+export const declareDeletions = (count) => DeviceSync.declareDeletions(count);
 
 // Fenêtres de l'ancien code
 /** Ouvre l'éditeur ; `card` : si elle affiche l'ABC, l'éditeur s'ouvre sur l'ABC. */
@@ -167,7 +167,7 @@ export async function fetchFriendCatalogs() {
   return catalogs.map(({ user_id: userId, pseudo, data }) => ({
     userId,
     pseudo,
-    name: vWho(userId, pseudo),
+    name: getFullName(userId) || pseudo || "?",
     tunes: data?.tunes || [],
   }));
 }

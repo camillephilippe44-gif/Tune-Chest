@@ -25,7 +25,7 @@ exposeToLegacy({
     },
   },
 
-  // Compte et communauté (js/legacy/12-comptes-communaute.js)
+  // Compte et communauté (js/features/settings/)
   meUid: getMyId,
   isAdmin: isAdministrator,
   rolesLoad: loadRoles,
