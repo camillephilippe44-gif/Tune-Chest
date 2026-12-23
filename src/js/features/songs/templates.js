@@ -1,0 +1,9 @@
+import { loadTemplates } from "../../shared/dom.js";
+import dialogs from "./dialogs.html";
+import editor from "./editor/editor.html";
+import live from "./live/live.html";
+import print from "./print/print.html";
+import songs from "./songs.html";
+import view from "./view/view.html";
+
+export const render = loadTemplates([songs, dialogs, view, print, editor, live].join("\n"));

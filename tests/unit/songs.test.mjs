@@ -1,0 +1,158 @@
+/** Chansons : accords dans le texte, mise en forme, transposition, traits au stylet, taille du texte. */
+import assert from "node:assert/strict";
+import test from "node:test";
+
+// Théorie des accords de l'ancien code, réduite à ce dont la transposition a besoin.
+const NOTES = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+const SHARPS = { Db: "C#", Eb: "D#", Ab: "G#", Bb: "A#" };
+const FLATS = { "F#": "Gb" };
+globalThis.PCI = { ...Object.fromEntries(NOTES.map((note, i) => [note, i])), "C#": 1, Gb: 6 };
+Object.assign(globalThis, {
+  DGQ: [],
+  DGQG: [],
+  DGQS: {},
+  CHPREF: null,
+  transChord(chord, semitones) {
+    return chord.replace(/[A-G][#b]?/g, (name) => {
+      const note = NOTES[(PCI[name] + semitones + 12) % 12];
+      return ({ s: SHARPS, f: FLATS }[CHPREF] || {})[note] || note;
+    });
+  },
+});
+
+const { isChord, isChordLine, getPartTitle } =
+  await import("../../src/js/features/songs/song-text.js");
+const { hashText, readLyrics, storeChordsInText, writeLyrics } =
+  await import("../../src/js/features/songs/lyrics-model.js");
+const { chooseSpelling, readKeyChord, transposeLyrics, transposeText } =
+  await import("../../src/js/features/songs/transposition.js");
+const { LyricsDocument } = await import("../../src/js/features/songs/editor/lyrics-document.js");
+const { findWord, moveChord } = await import("../../src/js/features/songs/editor/word-chords.js");
+const { chooseLayout, findLargestSize } =
+  await import("../../src/js/features/songs/view/text-layout.js");
+const { addPoint, isTouching, toTracePoint } =
+  await import("../../src/js/features/songs/view/trace-points.js");
+
+const BOLD = '{"b":1}';
+const createModel = (text) => ({
+  text,
+  formats: [...text].map(() => ""),
+  alignments: text.split("\n").map(() => ""),
+});
+
+test("reconnaît les accords, et pas les mots qui leur ressemblent", () => {
+  for (const chord of ["Am", "F#m7", "C/E", "Gsus4", "N.C.", "%", "|", "x2"]) {
+    assert.equal(isChord(chord), true, chord);
+  }
+  for (const word of ["Amour", "De", "Face", "le"]) assert.equal(isChord(word), false, word);
+  assert.equal(isChordLine("| Am | G | x2"), true);
+  assert.equal(isChordLine("Am stram gram"), false);
+});
+
+test("reconnaît un titre de partie, sans le confondre avec un accord", () => {
+  assert.equal(getPartTitle("## Refrain"), "Refrain");
+  assert.equal(getPartTitle("[Couplet 2]"), "Couplet 2");
+  assert.ok(!getPartTitle("[Am]"));
+});
+
+test("les accords écrits au-dessus passent devant leur mot", () => {
+  const { text } = storeChordsInText(createModel("Am        G\nQuand je pars au loin"));
+  assert.equal(text, "[Am]Quand je [G]pars au loin");
+});
+
+test("la mise en forme est relue telle quelle, sauf si le texte a changé ailleurs", () => {
+  const song = {};
+  const model = createModel("Oh hé\nhisse");
+  model.formats.fill(BOLD, 0, 2);
+  model.alignments[1] = "c";
+  writeLyrics(song, model);
+  assert.equal(JSON.parse(song.lfm).h, hashText("Oh hé\nhisse"));
+  assert.deepEqual(readLyrics(song), model);
+  assert.deepEqual(readLyrics({ ...song, ltx: "Oh hé\nho" }).formats.filter(Boolean), []);
+});
+
+test("sans mise en forme, la chanson ne garde que son texte", () => {
+  const song = { lfm: "ancienne" };
+  writeLyrics(song, createModel("la la"));
+  assert.deepEqual(song, { ltx: "la la" });
+});
+
+test("lit la tonalité en français ou en anglais", () => {
+  const keys = { "Ré m": "Dm", "Sol mineur": "Gm", Am: "Am", Do: "C", "si b": "Bb" };
+  for (const [key, chord] of Object.entries(keys)) assert.equal(readKeyChord(key), chord, key);
+  assert.equal(readKeyChord("?"), null);
+});
+
+test("choisit bémols ou dièses selon la tonalité d'arrivée", () => {
+  assert.equal(chooseSpelling("Am", 1), "f");
+  assert.equal(chooseSpelling("C", 2), "s");
+  assert.equal(chooseSpelling("C", 0), null);
+});
+
+test("transpose les accords, pas les paroles ni les titres de partie", () => {
+  assert.equal(transposeText("[Am]Belle [G]Aube", 2), "[Bm]Belle [A]Aube");
+  assert.equal(transposeText("## A la fin", 2), "## A la fin");
+  assert.equal(transposeText("Am  G  x2", 2), "Bm  A  x2");
+});
+
+test("transposer garde la mise en forme de chaque lettre", () => {
+  const model = createModel("[G]oh hé");
+  model.formats.fill(BOLD, 3, 5);
+  const { text, formats } = transposeLyrics(model, 1, null);
+  assert.equal(text, "[Ab]oh hé");
+  assert.equal([...text].filter((_, i) => formats[i]).join(""), "oh");
+});
+
+test("trouve le mot touché et son accord", () => {
+  const text = "## Refrain\nOh [G]hisse et";
+  const found = findWord(text, text.indexOf("sse"));
+  assert.deepEqual([found.word, found.chord], ["hisse", "G"]);
+  assert.equal(findWord(text, 4), null);
+});
+
+test("décale un accord lettre par lettre, sans quitter sa ligne", () => {
+  const place = { start: 0, wordStart: 3 };
+  assert.equal(moveChord(createModel("[G]oh"), place, 1).model.text, "o[G]h");
+  assert.equal(moveChord(createModel("[G]oh"), place, -1), null);
+});
+
+test("annule et rétablit un changement", () => {
+  let saved = 0;
+  const song = { ltx: "un" };
+  const lyrics = new LyricsDocument(song, () => saved++);
+  lyrics.remember();
+  lyrics.setModel(createModel("un deux"));
+  lyrics.save();
+  assert.equal(song.ltx, "un deux");
+  lyrics.undo();
+  assert.equal(lyrics.text, "un");
+  assert.equal(lyrics.canUndo, false);
+  lyrics.redo();
+  assert.equal(lyrics.text, "un deux");
+  assert.ok(saved > 0);
+});
+
+test("trouve la plus grande taille, et le meilleur nombre de colonnes", () => {
+  const size = findLargestSize((candidate) => candidate <= 30);
+  assert.ok(size > 29.7 && size <= 30);
+  assert.equal(
+    findLargestSize(() => false),
+    0,
+  );
+  const sizes = { 1: 10, 2: 18, 3: 18.1, 4: 12 };
+  const layout = chooseLayout((columns) => ({ size: sizes[columns], cutLines: 0 }));
+  assert.equal(layout.columns, 2);
+});
+
+test("un trait suit la taille du texte, et la gomme le retrouve", () => {
+  const box = { left: 100, top: 50, width: 20 };
+  const pen = { clientX: 110, clientY: 60, pointerType: "pen", pressure: 0.5 };
+  assert.deepEqual(toTracePoint(pen, box), [50, 50, 0.5]);
+  const points = [[50, 50]];
+  addPoint(points, [50.5, 50], box.width);
+  assert.equal(points.length, 1);
+  addPoint(points, [100, 50], box.width);
+  assert.equal(points.length, 2);
+  assert.equal(isTouching(points, { clientX: 112, clientY: 62 }, box), true);
+  assert.equal(isTouching(points, { clientX: 200, clientY: 60 }, box), false);
+});

@@ -1,0 +1,100 @@
+<!-- Mode Live : une page par titre, qui défile de côté -->
+<template id="live">
+  <div class="overlay live" data-ref="live">
+    <div class="live-bar">
+      <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      <button aria-label="Page précédente" data-ref="previous">‹</button>
+      <span class="live-position" data-ref="position"></span>
+      <button aria-label="Page suivante" data-ref="next">›</button>
+      <button aria-label="Texte plus petit" data-ref="smaller">A−</button>
+      <button aria-label="Texte plus grand" data-ref="larger">A+</button>
+      <button aria-label="Fond clair ou sombre" data-ref="theme"></button>
+      <button aria-label="Police à largeur fixe" data-ref="font"></button>
+      <button
+        aria-label="Défilement automatique"
+        title="Défilement automatique"
+        data-ref="autoScroll"
+      >
+        ⏬
+      </button>
+    </div>
+    <div class="live-pages" data-ref="pages"></div>
+  </div>
+</template>
+
+<template id="live-page">
+  <section class="live-page" data-ref="page">
+    <div class="live-content" data-ref="content"></div>
+  </section>
+</template>
+
+<template id="live-summary">
+  <div class="live-setlist-name">
+    🎤
+    <span class="notr" data-ref="name"></span>
+  </div>
+  <div class="live-event notr" data-ref="event"></div>
+  <div data-ref="lines"></div>
+  <p class="live-hint">Fais glisser vers la gauche pour passer à la page suivante.</p>
+</template>
+
+<template id="live-heading">
+  <div class="live-heading">
+    —
+    <span class="notr" data-ref="title"></span>
+    —
+    <div data-ref="remark"></div>
+  </div>
+</template>
+
+<template id="live-line">
+  <div class="live-line" data-ref="line">
+    <span class="live-number" data-ref="number"></span>
+    <span class="live-line-text">
+      <b class="notr" data-ref="title"></b>
+      &#32;
+      <span class="live-tag" data-ref="tag"></span>
+      <div class="live-line-detail notr" data-ref="detail"></div>
+      <div data-ref="remark"></div>
+    </span>
+    <span class="live-line-arrow">›</span>
+  </div>
+</template>
+
+<template id="live-title">
+  <div class="live-title" data-ref="heading">
+    <div class="live-title-position" data-ref="number"></div>
+    <div class="live-title-text notr" data-ref="title"></div>
+    <span class="live-tag" data-ref="tag"></span>
+    <div class="live-title-artist notr" data-ref="artist"></div>
+    <div data-ref="remark"></div>
+  </div>
+</template>
+
+<template id="live-remark">
+  <div class="live-remark notr" data-ref="remark"></div>
+</template>
+
+<template id="live-next">
+  <div class="live-next">
+    Ensuite :
+    <b translate="no" data-ref="title"></b>
+  </div>
+</template>
+
+<template id="live-end">
+  <div class="live-next live-end">Fin de la setlist 👏</div>
+</template>
+
+<template id="live-tune">
+  <div class="live-tune">
+    <b class="notr" data-ref="title"></b>
+    &#32;
+    <span data-ref="details"></span>
+  </div>
+  <div data-ref="grid"></div>
+</template>
+
+<template id="live-message">
+  <p class="live-message" data-ref="message"></p>
+</template>

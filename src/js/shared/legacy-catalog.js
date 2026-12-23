@@ -1,7 +1,7 @@
 /** Pont vers l'ancien code : filtres et carte ouverte du catalogue (js/legacy/06-enseignement.js). */
-/* global S, doSearch, shPoolT, shPoolC, SGS, bdSong */
+/* global S, doSearch, shPoolT, shPoolC, bdSong */
 /* global F:writable, open:writable, tab:writable, sq:writable */
-import { goToTab, openTab } from "./legacy.js";
+import { getSongs, goToTab, openTab } from "./legacy.js";
 
 const WIDE_LAYOUT_WIDTH = 1100;
 
@@ -44,5 +44,5 @@ export function findOutsideCatalog(id) {
   const shared = hasShared && shPoolT(id);
   if (shared) return shared;
   if (!id.startsWith("g")) return undefined;
-  return SGS().find((song) => song.id === id) || bdSong(id) || shPoolC(id) || undefined;
+  return getSongs().find((song) => song.id === id) || bdSong(id) || shPoolC(id) || undefined;
 }

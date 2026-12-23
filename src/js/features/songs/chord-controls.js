@@ -1,0 +1,107 @@
+/** Boutons « Accords », transposition et capo : les mêmes dans l'aperçu, l'éditeur et le Live. */
+import { saveData, translate } from "../../shared/legacy.js";
+import { transposeChord } from "../../shared/legacy-chords.js";
+import { createChordName } from "../../shared/legacy-songs.js";
+import { hasGrid } from "./song-grid.js";
+import { hasChords } from "./song-text.js";
+import { render } from "./templates.js";
+import { chooseSpelling, readKeyChord } from "./transposition.js";
+import {
+  areChordsHidden,
+  enableCapo,
+  getCapo,
+  getTransposition,
+  setTransposition,
+  toggleChords,
+} from "./view-settings.js";
+
+const HIGHEST_CAPO = 11;
+
+/** Rangée complète, ou `null` si la chanson n'a ni accord ni grille. */
+export function createChordControls(song, onChange) {
+  const isWithChords = hasChords(song);
+  const isWithGrid = hasGrid(song);
+  if (!isWithChords && !isWithGrid) return null;
+  const { content, refs } = render("chord-controls");
+  if (isWithChords) {
+    refs.chords.classList.toggle("on", !areChordsHidden());
+    refs.chords.ariaPressed = String(!areChordsHidden());
+    refs.chords.addEventListener("click", () => {
+      toggleChords();
+      onChange();
+    });
+  } else refs.chords.remove();
+  if (!areChordsHidden() || isWithGrid) {
+    refs.controls.append(createTransposition(song, onChange), createCapoControls(song, onChange));
+  }
+  return content;
+}
+
+function createTransposition(song, onChange) {
+  const { content, refs } = render("transposition");
+  const semitones = getTransposition(song);
+  const move = (value) => {
+    setTransposition(song, value);
+    onChange();
+  };
+  refs.lower.addEventListener("click", () => move(semitones - 1));
+  refs.higher.addEventListener("click", () => move(semitones + 1));
+  refs.reset.addEventListener("click", () => move(0));
+  refs.reset.classList.toggle("on", semitones !== 0);
+  refs.reset.disabled = !semitones;
+  refs.reset.title = semitones ? "Revenir à la tonalité d’origine" : "Transposer";
+  const key = readKeyChord(song.key);
+  if (!key) {
+    refs.key.textContent = semitones > 0 ? `+${semitones}` : semitones;
+  } else {
+    const spelling = chooseSpelling(key, semitones);
+    refs.key.append(createChordName(transposeChord(key, semitones, spelling)));
+  }
+  if (key && semitones) {
+    refs.original.append(`(${translate("au lieu de")} `, createChordName(key), ")");
+  } else refs.original.remove();
+  return content;
+}
+
+/** Choix du capo ; une fois choisi, bouton pour l'activer et réglage de la case. */
+export function createCapoControls(song, onChange) {
+  if (!(song.capo > 0)) return createCapoChoice(song, onChange);
+  const { content, refs } = render("capo");
+  const capo = getCapo(song);
+  const move = (step) => {
+    song.capo = Math.max(1, Math.min(HIGHEST_CAPO, Number(song.capo) + step));
+    saveData();
+    onChange();
+  };
+  refs.toggle.textContent = `Capo ${song.capo}`;
+  refs.toggle.classList.toggle("on", capo > 0);
+  refs.toggle.ariaPressed = String(capo > 0);
+  refs.toggle.addEventListener("click", () => {
+    enableCapo(song, !capo);
+    onChange();
+  });
+  if (!capo) {
+    refs.lower.remove();
+    refs.higher.remove();
+    return content;
+  }
+  refs.lower.disabled = capo === 1;
+  refs.higher.disabled = capo === HIGHEST_CAPO;
+  refs.lower.addEventListener("click", () => move(-1));
+  refs.higher.addEventListener("click", () => move(1));
+  return content;
+}
+
+function createCapoChoice(song, onChange) {
+  const { content, refs } = render("capo-choice");
+  for (let fret = 1; fret <= HIGHEST_CAPO; fret++)
+    refs.choice.add(new Option(`Capo ${fret}`, fret));
+  refs.choice.addEventListener("change", () => {
+    if (!Number(refs.choice.value)) return;
+    song.capo = Number(refs.choice.value);
+    enableCapo(song, true);
+    saveData();
+    onChange();
+  });
+  return content;
+}

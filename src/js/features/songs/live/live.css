@@ -1,0 +1,229 @@
+/* Mode Live */
+.live {
+  z-index: 98;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.live.lydk {
+  --bg: #000;
+  --fg: #f2f2f2;
+  --bd: #2c2c30;
+  --mut: #9a9aa0;
+  --ac: #f08a3c;
+  --play: #5b9cf0;
+  --live-remark: #6ea8ff;
+  --live-button: #1c1c1e;
+}
+
+.live.lylt {
+  --bg: #fff;
+  --fg: #111;
+  --bd: #d4d4d8;
+  --mut: #6b6b70;
+  --ac: #b94f0b;
+  --play: #1e6fd9;
+  --live-remark: #2f6fd1;
+  --live-button: #f2f2f7;
+}
+
+.live-bar {
+  display: flex;
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 3;
+  align-items: center;
+  gap: 5px;
+  padding: calc(var(--st) + 6px) 8px 6px;
+  border-bottom: 1px solid var(--bd);
+  background: var(--bg);
+}
+
+.live-bar button {
+  min-height: 0;
+  padding: 6px 11px;
+  border: 1px solid var(--bd);
+  background: var(--live-button);
+  color: var(--fg);
+}
+
+.live-position {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mut);
+  font-size: var(--fs-l, 15px);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-pages {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+}
+
+.live-page {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--st) + 62px) 22px 70px;
+  overflow-y: auto;
+  font-size: var(--live-text-size);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.live-content {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* Sommaire */
+.live-setlist-name {
+  font-size: 1.6em;
+  font-weight: 700;
+}
+
+.live-event {
+  margin-bottom: 14px;
+  color: var(--mut);
+  font-size: 0.8em;
+}
+
+.live-heading {
+  margin: 14px 0 6px;
+  color: var(--mut);
+  font-size: 0.85em;
+  text-align: center;
+}
+
+.live-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0;
+  padding: 9px 0 9px 10px;
+  border-bottom: 1px solid var(--bd);
+  border-left: 8px solid var(--item-color);
+  cursor: pointer;
+}
+
+.live-number {
+  flex: none;
+  min-width: 1.6em;
+  color: var(--mut);
+  font-weight: 700;
+}
+
+.live-line-text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.live-line-detail,
+.live-line-arrow {
+  flex: none;
+  color: var(--mut);
+  font-size: 0.7em;
+}
+
+.live-tag {
+  color: var(--mut);
+  font-size: 0.6em;
+}
+
+.live-hint {
+  margin-top: 22px;
+  color: var(--mut);
+  font-size: 0.7em;
+  text-align: center;
+}
+
+.live-remark {
+  margin-top: 0.2em;
+  color: var(--live-remark);
+  font-size: 0.8em;
+  white-space: pre-wrap;
+}
+
+/* Page d'un titre */
+.live-title {
+  margin-bottom: 14px;
+  padding-left: 12px;
+  border-left: 8px solid var(--item-color);
+}
+
+.live-title-position {
+  color: var(--mut);
+  font-size: 0.65em;
+}
+
+.live-title-text {
+  font-size: 1.5em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.live-title-artist {
+  color: var(--mut);
+  font-size: 0.75em;
+}
+
+.live-next {
+  margin-top: 28px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--bd);
+  color: var(--mut);
+  font-size: 0.75em;
+}
+
+.live-next b {
+  color: var(--fg);
+}
+
+.live-end {
+  text-align: center;
+}
+
+.live-fixed-width {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.82em;
+}
+
+.live-grid {
+  margin-top: 18px;
+}
+
+.live-tune {
+  margin: 12px 0 4px;
+}
+
+.live-tune b {
+  font-size: 1.05em;
+}
+
+.live-tune span {
+  color: var(--mut);
+  font-size: 0.65em;
+}
+
+.live-no-grid {
+  color: var(--mut);
+  font-size: 0.8em;
+}
+
+.live-message {
+  color: var(--mut);
+}
+
+/* Boutons bleu clair : texte noir */
+.live.lydk .song-controls button.on {
+  color: #000;
+}

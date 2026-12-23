@@ -6,6 +6,7 @@ import { importSets } from "../../src/js/features/import/sets.js";
 import { findConflicts, importTunes } from "../../src/js/features/import/tunes.js";
 
 // Ce que l'ancien code fournit d'habitude, en version simple.
+globalThis.window = globalThis;
 Object.assign(globalThis, {
   fixT: (title) => title.trim(),
   norm: (title) => title.trim().toLowerCase(),

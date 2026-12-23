@@ -1,0 +1,144 @@
+/** Chansons de la personne, des groupes et des setlists partagées : recherche, ajout, copie. */
+import { createRandomId } from "../../shared/ids.js";
+import { getSetlists, getSongs, normalizeTitle, saveData } from "../../shared/legacy.js";
+import {
+  findSharedSong,
+  hashContent,
+  isGridFilled,
+  listBandsWithSongs,
+} from "../../shared/legacy-songs.js";
+import { hasGrid } from "./song-grid.js";
+
+/** Une « chanson » peut aussi être un morceau joué sans partition. */
+export const TUNE_TYPE = "m";
+const COPIED_FIELDS = ["key", "capo", "bpm", "auth", "link", "links"];
+const copy = (value) => JSON.parse(JSON.stringify(value));
+
+/** Chansons d'autres musiciens, ouvertes en lecture. */
+const visitedSongs = {};
+
+export const isOwnSong = (song) => getSongs().includes(song);
+export const findBand = (song) => listBandsWithSongs().find(({ songs }) => songs?.includes(song));
+
+export function findSong(id) {
+  const wanted = String(id);
+  const own = getSongs().find((song) => song.id === wanted) || visitedSongs[wanted];
+  if (own) return own;
+  for (const { songs = [] } of listBandsWithSongs()) {
+    const song = songs.find((candidate) => candidate.id === wanted);
+    if (song) return song;
+  }
+  return findSharedSong(id);
+}
+
+/** Chanson d'une setlist : la sienne, ou celle de la setlist partagée. */
+export const findSharedOrOwnSong = (id) =>
+  getSongs().find((song) => song.id === id) || (id != null ? findSharedSong(id) : undefined);
+
+/** Copie temporaire d'une chanson publique. */
+export function visitSong(content) {
+  const song = copy(content);
+  song.id = `pub${hashContent(JSON.stringify(content))}`;
+  visitedSongs[song.id] = song;
+  return song;
+}
+
+/** Ajoute une chanson, ou complète celle qui a déjà ce titre. */
+export function addSong(title, artist, contexts = [], type, rhythm) {
+  const name = String(title || "").trim();
+  if (!name) return null;
+  const known = getSongs().find((song) => normalizeTitle(song.title) === normalizeTitle(name));
+  if (known) {
+    if (artist && !known.sub) known.sub = artist;
+    addContexts(known, contexts || []);
+    return known;
+  }
+  const song = createSong(name, artist, contexts || []);
+  if (type === TUNE_TYPE) {
+    song.ty = TUNE_TYPE;
+    if (rhythm) song.r = rhythm;
+  }
+  getSongs().push(song);
+  return song;
+}
+
+function addContexts(song, contexts) {
+  for (const context of contexts) {
+    song.ctx ??= [];
+    if (!song.ctx.includes(context)) song.ctx.push(context);
+  }
+}
+
+export const createSong = (title, artist = "", contexts = []) => ({
+  id: createRandomId("g"),
+  title,
+  sub: artist || "",
+  ctx: [...contexts],
+});
+
+export function deleteSong(song) {
+  const songs = getSongs();
+  songs.splice(songs.indexOf(song), 1);
+  saveData();
+}
+
+/** Infos, grille et mise en forme d'une chanson, sans ses paroles ni ses traits au stylet. */
+export const copyDetails = (song) => ({
+  ...Object.fromEntries(COPIED_FIELDS.map((name) => [name, song[name] || undefined])),
+  grid: isGridFilled(song.grid) ? copy(song.grid) : undefined,
+  zg: song.zg ? copy(song.zg) : undefined,
+  lst: song.lst ? { ...song.lst } : undefined,
+  lfm: song.lfm || undefined,
+});
+
+/** Chanson à envoyer ou à publier (sans les traits au stylet, qui restent à soi). */
+export const packSong = (song) =>
+  copy({
+    title: song.title,
+    sub: song.sub || "",
+    ty: song.ty || "",
+    r: song.r || "",
+    ctx: song.ctx || [],
+    ltx: song.ltx || "",
+    ...copyDetails(song),
+    notes: song.notes || undefined,
+  });
+
+/** Ajoute une chanson reçue si on ne l'a pas déjà avec ses paroles ou sa grille. Rend 1 ou 0. */
+export function importSong(received) {
+  if (!received?.title) return 0;
+  const title = normalizeTitle(received.title);
+  const known = getSongs().find((song) => normalizeTitle(song.title) === title);
+  if (known && (known.ltx || hasGrid(known))) return 0;
+  const song = addSong(received.title, received.sub, received.ctx, received.ty, received.r);
+  if (!song) return 0;
+  const details = copy({ ...copyDetails(received), notes: received.notes });
+  for (const [name, value] of Object.entries(details)) if (value != null) song[name] = value;
+  if (received.ltx) song.ltx = received.ltx;
+  return 1;
+}
+
+/** Copie d'une chanson du groupe dans ses propres chansons. */
+export function copyToOwnSongs(song) {
+  getSongs().push({ ...copy(song), id: createRandomId("g"), ctx: [] });
+  saveData();
+}
+
+/** Les setlists gardent une copie du titre et de l'artiste. */
+export function updateInSetlists(song, field) {
+  for (const { items } of getSetlists()) {
+    for (const item of items) if (item.sid === song.id) item[field] = song[field] || "";
+  }
+}
+
+/** Liens de la chanson : `{ u, n }` (adresse, nom). L'ancien lien unique est repris. */
+export function getLinks(song) {
+  if (song.links?.length) return song.links;
+  return song.link ? [{ u: song.link }] : [];
+}
+
+/** Une ligne d'infos : artiste, auteur, tonalité, capo, tempo. */
+export const describeSong = ({ sub: artist, auth: author, key, capo, bpm }) =>
+  [artist, author && `✍ ${author}`, key && `🎼 ${key}`, capo && `capo ${capo}`, bpm && `♩ ${bpm}`]
+    .filter(Boolean)
+    .join(" · ");

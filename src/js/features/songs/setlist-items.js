@@ -1,0 +1,165 @@
+/**
+ * Contenu d'une setlist de concert : `items`, où `k` vaut `s` (suite), `m` (morceau), `c` (chanson)
+ * ou `t` (titre de partie). `nm` et `nsub` remplacent le titre et le détail affichés.
+ */
+import { findTune, getSets, guessSetCategory } from "../../shared/legacy.js";
+import { categoryLabel, rhythmColor } from "../../shared/legacy-setlists.js";
+import { findSharedSet } from "../../shared/legacy-songs.js";
+import { copyDetails, findSharedOrOwnSong, TUNE_TYPE } from "./library.js";
+
+const SET = "s";
+const TUNE = "m";
+export const SONG = "c";
+export const HEADING = "t";
+/** Titre d'une suite qui n'existe plus. */
+export const DELETED_SET = "(suite supprimée)";
+const UNKNOWN_RHYTHM = "?";
+const COLORS = { neutral: "#8e8e93", unknownTune: "#6b7cff", song: "#ff3b30" };
+const PACKED_FIELDS = ["who", "txt", "nm", "nsub", "title", "sub", "ty", "r"];
+
+export function ensureUid(set) {
+  if (!set.uid) {
+    const random = Math.random().toString(36).slice(2, 8);
+    set.uid = `u${random}${Date.now().toString(36)}`;
+  }
+  return set.uid;
+}
+
+export const findItemSet = ({ u: uid }) =>
+  getSets().find((set) => set.uid && set.uid === uid) || (uid && findSharedSet(uid)) || undefined;
+export const findItemSong = ({ sid }) => findSharedOrOwnSong(sid);
+
+const LONG_DATE = { day: "numeric", month: "long", year: "numeric" };
+
+const isSongTune = ({ k, ty }) => k === SONG && ty === TUNE_TYPE;
+const hasRhythm = ({ r: rhythm }) => Boolean(rhythm) && rhythm !== UNKNOWN_RHYTHM;
+
+/** Couleur d'une chanson, ou d'un morceau joué sans partition. */
+export function getSongColor(song) {
+  if (song.ty !== TUNE_TYPE) return COLORS.song;
+  return hasRhythm(song) ? rhythmColor(song.r) : COLORS.unknownTune;
+}
+
+export function getItemColor(item) {
+  if (item.k === HEADING) return COLORS.neutral;
+  if (item.k === TUNE) return rhythmColor(findTune(item.tid)?.rhythm);
+  if (item.k === SONG) return getSongColor(item);
+  const set = findItemSet(item);
+  return set ? rhythmColor(guessSetCategory(set.ids)) : COLORS.neutral;
+}
+
+export function countItems({ items }) {
+  const count = (test) => items.filter(test).length;
+  return {
+    s: count(({ k }) => k === SET),
+    m: count((item) => item.k === TUNE || isSongTune(item)),
+    c: count((item) => item.k === SONG && !isSongTune(item)),
+  };
+}
+
+const formatDate = (date) => new Date(`${date}T12:00:00`).toLocaleDateString("fr-FR", LONG_DATE);
+
+/** Date, lieu et informations, sur une ligne. */
+export const describeEvent = ({ date, lieu, info }) =>
+  [date && formatDate(date), lieu, info].filter(Boolean).join(" · ");
+
+/** Lignes à afficher : `{ k, num, title, sub, tag, who, txt }`. */
+export function describeItems({ items }) {
+  let number = 0;
+  return items.map((item) => {
+    const line = { k: item.k, who: item.who || "", txt: item.txt || "" };
+    if (item.k === HEADING) return { ...line, title: item.title || "" };
+    number += 1;
+    return { ...line, num: number, ...describeItem(item) };
+  });
+}
+
+function describeItem(item) {
+  if (item.k === SONG) return describeSongItem(item);
+  const details = item.k === TUNE ? describeTuneItem(item) : describeSetItem(item);
+  const hasOwnDetail = item.nsub != null && item.nsub !== "";
+  return {
+    title: item.nm || details.title,
+    sub: hasOwnDetail ? item.nsub : details.sub,
+    tag: details.tag,
+  };
+}
+
+function describeSongItem(item) {
+  const tuneTag = hasRhythm(item) ? item.r : "morceau";
+  return {
+    title: item.title || "Chanson",
+    sub: item.sub || "",
+    tag: isSongTune(item) ? tuneTag : "chanson",
+  };
+}
+
+function describeTuneItem(item) {
+  const tune = findTune(item.tid);
+  if (!tune) return { title: item.n || "(morceau supprimé)", sub: "", tag: "" };
+  return { title: tune.title, sub: tune.key, tag: tune.rhythm };
+}
+
+function describeSetItem(item) {
+  const set = findItemSet(item);
+  if (!set) return { title: item.n || DELETED_SET, sub: "", tag: "" };
+  const titles = set.ids.map(findTune).filter(Boolean);
+  return {
+    title: set.name,
+    sub: titles.map(({ title }) => title).join(" · "),
+    tag: categoryLabel(guessSetCategory(set.ids)) + (set.num ? ` n° ${set.num}` : ""),
+  };
+}
+
+export function writeAsText(setlist) {
+  const event = describeEvent(setlist);
+  const title = `🎤 ${setlist.name}${event ? ` — ${event}` : ""}`;
+  return `${title}\n\n${describeItems(setlist).map(writeLine).join("\n")}`;
+}
+
+function writeLine({ k: kind, num, title, sub, tag, who, txt }) {
+  const singer = who ? `🎙 ${who} ` : "";
+  if (kind === HEADING) {
+    return `— ${title} —${who || txt ? `\n    ${singer}${txt}` : ""}`;
+  }
+  const isSong = kind === SONG;
+  const icon = isSong && tag === "chanson" ? "🎵 " : "";
+  const category = tag && !isSong ? ` (${tag})` : "";
+  const detail = sub ? `${isSong ? " — " : " : "}${sub}` : "";
+  const separator = who && txt ? "— " : "";
+  const remark = who || txt ? `\n    ${singer}${separator}${txt}` : "";
+  return `${num}. ${icon}${title}${category}${detail}${remark}`;
+}
+
+/** Setlist prête à envoyer, avec le contenu des chansons. */
+export const packSetlist = ({ name, date, lieu, info, items }) => ({
+  name,
+  date: date || "",
+  lieu: lieu || "",
+  info: info || "",
+  items: items.map(packItem),
+});
+
+function packItem(item) {
+  const packed = { k: item.k };
+  for (const field of PACKED_FIELDS) if (item[field]) packed[field] = item[field];
+  if (item.k === SET) {
+    ensureUid(findItemSet(item) || {});
+    packed.u = item.u;
+    packed.n = item.n || "";
+  }
+  if (item.k === TUNE) packed.tid = String(item.tid);
+  const song = item.k === SONG && findItemSong(item);
+  if (song) packed.song = packItemSong(song);
+  return packed;
+}
+
+const packItemSong = (song) => ({
+  title: song.title,
+  sub: song.sub || "",
+  ty: song.ty || "",
+  r: song.r || "",
+  ctx: song.ctx || [],
+  ltx: song.ltx || "",
+  ...copyDetails(song),
+});

@@ -1,0 +1,269 @@
+/* Paroles d'une chanson, affichées et en cours d'écriture. Classes « ly-… » : voir formats.js. */
+
+/* Couleurs des paroles. « .lylt » : papier blanc ; « .lydk » : Live sur fond noir. */
+:root,
+.lylt {
+  --lyrics-red: #b3261e;
+  --lyrics-orange: #a84a00;
+  --lyrics-ochre: #7a5c00;
+  --lyrics-green: #1f7a3d;
+  --lyrics-teal: #0b7285;
+  --lyrics-blue: #1d5fc4;
+  --lyrics-purple: #7a3fb5;
+  --lyrics-pink: #b0307a;
+  --lyrics-gray: #6b6259;
+}
+
+:root[data-theme="dark"],
+.lydk {
+  --lyrics-red: #ff8a80;
+  --lyrics-orange: #ffa960;
+  --lyrics-ochre: #ead06a;
+  --lyrics-green: #7fd99a;
+  --lyrics-teal: #6fd3e3;
+  --lyrics-blue: #8ab8ff;
+  --lyrics-purple: #cfa4ff;
+  --lyrics-pink: #ff9bcf;
+  --lyrics-gray: #b3a89b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --lyrics-red: #ff8a80;
+    --lyrics-orange: #ffa960;
+    --lyrics-ochre: #ead06a;
+    --lyrics-green: #7fd99a;
+    --lyrics-teal: #6fd3e3;
+    --lyrics-blue: #8ab8ff;
+    --lyrics-purple: #cfa4ff;
+    --lyrics-pink: #ff9bcf;
+    --lyrics-gray: #b3a89b;
+  }
+}
+
+.ly-c-0 {
+  color: var(--fg);
+}
+
+.ly-c-r {
+  color: var(--lyrics-red);
+}
+
+.ly-c-o {
+  color: var(--lyrics-orange);
+}
+
+.ly-c-j {
+  color: var(--lyrics-ochre);
+}
+
+.ly-c-v {
+  color: var(--lyrics-green);
+}
+
+.ly-c-t {
+  color: var(--lyrics-teal);
+}
+
+.ly-c-b {
+  color: var(--lyrics-blue);
+}
+
+.ly-c-p {
+  color: var(--lyrics-purple);
+}
+
+.ly-c-k {
+  color: var(--lyrics-pink);
+}
+
+.ly-c-g {
+  color: var(--lyrics-gray);
+}
+
+.ly-f-s {
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+
+.ly-f-a {
+  font-family: "Avenir Next", Avenir, "Century Gothic", Futura, sans-serif;
+}
+
+.ly-f-r {
+  font-family: ui-rounded, "Arial Rounded MT Bold", Nunito, system-ui, sans-serif;
+}
+
+.ly-f-n {
+  font-family:
+    "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", sans-serif-condensed, sans-serif;
+}
+
+.ly-f-g {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.ly-f-p {
+  font-family: Palatino, "Palatino Linotype", "Book Antiqua", serif;
+}
+
+.ly-f-h {
+  font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+}
+
+.ly-f-t {
+  font-family: "American Typewriter", "Courier New", Courier, serif;
+}
+
+.ly-f-m {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.ly-z-s {
+  font-size: 0.8em;
+}
+
+.ly-z-n {
+  font-size: 1em;
+}
+
+.ly-z-l {
+  font-size: 1.25em;
+}
+
+.ly-z-x {
+  font-size: 1.6em;
+}
+
+.ly-b-0 {
+  font-weight: 400;
+}
+
+.ly-b-1 {
+  font-weight: 700;
+}
+
+.ly-i-0 {
+  font-style: normal;
+}
+
+.ly-i-1 {
+  font-style: italic;
+}
+
+.ly-u-0 {
+  text-decoration: none;
+}
+
+.ly-u-1 {
+  text-decoration: underline;
+}
+
+.ly-lh-s {
+  --lyrics-line-height: 1.15;
+}
+
+.ly-lh-n {
+  --lyrics-line-height: 1.35;
+}
+
+.ly-lh-l {
+  --lyrics-line-height: 1.8;
+}
+
+.ly-al-l {
+  text-align: left;
+}
+
+.ly-al-c {
+  text-align: center;
+}
+
+.ly-al-r {
+  text-align: right;
+}
+
+.ly-al-j {
+  text-align: justify;
+}
+
+.ly-stretched {
+  text-align-last: justify;
+}
+
+.ly-fit {
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* Lignes */
+.lyrics-line {
+  line-height: var(--lyrics-line-height, 1.35);
+  white-space: pre-wrap;
+}
+
+.lyrics-gap {
+  height: 0.7em;
+}
+
+.lyrics-part {
+  margin: 0.9em 0 0.2em;
+  color: var(--ac);
+  font-size: 0.85em;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lyrics-chords {
+  color: var(--play);
+  font-size: 0.85em;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: pre;
+}
+
+.lyrics-word {
+  position: relative;
+}
+
+.lyrics-word.has-inner-chord {
+  white-space: nowrap;
+}
+
+/* Accord au-dessus de son mot */
+.lyrics-chord {
+  display: inline-block;
+  text-align: left;
+  text-align-last: left;
+  text-indent: 0;
+  white-space: pre;
+}
+
+.lyrics-chord::before {
+  display: block;
+  padding-right: 0.4em;
+  color: var(--play);
+  content: attr(data-shown);
+  font-size: 0.8em;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.lyrics-traces {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+  pointer-events: none;
+}

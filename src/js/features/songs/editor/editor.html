@@ -1,0 +1,196 @@
+<!-- Paroles d'une chanson : fenêtre d'écriture, mise en forme, choix des accords -->
+<template id="lyrics-editor">
+  <div class="overlay lyrics-editor" data-ref="dialog">
+    <div class="row lyrics-editor-header">
+      <b>📝 Paroles / texte</b>
+      <button class="p" data-ref="done">Terminé</button>
+    </div>
+    <input class="lyrics-title" placeholder="Titre" data-ref="title" />
+    <input placeholder="Artiste / tonalité (facultatif)" data-ref="artist" />
+    <div class="row">
+      <button data-ref="fileButton">📄 Importer un PDF ou .txt</button>
+      <button data-ref="paste">📋 Coller</button>
+      <button data-ref="clear">🗑 Vider</button>
+    </div>
+    <div class="row">
+      <button title="Toucher les mots pour leur mettre un accord" data-ref="chords">
+        ＋ Accords
+      </button>
+      <button title="Ajouter un titre de partie (Couplet, Refrain…)" data-ref="addPart">
+        ＋ Partie
+      </button>
+      <button data-ref="showPreview">👁 Aperçu</button>
+    </div>
+    <input type="file" accept=".pdf,.txt,application/pdf,text/plain" hidden data-ref="file" />
+    <div class="format-bar" data-ref="formatBar">
+      <div class="seg" role="group" aria-label="Mettre en forme">
+        <button type="button" data-ref="wholeText">Tout le texte</button>
+        <button type="button" data-ref="selection">Sélection</button>
+      </div>
+      <div class="format-group">
+        <button
+          type="button"
+          title="Annuler la dernière modification"
+          aria-label="Annuler la dernière modification"
+          data-ref="undo"
+        >
+          <svg class="format-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4" />
+          </svg>
+        </button>
+        <button type="button" title="Rétablir" aria-label="Rétablir" data-ref="redo">
+          <svg class="format-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h4" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          title="Effacer la mise en forme"
+          aria-label="Effacer la mise en forme"
+          data-ref="clearFormat"
+        >
+          <svg class="format-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 5h12M12 5l-2 14M15 15l5 5M20 15l-5 5" />
+          </svg>
+        </button>
+      </div>
+      <select aria-label="Police" data-ref="font"></select>
+      <select class="format-late" aria-label="Taille du texte" data-ref="size"></select>
+      <select class="format-late" aria-label="Interligne" data-ref="lineHeight"></select>
+      <div class="format-colors" role="group" aria-label="Couleur du texte" data-ref="colors"></div>
+      <div class="format-group">
+        <button
+          type="button"
+          title="Gras"
+          aria-label="Gras"
+          data-format-name="b"
+          data-format-value="1"
+        >
+          <b>G</b>
+        </button>
+        <button
+          type="button"
+          title="Italique"
+          aria-label="Italique"
+          data-format-name="i"
+          data-format-value="1"
+        >
+          <i class="format-italic">I</i>
+        </button>
+        <button
+          type="button"
+          title="Souligné"
+          aria-label="Souligné"
+          data-format-name="u"
+          data-format-value="1"
+        >
+          <u>S</u>
+        </button>
+      </div>
+      <div class="format-group">
+        <button
+          type="button"
+          title="Aligner à gauche"
+          aria-label="Aligner à gauche"
+          data-format-name="al"
+          data-format-value="l"
+        >
+          <svg class="format-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16M4 12h10M4 18h14" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          title="Centrer"
+          aria-label="Centrer"
+          data-format-name="al"
+          data-format-value="c"
+        >
+          <svg class="format-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16M7 12h10M5 18h14" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          title="Aligner à droite"
+          aria-label="Aligner à droite"
+          data-format-name="al"
+          data-format-value="r"
+        >
+          <svg class="format-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16M10 12h10M6 18h14" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          title="Justifier"
+          aria-label="Justifier"
+          data-format-name="al"
+          data-format-value="j"
+        >
+          <svg class="format-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="card lyrics-preview" hidden data-ref="preview"></div>
+    <p class="mut lyrics-chord-help" hidden data-ref="chordHelp">
+      <b>Touche un mot</b>
+      pour mettre, changer ou retirer son accord. Touche « ✓ Accords » pour revenir au texte.
+    </p>
+    <div class="song-controls lyrics-capo" hidden data-ref="capo"></div>
+    <div
+      class="lyrics-area notr"
+      contenteditable="true"
+      role="textbox"
+      aria-multiline="true"
+      aria-label="Paroles"
+      spellcheck="false"
+      data-ref="area"
+    ></div>
+  </div>
+</template>
+
+<template id="color">
+  <button type="button" aria-pressed="false" data-format-name="c" data-ref="color">
+    <i data-ref="dot"></i>
+  </button>
+</template>
+
+<template id="capo-help">
+  <span class="mut lyrics-capo-help">
+    Les accords s’écrivent en positions, comme tu les joues avec le capo.
+  </span>
+  <button
+    class="lyrics-capo-fix"
+    title="À utiliser si les accords avaient été écrits en positions avant d’activer le capo"
+    data-ref="arePositions"
+  >
+    Mes accords étaient déjà des positions
+  </button>
+</template>
+
+<!-- notr : déjà traduit par le code, car il contient des paroles -->
+<template id="chord-picker">
+  <div class="chord-picker notr" data-ref="picker">
+    <div class="chord-picker-header">
+      <b data-ref="title"></b>
+      <button class="chord-picker-move" data-ref="left">◀</button>
+      <button class="chord-picker-move" data-ref="right">▶</button>
+      <button class="xb" aria-label="Fermer" data-ref="close">✕</button>
+    </div>
+    <div class="chord-choices" data-ref="choices"></div>
+    <div class="chord-picker-other">
+      <input
+        autocapitalize="characters"
+        autocomplete="off"
+        autocorrect="off"
+        spellcheck="false"
+        data-ref="other"
+      />
+      <button class="p" data-ref="confirm">OK</button>
+      <button class="chord-picker-remove" data-ref="remove"></button>
+    </div>
+  </div>
+</template>

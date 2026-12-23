@@ -1,0 +1,116 @@
+/* Fenêtre « Paroles / texte » */
+.lyrics-editor {
+  z-index: 92;
+  box-sizing: border-box;
+  padding: calc(var(--st) + 12px) 12px 45vh;
+  overflow: auto;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.lyrics-editor.is-above-keyboard {
+  top: var(--visible-top);
+  bottom: auto;
+  height: var(--visible-height);
+}
+
+.lyrics-editor-header {
+  align-items: center;
+}
+
+.lyrics-editor-header b {
+  flex: 1 1 auto;
+}
+
+.lyrics-editor > input:not([hidden]) {
+  width: 100%;
+  margin: 4px 0;
+}
+
+.lyrics-editor > .lyrics-title {
+  font-weight: 700;
+}
+
+.lyrics-preview {
+  font-size: 18px;
+}
+
+.lyrics-chord-help {
+  margin: 8px 0 0;
+}
+
+.song-controls.lyrics-capo:not([hidden]) {
+  margin: 10px 0 0;
+}
+
+.song-controls.lyrics-capo[hidden] {
+  display: none;
+}
+
+.lyrics-capo-help {
+  flex: 1 1 100%;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.song-controls .lyrics-capo-fix {
+  font-size: 13.5px;
+  font-weight: 400;
+}
+
+/* Zone d'écriture */
+.lyrics-area {
+  min-height: 46vh;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  outline: none;
+  background: var(--card);
+  font-size: 17px;
+  line-height: calc(var(--lyrics-line-height, 1.35) + 0.15);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.lyrics-area:focus {
+  border-color: var(--ac);
+}
+
+.lyrics-area.ly-z-s {
+  font-size: 13.6px;
+}
+
+.lyrics-area.ly-z-l {
+  font-size: 21.25px;
+}
+
+.lyrics-area.ly-z-x {
+  font-size: 27.2px;
+}
+
+.lyrics-area.is-empty::before {
+  position: absolute;
+  max-width: calc(100% - 60px);
+  color: var(--mut);
+  content: attr(data-placeholder);
+  font-family: system-ui, sans-serif;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.lyrics-area .is-part {
+  color: var(--ac);
+  font-weight: 800;
+}
+
+.lyrics-area.is-choosing-chords {
+  border-color: var(--play);
+  cursor: pointer;
+}
+
+.lyrics-area.is-choosing-chords .lyrics-chord::before {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

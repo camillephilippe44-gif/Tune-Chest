@@ -3,8 +3,8 @@
 /* global dbAllP, dbSearch, addFromDb,
    dsLoad, openFix, openGrid, openCtx, importCatalogue, gAll, gHas, chordGrid,
    chordEvsG, buildGI, gridIdx, gridHtml, chIdx, abcNoCh, melBtn, pzAttach, abcvDef, abcvAll,
-   play, RAbc, attHtml, ctxChips, slPack, slUid, SLS, SGS, KS, lyP */
-import { openTab, scrollToTop, stopPlayback, toElement } from "./legacy.js";
+   play, RAbc, attHtml, ctxChips, KS */
+import { getSetlists, getSongs, openTab, scrollToTop, stopPlayback, toElement } from "./legacy.js";
 
 // Bases de morceaux et de disques
 export async function hasTuneDatabase() {
@@ -116,15 +116,15 @@ export function drawScore(element, abc, { padding = 0, sidePadding = padding, ..
 /** Setlists, chansons et programmes de ceilidh, prêts à écrire dans une sauvegarde. */
 export function packCollections() {
   return {
-    setlists: SLS().map((setlist) => slPack(setlist)),
-    songs: SGS().map((song) => ({
+    setlists: getSetlists().map((setlist) => window.slPack(setlist)),
+    songs: getSongs().map((song) => ({
       title: song.title,
       sub: song.sub || "",
       ty: song.ty || "",
       r: song.r || "",
       ctx: song.ctx || [],
       ltx: song.ltx || "",
-      ...lyP(song),
+      ...window.lyP(song),
       lnk: song.lnk || undefined,
       notes: song.notes || undefined,
     })),
@@ -139,7 +139,7 @@ function packCeilidh(program) {
   for (const item of items) if (item) item.id = String(item.id);
   return copy;
 }
-export const getSetId = (set) => slUid(set);
+export const getSetId = (set) => window.slUid(set);
 /** Reprise des répertoires des suites dans leurs morceaux : faite une seule fois par profil. */
 export const needsContextMigration = () => !S.ctxmig;
 export function markContextMigrationDone() {

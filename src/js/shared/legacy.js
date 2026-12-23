@@ -9,8 +9,8 @@
 /* global RO, stats, srcOf, list, S, KEY, BPM, ctx, F, LANG, LV, HELP, HELP_EN, BDV, NMS, MUS,
    save, find, note, cfm, ask, norm, fixT, rk, first4, setName, pAbc, vAbc, shAgo, trN,
    play, stopA, setBpm, RAbc, trRender, trClick, nav, navGo, show, topScroll,
-   SGS, SLS, BDS, KS, spOk, zNm, bdDay, bdDs, sgView, isStand,
-   gAll, gK, gPut, vNorm, vAddTo, autoCat, slUid, ctxSync, slSongAdd, lyP, sgImp,
+   BDS, KS, spOk, zNm, bdDay, bdDs, isStand,
+   gAll, gK, gPut, vNorm, vAddTo, autoCat, ctxSync,
    buildFull, restoreFull, saveFile, snapList, snapRestore, rEx, vAbo,
    sbF, cGet, cErr, meUid, isAdmin, avHtml, inboxCheck, openMine */
 /* global tab:writable, SPACE:writable */
@@ -122,18 +122,18 @@ export function openTuneCard(tune) {
 }
 
 // Chansons et setlists
-export const getSongs = () => SGS();
-export const openSong = (song) => sgView(song);
-export const getSetlists = () => SLS();
+export const getSongs = () => (S.songs ??= []);
+export const openSong = (song) => window.sgView(song);
+export const getSetlists = () => (S.setlists ??= []);
 export const openSetlist = (index) => window.openSetlist(index);
 
 /** Ajoute une chanson, ou complète celle qui a le même titre. */
 export const addSong = ({ title, sub, ctx: contexts, ty, r }) =>
-  slSongAdd(title, sub, contexts, ty, r);
+  window.slSongAdd(title, sub, contexts, ty, r);
 /** Paroles mises en forme, grille, tonalité… : tout ce qui accompagne le texte d'une chanson. */
-export const copySongDetails = (song) => lyP(song);
+export const copySongDetails = (song) => window.lyP(song);
 /** Rend `true` si la chanson a été ajoutée ou complétée. */
-export const importSong = (song) => Boolean(sgImp(song));
+export const importSong = (song) => Boolean(window.sgImp(song));
 export const getCeilidhPrograms = () => KS();
 
 // Partitions, grilles et suites : outils de l'import
@@ -145,7 +145,7 @@ export const getGrids = (tune) => gAll(tune);
 export const setGrids = (tune, grids) => gPut(tune, grids);
 export const gridKey = (grid) => gK(grid);
 export const guessSetCategory = (tuneIds) => autoCat(tuneIds);
-export const ensureSetUid = (set) => slUid(set);
+export const ensureSetUid = (set) => window.slUid(set);
 /** Donne aux morceaux d'une suite les contextes de la suite (Session, Ceilidh…). */
 export const addTuneContexts = (set) => ctxSync(set);
 

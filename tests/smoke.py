@@ -126,9 +126,9 @@ def main():
         etape[0] = "gestes dans l'onglet Chansons"
         try:
             page.evaluate("()=>{tab='songs';show()}"); page.wait_for_timeout(300)
-            page.click("#sgnew"); page.wait_for_timeout(300)
-            page.fill('#sgim [data-sgf="title"]', "Chanson du test"); page.click("#sgok"); page.wait_for_timeout(300)
-            r = page.evaluate("()=>{const g=S.songs.find(x=>x.title==='Chanson du test');if(!g)return 'absente';g.ltx='[D]Paroles [G]du test';save();sgView(g);const ok=!!document.querySelector('#sgfs .lywd,#sgfs .sgl');document.getElementById('sgfs')?.remove();return JSON.stringify([ok,!!document.querySelector('[data-sgl=\"'+g.id+'\"]')])}")
+            page.click(".songs-new"); page.wait_for_timeout(300)
+            page.fill('.song-info [data-field="title"]', "Chanson du test"); page.click(".song-info [data-ref=done]"); page.wait_for_timeout(300)
+            r = page.evaluate("()=>{const g=S.songs.find(x=>x.title==='Chanson du test');if(!g)return 'absente';g.ltx='[D]Paroles [G]du test';save();sgView(g);const ok=!!document.querySelector('#sgfs .lyrics-word');document.getElementById('sgfs')?.remove();return JSON.stringify([ok,[...document.querySelectorAll('#v .tct')].some(e=>e.textContent===g.title)])}")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true]': err.append(f"[gestes chansons] attendu une chanson créée, listée et affichée en grand ; obtenu {r}")
         else: print("  ✓ chansons : nouvelle chanson, titre, liste, paroles en grand")

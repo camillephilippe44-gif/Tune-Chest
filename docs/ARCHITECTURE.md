@@ -69,10 +69,7 @@ Le script principal est découpé **tel quel** en scripts classiques, chargés d
 | `01-base.js` | Journal d'erreurs, sauvegarde, rendu ABC, état `S` | `errLog`, `svFail`, `save`, `toast`, `parse` |
 | `02-reconnaissance.js` | Entraînement, reconnaissance audio (enregistreur, session) | `recStart`, `recProcess` |
 | `03-echanges-ceili.js` | Synchro par QR codes, échanges, Céilí | `loadLib`, `SYNC` |
-| `../features/songs/setlists.js` | Chansons : setlists de concert (à la place de l'ancien `04`) | `slLines`, `slSongPick`, `slPack` |
-| `../features/songs/live.js` | Chansons : mode Live, import PDF | `lvOpen`, `lvPdfText` |
-| `../features/songs/lyrics.js` | Chansons : paroles (mise en forme, accords, capo, stylet), éditeur | `lyHtml`, `lyTr`, `lvEdit` |
-| `../features/songs/screen.js` | Chansons : onglet, carte, partage, impression, infos, en grand | `vSongs`, `sgCard`, `sgView` |
+| `../features/songs/` | Chansons (dossier réécrit, à la place de l'ancien `04`) : onglet, carte, infos, partage, contenu des setlists ; `editor/` = écrire les paroles et les accords ; `view/` = en grand, stylet, plein écran ; `print/` = impression ; `live/` = mode Live. `song-text.js`, `lyrics-model.js`, `transposition.js` = calcul pur, testé | `vSongs`, `createSongCard`, `sgView`, `lvEdit`, `lvOpen`, `slLines`, `slPack` |
 | `../features/band/base.js` | Groupe : base de l'espace (à la place de l'ancien `05`), onglet, photo, options, corbeille | `BDS`, `vBand`, `bdOpts`, `bdBin` |
 | `../features/band/agenda.js` | Groupe : agenda, notes de répétition, sondages, tâches | `bdAg`, `bdEv`, `bdTd` |
 | `../features/band/screen.js` | Groupe : chansons et setlists du groupe, câblage des boutons | `bdSg`, `bdSl`, `bdWire` |
@@ -102,7 +99,7 @@ Le script principal est découpé **tel quel** en scripts classiques, chargés d
 | `../features/import/` | Import de tout ce qu'on reçoit (fichier, lien, message, ami, élève), avec choix si le morceau existe déjà (chargé juste après `11`). **Réécrit**, testé | `importCatalogue`, `tunes.js` |
 | `../features/backup/` | Sauvegarde dans un fichier et restauration ; écrans Exporter et Répertoire de groupe. **Réécrit** | `backup-panel.js`, `backup-file.js` |
 | `../features/random/` | Aléatoire : suite, tonalité, blind test. **Écran modèle, réécrit** (ADR 0007) : modules, gabarits HTML et style séparés, regroupés en un fichier par `tools/build.mjs` | `index.js`, `screen.js`, `draw.js` |
-| `../shared/` | Code commun aux écrans réécrits ; `legacy.js`, `legacy-sharing.js`, `legacy-setlists.js`, `legacy-audio.js`, `legacy-search.js`, `legacy-account.js`, `legacy-profiles.js`, `legacy-chords.js`, `legacy-usage.js`, `legacy-tune.js`, `legacy-sets.js` et `legacy-catalog.js` sont les seuls ponts vers les anciens noms globaux | `loadTemplates`, `exposeToLegacy` |
+| `../shared/` | Code commun aux écrans réécrits ; `legacy.js`, `legacy-sharing.js`, `legacy-setlists.js`, `legacy-audio.js`, `legacy-search.js`, `legacy-account.js`, `legacy-profiles.js`, `legacy-chords.js`, `legacy-usage.js`, `legacy-tune.js`, `legacy-sets.js`, `legacy-catalog.js` et `legacy-songs.js` sont les seuls ponts vers les anciens noms globaux | `loadTemplates`, `exposeToLegacy` |
 | `../features/fresh-page/` | Page à jour : juste après une publication, recharge une fois si GitHub Pages donne encore l'ancienne page. Chargé en premier (`<head>`). **Écrit** selon l'ADR 0007 : `page-version.js` = calcul pur, testé | `index.js` |
 | `../features/trash/` | Corbeille personnelle (30 jours). **Réécrit** : `entries.js` = calcul pur, testé | `trashCapture`, `trashForget` |
 | `../features/search/` | Recherche globale 🔍. **Réécrit** : `sources.js` = où chercher ; ajouter une source = une ligne | `index.js`, `sources.js` |

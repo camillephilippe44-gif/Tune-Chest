@@ -79,7 +79,7 @@
 
 /* Impression : seule la setlist en plein écran est imprimée. */
 @media print {
-  body > *:not(.setlists-full-screen) {
+  body:has(> .setlists-full-screen) > *:not(.setlists-full-screen) {
     display: none !important;
   }
 

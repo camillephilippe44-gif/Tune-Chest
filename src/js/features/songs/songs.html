@@ -1,0 +1,119 @@
+<!-- Onglet Chansons : liste, carte d'une chanson, boutons des accords. notr : texte jamais traduit. -->
+<template id="songs">
+  <div class="card">
+    <b>🎵 Chansons</b>
+    <p class="mut">
+      Les paroles de tes chansons, avec les accords sur les mots, une grille d’accords et les infos
+      utiles. Touche 👁 pour l’afficher en grand.
+    </p>
+    <div class="row">
+      <input
+        class="songs-search"
+        placeholder="Rechercher une chanson…"
+        autocomplete="off"
+        data-ref="search"
+      />
+      <button class="p songs-new" data-ref="create">＋ Nouvelle</button>
+    </div>
+  </div>
+  <div data-ref="list"></div>
+</template>
+
+<template id="no-song">
+  <p class="mut" data-ref="message"></p>
+</template>
+
+<template id="band-heading">
+  <div class="prl mut band-songs-heading">
+    👥
+    <span>Chansons du groupe</span>
+    &#32;
+    <span translate="no" class="notr" data-ref="name"></span>
+  </div>
+</template>
+
+<!-- La même carte partout : Chansons, Live, setlists, Groupe -->
+<template id="song-card">
+  <div class="card tc" data-ref="card">
+    <div class="tcr">
+      <button
+        class="p tcp"
+        aria-label="Afficher en grand"
+        title="Afficher en grand"
+        data-ref="open"
+      >
+        👁
+      </button>
+      <div class="tcx" data-ref="summary">
+        <div class="tct" data-ref="title"></div>
+        <div class="tcm" data-ref="details"></div>
+      </div>
+    </div>
+    <div class="row song-actions" data-ref="actions">
+      <button
+        class="song-more"
+        aria-label="Plus d’actions"
+        title="Infos, partager, imprimer, supprimer…"
+        data-ref="more"
+      >
+        ⋯
+      </button>
+    </div>
+  </div>
+</template>
+
+<template id="song-buttons">
+  <button data-ref="lyrics">📝 Paroles</button>
+  <button data-ref="grid">🎸 Grille</button>
+</template>
+
+<!-- Accords, transposition et capo -->
+<template id="chord-controls">
+  <div class="song-controls" data-ref="controls">
+    <button title="Afficher ou cacher les accords au-dessus des paroles" data-ref="chords">
+      Accords
+    </button>
+  </div>
+</template>
+
+<template id="transposition">
+  <span class="song-transposition">
+    <button
+      class="is-square"
+      aria-label="Un demi-ton plus bas"
+      title="Un demi-ton plus bas"
+      data-ref="lower"
+    >
+      −
+    </button>
+    <button class="song-key" data-ref="reset">
+      🎼
+      <span data-ref="key"></span>
+      &#32;
+      <small class="notr" data-ref="original"></small>
+    </button>
+    <button
+      class="is-square"
+      aria-label="Un demi-ton plus haut"
+      title="Un demi-ton plus haut"
+      data-ref="higher"
+    >
+      ＋
+    </button>
+  </span>
+</template>
+
+<template id="capo">
+  <button
+    title="Capo activé : les accords sont écrits en positions. Désactivé : accords réels."
+    data-ref="toggle"
+  ></button>
+  <button class="is-square" aria-label="Une case de moins" data-ref="lower">−</button>
+  <button class="is-square" aria-label="Une case de plus" data-ref="higher">＋</button>
+</template>
+
+<template id="capo-choice">
+  <select aria-label="Capo" data-ref="choice">
+    <option value="0">Sans capo</option>
+  </select>
+</template>

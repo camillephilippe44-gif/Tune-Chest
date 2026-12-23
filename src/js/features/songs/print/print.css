@@ -1,0 +1,217 @@
+/* Impression d'une chanson : fenêtre de réglages */
+.print-song {
+  z-index: 93;
+  padding-top: calc(var(--st) + 8px);
+}
+
+.print-song .sheet {
+  max-width: 900px;
+}
+
+.sheet-header .print-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.print-song .seg {
+  margin: 3px 0 10px;
+}
+
+.print-song .seg button {
+  padding-right: 4px;
+  padding-left: 4px;
+  font-size: 12.5px;
+}
+
+.print-label {
+  color: var(--mut);
+  font-size: var(--fs-s, 12.5px);
+  font-weight: 600;
+}
+
+.print-size {
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 10px;
+}
+
+.print-size button {
+  flex: none;
+  min-width: 44px;
+  font-size: 18px;
+}
+
+.print-size span {
+  flex: 1 1 auto;
+  font-size: var(--fs-m, 13.5px);
+  text-align: center;
+}
+
+.print-check {
+  display: block;
+  margin: 2px 0;
+}
+
+.print-help {
+  margin: 6px 2px 10px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.print-button {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+}
+
+/* Aperçu : la vraie page, réduite */
+.print-preview {
+  position: relative;
+  width: var(--preview-width);
+  margin: 4px auto 0;
+  overflow: hidden;
+  border: 1px solid var(--bd);
+  border-radius: 4px;
+  background: #fff;
+  color: #000;
+  aspect-ratio: var(--preview-ratio);
+  box-shadow: 0 3px 14px rgb(0 0 0 / 18%);
+}
+
+.print-preview-page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--paper-width);
+  padding: var(--paper-margin);
+  transform: scale(var(--paper-scale));
+  transform-origin: 0 0;
+}
+
+.print-page-break {
+  position: absolute;
+  top: var(--position);
+  right: 0;
+  left: 0;
+  border-top: 2px dashed #bbb;
+}
+
+@media (min-width: 760px) {
+  .print-columns {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    align-items: start;
+    gap: 16px;
+  }
+}
+
+.print-bench,
+.print-output {
+  position: fixed;
+  top: 0;
+  left: -20000px;
+  width: var(--paper-width);
+  background: #fff;
+  color: #000;
+}
+
+.print-bench {
+  visibility: hidden;
+}
+
+/* Page imprimée */
+.song-paper {
+  --fg: #000;
+  --play: #1d5fc4;
+
+  background: #fff;
+  color: #000;
+  font-size: var(--paper-text-size);
+  line-height: 1.3;
+}
+
+.song-paper.is-in-columns {
+  column-count: var(--paper-columns);
+  column-gap: 1.6em;
+}
+
+.song-paper.has-fixed-height {
+  height: var(--paper-height);
+  column-fill: auto;
+}
+
+.song-paper .lyrics {
+  max-width: none;
+}
+
+.song-paper-title {
+  margin: 0 0 0.15em;
+  font-size: 1.3em;
+  font-weight: 800;
+  line-height: 1.15;
+  column-span: all;
+}
+
+.song-paper-details {
+  margin: 0 0 0.7em;
+  color: #555;
+  font-size: 0.62em;
+  column-span: all;
+}
+
+.song-paper-grid {
+  margin-top: 0.8em;
+  break-inside: avoid;
+}
+
+/* « !important » : les couleurs choisies dans les paroles et la grille. */
+.song-paper.is-black,
+.song-paper.is-black * {
+  --play: #000;
+
+  color: #000 !important;
+}
+
+.song-paper.keeps-lines .lyrics {
+  width: max-content;
+}
+
+.song-paper.keeps-lines .lyrics-line {
+  white-space: pre;
+}
+
+.song-paper.is-centered .lyrics {
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.song-paper.is-centered > div:not(.lyrics) {
+  text-align: center;
+}
+
+@media print {
+  body.is-printing-song {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    color: #000;
+  }
+
+  body.is-printing-song > :not(.print-output) {
+    display: none !important;
+  }
+
+  body.is-printing-song .print-output {
+    position: static;
+    width: auto;
+  }
+
+  .print-output .lyrics-line,
+  .print-output .lyrics-part {
+    break-inside: avoid;
+  }
+}

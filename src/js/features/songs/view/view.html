@@ -1,0 +1,95 @@
+<!-- Chanson en grand, annotations au stylet et plein écran -->
+<template id="song-view">
+  <div class="song-view-header">
+    <b class="notr" data-ref="title"></b>
+    <button
+      class="song-view-tool"
+      aria-label="Annoter"
+      title="Annoter les paroles au stylet"
+      data-ref="annotate"
+    >
+      ✍️
+    </button>
+    <button class="song-view-tool" aria-label="Texte plus petit" data-ref="smaller">A−</button>
+    <button class="song-view-tool" aria-label="Texte plus grand" data-ref="larger">A+</button>
+    <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+    <i class="song-view-break" data-ref="break"></i>
+    <div class="seg song-view-parts" data-ref="parts">
+      <button data-part="p">Paroles</button>
+      <button data-part="g">Grille</button>
+      <button data-part="b" data-ref="bothParts">Les deux</button>
+    </div>
+    <button
+      class="song-view-full"
+      aria-label="Plein écran"
+      title="Plein écran : tout le texte visible, sans défiler"
+      data-ref="fullScreen"
+    >
+      ⛶
+    </button>
+  </div>
+  <div class="song-view-body" id="sgb" data-ref="body">
+    <div class="song-view-page" data-ref="page">
+      <div class="mut song-view-details" translate="no" data-ref="details"></div>
+      <div class="song-controls" data-ref="links"></div>
+      <div data-ref="attachments"></div>
+      <div class="song-notes notr" data-ref="notes"></div>
+      <div data-ref="controls"></div>
+      <div data-ref="lyrics"></div>
+      <div class="song-view-grid" data-ref="gridPart">
+        <div data-ref="grid"></div>
+        <p class="mut song-view-no-grid" data-ref="noGrid">
+          Pas encore de grille pour cette chanson.
+        </p>
+        <div class="row">
+          <button class="song-view-edit-grid" data-ref="editGrid"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="song-full-screen">
+  <div class="song-full-screen" data-ref="screen">
+    <div class="song-full-page" data-ref="page"></div>
+    <button
+      class="song-full-close"
+      aria-label="Quitter le plein écran"
+      title="Quitter le plein écran (Échap)"
+      data-ref="close"
+    >
+      ✕
+    </button>
+  </div>
+</template>
+
+<template id="annotation-bar">
+  <div class="zpn annotation-bar" data-ref="bar">
+    <div class="zph">
+      <b>✍️ Annoter</b>
+      <button aria-label="Annuler" title="Annuler" data-ref="undo">↶</button>
+      <button class="xb" aria-label="Ranger le stylet" title="Ranger le stylet" data-ref="close">
+        ✕
+      </button>
+    </div>
+    <div class="annotation-tools">
+      <span class="annotation-colors" data-ref="colors"></span>
+      <button aria-label="Trait fin" title="Trait fin" data-width="2.4">
+        <svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true">
+          <path class="annotation-sample" d="M3 9Q9 1 13 7T23 5" stroke-width="2.4" />
+        </svg>
+      </button>
+      <button aria-label="Trait épais" title="Trait épais" data-width="5">
+        <svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true">
+          <path class="annotation-sample" d="M3 9Q9 1 13 7T23 5" stroke-width="5" />
+        </svg>
+      </button>
+      <button title="Gomme : touche un trait pour l’effacer" data-ref="eraser">Gomme</button>
+    </div>
+    <div class="mut zlb" data-ref="help"></div>
+  </div>
+</template>
+
+<template id="annotation-color">
+  <button class="annotation-color" aria-label="Couleur" data-ref="color"></button>
+</template>

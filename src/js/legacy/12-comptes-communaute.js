@@ -48,7 +48,7 @@ async function shSyncOne(L){const c=cGet();if(!c||c.dead)return;for(let tries=0;
  if(jEq(merged,remote.data)){L.shb={rev:remote.rev,data:JSON.parse(JSON.stringify(merged))};saveQuiet();return}
  const nr=await sbF("/rest/v1/rpc/tc_doc_push",{method:"POST",body:JSON.stringify({p_id:L.sh.id,p_rev:remote.rev,p_data:merged,p_title:shTitle(L)})},true);if(nr>0){L.shb={rev:nr,data:JSON.parse(JSON.stringify(merged))};saveQuiet();return}}}
 function saveQuiet(){try{localStorage.setItem(PK,JSON.stringify(S))}catch(e){svFail(e)}try{cloudKick();syncKick()}catch(e){}}
-async function shSyncAll(){clearTimeout(SHT);SHT=null;if(SHBUSY||!shAll().length)return;SHBUSY=true;SHCHG=false;try{for(const L of shAll()){if(L.band&&document.querySelector("#gmod,#zgm.ed,#lvedm"))continue;await shSyncOne(L)}}catch(e){}finally{SHBUSY=false}
+async function shSyncAll(){clearTimeout(SHT);SHT=null;if(SHBUSY||!shAll().length)return;SHBUSY=true;SHCHG=false;try{for(const L of shAll()){if(L.band&&document.querySelector("#gmod,#zgm.ed,.lyrics-editor"))continue;await shSyncOne(L)}}catch(e){}finally{SHBUSY=false}
 if(SHCHG&&(tab==="setlist"||tab==="live"||tab==="kelly"||isBdT()||isCrT())&&!document.querySelector('[style*="inset:0"],[style*="inset: 0"],.overlay')&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))){try{show()}catch(e){}}}
 setInterval(()=>{if(!document.hidden&&shAll().length)shSyncAll()},45000);
 async function shStart(L){const c=cGet();if(!c||c.dead){note("Connecte-toi d’abord pour travailler à plusieurs.");openAccount();return false}if(!(await myPseudo())){note("Choisis d’abord ton pseudo.");openAccount();return false}

@@ -1,0 +1,96 @@
+<!-- Impression d'une chanson : réglages et aperçu de la page -->
+<template id="print-dialog">
+  <div class="overlay sheet-backdrop print-song" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b class="print-title" translate="no" data-ref="title"></b>
+        <button
+          class="xb"
+          type="button"
+          aria-label="Fermer"
+          title="Fermer (Échap)"
+          data-ref="close"
+        >
+          ✕
+        </button>
+      </div>
+      <div class="print-columns">
+        <div>
+          <div data-ref="content">
+            <div class="print-label">Contenu</div>
+            <div class="seg">
+              <button type="button" data-option="w" data-value="p">Paroles</button>
+              <button type="button" data-option="w" data-value="g">Grille</button>
+              <button type="button" data-option="w" data-value="b">Les deux</button>
+            </div>
+          </div>
+          <div class="print-label">Orientation</div>
+          <div class="seg">
+            <button type="button" data-option="or" data-value="p">Portrait</button>
+            <button type="button" data-option="or" data-value="l">Paysage</button>
+          </div>
+          <div class="print-label">Ajuster le texte à</div>
+          <div class="seg">
+            <button type="button" data-option="pg" data-value="1">1 page</button>
+            <button type="button" data-option="pg" data-value="2">2 pages</button>
+          </div>
+          <div class="row print-size">
+            <button type="button" aria-label="Plus petit" title="Plus petit" data-ref="smaller">
+              −
+            </button>
+            <span data-ref="size"></span>
+            <button type="button" aria-label="Plus grand" title="Plus grand" data-ref="larger">
+              ＋
+            </button>
+          </div>
+          <div class="print-label">Colonnes</div>
+          <div class="seg">
+            <button type="button" data-option="co" data-value="1">Une</button>
+            <button type="button" data-option="co" data-value="2">Deux</button>
+          </div>
+          <label class="mut print-check">
+            <input type="checkbox" data-check="ti" />
+            Titre
+          </label>
+          <label class="mut print-check" data-ref="chords">
+            <input type="checkbox" data-check="ch" />
+            Accords au-dessus des paroles
+          </label>
+          <label class="mut print-check">
+            <input type="checkbox" data-check="hd" />
+            Artiste, tonalité, capo
+          </label>
+          <label class="mut print-check">
+            <input type="checkbox" data-check="cl" />
+            Couleurs (sinon tout en noir)
+          </label>
+          <p class="mut print-help">
+            Les accords sont imprimés comme dans l’aperçu : capo et transposition compris.
+          </p>
+          <button class="p print-button" type="button" data-ref="print">🖨 Imprimer</button>
+          <p class="mut print-help">
+            Tu peux aussi choisir « Enregistrer en PDF » dans la fenêtre d’impression.
+          </p>
+        </div>
+        <div>
+          <div class="print-label">
+            Aperçu de la page
+            <span data-ref="pageCount"></span>
+          </div>
+          <div class="print-preview" data-ref="preview">
+            <div class="print-preview-page" data-ref="previewPage"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="song-paper">
+  <div class="song-paper lylt" data-ref="paper">
+    <div class="song-paper-title" data-ref="title"></div>
+    <div class="song-paper-details" data-ref="details"></div>
+    <div data-ref="lyrics"></div>
+    <div class="song-paper-grid" data-ref="grid"></div>
+  </div>
+</template>

@@ -1,11 +1,10 @@
 /** Réglages d'un élément : nom affiché, présentateur, pense-bête, répertoires de la chanson. */
-import { findTune, saveData } from "../../shared/legacy.js";
+import { findTune, openSong, saveData } from "../../shared/legacy.js";
 import {
   createSongButtons,
   getItemSet,
   getItemSong,
   listContexts,
-  wireSongButtons,
 } from "../../shared/legacy-setlists.js";
 import { NOTE, SET, SONG, TUNE } from "./items.js";
 import { render } from "./templates.js";
@@ -85,8 +84,7 @@ function createContexts(song) {
 
 function createSongActions(song, refresh) {
   const { content, refs } = render("song-actions");
-  refs.show.dataset.sgv = song.id;
-  refs.actions.append(createSongButtons(song));
-  wireSongButtons(refs.actions, () => song, refresh);
+  refs.show.addEventListener("click", () => openSong(song));
+  refs.actions.append(createSongButtons(song, refresh));
   return content;
 }

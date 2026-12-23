@@ -1,0 +1,147 @@
+/* Barre de mise en forme */
+.format-bar {
+  display: flex;
+  position: sticky;
+  top: -12px;
+  z-index: 4;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px -12px 0;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--bd);
+  background: var(--bg);
+}
+
+.format-bar[hidden] {
+  display: none;
+}
+
+.format-bar .seg {
+  flex: 1 1 170px;
+  margin: 0;
+  padding: 2px;
+}
+
+.format-bar .seg button {
+  min-height: 34px;
+}
+
+.format-bar select {
+  flex: 1 1 104px;
+  width: auto;
+  min-width: 0;
+  min-height: 40px;
+  margin: 0;
+  padding: 6px 8px;
+}
+
+.format-group {
+  display: flex;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.format-bar .format-group button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 17px;
+}
+
+.format-bar .format-group button + button {
+  border-left: 1px solid var(--bd);
+}
+
+.format-bar .format-group button.on {
+  background: var(--soft);
+  color: var(--act);
+}
+
+.format-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.format-italic {
+  font-family: Georgia, serif;
+}
+
+.format-colors {
+  display: flex;
+  flex: 1 1 100%;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.format-bar .format-colors button {
+  display: flex;
+  flex: 0 1 36px;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 0;
+  height: 38px;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: none;
+}
+
+.format-bar .format-colors button.on {
+  border-color: var(--act);
+}
+
+.format-colors i {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--bd);
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Clavier ouvert : une seule ligne, qui défile */
+.is-above-keyboard .format-bar {
+  flex-wrap: nowrap;
+  padding-bottom: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.is-above-keyboard .format-bar > * {
+  flex: none;
+}
+
+.is-above-keyboard .format-bar .seg {
+  order: 9;
+  width: 210px;
+}
+
+.is-above-keyboard .format-bar select {
+  width: 118px;
+}
+
+.is-above-keyboard .format-colors {
+  width: 340px;
+}
+
+.is-above-keyboard .format-late {
+  order: 8;
+}

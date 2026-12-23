@@ -1,0 +1,160 @@
+<!-- Fenêtres des chansons : infos, partage, choix pour une setlist -->
+<template id="song-info">
+  <div class="overlay sheet-backdrop song-info" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b data-ref="heading"></b>
+        <button class="p" data-ref="done">Terminé</button>
+      </div>
+      <label class="mut song-field">
+        Titre
+        <input type="text" data-field="title" data-ref="title" />
+      </label>
+      <label class="mut song-field">
+        Artiste / groupe
+        <input type="text" data-field="sub" />
+      </label>
+      <label class="mut song-field">
+        Auteur, compositeur
+        <input type="text" data-field="auth" />
+      </label>
+      <label class="mut song-field">
+        Tonalité (ex. Am, D)
+        <input type="text" data-field="key" />
+      </label>
+      <label class="mut song-field">
+        Capodastre (case)
+        <input type="number" inputmode="numeric" min="0" data-field="capo" />
+      </label>
+      <label class="mut song-field">
+        Tempo (♩ par minute)
+        <input type="number" inputmode="numeric" min="0" data-field="bpm" />
+      </label>
+      <p class="mut song-links-title">Liens : vidéo, enregistrement de répète, Apple Music…</p>
+      <div data-ref="links"></div>
+      <label class="mut song-field">
+        Notes (mémos, structure, qui chante…)
+        <textarea rows="4" data-field="notes"></textarea>
+      </label>
+      <div class="row">
+        <button data-ref="lyrics">📝 Paroles et accords</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="song-link">
+  <div class="song-link">
+    <button class="sf" aria-label="Ouvrir" title="Ouvrir" data-ref="open"></button>
+    <input aria-label="Nom du lien" autocomplete="off" translate="no" data-ref="name" />
+    <button aria-label="Retirer le lien" title="Retirer le lien" data-ref="remove">✕</button>
+  </div>
+</template>
+
+<template id="new-link">
+  <div class="song-link">
+    <input
+      type="url"
+      inputmode="url"
+      placeholder="Coller un lien : Google Drive, YouTube, Apple Music…"
+      aria-label="Lien"
+      autocapitalize="off"
+      autocorrect="off"
+      autocomplete="off"
+      data-ref="address"
+    />
+    <button aria-label="Ajouter le lien" title="Ajouter le lien" data-ref="add">＋</button>
+  </div>
+  <div class="mut" role="status" data-ref="problem"></div>
+</template>
+
+<template id="share-song">
+  <div class="overlay sheet-backdrop song-share" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b translate="no" data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" data-ref="close">✕</button>
+      </div>
+      <div data-ref="signedIn">
+        <div class="row">
+          <button class="p" data-ref="send">👤 Envoyer à un musicien ReelMate</button>
+        </div>
+        <div data-ref="publication">
+          <label class="mut song-public">
+            <input type="checkbox" data-ref="isPublic" />
+            <span>🌍 Chanson publique : visible sur ta page de musicien</span>
+          </label>
+          <p class="mut song-public-help" data-ref="publicHelp"></p>
+        </div>
+        <p class="mut song-share-help" data-ref="bandHelp">
+          Chanson du groupe : la personne en reçoit une copie, dans ses chansons.
+        </p>
+      </div>
+      <div data-ref="signedOut">
+        <p class="mut">
+          Pour envoyer une chanson à un autre musicien, crée ton compte (gratuit, juste ton email).
+        </p>
+        <div class="row">
+          <button class="p" data-ref="createAccount">👤 Créer mon compte</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="song-picker">
+  <div class="overlay sheet-backdrop song-picker" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>🎵 Chansons</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="card song-picker-new">
+        <b>＋ Nouvelle chanson</b>
+        <input placeholder="Titre" data-ref="title" />
+        <input placeholder="Artiste / tonalité (facultatif)" data-ref="artist" />
+        <select aria-label="Type" data-ref="type">
+          <option value="c">Chanson</option>
+          <option value="m">Morceau (sans partition)</option>
+        </select>
+        <select aria-label="Rythme" data-ref="rhythm">
+          <option value="">Rythme (facultatif, pour la couleur)</option>
+        </select>
+        <select aria-label="Répertoire" data-ref="context">
+          <option value="">Sans répertoire</option>
+        </select>
+        <button class="p" data-ref="create">Créer et ajouter</button>
+      </div>
+      <b>Mes chansons</b>
+      <div class="row">
+        <select class="song-picker-filter" aria-label="Répertoire" data-ref="filter">
+          <option value="">Tous les répertoires</option>
+          <option value="__none">Sans répertoire</option>
+        </select>
+      </div>
+      <input class="song-picker-search" id="sq" placeholder="Rechercher" data-ref="search" />
+      <div data-ref="choices"></div>
+      <div class="song-picker-footer">
+        <button class="p" data-ref="add"></button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="song-choice">
+  <div class="row song-choice" data-ref="choice">
+    <label>
+      <input type="checkbox" data-ref="isSelected" />
+      <span data-ref="details"><b class="notr" data-ref="title"></b></span>
+    </label>
+    <button aria-label="Supprimer" data-ref="remove">🗑</button>
+  </div>
+</template>
+
+<template id="tag">
+  <span class="tag" data-ref="tag"></span>
+</template>
+
+<template id="artist">
+  <span class="mut" data-ref="artist"></span>
+</template>

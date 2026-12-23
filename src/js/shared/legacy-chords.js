@@ -5,7 +5,8 @@
  * 0 pour une corde à vide, -1 pour une corde étouffée. Une note est un nombre de 0 (Do) à 11 (Si).
  */
 /* global DGT, DGQ, DGQG, DGQS, DGDB, DGFGDB, dgNN, dgParse, dgName, dgVoicings, dgStr, dgArr, dgHabPick,
-   chSh, transChord */
+   chSh, transChord, PCI */
+/* global CHPREF:writable */
 
 /** Réglages d'accordage : `std`, `dad`, `man`, `bzke`, `bzk`, `bzka`. */
 export const isInstrument = (id) => Boolean(DGT[id]);
@@ -36,7 +37,27 @@ export function parseChord(name) {
 export const nameChord = (frets, instrument, accidental) => dgName(frets, instrument, accidental);
 /** Toutes les positions connues d'un accord, de la plus courante à la plus rare. */
 export const listPositions = (name, instrument) => dgVoicings(name, instrument);
-export const transposeChord = (name, semitones) => transChord(name, semitones);
+/** Nom écrit en notes anglaises → numéro de note. */
+export const getNoteNumber = (name) => PCI[name];
+/** `spelling` : `f` pour des bémols, `s` pour des dièses, rien pour l'orthographe courante. */
+export const transposeChord = (name, semitones, spelling = null) =>
+  withSpelling(spelling, () => transChord(name, semitones));
+
+/** Impose bémols ou dièses à tout ce que `draw` transpose. */
+export function withSpelling(spelling, draw) {
+  const previous = CHPREF;
+  CHPREF = spelling;
+  try {
+    return draw();
+  } finally {
+    CHPREF = previous;
+  }
+}
+/** Comme `withSpelling`, le temps de l'affichage en cours (js/features/band/free-grid.js). */
+export function preferSpelling(spelling) {
+  CHPREF = spelling;
+  setTimeout(() => (CHPREF = null));
+}
 /** Accord écrit dans une grille, sans ses signes de décalage. */
 export const stripChordTiming = (chord) => chSh(chord).c;
 

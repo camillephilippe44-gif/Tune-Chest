@@ -8,13 +8,7 @@ import {
   saveData,
   showScreen,
 } from "../../shared/legacy.js";
-import {
-  createSongCard,
-  editLyrics,
-  openLive,
-  rewindLive,
-  wireSongButtons,
-} from "../../shared/legacy-setlists.js";
+import { createSongCard, editLyrics, openLive, rewindLive } from "../../shared/legacy-setlists.js";
 import { addOptions, selectValue } from "../../shared/dom.js";
 import { render } from "./templates.js";
 
@@ -54,9 +48,8 @@ function mountSongs({ filter, newSong, songs, noSong }) {
     const found = getSongs()
       .filter((song) => normalizeTitle(song.title).includes(words))
       .sort((a, b) => a.title.localeCompare(b.title));
-    songs.replaceChildren(...found.map(createSongCard));
+    songs.replaceChildren(...found.map((song) => createSongCard(song, showLiveScreen)));
     noSong.hidden = found.length > 0;
-    wireSongButtons(songs, findSong, showLiveScreen);
   };
   filter.addEventListener("input", draw);
   newSong.addEventListener("click", async () => {
@@ -68,5 +61,3 @@ function mountSongs({ filter, newSong, songs, noSong }) {
   });
   draw();
 }
-
-const findSong = (id) => getSongs().find((song) => song.id === id);

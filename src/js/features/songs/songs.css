@@ -1,0 +1,236 @@
+/* Onglet Chansons, carte d'une chanson et ses fenêtres */
+.songs-search {
+  flex: 1 1 auto;
+}
+
+.row > .songs-new {
+  flex: none;
+}
+
+.band-songs-heading {
+  margin: 16px 4px 4px;
+  font-weight: 600;
+}
+
+.song-actions {
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 6px 0 0;
+}
+
+.song-actions > button {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.song-actions > .song-more {
+  flex: 0 0 auto;
+  padding-right: 14px;
+  padding-left: 14px;
+}
+
+/* Il y a des paroles, ou une grille. */
+button.is-filled::after {
+  color: #2e9e5b;
+  content: " ✓";
+  font-weight: 700;
+}
+
+/* Accords, transposition et capo */
+.song-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.song-controls button,
+.song-controls select {
+  flex: none;
+  width: auto;
+  min-height: 38px;
+  margin: 0;
+  padding: 4px 13px;
+  border: 1px solid var(--bd);
+  border-radius: 19px;
+  background: none;
+  color: var(--fg);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.song-controls select {
+  padding-right: 26px;
+}
+
+.song-controls button.on {
+  border-color: var(--play);
+  background: var(--play);
+  color: var(--on, #fff);
+}
+
+.song-controls button:disabled {
+  opacity: 0.4;
+}
+
+.song-controls .song-key:disabled {
+  opacity: 1;
+}
+
+.song-controls .is-square {
+  min-width: 40px;
+  padding: 0;
+}
+
+.song-transposition {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.song-key small {
+  font-weight: 400;
+}
+
+/* Infos de la chanson */
+.song-info {
+  z-index: 91;
+}
+
+.song-share {
+  z-index: 92;
+}
+
+.song-picker {
+  z-index: 90;
+}
+
+.song-info .sheet,
+.song-share .sheet {
+  max-width: 640px;
+}
+
+.song-field {
+  display: block;
+  margin: 6px 0 0;
+}
+
+.song-field input,
+.song-field textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 2px 0 0;
+  color: var(--fg);
+}
+
+.song-links-title {
+  margin: 10px 0 0;
+}
+
+.song-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.song-link button {
+  flex: none;
+  min-width: 42px;
+  min-height: 42px;
+  margin: 0;
+  padding: 0;
+}
+
+.song-link input {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Partage */
+.song-public {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.song-public input {
+  width: auto;
+  margin: 0;
+}
+
+.song-public-help {
+  margin: 4px 0 0 28px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.song-share-help {
+  margin: 8px 0 0;
+  font-size: var(--fs-s, 12.5px);
+}
+
+/* Choix pour une setlist */
+.song-picker-new input,
+.song-picker-new select {
+  width: 100%;
+  margin: 4px 0;
+}
+
+.song-picker-new button {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.song-picker-filter {
+  flex: 1 1 auto;
+}
+
+.song-picker .song-picker-search {
+  width: 100%;
+  margin: 6px 0;
+}
+
+.song-choice {
+  align-items: flex-start;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.song-choice.is-present {
+  opacity: 0.55;
+}
+
+.song-choice label {
+  display: flex;
+  flex: 1 1 0;
+  gap: 8px;
+  min-width: 0;
+}
+
+.song-choice input {
+  flex: none;
+  margin-top: 4px;
+}
+
+.song-choice button {
+  flex: none;
+}
+
+.song-picker-footer {
+  position: sticky;
+  bottom: -20px;
+  margin-top: 8px;
+  padding: 8px 0;
+  background: var(--bg);
+}
+
+.song-picker-footer button {
+  width: 100%;
+}

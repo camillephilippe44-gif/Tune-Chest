@@ -1,0 +1,244 @@
+/* Chanson en grand */
+.song-view {
+  display: flex;
+  z-index: 84;
+  flex-direction: column;
+  padding-top: var(--st);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.song-view-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--bd);
+}
+
+.song-view-header b {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.song-view-header .song-view-tool {
+  flex: none;
+  padding: 6px 10px;
+}
+
+/* Passe à la ligne suivante. */
+.song-view-break {
+  flex: 1 1 100%;
+  height: 0;
+  margin-top: -6px;
+}
+
+.song-view-header .song-view-parts {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  box-shadow: none;
+}
+
+.song-view-header .song-view-parts button {
+  flex: 1 1 0;
+  padding: 5px 8px;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+.song-view-header .song-view-full {
+  flex: none;
+  width: 44px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  font-size: 19px;
+}
+
+.song-view-body {
+  flex: 1 1 auto;
+  padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+}
+
+/* Lecteur ouvert en bas : la fin de la chanson reste visible. */
+body:has(#zply) .song-view-body {
+  padding-bottom: calc(var(--zplh, 0px) + 16px);
+}
+
+.song-view-page {
+  max-width: 900px;
+  margin: 0 auto;
+  font-size: var(--song-text-size);
+}
+
+.song-view-details {
+  margin-bottom: 6px;
+  font-size: 0.7em;
+}
+
+.song-notes {
+  margin: 4px 0 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 0.7em;
+  white-space: pre-wrap;
+}
+
+.song-view-grid {
+  margin-top: 14px;
+}
+
+.song-view-no-grid {
+  font-size: 15px;
+}
+
+.song-view-grid .row {
+  margin-top: 12px;
+}
+
+.song-view-grid .song-view-edit-grid {
+  flex: none;
+  font-size: 15px;
+}
+
+/* Annotations au stylet */
+.song-view-body.is-annotating {
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+
+.song-view-body.is-annotating.is-pen-only {
+  touch-action: pan-x pan-y;
+}
+
+.annotation-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 3px 4px;
+  overflow-x: auto;
+}
+
+.annotation-tools button:not(.annotation-color) {
+  flex: none;
+  width: auto;
+  min-width: 42px;
+  min-height: 38px;
+  padding: 2px 9px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.annotation-tools .annotation-color {
+  flex: none;
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 4px solid var(--card);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1px var(--bd);
+}
+
+.annotation-tools .annotation-color.on {
+  box-shadow: 0 0 0 2.5px var(--fg);
+}
+
+.annotation-sample {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+
+/* Plein écran : tout tient, sans défiler */
+.song-full-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 86;
+  box-sizing: border-box;
+  padding: max(8px, var(--st)) max(12px, env(safe-area-inset-right, 0px))
+    max(8px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.song-full-page {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-size: var(--text-size);
+  column-count: var(--columns);
+  column-fill: auto;
+  column-gap: 1.4em;
+}
+
+.song-full-page .lyrics {
+  width: auto;
+  max-width: none;
+}
+
+.song-full-page .zgv {
+  margin-top: 0.8em;
+}
+
+/* « !important » : la grille est dessinée avec une taille fixe. */
+.song-full-page > .zgv,
+.song-full-page > .gr {
+  font-size: 0.85em !important;
+}
+
+.song-full-page .lyrics-line,
+.song-full-page .ze,
+.song-full-page .gl,
+.song-full-page .gm {
+  break-inside: avoid;
+}
+
+.song-full-page .lyrics-part,
+.song-full-page .gsn,
+.song-full-page .zkh {
+  break-after: avoid;
+}
+
+.song-full-page .lyrics-part:first-child {
+  margin-top: 0;
+}
+
+.song-full-page.keeps-lines .lyrics-line {
+  white-space: pre;
+}
+
+.song-full-screen.is-measuring .lyrics-traces {
+  display: none;
+}
+
+.song-full-close {
+  position: absolute;
+  top: max(8px, var(--st));
+  right: max(8px, env(safe-area-inset-right, 0px));
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: var(--sh);
+  transition: opacity 0.25s;
+}
+
+.song-full-screen.is-quiet .song-full-close {
+  opacity: 0;
+  pointer-events: none;
+}

@@ -1,0 +1,87 @@
+/** Chanson en plein écran : tout tient sans défiler, avec le texte le plus grand possible. */
+import { setCssVariables } from "../../../shared/dom.js";
+import { fitGrids } from "../../../shared/legacy-songs.js";
+import { createLyrics } from "../lyrics-view.js";
+import { createSongGrid } from "../song-grid.js";
+import { render } from "../templates.js";
+import { getShift } from "../transposition.js";
+import { areChordsHidden, GRID, LYRICS } from "../view-settings.js";
+import { chooseLayout, findLargestSize } from "./text-layout.js";
+
+const HIDE_DELAY = 2500;
+const RESIZE_DELAY = 120;
+const GRID_SIZE = 20;
+
+/** Rend `{ isOpen, close }`. */
+export function openFullScreen(container, song, part) {
+  const { refs } = render("song-full-screen");
+  const { screen, page } = refs;
+  if (part !== GRID) {
+    page.append(createLyrics(song, { shift: getShift(song), areChordsHidden: areChordsHidden() }));
+  }
+  if (part !== LYRICS) page.append(createSongGrid(song, GRID_SIZE) || "");
+  let hideTimer = null;
+  let resizeTimer = null;
+
+  screen.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (event.target.closest(".song-full-close")) close();
+    else if (screen.classList.contains("is-quiet")) showButton();
+    else screen.classList.add("is-quiet");
+  });
+  addEventListener("resize", fitLater);
+  container.append(screen);
+  fit();
+  showButton();
+  document.fonts?.ready.then(() => screen.isConnected && fit());
+  return { isOpen: () => screen.isConnected, close };
+
+  function fit() {
+    fitPage(screen, page);
+    fitGrids(screen);
+  }
+
+  function fitLater() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => screen.isConnected && fit(), RESIZE_DELAY);
+  }
+
+  function showButton() {
+    screen.classList.remove("is-quiet");
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => screen.classList.add("is-quiet"), HIDE_DELAY);
+  }
+
+  function close() {
+    screen.remove();
+    removeEventListener("resize", fitLater);
+  }
+}
+
+function fitPage(screen, page) {
+  screen.classList.add("is-measuring");
+  const lines = [...page.querySelectorAll(".lyrics-line")];
+  const blocks = [...page.querySelectorAll(".lyrics-line, .lyrics-part, .lyrics-chords, .gsn")];
+  const isWiderThanBox = (element) => element.scrollWidth > element.clientWidth + 1;
+  const setLayout = (columns, size) =>
+    setCssVariables(page, { "--columns": columns, "--text-size": `${size}px` });
+
+  const layout = chooseLayout((columns, keepsLines) => {
+    page.classList.toggle("keeps-lines", keepsLines);
+    const size = findLargestSize((candidate) => {
+      setLayout(columns, candidate);
+      return (
+        !isWiderThanBox(page) &&
+        page.scrollHeight <= page.clientHeight + 1 &&
+        !blocks.some(isWiderThanBox)
+      );
+    });
+    if (!size || keepsLines || !lines.length) return { size, cutLines: 0 };
+    setLayout(columns, size);
+    page.classList.add("keeps-lines");
+    return { size, cutLines: lines.filter(isWiderThanBox).length / lines.length };
+  });
+  page.classList.remove("keeps-lines");
+  setLayout(layout.columns, layout.size);
+  screen.classList.remove("is-measuring");
+}
