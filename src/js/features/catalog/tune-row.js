@@ -55,6 +55,7 @@ function fillScore(refs, tune, isUnfolded) {
   if (!tune.abc || !isUnfolded) refs.player.remove();
   if (isUnfolded) {
     refs.score.dataset.fullScore = tune.id;
+    refs.score.classList.add("clickable-score");
     refs.tempo.textContent = getBeatsPerMinute();
     refs.tempoSlider.setAttribute("value", getBeatsPerMinute());
   } else {

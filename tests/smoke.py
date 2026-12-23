@@ -207,6 +207,17 @@ def main():
         if r != '[true,true]': err.append(f"[catalogue] attendu un morceau trouvé par la recherche, ouvert, et sa difficulté changée ; obtenu {r}")
         else: print("  ✓ catalogue : recherche, morceau ouvert, difficulté changée")
 
+        etape[0] = "lecture à partir de la note touchée"
+        try:
+            page.evaluate("""async()=>{const t=ReelMate.getCatalogue().tunes.find(x=>x.abc&&!x.learn),q=document.getElementById('q');q.value=t.title;q.dispatchEvent(new Event('input',{bubbles:true}));
+              await new Promise(z=>setTimeout(z,400));ReelMate.app.openTuneId=t.id;ReelMate.app.drawTuneList();await new Promise(z=>setTimeout(z,400))}""")
+            page.locator("[data-open-score] .abcjs-note").nth(5).dispatch_event("click", timeout=5000); page.wait_for_timeout(500)
+            r = page.evaluate("""()=>{const p=document.querySelector('#list [data-a="play"]').dataset.pl,n=[...document.querySelectorAll('[data-open-score] .abcjs-note')].findIndex(x=>x.classList.contains('hl'));
+              ReelMate.stopPlayback();ReelMate.app.openTuneId=null;document.getElementById('q').value='';ReelMate.app.catalogFilters.q='';ReelMate.app.showCurrentScreen();return JSON.stringify([p==='1',n>=4])}""")
+        except Exception as e: r = "ERR " + str(e).splitlines()[0]
+        if r != '[true,true]': err.append(f"[note touchée] attendu la lecture lancée à partir de la note ; obtenu {r}")
+        else: print("  ✓ partition : la lecture part de la note touchée")
+
         etape[0] = "ajout d'un morceau en ABC"
         try:
             r = page.evaluate("""async()=>{ReelMate.app.activeTab='add';ReelMate.app.showCurrentScreen();const n0=ReelMate.getCatalogue().tunes.length;document.querySelector('[data-ref=abc]').value='X:1\\nT:Morceau du test\\nR:reel\\nM:4/4\\nL:1/8\\nK:Dmaj\\nABcd efge|';

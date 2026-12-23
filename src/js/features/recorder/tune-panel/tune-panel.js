@@ -10,6 +10,7 @@ import {
   saveData,
 } from "../../../bridges/common.js";
 import { removeWrittenChords } from "../../../shared/music/written-chords.js";
+import { rememberDrawnScore } from "../../../shared/score-view/drawn-scores.js";
 import { describeDetails } from "../details/details-form.js";
 import { formatDuration } from "../format.js";
 import { getBaseName } from "../recognition/names.js";
@@ -73,6 +74,8 @@ function createPassage({ a: start, recording }, listen) {
 function createVersion({ tune, version, recording, listen }) {
   const { content, refs } = render("version");
   const melody = () => removeWrittenChords(version.abc);
+  // Toucher une note joue la mélodie seule, comme le bouton ▶.
+  rememberDrawnScore(refs.score, { playedAbc: melody() });
   refs.facts.textContent = describeVersion(version);
   setTextOrRemove(refs.recording, describeRecording(version));
   setTextOrRemove(refs.note, version.note);

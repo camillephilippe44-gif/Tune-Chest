@@ -23,6 +23,7 @@ import { redrawList } from "./redraw.js";
 import { render } from "./templates.js";
 
 const PLAYING = "■ Stop";
+const TEMPO_SLIDER = '.tplay [type="range"]';
 const TRACES_DELAY = 30;
 
 export function createScorePanel(tune) {
@@ -119,7 +120,7 @@ export function drawOpenScore(tune, card) {
     const time = findTouchedTime(score, visual, event);
     if (time < 0) return;
     event.stopPropagation();
-    applyTempo(card.querySelector(`[id="bpm${tune.id}"]`).value);
+    applyTempo(card.querySelector(TEMPO_SLIDER).value);
     stopPlayback();
     playFromTime(tune, visual, time);
     const play = card.querySelector('[data-a="play"]');

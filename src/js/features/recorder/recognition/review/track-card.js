@@ -3,6 +3,7 @@ import { addOptions, selectValue } from "../../../../shared/dom.js";
 import { notify, playTunes, renderScore, stopPlayback } from "../../../../bridges/common.js";
 import { getOpeningBars, renderPreview } from "../../../../bridges/tune.js";
 import { removeWrittenChords } from "../../../../shared/music/written-chords.js";
+import { rememberDrawnScore } from "../../../../shared/score-view/drawn-scores.js";
 import { formatDuration } from "../../format.js";
 import { UNKNOWN } from "../segments.js";
 import { replaceTitle, transcribePassage } from "../transcription.js";
@@ -149,6 +150,7 @@ async function togglePreview(state) {
   const { content, refs: preview } = render("preview");
   refs.preview.replaceChildren(content);
   const title = refs.newTitle.value.trim();
+  rememberDrawnScore(preview.score, { playedAbc: removeWrittenChords(state.abc) });
   renderScore(preview.score, title ? replaceTitle(state.abc, title) : state.abc);
   preview.playScore.addEventListener("click", () => {
     review.pauseAudio();
