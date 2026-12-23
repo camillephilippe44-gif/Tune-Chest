@@ -20,6 +20,7 @@
   --act: #9a420a;
   --soft: color-mix(in srgb, var(--ac) 11%, var(--card));
   --danger: #b3261e;
+  --ok: #1f7a43;
   accent-color: var(--ac);
   caret-color: var(--ac);
 }
@@ -39,6 +40,7 @@
     --act: #f5a566;
     --soft: color-mix(in srgb, var(--ac) 17%, var(--card));
     --danger: #ff8a80;
+    --ok: #5fcf8c;
   }
 }
 :root[data-theme="dark"] {
@@ -55,4 +57,5 @@
   --act: #f5a566;
   --soft: color-mix(in srgb, var(--ac) 17%, var(--card));
   --danger: #ff8a80;
+  --ok: #5fcf8c;
 }

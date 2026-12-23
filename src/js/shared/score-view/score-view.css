@@ -75,6 +75,12 @@
   border: 1px solid var(--bd) !important;
   color: var(--fg) !important;
 }
+/* Zone à toucher plus grande que le bouton. */
+.abcsw::after {
+  position: absolute;
+  inset: -4px -4px -10px -10px;
+  content: "";
+}
 .abcon > .abcsw {
   font-size: var(--fs-l, 15px) !important;
   padding: 0 7px !important;

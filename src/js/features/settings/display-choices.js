@@ -1,5 +1,6 @@
 /** Réglages « Affichage », « Grilles et accords » et tablature. */
 import { areSymbolsShown, showSymbols } from "../../shared/chord-notation.js";
+import { getTheme, setTheme } from "../../shared/theme.js";
 import { toast } from "../../bridges/common.js";
 import {
   getGridSettings,
@@ -16,6 +17,7 @@ const SYMBOLS = "symbols";
 const TEXT = "text";
 
 export function mountDisplayChoices() {
+  mountChoice("themesel", { read: getTheme, write: setTheme });
   mountChoice("abcvsel", {
     read: getTuneView,
     write(view, label) {

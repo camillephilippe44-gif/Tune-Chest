@@ -14,27 +14,30 @@ const BLOCK_SECONDS = 2;
 const loadEncoder = () =>
   loadLibrary(LIBRARY, () => typeof lamejs !== "undefined" && Boolean(lamejs.Mp3Encoder));
 
-/** Rend `{ push(échantillons), finish(): promesse du fichier, cancel() }`. */
-export async function createMp3Encoder(sampleRate, bitRate) {
+/**
+ * Rend `{ push(échantillons), finish(): promesse du fichier, cancel() }`.
+ * `onBytes` reçoit chaque morceau du fichier dès qu'il est encodé.
+ */
+export async function createMp3Encoder(sampleRate, bitRate, onBytes = () => {}) {
   await loadEncoder();
   try {
-    return await createWorkerEncoder(sampleRate, bitRate);
+    return await createWorkerEncoder(sampleRate, bitRate, onBytes);
   } catch (error) {
     console.warn("Encodage MP3 sur la page", error);
-    return createPageEncoder(sampleRate, bitRate);
+    return createPageEncoder(sampleRate, bitRate, onBytes);
   }
 }
 
-async function createWorkerEncoder(sampleRate, bitRate) {
+async function createWorkerEncoder(sampleRate, bitRate, onBytes) {
   const script = new Blob([workerSource], { type: "text/javascript" });
   const worker = new Worker(URL.createObjectURL(script));
   const library = new URL(LIBRARY, location.href).href;
   await startWorker(worker, { library, sampleRate, bitRate });
 
-  const parts = [];
+  const { parts, add } = createPartList(onBytes);
   let onDone = () => {};
   worker.onmessage = ({ data: { bytes, isDone } }) => {
-    if (bytes.length) parts.push(bytes);
+    add(bytes);
     if (isDone) onDone();
   };
   return {
@@ -67,11 +70,22 @@ function startWorker(worker, settings) {
   });
 }
 
-function createPageEncoder(sampleRate, bitRate) {
-  const encoder = new lamejs.Mp3Encoder(1, sampleRate, bitRate);
+/** Morceaux du fichier, dans l'ordre. */
+function createPartList(onBytes) {
   const parts = [];
+  const add = (bytes) => {
+    if (!bytes.length) return;
+    parts.push(bytes);
+    onBytes(bytes);
+  };
+  return { parts, add };
+}
+
+function createPageEncoder(sampleRate, bitRate, onBytes = () => {}) {
+  const encoder = new lamejs.Mp3Encoder(1, sampleRate, bitRate);
+  const { parts, add } = createPartList(onBytes);
   return {
-    push: (samples) => parts.push(new Uint8Array(encoder.encodeBuffer(samples))),
+    push: (samples) => add(new Uint8Array(encoder.encodeBuffer(samples))),
     finish: async () => new Blob([...parts, new Uint8Array(encoder.flush())], { type: MIME }),
     cancel: () => {},
   };

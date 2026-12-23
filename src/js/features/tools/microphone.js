@@ -29,6 +29,12 @@ export function setTunerRunning(isRunning) {
 }
 export const isMicrophoneUsed = () => isTunerRunning || hasMicrophoneListeners();
 
+/** Un enregistrement est en cours : le micro ne doit être rendu ni en veille ni derrière une autre appli. */
+let isKeptOpen = false;
+export function keepMicrophoneOpen(isKept) {
+  isKeptOpen = isKept;
+}
+
 const getTracks = () => stream?.getAudioTracks() ?? [];
 const isLive = (track) => track.readyState === "live";
 const isReady = () => getTracks().some((track) => isLive(track) && !track.muted);
@@ -82,6 +88,7 @@ function connect() {
   processor = context.createScriptProcessor(BLOCK_SIZE, 1, 1);
   processor.onaudioprocess = ({ inputBuffer }) => {
     const samples = inputBuffer.getChannelData(0);
+    if (isCutOff(samples)) return;
     for (const listener of listeners) notifyListener(listener, samples, inputBuffer.sampleRate);
   };
   // Le traitement ne tourne que s'il est relié à la sortie : on l'y relie, volume à zéro.
@@ -95,6 +102,9 @@ function connect() {
   connectedId = stream.id;
   for (const track of getTracks()) track.addEventListener("ended", forgetMicrophoneSource);
 }
+
+/** Coupé par l'iPhone, le micro peut continuer à envoyer des blocs vides : ce n'est pas du son. */
+const isCutOff = (samples) => !isReady() && samples.every((sample) => sample === 0);
 
 function notifyListener(listener, samples, sampleRate) {
   try {
@@ -143,6 +153,12 @@ export function resetMicrophone() {
   closeContext();
 }
 
+/** Repart de zéro : l'iPhone ne ranime pas toujours un micro ou un contexte interrompu. */
+export function restartMicrophone() {
+  resetMicrophone();
+  return openMicrophone();
+}
+
 export const hasMicrophoneStream = () => Boolean(stream);
 export const getMicrophoneContext = () => context;
 export const getMicrophoneState = () => context?.state;
@@ -163,6 +179,7 @@ export function getMicrophoneLevel() {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     // L'iPhone garderait le micro ouvert, voyant orange allumé, derrière une autre appli.
+    if (isKeptOpen) return;
     releaseMicrophone();
     closeContext();
   } else if (context && context.state !== "running") {

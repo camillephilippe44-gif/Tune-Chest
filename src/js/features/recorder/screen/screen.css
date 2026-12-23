@@ -95,6 +95,15 @@
   background: #d6452f;
   animation: record-blink 1s infinite;
 }
+/* Figé pendant une pause */
+.record-dot.paused {
+  background: var(--mut);
+  animation: none;
+}
+.record-cut {
+  color: var(--danger);
+  font-weight: 700;
+}
 @keyframes record-blink {
   50% {
     opacity: 0.25;
@@ -214,7 +223,7 @@
 }
 .channel-state[data-state="active"],
 .device-state.online {
-  color: #2e9e5b;
+  color: var(--ok);
 }
 .remote-help {
   margin: 4px 2px;

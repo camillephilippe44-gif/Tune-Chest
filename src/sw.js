@@ -67,7 +67,7 @@ function isOldCache(name) {
   return name.startsWith(TEST_CACHE_PREFIX) === IS_TEST_VERSION;
 }
 
-// Fichiers de l'appli : le réseau d'abord, la copie gardée sans connexion
+// Fichiers de l'appli : le réseau d'abord, la copie gardée sans connexion ou s'il est trop lent
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
@@ -75,16 +75,41 @@ self.addEventListener("fetch", (event) => {
   else if (isLibrary(request.url)) event.respondWith(readLibrary(request));
 });
 
+/** Réseau trop lent (pub, sous-sol…) : on ouvre alors l'appli avec la copie gardée. */
+const SLOW_AFTER_MS = 2000;
+/** Ensuite, les autres fichiers de la même page viennent aussi de la copie, sans attendre. */
+const TRUST_COPY_FOR_MS = 10000;
+let trustCopyUntil = 0;
+
 async function readAppFile(request) {
+  const network = fetch(request.url, { cache: "no-cache" });
+  // Recherche d'une mise à jour : la copie gardée répondrait toujours « rien de neuf ».
+  const isSingleUse = SINGLE_USE_ADDRESS.test(new URL(request.url).search);
+  const copy = isSingleUse ? null : await findCopyIfSlow(request, network);
+  if (copy) return copy;
   try {
-    const response = await fetch(request.url, { cache: "no-cache" });
-    const isSingleUse = SINGLE_USE_ADDRESS.test(new URL(request.url).search);
+    const response = await network;
     if (response.ok && !isSingleUse) keepCopy(request, response.clone());
     return response;
   } catch {
-    const copy = await caches.match(request, { ignoreSearch: true });
-    return copy || caches.match("index.html");
+    return (await findCopy(request)) || caches.match("index.html");
   }
+}
+
+const findCopy = (request) => caches.match(request, { ignoreSearch: true });
+
+/** Rien si le réseau répond à temps, s'il échoue, ou si le fichier n'a pas de copie. */
+async function findCopyIfSlow(request, network) {
+  const delay = Date.now() < trustCopyUntil ? 0 : SLOW_AFTER_MS;
+  const answered = network.then(
+    () => true,
+    () => true,
+  );
+  const tooSlow = new Promise((resolve) => setTimeout(() => resolve(false), delay));
+  if (await Promise.race([answered, tooSlow])) return null;
+  const copy = await findCopy(request);
+  if (copy) trustCopyUntil = Date.now() + TRUST_COPY_FOR_MS;
+  return copy;
 }
 
 const isLibrary = (address) => address === SCORE_LIBRARY || OTHER_LIBRARIES.test(address);

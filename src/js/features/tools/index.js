@@ -11,9 +11,11 @@ import {
   hasMicrophoneStream,
   idleMicrophone,
   isMicrophoneUsed,
+  keepMicrophoneOpen,
   openMicrophone,
   releaseMicrophone,
   removeMicrophoneListener,
+  restartMicrophone,
 } from "./microphone.js";
 import { describeMicrophoneError } from "./microphone-stream.js";
 import { stopTuner } from "./tuner.js";
@@ -28,7 +30,9 @@ provide({
   microphone: {
     open: openMicrophone,
     idle: idleMicrophone,
+    keepOpen: keepMicrophoneOpen,
     release: releaseMicrophone,
+    restart: restartMicrophone,
     getContext: getMicrophoneContext,
     getLevel: getMicrophoneLevel,
     addListener: addMicrophoneListener,

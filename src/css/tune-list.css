@@ -50,7 +50,7 @@
 .onl {
   display: none;
   font-size: var(--fs-s);
-  color: #2e9e5b;
+  color: var(--ok);
   font-weight: 600;
   margin-left: 6px;
 }

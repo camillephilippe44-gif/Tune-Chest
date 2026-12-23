@@ -1,7 +1,9 @@
 /**
- * Bords de l'écran : zone floutée en haut d'un iPad, encoche d'un téléphone couché (css/page.css).
- * Chargé dans l'en-tête de la page, avant le premier dessin, pour que rien ne bouge à l'ouverture.
+ * Apparence claire ou sombre, et bords de l'écran : zone floutée en haut d'un iPad, encoche d'un
+ * téléphone couché (css/page.css). Chargé dans l'en-tête de la page, avant le premier dessin, pour
+ * que rien ne bouge ni ne clignote à l'ouverture.
  */
+import { applyTheme } from "../../shared/theme.js";
 
 const RESIZE_DELAY_MS = 60;
 const ROTATION_DELAY_MS = 250;
@@ -29,6 +31,7 @@ function checkSides() {
   root.classList.toggle("sa", parseFloat(paddingLeft) > 0 || parseFloat(paddingRight) > 0);
 }
 
+applyTheme();
 root.classList.toggle("ipad", isInstalledOnIpad());
 addEventListener("DOMContentLoaded", checkSides);
 addEventListener("resize", () => setTimeout(checkSides, RESIZE_DELAY_MS));

@@ -32,7 +32,7 @@
 
 /* Il y a des paroles, ou une grille. */
 button.is-filled::after {
-  color: #2e9e5b;
+  color: var(--ok);
   content: " ✓";
   font-weight: 700;
 }

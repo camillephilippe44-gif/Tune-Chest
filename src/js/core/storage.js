@@ -55,6 +55,7 @@ export const TC_KEYS = {
   tc_fsv: "réglages de la partition en plein écran",
   // accords, grilles, diagrammes
   tc_chlv: "niveau d’accords affichés (simple / normal / expert)",
+  tc_theme: "apparence claire ou sombre (sans valeur : comme le téléphone)",
   tc_chn: "notation des accords (symboles Δ ø ° ou texte)",
   tc_gloop: "lecture des grilles en boucle",
   tc_galt: "grille « alternative » (diagonales)",

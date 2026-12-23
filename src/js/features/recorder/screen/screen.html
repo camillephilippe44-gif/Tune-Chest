@@ -30,7 +30,7 @@
     <input type="file" hidden data-ref="file" />
   </label>
   <div class="mut record-message" data-ref="message">
-    Garde l’appli ouverte : sur iPhone, l’enregistrement s’arrête si l’écran se verrouille.
+    Garde l’appli ouverte : si tu verrouilles l’iPhone, il peut couper le micro.
   </div>
 </template>
 
@@ -42,7 +42,7 @@
 
 <template id="recording">
   <div class="record-time">
-    <span class="record-dot"></span>
+    <span class="record-dot" data-ref="dot"></span>
     <b data-ref="time"></b>
   </div>
   <div class="record-level"><div data-ref="level"></div></div>
@@ -55,11 +55,15 @@
     <i></i>
   </button>
   <b class="record-label">Arrêter et garder</b>
+  <button class="record-option" data-ref="pause"></button>
+  <div class="record-cut" role="status" data-ref="cut" hidden>
+    Le micro est coupé. ReelMate essaie de le reprendre…
+  </div>
   <button class="record-option" title="Arrêter sans rien garder" data-ref="cancel">
     ✕ Annuler
   </button>
   <div class="mut record-message">
-    Garde l’appli ouverte et l’écran allumé pendant l’enregistrement.
+    L’écran reste allumé tout seul. Ne le verrouille pas : l’iPhone peut alors couper le micro.
   </div>
 </template>
 

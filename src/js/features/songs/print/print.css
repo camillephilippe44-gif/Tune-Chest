@@ -55,6 +55,9 @@
 .song-paper {
   --fg: #000;
   --play: #1d5fc4;
+  --ac: #b94f0b;
+  --mut: #6b6259;
+  --on: #fff;
 
   background: #fff;
   color: #000;

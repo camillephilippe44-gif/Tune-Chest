@@ -17,7 +17,11 @@ export { unlockSound };
 export const openMicrophone = () => app.microphone.open();
 /** Éteint le micro sans le fermer, si plus personne ne s'en sert. */
 export const idleMicrophone = () => app.microphone.idle();
+/** `true` pendant un enregistrement : garde le micro si l'écran se verrouille. */
+export const keepMicrophoneOpen = (isKept) => app.microphone.keepOpen(isKept);
 export const releaseMicrophone = () => app.microphone.release();
+/** Ferme tout et rouvre le micro, après une interruption. */
+export const restartMicrophone = () => app.microphone.restart();
 export const hasMicrophoneStream = () => app.microphone.hasStream();
 /** Contexte audio du micro ouvert. */
 export const getAudioContext = () => app.microphone.getContext();

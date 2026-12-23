@@ -195,7 +195,7 @@
   font-size: var(--fs-m, 13.5px);
 }
 .editor-message.is-warning {
-  color: #c0392b;
+  color: var(--danger);
 }
 .wrong-bar {
   margin: 6px 0 0;

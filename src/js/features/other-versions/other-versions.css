@@ -39,7 +39,7 @@
 
 .other-version-owned {
   border-color: #2e9e5b;
-  color: #2e9e5b;
+  color: var(--ok);
 }
 
 .other-version-grid {

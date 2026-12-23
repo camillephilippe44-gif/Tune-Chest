@@ -26,7 +26,7 @@
     <div class="random-die" data-ref="dieFace">?</div>
     <div class="mut random-die-count" data-ref="dieCount"></div>
     <div class="row">
-      <select data-ref="instrument">
+      <select aria-label="Instrument" data-ref="instrument">
         <option value="">Tous instruments</option>
         <option value="flute">Flûte, whistle, pipes</option>
         <option value="flute2">Flûte, whistle, pipes +</option>
@@ -40,14 +40,14 @@
     <b>📑 Suite aléatoire</b>
     <p class="mut">Des idées de suites pour la session.</p>
     <div class="row">
-      <select data-ref="rhythm"></select>
-      <select data-ref="size"></select>
-      <select data-ref="bars">
+      <select aria-label="Rythme" data-ref="rhythm"></select>
+      <select aria-label="Nombre de morceaux" data-ref="size"></select>
+      <select aria-label="Mesures" data-ref="bars">
         <option value="">Toutes mesures</option>
       </select>
     </div>
     <div class="row">
-      <select data-ref="level">
+      <select aria-label="Niveau" data-ref="level">
         <option value="0">Tous niveaux</option>
         <option value="1">🎵 Un peu et plus</option>
         <option value="2">🎵🎵 Assez bien et plus</option>
@@ -74,7 +74,7 @@
       Un morceau de ton catalogue est lancé au hasard. Devine-le à l’oral, puis dévoile la réponse.
     </p>
     <div class="row">
-      <select data-ref="blindRhythm">
+      <select aria-label="Rythme" data-ref="blindRhythm">
         <option value="">Tous rythmes</option>
       </select>
       <button class="p" data-ref="blindStart">❓ Morceau mystère</button>

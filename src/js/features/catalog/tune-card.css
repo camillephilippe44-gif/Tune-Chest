@@ -5,7 +5,7 @@
   font-size: var(--fs-s, 12.5px);
 }
 .tct .tci.tune-has-grid {
-  color: #2e9e5b;
+  color: var(--ok);
 }
 .tci.tcv {
   display: inline-flex;
@@ -164,7 +164,7 @@
 }
 .tacts .ta.ok {
   border-color: #2e9e5b;
-  color: #2e9e5b;
+  color: var(--ok);
 }
 .tacts .ta.del {
   color: var(--danger);

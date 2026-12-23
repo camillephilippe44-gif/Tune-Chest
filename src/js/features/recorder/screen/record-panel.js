@@ -5,7 +5,11 @@ import { confirmAction, notify, toast, translate } from "../../../bridges/common
 import {
   cancelRecording,
   getElapsedSeconds,
+  isMicrophoneCut,
+  isPaused,
   isRecording,
+  pauseRecording,
+  resumeRecording,
   startRecording,
   stopRecording,
 } from "../capture/capture.js";
@@ -72,7 +76,7 @@ async function record(redraw, message) {
   if (isBusy || isRecording()) return;
   isBusy = true;
   try {
-    await startRecording();
+    await startRecording(announceCut);
     redraw();
   } catch (error) {
     const explanation = describeMicrophoneError(error);
@@ -84,6 +88,12 @@ async function record(redraw, message) {
   } finally {
     isBusy = false;
   }
+}
+
+/** Le micro est revenu : la personne doit savoir qu'il manque un passage. */
+function announceCut(seconds) {
+  const text = `Il manque ${formatDuration(seconds)} : écran verrouillé, appel ou autre appli.`;
+  toast("🎙 Le micro a été coupé", text);
 }
 
 /** Change le chiffre affiché ; dessine le décompte s'il n'est pas encore à l'écran. */
@@ -107,7 +117,10 @@ function createRecordingView(redraw) {
   const { content, refs } = render("recording");
   refs.stop.addEventListener("click", () => stop(redraw));
   refs.cancel.addEventListener("click", () => cancel(redraw));
+  refs.pause.addEventListener("click", () => togglePause(refs));
+  showPause(refs);
   const update = () => {
+    refs.cut.hidden = !isMicrophoneCut();
     refs.time.textContent = formatDuration(getElapsedSeconds());
     const level = Math.min(1, getMicrophoneLevel() * LEVEL_SCALE);
     updateCssVariables(refs.level, { "--level": `${level * 100}%` });
@@ -120,6 +133,18 @@ function createRecordingView(redraw) {
   update();
   requestAnimationFrame(step);
   return content;
+}
+
+async function togglePause(refs) {
+  if (isPaused()) {
+    // Un refus du micro n'arrête rien : il sera redemandé tout seul.
+    resumeRecording().catch((error) => console.warn("Micro à la reprise", error));
+  } else pauseRecording();
+  showPause(refs);
+}
+function showPause({ pause, dot }) {
+  pause.textContent = isPaused() ? "⏺ Reprendre" : "⏸ Pause";
+  dot.classList.toggle("paused", isPaused());
 }
 
 async function stop(redraw) {

@@ -61,7 +61,7 @@
   color: var(--ac);
 }
 .musician-owned {
-  color: #2e9e5b;
+  color: var(--ok);
   font-weight: 600;
 }
 .musician-preview:not(.is-drawn) {
@@ -147,7 +147,7 @@ body.has-musician-selection {
 }
 .tag.musician-owned-tag {
   border-color: #2e9e5b;
-  color: #2e9e5b;
+  color: var(--ok);
 }
 .musician-grid-block {
   margin-top: 6px;

@@ -122,7 +122,7 @@
   padding: 7px 10px;
 }
 .task.is-done {
-  opacity: 0.6;
+  opacity: 0.85;
 }
 .task.is-done .task-title {
   text-decoration: line-through;
