@@ -1,0 +1,167 @@
+/* Messages : liste des conversations, conversation, musiciens bloqués */
+
+.messages-space {
+  margin: 2px 0 0;
+  font-size: var(--fs-m, 13.5px);
+}
+
+/* Liste */
+
+.card.messages-row {
+  margin: 6px 0;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.messages-row-head {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.messages-person {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.messages-one-line {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.messages-full-name,
+.messages-latest {
+  font-size: var(--fs-m, 13.5px);
+}
+
+.tag.messages-unread {
+  border-color: var(--ac);
+  background: var(--ac);
+  color: #fff;
+}
+
+.messages-date {
+  font-size: var(--fs-s, 12.5px);
+}
+
+/* Conversation */
+
+.messages-header {
+  align-items: center;
+}
+
+.messages-header button {
+  flex: none;
+}
+
+.messages-header .messages-block {
+  padding: 4px 10px;
+}
+
+.messages-name {
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.messages-name .mut {
+  display: block;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.messages-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0 8px;
+}
+
+.messages-bubble {
+  align-self: flex-start;
+  max-width: 82%;
+  padding: 7px 11px;
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--fg);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.messages-bubble.is-mine {
+  align-self: flex-end;
+  border-color: var(--ac);
+  background: var(--ac);
+  color: #fff;
+}
+
+.messages-share {
+  border-style: dashed;
+}
+
+.messages-share button {
+  display: block;
+  margin-top: 4px;
+  padding: 3px 10px;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.messages-time {
+  margin-top: 2px;
+  font-size: 10px;
+  text-align: right;
+  opacity: 0.7;
+}
+
+.card.messages-writer {
+  position: sticky;
+  bottom: 0;
+  margin-top: 4px;
+  padding: 8px;
+}
+
+.messages-writer .row {
+  align-items: flex-end;
+  margin: 0;
+}
+
+.messages-writer textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  font-family: inherit;
+}
+
+.messages-writer .row button {
+  flex: none;
+}
+
+.messages-writer > .mut {
+  margin-top: 4px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+/* Musiciens bloqués */
+
+.messages-blocked-title {
+  margin-top: 8px;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.row.messages-blocked {
+  align-items: center;
+  margin: 3px 0;
+}
+
+.messages-blocked span {
+  flex: 1 1 auto;
+}
+
+.messages-blocked button {
+  flex: none;
+  padding: 3px 10px;
+}

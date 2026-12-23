@@ -1,0 +1,105 @@
+<!-- Gabarits des messages. data-inv : bouton lu par js/features/settings/invitation.js. -->
+
+<template id="messages">
+  <div data-ref="friendRequests"></div>
+  <div class="card">
+    <b>💬 Messages</b>
+    <p class="mut messages-space" data-ref="bandNote">
+      Seulement tes échanges avec les musiciens de tes groupes. Tous les messages sont dans l’espace
+      🎻 Session.
+    </p>
+    <p class="mut messages-space" data-ref="teachingNote">
+      Seulement tes échanges avec tes élèves (et tes professeurs). Tous les messages sont dans
+      l’espace 🎻 Session.
+    </p>
+    <div data-ref="signedIn">
+      <div class="row">
+        <button class="p" data-ref="write">✉️ Nouveau message</button>
+      </div>
+      <div data-ref="list"><p class="mut">Chargement…</p></div>
+    </div>
+    <div data-ref="signedOut">
+      <p class="mut">
+        Écris aux autres musiciens, reçois leurs morceaux et leurs invitations. Il faut un compte
+        (gratuit, juste ton email).
+      </p>
+      <div class="row">
+        <button class="p" data-inv="go">👤 Créer mon compte / me connecter</button>
+      </div>
+    </div>
+  </div>
+  <div data-ref="received"></div>
+</template>
+
+<template id="note">
+  <p class="mut" data-ref="note"></p>
+</template>
+
+<template id="conversation">
+  <div class="card messages-row" data-ref="row">
+    <div class="messages-row-head">
+      <span class="messages-person">
+        <span data-ref="avatar"></span>
+        <span class="messages-one-line">
+          <b data-ref="pseudo"></b>
+          <span class="mut messages-full-name" data-ref="fullName"></span>
+        </span>
+      </span>
+      <span class="tag messages-unread" data-ref="unread"></span>
+      <span class="mut messages-date" data-ref="date"></span>
+    </div>
+    <div class="mut messages-one-line messages-latest" translate="no" data-ref="latest"></div>
+  </div>
+</template>
+
+<template id="thread">
+  <div class="row messages-header">
+    <button data-ref="back">← Messages</button>
+    <span class="messages-person">
+      <span data-ref="avatar"></span>
+      <span class="messages-name">
+        <b data-ref="pseudo"></b>
+        <span class="mut" data-ref="fullName"></span>
+      </span>
+    </span>
+    <button class="messages-block" title="Bloquer" data-ref="block">🚫</button>
+  </div>
+  <div class="messages-thread" data-ref="thread"><p class="mut">Chargement…</p></div>
+  <div class="card messages-writer">
+    <div class="row">
+      <textarea rows="2" maxlength="2000" placeholder="Ton message…" data-ref="text"></textarea>
+      <button class="p" data-ref="send">Envoyer</button>
+    </div>
+    <div class="mut">
+      Pour lui envoyer un morceau ou une suite : bouton 📤 du morceau → « Envoyer à un utilisateur
+      ».
+    </div>
+  </div>
+</template>
+
+<template id="message">
+  <div class="messages-bubble" data-ref="bubble">
+    <span translate="no" data-ref="body"></span>
+    <div class="messages-time" data-ref="date"></div>
+  </div>
+</template>
+
+<template id="share">
+  <div class="messages-bubble messages-share" data-ref="bubble">
+    <span data-ref="summary"></span>
+    <button data-ref="add">＋ Ajouter à mon appli</button>
+    <div class="messages-time" data-ref="date"></div>
+  </div>
+</template>
+
+<template id="blocked">
+  <div class="mut messages-blocked-title">🚫 Musiciens bloqués</div>
+  <div data-ref="list"></div>
+</template>
+
+<template id="blocked-musician">
+  <div class="row messages-blocked">
+    <span data-ref="pseudo"></span>
+    <button data-ref="unblock">Débloquer</button>
+  </div>
+</template>

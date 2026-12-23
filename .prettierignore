@@ -15,6 +15,7 @@
 !src/js/features/import/**
 !src/js/features/install/**
 !src/js/features/link-player/**
+!src/js/features/messages/**
 !src/js/features/random/**
 !src/js/features/recorder/**
 !src/js/features/review/**
@@ -41,6 +42,7 @@
 !tests/unit/help.test.mjs
 !tests/unit/import.test.mjs
 !tests/unit/links.test.mjs
+!tests/unit/messages.test.mjs
 !tests/unit/metronome.test.mjs
 !tests/unit/pitch.test.mjs
 !tests/unit/random.test.mjs
