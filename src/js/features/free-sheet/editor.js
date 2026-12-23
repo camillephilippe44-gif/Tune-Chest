@@ -5,8 +5,8 @@
  * `{ elementId, barIndex, part }`. `state.lastPart` : place du dernier accord écrit.
  */
 import { saveData } from "../../shared/legacy.js";
-import { shiftChord } from "../../shared/legacy-chords.js";
 import { getCapoShift, isKnownKey } from "../../shared/legacy-sheet.js";
+import { transposeChord } from "../../shared/music/chord-names.js";
 import { getBeatIndex, isPlayedChord } from "./bars.js";
 import { listBars, removeEmptyBlocks } from "./elements.js";
 import { createHistory } from "./history.js";
@@ -58,15 +58,20 @@ export function createEditor(subjectId, isEditing, { onChange, onRecord }) {
     getChosenChord,
 
     // Accords : écrits tels qu'on les entend, montrés dans la position du capo
-    showChord: (chord) => shiftChord(chord, -getShift()),
-    hearChord: (chord) => shiftChord(chord, getShift()),
+    showChord: (chord) => transpose(chord, -1),
+    hearChord: (chord) => transpose(chord, 1),
     getShift,
     getKey,
   };
   return editor;
 
+  /** `{ semitones, spelling }` : écart entre les accords entendus et ceux à jouer. */
   function getShift() {
     return getCapoShift(findSubject(subjectId)?.song);
+  }
+  function transpose(chord, direction) {
+    const { semitones, spelling } = getShift();
+    return transposeChord(chord, direction * semitones, spelling);
   }
 
   /** Garde l'état actuel dans l'historique, et enregistre. */

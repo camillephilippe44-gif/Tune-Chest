@@ -3,12 +3,11 @@ import { displayTitle, findTune, saveData, stopPlayback, toast } from "../../../
 import {
   countUse,
   followTime,
-  readGridFromScore,
   redrawCurrentScreen,
   saveAndSync,
   setDiagramKey,
 } from "../../../shared/legacy-grids.js";
-import { getKeyLabel } from "../../../shared/legacy-tune.js";
+import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { openGridViewer } from "../full-screen/viewer.js";
 import { createBlankGrid } from "../model/structure.js";
 import { applyMeter, listGrids, removeEmptyGrids, setGrids } from "../model/tune-grids.js";
@@ -27,6 +26,7 @@ import { preferences, toggleOptions } from "./preferences.js";
 import { openSession } from "./session.js";
 import { drawStatus } from "./status.js";
 import { mountVersions } from "./versions.js";
+import { readGridFromScore } from "../score/read-chords.js";
 
 /** Éditeur ouvert : `{ tune, showVersion, close }`. */
 let current = null;

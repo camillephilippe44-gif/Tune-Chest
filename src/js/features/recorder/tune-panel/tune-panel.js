@@ -1,7 +1,6 @@
 /** Ce que les enregistrements ont appris d'un morceau, sur sa carte ouverte. */
 import { loadTemplates, setTextOrRemove } from "../../../shared/dom.js";
 import { openVersionEditor } from "../../../shared/legacy-recorder.js";
-import { removeWrittenChords } from "../../../shared/legacy-tune.js";
 import {
   confirmAction,
   findTune,
@@ -10,6 +9,7 @@ import {
   renderScore,
   saveData,
 } from "../../../shared/legacy.js";
+import { removeWrittenChords } from "../../../shared/music/written-chords.js";
 import { describeDetails } from "../details/details-form.js";
 import { formatDuration } from "../format.js";
 import { getBaseName } from "../recognition/names.js";

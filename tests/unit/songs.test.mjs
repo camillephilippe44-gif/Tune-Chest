@@ -2,23 +2,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-// Théorie des accords de l'ancien code, réduite à ce dont la transposition a besoin.
-const NOTES = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
-const SHARPS = { Db: "C#", Eb: "D#", Ab: "G#", Bb: "A#" };
-const FLATS = { "F#": "Gb" };
-globalThis.PCI = { ...Object.fromEntries(NOTES.map((note, i) => [note, i])), "C#": 1, Gb: 6 };
-Object.assign(globalThis, {
-  DGQ: [],
-  DGQG: [],
-  DGQS: {},
-  CHPREF: null,
-  transChord(chord, semitones) {
-    return chord.replace(/[A-G][#b]?/g, (name) => {
-      const note = NOTES[(PCI[name] + semitones + 12) % 12];
-      return ({ s: SHARPS, f: FLATS }[CHPREF] || {})[note] || note;
-    });
-  },
-});
+// Ce que les ponts lisent dans l'ancien code.
+Object.assign(globalThis, { DGQ: [], DGQG: [], DGQS: {} });
 
 const { isChord, isChordLine, getPartTitle } =
   await import("../../src/js/features/songs/song-text.js");

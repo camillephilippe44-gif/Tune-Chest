@@ -7,7 +7,7 @@ import {
   SILENCE,
   stripChordTiming,
 } from "../../../shared/chord-timing.js";
-import { formatChord } from "../../../shared/legacy-sheet.js";
+import { formatChord } from "../../../shared/chord-notation.js";
 import { render } from "../templates.js";
 import { createRest } from "./chord-label.js";
 

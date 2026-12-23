@@ -1,6 +1,6 @@
 /** Page imprimée d'une chanson, et taille du texte qui la remplit. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
-import { transposeChord } from "../../../shared/legacy-chords.js";
+import { transposeChord } from "../../../shared/music/chord-names.js";
 import { describeSong } from "../library.js";
 import { createLyrics, isMostlyCentered } from "../lyrics-view.js";
 import { createSongGrid, hasGrid } from "../song-grid.js";

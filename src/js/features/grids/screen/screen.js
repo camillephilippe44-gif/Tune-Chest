@@ -11,7 +11,7 @@ import {
   saveData,
   showScreen,
 } from "../../../shared/legacy.js";
-import { hasFreeSheet, openFreeSheet, readGridFromScore } from "../../../shared/legacy-grids.js";
+import { hasFreeSheet, openFreeSheet } from "../../../shared/legacy-grids.js";
 import { openNewGrid } from "../create/new-grid.js";
 import { createLevelSelect } from "../drawing/level-select.js";
 import { listGrids } from "../model/tune-grids.js";
@@ -19,6 +19,7 @@ import { changeTextSize } from "../settings.js";
 import { render } from "../templates.js";
 import { filterTunes, groupTunes, listValues, sortByTitle, UNKNOWN } from "./filters.js";
 import { createGridCard } from "./grid-card.js";
+import { readGridFromScore } from "../score/read-chords.js";
 
 const TEXT_STEP = 3;
 

@@ -1,7 +1,8 @@
 /** Pont : dessin et lecture d'une partition (js/legacy/01, 03 et 10, js/features/tablature/). */
-/* global RAbc, Tablature, mkDur, prep, play, gAccEvs, scAbc, abcNoCh, Versions */
+/* global RAbc, Tablature, prep, play, gAccEvs, Grids, Versions */
 /* global list */
 import { getPlayableAbc } from "./legacy-tune.js";
+import { removeWrittenChords } from "./music/written-chords.js";
 
 const FROM_START = 0;
 const LOOP = -1;
@@ -18,12 +19,9 @@ export const getTabInstrument = () => Tablature.getStringInstrument();
 export const getTablatureOptions = () => Tablature.getOptions();
 export const addButtonNumbers = (abc) => Tablature.addButtonNumbers(abc);
 
-/** Fonction à appeler sur chaque note, dans l'ordre : sa durée en rondes, triolets compris. */
-export const createLengthReader = () => mkDur();
-
 /** Accords écrits, ou ceux de la grille du morceau ; ou aucun accord. */
 export const getShownAbc = (tune, { hasChords }) =>
-  hasChords ? scAbc(tune) : abcNoCh(Versions.getShownAbc(tune));
+  hasChords ? Grids.getDisplayedAbc(tune) : removeWrittenChords(Versions.getShownAbc(tune));
 
 // Lecture
 export function preparePlayback(visual) {

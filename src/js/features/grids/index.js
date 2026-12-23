@@ -26,16 +26,20 @@ import {
   BY_HAND,
   getGridKey,
   getOrigin,
-  hasGrid,
   isFilled,
   listGrids,
   listPublicGrids,
   removeEmptyGrids,
   setGrids,
 } from "./model/tune-grids.js";
+import { getUsualPosition } from "./habits.js";
 import { listChordEvents } from "./playback/chord-events.js";
 import { clearCursor, showCursor } from "./playback/cursor.js";
 import { previewChord } from "./playback/preview.js";
+import { alignChords } from "./score/align-chords.js";
+import { getDisplayedAbc } from "./score/displayed-abc.js";
+import { measureScore } from "./score/measure-score.js";
+import { readGridFromScore } from "./score/read-chords.js";
 import { showGridScreen } from "./screen/screen.js";
 import { setDiagonal, settings } from "./settings.js";
 
@@ -51,6 +55,7 @@ exposeToLegacy({
   // Pour les autres écrans, par les ponts js/shared/legacy-*.js.
   Grids: {
     areBarsDiagonal: () => settings.isDiagonal,
+    alignChords,
     clearCursor,
     clipboard,
     createBarGrid,
@@ -61,17 +66,21 @@ exposeToLegacy({
     createRest,
     createSplitIcon,
     fitGrids,
+    getDisplayedAbc,
+    getUsualPosition,
     isByHand,
     isFilled,
     linkGridToTune,
     listChordEvents,
     listGrids,
     listPublicGrids,
+    measureScore,
     openActionSheet,
     openGridEditor,
     openGridViewer,
     openNewGrid,
     previewChord,
+    readGridFromScore,
     readHandwriting,
     showCursor,
     splitBar,
@@ -89,10 +98,9 @@ exposeToLegacy({
   gBadge: (grid) => createOriginBadge(grid).outerHTML,
   gSt: getOrigin,
   gK: getGridKey,
-  // Grille automatique et partitions (js/legacy/08-abc-recherche.js)
+  // Partage des grilles (js/services/, js/legacy/12-comptes-communaute.js)
   gAll: listGrids,
   gPut: setGrids,
-  gHas: hasGrid,
   gFull: isFilled,
   gPubG: getPublicGrid,
   gPubA: getOtherPublicGrids,

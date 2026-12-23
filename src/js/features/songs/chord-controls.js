@@ -1,7 +1,7 @@
 /** Boutons « Accords », transposition et capo : les mêmes dans l'aperçu, l'éditeur et le Live. */
 import { saveData, translate } from "../../shared/legacy.js";
-import { transposeChord } from "../../shared/legacy-chords.js";
 import { createChordName } from "../../shared/legacy-songs.js";
+import { transposeChord } from "../../shared/music/chord-names.js";
 import { hasGrid } from "./song-grid.js";
 import { hasChords } from "./song-text.js";
 import { render } from "./templates.js";

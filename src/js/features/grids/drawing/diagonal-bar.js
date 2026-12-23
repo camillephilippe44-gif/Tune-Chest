@@ -1,6 +1,6 @@
 /** Mesure coupée en diagonales, « à la française » : un accord par morceau. */
 import { setCssVariables } from "../../../shared/dom.js";
-import { shiftChord } from "../../../shared/legacy-chords.js";
+import { transposeChord } from "../../../shared/music/chord-names.js";
 import { getLines, splitDiagonally } from "../model/diagonals.js";
 import { COUNTERCLOCKWISE, settings } from "../settings.js";
 import { render } from "../templates.js";
@@ -15,7 +15,7 @@ export const splitBar = (bar, meter) =>
   splitDiagonally(bar, meter, settings.direction === COUNTERCLOCKWISE);
 
 /** `capo` : l'accord est écrit tel qu'on le joue avec ce capo. */
-export function createDiagonalBar(bar, { meter, capo = 0, isHeld = false }) {
+export function createDiagonalBar(bar, { meter, capo = 0, isHeld = false, spelling }) {
   const content = document.createDocumentFragment();
   const split = splitBar(bar, meter);
   if (!split) return content;
@@ -27,7 +27,7 @@ export function createDiagonalBar(bar, { meter, capo = 0, isHeld = false }) {
     ...split.chords.map((chord, index) => {
       const label = createPlace(split.areas[index], size);
       label.classList.toggle("is-held", isHeld);
-      label.append(createChordLabel(shiftChord(chord, -capo)));
+      label.append(createChordLabel(transposeChord(chord, -capo, spelling)));
       return label;
     }),
   );

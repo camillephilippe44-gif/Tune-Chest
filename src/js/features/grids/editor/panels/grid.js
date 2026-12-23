@@ -1,16 +1,13 @@
 /** Onglet « Grille » : proposition automatique, accords de la partition, suppression. */
 import { confirmAction } from "../../../../shared/legacy.js";
-import {
-  hasWrittenChords,
-  readGridFromScore,
-  removeWrittenChords,
-} from "../../../../shared/legacy-grids.js";
+import { hasWrittenChords, removeWrittenChords } from "../../../../shared/music/written-chords.js";
 import { selectBar } from "../../model/selection.js";
 import { render } from "../../templates.js";
 import { createAutomaticForm } from "../automatic/form.js";
 import { createRegenerationForm } from "../automatic/regeneration-form.js";
 import { removeVersion } from "../versions.js";
 import { createWritingForm } from "./write-chords.js";
+import { readGridFromScore } from "../../score/read-chords.js";
 
 export function createGridPanel(editor, editorWindow) {
   const { tune, grid } = editor;

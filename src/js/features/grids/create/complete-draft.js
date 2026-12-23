@@ -12,17 +12,13 @@ import {
   saveData,
   toast,
 } from "../../../shared/legacy.js";
-import {
-  countScore,
-  editScoreText,
-  removeWrittenChords,
-  revealTune,
-  writeChordsInScore,
-} from "../../../shared/legacy-grids.js";
+import { countScore, editScoreText, revealTune } from "../../../shared/legacy-grids.js";
 import { parseTune } from "../../../shared/legacy-tune.js";
 import { copyData } from "../../../shared/lists.js";
+import { removeWrittenChords } from "../../../shared/music/written-chords.js";
 import { hasGrid, listFilledGrids, listGrids, setGrids } from "../model/tune-grids.js";
 import { render } from "../templates.js";
+import { writeChordsInScore } from "../score/write-chords.js";
 
 const MAX_RESULTS = 60;
 

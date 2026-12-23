@@ -4,7 +4,7 @@
  *
  * `shift` : `{ semitones, spelling }`. Les accords affichés sont `semitones` plus bas que les vrais.
  */
-import { getNoteNumber, transposeChord } from "../../shared/legacy-chords.js";
+import { getNoteNumber, transposeChord } from "../../shared/music/chord-names.js";
 import { joinLines, listLineStarts } from "./lyrics-model.js";
 import { CHORD_IN_TEXT, getPartTitle, hasChordInText, isChord, isChordLine } from "./song-text.js";
 import { getCapo, getTransposition } from "./view-settings.js";

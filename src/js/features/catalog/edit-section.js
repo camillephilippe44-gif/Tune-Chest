@@ -9,8 +9,9 @@ import {
   stopPlayback,
   toast,
 } from "../../shared/legacy.js";
-import { editScore, hasWrittenChords, removeWrittenChords } from "../../shared/legacy-tune.js";
+import { editScore } from "../../shared/legacy-tune.js";
 import { addOptions, selectValue } from "../../shared/dom.js";
+import { hasWrittenChords, removeWrittenChords } from "../../shared/music/written-chords.js";
 import { isPanelOpen, isSectionOpen, togglePanel } from "./card-state.js";
 import { createComposerField } from "./composer-field.js";
 import { fillPartKeys } from "./part-keys.js";

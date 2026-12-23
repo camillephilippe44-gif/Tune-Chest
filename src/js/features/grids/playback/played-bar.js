@@ -1,6 +1,6 @@
 /**
  * Place dans la grille d'un instant de la musique, et l'inverse. `score` : mesures de la partition,
- * lues par `measureScore` (js/shared/legacy-grids.js). Les durées sont en rondes.
+ * lues par `measureScore` (score/measure-score.js). Les durées sont en rondes.
  */
 import { countEighths } from "../../../shared/chord-timing.js";
 import { listPlayedBars } from "../model/blocks.js";

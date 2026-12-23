@@ -1,7 +1,7 @@
 /** Onglet « Couleurs » : accords moins attendus, autre accord, note de basse. */
 import { stripChordTiming } from "../../../../shared/chord-timing.js";
 import { addOptions } from "../../../../shared/dom.js";
-import { listColorChords, listKeyChords } from "../../../../shared/legacy-grids.js";
+import { listColorChords, listKeyChords } from "../../../../shared/music/key-chords.js";
 import { changeBass, splitName } from "../../model/chord-name.js";
 import { previewChord } from "../../playback/preview.js";
 import { render } from "../../templates.js";

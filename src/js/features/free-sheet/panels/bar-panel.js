@@ -2,12 +2,12 @@
 import {
   createSplitIcon,
   describeSplit,
-  formatChord,
   formatTypedChord,
   getCopiedBars,
 } from "../../../shared/legacy-sheet.js";
 import { createChordName } from "../../../shared/legacy-songs.js";
-import { stripChordTiming } from "../../../shared/legacy-chords.js";
+import { formatChord } from "../../../shared/chord-notation.js";
+import { stripChordTiming } from "../../../shared/chord-timing.js";
 import * as barActions from "../bar-actions.js";
 import { readChord, SPLITS, toggleQuality } from "../bars.js";
 import { createButton } from "../button.js";

@@ -4,8 +4,8 @@
  * membres qui convertissent en même temps ne créent pas de doublon.
  */
 import { translate } from "../../../shared/legacy.js";
-import { transposeChord } from "../../../shared/legacy-chords.js";
 import { isGridFilled } from "../../../shared/legacy-songs.js";
+import { transposeChord } from "../../../shared/music/chord-names.js";
 import { findBandTune } from "./sets.js";
 
 const TUNE = "t";

@@ -1,6 +1,5 @@
 /** Bloc de diagrammes choisi : ajouter les accords de la feuille, changer ou retirer un diagramme. */
 import { notify } from "../../../shared/legacy.js";
-import { stripChordTiming } from "../../../shared/legacy-chords.js";
 import {
   createInstrumentSelect,
   findPosition,
@@ -9,6 +8,7 @@ import {
 } from "../../../shared/legacy-diagrams.js";
 import { listUsualChords } from "../../../shared/legacy-sheet.js";
 import { createChordName } from "../../../shared/legacy-songs.js";
+import { stripChordTiming } from "../../../shared/chord-timing.js";
 import { SILENCE } from "../bars.js";
 import { createButton } from "../button.js";
 import { addDiagram, changeDiagram, createNewDiagram } from "../element-actions.js";

@@ -3,7 +3,9 @@ import { loadTemplates } from "../../../shared/dom.js";
 import { displayTitle, findTune, stopPlayback } from "../../../shared/legacy.js";
 import { playWithScore, preparePlayback, updateWakeLock } from "../../../shared/legacy-scores.js";
 import { isTyping } from "../../../shared/keyboard.js";
-import { getKeyLabel, togglePlayback } from "../../../shared/legacy-tune.js";
+import { togglePlayback } from "../../../shared/legacy-tune.js";
+import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
+import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { drawFullScore, prepareAbc } from "./drawing.js";
 import {
   changeSize,
@@ -13,7 +15,6 @@ import {
   writeSettings,
 } from "./settings.js";
 import windowHtml from "./window.html";
-import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
 
 const render = loadTemplates(windowHtml);
 const RESIZE_DELAY = 200;

@@ -1,7 +1,7 @@
 /** Pont vers l'ancien code : partition affichée, versions, grille et lecture d'un morceau. */
-/* global Versions, pAbc, scAbc, Tablature, first4, abcHasCh, abcNoCh, hasAcc, Grids, tzHas,
+/* global Versions, pAbc, Tablature, first4, hasAcc, Grids, tzHas,
    gAccEvs, vFav, vUpHtml, vUpAct, VUP, Training, ciBtn, Ink, BPM, prep, noteAt,
-   play, stopA, setBpm, keyLbl, normKey, transposeAbc, T_TONICS, parse, stats, delN, norm, fixT,
+   play, stopA, setBpm, normKey, parse, stats, delN, norm, fixT,
    openFix, openPrint, zGrid, gPick, scoreFull, Databases, commOpen,
    Recorder, RAbc, tq, rk, setCat, catLbl, abcvMode, abcvDef,
    tKey, commCats, vWho, hasSty, styList */
@@ -16,8 +16,6 @@ export const getOpeningBars = (abc) => first4(abc);
 export const getOpeningAbc = (tune) => first4(getPlayableAbc(tune));
 export const getTablatureLegend = () => Tablature.createLegend();
 export const isTablatureOnly = () => Tablature.isTablatureOnly();
-export const hasWrittenChords = (abc) => abcHasCh(abc);
-export const removeWrittenChords = (abc) => abcNoCh(abc);
 /** Vrai si un accompagnement peut être joué : accords écrits dans la partition, ou grille. */
 export const hasAccompaniment = (tune) =>
   hasAcc(Versions.getShownAbc(tune)) || Grids.listGrids(tune).some(Grids.isFilled);
@@ -33,7 +31,7 @@ export function renderPlayableScore(element, abc, options = {}) {
 }
 /** Partition de la carte ouverte : accords de la grille et tablature choisie compris. */
 export function renderOpenScore(element, tune) {
-  const abc = Tablature.addButtonNumbers(scAbc(tune));
+  const abc = Tablature.addButtonNumbers(Grids.getDisplayedAbc(tune));
   CUR = renderPlayableScore(element, abc, Tablature.getOptions());
   return CUR;
 }
@@ -112,7 +110,6 @@ export const makeFavoriteVersion = (tune, index) => vFav(tune, index);
 
 // Présentation
 export { getRhythmColor } from "./music/rhythms.js";
-export const getKeyLabel = (tune) => keyLbl(tune);
 export const rankRhythm = (rhythm) => rk(rhythm);
 export const matchesQuery = (text, query) => tq(text, query);
 /** Annoter au stylet : la partition de la carte, ou celle de l'éditeur. */
@@ -132,8 +129,6 @@ export const hasStyle = (tune, style) => hasSty(tune, style);
 export const getSetCategoryLabel = (set) => catLbl(setCat(set));
 
 // Modifier
-export const listTonics = () => T_TONICS;
-export const transposeScore = (abc, target) => transposeAbc(abc, target);
 export const parseTune = (abc) => parse(abc)[0];
 export const rememberSessionId = (tune) => {
   if (!tune.tsid) tune.tsid = Databases.findSessionId(tune) || tune.tsid;

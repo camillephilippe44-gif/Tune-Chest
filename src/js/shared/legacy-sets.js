@@ -1,9 +1,9 @@
 /** Pont vers l'ancien code : brouillon de suite, bases de morceaux, lecture et grilles d'une suite. */
 /* global S, Databases */
-/* global openFix, importCatalogue, abcNoCh, melBtn, abcvDef, abcvAll,
+/* global openFix, importCatalogue, melBtn, abcvDef, abcvAll,
    play, RAbc, Recorder, KS, Grids */
 import { getSetlists, getSongs, openTab, scrollToTop, stopPlayback, toElement } from "./legacy.js";
-import { measureScore, readGridFromScore } from "./legacy-grids.js";
+import { removeWrittenChords } from "./music/written-chords.js";
 
 // Bases de morceaux et de disques
 export async function hasTuneDatabase() {
@@ -36,18 +36,18 @@ export const editExcerpt = ({ title, abc, onSave }) => openFix(null, { title, ab
 export const importReceived = (received) => importCatalogue(received);
 
 // Accords et grilles
-export const removeChords = (abc) => abcNoCh(abc);
+export const removeChords = (abc) => removeWrittenChords(abc);
 /** Accords à jouer : ceux de la grille du morceau, sinon ceux écrits dans la partition. */
 export function listChordEvents(tune, abc) {
   const grid = Grids.listGrids(tune).some(Grids.isFilled)
     ? Grids.listGrids(tune)[0]
-    : readGridFromScore(abc);
-  return (grid && Grids.listChordEvents(grid, measureScore(abc))) || [];
+    : Grids.readGridFromScore(abc);
+  return (grid && Grids.listChordEvents(grid, Grids.measureScore(abc))) || [];
 }
 export const createGrid = (grid, textSize) => Grids.createBarGrid(grid, { textSize });
 export const openGridEditor = (tuneId) => Grids.openGridEditor(tuneId);
 /** Mesures de la partition, pour suivre la grille pendant la lecture. */
-export const measureTune = ({ abc }) => measureScore(abc);
+export const measureTune = ({ abc }) => Grids.measureScore(abc);
 export const listGridEvents = (tune, score) =>
   Grids.listChordEvents(Grids.listGrids(tune)[0], score) || [];
 export const clearGridCursor = (root) => Grids.clearCursor(root);

@@ -8,12 +8,8 @@ import {
   getWrittenAbc,
   openGridOf,
 } from "../../../shared/legacy-musicians.js";
-import {
-  getKeyLabel,
-  getRhythmColor,
-  hasGrid,
-  togglePlayback,
-} from "../../../shared/legacy-tune.js";
+import { getRhythmColor, hasGrid, togglePlayback } from "../../../shared/legacy-tune.js";
+import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { importTunes } from "../importing/import-tunes.js";
 import { visit } from "../state.js";
 import { render } from "../templates.js";

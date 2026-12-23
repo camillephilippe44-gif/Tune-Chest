@@ -1,15 +1,15 @@
 /** Propositions automatiques : toute la grille, ou les mesures choisies. */
 import { notify, saveData, toast } from "../../../../shared/legacy.js";
-import {
-  colorGrid,
-  finishGrid,
-  proposeGrid,
-  proposeOtherGrid,
-  rememberRefusedGrid,
-} from "../../../../shared/legacy-grids.js";
+import { proposeGrid, proposeOtherGrid, rememberRefusedGrid } from "../../harmony/propose.js";
 import { setRepeats } from "../../model/blocks.js";
 import { selectBar } from "../../model/selection.js";
-import { getSignature, isFilled, listGrids, setGrids } from "../../model/tune-grids.js";
+import {
+  AUTOMATIC_SOURCE,
+  getSignature,
+  isFilled,
+  listGrids,
+  setGrids,
+} from "../../model/tune-grids.js";
 import { GRID, openTab, preferences } from "../preferences.js";
 import { isWaiting } from "./form.js";
 import { replaceBars } from "./replace-bars.js";
@@ -44,7 +44,7 @@ export function mountAutomaticActions(editor, editorWindow) {
     const isReplacing = isFilled(grid);
     if (isReplacing) rememberRefusedGrid(tune, grid);
     const { m } = proposal;
-    Object.assign(grid, { m, k: 4, src: "auto" });
+    Object.assign(grid, { m, k: 4, src: AUTOMATIC_SOURCE });
     setRepeats(grid, proposal.rep);
     grid.asig = getSignature(grid);
     delete grid.ok;
@@ -94,17 +94,16 @@ function createProposal(tune, style) {
     notify("Pas de partition : impossible de proposer une grille.");
     return null;
   }
-  const first = proposeGrid(tune, { isRich: style.b === RICH });
-  if (!first) {
+  const proposal = proposeGrid(tune, {
+    isRich: style.b === RICH,
+    colors: listChosenColors(style),
+    isAnticipated: style.d,
+  });
+  if (!proposal) {
     notify("Impossible d’analyser cette partition.");
     return null;
   }
-  const colored = listChosenColors(style).reduce(
-    (grid, color) => colorGrid(grid, tune, color),
-    first,
-  );
-  const proposal = finishGrid(colored, tune, { isAnticipated: style.d });
-  proposal.src = "auto";
+  proposal.src = AUTOMATIC_SOURCE;
   proposal.asig = getSignature(proposal);
   return proposal;
 }

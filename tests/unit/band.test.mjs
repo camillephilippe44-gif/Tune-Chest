@@ -7,12 +7,10 @@ Object.assign(globalThis, {
   window: globalThis,
   localStorage: { getItem: () => null, setItem() {} },
   LANG: "fr",
-  CHPREF: null,
   MEP: { p: "Alice" },
   trN: (text) => text,
   norm: (text) => text.toLowerCase(),
   shTune: ({ title, rhythm, key }) => ({ id: "x", title, rhythm, key, grid: undefined }),
-  transChord: (chord, semitones) => `${chord}${semitones}`,
   Grids: { isFilled: (grid) => Boolean(grid?.m?.some((bar) => bar?.length)) },
   ...Object.fromEntries(["DGT", "DGQ", "DGQG", "DGQS", "DGDB"].map((name) => [name, []])),
 });
@@ -149,6 +147,6 @@ test("une ancienne suite arrangée devient un set, une seule fois", () => {
   assert.equal(set.nt, "Intro (4 mes.) → The Butterfly ×2\nThe Butterfly · tour 2 : plus vite");
   assert.deepEqual(set.g.e, [
     { id: "zhb", k: "h", tx: "The Butterfly · tour 1" },
-    { id: "zs0b", k: "s", m: [["Em-2"], ["%"]], rp: 3 },
+    { id: "zs0b", k: "s", m: [["Dm"], ["%"]], rp: 3 },
   ]);
 });

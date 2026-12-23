@@ -3,8 +3,9 @@
  * Android transforme l'écriture en texte, où l'on reconnaît les accords.
  */
 import { formatTypedChord } from "../../../shared/chord-timing.js";
-import { listKeyChords, unifyChord } from "../../../shared/legacy-grids.js";
 import { settleViewport } from "../../../shared/viewport.js";
+import { listKeyChords } from "../../../shared/music/key-chords.js";
+import { readSymbols } from "../../../shared/music/chord-names.js";
 import { formatBar } from "../model/bar-text.js";
 import { readHandwriting } from "../model/handwriting.js";
 import { selectBar } from "../model/selection.js";
@@ -30,7 +31,7 @@ export function mountHandwriting(container, editor) {
     const read = ({ isDone }) => {
       clearTimeout(timer);
       const text = input.value.trim();
-      const { chords, isUnclear } = readHandwriting(text, keyChords, unifyChord);
+      const { chords, isUnclear } = readHandwriting(text, keyChords, readSymbols);
       if (!text) grid.m[index] = [];
       else if (chords.length) grid.m[index] = chords.map(editor.hearChord);
       editor.record({ isTyping: true });

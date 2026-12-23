@@ -1,5 +1,5 @@
 /** Accord placé sur une croche précise de la mesure. Aucun accès à l'écran. */
-import { readChordTiming, writeChordTiming } from "../../shared/legacy-chords.js";
+import { readChordTiming, writeChordTiming } from "../../shared/chord-timing.js";
 import { readMeter } from "./meters.js";
 
 const MAX_EIGHTHS = 5;

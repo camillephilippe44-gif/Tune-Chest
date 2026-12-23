@@ -4,11 +4,8 @@ import { normalizeTitle, playTunes } from "../../../shared/legacy.js";
 import { copyToOwnTunes, editTuneGrid, viewTuneGrid } from "../../../shared/legacy-band.js";
 import { openFullScore } from "../../../shared/legacy-sharing.js";
 import { isGridFilled } from "../../../shared/legacy-songs.js";
-import {
-  getRhythmColor,
-  removeWrittenChords,
-  togglePlayback,
-} from "../../../shared/legacy-tune.js";
+import { getRhythmColor, togglePlayback } from "../../../shared/legacy-tune.js";
+import { removeWrittenChords } from "../../../shared/music/written-chords.js";
 import { moveToBin, TUNE } from "../bin.js";
 import { createMessage, render } from "../templates.js";
 import { openPicker, TUNES } from "./picker.js";

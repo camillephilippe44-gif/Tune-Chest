@@ -42,13 +42,15 @@ export const getGridKey = (grid) =>
 export const getSignature = (grid) => JSON.stringify({ m: grid.m, rep: grid.rep || [] });
 
 // Origine
+/** `grid.src` d'une proposition automatique. */
+export const AUTOMATIC_SOURCE = "auto";
 export const BY_HAND = "man";
 export const AUTOMATIC = "auto";
 export const RETOUCHED = "mod";
 export const KEPT = "val";
 
 export function getOrigin(grid) {
-  if (grid?.src !== "auto") return BY_HAND;
+  if (grid?.src !== AUTOMATIC_SOURCE) return BY_HAND;
   if (grid.asig && grid.asig !== getSignature(grid)) return RETOUCHED;
   return grid.ok ? KEPT : AUTOMATIC;
 }

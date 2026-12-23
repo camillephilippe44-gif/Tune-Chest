@@ -1,6 +1,5 @@
 /** Chansons : paroles et accords, contenu des setlists, impression et mode Live. */
 import { exposeToLegacy, getSetlists, getSongs } from "../../shared/legacy.js";
-import { preferSpelling } from "../../shared/legacy-chords.js";
 import { createCapoControls } from "./chord-controls.js";
 import { openLyricsEditor } from "./editor/lyrics-editor.js";
 import { addSong, copyDetails, findSong, importSong, packSong, visitSong } from "./library.js";
@@ -42,7 +41,7 @@ exposeToLegacy({
 
   // Grille d'une chanson (js/features/free-sheet/)
   createCapoControls,
-  cpOf: getSheetCapo,
+  getSongShift: getShift,
   sgOg: hasCellGrid,
   zFrom: convertCellGrid,
 
@@ -63,11 +62,3 @@ exposeToLegacy({
   lvOpen: openLive,
   rewindLive,
 });
-
-/** Demi-tons entre les accords entendus et ceux écrits sur la feuille. */
-function getSheetCapo(song) {
-  if (!song) return 0;
-  const { semitones, spelling } = getShift(song);
-  if (spelling) preferSpelling(spelling);
-  return semitones;
-}

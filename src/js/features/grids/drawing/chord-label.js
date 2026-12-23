@@ -1,6 +1,6 @@
 /** Nom d'un accord tel qu'on le lit dans une grille, avec les flèches de ses décalages. */
 import { readChordTiming, SILENCE } from "../../../shared/chord-timing.js";
-import { formatChord } from "../../../shared/legacy-sheet.js";
+import { formatChord } from "../../../shared/chord-notation.js";
 import { render } from "../templates.js";
 
 const BEATS = {

@@ -12,7 +12,8 @@ import {
   stopPlayback,
 } from "../../../shared/legacy.js";
 import { importTunes } from "../../../shared/legacy-sessions.js";
-import { getKeyLabel, getRhythmColor } from "../../../shared/legacy-tune.js";
+import { getRhythmColor } from "../../../shared/legacy-tune.js";
+import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { createOpenTune, createOwnedTag, createOwnTuneFinder } from "../owned-tunes.js";
 import { agenda, official } from "../state.js";
 import { fetchRepertoire, saveRepertoire } from "../store.js";

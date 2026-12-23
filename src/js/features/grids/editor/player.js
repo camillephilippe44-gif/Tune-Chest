@@ -5,12 +5,12 @@ import {
   createMelodyButton,
   followTime,
   isLooping,
-  measureScore,
   playWithChords,
   setLooping,
 } from "../../../shared/legacy-grids.js";
 import { listChordEvents } from "../playback/chord-events.js";
 import { findBarStart } from "../playback/played-bar.js";
+import { measureScore } from "../score/measure-score.js";
 
 export function mountPlayer(refs, editor) {
   const { tune, grid, selection } = editor;

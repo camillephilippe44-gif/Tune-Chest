@@ -11,8 +11,9 @@ import {
   removeChords,
   showGridCursor,
 } from "../../shared/legacy-sets.js";
-import { getKeyLabel, togglePlayback } from "../../shared/legacy-tune.js";
+import { togglePlayback } from "../../shared/legacy-tune.js";
 import { displayTitle } from "../../shared/legacy.js";
+import { getKeyLabel } from "../../shared/music/tune-keys.js";
 import { findLargest } from "./layout.js";
 import { createMessage, render } from "./templates.js";
 

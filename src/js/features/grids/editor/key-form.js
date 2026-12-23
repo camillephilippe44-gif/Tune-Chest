@@ -2,7 +2,7 @@
 import { addOptions, selectValue } from "../../../shared/dom.js";
 import { saveData, toast } from "../../../shared/legacy.js";
 import { listModes, listTonics } from "../../../shared/legacy-grids.js";
-import { getKeyLabel } from "../../../shared/legacy-tune.js";
+import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { render } from "../templates.js";
 import { preferences } from "./preferences.js";
 import { getPartKey, setPartKey, UNKNOWN_KEY } from "../model/part-keys.js";

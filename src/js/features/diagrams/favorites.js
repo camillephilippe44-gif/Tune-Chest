@@ -1,12 +1,7 @@
 /** Accords favoris : une banque de positions par instrument, transposées avec la tonalité du morceau. */
 import { getData, saveData, toast } from "../../shared/legacy.js";
-import {
-  getOpenStrings,
-  parseChord,
-  readFrets,
-  transposeChord,
-  writeFrets,
-} from "../../shared/legacy-chords.js";
+import { getOpenStrings, parseChord, readFrets, writeFrets } from "../../shared/legacy-chords.js";
+import { transposeChord } from "../../shared/music/chord-names.js";
 import { transposeShape } from "./move-shape.js";
 import { getMajorRoot, settings, strip } from "./settings.js";
 

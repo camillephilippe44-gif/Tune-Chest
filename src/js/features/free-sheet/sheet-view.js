@@ -1,10 +1,11 @@
 /** Dessine une feuille, pour la lire ou pour l'écrire. */
 import { setCssVariables, updateCssVariables } from "../../shared/dom.js";
 import { createTracePath } from "../../shared/ink/pen.js";
-import { getInstrumentName, isInstrument, shiftChord } from "../../shared/legacy-chords.js";
+import { getInstrumentName, isInstrument } from "../../shared/legacy-chords.js";
 import { createDiagram } from "../../shared/legacy-diagrams.js";
 import { areCellsSlanted, createSlantedCell, describeSplit } from "../../shared/legacy-sheet.js";
 import { createChordName } from "../../shared/legacy-songs.js";
+import { transposeChord } from "../../shared/music/chord-names.js";
 import { listParts } from "./bars.js";
 import {
   BARS,
@@ -34,7 +35,8 @@ const CREATORS = {
 
 /**
  * `selection` : `{ elementId, barIndex, part, row, diagramId }`, seulement si `isEditing`.
- * `semitones` : écart entre les accords entendus et ceux à jouer avec un capo.
+ * `semitones` : écart entre les accords entendus et ceux à jouer avec un capo ; `spelling` : bémols
+ * ou dièses (js/shared/music/chord-names.js).
  */
 export function createSheet({ e: elements = [] }, options = {}) {
   const sheet = document.createDocumentFragment();
@@ -175,7 +177,7 @@ function createLabel(element, row) {
 }
 
 /** `part` : place choisie dans la mesure, ou `null` si ce n'est pas la mesure choisie. */
-function createBar(bar, index, { semitones = 0, part }) {
+function createBar(bar, index, { semitones = 0, spelling, part }) {
   const cell = document.createElement("div");
   cell.className = "grid-bar";
   cell.classList.toggle("is-selected", part != null);
@@ -183,7 +185,7 @@ function createBar(bar, index, { semitones = 0, part }) {
   const parts = listParts(bar);
   if (areCellsSlanted()) {
     if (part != null && parts.length > 1) cell.append(createPartMark(bar, part));
-    cell.append(createSlantedCell(bar, semitones));
+    cell.append(createSlantedCell(bar, { semitones, spelling }));
     return cell;
   }
   cell.append(
@@ -193,7 +195,7 @@ function createBar(bar, index, { semitones = 0, part }) {
       place.classList.toggle("is-chosen", parts.length > 1 && position === part);
       setCssVariables(place, { "--beats": length });
       if (chord) {
-        const name = shiftChord(chord, -semitones);
+        const name = transposeChord(chord, -semitones, spelling);
         place.append(createChordName(name));
       }
       return place;

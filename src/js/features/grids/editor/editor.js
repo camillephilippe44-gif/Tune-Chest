@@ -3,11 +3,11 @@
  * Les parties de la fenêtre lisent l'éditeur et l'appellent ; `redraw` les redessine toutes.
  */
 import { notify, saveData, toast } from "../../../shared/legacy.js";
-import { shiftChord } from "../../../shared/legacy-chords.js";
-import { listHabitualChords } from "../../../shared/legacy-grids.js";
+import { transposeChord } from "../../../shared/music/chord-names.js";
 import { MAX_CHORDS } from "../model/bar-text.js";
 import { createSelection, keepInside, listSelected, selectBar } from "../model/selection.js";
 import { createHistory } from "./history.js";
+import { listHabitualChords } from "../habits.js";
 
 /** `onRecord` est appelée après chaque changement ; `onAdvance` quand on passe à la mesure suivante. */
 export function createEditor({ tune, grid, index }, { onRedraw, onRecord, onAdvance }) {
@@ -26,11 +26,11 @@ export function createEditor({ tune, grid, index }, { onRedraw, onRecord, onAdva
     form: null,
     redraw: onRedraw,
     /** Relevés à l'ouverture : les boutons ne changent pas de place pendant le travail. */
-    usualChords: listHabitualChords(tune),
+    usualChords: listHabitualChords(tune.key),
 
     // Accords : enregistrés tels qu'on les entend, montrés dans la position du capo.
-    showChord: (chord) => shiftChord(chord, -(grid.capo || 0)),
-    hearChord: (chord) => shiftChord(chord, grid.capo || 0),
+    showChord: (chord) => transposeChord(chord, -(grid.capo || 0)),
+    hearChord: (chord) => transposeChord(chord, grid.capo || 0),
 
     getBar: () => grid.m[selection.current] || [],
     /** Change la mesure choisie et redessine. */

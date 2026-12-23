@@ -4,7 +4,8 @@ import { compareRhythms, displayTitle, getGrids, normalizeTitle } from "../../..
 import { describeMusician } from "../../../shared/legacy-messages.js";
 import { createGridOrigin, isFilledGrid, openGridOf } from "../../../shared/legacy-musicians.js";
 import { createGrid } from "../../../shared/legacy-sets.js";
-import { getKeyLabel, getRhythmColor, hasGrid } from "../../../shared/legacy-tune.js";
+import { getRhythmColor, hasGrid } from "../../../shared/legacy-tune.js";
+import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { importGrids } from "../importing/import-grids.js";
 import { importTunes } from "../importing/import-tunes.js";
 import { visit } from "../state.js";

@@ -69,6 +69,7 @@
 !tests/unit/comfort.test.mjs
 !tests/unit/navigation.test.mjs
 !tests/unit/grids.test.mjs
+!tests/unit/harmony.test.mjs
 !tests/unit/help.test.mjs
 !tests/unit/import.test.mjs
 !tests/unit/links.test.mjs

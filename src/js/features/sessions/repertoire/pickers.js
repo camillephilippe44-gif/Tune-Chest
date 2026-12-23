@@ -10,7 +10,7 @@ import {
 } from "../../../shared/legacy.js";
 import { getSetCategory } from "../../../shared/legacy-setlists.js";
 import { copyTuneForSharing } from "../../../shared/legacy-sharing.js";
-import { getKeyLabel } from "../../../shared/legacy-tune.js";
+import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { createNote, render } from "../templates.js";
 import { addTune } from "./contents.js";
 

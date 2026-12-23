@@ -1,5 +1,5 @@
 /** Ligne du bas : annuler, mesure choisie, champ où taper ses accords, mesure suivante. */
-import { unifyChord } from "../../../shared/legacy-grids.js";
+import { readSymbols } from "../../../shared/music/chord-names.js";
 import { formatBar, readBar } from "../model/bar-text.js";
 import { selectBar } from "../model/selection.js";
 import { drawChordDetails } from "./chord-details.js";
@@ -11,7 +11,7 @@ export function mountBarLine(refs, editor, { onType }) {
   refs.undo.addEventListener("click", () => editor.move(-1));
   refs.redo.addEventListener("click", () => editor.move(1));
   refs.chords.addEventListener("input", () => {
-    const chords = readBar(refs.chords.value, unifyChord);
+    const chords = readBar(refs.chords.value, readSymbols);
     grid.m[selection.current] = chords.map(editor.hearChord);
     editor.record({ isTyping: true });
     showHistory();

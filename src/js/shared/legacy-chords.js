@@ -1,12 +1,11 @@
 /**
- * Pont vers la théorie des accords (js/core/chords.js, js/core/grid-model.js, data/dgdb.js).
+ * Pont vers la théorie des accords (js/core/chords.js, data/dgdb.js).
  *
  * Une position s'écrit `frets` : la case de chaque corde, de la plus grave à la plus aiguë ;
  * 0 pour une corde à vide, -1 pour une corde étouffée. Une note est un nombre de 0 (Do) à 11 (Si).
  */
-/* global DGT, DGQ, DGQG, DGQS, DGDB, DGFGDB, dgNN, dgParse, dgName, dgVoicings, dgStr, dgArr, dgHabPick,
-   chSh, chMk, chStarts, transChord, PCI */
-/* global CHPREF:writable */
+/* global DGT, DGQ, DGQG, DGQS, DGDB, DGFGDB, dgNN, dgParse, dgName, dgVoicings, dgStr, dgArr,
+   Grids */
 
 /** Réglages d'accordage : `std`, `dad`, `man`, `bzke`, `bzk`, `bzka`. */
 export const isInstrument = (id) => Boolean(DGT[id]);
@@ -37,39 +36,13 @@ export function parseChord(name) {
 export const nameChord = (frets, instrument, accidental) => dgName(frets, instrument, accidental);
 /** Toutes les positions connues d'un accord, de la plus courante à la plus rare. */
 export const listPositions = (name, instrument) => dgVoicings(name, instrument);
-/** Nom écrit en notes anglaises → numéro de note. */
-export const getNoteNumber = (name) => PCI[name];
-/** `spelling` : `f` pour des bémols, `s` pour des dièses, rien pour l'orthographe courante. */
-export const transposeChord = (name, semitones, spelling = null) =>
-  withSpelling(spelling, () => transChord(name, semitones));
-
-/** Impose bémols ou dièses à tout ce que `draw` transpose. */
-export function withSpelling(spelling, draw) {
-  const previous = CHPREF;
-  CHPREF = spelling;
-  try {
-    return draw();
-  } finally {
-    CHPREF = previous;
-  }
-}
-/** Comme `withSpelling`, le temps de l'affichage en cours (js/features/free-sheet/). */
-export function preferSpelling(spelling) {
-  CHPREF = spelling;
-  setTimeout(() => (CHPREF = null));
-}
-/** Transpose avec l'orthographe en cours, choisie par `withSpelling` ou `preferSpelling`. */
-export const shiftChord = (name, semitones) => transChord(name, semitones);
-/** Accord écrit dans une grille, sans ses signes de décalage. */
-export const stripChordTiming = (chord) => chSh(chord).c;
-
 /** Position écrite en texte, comme « x32010 ». */
 export const writeFrets = (frets) => dgStr(frets);
 /** Rend `null` si le texte n'a pas le bon nombre de cordes. */
 export const readFrets = (text, stringCount) => dgArr(text, stringCount);
 
 /** Position la plus utilisée par la personne pour cet accord, ou `null`. */
-export const getUsualPosition = (name) => dgHabPick(name);
+export const getUsualPosition = (name) => Grids.getUsualPosition(name);
 
 /** Doigtés du dictionnaire d'accords de guitare : `{ "x32010": "032010" }`. */
 export function getKnownFingerings() {
@@ -90,12 +63,3 @@ function listDictionaryPositions() {
       return { frets, fingers };
     });
 }
-
-/** Lit un accord décalé, comme `G>` : `{ name: "G", eighths: 1, beats: 0 }`. */
-export function readChordTiming(chord) {
-  const { c: name, sh: eighths, ant: beats } = chSh(chord);
-  return { name, eighths, beats };
-}
-export const writeChordTiming = (name, eighths, beats) => chMk(name, eighths, beats);
-/** Croche où commence chaque accord d'une mesure ; `length` : durée de la mesure, en rondes. */
-export const listChordStarts = (bar, length) => chStarts(bar, length);

@@ -1,7 +1,8 @@
 /** Dessin d'une grille d'accords, mesure par mesure. */
 import { updateCssVariables } from "../../../shared/dom.js";
 import { SAME_CHORD } from "../../../shared/chord-timing.js";
-import { parseChord, shiftChord } from "../../../shared/legacy-chords.js";
+import { parseChord } from "../../../shared/legacy-chords.js";
+import { transposeChord } from "../../../shared/music/chord-names.js";
 import { getBarsPerLine, hasRepeats, listIndexes } from "../model/blocks.js";
 import { simplifyBar } from "../model/chord-name.js";
 import { layOutGrid } from "../model/grid-layout.js";
@@ -18,15 +19,19 @@ const LONGEST_FLAT_LABEL = 3;
 
 /**
  * `isEditable` : toutes les mesures montrent ce qui y est écrit, même rien ; `selection` : numéros
- * des mesures choisies ; `textSize` : en pixels.
+ * des mesures choisies ; `textSize` : en pixels ; `spelling` : bémols ou
+ * dièses (js/shared/music/chord-names.js).
  */
-export function createBarGrid(grid, { textSize, isEditable = false, selection = new Set() } = {}) {
+export function createBarGrid(
+  grid,
+  { textSize, isEditable = false, selection = new Set(), spelling } = {},
+) {
   const element = document.createElement("div");
   element.className = "bar-grid";
   element.classList.toggle("is-diagonal", settings.isDiagonal);
   updateCssVariables(element, { "--text-size": `${textSize || settings.textSize}px` });
 
-  const context = { grid, isEditable, selection, showsRepeats: hasRepeats(grid) };
+  const context = { grid, isEditable, selection, spelling, showsRepeats: hasRepeats(grid) };
   for (const { title, part, hasGap, rows } of layOutGrid(grid)) {
     const lines = rows.map((row) => createRow(row, context));
     if (part) element.append(createPart(part, hasGap, lines));
@@ -75,7 +80,7 @@ function createBox(className) {
   return box;
 }
 
-function createBar(index, { grid, isEditable, selection }) {
+function createBar(index, { grid, isEditable, selection, spelling }) {
   const written = grid.m[index];
   /** Mesure vide : on y tient l'accord d'avant. */
   const isHeld = !written.length && !isEditable && index > 0;
@@ -87,7 +92,7 @@ function createBar(index, { grid, isEditable, selection }) {
   const chords = listShownChords(written, { isHeld, isEditable });
   const capo = grid.capo || 0;
   if (settings.isDiagonal) {
-    bar.append(createDiagonalBar(chords, { meter: grid.ts, capo, isHeld }));
+    bar.append(createDiagonalBar(chords, { meter: grid.ts, capo, isHeld, spelling }));
     return bar;
   }
   if (settings.widening && chords.length > 1) {
@@ -99,7 +104,7 @@ function createBar(index, { grid, isEditable, selection }) {
     ...chords.map((chord) => {
       const box = createBox("bar-chord");
       box.classList.toggle("is-held", isHeld);
-      box.append(createChordLabel(shiftChord(chord, -capo)));
+      box.append(createChordLabel(transposeChord(chord, -capo, spelling)));
       return box;
     }),
   );

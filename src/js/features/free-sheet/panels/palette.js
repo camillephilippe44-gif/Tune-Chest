@@ -1,7 +1,7 @@
 /** Accords à toucher : ceux de la feuille, ceux de la tonalité, ou les notes une par une. */
-import { stripChordTiming } from "../../../shared/legacy-chords.js";
 import { createRest, listUsualChords } from "../../../shared/legacy-sheet.js";
 import { createChordName } from "../../../shared/legacy-songs.js";
+import { stripChordTiming } from "../../../shared/chord-timing.js";
 import { changeChord, eraseSelectedChord, writeChord } from "../bar-actions.js";
 import { CONTINUES, listParts, SILENCE, toggleBass } from "../bars.js";
 import { createButton } from "../button.js";

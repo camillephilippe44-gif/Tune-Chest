@@ -11,6 +11,7 @@ import {
 import { createSongCapo, fitSlantedCells } from "../../shared/legacy-sheet.js";
 import { syncSharedDocuments } from "../../shared/legacy-sharing.js";
 import { keepScreenOn } from "../../shared/legacy-songs.js";
+import { enablePinchZoom } from "../../shared/pinch-zoom.js";
 import { isPlayedChord } from "./bars.js";
 import { watchHandles } from "./drag.js";
 import { ANNOTATE, createEditor, NO_INK, WRITE_CHORDS } from "./editor.js";
@@ -27,7 +28,6 @@ import { createSheet } from "./sheet-view.js";
 import { convertOldGrid, findSubject, getSheet, removeSheet } from "./subject.js";
 import { getTextSize, zoomText } from "./text-size.js";
 import { render } from "./templates.js";
-import { enablePinchZoom } from "../../shared/pinch-zoom.js";
 
 const WRITING_SIZE = 20;
 /** Largeur d'une feuille sur téléphone : au-delà, le texte grandit avec elle. */
@@ -173,8 +173,8 @@ export function openFreeSheet(subjectId, { isEditing = false, onClose = () => {}
     if (!isWriting) refs.sheet.append(...createDiagrams(sheet));
     if (elements.length || isAnnotating) {
       const shown = isAnnotating ? [...elements, blankInk] : elements;
-      const semitones = editor.getShift();
-      refs.sheet.append(createSheet({ e: shown }, { isEditing: isWriting, selection, semitones }));
+      const shift = editor.getShift();
+      refs.sheet.append(createSheet({ e: shown }, { isEditing: isWriting, selection, ...shift }));
     } else refs.sheet.append(render("empty-sheet").content);
     if (!isWriting) return refs.body;
 
@@ -254,7 +254,7 @@ export function openFreeSheet(subjectId, { isEditing = false, onClose = () => {}
   /** Montre le repère pendant qu'on le tape, sans redessiner le panneau. */
   function showLabel(element, row) {
     saveData();
-    const item = createSheet({ e: [element] }, { ...state, semitones: editor.getShift() });
+    const item = createSheet({ e: [element] }, { ...state, ...editor.getShift() });
     const labels = ".free-handle b, .free-offset b";
     const shown = findItem(element.id).querySelectorAll(labels);
     const updated = item.querySelectorAll(labels);

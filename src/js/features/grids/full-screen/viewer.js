@@ -8,7 +8,7 @@ import {
   setTempo,
   stopPlayback,
 } from "../../../shared/legacy.js";
-import { shiftChord, parseChord } from "../../../shared/legacy-chords.js";
+import { parseChord } from "../../../shared/legacy-chords.js";
 import {
   areDiagramsShown,
   chooseChordPosition,
@@ -24,11 +24,12 @@ import {
   createViewerStrip,
   followTime,
   isLooping,
-  measureScore,
   playWithChords,
   setLooping,
 } from "../../../shared/legacy-grids.js";
-import { getKeyLabel } from "../../../shared/legacy-tune.js";
+import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
+import { transposeChord } from "../../../shared/music/chord-names.js";
+import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { fillCapos, setCapo } from "../capo.js";
 import { createBarGrid } from "../drawing/bar-grid.js";
 import { createLevelSelect } from "../drawing/level-select.js";
@@ -43,7 +44,7 @@ import { setDiagonal, settings } from "../settings.js";
 import { render } from "../templates.js";
 import { createVersionButtons } from "../version-buttons.js";
 import { fitToScreen } from "./fit-to-screen.js";
-import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
+import { measureScore } from "../score/measure-score.js";
 
 const LAST_CAPO = 7;
 const REDRAW_DELAY = 250;
@@ -173,7 +174,7 @@ function createStrip(grid) {
   const strip = document.createElement("div");
   strip.append(
     createViewerStrip(grid, (chord) =>
-      simplifyChord(shiftChord(chord, -(grid.capo || 0)), settings.chordLevel, parseChord),
+      simplifyChord(transposeChord(chord, -(grid.capo || 0)), settings.chordLevel, parseChord),
     ),
   );
   return strip;

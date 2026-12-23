@@ -1,5 +1,5 @@
 /** Onglet « Accords » : les accords de la tonalité, et ceux que la personne met souvent. */
-import { listKeyChords } from "../../../../shared/legacy-grids.js";
+import { listKeyChords } from "../../../../shared/music/key-chords.js";
 import { render } from "../../templates.js";
 import { createChordButtons, createSpecialChords, createTypeButtons } from "./palette.js";
 

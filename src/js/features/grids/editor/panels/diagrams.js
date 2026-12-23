@@ -13,8 +13,6 @@ import {
   createEditorStrip,
   getFavorite,
   isRemovingFavorites,
-  listHabitualChords,
-  listKeyChords,
   playChordPosition,
   playPosition,
   removeFavorite,
@@ -23,9 +21,11 @@ import {
   toggleFavorites,
   wasDiagramPressed,
 } from "../../../../shared/legacy-grids.js";
+import { listKeyChords } from "../../../../shared/music/key-chords.js";
 import { createRest } from "../../drawing/chord-label.js";
 import { render } from "../../templates.js";
 import { mountSpecialChords } from "./palette.js";
+import { listHabitualChords } from "../../habits.js";
 
 export function createDiagramsPanel(editor) {
   const { tune, grid, showChord } = editor;
@@ -36,7 +36,7 @@ export function createDiagramsPanel(editor) {
     createEditorStrip(grid, {
       showChord,
       keyChords: listKeyChords(tune.key).map(showChord),
-      usualChords: listHabitualChords(tune).map(showChord),
+      usualChords: listHabitualChords(tune.key).map(showChord),
     }),
   );
   refs.strip.addEventListener("click", ({ target }) => useStrip(target, editor));

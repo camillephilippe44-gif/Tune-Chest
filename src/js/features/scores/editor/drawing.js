@@ -1,12 +1,8 @@
 /** Dessine la partition en cours d'écriture et relit ses notes. */
-import {
-  createLengthReader,
-  drawAbc,
-  getTabInstrument,
-  getTablatureOptions,
-} from "../../../shared/legacy-scores.js";
-import { hasWrittenChords } from "../../../shared/legacy-tune.js";
+import { drawAbc, getTabInstrument, getTablatureOptions } from "../../../shared/legacy-scores.js";
 import { last } from "../../../shared/lists.js";
+import { createLengthReader } from "../../../shared/music/score-bars.js";
+import { hasWrittenChords } from "../../../shared/music/written-chords.js";
 import { getEndSpace, getStartSpace } from "./abc/notes.js";
 import { breakLines, getMusic, hasNotes, joinLines, toOriginalPosition } from "./abc/lines.js";
 

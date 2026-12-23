@@ -1,13 +1,13 @@
 /** Versions de la grille : choisir, ranger, créer, supprimer. */
 import { copyData } from "../../../shared/lists.js";
 import { saveData } from "../../../shared/legacy.js";
-import { readGridFromScore } from "../../../shared/legacy-grids.js";
 import { openActionSheet } from "../action-sheet.js";
 import { deleteGrid } from "../delete-grid.js";
 import { createBlankGrid, readStructure } from "../model/structure.js";
 import { listGrids, setGrids } from "../model/tune-grids.js";
 import { render } from "../templates.js";
 import { createVersionButtons } from "../version-buttons.js";
+import { readGridFromScore } from "../score/read-chords.js";
 
 export function mountVersions(container, editor, editorWindow) {
   const { tune, index } = editor;

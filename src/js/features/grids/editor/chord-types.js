@@ -1,5 +1,5 @@
 /** Types d'accords proposés dans l'éditeur, et leurs noms. */
-import { areSymbolsShown } from "../../../shared/legacy-grids.js";
+import { areSymbolsShown } from "../../../shared/chord-notation.js";
 
 export const CHORD_TYPES = [
   { value: "", label: "majeur" },

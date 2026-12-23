@@ -2,8 +2,9 @@
 import { setCssVariables } from "../../shared/dom.js";
 import { displayTitle, notify } from "../../shared/legacy.js";
 import { drawClickableScore, drawScore, followPlayback } from "../../shared/legacy-sets.js";
-import { getKeyLabel, togglePlayback } from "../../shared/legacy-tune.js";
+import { togglePlayback } from "../../shared/legacy-tune.js";
 import { playTunes } from "../../shared/legacy.js";
+import { getKeyLabel } from "../../shared/music/tune-keys.js";
 import { takeOpening } from "./abc-text.js";
 import { toggle } from "./card-state.js";
 import { applyEnding, getPreview, hasEnding, readEnding } from "./ending.js";

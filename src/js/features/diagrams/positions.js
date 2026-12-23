@@ -4,8 +4,8 @@ import {
   getUsualPosition,
   listPositions,
   readFrets,
-  stripChordTiming,
 } from "../../shared/legacy-chords.js";
+import { stripChordTiming } from "../../shared/chord-timing.js";
 import { settings } from "./settings.js";
 
 /** Position choisie dans la grille, sinon l'habituelle de la personne, sinon la plus courante. */

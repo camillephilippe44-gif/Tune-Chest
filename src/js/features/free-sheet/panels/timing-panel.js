@@ -1,12 +1,13 @@
 /** « ⇆ Croches » : place l'accord sur une croche précise de la mesure. */
 import { addOptions } from "../../../shared/dom.js";
+import { createRest, getRhythmMeter } from "../../../shared/legacy-sheet.js";
+import { createChordName } from "../../../shared/legacy-songs.js";
 import {
   listChordStarts,
   readChordTiming,
   stripChordTiming,
-} from "../../../shared/legacy-chords.js";
-import { createRest, formatChord, getRhythmMeter } from "../../../shared/legacy-sheet.js";
-import { createChordName } from "../../../shared/legacy-songs.js";
+} from "../../../shared/chord-timing.js";
+import { formatChord } from "../../../shared/chord-notation.js";
 import { getTimedChord, placeChordOn, resetTiming, shiftChosenChord } from "../bar-actions.js";
 import { getBeatIndex, isChord, SILENCE } from "../bars.js";
 import { render } from "../templates.js";

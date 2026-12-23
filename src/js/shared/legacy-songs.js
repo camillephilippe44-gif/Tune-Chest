@@ -3,7 +3,6 @@
    Grids,
    Recorder, openSendTo, pubPush, cGet, isBdT, isCrT, vBand, vCrs, vLive, vSetlist, KEY */
 import { createRandomId } from "./ids.js";
-import { withSpelling } from "./legacy-chords.js";
 
 // Chansons des autres : groupes et setlists partagées
 export const listBandsWithSongs = () => BDS();
@@ -17,11 +16,11 @@ export const isGridFilled = (grid) => Grids.isFilled(grid);
 export const createGridElementId = () => createRandomId("e");
 /** Grille à cases ; `capo` : positions à jouer avec ce capo. */
 export const createCellGrid = (grid, fontSize, { semitones, spelling }) =>
-  withSpelling(spelling, () =>
-    Grids.createBarGrid(semitones ? { ...grid, capo: semitones } : grid, { textSize: fontSize }),
-  );
-export const createFreeSheet = (sheet, { semitones, spelling }) =>
-  withSpelling(spelling, () => window.createFreeSheet(sheet, { semitones }));
+  Grids.createBarGrid(semitones ? { ...grid, capo: semitones } : grid, {
+    textSize: fontSize,
+    spelling,
+  });
+export const createFreeSheet = (sheet, shift) => window.createFreeSheet(sheet, shift);
 export const openSongGrid = (songId, isEditing, onClose) =>
   window.openFreeSheet(songId, { isEditing, onClose });
 export const createChordName = (chord) => Grids.createChordLabel(chord);

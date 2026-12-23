@@ -1,7 +1,8 @@
 /** Crée une copie transposée d'un morceau. */
 import { addOptions } from "../../shared/dom.js";
 import { getTunes, normalizeTitle, notify, toast } from "../../shared/legacy.js";
-import { listTonics, parseTune, transposeScore } from "../../shared/legacy-tune.js";
+import { parseTune } from "../../shared/legacy-tune.js";
+import { TONICS, transposeAbc } from "../../shared/music/transpose-abc.js";
 import { closePanel } from "./card-state.js";
 import { describeInterval, splitKey } from "./keys.js";
 import { saveAndRedraw } from "./redraw.js";
@@ -30,12 +31,10 @@ export function createTransposition(tune) {
   const { tonic: current } = splitKey(tune.key);
   addGroupOptions(
     refs.tonics,
-    listTonics()
-      .filter((tonic) => tonic !== current)
-      .map((tonic) => ({
-        value: `t:${tonic}`,
-        label: `${tonic} (${NOTE_NAMES[tonic]})`,
-      })),
+    TONICS.filter((tonic) => tonic !== current).map((tonic) => ({
+      value: `t:${tonic}`,
+      label: `${tonic} (${NOTE_NAMES[tonic]})`,
+    })),
   );
   const toOption = (interval) => ({ value: `s:${interval}`, label: describeInterval(interval) });
   addGroupOptions(refs.up, INTERVALS.map(toOption));
@@ -60,7 +59,7 @@ function addTransposedCopy(tune, target) {
   let copy;
   try {
     const goal = kind === "t" ? { tonic: value } : { semi: Number(value) };
-    copy = parseTune(transposeScore(tune.abc, goal).abc);
+    copy = parseTune(transposeAbc(tune.abc, goal).abc);
   } catch (error) {
     notify(error.message);
     return;
