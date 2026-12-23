@@ -8,11 +8,6 @@
   width: 100%;
 }
 
-/* La recherche (js/legacy/09) montre ou cache ensuite les filtres elle-même. */
-.add-no-filter {
-  display: none;
-}
-
 .add-web {
   justify-content: flex-end;
 }

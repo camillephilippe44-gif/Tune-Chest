@@ -1,13 +1,9 @@
 /** Onglet Ajouter : recherche dans les bases, puis les autres façons d'ajouter. */
-import { refreshNavigation, setTempo, showScreen } from "../../shared/legacy.js";
+import { refreshNavigation, showScreen } from "../../shared/legacy.js";
 import {
-  closeSearchPreview,
-  drawSearchFilters,
-  forgetRecognitionPreview,
   getSearchText,
-  handleResultClick,
+  mountSearch,
   openNewGrid,
-  runSearch,
   setSearchText,
   startTranscription,
 } from "../../shared/legacy-search.js";
@@ -22,13 +18,13 @@ const TYPING_DELAY_MS = 250;
 let areFiltersOpen = false;
 
 export function showAddScreen() {
-  forgetRecognitionPreview();
   const { content, refs } = render("screen");
   const getTypedTitle = () => refs.search.value.trim();
 
   refs.search.value = getSearchText();
-  mountSearch(refs);
-  mountFilters(refs);
+  const searchPanel = mountSearch(refs, getSearchKind);
+  searchWhileTyping(refs.search, searchPanel);
+  mountFilters(refs, searchPanel);
   refs.newTune.addEventListener("click", () => openNewTuneDialog(getTypedTitle()));
   refs.newGrid.addEventListener("click", () => openNewGrid(getTypedTitle()));
   refs.theSession.addEventListener("click", openTheSessionDialog);
@@ -44,24 +40,19 @@ export function showAddScreen() {
   });
 
   showScreen(content);
-  drawSearchFilters();
-  runSearch();
+  searchPanel.run();
 }
 
-function mountSearch(refs) {
+function searchWhileTyping(input, searchPanel) {
   let typingTimer = null;
-  refs.search.addEventListener("input", () => {
-    closeSearchPreview();
+  input.addEventListener("input", () => {
+    searchPanel.closeScore();
     clearTimeout(typingTimer);
-    typingTimer = setTimeout(runSearch, TYPING_DELAY_MS);
-  });
-  refs.results.addEventListener("click", handleResultClick);
-  refs.results.addEventListener("input", (event) => {
-    if (event.target.type === "range") setTempo(event.target.value);
+    typingTimer = setTimeout(searchPanel.run, TYPING_DELAY_MS);
   });
 }
 
-function mountFilters(refs) {
+function mountFilters(refs, searchPanel) {
   const showState = () => {
     refs.filterPanel.hidden = !areFiltersOpen;
     refs.filterButton.classList.toggle("on", areFiltersOpen);
@@ -73,15 +64,14 @@ function mountFilters(refs) {
   });
   const showKind = () => {
     refs.search.placeholder = getPlaceholder();
-    refs.tuneFilters.classList.toggle("add-no-filter", !canFilter());
+    refs.filters.hidden = !canFilter();
   };
   refs.kind.value = getSearchKind();
   refs.kind.addEventListener("change", () => {
     setSearchKind(refs.kind.value);
     showKind();
-    refs.discs.dataset.ex = "";
-    closeSearchPreview();
-    runSearch();
+    searchPanel.closeScore();
+    searchPanel.run();
   });
   showKind();
   showState();

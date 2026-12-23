@@ -1,0 +1,57 @@
+<!-- Morceau trouvé dans une base -->
+<template id="result">
+  <div class="card result" data-ref="card">
+    <div class="result-line">
+      <button class="p tg result-play" data-l="▶" aria-label="Écouter" data-ref="play">▶</button>
+      <div class="result-face" data-ref="face">
+        <div class="t">
+          <span data-ref="title"></span>
+          &#32;
+          <span class="result-likeness" data-ref="likeness"></span>
+        </div>
+        <div class="mut result-remark" data-ref="remark"></div>
+        <div class="mut result-remark" data-ref="alias"></div>
+        <div class="result-tags">
+          <span class="tag" data-ref="rhythm"></span>
+          <span class="tag" data-ref="key"></span>
+          <span class="tag" data-ref="source"></span>
+          <span class="tag" data-ref="number"></span>
+          <span class="tag" data-ref="owned">✓ ajouté</span>
+          <span class="tag" data-ref="tunebooks"></span>
+          <button data-ref="versions"></button>
+        </div>
+      </div>
+      <button
+        class="result-button"
+        aria-label="Partition entière"
+        title="Partition entière"
+        data-ref="preview"
+      ></button>
+      <button class="result-button result-open" data-ref="open">Ouvrir</button>
+      <button
+        class="p result-button"
+        aria-label="Ajouter au catalogue"
+        title="Ajouter"
+        data-ref="add"
+      >
+        ＋
+      </button>
+      <button class="result-button" aria-label="À apprendre" title="À apprendre" data-ref="learn">
+        📚
+      </button>
+    </div>
+    <div class="score result-score" data-ref="score"></div>
+  </div>
+</template>
+
+<template id="open-result">
+  <div class="score clickable-score" data-ref="score"></div>
+  <div class="row">
+    <button class="p tg" data-l="▶ Écouter" data-ref="play">▶ Écouter</button>
+    <label class="mut">
+      Tempo
+      <b class="bv" data-ref="tempo"></b>
+      <input type="range" min="60" max="300" data-ref="tempoSlider" />
+    </label>
+  </div>
+</template>

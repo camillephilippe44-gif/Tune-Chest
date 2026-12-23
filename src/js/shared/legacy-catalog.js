@@ -1,9 +1,18 @@
 /** Pont vers le catalogue : filtres et morceau déplié (js/features/catalog/state.js), suites. */
-/* global S, doSearch, shPoolT, shPoolC, bdSong */
-/* global catalogFilters, openTuneId:writable, tab:writable, sq:writable */
-import { getSongs, goToTab, openTab } from "./legacy.js";
+/* global S, Databases, shPoolT, shPoolC, bdSong */
+/* global catalogFilters, openTuneId:writable */
+import {
+  getActiveTab,
+  getSongs,
+  goToSessionSpace,
+  goToTab,
+  openTab,
+  stopPlayback,
+} from "./legacy.js";
 
 const WIDE_LAYOUT_WIDTH = 1100;
+/** Le temps que la liste soit dessinée. */
+const SCROLL_DELAY_MS = 80;
 
 export const getFilters = () => catalogFilters;
 export const getOpenTuneId = () => openTuneId;
@@ -17,15 +26,29 @@ export const isWideLayout = () =>
 
 /** Cherche un titre dans « Ajouter un morceau ». */
 export function searchToAdd(title) {
-  sq = title;
+  Databases.setSearchText(title);
   goToTab("add");
-  setTimeout(() => {
-    const input = document.getElementById("st");
-    if (!input) return;
-    input.value = title;
-    doSearch();
-  }, 60);
 }
+
+/** Montre un morceau du catalogue, sa carte ouverte. */
+export function openTuneInCatalog(tune) {
+  stopPlayback();
+  setOpenTuneId(String(tune.id));
+  catalogFilters.q = "";
+  openTab(tune.learn ? "learn" : "cat");
+  setTimeout(() => {
+    const card = findCard(tune);
+    if (card) {
+      card.scrollIntoView({ block: "start" });
+      return;
+    }
+    // Un filtre le cache, ou il est trop loin dans la liste : on cherche son titre.
+    catalogFilters.q = tune.title;
+    openTab(getActiveTab());
+    findCard(tune)?.scrollIntoView({ block: "start" });
+  }, SCROLL_DELAY_MS);
+}
+const findCard = ({ id }) => document.querySelector(`.card.tc[data-id="${id}"]`);
 
 /** Montre une suite dans l'onglet Suites, en ouvrant son groupe ; rend sa carte. */
 export const revealSet = (index) => window.revealSet(index);
@@ -42,4 +65,10 @@ export function findOutsideCatalog(id) {
   if (shared) return shared;
   if (!id.startsWith("g")) return undefined;
   return getSongs().find((song) => song.id === id) || bdSong(id) || shPoolC(id) || undefined;
+}
+
+/** Même chose depuis un autre espace (Groupe, Enseignement). */
+export function openTuneCard(tune) {
+  goToSessionSpace();
+  openTuneInCatalog(tune);
 }

@@ -1,5 +1,5 @@
 /** Pont vers l'ancien code : contenu des setlists et chansons (js/features/songs/). */
-/* global setCat, catLbl, rhC */
+/* global setCat, catLbl */
 
 // Contenu d'une setlist
 /** Lignes à afficher : `{ k, num, title, sub, tag, who, txt }`. */
@@ -21,7 +21,7 @@ export const packSetlist = (setlist) => window.slPack(setlist);
 export const getSetUid = (set) => window.slUid(set);
 export const getSetCategory = (set) => setCat(set);
 export const categoryLabel = (category) => catLbl(category);
-export const rhythmColor = (rhythm) => rhC(rhythm);
+export { getRhythmColor as rhythmColor } from "./music/rhythms.js";
 
 // Chansons et mode Live
 export const openSongPicker = (setlist, onClose) => window.slSongPick(setlist, onClose);

@@ -1,8 +1,8 @@
 /** Écran « Séance du jour ». */
+import { openTuneCard } from "../../shared/legacy-catalog.js";
 import {
   displayTitle,
   levelSymbol,
-  openTuneCard,
   playShownVersion,
   showScreen,
   stopPlayback,

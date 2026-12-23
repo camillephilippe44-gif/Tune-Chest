@@ -12,7 +12,7 @@
    BDS, KS, zNm,
    gAll, gK, gPut, Versions, autoCat, ctxSync,
    buildFull, restoreFull, snapList, snapRestore, rEx, vAbo,
-   sbF, cGet, cErr, meUid, isAdmin, avHtml, inboxCheck, openMine */
+   sbF, cGet, cErr, meUid, isAdmin, avHtml, inboxCheck */
 /* global tab:writable, SPACE:writable */
 
 const SCORE_OPTIONS = {
@@ -114,10 +114,9 @@ export function addSet(set) {
   save();
 }
 
-/** Ouvre la carte d'un morceau dans son onglet (Mes morceaux ou À apprendre). */
-export function openTuneCard(tune) {
+/** Revient à l'espace Session, où sont Mes morceaux et À apprendre. */
+export function goToSessionSpace() {
   SPACE = "s";
-  openMine(tune.id);
 }
 
 // Chansons et setlists

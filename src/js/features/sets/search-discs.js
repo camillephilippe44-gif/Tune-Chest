@@ -28,8 +28,7 @@ export async function drawDiscResults(container) {
 /** Liste de `{ key, artist, title }`, vide tant que la base n'est pas téléchargée. */
 async function readDiscs() {
   try {
-    const discs = await loadDiscs();
-    return [...discs].map(([key, { a: artist, al: title }]) => ({ key, artist, title }));
+    return await loadDiscs();
   } catch {
     return [];
   }

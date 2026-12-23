@@ -22,6 +22,7 @@
 !src/js/features/ceilidh/**
 !src/js/features/comfort/**
 !src/js/features/exchange/**
+!src/js/features/databases/**
 !src/js/features/drawn-icons/**
 !src/js/features/navigation/**
 !src/js/features/roles/**
@@ -56,6 +57,7 @@
 !tests/unit/audio.test.mjs
 !tests/unit/band.test.mjs
 !tests/unit/catalog.test.mjs
+!tests/unit/databases.test.mjs
 !tests/unit/diagrams.test.mjs
 !tests/unit/fresh-page.test.mjs
 !tests/unit/exchange.test.mjs

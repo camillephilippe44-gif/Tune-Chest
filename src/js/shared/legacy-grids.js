@@ -1,19 +1,14 @@
 /** Pont vers l'ancien code : ce dont les grilles d'accords ont besoin (partition, lecture, éditeur). */
-/* global ABCJS, prep, measMap, ordOf, abcNoCh, abcHasCh, abcWithChords, chordGrid, blankAbc, RHY,
+/* global ABCJS, prep, measMap, ordOf, abcNoCh, abcHasCh, abcWithChords, chordGrid,
    stats, keysOf, TON, MODES, gTrans, chHabits, autoGrid, autoGridNew, gStyle, AH,
-   play, BPM, ciBtn, melBtn, GLOOP, gLoopSet, rhC, tzHas, zGrid, openFix,
+   play, BPM, ciBtn, melBtn, GLOOP, gLoopSet, tzHas, zGrid, openFix,
    commOpen, undoBarFn, kbHelp, syOn, syncNow, useTick, vSongs, catalogFilters, S,
    dgFavL, dgFavEff, dgFavRemove, dgFavAttach, dgStrip, dgPick, dgWasLong, dgSave,
    chPrevA, cpH, chUnSym, gPal, CHSYM */
 /* global DGKEY:writable, DGFO:writable, DGFE:writable, DGFK:writable */
-import {
-  getActiveTab,
-  isAdministrator,
-  openTuneCard,
-  redrawTuneList,
-  saveData,
-  toElement,
-} from "./legacy.js";
+import { openTuneCard } from "./legacy-catalog.js";
+import { findMeter } from "./music/rhythms.js";
+import { getActiveTab, isAdministrator, redrawTuneList, saveData, toElement } from "./legacy.js";
 import { redrawSongScreens } from "./legacy-songs.js";
 
 /** Compte l'usage de l'appli (statistiques anonymes de js/features/admin/). */
@@ -85,11 +80,12 @@ export const writeChordsInScore = (abc, grid, bars = null) => abcWithChords(abc,
 /** Grille d'après les accords écrits dans la partition, ou `null`. */
 export const readGridFromScore = (abc) => chordGrid(abc);
 export const countScore = (abc) => stats(abc);
-/** En-têtes d'une partition vierge. */
-export const createBlankScore = (title, rhythm, key) => blankAbc(title, rhythm, key);
+export {
+  createBlankAbc as createBlankScore,
+  listMeteredRhythms as listScoreRhythms,
+} from "./music/rhythms.js";
 /** `[nombre de temps, unité]` d'un rythme : `jig` → `[6, 8]`. */
-export const getMeter = (rhythm) => (RHY[rhythm] || RHY.reel).slice(0, 2);
-export const listScoreRhythms = () => Object.keys(RHY);
+export const getMeter = (rhythm) => findMeter(rhythm) || findMeter("reel");
 /** Éditeur de partition, pour un texte qui n'est pas encore dans le catalogue. */
 export const editScoreText = ({ title, abc, draftKey, onSave }) =>
   openFix(null, { title, abc, dk: draftKey, onSave });
@@ -195,7 +191,7 @@ export function setFavoritesFollowKey(follows) {
 // Autres écrans
 /** Compositeur, écrit après le titre. */
 export const createComposer = (tune) => toElement(cpH(tune));
-export const getRhythmColor = (rhythm) => rhC(rhythm);
+export { getRhythmColor } from "./music/rhythms.js";
 export const hasFreeSheet = (tune) => tzHas(tune);
 export const openFreeSheet = (id, { isEditing, onClose }) => zGrid(String(id), isEditing, onClose);
 export const openGridsOfOthers = (id, onClose) => commOpen(id, "g", onClose);

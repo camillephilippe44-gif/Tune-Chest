@@ -1,16 +1,23 @@
 /** Range un nouveau morceau dans le catalogue, sans créer de doublon. */
-import { getTunes, normalizeTitle } from "../../shared/legacy.js";
-import { canBeCompletedBy } from "../../shared/legacy-search.js";
+import { getTunes, normalizeTitle } from "./legacy.js";
+
+const UNKNOWN = "?";
 
 /** Titre, tonalité et notes : deux morceaux de même signature sont le même. */
 export function getSignature({ title, key, abc }) {
-  const notes = abc.replace(/^[XI]:.*$/gm, "").replace(/\s+/g, "");
-  return normalizeTitle(title) + key + notes;
+  return `${normalizeTitle(title)}${key}${getNotes(abc)}`;
 }
+/** Partition sans numéro ni espaces : pour reconnaître deux partitions identiques. */
+export const getNotes = (abc) => (abc || "").replace(/^[XI]:.*$/gm, "").replace(/\s+/g, "");
 
 export const findByTitle = (title) =>
   getTunes().find((tune) => normalizeTitle(tune.title) === normalizeTitle(title));
 
+/** Vrai si `tune` est un morceau sans partition que `other` peut compléter. */
+function canBeCompletedBy(tune, other) {
+  if (tune.abc || normalizeTitle(tune.title) !== normalizeTitle(other.title)) return false;
+  return [tune.rhythm, other.rhythm].includes(UNKNOWN) || tune.rhythm === other.rhythm;
+}
 /** Morceau du même titre, ajouté sans partition, que `tune` peut compléter. */
 export const findWaitingTune = (tune) => getTunes().find((known) => canBeCompletedBy(known, tune));
 
@@ -28,6 +35,6 @@ export function addOrComplete(tune, { isToLearn }) {
 export function complete(tune, source) {
   const { abc, key, parts, bars, src } = source;
   Object.assign(tune, { abc, key, parts, bars, src });
-  if (source.rhythm !== "?") tune.rhythm = source.rhythm;
+  if (source.rhythm !== UNKNOWN) tune.rhythm = source.rhythm;
   if (source.tsid) tune.tsid = source.tsid;
 }

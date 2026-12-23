@@ -10,9 +10,9 @@ import {
   toast,
   toastWarning,
 } from "../../shared/legacy.js";
-import { parseAbc, readScoreFile, runSearch } from "../../shared/legacy-search.js";
+import { parseAbc, readScoreFile, refreshSearch } from "../../shared/legacy-search.js";
 import { mountLinkImport } from "./link-import.js";
-import { addOrComplete, findByTitle, getSignature } from "./tunes.js";
+import { addOrComplete, findByTitle, getSignature } from "../../shared/catalog-tunes.js";
 
 const EXAMPLE = `X:1
 T:Exemple (jig inventée)
@@ -38,7 +38,7 @@ export function mountPasteForm(refs, { getTypedTitle, onAdded }) {
     if (!isDone) return;
     refs.abc.value = "";
     onAdded();
-    if (!text) runSearch();
+    if (!text) refreshSearch();
   };
   refs.add.addEventListener("click", submit);
   refs.example.addEventListener("click", () => {

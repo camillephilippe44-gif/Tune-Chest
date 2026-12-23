@@ -1,5 +1,5 @@
 /** Ce que l'on cherche : tout, un morceau, un artiste ou un disque. Gardé d'une fois sur l'autre. */
-import { exposeToLegacy } from "../../shared/legacy.js";
+import { readSettingText, writeSettingText } from "../../shared/storage.js";
 
 const STORAGE_KEY = "tc_ssc";
 const PLACEHOLDERS = {
@@ -8,13 +8,7 @@ const PLACEHOLDERS = {
   d: "Titre du disque",
 };
 
-let kind = "";
-try {
-  kind = localStorage.getItem(STORAGE_KEY) || "";
-} catch {
-  // Stockage bloqué : on cherche partout.
-}
-publishKind();
+let kind = readSettingText(STORAGE_KEY) || "";
 
 export const getSearchKind = () => kind;
 export const getPlaceholder = () => PLACEHOLDERS[kind] || "Morceau, artiste ou disque";
@@ -23,15 +17,5 @@ export const canFilter = () => kind !== "a" && kind !== "d";
 
 export function setSearchKind(newKind) {
   kind = newKind;
-  publishKind();
-  try {
-    localStorage.setItem(STORAGE_KEY, kind);
-  } catch (error) {
-    console.warn("Stockage plein", error);
-  }
-}
-
-/** La recherche (js/legacy/08 et 09) lit encore ce choix sous son ancien nom. */
-function publishKind() {
-  exposeToLegacy({ SSC: kind });
+  writeSettingText(STORAGE_KEY, kind);
 }

@@ -1,5 +1,6 @@
 /** Pont vers l'ancien code : ce dont les grilles libres ont besoin. */
-/* global Grids, sgBy, sgOg, zFrom, cpOf, createCapoControls, chUnSym, chDisp, gPal, keyRM, RHY */
+/* global Grids, sgBy, sgOg, zFrom, cpOf, createCapoControls, chUnSym, chDisp, gPal, keyRM */
+import { findMeter } from "./music/rhythms.js";
 import { formatTypedChord, readTypedText } from "./chord-timing.js";
 
 export { formatTypedChord };
@@ -46,7 +47,7 @@ export const playChord = (chord) => Grids.previewChord(chord);
 export const readHandwriting = (text, usualChords) =>
   Grids.readHandwriting(text, usualChords, (chord) => chUnSym(chord));
 /** Chiffrage d'un rythme : `jig` → `6/8`. */
-export const getRhythmMeter = (rhythm) => RHY[rhythm]?.slice(0, 2).join("/");
+export const getRhythmMeter = (rhythm) => findMeter(rhythm)?.join("/");
 
 // Mesures copiées, communes avec l'éditeur de grille en mesures
 export const getCopiedBars = () => Grids.clipboard.bars;

@@ -1,0 +1,46 @@
+<!-- Fenêtre « Bases de données », et morceaux souvent enchaînés -->
+<template id="database-window">
+  <div class="overlay sheet-backdrop database-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>🗄 Bases de données</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut database-status" data-ref="status"></p>
+      <div class="row">
+        <button class="p" data-ref="update">🔄 Mettre à jour The Session</button>
+      </div>
+      <div class="row">
+        <label class="mut">
+          Ajouter une base ABC (fichier .abc, .txt ou archive .zip de Norbeck)
+          <input type="file" multiple data-ref="files" />
+        </label>
+      </div>
+      <p class="mut">
+        The Session : données de thesession.org (morceaux et discographies), mises à jour chaque
+        semaine à l’ouverture de l’appli. Norbeck : à importer toi-même (© Henrik Norbeck).
+      </p>
+    </div>
+  </div>
+</template>
+
+<template id="neighbours">
+  <details class="neighbours" data-ref="details">
+    <summary>
+      <span>🔗 Souvent enchaîné avec</span>
+      &#32;
+      <span class="mut" data-ref="count"></span>
+    </summary>
+    <div class="tsxl" data-ref="list"></div>
+  </details>
+</template>
+
+<template id="neighbour">
+  <button data-ref="button">
+    <span data-ref="owned">✓</span>
+    &#32;
+    <span data-ref="title"></span>
+    &#32;
+    <small data-ref="count"></small>
+  </button>
+</template>

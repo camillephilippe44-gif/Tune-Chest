@@ -11,7 +11,7 @@ import { downloadTheSession, loadTuneDatabases, parseAbc } from "../../shared/le
 import { getSheetCsvUrl, parseTuneLinks } from "./links.js";
 import { render } from "./templates.js";
 import { THE_SESSION } from "./thesession-tunes.js";
-import { addOrComplete, complete, findWaitingTune } from "./tunes.js";
+import { addOrComplete, complete, findWaitingTune } from "../../shared/catalog-tunes.js";
 
 const MAX_LISTED = { known: 12, missing: 15 };
 

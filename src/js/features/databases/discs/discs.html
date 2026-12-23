@@ -1,0 +1,129 @@
+<!-- Écran Discographie, et disques d'un morceau -->
+<template id="disc-screen">
+  <div class="card">
+    <b>💿 Discographie (The Session)</b>
+    <p class="mut">Tape un nom de groupe ou de disque, choisis le CD, et retrouve ses morceaux.</p>
+    <div class="row disc-actions disc-return">
+      <button data-ref="return"></button>
+    </div>
+    <input id="dsq" placeholder="Groupe ou disque…" data-ref="search" />
+    <div class="mut" data-ref="results"></div>
+  </div>
+</template>
+
+<template id="cover">
+  <span class="disc-cover" data-ref="cover">💿</span>
+</template>
+
+<template id="disc-artist">
+  <div class="sh disc-artist" data-ref="heading"></div>
+</template>
+
+<template id="disc">
+  <button class="disc-button" data-ref="button">
+    <span class="disc-button-text">
+      <span data-ref="name"></span>
+      <span class="mut" data-ref="detail"></span>
+    </span>
+  </button>
+</template>
+
+<template id="disc-page">
+  <div class="card database-hint" data-ref="orderHint">
+    <span class="mut">
+      L’ordre des morceaux dans chaque piste peut être faux : mets à jour la discographie une fois
+      pour le récupérer (≈ 30 Mo, Wi-Fi conseillé).
+    </span>
+    <div class="row disc-actions">
+      <button class="p" data-ref="update">🔄 Mettre à jour la discographie</button>
+    </div>
+  </div>
+  <div class="row">
+    <button data-ref="back">← Retour</button>
+  </div>
+  <div class="disc-header" data-ref="header">
+    <div>
+      <div class="t" data-ref="title"></div>
+      <div class="mut" data-ref="detail"></div>
+    </div>
+  </div>
+  <div class="row disc-actions">
+    <button class="p" data-ref="importAll">📥 Importer tout le disque</button>
+  </div>
+  <div data-ref="importForm"></div>
+  <div data-ref="tracks"></div>
+</template>
+
+<template id="disc-track">
+  <section class="disc-track" data-ref="track">
+    <div class="disc-track-header">
+      <span class="disc-track-name">
+        <span data-ref="name"></span>
+        &#32;
+        <span data-ref="count"></span>
+      </span>
+      <button data-ref="importSet">📥 Importer la suite</button>
+    </div>
+  </section>
+</template>
+
+<template id="unknown-tune">
+  <div class="card result is-unknown" data-ref="card">
+    <div class="t" data-ref="title"></div>
+    <div class="mut">
+      <span>Pas dans la base des morceaux (chanson, ou morceau non référencé)</span>
+      <a target="_blank" rel="noopener" data-ref="link">The Session ↗</a>
+    </div>
+  </div>
+</template>
+
+<template id="disc-import">
+  <div class="card disc-import" data-ref="form">
+    <b data-ref="title"></b>
+    <label class="mut">
+      <input type="checkbox" data-ref="sets" />
+      <span>
+        <span>Créer une suite pour chaque piste à plusieurs morceaux</span>
+        &#32;
+        <span data-ref="setCount"></span>
+      </span>
+    </label>
+    <label class="mut">
+      <input type="checkbox" data-ref="isToLearn" />
+      <span>Mettre les nouveaux morceaux dans « 📚 À apprendre »</span>
+    </label>
+    <div class="row disc-actions">
+      <button class="p" data-ref="import">Importer</button>
+      <button data-ref="cancel">Annuler</button>
+    </div>
+  </div>
+</template>
+
+<template id="tune-discs">
+  <div class="overlay sheet-backdrop database-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="mut" data-ref="discs">Recherche…</div>
+      <div class="row">
+        <a class="btn alt" target="_blank" rel="noopener" data-ref="link">
+          Ouvrir sur The Session ↗ (onglet Recordings)
+        </a>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tune-disc">
+  <div class="card tune-disc" data-ref="card">
+    <div class="t" data-ref="title"></div>
+    <div class="mut">
+      <span data-ref="artist"></span>
+      &#32;
+      <span data-ref="track"></span>
+    </div>
+    <a class="mut" target="_blank" rel="noopener" data-ref="link">Chercher ce disque ↗</a>
+  </div>
+</template>

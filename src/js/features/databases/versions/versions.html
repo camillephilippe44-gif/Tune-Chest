@@ -1,0 +1,34 @@
+<!-- Versions d'un morceau sur The Session -->
+<template id="session-versions">
+  <div class="overlay sheet-backdrop database-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="mut" data-ref="versions">Recherche…</div>
+      <a class="btn alt" target="_blank" rel="noopener" data-ref="link"></a>
+    </div>
+  </div>
+</template>
+
+<template id="session-version">
+  <div class="card result" data-ref="card">
+    <div class="result-line">
+      <button class="p tg result-play" data-l="▶" aria-label="Écouter" data-ref="play">▶</button>
+      <div class="result-face">
+        <span class="tag" data-ref="number"></span>
+        <span class="tag" data-ref="key"></span>
+        <span class="tag" data-ref="current">✓ version actuelle</span>
+      </div>
+      <button
+        class="result-button"
+        aria-label="Partition entière"
+        title="Partition entière"
+        data-ref="preview"
+      ></button>
+      <button class="p" data-ref="use">Utiliser</button>
+    </div>
+    <div class="score result-score" data-ref="score"></div>
+  </div>
+</template>

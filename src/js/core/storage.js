@@ -64,7 +64,7 @@ const TC_KEYS={
 "tc_dgt":"instrument des diagrammes",
 "tc_dgmo":"mode de l’éditeur de diagrammes",
 "tc_dgfk":"favoris de diagrammes transposés avec la tonalité",
-"tc_cov":"accords habituels déjà vus",
+"tc_cov":"pochettes de disques déjà trouvées",
 /* éditeur de partitions, stylet */
 "tc_fxview":"vue de l’éditeur de partitions",
 "tc_fxloop":"lecture en boucle dans l’éditeur",

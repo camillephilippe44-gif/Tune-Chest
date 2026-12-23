@@ -2,6 +2,7 @@
  * Où chercher : chaque source rend ses résultats, `[{ label, detail, open }]`.
  * `open` affiche l'élément trouvé dans son écran.
  */
+import { openTuneCard } from "../../shared/legacy-catalog.js";
 import {
   canUseBandSpace,
   displayTitle,
@@ -21,7 +22,6 @@ import {
   openSet,
   openSetlist,
   openSong,
-  openTuneCard,
   translate,
 } from "../../shared/legacy.js";
 import { anyMatches, findSnippet, joinDetails, matches } from "./matching.js";

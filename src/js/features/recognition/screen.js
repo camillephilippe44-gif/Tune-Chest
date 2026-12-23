@@ -1,7 +1,7 @@
 /** Écran Reconnaître : on joue ou on importe un son, l'appli cherche le morceau. */
 import { addOptions, selectValue, updateCssVariables } from "../../shared/dom.js";
 import { describeMicrophoneError } from "../../shared/legacy-audio.js";
-import { listBlankRhythms, closeSearchPreview } from "../../shared/legacy-search.js";
+import { listBlankRhythms } from "../../shared/legacy-search.js";
 import { showScreen, stopPlayback } from "../../shared/legacy.js";
 import { processFile, processRecording } from "./process.js";
 import {
@@ -39,12 +39,8 @@ const LEVEL_SCALE = 6;
 
 /** Éléments de l'écran affiché : un enregistrement en cours continue si on change d'onglet. */
 let refs = null;
-/** Les aperçus ouverts dans les résultats ne concernent pas l'onglet Ajouter. */
-let hasOwnPreview = false;
 
 export function showRecognitionScreen() {
-  hasOwnPreview = true;
-  closeSearchPreview();
   const { content, refs: newRefs } = render("screen");
   refs = newRefs;
   if (!recognition.isTranscribing) refs.transcribing.remove();
@@ -57,13 +53,6 @@ export function showRecognitionScreen() {
   fillRecorder();
   showScreen(content);
   if (recognition.analysis) showResults();
-}
-
-/** Rend `true` une seule fois après chaque passage sur cet écran. */
-export function takeOwnPreview() {
-  const hadPreview = hasOwnPreview;
-  hasOwnPreview = false;
-  return hadPreview;
 }
 
 function fillMode() {

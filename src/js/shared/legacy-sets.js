@@ -1,7 +1,6 @@
 /** Pont vers l'ancien code : brouillon de suite, bases de morceaux, lecture et grilles d'une suite. */
-/* global DS, S */
-/* global dbAllP, dbSearch, addFromDb,
-   dsLoad, openFix, importCatalogue, abcNoCh, melBtn, abcvDef, abcvAll,
+/* global S, Databases */
+/* global openFix, importCatalogue, abcNoCh, melBtn, abcvDef, abcvAll,
    play, RAbc, Recorder, KS, Grids */
 import { getSetlists, getSongs, openTab, scrollToTop, stopPlayback, toElement } from "./legacy.js";
 import { measureScore, readGridFromScore } from "./legacy-grids.js";
@@ -9,27 +8,21 @@ import { measureScore, readGridFromScore } from "./legacy-grids.js";
 // Bases de morceaux et de disques
 export async function hasTuneDatabase() {
   try {
-    return (await dbAllP()).length > 0;
+    return (await Databases.loadAllTunes()).length > 0;
   } catch {
     return false;
   }
 }
 /** Cherche un titre ; `accepts` garde ou non chaque morceau trouvé. */
-export const searchDatabase = (title, accepts) => dbSearch(title, "", accepts);
-export const addDatabaseTune = (record) => addFromDb(record, false);
+export const searchDatabase = (title, accepts) => Databases.search(title, accepts);
+export const addDatabaseTune = (record) => Databases.addRecord(record, false);
 /** La discographie, ouverte depuis une suite, ne ramènera plus à elle. */
-export function forgetDiscSearch() {
-  Object.assign(DS, { back: 0, ar: null });
-}
-/** Disques de The Session : `Map` de `{ a: artiste, al: album }`. */
-export const loadDiscs = () => dsLoad();
+export const forgetDiscSearch = () => Databases.forgetOrigin();
+/** Disques de The Session : `[{ key, artist, title }]`. */
+export const loadDiscs = async () => [...(await Databases.loadAlbums()).albums.values()];
 /** Ouvre la discographie sur un artiste, ou sur un disque. */
-export function openDiscs({ artist, discKey = null }) {
-  Object.assign(DS, { back: "sets", q: artist || "", ar: artist, k: discKey });
-  stopPlayback();
-  openTab("disco");
-  scrollToTop();
-}
+export const openDiscs = ({ artist, discKey }) =>
+  Databases.openDiscs({ artist, discKey, origin: "sets" });
 
 // Répertoires (js/features/repertoires/) et pièces jointes
 export const openRepertoireManager = () => window.openRepertoireManager();

@@ -1,4 +1,4 @@
-<!-- Gabarits de l'onglet Ajouter. Les id sont lus par la recherche (js/legacy/08 et 09). -->
+<!-- Gabarits de l'onglet Ajouter. La recherche est dans js/features/databases/search/. -->
 
 <template id="screen">
   <div class="srow">
@@ -22,11 +22,11 @@
         <option value="d">💿 Disques</option>
       </select>
     </div>
-    <div id="sflt" data-ref="tuneFilters"></div>
-    <div id="sfw"></div>
+    <div data-ref="filters"></div>
+    <div data-ref="sources"></div>
   </div>
-  <div id="sdisc" data-ref="discs"></div>
-  <div id="sres2" data-ref="results"></div>
+  <div data-ref="discs"></div>
+  <div data-ref="results"></div>
   <div class="lbar add-web">
     <a class="lnk" target="_blank" rel="noopener" href="https://thesession.org/tunes/search">
       Chercher sur le web ↗

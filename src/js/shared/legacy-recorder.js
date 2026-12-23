@@ -2,7 +2,7 @@
  * Pont du dictaphone (js/features/recorder/). Première partie : ce que les autres écrans lui
  * demandent. Deuxième partie : ce que lui-même demande à l'ancien code.
  */
-/* global Recorder, Recognition, dbAll, openFix, undoBarFn, zPlOff */
+/* global Recorder, Recognition, Databases, openFix, undoBarFn, zPlOff */
 import { toHtml } from "./dom.js";
 
 // Fichiers audio joints et leur lecteur
@@ -26,7 +26,7 @@ export const findTunesInAudio = (samples, pool) => Recognition.findTunesInPool(s
 /** Un enregistrement est en cours, dans le dictaphone ou dans la reconnaissance. */
 export const isRecording = () =>
   Boolean(window.Recorder?.isRecording() || window.Recognition?.isRecording());
-export const isDatabaseEmpty = async () => !(await dbAll()).length;
+export const isDatabaseEmpty = async () => !(await Databases.loadTunes()).length;
 /** Écrit la mélodie en ABC. Rend `null` si trop peu de notes sont nettes. */
 export const transcribe = (samples) => Recognition.transcribePassage(samples);
 /** Ouvre l'écran Reconnaître et analyse un fichier à partir de `time`, en secondes. */

@@ -1,0 +1,104 @@
+<!-- Recherche de l'onglet Ajouter -->
+<template id="results">
+  <div data-ref="heading"></div>
+  <div data-ref="list"></div>
+</template>
+
+<template id="results-heading">
+  <div class="results-title" data-ref="title">
+    🎵 Morceaux
+    <span class="cnt" data-ref="count"></span>
+  </div>
+  <p class="mut" data-ref="nothing">Aucun morceau trouvé.</p>
+</template>
+
+<template id="no-database">
+  <p class="mut" data-ref="status">
+    Aucune base chargée. Télécharge le catalogue The Session (plusieurs dizaines de Mo : utilise le
+    Wi-Fi). Gestion des bases : ⚙️ en haut à droite.
+  </p>
+  <div class="row">
+    <button class="p" data-ref="button">📥 Télécharger The Session</button>
+  </div>
+</template>
+
+<template id="old-database">
+  <div class="card database-hint">
+    <span class="mut" data-ref="status">
+      Pour voir les autres versions d’un morceau (jusqu’à 8 par air), mets la base à jour une fois
+      (Wi-Fi conseillé).
+    </span>
+    <div class="row">
+      <button class="p" data-ref="button">🔄 Mettre à jour The Session</button>
+    </div>
+  </div>
+</template>
+
+<template id="sources">
+  <div class="row">
+    <select data-ref="source">
+      <option value="">Toutes les bases</option>
+    </select>
+  </div>
+</template>
+
+<template id="filter-bar">
+  <div class="search-filters">
+    <span data-ref="filters"></span>
+    <select data-ref="add">
+      <option value="">＋ Filtre</option>
+    </select>
+    <button data-ref="clear">Effacer</button>
+  </div>
+</template>
+
+<template id="filter">
+  <label class="mut search-filter">
+    <span data-ref="label"></span>
+    <select data-ref="value"></select>
+    <button aria-label="Retirer ce filtre" data-ref="remove">✕</button>
+  </label>
+</template>
+
+<template id="artists-heading">
+  <div class="results-title" data-ref="heading">
+    🎤 Artistes
+    <span class="cnt" data-ref="count"></span>
+  </div>
+</template>
+
+<template id="discs-heading">
+  <div class="results-title" data-ref="heading">
+    💿 Disques
+    <span class="cnt" data-ref="count"></span>
+  </div>
+</template>
+
+<template id="artist">
+  <button class="disc-button is-artist" data-ref="button">
+    <span class="artist-icon">🎤</span>
+    <span class="disc-button-text">
+      <b data-ref="name"></b>
+      <span class="mut" data-ref="detail"></span>
+    </span>
+    <span class="mut">›</span>
+  </button>
+</template>
+
+<template id="disc-result">
+  <button class="disc-button is-disc" data-ref="button">
+    <span class="disc-button-text">
+      <b data-ref="name"></b>
+      <span class="mut" data-ref="detail"></span>
+    </span>
+    <span class="mut">›</span>
+  </button>
+</template>
+
+<template id="more-results">
+  <button class="more-results" data-ref="more"></button>
+</template>
+
+<template id="message">
+  <p class="mut" data-ref="message"></p>
+</template>

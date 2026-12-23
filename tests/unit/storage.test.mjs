@@ -9,7 +9,7 @@ const serveur=new Set([...code.matchAll(/\/rest\/v1\/(?:rpc\/)?(tc_\w+)/g)].map(
 const vues=new Set();for(const m of code.matchAll(/(\/rest\/v1\/(?:rpc\/)?)?"(tc_\w+)"/g))if(!m[1]&&!serveur.has(m[2]))vues.add(m[2]);
 for(const m of code.matchAll(/\$\{KEY\}(_\w+?)(_p_\$\{id\})?`/g))vues.add("sessioncat"+m[1]+(m[2]?"_p_*":""));/* shared/legacy-profiles.js */
 for(const m of code.matchAll(/KEY\+"(_\w+)"(\+)?/g))vues.add("sessioncat"+m[1]+(m[2]?"*":""));
-for(const m of code.matchAll(/\bKEY = "(sessioncat_\w+)"/g))vues.add(m[1]);/* écrans réécrits : shared/storage.js */
+for(const m of code.matchAll(/KEY = "(sessioncat_\w+)"/g))vues.add(m[1]);/* écrans réécrits : shared/storage.js */
 for(const m of code.matchAll(/STORAGE_NAME = "(_\w+)"/g))vues.add("sessioncat"+m[1]);/* écrans réécrits : readStored / writeStored */
 for(const m of code.matchAll(/CK0\+"(_\w+)"\+/g))vues.add("sessioncat_cloud"+m[1]+"*");
 const declare=k=>noms.includes(k);

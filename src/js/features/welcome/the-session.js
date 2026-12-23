@@ -1,8 +1,8 @@
 /** Après la connexion : proposer de charger la base de morceaux The Session. */
 import {
   describeDownloadError,
+  downloadTheSession,
   getTheSessionDate,
-  updateTheSession,
 } from "../../shared/legacy-search.js";
 import { getLocale, goToTab, toast } from "../../shared/legacy.js";
 import { render } from "./templates.js";
@@ -41,7 +41,9 @@ async function download({ download: button, later, progress }) {
   button.textContent = "Chargement…";
   later.textContent = "Continuer en arrière-plan";
   try {
-    const count = await updateTheSession();
+    const count = await downloadTheSession((text) => {
+      progress.textContent = text;
+    });
     progress.textContent = `✔ ${count} morceaux chargés.`;
     toast("Catalogue The Session à jour", `${count} morceaux`);
     button.textContent = "🔍 Chercher un morceau";

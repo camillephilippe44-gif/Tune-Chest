@@ -1,12 +1,12 @@
 /** Pont vers l'ancien code : partition affichée, versions, grille et lecture d'un morceau. */
 /* global Versions, pAbc, scAbc, Tablature, first4, abcHasCh, abcNoCh, hasAcc, Grids, tzHas,
    gAccEvs, vFav, vUpHtml, vUpAct, VUP, Training, ciBtn, Ink, BPM, prep, noteAt,
-   play, stopA, setBpm, rhC, keyLbl, normKey, transposeAbc, T_TONICS, parse, tidSync, stats, delN, norm, fixT,
-   openFix, openPrint, zGrid, gPick, scoreFull, openVers, commOpen,
-   disco, pairsFill, Recorder, RAbc, tq, rk, setCat, catLbl, abcvMode, abcvDef,
+   play, stopA, setBpm, keyLbl, normKey, transposeAbc, T_TONICS, parse, stats, delN, norm, fixT,
+   openFix, openPrint, zGrid, gPick, scoreFull, Databases, commOpen,
+   Recorder, RAbc, tq, rk, setCat, catLbl, abcvMode, abcvDef,
    tKey, commCats, vWho, hasSty, styList */
 /* global CUR:writable */
-import { toElement } from "./legacy.js";
+import { findTune, toElement } from "./legacy.js";
 
 // Partition
 export const getShownAbc = (tune) => Versions.getShownAbc(tune);
@@ -71,6 +71,8 @@ export const playOpenTune = (tune) => {
 export const playFromTime = (tune, visual, time) =>
   play([getPlayableAbc(tune)], visual, time, null, 3);
 export const playScore = (tune, visual) => play([getPlayableAbc(tune)], visual);
+/** Joue une partition en suivant les notes sur `visual`, son dessin. */
+export const playWithCursor = (abc, visual) => play([abc], visual);
 export const getCountInButton = () => toElement(ciBtn());
 export const applyTempo = (beatsPerMinute) => setBpm(beatsPerMinute);
 export const getBeatsPerMinute = () => BPM;
@@ -109,7 +111,7 @@ export const setShownVersion = (id, index) => Versions.showVersion(id, index);
 export const makeFavoriteVersion = (tune, index) => vFav(tune, index);
 
 // Présentation
-export const getRhythmColor = (rhythm) => rhC(rhythm);
+export { getRhythmColor } from "./music/rhythms.js";
 export const getKeyLabel = (tune) => keyLbl(tune);
 export const rankRhythm = (rhythm) => rk(rhythm);
 export const matchesQuery = (text, query) => tq(text, query);
@@ -120,7 +122,7 @@ export const toggleEditorAnnotation = (tuneId) => Ink.toggleEditor(tuneId);
 export const createAttachments = (tune) => Recorder.createAttachments(`t:${tune.id}`);
 /** Suites et enregistrements où l'on retrouve le morceau, cherchés après l'affichage. */
 export function fillTuneTraces(id) {
-  pairsFill(id);
+  Databases.showNeighbours(findTune(id));
   const recordings = document.querySelector(`.trx[data-trx="${id}"]`);
   if (recordings) Recorder.fillTunePanel(recordings, id);
 }
@@ -134,8 +136,10 @@ export const listTonics = () => T_TONICS;
 export const transposeScore = (abc, target) => transposeAbc(abc, target);
 export const parseTune = (abc) => parse(abc)[0];
 export const rememberSessionId = (tune) => {
-  if (!tune.tsid) tune.tsid = tidSync(tune) || tune.tsid;
+  if (!tune.tsid) tune.tsid = Databases.findSessionId(tune) || tune.tsid;
 };
+/** « Edor », « E dorian » → « E dor ». */
+export const normalizeKey = (key) => normKey(key);
 export const recomputeStats = (tune) => Object.assign(tune, stats(tune.abc));
 /** Compte les suppressions voulues, pour que la synchro ne les prenne pas pour une perte. */
 export const declareDeletions = (count) => delN(count);
@@ -157,10 +161,10 @@ export function openTuneGrid(tune, onChange) {
 }
 export const writeScoreOnGrid = (id) => Grids.writeScoreOnGrid(id);
 export const linkGridToTune = (id) => Grids.linkGridToTune(id);
-export const openSessionVersions = (id) => openVers(id);
+export const openSessionVersions = (id) => Databases.openSessionVersions(id);
 export const openFriendVersions = (id) => commOpen(id, "v");
 export const openFriendGrids = (id) => commOpen(id, "g");
-export const openDiscography = (id) => disco(id);
+export const openDiscography = (id) => Databases.openTuneDiscs(id);
 
 // Catalogues des amis
 /** Catalogues partagés : `[{ userId, name, pseudo, tunes }]`. */

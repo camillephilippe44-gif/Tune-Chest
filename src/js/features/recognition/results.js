@@ -3,6 +3,7 @@ import { drawFoundTunes } from "../../shared/legacy-search.js";
 import { findTune, getTunes } from "../../shared/legacy.js";
 import { FEWEST_NOTES } from "./analysis.js";
 import { describeKey } from "./audio/key-estimate.js";
+import { describeShift } from "./shift.js";
 import { isInSession, recognition } from "./state.js";
 import { render } from "./templates.js";
 import { createTranscription } from "./transcription/card.js";
@@ -100,9 +101,9 @@ function toRecord({ t: found, pct, shift }) {
     key,
     abc,
     src: db?.src || "",
-    _mid: tune?.id ?? null,
-    _pct: pct,
-    _sh: shift || 0,
+    tuneId: tune?.id,
+    likeness: pct,
+    remark: shift ? describeShift(key, shift) : "",
   };
 }
 /** Le morceau a pu être ajouté au catalogue depuis l'analyse. */

@@ -4,8 +4,7 @@ import { readMelody } from "../../shared/music/abc-melody.js";
 import { findTunesInPool, transcribePassage } from "./analysis.js";
 import { findMelody } from "./melody/search.js";
 import { cancelRecording, isRecording } from "./recording/recorder.js";
-import { recognizePassage, showRecognitionScreen, takeOwnPreview } from "./screen.js";
-import { describeShift } from "./shift.js";
+import { recognizePassage, showRecognitionScreen } from "./screen.js";
 import { startTranscription, stopTranscription } from "./state.js";
 import { loadTunePool } from "./tune-pool.js";
 
@@ -14,14 +13,12 @@ const TAB = "rec";
 exposeToLegacy({
   // Pour les autres écrans, par les ponts js/shared/legacy-search.js et legacy-recorder.js.
   Recognition: {
-    describeShift,
     findMelody,
     findTunesInPool,
     isRecording,
     loadTunePool,
     readMelody,
     stopTranscription,
-    takeOwnPreview,
     transcribePassage,
     startTranscription() {
       startTranscription();
