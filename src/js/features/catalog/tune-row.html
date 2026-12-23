@@ -1,0 +1,89 @@
+<!-- Carte d'un morceau, la même dans tous les écrans -->
+<template id="tune-head">
+  <div class="tcr">
+    <button class="p tg tcp" data-l="▶" aria-label="Écouter" data-ref="play">▶</button>
+    <span class="tcp tcp0" title="Pas encore de partition" data-ref="noScore">♪</span>
+    <div class="tcx" data-ref="body">
+      <div class="tct" data-ref="title"></div>
+      <div class="tcm" data-ref="composer">
+        <span class="tcc notr" data-ref="composerName"></span>
+      </div>
+      <div class="tcm" data-ref="details"></div>
+    </div>
+  </div>
+</template>
+
+<template id="validated">
+  <span class="tci tcv" title="Version validée" role="img" aria-label="Version validée">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="3.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m5 12.500 4.500 4.500L19 7" />
+    </svg>
+  </span>
+</template>
+
+<template id="private">
+  <span class="tci" title="Privé : non visible par les autres musiciens">🔒</span>
+</template>
+
+<template id="has-grid">
+  <span class="tci tune-has-grid" title="Grille d’accords">🎸</span>
+</template>
+
+<template id="to-learn">
+  <span class="tci" title="À apprendre">📚</span>
+</template>
+
+<template id="tune-row">
+  <div class="card tc" data-ref="card">
+    <div class="score" data-ref="score"></div>
+    <div class="row tctl tplay" data-ref="player">
+      <button class="p tg" data-tra="play" data-l="▶ Écouter">▶ Écouter</button>
+      <label class="mut">
+        ♩&#32;
+        <b class="bv" data-ref="tempo"></b>
+        &#32;
+        <input
+          type="range"
+          data-tra="bpm"
+          min="60"
+          max="300"
+          aria-label="Tempo"
+          data-ref="tempoSlider"
+        />
+      </label>
+    </div>
+  </div>
+</template>
+
+<template id="show-score">
+  <button
+    class="tcb"
+    data-tra="pv"
+    aria-label="Partition entière"
+    title="Partition entière"
+    data-ref="button"
+  ></button>
+</template>
+
+<!-- Carte repliée du catalogue, et carte à cocher -->
+<template id="tune-card">
+  <div class="card tc" data-ref="card">
+    <div class="score tc4" data-ref="preview"></div>
+    <div class="mut tune-note" data-ref="note">
+      🔒&#32;
+      <span class="notr" data-ref="noteText"></span>
+    </div>
+  </div>
+</template>
+
+<template id="open-button">
+  <button class="tcb" data-a="open" data-ref="button"></button>
+</template>

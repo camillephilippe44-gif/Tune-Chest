@@ -1,0 +1,217 @@
+<!-- Gabarits des diagrammes d'accords. Les attributs data-dg… sont lus par l'éditeur de grille. -->
+
+<!-- Bandeau sous une grille -->
+<template id="strip">
+  <div class="chord-strip">
+    <div class="chord-strip-header">
+      <b>▦ Diagrammes</b>
+      <select
+        class="chord-instrument"
+        data-dgsel="1"
+        aria-label="Instrument"
+        data-ref="instrument"
+      ></select>
+      <button class="chord-strip-favorites" data-dgfo="1" data-ref="showFavorites"></button>
+      <button data-dgnew="1" data-ref="create">＋ Créer un accord</button>
+    </div>
+    <div data-ref="favorites"></div>
+    <div class="mut chord-strip-title chord-strip-usual" data-ref="usualTitle">
+      ⭐ Tes habituels, dans tes positions
+    </div>
+    <div class="chord-list" data-ref="usual"></div>
+    <div class="mut chord-strip-title" data-ref="gridTitle">Dans cette grille</div>
+    <div class="chord-list" data-ref="chords"></div>
+    <div class="mut chord-strip-help" data-ref="help"></div>
+  </div>
+</template>
+
+<template id="instrument">
+  <select
+    class="chord-instrument"
+    data-dgsel="1"
+    aria-label="Instrument"
+    data-ref="select"
+  ></select>
+</template>
+
+<template id="chord">
+  <button class="chord-choice" data-ref="button"></button>
+</template>
+
+<template id="unknown-chord">
+  <b data-ref="name"></b>
+  <small>?</small>
+</template>
+
+<template id="empty-strip">
+  <div class="mut chord-strip-empty">
+    Les diagrammes des accords de la grille s’afficheront ici.
+  </div>
+</template>
+
+<!-- Favoris, dans l'éditeur de grille -->
+<template id="no-favorite">
+  <div class="mut chord-favorites chord-strip-empty">
+    Aucun favori pour cet instrument. Dans « ＋ Créer un accord » ou par appui long sur un
+    diagramme, touche ☆ pour garder une position ici.
+  </div>
+</template>
+
+<template id="favorites">
+  <div class="chord-favorites">
+    <div class="row chord-favorites-key" data-ref="key">
+      <label>
+        <input type="checkbox" data-dgfk data-ref="followsKey" />
+        <span>↕ Les positions suivent la tonalité du morceau</span>
+      </label>
+      <button
+        data-dgfa="1"
+        title="Ces favoris ont été créés avant : on les considère comme pensés dans la tonalité de ce morceau"
+        data-ref="attach"
+      ></button>
+    </div>
+    <div class="chord-list" data-ref="list"></div>
+    <div class="row chord-favorites-footer">
+      <span class="mut" data-ref="help"></span>
+      <button data-dgfe="1" data-ref="manage"></button>
+    </div>
+  </div>
+</template>
+
+<!-- Éditeur d'accord -->
+<template id="editor">
+  <div class="chord-editor overlay" id="dgmod" tabindex="-1" data-ref="dialog">
+    <div class="chord-editor-box" data-ref="box"></div>
+  </div>
+</template>
+
+<template id="editor-content">
+  <div class="row chord-editor-header">
+    <b data-ref="title"></b>
+    <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+  </div>
+  <div data-ref="naming"></div>
+  <div class="chord-neck" data-ref="neck">
+    <div class="chord-neck-row chord-open-strings" data-ref="openStrings"></div>
+    <div class="chord-neck-frets">
+      <span class="chord-first-fret" data-ref="firstFret"></span>
+      <div class="chord-neck-row chord-frets" data-ref="cells"></div>
+      <span class="chord-first-fret"></span>
+    </div>
+    <div class="chord-neck-row chord-note-names" data-ref="notes"></div>
+    <div class="chord-neck-row chord-note-names chord-degrees" data-ref="degrees"></div>
+    <div class="chord-move">
+      <button
+        aria-label="Monter la position (vers la tête du manche)"
+        title="Monter la position (↑)"
+        data-ref="up"
+      >
+        ▲
+      </button>
+      <label class="mut">
+        case&#32;
+        <select aria-label="Case de départ" data-ref="startFret"></select>
+      </label>
+      <button
+        aria-label="Descendre la position (vers le corps)"
+        title="Descendre la position (↓)"
+        data-ref="down"
+      >
+        ▼
+      </button>
+      <button aria-label="Écouter" data-ref="listen">▶</button>
+    </div>
+    <div class="chord-open-mode" data-ref="openMode">
+      <span class="mut">Cordes à vide en déplaçant :</span>
+      <span class="seg">
+        <button title="Les cordes à vide deviennent un barré (Mi → Fa → Fa♯…)" data-ref="makeBarre">
+          barré
+        </button>
+        <button title="Les cordes à vide restent à vide (bourdon)" data-ref="keepOpen">
+          restent à vide
+        </button>
+      </span>
+    </div>
+    <div class="row chord-neck-tools">
+      <button title="Revenir au doigté automatique" data-ref="resetFingers">↺ Doigté auto</button>
+      <button title="Étouffer toutes les cordes et repartir de zéro" data-ref="clear">
+        ⌫ Vider
+      </button>
+    </div>
+  </div>
+  <div class="mut chord-editor-help">
+    Touche les cases pour placer les doigts ; en haut, ○ / × pour une corde à vide ou étouffée. ▲ ▼
+    (ou la case de départ) déplacent toute la position sur le manche. Appui long sur un doigt pour
+    changer de doigté.
+  </div>
+  <div data-ref="positions"></div>
+  <div class="row chord-editor-footer">
+    <button data-ref="cancel">Annuler</button>
+    <button title="Garder cette position dans mes favoris" data-ref="favorite"></button>
+    <button class="p" data-ref="confirm"></button>
+  </div>
+</template>
+
+<template id="other-name">
+  <div class="mut chord-warning">
+    ⚠️ Ce diagramme donne&#32;
+    <b data-ref="actual"></b>
+    <span data-ref="expected"></span>
+  </div>
+</template>
+
+<template id="naming">
+  <div class="chord-name">
+    <input
+      class="chord-name-input"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      aria-label="Nom de l’accord"
+      data-ref="name"
+    />
+    <button aria-label="Écouter" data-ref="listen">▶</button>
+  </div>
+  <div class="chord-other-names" data-ref="otherNames">
+    <span class="mut">Aussi :</span>
+  </div>
+  <div class="chord-fields">
+    <label>
+      Tonalité
+      <span>
+        <select data-ref="root"></select>
+        <span class="seg chord-accidentals">
+          <button data-ref="flat">♭</button>
+          <button data-ref="sharp">♯</button>
+        </span>
+      </span>
+    </label>
+    <label>
+      Type
+      <select data-ref="type"></select>
+    </label>
+    <label>
+      Basse
+      <select data-ref="bass"></select>
+    </label>
+  </div>
+</template>
+
+<template id="positions">
+  <b class="chord-positions-title" data-ref="title"></b>
+  <div class="chord-list chord-positions" data-ref="common"></div>
+  <div data-ref="others"></div>
+  <button class="chord-more" data-ref="more"></button>
+</template>
+
+<template id="neck-area">
+  <div class="mut chord-strip-title" data-ref="title"></div>
+  <div class="chord-list chord-positions" data-ref="list"></div>
+</template>
+
+<template id="finger-picker">
+  <div class="chord-finger-picker" data-ref="picker">
+    <div class="mut" data-ref="title"></div>
+    <div class="chord-finger-choices" data-ref="fingers"></div>
+  </div>
+</template>

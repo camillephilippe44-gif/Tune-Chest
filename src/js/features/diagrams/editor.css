@@ -1,0 +1,149 @@
+/* Éditeur d'accord */
+
+.chord-editor {
+  z-index: 90;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  box-sizing: border-box;
+  padding-top: var(--st);
+  background: rgb(0 0 0 / 50%);
+}
+
+.chord-editor-box {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 520px;
+  max-height: 92vh;
+  padding: 14px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+  border-radius: 20px 20px 0 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.row.chord-editor-header {
+  align-items: center;
+  margin: 0 0 6px;
+}
+
+.chord-editor-header b {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 16px;
+}
+
+.chord-editor-help {
+  margin: 0 2px 4px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.chord-warning {
+  margin: 0 2px 6px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+/* Nom de l'accord */
+.chord-name {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+
+.chord-name input.chord-name-input {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.chord-name button {
+  flex: none;
+  margin: 0;
+  padding: 4px 14px;
+}
+
+.chord-other-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 6px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.chord-other-names button {
+  flex: none;
+  margin: 0;
+  padding: 2px 9px;
+  font-size: var(--fs-s, 12.5px);
+  font-weight: 700;
+}
+
+.chord-fields {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 6px;
+  margin: 0 0 4px;
+}
+
+.chord-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  color: var(--mut);
+  font-size: var(--fs-xs, 11.5px);
+}
+
+.chord-fields label > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chord-fields select {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 4px;
+  font-size: var(--fs-l, 15px);
+}
+
+.seg.chord-accidentals {
+  flex: none;
+  margin: 0;
+  box-shadow: none;
+}
+
+.seg.chord-accidentals button {
+  flex: none;
+  padding: 3px 7px;
+  font-size: var(--fs-l, 15px);
+}
+
+/* Positions proposées */
+.chord-positions-title {
+  font-size: var(--fs-m, 13.5px);
+}
+
+.chord-positions .chord-choice {
+  min-width: 56px;
+}
+
+.chord-more {
+  width: 100%;
+  margin: 6px 0 0;
+}
+
+.row.chord-editor-footer {
+  margin-top: 8px;
+}
+
+.row.chord-editor-footer > button:not(.p) {
+  flex: none;
+}

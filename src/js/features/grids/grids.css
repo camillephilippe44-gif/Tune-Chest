@@ -1,0 +1,103 @@
+/* Grilles d'accords (en attendant la réécriture de cet écran) */
+
+.chnc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rest {
+  width: 0.55em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+}
+
+.gpal .rest {
+  width: 0.7em;
+  height: 1.3em;
+}
+
+.gpsp {
+  margin: 0 0 6px;
+}
+
+.gpsp button small {
+  font-size: var(--fs-s, 12.5px);
+  font-weight: 500;
+}
+
+select.chlv {
+  flex: none;
+  width: auto;
+  margin: 0;
+  padding: 3px 6px;
+}
+
+.grul {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  margin: 0 0 4px;
+}
+
+.grul span {
+  flex: 1 1 0;
+  padding: 3px 0;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--mut);
+  font-size: var(--fs-s, 12.5px);
+  text-align: center;
+}
+
+.grul span.grb {
+  border-left: 2px solid var(--fg);
+}
+
+.grul span.on {
+  border-color: var(--ac);
+  background: var(--ac);
+  color: var(--on);
+  font-weight: 800;
+}
+
+.grul .grpre {
+  flex: 0 0 auto;
+  padding: 3px 6px;
+  background: color-mix(in srgb, var(--ac) 25%, transparent);
+  color: var(--fg);
+  font-weight: 800;
+}
+
+.grul i {
+  font-style: normal;
+}
+
+.grul i + i::before {
+  content: "·";
+}
+
+.gshb {
+  flex: none;
+  min-width: 38px;
+  margin: 0;
+  padding: 3px 10px;
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+.gshb.gbt {
+  font-weight: 800;
+}
+
+.chbt {
+  color: var(--danger);
+  font-size: 1em;
+  font-weight: 800;
+}
+
+.ch8 {
+  font-size: 0.95em;
+  opacity: 0.95;
+}

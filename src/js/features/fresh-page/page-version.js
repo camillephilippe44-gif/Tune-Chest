@@ -6,7 +6,7 @@ export const RELOAD_PARAMETER = "maj";
 /** Délai avant un nouvel essai : évite de recharger en boucle si un fichier manque vraiment. */
 const RETRY_DELAY_MS = 10 * 60 * 1000;
 
-/** `APPV="tc-v612",APPL="6.9 β32"` → `tc-v612` ; vide si la page n'annonce pas de version. */
+/** `APPV="tc-v…",APPL="6.9 β…"` → `tc-v…` ; vide si la page n'annonce pas de version. */
 export function readVersion(text) {
   const match = /APPV="(tc-v\d+)"/.exec(text || "");
   return match ? match[1] : "";

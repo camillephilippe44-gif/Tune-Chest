@@ -1,0 +1,81 @@
+<!-- Rubrique « Écouter » : enregistrements gardés et recherche sur les plateformes -->
+<template id="links">
+  <div class="sect tune-links">
+    <div class="sh">🎧 Écouter ce morceau</div>
+    <button class="p tune-links-main" data-ref="favorite">★ Ma version préférée ·&#32;</button>
+    <button class="tune-links-main" data-ref="searchFavorite"></button>
+    <div class="mut tune-links-title" data-ref="linksTitle">Mes enregistrements</div>
+    <div data-ref="links"></div>
+    <button class="tune-links-friends" data-ref="showFriends"></button>
+    <div data-ref="friends"></div>
+    <div class="mut tune-links-search" data-ref="searchTitle"></div>
+    <div class="mut tune-links-tip" data-ref="tip">
+      Astuce : choisis ta plateforme préférée dans ⚙️ Réglages.
+    </div>
+    <div class="row tune-links-platforms" data-ref="platforms"></div>
+    <div class="mut tune-links-paste">
+      Tu as trouvé la bonne piste ? Copie son lien (bouton Partager de l’appli) et colle-le ici :
+    </div>
+    <div class="row tune-links-row">
+      <input type="url" inputmode="url" placeholder="https://…" data-ref="input" />
+      <button class="p" data-ref="add">Enregistrer</button>
+    </div>
+    <button class="tune-links-clipboard" data-ref="paste">
+      📋 Coller le lien copié et l’enregistrer
+    </button>
+    <div class="mut tune-links-help">
+      Tu peux garder plusieurs liens (plusieurs plateformes, plusieurs groupes) : ☆ marque ta
+      version préférée, ✏️ lui donne un nom.
+    </div>
+  </div>
+</template>
+
+<template id="link">
+  <div class="row tune-links-row">
+    <button class="tune-link" data-ref="open">
+      <span data-ref="mark"></span>
+      <b data-ref="name"></b>
+      <span class="tune-link-from" data-ref="from"></span>
+    </button>
+    <button class="tune-link-action" aria-label="Préférée" data-ref="favorite"></button>
+    <button
+      class="tune-link-action"
+      title="Donner un nom (ex. Dervish, Lúnasa…)"
+      aria-label="Nommer"
+      data-ref="rename"
+    >
+      ✏️
+    </button>
+    <button class="tune-link-action" title="Retirer ce lien" aria-label="Retirer" data-ref="remove">
+      🗑
+    </button>
+  </div>
+</template>
+
+<template id="friend-link">
+  <div class="row tune-links-row" data-ref="row">
+    <button class="tune-link" data-ref="open">
+      ▶&#32;
+      <b data-ref="name"></b>
+      &#32;
+      <span class="mut tune-link-from" data-ref="friend"></span>
+    </button>
+    <span class="mut tune-link-kept" data-ref="kept">✓</span>
+    <button
+      class="tune-link-keep"
+      title="Garder ce lien dans mes enregistrements"
+      aria-label="Garder"
+      data-ref="keep"
+    >
+      ＋
+    </button>
+  </div>
+</template>
+
+<template id="platform">
+  <button data-ref="button"><span class="tune-platform-detail" data-ref="detail"></span></button>
+</template>
+
+<template id="site-icon">
+  <img class="pico" alt="" data-ref="icon" />
+</template>

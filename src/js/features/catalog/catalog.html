@@ -1,0 +1,75 @@
+<!-- Mes morceaux et À apprendre : recherche, filtres et liste. notr : texte jamais traduit. -->
+<template id="screen">
+  <div class="srow">
+    <span class="sq">
+      <input id="q" placeholder="Rechercher un titre…" autocomplete="off" data-ref="search" />
+    </span>
+    <button class="fbtn" data-ref="showFilters">
+      <span>⚙ Filtres</span>
+      &#32;
+      <span class="nb" data-ref="filterCount"></span>
+      &#32;
+      <span data-ref="filterArrow"></span>
+    </button>
+  </div>
+  <div class="fpan" data-ref="filters">
+    <div class="row"><select aria-label="Tri" data-ref="filter-o"></select></div>
+    <div class="row" data-ref="learning">
+      <select aria-label="Apprentissage" data-ref="filter-wip"></select>
+    </div>
+    <div class="row">
+      <select aria-label="Rythme" data-ref="filter-r"></select>
+      <select aria-label="Tonalité" data-ref="filter-k"></select>
+    </div>
+    <div class="row"><select aria-label="Versions" data-ref="filter-fin"></select></div>
+    <div class="row">
+      <select aria-label="Regroupement" data-ref="filter-g"></select>
+      <select aria-label="Date d’ajout" data-ref="filter-d"></select>
+    </div>
+    <div data-ref="chosenFilters"></div>
+    <div class="row" data-ref="addFilterRow">
+      <button class="catalog-add-filter" data-ref="addFilter">＋ Ajouter un filtre</button>
+    </div>
+    <div class="fmenu" data-ref="filterMenu"></div>
+    <div class="row">
+      <button title="Réinitialiser tous les filtres" data-ref="reset">↺ Tout réinitialiser</button>
+    </div>
+  </div>
+  <button class="catalog-drafts" data-ref="drafts"></button>
+  <div class="lbar">
+    <span class="mut catalog-count" id="lcnt"></span>
+    <button
+      class="lnk"
+      id="fsel"
+      title="Sélectionner plusieurs morceaux"
+      data-ref="select"
+    ></button>
+  </div>
+  <div id="list"></div>
+</template>
+
+<template id="chosen-filter">
+  <div class="row frow">
+    <select data-ref="select"></select>
+    <button class="x" aria-label="✕" data-ref="remove">✕</button>
+  </div>
+</template>
+
+<template id="group">
+  <div class="gh" data-ref="header">
+    <span class="ch" data-ref="arrow">▸</span>
+    <span data-ref="label"></span>
+    <span class="cnt" data-ref="count"></span>
+  </div>
+</template>
+
+<template id="message">
+  <p class="mut" data-ref="text"></p>
+</template>
+
+<template id="search-to-add">
+  <div class="card catalog-to-add">
+    <div class="mut" data-ref="question"></div>
+    <button class="p" data-ref="search"></button>
+  </div>
+</template>

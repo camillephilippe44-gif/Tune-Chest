@@ -1,0 +1,98 @@
+/* Rubrique « Écouter » d'un morceau */
+.pico {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  vertical-align: -3px;
+}
+.tune-links-main {
+  width: 100%;
+  margin: 2px 0 8px;
+}
+.tune-links-title,
+.tune-links-search,
+.tune-links-paste,
+.tune-links-message {
+  font-size: var(--fs-s, 12.5px);
+}
+.tune-links-title {
+  margin: 0 0 4px;
+}
+.tune-links-search {
+  margin: 8px 0 4px;
+}
+.tune-links-paste {
+  margin: 10px 0 4px;
+}
+.tune-links-tip,
+.tune-links-help {
+  font-size: var(--fs-xs, 11.5px);
+}
+.tune-links-tip {
+  margin: -2px 0 4px;
+}
+.tune-links-help {
+  margin: 6px 0 0;
+}
+.tune-links-friends {
+  width: 100%;
+  margin: 4px 0;
+  font-size: var(--fs-m, 13.5px);
+  text-align: left;
+}
+.tune-links-clipboard {
+  width: 100%;
+  margin: 6px 0 0;
+}
+
+/* Plateformes */
+.row.tune-links-platforms {
+  gap: 6px;
+}
+.tune-links-platforms button {
+  flex: 0 0 auto;
+  font-size: var(--fs-m, 13.5px);
+}
+.tune-platform-detail {
+  font-size: var(--fs-xs, 11.5px);
+  opacity: 0.7;
+}
+
+/* Un lien par ligne */
+.row.tune-links-row {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+  margin: 4px 0;
+}
+.tune-links-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.tune-links-row button {
+  flex: none;
+}
+.tune-links-row .tune-link {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tune-link-from {
+  font-size: var(--fs-s, 12.5px);
+  font-weight: 400;
+  opacity: 0.85;
+}
+.tune-links-row .tune-link-action {
+  padding: 6px 8px;
+}
+.tune-link-action.is-chosen {
+  color: var(--ac);
+}
+.tune-link-kept {
+  flex: none;
+  font-size: var(--fs-s, 12.5px);
+}

@@ -1,0 +1,209 @@
+/* Éditeur d'accord : le manche */
+
+.chord-neck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 4px 0;
+}
+
+.chord-neck-row {
+  display: grid;
+  grid-template-columns: repeat(var(--strings), var(--string-width));
+}
+
+.chord-open-strings {
+  margin-left: 20px;
+}
+
+.chord-open-strings button {
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--fg);
+  font-size: 20px;
+}
+
+.chord-neck-frets {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.chord-first-fret {
+  width: 16px;
+  padding-top: 12px;
+  color: var(--mut);
+  font-size: var(--fs-m, 13.5px);
+}
+
+/* Les cordes sont dessinées par le fond, au milieu de chaque colonne. */
+.chord-frets {
+  --middle: calc(var(--string-width) / 2);
+
+  grid-auto-rows: 42px;
+  border-top: 2px solid var(--fg);
+  background-image: linear-gradient(
+    90deg,
+    transparent calc(var(--middle) - 1px),
+    var(--fg) calc(var(--middle) - 1px),
+    var(--fg) calc(var(--middle) + 1px),
+    transparent calc(var(--middle) + 1px)
+  );
+  background-size: var(--string-width) 100%;
+}
+
+.chord-frets.has-nut {
+  border-top-width: 6px;
+}
+
+.chord-cell {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1.5px solid var(--fg);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.chord-cell.on::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  background: var(--fg);
+}
+
+.chord-cell span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  color: var(--bg);
+  font-size: var(--fs-m, 13.5px);
+  font-weight: 800;
+  transform: translate(-50%, -50%);
+}
+
+.chord-note-names {
+  margin-top: 2px;
+}
+
+.chord-note-names span {
+  color: var(--mut);
+  font-size: var(--fs-s, 12.5px);
+  font-weight: 600;
+  text-align: center;
+}
+
+.chord-degrees span {
+  opacity: 0.85;
+}
+
+/* Déplacer la position */
+.chord-move {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 2px;
+}
+
+.chord-move > button {
+  flex: none;
+  margin: 0;
+  padding: 4px 16px;
+  font-size: 18px;
+}
+
+.chord-move label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.chord-move label select {
+  width: auto;
+  margin: 0;
+  padding: 3px 6px;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.chord-open-mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 2px 0 4px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.chord-open-mode .seg {
+  margin: 0;
+  padding: 2px;
+  box-shadow: none;
+}
+
+.chord-open-mode .seg button {
+  flex: none;
+  padding: 2px 9px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.row.chord-neck-tools {
+  justify-content: center;
+  gap: 8px;
+  margin: 2px 0 0;
+}
+
+.row.chord-neck-tools > button {
+  flex: none;
+  margin: 0;
+  padding: 3px 10px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+/* Choix du doigt */
+.chord-finger-picker {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  z-index: 5;
+  padding: 8px;
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
+}
+
+.chord-finger-picker .mut {
+  margin: 0 2px 4px;
+  font-size: var(--fs-xs, 11.5px);
+}
+
+.chord-finger-choices {
+  display: flex;
+  gap: 5px;
+}
+
+.chord-finger-choices button {
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 800;
+}

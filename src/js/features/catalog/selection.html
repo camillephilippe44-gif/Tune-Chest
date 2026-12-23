@@ -1,0 +1,80 @@
+<!-- Sélection de plusieurs morceaux -->
+<template id="selectable">
+  <div class="card sc" data-ref="card">
+    <span class="ck" data-ref="check"></span>
+    <div class="selectable-body">
+      <div class="t selectable-title" data-ref="title"></div>
+      <span class="tag" data-ref="rhythm"></span>
+      <span class="tag" data-ref="key"></span>
+      <span class="tag" data-ref="region"></span>
+      <span class="st" data-ref="level"></span>
+    </div>
+  </div>
+</template>
+
+<template id="tag"><span class="tag" data-ref="tag"></span></template>
+
+<template id="selection-bar">
+  <div id="selbar" data-ref="bar">
+    <b data-ref="count"></b>
+    <button data-ref="all"></button>
+    <button data-ref="none">Aucun</button>
+    <button class="p" data-ref="edit">✏️ Modifier</button>
+    <button class="p" data-ref="createSet">📑 Créer une suite</button>
+    <button data-ref="quit">✕ Quitter</button>
+  </div>
+</template>
+
+<template id="selection-dialog">
+  <div class="selection-dialog" role="dialog" aria-modal="true" data-ref="dialog">
+    <div class="selection-sheet">
+      <div class="row selection-head">
+        <b data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut">
+        Ne change que ce que tu renseignes : « inchangé » laisse chaque morceau tel quel.
+      </p>
+      <div class="mut">Répertoires (touche : ajouter ＋ → retirer − → inchangé)</div>
+      <div class="row tune-chips" data-ref="contexts">
+        <span class="mut" data-ref="noContext">Aucun répertoire.</span>
+      </div>
+      <div class="row">
+        <input
+          class="selection-new-context"
+          placeholder="Nouveau répertoire à ajouter"
+          data-ref="newContext"
+        />
+      </div>
+      <div class="mut">Style / origine (ex. Donegal)</div>
+      <div class="row">
+        <input list="mstyl" placeholder="inchangé" autocomplete="off" data-ref="region" />
+        <datalist id="mstyl" data-ref="regions"></datalist>
+        <label class="mut">
+          <input type="checkbox" data-ref="clearsRegion" />
+          &#32;effacer
+        </label>
+      </div>
+      <div class="mut">Compositeur</div>
+      <div class="row">
+        <input placeholder="inchangé" autocomplete="off" data-ref="composer" />
+        <label class="mut">
+          <input type="checkbox" data-ref="clearsComposer" />
+          &#32;effacer
+        </label>
+      </div>
+      <div data-ref="choices"></div>
+      <div class="row">
+        <button class="p" data-ref="apply"></button>
+        <button data-ref="remove">🗑 Supprimer ces morceaux</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="selection-choice">
+  <div class="mut" data-ref="name"></div>
+  <select data-ref="select">
+    <option value="">— inchangé —</option>
+  </select>
+</template>

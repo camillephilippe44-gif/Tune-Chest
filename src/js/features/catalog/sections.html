@@ -1,0 +1,208 @@
+<!-- Rubriques d'un morceau ouvert : Versions, Infos, Modifier -->
+<template id="version-buttons">
+  <div class="tune-versions" data-ref="choices"><span class="mut">Versions :</span></div>
+  <div class="tune-versions" data-ref="other">
+    <button data-ref="prefer">★ En faire ma version préférée</button>
+    <button data-ref="remove">🗑 Supprimer cette version</button>
+    <span class="mut" data-ref="key"></span>
+  </div>
+  <div class="mut tune-versions-hint" data-ref="hint">
+    ★ = version préférée : c’est elle qui sert dans les suites, l’aperçu et la lecture.
+  </div>
+</template>
+
+<template id="versions">
+  <div class="sect" data-ref="section">
+    <div class="sh">🔀 Versions</div>
+    <div class="mut tune-origin" data-ref="origin">
+      👥 Importé de chez&#32;
+      <b class="notr" data-ref="from"></b>
+    </div>
+    <p class="mut tune-hint" data-ref="hint"></p>
+    <div class="row">
+      <button data-ref="friendVersions">👥 Versions de mes amis</button>
+      <button data-ref="sessionVersions">🔀 Versions sur The Session</button>
+    </div>
+    <div class="row"><button data-ref="friendGrids">🎸 Grilles de mes amis</button></div>
+  </div>
+</template>
+
+<template id="info">
+  <div class="sect inf">
+    <div class="sh">📝 Informations</div>
+    <div class="mut">Répertoires (où tu le joues)</div>
+    <div class="row tune-chips" data-ref="contexts"></div>
+    <div class="mut">Préférence</div>
+    <div data-ref="stars"></div>
+    <div class="mut">Niveau</div>
+    <div class="row" data-ref="levels"></div>
+    <div class="mut">Notoriété : qui le connaît ?</div>
+    <div class="row" data-ref="popularities"></div>
+    <div class="mut">Difficulté</div>
+    <div class="row" data-ref="difficulties"></div>
+    <div class="mut">Compatibilité céilí</div>
+    <label class="tune-ceilidh">
+      <input type="checkbox" data-ref="ceilidh" />
+      &#32;💃 Jouable en céilí
+    </label>
+    <div class="mut">Style / origine</div>
+    <div class="row tune-chips" data-ref="styles">
+      <button data-ref="newStyle">＋ Autre style</button>
+    </div>
+    <div data-ref="composer"></div>
+    <div class="row">
+      <button data-ref="learn">📚 À apprendre</button>
+      <button data-ref="progress"></button>
+      <button data-ref="addToSet">＋ Ajouter à une suite</button>
+      <button data-ref="discography">💿 Discographie</button>
+    </div>
+    <div data-ref="setChoice"></div>
+    <label class="mut">
+      📖 Histoire du morceau&#32;
+      <span class="tune-field-hint">(publique : compositeur, origine, anecdote…)</span>
+      <br />
+      <textarea
+        class="tune-text"
+        rows="2"
+        placeholder="Ex. : composé par … en hommage à …, appris à la session de …"
+        data-ref="history"
+      ></textarea>
+    </label>
+    <label class="mut">
+      🔒 Note perso&#32;
+      <span class="tune-field-hint">(privée, visible de toi seul)</span>
+      <br />
+      <textarea
+        class="tune-text"
+        rows="2"
+        placeholder="Ex. : partie B à revoir, jouer plus lentement…"
+        data-ref="note"
+      ></textarea>
+    </label>
+    <p class="mut" data-ref="source"></p>
+  </div>
+</template>
+
+<template id="composer">
+  <label class="mut">
+    Compositeur
+    <br />
+    <input
+      class="tune-wide"
+      list="complist"
+      placeholder="Ex. : Paddy Fahey, Junior Crehan…"
+      autocomplete="off"
+      data-ref="composer"
+    />
+  </label>
+  <datalist id="complist" data-ref="composers"></datalist>
+</template>
+
+<template id="set-choice">
+  <div class="row">
+    <select aria-label="Suite" data-ref="sets"></select>
+    <button class="p" data-ref="confirm">OK</button>
+  </div>
+</template>
+
+<template id="edit">
+  <div class="sect fixs">
+    <div class="sh">🛠 Modifier le morceau</div>
+    <label class="mut">
+      Titre
+      <br />
+      <input class="tune-wide" autocomplete="off" data-ref="title" />
+    </label>
+    <p class="mut tune-old-title" data-ref="oldTitle">
+      <span>Titre d’origine :</span>
+      &#32;
+      <span class="notr" data-ref="oldTitleText"></span>
+    </p>
+    <div data-ref="composer"></div>
+    <div class="row">
+      <label class="mut">
+        Rythme
+        <br />
+        <select data-ref="rhythm"></select>
+      </label>
+      <label class="mut">
+        Tonalité
+        <br />
+        <select data-ref="tonic"></select>
+        &#32;
+        <select aria-label="Mode" data-ref="mode"></select>
+      </label>
+    </div>
+    <div class="row">
+      <label class="mut">
+        Parties
+        <br />
+        <select data-ref="parts"></select>
+      </label>
+      <label class="mut">
+        Mesures
+        <br />
+        <input
+          class="tune-bars"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          max="200"
+          data-ref="bars"
+        />
+      </label>
+      <div class="tune-flags">
+        <label class="mut" title="Décoché : n’apparaît pas pour les autres musiciens">
+          <input type="checkbox" data-ref="isVisible" />
+          🌍 Visible
+        </label>
+        <label class="mut" title="Version travaillée et validée, visible des autres musiciens">
+          <input type="checkbox" data-ref="isValidated" />
+          ✅ Version validée
+        </label>
+      </div>
+    </div>
+    <div class="mut tune-part-keys-title" data-ref="partKeysTitle">
+      Tonalité par partie (vide = même tonalité que la partie 1) :
+    </div>
+    <div data-ref="partKeys"></div>
+    <div class="row" data-ref="scoreActions">
+      <button class="p" data-ref="editScore">✏️ Corriger la partition</button>
+      <button data-ref="recount">↺ Recalculer</button>
+      <button data-ref="transpose">↕️ Transposer</button>
+    </div>
+    <div class="row" data-ref="chordActions">
+      <button data-ref="removeChords">🧹 Effacer les accords de la partition</button>
+    </div>
+    <div data-ref="transposition"></div>
+    <textarea aria-label="ABC" readonly data-ref="abc"></textarea>
+    <div class="row">
+      <button data-ref="copy">📋 Copier partition + grille (pour signaler un bug)</button>
+    </div>
+    <div class="row"><button data-ref="remove">Supprimer</button></div>
+  </div>
+</template>
+
+<template id="part-key">
+  <div class="row tune-part-key">
+    <span class="mut" data-ref="part"></span>
+    <select aria-label="Tonalité" data-ref="tonic"></select>
+    <select aria-label="Mode" data-ref="mode"></select>
+  </div>
+</template>
+
+<template id="transposition">
+  <div class="row">
+    <select id="trsel" aria-label="Transposer" data-ref="target">
+      <option value="">Transposer…</option>
+      <optgroup label="Vers une tonalité" data-ref="tonics"></optgroup>
+      <optgroup label="Vers le haut" data-ref="up"></optgroup>
+      <optgroup label="Vers le bas" data-ref="down"></optgroup>
+    </select>
+    <button class="p" data-ref="confirm">Créer la copie</button>
+  </div>
+  <p class="mut">
+    Crée une copie du morceau transposée (même titre). L’original reste inchangé. Les morceaux qui
+    changent de tonalité en cours de route se transposent par intervalle.
+  </p>
+</template>

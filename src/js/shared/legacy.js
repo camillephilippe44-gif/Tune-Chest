@@ -8,7 +8,7 @@
 /* global APPV, vlabel, TABS, COMM, ACTS, TOOLS, ADDG, BANDT, TEACHT, SCENE */
 /* global RO, stats, srcOf, list, S, KEY, BPM, ctx, F, LANG, LV, HELP, HELP_EN, BDV, NMS, MUS,
    save, find, note, cfm, ask, norm, fixT, rk, first4, setName, pAbc, vAbc, shAgo, trN,
-   play, stopA, setBpm, RAbc, tRow, trRender, trClick, nav, navGo, show, topScroll,
+   play, stopA, setBpm, RAbc, trRender, trClick, nav, navGo, show, topScroll,
    SGS, SLS, BDS, KS, spOk, zNm, bdDay, bdDs, sgView, openSetView, isStand,
    gAll, gK, gPut, vNorm, vAddTo, autoCat, slUid, ctxSync, slSongAdd, lyP, sgImp,
    buildFull, restoreFull, saveFile, snapList, snapRestore, rEx, vAbo,
@@ -31,6 +31,11 @@ export function toElement(html) {
 /** Rend des fonctions modernes appelables par l'ancien code. */
 export function exposeToLegacy(functions) {
   Object.assign(window, functions);
+}
+
+/** Rend un état moderne lisible et modifiable par l'ancien code : `{ NOM: { get, set } }`. */
+export function exposeStateToLegacy(properties) {
+  Object.defineProperties(window, properties);
 }
 
 /** Zone principale de la page, où chaque écran s'affiche. */
@@ -104,6 +109,8 @@ export const levelSymbol = (level) => LV[level];
 export const getSets = () => S.sets;
 export const countSets = () => S.sets.length;
 export const openSet = (index) => openSetView(index);
+/** Suite ouverte sur son aperçu, sans passer en plein écran. */
+export const openSetPreview = (index) => openSetView(index, "ap");
 export function addSet(set) {
   S.sets.push(set);
   save();
@@ -262,9 +269,8 @@ export function renderScore(element, abc) {
 
 // Carte d'un morceau, commune à tous les écrans
 /** Crée la carte d'un morceau ; `before` et `after` sont des éléments placés autour du titre. */
-export function createTuneRow(tune, { before, after }) {
-  return toElement(tRow(tune, { pre: `${before.outerHTML} `, right: after.outerHTML }));
-}
+export const createTuneRow = (tune, { before, after }) =>
+  window.createTuneRow(tune, { before, after });
 export const renderTuneRows = (container) => trRender(container);
 /** Traite un clic sur une carte. Rend `true` si le clic était pour elle. */
 export const handleTuneRowClick = (event, refresh) => trClick(event, refresh);

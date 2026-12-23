@@ -1,7 +1,7 @@
 /* (Enseignement : déplacé dans js/features/teach/) */
 /* (Live et setlists : déplacé dans js/features/setlists/) */
 /* vues */
-let LRN=null,IN=new Set(),FX=new Set(),tab="cat",open=null,OG=new Set(),addTo=null,trT=null,F={q:"",r:"",k:"",g:"rhythm",s:"",o:"title",n:"",p:"",src:"",lv:"",d:"",pop:"",diff:"",wip:"",fin:"",sty:"",comp:""},draft={name:"",ids:[]};
+let tab="cat",open=null,F={q:"",r:"",k:"",g:"rhythm",s:"",o:"title",n:"",p:"",src:"",lv:"",d:"",pop:"",diff:"",wip:"",fin:"",sty:"",comp:""},draft={name:"",ids:[]};
 let TOOLT="rnd",COMT="mus";try{TOOLT=localStorage.getItem("tc_toolt")||"rnd";if(TOOLT==="rec")TOOLT="rnd";COMT=localStorage.getItem("tc_comt")||"mus"}catch(e){}
 const TOOLS=[["rnd","🎲 Aléatoire"],["met","⏱️ Métronome"],["tun","🎚️ Accordeur"],["dic","🔴 Dictaphone"]],ADDG=[["add","🔍 Morceau"],["rec","🎙 Reconnaître"],["newset","📑 Suite"]];
 /* Groupe et Enseignement : pas d’Aléatoire ni de Sessions / concerts */

@@ -1,0 +1,88 @@
+<!-- Morceau ouvert : suites, partition, lecture, brouillon, apprentissage et boutons d'action -->
+<template id="in-sets">
+  <div class="mut tune-sets" data-ref="line"></div>
+</template>
+
+<template id="in-set">
+  <button title="Aperçu de la suite" data-ref="button">
+    <b data-ref="number"></b>
+    <span class="notr" data-ref="name"></span>
+  </button>
+</template>
+
+<template id="score-panel">
+  <div class="score clk" data-ref="score"></div>
+  <div class="row tctl tplay" data-ref="player">
+    <button class="p tg" data-a="play" data-l="▶ Écouter" data-ref="play">▶ Écouter</button>
+    <button
+      class="player-full"
+      title="Partition en plein écran (l’écran reste allumé)"
+      aria-label="Partition en plein écran"
+      data-ref="fullScreen"
+    >
+      ⛶
+    </button>
+    <button class="player-toggle" aria-label="Accompagnement" data-ref="accompaniment"></button>
+    <button class="player-toggle" aria-label="Afficher les accords" data-ref="chords"></button>
+    <button
+      class="player-toggle"
+      title="S’entraîner : boucle par partie avec tempo qui monte, ou question-réponse"
+      aria-label="S’entraîner"
+      data-ref="training"
+    >
+      🎯
+    </button>
+    <label class="mut">
+      ♩&#32;
+      <b class="bv" data-ref="tempo"></b>
+      &#32;
+      <input type="range" min="60" max="300" aria-label="Tempo" data-ref="tempoSlider" />
+    </label>
+  </div>
+  <div class="tsx" data-ref="setTraces"></div>
+  <div class="trx" data-ref="recordings"></div>
+</template>
+
+<template id="no-score">
+  <p class="mut">
+    <span>Pas encore d’ABC :</span>
+    &#32;
+    <a target="_blank" rel="noopener" data-ref="search">chercher sur The Session ↗</a>
+    <span>, puis colle-le dans Ajouter (même titre : il sera rattaché).</span>
+  </p>
+</template>
+
+<template id="draft">
+  <div class="row tune-draft">
+    <span class="mut">
+      📝 Brouillon : visible seulement par toi, hors de ta liste et de la communauté.
+    </span>
+    <span class="mut" data-ref="gridHint">
+      🎸 Grille notée, partition pas encore écrite. Envoie-la à un collègue (📤 Partager) pour qu’il
+      écrive la partition dessus, ou fais-le toi-même.
+    </span>
+    <button class="p" data-ref="writeScore">✍️ Écrire la partition sur cette grille</button>
+    <button data-ref="linkGrid">🔗 Associer à un morceau</button>
+    <button data-ref="validate">✅ Valider le brouillon</button>
+    <button data-ref="continueScore">✏️ Continuer la partition</button>
+    <button class="tune-draft-delete" data-ref="remove">🗑 Supprimer ce brouillon</button>
+  </div>
+</template>
+
+<template id="learning">
+  <div class="row"><button class="p" data-ref="learned">✅ Je l’ai appris</button></div>
+  <div class="row tune-new-level" data-ref="levels">
+    <span class="mut">Quel niveau as-tu maintenant ?</span>
+  </div>
+</template>
+
+<template id="actions">
+  <div class="tacts" data-ref="actions"></div>
+</template>
+
+<template id="action">
+  <button class="ta" data-ref="button">
+    <i data-ref="icon"><sup data-ref="count"></sup></i>
+    <span data-ref="label"></span>
+  </button>
+</template>

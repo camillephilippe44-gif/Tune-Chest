@@ -16,3 +16,20 @@ export function writeSetting(key, value) {
     console.warn("Stockage plein", error);
   }
 }
+
+/** Lit un réglage écrit tel quel, sans JSON. `null` s'il est absent. */
+export function readSettingText(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function writeSettingText(key, text) {
+  try {
+    localStorage.setItem(key, text);
+  } catch (error) {
+    console.warn("Stockage plein", error);
+  }
+}

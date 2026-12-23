@@ -1,0 +1,158 @@
+/* Diagrammes d'accords : bandeau sous les grilles, favoris */
+
+.chord-strip {
+  margin: 6px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.chord-strip-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.chord-strip-header b {
+  font-size: var(--fs-l, 15px);
+}
+
+.chord-strip-header button {
+  margin: 0;
+  padding: 4px 10px;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.chord-strip-header .chord-strip-favorites {
+  margin-left: auto;
+}
+
+.chord-instrument.chord-instrument {
+  flex: 0 1 auto;
+  width: auto;
+  margin: 0;
+  padding: 3px 6px;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.chord-strip-title {
+  margin: 6px 2px 2px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.chord-strip-usual {
+  margin-top: 4px;
+}
+
+.chord-strip-empty {
+  font-size: var(--fs-s, 12.5px);
+}
+
+.chord-strip-help {
+  margin: 2px 2px 0;
+  font-size: var(--fs-xs, 11.5px);
+}
+
+.chord-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Un diagramme à toucher. L'appui long ne doit ouvrir ni menu ni loupe sur iPhone. */
+.chord-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 60px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  box-shadow: none;
+  color: var(--fg);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.chord-choice:active,
+.chord-choice.on {
+  border-color: var(--ac);
+}
+
+.chord-choice.on {
+  background: color-mix(in srgb, var(--ac) 10%, transparent);
+}
+
+.chord-choice.is-out-of-key {
+  opacity: 0.55;
+}
+
+.chord-choice.is-moved {
+  border-style: dashed;
+}
+
+.chord-choice.is-removable {
+  border-style: dashed;
+  border-color: var(--danger);
+}
+
+@media (hover: hover) {
+  .chord-choice {
+    cursor: pointer;
+  }
+
+  .chord-choice:hover {
+    border-color: var(--ac);
+  }
+}
+
+/* Favoris */
+.chord-favorites {
+  margin: 4px 0 6px;
+  padding: 6px 0;
+  border-top: 1px dashed var(--bd);
+  border-bottom: 1px dashed var(--bd);
+}
+
+.chord-favorites .chord-favorites-key {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+
+.chord-favorites-key label {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.chord-favorites-key input {
+  width: auto;
+  margin: 0;
+}
+
+.chord-favorites .row > button {
+  flex: none;
+  padding: 3px 10px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.chord-favorites .chord-favorites-footer {
+  align-items: center;
+  margin: 2px 0 0;
+}
+
+.chord-favorites-footer span {
+  flex: 1 1 auto;
+  font-size: var(--fs-xs, 11.5px);
+}

@@ -92,7 +92,7 @@ def main():
 
         etape[0] = "gestes dans l'éditeur de diagrammes"
         D = ["()=>dgEditor({})", "()=>document.querySelector('#dgmod [data-dc=\"2:2\"]').click()", "()=>document.querySelector('#dgmod [data-dc=\"3:2\"]').click()",
-             "()=>document.querySelector('#dgmod [data-dc=\"4:1\"]').click()", "()=>document.getElementById('dgfv').click()", "()=>document.getElementById('dgok').click()"]
+             "()=>document.querySelector('#dgmod [data-dc=\"4:1\"]').click()", "()=>document.querySelector('#dgmod [data-ref=favorite]').click()", "()=>document.querySelector('#dgmod [data-ref=confirm]').click()"]
         try:
             for js in D: page.evaluate(js); page.wait_for_timeout(200)
             r = page.evaluate("()=>JSON.stringify([((S.dgfav||{})[DGTUN]||[]).map(x=>x.n+' '+x.f),!!document.getElementById('dgmod')])")
@@ -199,9 +199,9 @@ def main():
         try:
             r = page.evaluate("""async()=>{tab='cat';show();const t=S.tunes.find(x=>x.abc&&!x.learn);if(!t)return 'aucun';const d0=t.diff;
               const q=document.getElementById('q');q.value=t.title;q.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(z=>setTimeout(z,400));
-              const vu=document.getElementById('list').innerText.includes(t.title);open=t.id;OG.add(t.rhythm||'?');list();await new Promise(z=>setTimeout(z,300));
+              const vu=document.getElementById('list').innerText.includes(t.title);open=t.id;list();await new Promise(z=>setTimeout(z,300));
               [...document.querySelectorAll('#list button')].find(b=>b.textContent.trim()==='Infos')?.click();await new Promise(z=>setTimeout(z,300));
-              document.querySelector('[data-a="diff"][data-n="3"]')?.click();await new Promise(z=>setTimeout(z,300));const ok=t.diff===3;
+              document.querySelector('[data-diff="3"]')?.click();await new Promise(z=>setTimeout(z,300));const ok=t.diff===3;
               t.diff=d0;if(d0==null)delete t.diff;save();open=null;q.value='';F.q='';tab='cat';show();return JSON.stringify([vu,ok])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true]': err.append(f"[catalogue] attendu un morceau trouvé par la recherche, ouvert, et sa difficulté changée ; obtenu {r}")
@@ -265,7 +265,7 @@ def main():
         etape[0] = "recherche globale, Aléatoire, corbeille"
         try:
             r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));document.getElementById('gsr').click();await w(150);const q=document.querySelector('.search-input');q.value=S.tunes[0].title.slice(0,5);q.dispatchEvent(new Event('input',{bubbles:true}));await w(400);
-              const g=document.querySelectorAll('.search-result').length;OG.clear();document.querySelector('.search-result').click();await w(400);const op=!!document.querySelector('.card.tc[data-id="'+S.tunes[0].id+'"]');F.q='';
+              const g=document.querySelectorAll('.search-result').length;document.querySelector('.search-result').click();await w(400);const op=!!document.querySelector('.card.tc[data-id="'+S.tunes[0].id+'"]');F.q='';
               tab='rnd';show();await w(150);document.querySelector('[data-tab="set"]')?.click();document.querySelector('[data-ref="drawSet"]')?.click();await w(200);const rn=document.querySelectorAll('[data-ref="setResult"] [data-tr]').length;
               tab='pbin';show();const pb=document.getElementById('v').innerText.includes('Corbeille');document.getElementById('bkopen').click();await w(150);const bp=document.querySelector('.backup-panel'),bk=!!bp?.querySelector('[data-ref=save]');bp?.querySelector('[data-ref=close]')?.click();
               stopA();tab='cat';show();return JSON.stringify([g>0,op,rn>0,pb,bk])}""")

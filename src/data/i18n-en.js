@@ -3454,7 +3454,11 @@ const EN2={
  "appli installée":"installed app",
  "navigateur":"browser",
  "pas encore connecté":"not signed in yet",
- "raison inconnue":"unknown reason"
+ "raison inconnue":"unknown reason",
+"Vers le bas":"Down",
+"Vers le haut":"Up",
+"Vers une tonalité":"To a key",
+"Version travaillée et validée, visible des autres musiciens":"Version worked out and approved, visible to other musicians"
 },EP=[
 ["^1 retour en tout · (\\d+) nouveaux?\\. Copie la liste, colle-la dans la conversation avec Claude : il te fait le résumé et propose les corrections\\.$","1 feedback message in total · $1 new. Copy the list and paste it into the conversation with Claude: it will sum it up and suggest fixes."],
 ["^(\\d+) retours? en tout · (\\d+) nouveaux?\\. Copie la liste, colle-la dans la conversation avec Claude : il te fait le résumé et propose les corrections\\.$","$1 feedback messages in total · $2 new. Copy the list and paste it into the conversation with Claude: it will sum it up and suggest fixes."],

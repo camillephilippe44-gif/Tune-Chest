@@ -1,0 +1,135 @@
+/* Rubriques d'un morceau ouvert : Versions, Infos, Modifier */
+.sect {
+  margin-top: 10px;
+  padding: 8px 10px 6px;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+}
+.sect.fixs {
+  border-color: var(--ac);
+  background: rgba(200, 90, 15, 0.06);
+}
+.tune-origin {
+  margin: 0 0 6px;
+  font-size: var(--fs-s, 12.5px);
+}
+.tune-hint {
+  margin: 0 0 4px;
+}
+.tune-wide {
+  width: 100%;
+}
+
+/* Infos */
+.sect.inf .sh {
+  margin-bottom: 0;
+}
+.sect.inf .mut {
+  margin: 7px 0 2px;
+  font-size: var(--fs-s, 12.5px);
+}
+.sect.inf .row {
+  gap: 5px;
+  margin: 3px 0;
+}
+.sect.inf .row button {
+  flex: 0 1 auto;
+  width: auto;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 16px;
+  font-size: var(--fs-m, 13.5px);
+}
+.row.tune-chips,
+.sect.inf .row.tune-chips {
+  gap: 6px;
+}
+/* Les répertoires, dessinés par js/legacy/10, portent leur propre taille. */
+.sect.inf .tune-chips button {
+  flex: none;
+  min-height: 30px;
+  padding: 3px 9px !important;
+  font-size: var(--fs-m, 13.5px) !important;
+}
+.star {
+  padding: 0 3px;
+  border: none;
+  background: none;
+  color: var(--bd);
+  font-size: 22px;
+  cursor: pointer;
+}
+.star.on {
+  color: var(--ac);
+}
+.sect.inf .star {
+  min-height: 0;
+}
+.tune-ceilidh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0;
+  font-size: var(--fs-l, 15px);
+}
+.tune-ceilidh input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ac);
+}
+.sect.inf .tune-field-hint {
+  font-size: var(--fs-xs, 11.5px);
+}
+.sect .tune-text {
+  width: 100%;
+  min-height: 44px;
+  font-family: inherit;
+}
+.sect.inf .tune-wide {
+  padding: 6px 8px;
+}
+
+/* Modifier */
+.tune-old-title {
+  margin: 2px 0 4px;
+  font-size: var(--fs-s, 12.5px);
+}
+.tune-bars {
+  width: 80px;
+}
+.tune-flags {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.tune-flags label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: var(--fs-m, 13.5px);
+}
+.tune-flags input {
+  width: auto;
+  margin: 0;
+}
+.tune-part-keys-title {
+  margin: 4px 0 0;
+  font-size: var(--fs-s, 12.5px);
+}
+.tune-part-key {
+  align-items: center;
+  margin: 2px 0;
+}
+.tune-part-key .mut {
+  flex: none;
+  width: 62px;
+  font-size: var(--fs-m, 13.5px);
+}
+.tune-part-key select {
+  flex: 1 1 0;
+}

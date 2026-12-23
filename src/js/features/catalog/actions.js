@@ -1,0 +1,149 @@
+/** Boutons d'action du morceau ouvert : Versions, Éditeur, Modifier, Grille… */
+import { displayTitle, stopPlayback, toast } from "../../shared/legacy.js";
+import {
+  countVersionUpdates,
+  editScore,
+  hasFreeSheet,
+  hasGrid,
+  isAnnotating,
+  isTablatureOnly,
+  openTuneGrid,
+  printTune,
+  shareTune,
+} from "../../shared/legacy-tune.js";
+import { isSectionOpen, openSections, toggleSection } from "./card-state.js";
+import { toggleLearning } from "./learning.js";
+import { askToRemove } from "./remove-tune.js";
+import { redrawList } from "./redraw.js";
+import { render } from "./templates.js";
+
+const SCROLL_DELAY = 60;
+
+export function createActions(tune, card) {
+  const { content, refs } = render("actions");
+  refs.actions.append(...listActions(tune, card).filter(Boolean).map(createAction));
+  return content;
+}
+
+function createAction({ icon, label, title, count, onClick, ...state }) {
+  const { button, ...refs } = render("action").refs;
+  refs.icon.prepend(icon);
+  refs.label.textContent = label;
+  button.title = title;
+  if (count) refs.count.textContent = count;
+  else refs.count.remove();
+  refs.count.classList.toggle("is-urgent", Boolean(state.isUrgent));
+  button.classList.toggle("on", Boolean(state.isOn));
+  button.classList.toggle("ok", Boolean(state.isDone));
+  button.classList.toggle("del", Boolean(state.isDanger));
+  if (state.annotates) button.dataset.ink = state.annotates;
+  if (onClick) button.addEventListener("click", onClick);
+  return button;
+}
+
+function listActions(tune, card) {
+  const versions = tune.alts?.length;
+  const isInfoOpen = isSectionOpen("info", tune);
+  return [
+    {
+      icon: "🔀",
+      label: versions ? `Versions (${versions + 1})` : "Versions",
+      title: "Mes versions, celles des autres musiciens et de The Session",
+      count: countVersionUpdates(tune) ? "🔄" : "",
+      isUrgent: true,
+      isOn: isSectionOpen("versions", tune),
+      onClick: () => showSection("versions", tune),
+    },
+    tune.abc && {
+      icon: "🎼",
+      label: "Éditeur",
+      title: isTablatureOnly() ? "Éditeur de tablature" : "Éditeur de partition",
+      onClick: () => editScore(String(tune.id), card),
+    },
+    {
+      icon: "🛠",
+      label: "Modifier",
+      title: "Rythme, tonalité, parties, transposer…",
+      isOn: isSectionOpen("edit", tune) && !isInfoOpen,
+      onClick: () => showEditSection(tune),
+    },
+    createGridAction(tune),
+    {
+      icon: "ℹ️",
+      label: "Infos",
+      title: "Infos",
+      isOn: isInfoOpen,
+      onClick: () => showSection("info", tune),
+    },
+    {
+      icon: "📚",
+      label: tune.learn ? "À appr. ✓" : "Apprendre",
+      title: tune.learn ? "Retirer de « À apprendre »" : "Envoyer dans « À apprendre »",
+      isOn: tune.learn,
+      onClick: () => {
+        toggleLearning(tune);
+        const message = tune.learn ? "📚 À apprendre" : "📚 Retiré de « À apprendre »";
+        toast(message, displayTitle(tune.title));
+      },
+    },
+    {
+      icon: "🎧",
+      label: "Écouter",
+      title: "Écouter ce morceau : YouTube, Spotify, Deezer…",
+      count: tune.links?.length,
+      isOn: isSectionOpen("links", tune),
+      onClick: () => showSection("links", tune),
+    },
+    ...(tune.abc ? listScoreActions(tune) : []),
+    {
+      icon: "🗑",
+      label: "Supprimer",
+      title: "Supprimer le morceau",
+      isDanger: true,
+      onClick: () => askToRemove(tune),
+    },
+  ];
+}
+
+/** `annotates` : le clic est traité par le stylet (js/legacy/09-stylet-accords.js). */
+const listScoreActions = (tune) => [
+  {
+    icon: "✍️",
+    label: "Annoter",
+    title: "Annoter la partition (stylet, souris)",
+    isOn: isAnnotating(tune),
+    annotates: tune.id,
+  },
+  { icon: "🖨", label: "Imprimer", title: "Imprimer", onClick: () => printTune(tune) },
+  { icon: "📤", label: "Partager", title: "Partager", onClick: () => shareTune(tune) },
+];
+
+function createGridAction(tune) {
+  const isDone = hasGrid(tune) || hasFreeSheet(tune);
+  return {
+    icon: "🎸",
+    label: isDone ? "Grille ✓" : "+ Grille",
+    title: isDone ? "Voir la grille d’accords" : "Créer une grille d’accords",
+    isDone,
+    onClick: () => openTuneGrid(tune, redrawList),
+  };
+}
+
+function showSection(name, tune) {
+  toggleSection(name, tune);
+  redrawList();
+}
+
+/** « Infos » contient déjà les modifications : on passe alors de l'une à l'autre. */
+function showEditSection(tune) {
+  const id = String(tune.id);
+  if (openSections.info.delete(id)) openSections.edit.add(id);
+  else toggleSection("edit", tune);
+  stopPlayback();
+  redrawList();
+  if (!isSectionOpen("edit", tune)) return;
+  setTimeout(() => {
+    const section = document.querySelector("#list .sect.fixs");
+    section?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, SCROLL_DELAY);
+}

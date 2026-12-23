@@ -1,0 +1,184 @@
+/* Carte d'un morceau, repliée ou ouverte */
+.tct .tci {
+  margin-left: 5px;
+  color: var(--mut);
+  font-size: var(--fs-s, 12.5px);
+}
+.tct .tci.tune-has-grid {
+  color: #2e9e5b;
+}
+.tci.tcv {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 7px;
+  border-radius: 50%;
+  background: #23824a;
+  color: #fff;
+  vertical-align: -4px;
+}
+.tcv svg {
+  width: 14px;
+  height: 14px;
+}
+.score.tc4.is-drawn {
+  min-height: 0;
+}
+.tune-note {
+  margin-top: 3px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+/* Suites et versions, au-dessus de la partition */
+.tune-sets,
+.tune-versions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.tune-sets {
+  gap: 4px;
+  margin: 6px 0 2px;
+  font-size: var(--fs-m, 13.5px);
+}
+.tune-sets button {
+  flex: none;
+  padding: 2px 8px;
+  font-size: var(--fs-s, 12.5px);
+}
+.tune-sets b {
+  color: var(--ac);
+}
+.tune-versions {
+  gap: 5px;
+  margin: 6px 0 4px;
+}
+.tune-versions + .tune-versions {
+  gap: 6px;
+  margin-top: 2px;
+}
+.tune-versions button {
+  flex: none;
+  padding: 3px 10px;
+  font-size: var(--fs-m, 13.5px);
+}
+.tune-versions .mut {
+  font-size: var(--fs-s, 12.5px);
+}
+.tune-versions-hint {
+  margin: 0 0 4px;
+  font-size: var(--fs-xs, 11.5px);
+}
+
+/* Lecture */
+.row.tctl.tplay .player-full {
+  padding: 4px 10px;
+  font-size: var(--fs-l, 15px);
+}
+.row.tctl.tplay .player-toggle {
+  padding: 4px 9px;
+}
+.player-toggle.is-on {
+  border-color: #2e9e5b;
+}
+.player-toggle.is-off {
+  opacity: 0.55;
+}
+
+/* Brouillon et apprentissage */
+.tune-draft {
+  align-items: center;
+}
+.tune-draft .mut,
+.tune-new-level .mut {
+  flex: 1 1 100%;
+}
+.tune-draft .mut {
+  font-size: var(--fs-m, 13.5px);
+}
+.tune-draft .tune-draft-delete {
+  flex: 1 1 100%;
+  border-color: #e3b3ab;
+  color: var(--danger);
+}
+
+/* Boutons d'action */
+.tacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  gap: 5px;
+  margin: 8px 0 4px;
+}
+.tacts .ta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 52px;
+  margin: 0;
+  padding: 6px 2px 5px;
+  border-radius: 12px;
+  font-size: var(--fs-xs, 11.5px);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+.tacts .ta i {
+  position: relative;
+  font-size: 19px;
+  font-style: normal;
+  line-height: 1;
+}
+.tacts .ta sup {
+  position: absolute;
+  top: -4px;
+  right: -9px;
+  padding: 1px 4px;
+  border-radius: 8px;
+  background: var(--ac);
+  color: var(--on);
+  font-size: 9.5px;
+  font-weight: 800;
+}
+.tacts .ta sup.is-urgent {
+  background: #e02424;
+  color: #fff;
+}
+.tacts .ta span {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 10.5px;
+  letter-spacing: -0.1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tacts .ta.on {
+  border-color: var(--ac);
+  background: color-mix(in srgb, var(--ac) 14%, var(--card));
+  color: var(--ac);
+}
+.tacts .ta.ok {
+  border-color: #2e9e5b;
+  color: #2e9e5b;
+}
+.tacts .ta.del {
+  color: var(--danger);
+}
+@media (hover: hover) {
+  .tacts .ta {
+    cursor: pointer;
+  }
+  .tacts .ta:hover {
+    border-color: var(--ac);
+  }
+}
+@media (min-width: 700px) {
+  .tacts {
+    grid-template-columns: repeat(10, 1fr);
+  }
+}
