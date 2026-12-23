@@ -210,7 +210,7 @@ def main():
         etape[0] = "ajout d'un morceau en ABC"
         try:
             r = page.evaluate("""async()=>{tab='add';show();const n0=S.tunes.length;document.querySelector('[data-ref=abc]').value='X:1\\nT:Morceau du test\\nR:reel\\nM:4/4\\nL:1/8\\nK:Dmaj\\nABcd efge|';
-              document.querySelector('[data-ref=add]').click();await new Promise(z=>setTimeout(z,500));const t=S.tunes.find(x=>x.title==='Morceau du test');
+              document.querySelector('button[data-ref=add]').click();await new Promise(z=>setTimeout(z,500));const t=S.tunes.find(x=>x.title==='Morceau du test');
               const r=[!!t,S.tunes.length-n0,t?t.rhythm:null];if(t){S.tunes=S.tunes.filter(x=>x!==t);save()}tab='cat';show();return JSON.stringify(r)}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,1,"reel"]': err.append(f"[ajouter] attendu un morceau ABC ajouté au catalogue ; obtenu {r}")
