@@ -1,0 +1,82 @@
+/* Éditeur de partition : repères montrés pendant un geste. */
+.pitch-bubble,
+.drop-caret,
+.selection-frame {
+  position: fixed;
+  top: var(--y);
+  left: var(--x);
+  pointer-events: none;
+}
+.pitch-bubble {
+  z-index: 400;
+  padding: 4px 8px 6px;
+  border: 2px solid var(--ac);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--fg);
+  font-size: var(--fs-l, 15px);
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+.pitch-bubble svg {
+  display: block;
+  color: var(--fg);
+}
+.pitch-bubble > b {
+  font-size: 16px;
+}
+.bubble-staff,
+.bubble-ledgers {
+  stroke: currentColor;
+}
+.bubble-staff {
+  opacity: 0.75;
+}
+.bubble-ledgers {
+  stroke-width: 1.2;
+}
+.bubble-clef {
+  fill: currentColor;
+  font-family: serif;
+  font-size: 34px;
+}
+.bubble-note {
+  fill: var(--ac);
+}
+.bubble-note text {
+  font-size: 15px;
+  text-anchor: end;
+}
+.bubble-note path {
+  stroke: var(--ac);
+  stroke-width: 1.6;
+}
+
+/* Flèche bleue : l'endroit où iront les notes */
+.drop-caret {
+  z-index: 390;
+  width: 0;
+  height: var(--height);
+  margin-left: -1.5px;
+  border-left: 3px solid #1e6fd9;
+  border-radius: 2px;
+}
+.drop-caret::before {
+  content: "";
+  position: absolute;
+  top: -16px;
+  left: -9px;
+  border: 7.5px solid transparent;
+  border-top: 12px solid #1e6fd9;
+  border-bottom: 0;
+}
+
+/* Cadre tiré à la souris */
+.selection-frame {
+  z-index: 380;
+  width: var(--width);
+  height: var(--height);
+  border: 1.5px dashed #1e6fd9;
+  border-radius: 4px;
+  background: rgba(30, 111, 217, 0.08);
+}

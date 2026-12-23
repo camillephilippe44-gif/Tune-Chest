@@ -1,0 +1,30 @@
+<!-- Repères montrés pendant qu'une note est déplacée. -->
+<template id="pitch-bubble">
+  <div class="pitch-bubble" data-ref="bubble">
+    <svg width="116" height="100" viewBox="0 0 116 100" aria-hidden="true">
+      <g class="bubble-staff">
+        <line x1="6" x2="110" y1="30" y2="30" />
+        <line x1="6" x2="110" y1="40" y2="40" />
+        <line x1="6" x2="110" y1="50" y2="50" />
+        <line x1="6" x2="110" y1="60" y2="60" />
+        <line x1="6" x2="110" y1="70" y2="70" />
+      </g>
+      <text class="bubble-clef" x="8" y="65">𝄞</text>
+      <path class="bubble-ledgers" data-ref="ledgers" />
+      <g class="bubble-note" data-ref="note">
+        <text x="40" y="5" data-ref="accidental"></text>
+        <ellipse cx="58" cy="0" rx="7" ry="5" transform="rotate(-20 58 0)" />
+        <path data-ref="stem" />
+      </g>
+    </svg>
+    <b data-ref="name"></b>
+    &#32;
+    <span class="mut" data-ref="steps"></span>
+  </div>
+</template>
+<template id="drop-caret">
+  <div class="drop-caret" data-ref="caret"></div>
+</template>
+<template id="selection-frame">
+  <div class="selection-frame" data-ref="frame"></div>
+</template>

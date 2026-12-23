@@ -1,0 +1,42 @@
+<!-- Clavier de piano et manche (tablature) pour écrire les notes. -->
+<template id="panel-piano">
+  <div data-panel="piano">
+    <div class="seg input-mode">
+      <button data-action="setInputMode" data-value="add" class="on">＋ Ajouter</button>
+      <button data-action="setInputMode" data-value="replace">✏️ Remplacer</button>
+    </div>
+    <div class="piano-scroll" data-ref="pianoScroller">
+      <div class="piano" data-ref="piano"></div>
+    </div>
+    <div class="mut instrument-help" data-ref="scaleHelp"></div>
+  </div>
+</template>
+<template id="white-key">
+  <button class="white-key" data-ref="key"><span data-ref="name"></span></button>
+</template>
+<template id="black-key"><button class="black-key" data-ref="key"></button></template>
+<template id="panel-fretboard">
+  <div data-panel="fretboard">
+    <div class="seg input-mode">
+      <button data-action="setInputMode" data-value="add" class="on">＋ Ajouter</button>
+      <button data-action="setInputMode" data-value="replace">✏️ Remplacer</button>
+    </div>
+    <div class="fretboard-scroll">
+      <div class="fretboard" data-ref="fretboard">
+        <div class="fretboard-wood"></div>
+        <div class="fretboard-nut"></div>
+      </div>
+    </div>
+    <div class="mut instrument-help">
+      Touche le manche : la note est ajoutée après la note choisie, ou la remplace (✏️). Points
+      orange : notes de la gamme (cerclé : la tonique) · étiquette : la note choisie.
+    </div>
+  </div>
+</template>
+<template id="fret"><div class="fret" data-ref="fret"></div></template>
+<template id="fret-marker">
+  <div class="fret-marker" data-ref="marker"><i></i></div>
+  <span class="fret-number" data-ref="number"></span>
+</template>
+<template id="string-name"><span class="string-name" data-ref="name"></span></template>
+<template id="fret-button"><button data-ref="button"></button></template>

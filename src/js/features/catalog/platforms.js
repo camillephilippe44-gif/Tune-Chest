@@ -141,5 +141,5 @@ function getSpotifyAppUrl(pathname) {
   const parts = pathname.split("/").filter(Boolean);
   if (parts[0] === "search") return `spotify:search:${parts.slice(1).join("/")}`;
   if (parts.length < 2) return null;
-  return `spotify:${parts.at(-2)}:${parts.at(-1)}`;
+  return `spotify:${parts.slice(-2).join(":")}`;
 }

@@ -8,6 +8,9 @@ export function preparePlayback() {
   audioPlayback();
 }
 
+/** Autorise le son sur iPhone, sans changer la sortie audio. */
+export const unlockSound = () => unlockAudio();
+
 /** Micro partagé avec la reconnaissance : `{ stream, ac: contexte audio, src: source }`. */
 export const getRecorder = () => RC;
 export const acquireMicrophone = () => recAcquire(true);

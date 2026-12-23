@@ -1,0 +1,30 @@
+<!-- Fenêtre du texte ABC. -->
+<template id="abc-text">
+  <div class="abc-text" data-ref="window">
+    <div class="abc-text-buttons">
+      <b>📝 Texte ABC</b>
+      <button data-action="reduce" aria-label="Texte plus petit">A−</button>
+      <button data-action="enlarge" aria-label="Texte plus grand">A+</button>
+      <button class="p" data-action="apply">Appliquer</button>
+      <button data-action="close" aria-label="Fermer sans appliquer">✕</button>
+    </div>
+    <textarea
+      data-ref="text"
+      spellcheck="false"
+      autocapitalize="none"
+      autocorrect="off"
+      autocomplete="off"
+    ></textarea>
+    <div class="abc-text-buttons">
+      <button data-action="selectAll">Tout sélectionner</button>
+      <button data-action="copy">📋 Copier</button>
+      <button data-action="cut">✂️ Couper</button>
+      <button data-action="paste">📥 Coller</button>
+      <button data-action="undo" aria-label="Annuler la dernière frappe">↶</button>
+    </div>
+    <p class="mut">
+      Astuce : appui long sur un mot pour placer le curseur et choisir la sélection ; les boutons
+      copient ou coupent ce qui est sélectionné.
+    </p>
+  </div>
+</template>

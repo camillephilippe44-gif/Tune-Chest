@@ -25,6 +25,8 @@ body=code
 for a,b in [("const HELP=[","const hNorm="),("const EN2=","\n"),("const EN={","};")]:
     x=body.find(a);y=body.find(b,x+5)
     if x>=0 and y>x: body=body[:x]+body[y:]
+# Un texte long coupé en plusieurs morceaux ("début " + "fin") est vérifié en entier.
+body=re.sub(r'(["`])[ \t]*\+\s*\n\s*\1',"",body)
 W=set(json.load(open(os.path.join(os.path.dirname(__file__),"i18n-frwords.json"))))
 def isfr(t):
     if re.search(r"[àâçéèêëîïôûùüœ«»]",t):return True

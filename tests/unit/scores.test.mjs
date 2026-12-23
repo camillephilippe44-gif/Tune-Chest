@@ -1,0 +1,269 @@
+/** Éditeur de partition : calculs sur le texte ABC, sans écran (js/features/scores/). */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+const load = (path) => import(`../../src/js/features/scores/${path}.js`);
+const { readLength, writeLength, scaleLength, nameLength } = await load("editor/abc/lengths");
+const { fromMidi, readPitch, toMidi, writePitch } = await load("editor/abc/pitches");
+const { readNote, writeNote } = await load("editor/abc/notes");
+const { listKeys, readKey } = await load("editor/abc/keys");
+const { breakLines, joinLines, toOriginalPosition } = await load("editor/abc/lines");
+const { findWrongBars, describeWrongBar } = await load("editor/bar-check");
+const { createHistory } = await load("editor/history");
+const { setBarsPerLine } = await load("bars-per-line");
+const { regroup, toggleBeam } = await load("editor/operations/grouping");
+const { moveNote, replacePitch, setAccidental } = await load("editor/operations/pitch");
+const { setLength, toggleDot, toggleRest, toggleSplit } = await load("editor/operations/lengths");
+const { toggleMark, toggleRoll, toggleTie } = await load("editor/operations/marks");
+const { toggleGrace } = await load("editor/operations/grace");
+const { toggleTriplet } = await load("editor/operations/triplets");
+const { toggleSlur } = await load("editor/operations/slur");
+const { addAfterSelection, deleteSelection, insertNote } = await load("editor/operations/add");
+const bars = await load("editor/operations/bars");
+const { copySelection, pasteNotes } = await load("editor/operations/clipboard");
+const { moveSelectionTo } = await load("editor/operations/move");
+const navigation = await load("editor/operations/navigation");
+
+const HEAD = "X:1\nM:4/4\nL:1/8\nK:G\n";
+const NOTE = /(?:\([23]|"[^"]*"|\{[^}]*\}|[.~(])*(?:\[[A-G]+\]|[\^_=]?[A-Ga-gz][,']*)[\d/]*[-)]*/g;
+
+/** Partition lue sans abcjs : assez pour ces exemples. `index` : note choisie. */
+function createScore(music, index = null, { head = HEAD, meter = { num: 4, den: 4 } } = {}) {
+  const abc = head + music;
+  let tripletCount = 0;
+  const notes = [...abc.matchAll(NOTE)]
+    .filter((match) => match.index >= head.length)
+    .map((match) => {
+      const start = match.index;
+      const end = start + match[0].length;
+      if (match[0].includes("(3")) tripletCount = 3;
+      const [numerator, denominator] = readLength(readNote(match[0]).length);
+      const ratio = tripletCount-- > 0 ? 2 / 3 : 1;
+      const length = (numerator / denominator / 8) * ratio;
+      const isRest = /z/.test(match[0]);
+      return { start, end, textStart: start, textEnd: end, length, isRest };
+    });
+  const note = notes[index];
+  const selection = note ? { start: note.start, end: note.end } : null;
+  return { abc, notes, selection, meter, signature: { F: 1 } };
+}
+/** Musique après une opération, sans l'en-tête. */
+const getMusic = (result) => result.abc.slice(HEAD.length);
+const select = (score, first, last) => ({
+  ...score,
+  selection: { start: score.notes[first].start, end: score.notes[last].end, isRange: true },
+});
+
+test("durées ABC", () => {
+  assert.deepEqual(readLength("3/2"), [3, 2]);
+  assert.deepEqual(readLength("//"), [1, 4]);
+  assert.equal(writeLength([2, 4]), "/");
+  assert.equal(writeLength([6, 4]), "3/2");
+  assert.equal(scaleLength("2", 3, 2), "3");
+  assert.equal(nameLength([3, 8]), "noire pointée");
+  assert.equal(nameLength([5, 16]), "5/16 de ronde");
+});
+
+test("hauteurs : aller et retour entre le texte, les degrés et le piano", () => {
+  for (const [letter, octave] of [
+    ["C", ","],
+    ["B", ""],
+    ["c", ""],
+    ["g", "'"],
+  ]) {
+    assert.equal(writePitch(readPitch(letter, octave)), letter + octave);
+  }
+  const signature = { F: 1, C: 1 };
+  for (let midi = 48; midi < 90; midi++) {
+    const { accidental, pitch } = fromMidi(midi, signature);
+    assert.equal(toMidi(pitch, accidental, signature), midi);
+  }
+  assert.deepEqual(fromMidi(66, signature), { accidental: "", pitch: 3 });
+  assert.deepEqual(fromMidi(65, signature), { accidental: "=", pitch: 3 });
+});
+
+test("une note relue est réécrite à l'identique", () => {
+  for (const text of ['"Em"~^c\'3/2-', "(3A", "{c}B2", "[Gd]4 ", "z2", '!trill!"^∿"_e,']) {
+    assert.equal(writeNote(readNote(text)), text);
+  }
+  assert.equal(readNote("|"), null);
+});
+
+test("tonalités : modes et changements en cours de morceau", () => {
+  const { noteName, modeName, tonic, scale } = readKey("Edor");
+  assert.deepEqual([noteName, modeName, tonic], ["Mi", "dorien", 4]);
+  assert.deepEqual(
+    [...scale].sort((a, b) => a - b),
+    [1, 2, 4, 6, 7, 9, 11],
+  );
+  const keys = listKeys("X:1\nK:G\nabc|[K:Bm]abc|[K:Bm]d\nK:D\n");
+  assert.deepEqual(
+    keys.map(({ text }) => text),
+    ["G", "Bm", "D"],
+  );
+});
+
+test("4 mesures par ligne à l'écran, sans perdre les positions du texte", () => {
+  const abc = `${HEAD}AB|cd|ef|ga|bc'|"|x"ab|\ncd|ef|`;
+  const { abc: shown, insertions } = breakLines(abc);
+  assert.equal(shown, `${HEAD}AB|cd|ef|ga|\nbc'|"|x"ab| cd|ef|`);
+  const position = shown.indexOf("bc'");
+  assert.equal(toOriginalPosition(position, insertions), abc.indexOf("bc'"));
+  assert.equal(joinLines("T:x\nK:G\nab|\ncd|"), "%:x\nK:G\nab| cd|");
+});
+
+test("n mesures par ligne : la levée et la 2e fin ne comptent pas", () => {
+  const abc = `${HEAD}A|B4c4|d4e4|f4g4|1a8:|2b8|]c4d4|e8|]`;
+  const lines = setBarsPerLine(abc, 2).split("\n").slice(4);
+  assert.deepEqual(lines, ["A| B4c4| d4e4|", "f4g4|1 a8:|2 b8|]", "c4d4| e8|]", ""]);
+  assert.equal(setBarsPerLine(`${HEAD}ab|cd|\nw:la la`, 2), null);
+});
+
+test("contrôle des mesures : levée acceptée, mesure trop courte signalée", () => {
+  const { abc, notes, meter } = createScore("A|ABcd efga|ABc|b8|");
+  const barNotes = [notes.slice(0, 1), notes.slice(1, 9), notes.slice(9, 12), notes.slice(12)];
+  const wrongBars = findWrongBars({ abc, bars: barNotes, meter });
+  assert.deepEqual(
+    wrongBars.map(({ number }) => number),
+    [3],
+  );
+  assert.equal(
+    describeWrongBar(wrongBars[0], { abc, meter }),
+    "Mesure 3 : 3 croches au lieu de 8 ▸",
+  );
+  assert.equal(findWrongBars({ abc, bars: barNotes, meter: null }), null);
+});
+
+test("annuler et rétablir", () => {
+  const history = createHistory();
+  history.remember("a");
+  assert.equal(history.undo("b"), "a");
+  assert.equal(history.redo("a"), "b");
+  assert.equal(history.redo("b"), null);
+});
+
+test("hauteur : degré, octave, altération, remplacement", () => {
+  assert.equal(getMusic(moveNote(createScore("^AB", 0), 1)), "BB");
+  assert.equal(getMusic(moveNote(createScore("[GB]2", 0), 7)), "[gb]2");
+  assert.equal(moveNote(createScore("z2", 0), 1).isWarning, true);
+  assert.equal(getMusic(setAccidental(createScore("AB", 1), "^")), "A^B");
+  const pitch = { accidental: "", pitch: 0 };
+  const result = replacePitch(select(createScore("ABc"), 0, 2), pitch);
+  assert.equal(getMusic(result), "CBc");
+  assert.deepEqual(result.selectNotes, [1, 2]);
+});
+
+test("durée : choix, point, silence", () => {
+  assert.equal(getMusic(setLength(createScore("AB", 0), [1, 4])), "A2B");
+  assert.equal(getMusic(toggleDot(createScore("A2", 0))), "A3");
+  assert.equal(getMusic(toggleDot(createScore("A3", 0))), "A2");
+  assert.equal(getMusic(toggleRest(createScore("A2", 0))), "z2");
+});
+
+test("noire pointée ⇄ 3 croches, noire ⇄ 2 croches", () => {
+  assert.equal(getMusic(toggleSplit(createScore("~A3 B", 0), 3)), "AAA B");
+  assert.equal(getMusic(toggleSplit(createScore("A2 z2", 0), 2)), "AA z2");
+  assert.equal(getMusic(toggleSplit(createScore("ABc d", 0), 3)), "A3 d");
+  assert.equal(toggleSplit(createScore("AB|c", 0), 3).isWarning, true);
+});
+
+test("triolets : créer puis retirer", () => {
+  const created = toggleTriplet(createScore("AB c", 0));
+  assert.equal(getMusic(created), "(3ABA c");
+  assert.equal(getMusic(toggleTriplet(createScore("(3ABA c", 0))), "AB c");
+  assert.equal(getMusic(toggleTriplet(createScore("A2 c", 0))), "(3AAA c");
+  assert.equal(toggleTriplet(createScore("(3ABc", 1)).isWarning, true);
+  const jig = { meter: { num: 6, den: 8 } };
+  assert.equal(getMusic(toggleTriplet(createScore("^AB", 0, jig))), "^A/A/B");
+});
+
+test("ornements et liaisons", () => {
+  const rolled = '~A"<("B">)"c';
+  assert.equal(getMusic(toggleRoll(createScore("ABc", 0))), rolled);
+  assert.equal(getMusic(toggleRoll(createScore(rolled, 0))), "ABc");
+  assert.equal(getMusic(toggleMark(createScore("A", 0), "shortRoll")), '"^∿"A');
+  assert.equal(getMusic(toggleMark(createScore('"^∿"A', 0), "downRoll")), '"^⎍"A');
+  assert.equal(getMusic(toggleMark(createScore('"v.2".A', 0), "staccato")), '"v.2"A');
+  assert.equal(getMusic(toggleTie(createScore("AA", 0))), "A-A");
+  assert.equal(getMusic(toggleSlur(createScore("AB c", 0))), "(AB) c");
+  assert.equal(getMusic(toggleSlur(createScore("(AB) c", 0))), "AB c");
+});
+
+test("cut et tap : rattachés à la note choisie", () => {
+  assert.equal(getMusic(toggleGrace(createScore("AB", 0), "cut")), "(A {d})B");
+  assert.equal(getMusic(toggleGrace(createScore("A", 0), "tap")), "{G}A");
+  assert.equal(getMusic(toggleGrace(createScore("{G}A", 0), "tap")), "A");
+});
+
+test("ligatures : groupes de 4 croches en 4/4, de 3 en 6/8", () => {
+  assert.equal(getMusic(regroup(createScore("A B c d e f g a", 0))), "ABcd efga");
+  const jig = { meter: { num: 6, den: 8 } };
+  assert.equal(getMusic(regroup(createScore("ABcdef", 0, jig))), "ABc def");
+  assert.equal(regroup(createScore("ABcd efga", 0)), null);
+  assert.equal(getMusic(toggleBeam(createScore("AB", 0))), "A B");
+  assert.equal(toggleBeam(createScore("A|B", 0)).isWarning, true);
+});
+
+test("ajouter et supprimer", () => {
+  assert.equal(getMusic(addAfterSelection(createScore("A2B", 0))), "A2 A2B");
+  assert.equal(getMusic(addAfterSelection(createScore("A2B", 0), { isRestAdded: true })), "A2 z2B");
+  assert.equal(getMusic(deleteSelection(createScore("ABc", 1))), "Ac");
+  const bar = select(createScore("AB|cd|"), 0, 1);
+  bar.selection.isBar = true;
+  assert.equal(getMusic(deleteSelection(bar)), "cd|");
+});
+
+test("note jouée au clavier : reliée, puis barre ajoutée quand la mesure est pleine", () => {
+  const note = { accidental: "", pitch: 5, fraction: [1, 8], name: "La4" };
+  const added = insertNote(createScore("GAB", 2), note);
+  assert.equal(getMusic(added), "GABA");
+  const [, completeBar] = insertNote(createScore("G6A", 1), note).followUps;
+  assert.equal(getMusic(completeBar(createScore("G6AA", 2))), "G6AA | ");
+  assert.equal(getMusic(insertNote(createScore("G8 | B", 0), note)), "G8 | A B");
+  assert.equal(insertNote(createScore("", null), note).abc, `${HEAD}A`);
+});
+
+test("barres, fins, parties, tonalité", () => {
+  assert.equal(getMusic(bars.putBarLine(createScore("AB|c", 1), ":|")), "AB:|c");
+  assert.equal(getMusic(bars.putBarLine(createScore("AB", 0), "|")), "A | B");
+  assert.equal(getMusic(bars.toggleEnding(createScore("A|B", 1), 1)), "A|1B");
+  assert.equal(getMusic(bars.toggleEnding(createScore("A|1B", 1), 1)), "A|B");
+  const parts = "P:A\n|:AB|cd:|\nP:B\n";
+  assert.equal(getMusic(bars.togglePart(createScore(`${parts}|:ef|`, 6))), "P:A\n|:AB|cd:|\n|:ef|");
+  assert.equal(getMusic(bars.togglePart(createScore("|:AB|cd|", 0))), "P:A\n|:AB|cd|");
+  const { abc } = bars.setField(createScore("AB", 0), "K", "Edor");
+  assert.match(abc, /^K:Edor$/m);
+  assert.match(bars.setField({ abc: "X:1\nK:G\nA" }, "M", "6/8").abc, /M:6\/8\nK:G/);
+});
+
+test("copier et coller des notes ou une mesure entière", () => {
+  const score = createScore("AB|cd|", 0);
+  assert.deepEqual(copySelection(score), { s: "A", n: 1, bar: false });
+  assert.equal(getMusic(pasteNotes(score, { s: "g", n: 1 }, "after")), "A gB|cd|");
+  assert.equal(getMusic(pasteNotes(score, { s: "g", n: 1 }, "replace")), "gB|cd|");
+  assert.equal(getMusic(pasteNotes(score, { s: "ga", n: 2, bar: true }, "after")), "AB| ga |cd|");
+  assert.equal(getMusic(pasteNotes(score, { s: "g", n: 1 }, "end")), "AB|cd| g |");
+  assert.equal(pasteNotes(score, null, "end").isWarning, true);
+});
+
+test("déplacer ou copier une note", () => {
+  const score = createScore("A B c d", 0);
+  const target = { note: score.notes[2], isAfter: true };
+  assert.equal(getMusic(moveSelectionTo(score, target, {})), "B c A  d");
+  assert.equal(getMusic(moveSelectionTo(score, target, { isCopy: true })), "A B c A  d");
+  assert.equal(moveSelectionTo(score, { note: score.notes[0], isAfter: true }, {}), null);
+});
+
+test("se déplacer de note en note et de mesure en mesure", () => {
+  const score = createScore("AB|cd|ef", 3);
+  const getIndex = ({ selection }) =>
+    score.notes.findIndex(({ start }) => start === selection.start);
+  assert.equal(getIndex(navigation.selectNextNote(score, 1)), 4);
+  assert.equal(getIndex(navigation.selectNextBar(score, 1)), 4);
+  assert.equal(getIndex(navigation.selectNextBar(score, -1)), 2);
+  assert.equal(getIndex(navigation.selectNextBar(createScore("AB|cd|ef", 2), -1)), 0);
+  const extended = navigation.extendSelection(score, -1).selection;
+  assert.deepEqual([extended.anchor, extended.cursor], [3, 2]);
+  const back = navigation.extendSelection({ ...score, selection: extended }, 1);
+  assert.equal(back.selection.isRange, undefined);
+});

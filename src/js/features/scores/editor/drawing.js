@@ -1,0 +1,152 @@
+/** Dessine la partition en cours d'écriture et relit ses notes. */
+import {
+  createLengthReader,
+  drawAbc,
+  getTabInstrument,
+  getTablatureOptions,
+} from "../../../shared/legacy-scores.js";
+import { hasWrittenChords } from "../../../shared/legacy-tune.js";
+import { last } from "../../../shared/lists.js";
+import { getEndSpace, getStartSpace } from "./abc/notes.js";
+import { breakLines, getMusic, hasNotes, joinLines, toOriginalPosition } from "./abc/lines.js";
+
+const SELECTION_COLOR = "#1e6fd9";
+const ERROR_COLOR = "#c0392b";
+const EMPTY_BARS = "\nx8|x8|]";
+const PADDING = 6;
+
+const LINE_SCALE = 1.45;
+const LINE_BAR_WIDTH = 120;
+const MIN_LINE_WIDTH = 600;
+const MAX_PAGE_WIDTH = 760;
+const DEFAULT_PAGE_WIDTH = 360;
+
+/**
+ * Rend `{ visual, notes, bars, meter, signature, findNote }` ; lève une erreur si le texte est
+ * illisible. `isLine` : tout sur une seule ligne. `onTouch` reçoit l'élément d'abcjs touché.
+ */
+export function drawScore(paper, abc, { isLine, onTouch }) {
+  const isEmpty = !hasNotes(abc);
+  const { abc: shown, insertions } = layOut(abc, { isEmpty, isLine });
+  // abcjs écrit la taille de la page sur l'élément : l'ancienne est retirée d'abord.
+  if (isLine) paper.removeAttribute("style");
+  const visual = drawAbc(paper, shown, {
+    add_classes: true,
+    selectTypes: getTabInstrument() ? ["note", "tabNumber"] : ["note"],
+    selectionColor: SELECTION_COLOR,
+    clickListener: onTouch,
+    paddingtop: PADDING,
+    paddingbottom: PADDING,
+    paddingleft: PADDING,
+    paddingright: PADDING,
+    ...getTablatureOptions(),
+    ...(isLine ? getLineSize(abc) : getPageSize(abc, paper)),
+  });
+  const toPosition = (position) => toOriginalPosition(position, insertions);
+  // Donne à chaque note les hauteurs entendues (`midiPitches`).
+  attempt(() => visual.setUpAudio({}));
+  const { notes, bars } = isEmpty ? { notes: [], bars: [] } : readVoices(visual, abc, toPosition);
+  return {
+    visual,
+    notes,
+    bars,
+    meter: attempt(() => visual.getMeterFraction()) || null,
+    signature: readSignature(visual),
+    toPosition,
+  };
+}
+
+function layOut(abc, { isEmpty, isLine }) {
+  if (isEmpty) return { abc: abc.trimEnd() + EMPTY_BARS, insertions: [] };
+  return isLine ? { abc: joinLines(abc), insertions: [] } : breakLines(abc);
+}
+
+function getLineSize(abc) {
+  const barCount = (getMusic(abc).match(/:?\|+:?|::/g) || []).length + 2;
+  return { scale: LINE_SCALE, staffwidth: Math.max(MIN_LINE_WIDTH, barCount * LINE_BAR_WIDTH) };
+}
+function getPageSize(abc, paper) {
+  const minWidth = hasWrittenChords(abc) ? 600 : 520;
+  const width = (paper.clientWidth || DEFAULT_PAGE_WIDTH) - 10;
+  return {
+    responsive: "resize",
+    staffwidth: Math.max(minWidth, Math.min(MAX_PAGE_WIDTH, width)),
+  };
+}
+
+/** abcjs échoue sur certaines partitions incomplètes : la suite doit continuer. */
+function attempt(read) {
+  try {
+    return read();
+  } catch (error) {
+    console.warn("Partition incomplète", error);
+    return undefined;
+  }
+}
+
+/** Portées de chaque ligne, sans les tablatures. */
+const listStaves = (visual) =>
+  (visual.lines || []).map(({ staff = [] }) => staff.filter(({ clef }) => clef?.type !== "TAB"));
+
+/** Notes de toutes les voix, dans l'ordre du texte, et mesures de la première voix. */
+function readVoices(visual, abc, toPosition) {
+  const notes = [];
+  const bars = [[]];
+  const lengthReaders = {};
+  listStaves(visual).forEach((staves) =>
+    staves.forEach(({ voices = [] }, staffIndex) =>
+      voices.forEach((elements, voiceIndex) => {
+        const voice = `${staffIndex}.${voiceIndex}`;
+        lengthReaders[voice] ??= createLengthReader();
+        const isMain = voice === "0.0";
+        for (const element of elements) {
+          if (isMain && element.el_type === "bar") bars.push([]);
+          if (element.el_type !== "note" || element.startChar == null) continue;
+          const note = readElement(element, abc, toPosition, lengthReaders[voice]);
+          notes.push(note);
+          if (isMain) last(bars).push(note);
+        }
+      }),
+    ),
+  );
+  notes.sort((a, b) => a.start - b.start);
+  return { notes, bars: bars.filter((bar) => bar.length) };
+}
+
+function readElement(element, abc, toPosition, readLength) {
+  const start = toPosition(element.startChar);
+  const end = toPosition(element.endChar);
+  const text = abc.slice(start, end);
+  return {
+    element,
+    start,
+    end,
+    textStart: start + getStartSpace(text).length,
+    textEnd: end - getEndSpace(text).length,
+    length: readLength(element),
+    isRest: Boolean(element.rest),
+    pitches: (element.midiPitches || []).map(({ pitch }) => pitch),
+    shapes: element.abselem?.elemset || [],
+  };
+}
+
+const ACCIDENTAL_SHIFTS = { sharp: 1, flat: -1 };
+function readSignature(visual) {
+  const { accidentals = [] } = listStaves(visual).flat()[0]?.key || {};
+  return Object.fromEntries(
+    accidentals.map(({ note, acc }) => [String(note).toUpperCase(), ACCIDENTAL_SHIFTS[acc] || 0]),
+  );
+}
+
+// Couleurs
+function colorNote({ shapes }, color) {
+  for (const shape of shapes) {
+    shape.setAttribute("fill", color);
+    shape.setAttribute("stroke", color);
+    // Chiffre de tablature relié à la note (js/legacy/07-catalogue.js).
+    (shape._tb || []).forEach((tabNumber) => tabNumber.setAttribute("fill", color));
+  }
+}
+export const showSelected = (note) => colorNote(note, SELECTION_COLOR);
+export const showWrong = (note) => colorNote(note, ERROR_COLOR);
+export const showNormal = (note) => colorNote(note, "#000");

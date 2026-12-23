@@ -114,11 +114,11 @@ def main():
         etape[0] = "gestes dans l'éditeur de partition"
         try:
             page.evaluate("()=>{tab='cat';show();const t=S.tunes.find(x=>x.abc);window.__sc=[t.id,t.abc];openFix(t.id)}"); page.wait_for_timeout(600)
-            for b in ["fxnx", "fxup", "fxsv"]: page.evaluate(f"()=>document.getElementById('{b}').click()"); page.wait_for_timeout(250)
+            for b in ["Note suivante", "Monter d’un degré", "Enregistrer"]: page.evaluate("b=>[...document.querySelectorAll('.score-editor button')].find(x=>x.getAttribute('aria-label')===b||x.textContent.trim()===b).click()", b); page.wait_for_timeout(250)
             page.wait_for_timeout(400)
-            r = page.evaluate("()=>{const[id,a0]=window.__sc,t=S.tunes.find(x=>String(x.id)===String(id));return JSON.stringify([!!t&&t.abc!==a0,!!document.getElementById('fxmod')])}")
+            r = page.evaluate("()=>{const[id,a0]=window.__sc,t=S.tunes.find(x=>String(x.id)===String(id));return JSON.stringify([!!t&&t.abc!==a0,!!document.querySelector('.score-editor')])}")
             page.evaluate("()=>{const t=S.tunes.find(x=>x.abc);scoreFull(t.id)}"); page.wait_for_timeout(600)
-            r += " " + page.evaluate("()=>String(!!document.querySelector('#scfs svg'))"); page.evaluate("()=>document.getElementById('fsx').click()")
+            r += " " + page.evaluate("()=>String(!!document.querySelector('.full-score svg'))"); page.evaluate("()=>document.querySelector('.full-score .xb').click()")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,false] true': err.append(f"[gestes partition] attendu une note montée puis enregistrée, et la partition plein écran dessinée ; obtenu {r}")
         else: print("  ✓ partitions : note choisie, montée, enregistrée ; plein écran dessiné")

@@ -126,7 +126,7 @@ export function editScore(id, card) {
   const editor = card.querySelector(".abcvE");
   const showsAbc = (editor ? abcvMode(editor) : abcvDef()) === "abc";
   openFix(id);
-  if (showsAbc) document.getElementById("fxabo")?.click();
+  if (showsAbc) document.querySelector('.score-editor [data-action="editText"]')?.click();
 }
 export const printTune = (tune) => openPrint(String(tune.id), vAbc(tune));
 export const shareTune = (tune) => shareTunes([tune], [], tune.title);

@@ -1,0 +1,263 @@
+/* Éditeur de partition : fenêtre, lecture, partition et texte ABC. */
+.score-editor {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding-top: var(--st);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* En-tête */
+.editor-head {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--bd);
+}
+.editor-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.editor-title > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.editor-title > b {
+  font-size: 16px;
+}
+.editor-title > .mut {
+  font-size: var(--fs-s, 12.5px);
+}
+.editor-title > .mut > b {
+  color: var(--ac);
+}
+.editor-head > button {
+  flex: none;
+}
+.editor-view {
+  width: 42px;
+  height: 38px;
+  padding: 0;
+  border-radius: 10px;
+}
+.score-editor.is-line .show-line,
+.score-editor:not(.is-line) .show-page {
+  display: none;
+}
+.editor-save {
+  min-height: 38px;
+  padding: 8px 14px;
+}
+
+/* Lecture et déplacement */
+.editor-transport {
+  flex: none;
+  padding: 6px 10px 4px;
+  border-bottom: 1px solid var(--bd);
+  background: var(--bg);
+}
+.transport-buttons {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.transport-buttons::-webkit-scrollbar {
+  display: none;
+}
+.transport-buttons button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 6px;
+  border-radius: 10px;
+  font-size: var(--fs-l, 15px);
+}
+.transport-buttons button:disabled {
+  opacity: 0.35;
+}
+.transport-buttons .loop.on {
+  border-color: var(--play);
+  background: var(--play);
+  color: #fff;
+}
+.transport-buttons .separator {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  margin: 0 2px;
+  background: var(--bd);
+}
+.transport-buttons .step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+}
+.transport-buttons .step small {
+  margin-top: 1px;
+  color: var(--mut);
+  font-size: 9px;
+  font-weight: 600;
+}
+.transport-tempo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.transport-tempo .play-start {
+  flex: none;
+  max-width: 52%;
+  overflow: hidden;
+  font-size: var(--fs-s, 12.5px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.transport-tempo label {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: var(--fs-m, 13.5px);
+}
+.transport-tempo .bv {
+  min-width: 26px;
+}
+.transport-tempo input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Partition */
+.editor-score {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 8px 10px;
+  overflow: auto;
+}
+.editor-score.is-frozen {
+  flex: none;
+  height: var(--height);
+}
+/* Papier blanc, même en mode sombre. */
+.editor-paper-card {
+  min-width: 0;
+  padding: 6px;
+  overflow: hidden;
+  border-color: #d9d2c7;
+  background: #fff !important;
+  color: #000;
+  color-scheme: light;
+  --bg: #fff;
+  --fg: #000;
+  --card: #fff;
+  --mut: #6b6259;
+  --bd: #d9d2c7;
+  --ac: #b94f0b;
+  --act: #9a420a;
+  --play: #1e6fd9;
+  --on: #fff;
+  --danger: #b3261e;
+}
+.editor-paper {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.editor-paper .hl,
+.editor-paper .hl * {
+  fill: #1a8f3c !important;
+  stroke: #1a8f3c !important;
+}
+.score-editor.is-line .editor-paper {
+  width: 100%;
+  max-width: calc(100vw - 34px);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.editor-message {
+  margin: 6px 2px;
+  font-size: var(--fs-m, 13.5px);
+}
+.editor-message.is-warning {
+  color: #c0392b;
+}
+.wrong-bar {
+  margin: 6px 0 0;
+}
+.wrong-bar button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 8px 11px;
+  text-align: left;
+}
+.wrong-bars-help {
+  margin: 8px 0 0;
+}
+.edit-text {
+  flex: none;
+  padding: 8px 12px;
+}
+
+/* Texte ABC */
+.abc-text {
+  position: fixed;
+  inset: 0;
+  z-index: 420;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: calc(8px + var(--st)) 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+  color: var(--fg);
+}
+.abc-text-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.abc-text-buttons > b {
+  flex: 1 1 auto;
+}
+.abc-text-buttons > button {
+  flex: none;
+  min-width: 40px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+}
+.abc-text > textarea {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border-radius: 12px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--size);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-all;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.abc-text > p {
+  margin: 0 2px;
+  font-size: var(--fs-s, 12.5px);
+}

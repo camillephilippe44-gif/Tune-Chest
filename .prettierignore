@@ -8,6 +8,7 @@
 !src/js/features/catalog/**
 !src/js/features/diagrams/**
 !src/js/features/free-sheet/**
+!src/js/features/scores/**
 !src/js/features/fresh-page/**
 !src/js/features/friends/**
 !src/js/features/help/**
@@ -34,6 +35,7 @@
 !tests/unit/diagrams.test.mjs
 !tests/unit/fresh-page.test.mjs
 !tests/unit/free-sheet.test.mjs
+!tests/unit/scores.test.mjs
 !tests/unit/friends.test.mjs
 !tests/unit/help.test.mjs
 !tests/unit/import.test.mjs

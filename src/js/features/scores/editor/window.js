@@ -1,0 +1,190 @@
+/** Fenêtre de l'éditeur de partition. */
+import { confirmAction, findTune, notify, saveData, stopPlayback } from "../../../shared/legacy.js";
+import { deleteDraft, redrawTunes, saveDraft } from "../../../shared/legacy-scores.js";
+import { isTablatureOnly, recomputeStats } from "../../../shared/legacy-tune.js";
+import { readSettingText } from "../../../shared/storage.js";
+import { hasNotes } from "./abc/lines.js";
+import { findNoteIndex, selectNote } from "./abc/score.js";
+import { createActions, readCopiedNotes } from "./actions.js";
+import { watchGestures } from "./gestures/index.js";
+import { centerNote } from "./gestures/line-scroll.js";
+import { createNoteInput } from "./note-input.js";
+import { createPlayer, setUpTempo } from "./playback.js";
+import { createSession } from "./session.js";
+import { watchKeyboard } from "./shortcuts/keyboard.js";
+import { createSpeaker } from "./speaker.js";
+import { render } from "./templates.js";
+import { showCheck } from "./tools/check-view.js";
+import { fillFretboard, fillPiano, getStrings } from "./tools/instruments.js";
+import { createPanels } from "./tools/panels.js";
+import { showScale } from "./tools/scale-view.js";
+import { refreshToolbar } from "./tools/toolbar.js";
+
+const VIEW_KEY = "tc_fxview";
+const LOOP_KEY = "tc_fxloop";
+const EIGHTH = [1, 8];
+const HELP = {
+  score:
+    "Touche une note pour la sélectionner. Fais-la glisser : vers le haut ou le bas pour changer " +
+    "la hauteur, à gauche ou à droite pour la déplacer.",
+  tablature:
+    "Touche un chiffre pour choisir la note, puis une case du manche (TAB) en bas pour la " +
+    "changer (✏️ Remplacer) ou en ajouter une (＋ Ajouter).",
+  empty:
+    "Partition vide : choisis une durée, puis joue les notes sur le clavier 🎹. Les barres de " +
+    "mesure se placent toutes seules.",
+};
+
+/**
+ * Corrige la partition d'un morceau, ou écrit une nouvelle partition si `options` est donné :
+ * `{ title, abc, blank: partition vide permise, dk: sorte de brouillon, resume: brouillon repris,
+ * tid: morceau du brouillon, onSave(abc) }`.
+ */
+export function openScoreEditor(tuneId, options = null) {
+  const tune = options || findTune(tuneId);
+  if (!tune || (!tune.abc && !options?.blank)) {
+    notify("Ce morceau n’a pas de partition à corriger.");
+    return;
+  }
+  stopPlayback();
+  const strings = getStrings();
+  const refs = createWindow(tune, strings);
+  const settings = {
+    length: EIGHTH,
+    inputMode: "add",
+    isLooping: readSettingText(LOOP_KEY) !== "0",
+    copied: readCopiedNotes(),
+  };
+  const speaker = createSpeaker();
+
+  function say(message, isWarning = false) {
+    refs.message.textContent = message;
+    refs.message.classList.toggle("is-warning", isWarning);
+  }
+  const refresh = () => {
+    refreshToolbar(session, refs, settings);
+    showScale(session.score, refs, strings);
+  };
+  const session = createSession({
+    abc: tune.abc.replace(/\r/g, ""),
+    isChanged: options?.dk === "rec" || Boolean(options?.resume),
+    paper: refs.paper,
+    speaker,
+    say,
+    refresh,
+    onTouch: (element) => gestures.touch(element),
+    onDraw() {
+      const { notes, selection } = session.score;
+      showCheck(refs.check, session.score, goToNote);
+      if (session.isLine && selection) {
+        centerNote(refs.paper, notes[findNoteIndex(notes, selection.start)]);
+      }
+      if (session.isChanged) saveDraft(describeDraft(tuneId, tune, options, session.score.abc));
+    },
+  });
+  session.isLine = readSettingText(VIEW_KEY) === "line";
+  const gestures = watchGestures(session, refs, { say, speaker });
+  const noteInput = createNoteInput(session, speaker, settings);
+  const panels = createPanels(refs, settings);
+
+  function goToNote({ start }) {
+    const note = session.score.notes.find((candidate) => candidate.start === start);
+    session.apply({ selection: selectNote(note), isHeard: true });
+    refs.paper.scrollIntoView({ block: "nearest" });
+  }
+
+  function leave() {
+    deleteDraft();
+    stopPlayback();
+    speaker.close();
+    gestures.stop();
+    stopKeyboard();
+    document.removeEventListener("visibilitychange", wakeUp);
+    refs.editor.remove();
+  }
+  async function close() {
+    const question =
+      "Attention : si tu quittes, les modifications non enregistrées seront perdues. " +
+      "Quitter quand même ?";
+    if (!session.isChanged || (await confirmAction(question))) leave();
+  }
+  function save() {
+    const { abc } = session.score;
+    leave();
+    if (options) options.onSave(abc);
+    else saveTune(tune, abc);
+  }
+  /** iOS coupe le son quand l'appli passe en arrière-plan : il est rouvert à la note suivante. */
+  function wakeUp() {
+    if (!document.hidden) speaker.close();
+  }
+
+  const actions = createActions(session, refs, {
+    settings,
+    refresh,
+    say,
+    togglePlay: createPlayer(session, refs, { say }),
+    ...panels,
+    save,
+    close,
+  });
+  refs.editor.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-action]");
+    if (button) actions[button.dataset.action](button.dataset.value);
+  });
+  for (const select of [refs.key, refs.meter]) {
+    select.addEventListener("change", () => actions.setField(select.dataset.field, select.value));
+  }
+  refs.piano.addEventListener("click", noteInput.touch);
+  refs.fretboard?.addEventListener("click", noteInput.touch);
+  const stopKeyboard = watchKeyboard(session, refs.editor, noteInput);
+  document.addEventListener("visibilitychange", wakeUp);
+
+  setUpTempo(refs);
+  say(isTablatureOnly() ? HELP.tablature : HELP.score);
+  panels.showFirstPanel({
+    isEmpty: Boolean(options?.blank) && !hasNotes(session.score.abc),
+    isTablature: isTablatureOnly(),
+  });
+  session.draw();
+  if (options?.blank && !session.score.notes.length) say(HELP.empty);
+}
+
+function createWindow(tune, strings) {
+  const { content, refs } = render("score-editor");
+  const dock = render("editor-tools");
+  Object.assign(refs, dock.refs);
+  const names = ["notes", "selection", "pitch", "ornaments", "bars", "piano"];
+  if (strings) names.push("fretboard");
+  else refs.fretboardTab.remove();
+  for (const name of names) {
+    const panel = render(`panel-${name}`);
+    Object.assign(refs, panel.refs);
+    refs.panels.append(panel.content);
+  }
+  refs.title.textContent = tune.title;
+  // L'annotation au stylet (js/legacy/09-stylet-accords.js) est rangée avec le morceau.
+  if (tune.id != null) refs.editor.dataset.tid = tune.id;
+  else refs.annotate.remove();
+  fillPiano(refs.piano);
+  if (strings) fillFretboard(refs.fretboard, strings);
+  refs.editor.append(dock.content);
+  document.body.append(content);
+  return refs;
+}
+
+const describeDraft = (tuneId, { title }, options, abc) => ({
+  k: options ? options.dk || "new" : "tune",
+  tid: options ? (options.tid ?? null) : String(tuneId),
+  title,
+  abc,
+  ts: Date.now(),
+});
+
+function saveTune(tune, abc) {
+  tune.abc = abc;
+  recomputeStats(tune);
+  saveData();
+  redrawTunes();
+  notify("Partition corrigée.");
+}

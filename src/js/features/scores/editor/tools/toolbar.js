@@ -1,0 +1,62 @@
+/** Boutons de l'éditeur : lesquels sont actifs, et ce qu'ils montrent. */
+import { getUnit, simplify, toFraction } from "../abc/lengths.js";
+import { isPlainNote, isRest } from "../abc/notes.js";
+import { getBarNumber, getSelectedIndex, readSelectedNote } from "../abc/score.js";
+import { describeSelectedNote } from "./selected-note.js";
+
+/** Conditions des boutons marqués `data-need`. */
+const NEEDS = {
+  /** Une ou plusieurs notes choisies. */
+  selection: (note, selection) => Boolean(selection),
+  /** Une seule : note, silence ou accord. */
+  element: (note) => Boolean(note),
+  /** Une seule note, ni silence ni accord. */
+  note: (note) => isPlainNote(note),
+  /** Note ou accord : ce qui a une hauteur. */
+  pitch: (note) => Boolean(note) && !isRest(note),
+};
+
+/** `settings` : `{ length, isLooping, copied }`. */
+export function refreshToolbar(session, refs, settings) {
+  const { score, history } = session;
+  const note = readSelectedNote(score);
+  for (const button of refs.editor.querySelectorAll("[data-need]")) {
+    button.disabled = !NEEDS[button.dataset.need](note, score.selection);
+  }
+  refs.selectedNote.replaceChildren(...describeSelectedNote(score));
+  refs.undo.disabled = !history.canUndo;
+  refs.redo.disabled = !history.canRedo;
+  refs.extend.classList.toggle("p", session.isExtending);
+  refs.loop.classList.toggle("on", settings.isLooping);
+  refs.copied.textContent = settings.copied
+    ? `Copié : ${settings.copied.n} note(s)`
+    : "Rien de copié pour l’instant.";
+  const index = getSelectedIndex(score);
+  refs.playStart.textContent =
+    index < 0 ? "▶ part du début" : `▶ part de la mesure ${getBarNumber(score, index)}`;
+  refs.view.title = session.isLine
+    ? "Afficher la page entière"
+    : "Afficher sur une seule ligne qui défile";
+  refs.editor.classList.toggle("is-line", session.isLine);
+  showLength(score, refs, note, settings.length);
+  showField(refs.key, score.abc);
+  showField(refs.meter, score.abc);
+}
+
+/** Durée de la note choisie, sans son point ; sinon, celle des prochaines notes. */
+function showLength({ abc }, refs, note, currentLength) {
+  let [numerator, denominator] = note ? toFraction(note.length, getUnit(abc)) : currentLength;
+  if (note && numerator % 3 === 0) numerator = (numerator / 3) * 2;
+  const shown = simplify([numerator, denominator]).join("/");
+  for (const button of refs.editor.querySelectorAll('[data-action="setLength"]')) {
+    button.classList.toggle("on", button.dataset.value === shown);
+  }
+}
+
+/** Tonalité ou chiffrage écrit dans la partition ; il est ajouté à la liste s'il n'y est pas. */
+function showField(select, abc) {
+  const value = new RegExp(`^${select.dataset.field}:\\s*([^\\s%]+)`, "m").exec(abc)?.[1];
+  if (!value) return;
+  if (![...select.options].some((option) => option.value === value)) select.add(new Option(value));
+  select.value = value;
+}

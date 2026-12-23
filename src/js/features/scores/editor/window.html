@@ -1,0 +1,168 @@
+<!-- Fenêtre de l'éditeur de partition. -->
+<template id="score-editor">
+  <div class="overlay score-editor" data-ref="editor">
+    <header class="editor-head">
+      <div class="editor-title">
+        <b data-ref="title"></b>
+        <div class="mut" data-ref="keys"></div>
+      </div>
+      <button
+        class="editor-view"
+        data-action="toggleView"
+        data-ref="view"
+        aria-label="Changer l’affichage"
+      >
+        <svg
+          class="line-icon show-line"
+          width="30"
+          height="22"
+          viewBox="0 0 30 22"
+          aria-hidden="true"
+        >
+          <path d="M2 8h26M2 11h26M2 14h26" />
+          <path d="M24 5l4 6-4 6" /></svg
+        ><svg
+          class="line-icon show-page"
+          width="26"
+          height="22"
+          viewBox="0 0 26 22"
+          aria-hidden="true"
+        >
+          <rect x="3" y="4" width="20" height="14" rx="2" />
+          <path d="M7 9h12M7 13h12" />
+        </svg>
+      </button>
+      <button class="p editor-save" data-action="save">Enregistrer</button>
+      <button class="xb" data-action="close" aria-label="Fermer" title="Fermer (Échap)">✕</button>
+    </header>
+    <div class="editor-transport">
+      <div class="transport-buttons">
+        <button
+          class="p tg"
+          data-action="playSelection"
+          data-ref="playSelection"
+          data-l="▶"
+          title="Lire depuis la note sélectionnée (ou depuis le début)"
+          aria-label="Lire"
+        >
+          ▶
+        </button>
+        <button
+          class="tg"
+          data-action="playAll"
+          data-ref="playAll"
+          data-l="⏮︎"
+          title="Lire depuis le début"
+          aria-label="Lire depuis le début"
+        >
+          ⏮︎
+        </button>
+        <button
+          class="loop"
+          data-action="toggleLoop"
+          data-ref="loop"
+          title="Lecture en boucle (revient au début à la fin)"
+          aria-label="Lecture en boucle"
+        >
+          🔁
+        </button>
+        <span class="separator"></span>
+        <button
+          data-action="selectNextBar"
+          data-value="-1"
+          aria-label="Mesure précédente"
+          title="Mesure précédente"
+        >
+          <span class="step">
+            «
+            <small>mes.</small>
+          </span>
+        </button>
+        <button
+          data-action="selectNextNote"
+          data-value="-1"
+          aria-label="Note précédente"
+          title="Note précédente"
+        >
+          <span class="step">
+            ‹
+            <small>note</small>
+          </span>
+        </button>
+        <button
+          data-action="selectNextNote"
+          data-value="1"
+          aria-label="Note suivante"
+          title="Note suivante"
+        >
+          <span class="step">
+            ›
+            <small>note</small>
+          </span>
+        </button>
+        <button
+          data-action="selectNextBar"
+          data-value="1"
+          aria-label="Mesure suivante"
+          title="Mesure suivante"
+        >
+          <span class="step">
+            »
+            <small>mes.</small>
+          </span>
+        </button>
+        <span class="separator"></span>
+        <button
+          data-action="deleteSelection"
+          data-need="selection"
+          aria-label="Supprimer la sélection"
+          title="Supprimer la sélection"
+        >
+          <svg class="line-icon" width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
+            <path d="M8 4h15v14H8l-6-7z" />
+            <path d="M12 8l6 6M18 8l-6 6" />
+          </svg>
+        </button>
+        <button
+          data-ref="annotate"
+          data-annotate-score
+          title="Annoter au stylet (activer / désactiver)"
+          aria-label="Annoter"
+        >
+          ✍️
+        </button>
+      </div>
+      <div class="transport-tempo">
+        <span class="mut play-start" data-ref="playStart"></span>
+        <label class="mut" title="Tempo">
+          ♩
+          <b class="bv" data-ref="tempoText"></b>
+          <input type="range" data-ref="tempo" min="40" max="300" />
+        </label>
+      </div>
+    </div>
+    <div class="editor-score" data-ref="scroller">
+      <div class="card editor-paper-card"><div class="editor-paper" data-ref="paper"></div></div>
+      <p class="mut editor-message" data-ref="message"></p>
+      <div data-ref="check"></div>
+      <div class="row">
+        <button class="edit-text" data-action="editText">📝 Modifier le texte ABC</button>
+      </div>
+    </div>
+  </div>
+</template>
+<template id="wrong-bars">
+  <div class="card">
+    <b data-ref="count"></b>
+    <div data-ref="bars"></div>
+    <p class="mut wrong-bars-help">
+      Touche une ligne pour aller à la mesure. Une première mesure plus courte (levée) est acceptée.
+    </p>
+  </div>
+</template>
+<template id="wrong-bar">
+  <div class="row wrong-bar"><button data-ref="button"></button></div>
+</template>
+<template id="right-bars">
+  <p class="mut editor-message">✓ Toutes les mesures ont la bonne durée.</p>
+</template>

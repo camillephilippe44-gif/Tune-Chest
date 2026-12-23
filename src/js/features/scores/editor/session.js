@@ -1,0 +1,127 @@
+/**
+ * Partition ouverte dans l'éditeur : texte, sélection, historique. Les opérations
+ * (`operations/`) reçoivent `session.score` et rendent ce qui change :
+ *
+ * - `abc` : nouveau texte (absent : rien n'est écrit dans l'historique) ;
+ * - `selection` : nouvelle sélection ; `selectNotes` : première et dernière notes à choisir ;
+ * - `followUps` : opérations à enchaîner sur le résultat, dans la même étape d'historique ;
+ * - `message`, `isWarning` : phrase montrée à la personne ; `isHeard` : jouer la note choisie.
+ */
+import { stopPlayback } from "../../../shared/legacy.js";
+import { drawScore, showNormal, showSelected } from "./drawing.js";
+import { createHistory } from "./history.js";
+import { findNoteIndex, listSelectedNotes, selectNote, selectRange } from "./abc/score.js";
+
+const EMPTY_DRAWING = { visual: null, notes: [], bars: [], meter: null, signature: {} };
+
+export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw, refresh, say }) {
+  const history = createHistory();
+  const score = { abc, selection: null, ...EMPTY_DRAWING };
+  const session = {
+    score,
+    history,
+    isChanged,
+    isLine: false,
+    /** Vrai quand la prochaine note touchée doit étendre la sélection. */
+    isExtending: false,
+    apply,
+    draw,
+    hold,
+    hear,
+    undo: () => restore(history.undo(getState())),
+    redo: () => restore(history.redo(getState())),
+  };
+  return session;
+
+  function getState() {
+    return { abc: score.abc, selection: score.selection };
+  }
+  function restore(state) {
+    if (!state) return;
+    Object.assign(score, state);
+    say("");
+    draw();
+  }
+
+  function draw() {
+    stopPlayback();
+    try {
+      Object.assign(score, drawScore(paper, score.abc, { isLine: session.isLine, onTouch }));
+    } catch (error) {
+      say(`ABC invalide : ${error.message}`, true);
+      return;
+    }
+    score.selection = adjustSelection();
+    onDraw();
+    refresh();
+  }
+
+  /** Cale la sélection sur les notes dessinées, et la montre en bleu. */
+  function adjustSelection() {
+    const { notes, selection } = score;
+    if (!selection) return null;
+    if (selection.isRange) {
+      const selected = listSelectedNotes(score);
+      selected.forEach(showSelected);
+      return selected.length ? selection : null;
+    }
+    const note = notes[findNoteIndex(notes, selection.start)];
+    if (!note) return null;
+    showSelected(note);
+    return selectNote(note);
+  }
+
+  /**
+   * Choisit une note tenue sous le doigt sans rien redessiner : l'iPhone perd le doigt si le dessin
+   * touché est remplacé.
+   */
+  function hold(note) {
+    if (score.selection) listSelectedNotes(score).forEach(showNormal);
+    score.selection = selectNote(note);
+    showSelected(note);
+    refresh();
+  }
+
+  /** Applique le résultat d'une opération ; `isSilent` : sans jouer la note. */
+  function apply(result, { isSilent = false } = {}) {
+    if (!result) return;
+    const isEdited = result.abc != null;
+    const isMoved = isEdited || "selection" in result;
+    let message = result.message ?? "";
+    if (isEdited) {
+      history.remember(getState());
+      session.isChanged = true;
+    }
+    if (isMoved) {
+      session.isExtending = false;
+      update(result);
+    }
+    for (const followUp of result.followUps || []) {
+      const next = followUp(score);
+      if (!next) continue;
+      update(next);
+      if (next.message) message += ` ${next.message}`;
+    }
+    if (result.selectNotes) {
+      score.selection = selectRange(score.notes, ...result.selectNotes);
+      draw();
+    }
+    if (isEdited || result.message != null) say(message, result.isWarning);
+    if (result.isHeard && !isSilent) hear();
+  }
+
+  function update({ abc: changed = score.abc, selection = score.selection }) {
+    score.abc = changed;
+    score.selection = selection;
+    draw();
+  }
+
+  /** Joue une note ; sans argument, celle qui est choisie. */
+  function hear(note = findSelected()) {
+    if (note) speaker.play(note.pitches);
+  }
+  function findSelected() {
+    const { notes, selection } = score;
+    return selection ? notes[findNoteIndex(notes, selection.start)] : null;
+  }
+}

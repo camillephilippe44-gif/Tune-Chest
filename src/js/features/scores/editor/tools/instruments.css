@@ -1,0 +1,235 @@
+/* Éditeur de partition : clavier de piano et manche. */
+.input-mode {
+  margin: 2px 0 6px;
+  box-shadow: none;
+}
+.instrument-help {
+  margin-top: 4px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+/* Piano */
+.piano-scroll,
+.fretboard-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.piano-scroll {
+  border-radius: 8px;
+}
+.piano {
+  position: relative;
+  width: calc(var(--count) * 42px);
+  height: 122px;
+}
+.piano button {
+  position: absolute;
+  top: 0;
+}
+.piano .white-key {
+  left: calc(var(--position) * 42px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 41px;
+  height: 120px;
+  padding: 0 0 6px;
+  border: 1px solid #999;
+  border-radius: 0 0 7px 7px;
+  background: #fff;
+  color: #555;
+  font-size: 10.5px;
+}
+.piano .black-key {
+  left: calc(var(--position) * 42px - 13px);
+  z-index: 2;
+  width: 26px;
+  height: 74px;
+  padding: 0;
+  border: 1px solid #000;
+  border-radius: 0 0 5px 5px;
+  background: #222;
+}
+.piano .white-key.in-scale {
+  background: #fff3e6;
+}
+.piano .black-key.in-scale {
+  background: #3a2a1c;
+}
+.piano .in-scale::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ac);
+  transform: translateX(-50%);
+}
+.piano .white-key.in-scale::after {
+  bottom: 24px;
+}
+.piano .black-key.in-scale::after {
+  bottom: 7px;
+}
+.piano .is-tonic::after {
+  width: 11px;
+  height: 11px;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 3.5px var(--ac);
+}
+.piano button.hit {
+  background: var(--ac);
+  color: #fff;
+}
+
+/* Manche : une colonne pour le nom de la corde, une pour la corde à vide, puis 12 cases */
+.fretboard-scroll {
+  padding: 2px 0;
+}
+.fretboard {
+  --string-height: 36px;
+  position: relative;
+  display: grid;
+  grid-template-columns:
+    22px 30px 52fr 49.1fr 46.3fr 43.7fr 41.3fr 39fr 36.8fr 34.7fr 32.8fr 30.9fr 29.2fr
+    27.6fr;
+  grid-template-rows: repeat(var(--strings), var(--string-height)) 16px;
+  min-width: 470px;
+}
+.fretboard.has-many-strings {
+  --string-height: 30px;
+}
+.fretboard-wood,
+.fretboard-nut,
+.fret,
+.fret-marker {
+  grid-row: 1 / calc(var(--strings) + 1);
+}
+.fretboard-wood {
+  grid-column: 2 / -1;
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.18)),
+    repeating-linear-gradient(90deg, #5a3520 0 3px, #4e2d1a 3px 7px, #62391f 7px 9px), #5a3520;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.fretboard-nut {
+  grid-column: 2;
+  z-index: 1;
+  border-right: 7px solid #efe7d2;
+  box-shadow: 1px 0 0 rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+.fret,
+.fret-marker,
+.fret-number {
+  grid-column: calc(var(--fret) + 2);
+}
+.fret {
+  z-index: 1;
+  border-right: 3px solid #cfd3d6;
+  box-shadow: 1px 0 0 rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.fret-marker {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 34%;
+  pointer-events: none;
+}
+.fret-marker i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fbfaf7, #cfc9d6 60%, #b9c6c9);
+  opacity: 0.8;
+}
+.fret-number {
+  grid-row: calc(var(--strings) + 1);
+  color: var(--mut);
+  font-size: 10.5px;
+  line-height: 16px;
+  text-align: center;
+}
+.string-name {
+  grid-row: var(--string);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Une case : un morceau de corde, et une pastille si la note est dans la gamme */
+.fretboard button {
+  all: unset;
+  position: relative;
+  z-index: 2;
+  grid-column: calc(var(--fret) + 2);
+  grid-row: var(--string);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.fretboard button::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: var(--thickness);
+  background: linear-gradient(180deg, #f4f1ea, #a9a49a);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+  transform: translateY(-50%);
+}
+.fretboard button::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.fretboard button.in-scale::after {
+  width: 8px;
+  height: 8px;
+  background: #f08a3c;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.35);
+}
+.fretboard button.is-tonic::after {
+  width: 10px;
+  height: 10px;
+  box-shadow:
+    0 0 0 2px #ffd9b0,
+    0 0 0 3px rgba(0, 0, 0, 0.35);
+}
+.fretboard button.current::after,
+.fretboard button.hit::after {
+  content: attr(data-name);
+  box-sizing: border-box;
+  width: auto;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 4px;
+  border-radius: 13px;
+  background: var(--ac);
+  color: #fff;
+  font:
+    700 11px/26px system-ui,
+    sans-serif;
+  text-align: center;
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.5),
+    0 0 0 2px #fff;
+}
+.fretboard button:focus-visible::after {
+  box-shadow: 0 0 0 3px #fff;
+}

@@ -46,7 +46,7 @@ const G=isT?TLS():isC?CMS():isA?ADDG:null,cur=tab==="ses"||tab==="off"?"agd":tab
 document.addEventListener("click",()=>{LC=Date.now()},true);
 document.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch"||!e.isPrimary){D=null;return}D={x:e.clientX,y:e.clientY,t:Date.now(),el:e.target}},true);
 document.addEventListener("pointercancel",()=>{D=null},true);
-document.addEventListener("pointerup",e=>{const d=D;D=null;if(!d||e.pointerType!=="touch")return;const up=Date.now();if(up-d.t>600||Math.hypot(e.clientX-d.x,e.clientY-d.y)>10)return;const el=d.el;if(!el||!el.isConnected||(el.closest&&el.closest("input,textarea,select,label,[contenteditable],#fxmod svg,#fxpaper")))return;
+document.addEventListener("pointerup",e=>{const d=D;D=null;if(!d||e.pointerType!=="touch")return;const up=Date.now();if(up-d.t>600||Math.hypot(e.clientX-d.x,e.clientY-d.y)>10)return;const el=d.el;if(!el||!el.isConnected||(el.closest&&el.closest("input,textarea,select,label,[contenteditable],.score-editor svg,.editor-paper")))return;
 setTimeout(()=>{if(LC>=d.t||SC>=d.t||!el.isConnected)return;LC=Date.now();try{if(typeof el.click==="function")el.click();else el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))}catch(x){}},380)},true)})();
 /* après connexion : proposer de charger la base The Session */
 async function tsOffer(){try{const m=dbMeta();if(m&&m.t&&Date.now()-m.t<30*864e5)return;if(!navigator.onLine||document.getElementById("tsofr"))return}catch(e){return}

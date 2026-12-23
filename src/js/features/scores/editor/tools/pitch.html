@@ -1,0 +1,183 @@
+<!-- Panneaux « Hauteur » et « Ornements ». -->
+<template id="panel-pitch">
+  <div class="tool-grid" data-panel="pitch">
+    <button
+      data-action="moveNote"
+      data-value="1"
+      data-need="pitch"
+      aria-label="Monter d’un degré"
+      title="Monter d’un degré"
+    >
+      <svg class="line-icon" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+        <path d="M11 18V4M5 10l6-6 6 6" />
+      </svg>
+    </button>
+    <button
+      data-action="moveNote"
+      data-value="-1"
+      data-need="pitch"
+      aria-label="Descendre d’un degré"
+      title="Descendre d’un degré"
+    >
+      <svg class="line-icon" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+        <path d="M11 4v14M5 12l6 6 6-6" />
+      </svg>
+    </button>
+    <button
+      data-action="moveNote"
+      data-value="7"
+      data-need="pitch"
+      aria-label="Monter d’une octave"
+      title="Monter d’une octave"
+    >
+      <span class="glyph is-small">
+        8
+        <sup>va</sup>
+        ↑
+      </span>
+    </button>
+    <button
+      data-action="moveNote"
+      data-value="-7"
+      data-need="pitch"
+      aria-label="Descendre d’une octave"
+      title="Descendre d’une octave"
+    >
+      <span class="glyph is-small">
+        8
+        <sup>vb</sup>
+        ↓
+      </span>
+    </button>
+    <button
+      data-action="setAccidental"
+      data-value="^"
+      data-need="note"
+      aria-label="Dièse"
+      title="Dièse"
+    >
+      <span class="glyph is-huge">♯</span>
+    </button>
+    <button
+      data-action="setAccidental"
+      data-value="_"
+      data-need="note"
+      aria-label="Bémol"
+      title="Bémol"
+    >
+      <span class="glyph is-huge">♭</span>
+    </button>
+    <button
+      data-action="setAccidental"
+      data-value="="
+      data-need="note"
+      aria-label="Bécarre"
+      title="Bécarre"
+    >
+      <span class="glyph is-huge">♮</span>
+    </button>
+    <button
+      data-action="setAccidental"
+      data-value=""
+      data-need="note"
+      aria-label="Revenir à l’armure (enlever l’altération)"
+      title="Revenir à l’armure (enlever l’altération)"
+    >
+      <span class="glyph is-large">♯̸</span>
+    </button>
+  </div>
+</template>
+<template id="panel-ornaments">
+  <div class="tool-grid" data-panel="ornaments">
+    <button data-action="toggleRoll" data-need="note" aria-label="Roll" title="Roll">
+      <span class="glyph is-huge">~</span>
+    </button>
+    <button
+      data-action="toggleMark"
+      data-value="shortRoll"
+      data-need="note"
+      aria-label="Short roll"
+      title="Short roll"
+    >
+      <svg class="line-icon" width="16" height="18" viewBox="-1 -1 11 13" aria-hidden="true">
+        <path d="M0,11 L0,3 Q0,0 2.25,0 Q4.5,0 4.5,3 L4.5,8 Q4.5,11 6.75,11 Q9,11 9,8 L9,0" />
+      </svg>
+    </button>
+    <button
+      data-action="toggleMark"
+      data-value="downRoll"
+      data-need="note"
+      aria-label="Down roll"
+      title="Down roll"
+    >
+      <svg class="line-icon" width="16" height="18" viewBox="-1 -1 11 13" aria-hidden="true">
+        <path d="M0,11 L0,0 L4.5,0 L4.5,11 L9,11 L9,0" />
+      </svg>
+    </button>
+    <button
+      data-action="toggleGrace"
+      data-value="cut"
+      data-need="note"
+      aria-label="Cut (note d’agrément au-dessus)"
+      title="Cut (note d’agrément au-dessus)"
+    >
+      <svg class="line-icon" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <ellipse cx="9" cy="8" rx="2.8" ry="2" transform="rotate(-20 9 8)" fill="currentColor" />
+        <line x1="11.6" y1="7.5" x2="11.6" y2="1" />
+        <path d="M8 6l6-4" />
+        <ellipse
+          cx="17"
+          cy="20"
+          rx="4.6"
+          ry="3.3"
+          transform="rotate(-20 17 20)"
+          fill="currentColor"
+        />
+      </svg>
+    </button>
+    <button
+      data-action="toggleGrace"
+      data-value="tap"
+      data-need="note"
+      aria-label="Tap / strike (note d’agrément en dessous)"
+      title="Tap / strike (note d’agrément en dessous)"
+    >
+      <svg class="line-icon" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <ellipse
+          cx="17"
+          cy="11"
+          rx="4.6"
+          ry="3.3"
+          transform="rotate(-20 17 11)"
+          fill="currentColor"
+        />
+        <ellipse cx="7" cy="21" rx="2.8" ry="2" transform="rotate(-20 7 21)" fill="currentColor" />
+        <line x1="9.6" y1="20.5" x2="9.6" y2="14" />
+        <path d="M6 19l6-4" />
+      </svg>
+    </button>
+    <button
+      data-action="toggleMark"
+      data-value="trill"
+      data-need="note"
+      aria-label="Trille"
+      title="Trille"
+    >
+      <span class="glyph is-medium"><i>tr</i></span>
+    </button>
+    <button data-action="toggleTriplet" data-need="element" aria-label="Triplet" title="Triplet">
+      <span class="glyph is-large">³</span>
+    </button>
+    <button
+      data-action="toggleMark"
+      data-value="staccato"
+      data-need="note"
+      aria-label="Staccato"
+      title="Staccato"
+    >
+      <svg class="line-icon" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+        <circle cx="11" cy="11" r="2.4" fill="currentColor" stroke="none" />
+      </svg>
+    </button>
+  </div>
+</template>

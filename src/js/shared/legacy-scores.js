@@ -1,0 +1,48 @@
+/** Pont vers l'ancien code : dessin et lecture d'une partition (js/legacy/01, 03, 07 et 10). */
+/* global RAbc, TABK, TABS_I, tabOpt, tabAbc, mkDur, prep, play, gAccEvs, scAbc, abcNoCh, vAbc */
+/* global drSave, drDel, pzAttach, awkSync, kbTyping, list */
+import { getPlayableAbc } from "./legacy-tune.js";
+
+const FROM_START = 0;
+const LOOP = -1;
+const ONCE = 1;
+const THREE_TIMES = 3;
+
+/** Dessine la partition et rend l'objet d'abcjs. Lève une erreur si le texte est illisible. */
+export const drawAbc = (element, abc, options) => RAbc(element, abc, options)[0];
+
+// Tablature choisie dans les réglages
+export const getTabInstrument = () => (TABS_I[TABK()] ? TABK() : null);
+export const getTablatureOptions = () => tabOpt();
+export const addBoxTablature = (abc) => tabAbc(abc);
+
+/** Fonction à appeler sur chaque note, dans l'ordre : sa durée en rondes, triolets compris. */
+export const createLengthReader = () => mkDur();
+
+/** Accords écrits, ou ceux de la grille du morceau ; ou aucun accord. */
+export const getShownAbc = (tune, { hasChords }) => (hasChords ? scAbc(tune) : abcNoCh(vAbc(tune)));
+
+// Lecture
+export function preparePlayback(visual) {
+  prep(visual);
+}
+/** Moment d'un évènement de lecture, dans l'unité attendue par `play`. */
+export const toPlaybackTime = (visual, milliseconds) =>
+  visual._mpw ? milliseconds / visual._mpw : FROM_START;
+export const playFrom = (abc, visual, time, isLoop) =>
+  play([abc], visual, time, null, isLoop ? LOOP : ONCE);
+/** Joue le morceau avec son accompagnement, et montre la note jouée sur la partition. */
+export function playWithScore(tune, visual, time = FROM_START) {
+  const abc = getPlayableAbc(tune);
+  play([abc], visual, time, gAccEvs(tune, abc), THREE_TIMES);
+}
+
+// Partition en cours d'écriture, proposée à la réouverture de l'appli
+export const saveDraft = (draft) => drSave(draft);
+export const deleteDraft = () => drDel();
+
+export const redrawTunes = () => list();
+/** Deux doigts pour agrandir. */
+export const enablePinchZoom = (element) => pzAttach(element);
+export const updateWakeLock = () => awkSync();
+export const isTyping = (event) => Boolean(kbTyping(event));

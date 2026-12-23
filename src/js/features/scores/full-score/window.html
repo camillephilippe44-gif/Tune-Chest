@@ -1,0 +1,81 @@
+<!-- Partition d'un morceau en plein écran. -->
+<template id="full-score">
+  <div class="overlay full-score" data-ref="window">
+    <header class="full-score-head">
+      <b data-ref="heading"></b>
+      <button class="p tg" data-ref="play" data-l="▶" title="Écouter" aria-label="Écouter">
+        ▶
+      </button>
+      <button
+        data-ref="settings"
+        title="Réglages d’affichage"
+        aria-label="Réglages d’affichage"
+        aria-expanded="false"
+      >
+        ⚙
+      </button>
+      <button class="xb" data-ref="close" aria-label="Fermer" title="Fermer (Échap)">✕</button>
+    </header>
+    <div class="full-score-body" data-ref="scroller">
+      <div class="full-score-paper clickable-score" data-ref="paper"></div>
+    </div>
+    <div class="mut full-score-awake" data-ref="awake">
+      ☀️ L’écran reste allumé tant que la partition est affichée
+    </div>
+    <div class="full-score-options" data-ref="options" hidden>
+      <div class="row">
+        <b>Réglages d’affichage</b>
+        <button class="p" type="button" data-ref="done">Terminé</button>
+      </div>
+      <div class="option-title">Mesures par ligne</div>
+      <div class="seg" role="group" aria-label="Mesures par ligne">
+        <button type="button" data-setting="mp" data-value="auto">Original</button>
+        <button type="button" data-setting="mp" data-value="1">1</button>
+        <button type="button" data-setting="mp" data-value="2">2</button>
+        <button type="button" data-setting="mp" data-value="3">3</button>
+        <button type="button" data-setting="mp" data-value="4">4</button>
+        <button type="button" data-setting="mp" data-value="6">6</button>
+        <button type="button" data-setting="mp" data-value="8">8</button>
+      </div>
+      <div class="option-title">Taille des notes</div>
+      <div class="seg" role="group" aria-label="Taille des notes">
+        <button type="button" data-setting="sz" data-value="0.8">Petite</button>
+        <button type="button" data-setting="sz" data-value="1">Normale</button>
+        <button type="button" data-setting="sz" data-value="1.25">Grande</button>
+        <button type="button" data-setting="sz" data-value="1.55">Très grande</button>
+      </div>
+      <p class="mut option-help" data-ref="reduced" hidden>
+        Les notes sont réduites pour que toutes ces mesures tiennent sur une ligne.
+      </p>
+      <div class="option-title">Espace entre les lignes</div>
+      <div class="seg" role="group" aria-label="Espace entre les lignes">
+        <button type="button" data-setting="sp" data-value="s">Serré</button>
+        <button type="button" data-setting="sp" data-value="n">Normal</button>
+        <button type="button" data-setting="sp" data-value="a">Aéré</button>
+      </div>
+      <div class="option-title">Fond</div>
+      <div class="seg" role="group" aria-label="Fond">
+        <button type="button" data-setting="bg" data-value="p">Papier blanc</button>
+        <button type="button" data-setting="bg" data-value="a">Comme l’appli</button>
+      </div>
+      <label>
+        <input type="checkbox" data-setting="hd" />
+        Titre, rythme et compositeur
+      </label>
+      <label>
+        <input type="checkbox" data-setting="ch" />
+        Accords au-dessus de la portée
+      </label>
+      <p class="mut option-help">
+        Ces réglages sont gardés pour toutes tes partitions en plein écran.
+      </p>
+      <button type="button" data-ref="reset">↺ Réglages de départ</button>
+    </div>
+  </div>
+</template>
+<template id="score-heading">
+  <span data-ref="title"></span>
+  <span class="tcc" translate="no" data-ref="composer"></span>
+  &#32;
+  <span class="mut" data-ref="key"></span>
+</template>

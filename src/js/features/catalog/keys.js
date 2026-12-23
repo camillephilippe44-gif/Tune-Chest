@@ -1,4 +1,5 @@
 /** Tonalités écrites « D maj », et tonalité propre à chaque partie. */
+import { last } from "../../shared/lists.js";
 
 export const UNKNOWN_KEY = "?";
 const DEFAULT_MODE = "maj";
@@ -17,7 +18,7 @@ export function changePartKey(partKeys, index, key) {
   const keys = Array.from({ length: Math.max(partKeys?.length || 0, index + 1) }, (_, part) =>
     part === index ? key : partKeys?.[part] || "",
   );
-  while (keys.length && !keys.at(-1)) keys.pop();
+  while (keys.length && !last(keys)) keys.pop();
   return keys.length ? keys : undefined;
 }
 

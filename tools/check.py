@@ -120,7 +120,8 @@ JS = os.path.join(R, "src", "js")
 REECRITS = sorted(os.path.dirname(f) for f in glob.glob(os.path.join(JS, "features", "*", "index.js")))
 if os.path.isdir(os.path.join(JS, "shared")): REECRITS.append(os.path.join(JS, "shared"))
 REGLES = {
-    ".js": [(r"</?[a-z][a-z0-9]*[\s>]", "HTML dans le JavaScript"), (r"\.style\b|cssText", "style dans le JavaScript")],
+    ".js": [(r"</?[a-z][a-z0-9]*[\s>]", "HTML dans le JavaScript"), (r"\.style\b|cssText", "style dans le JavaScript"),
+            (r"\.at\(|structuredClone|\.toSorted\(|\.findLast", "inconnu des anciens iPhone (voir js/shared/lists.js)")],
     ".html": [(r"\sstyle=|<style", "style dans le HTML"), (r"\son[a-z]+=|<script", "JavaScript dans le HTML")],
 }
 MAX_LIGNES, MAX_LARGEUR, defauts = 300, 100, 0
@@ -128,7 +129,11 @@ for dossier in REECRITS:
     for f in sorted(glob.glob(os.path.join(dossier, "**", "*.*"), recursive=True)):
         rel, lignes = os.path.relpath(f, R), open(f, encoding="utf-8").read().splitlines()
         if len(lignes) > MAX_LIGNES: defauts += 1; ko(f"{rel} : {len(lignes)} lignes (maximum {MAX_LIGNES}) : à découper")
+        rendu = False  # après un `return`, une `const` n'est jamais créée : écrire une `function`
         for i, l in enumerate(lignes, 1):
+            if re.match(r"\S", l): rendu = False
+            elif re.match(r"  return\b", l): rendu = True
+            elif rendu and f.endswith(".js") and re.match(r"  (const|let) ", l): defauts += 1; ko(f"{rel}:{i} : const après un return")
             if len(l) > MAX_LARGEUR + 10: defauts += 1; ko(f"{rel}:{i} : ligne de {len(l)} caractères")
             if re.match(r"\s*(//|/?\*)", l): continue  # commentaires
             for motif, probleme in REGLES.get(os.path.splitext(f)[1], []):
