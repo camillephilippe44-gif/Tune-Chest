@@ -1,0 +1,88 @@
+/**
+ * Fiches des enregistrements, partagées par le compte entre les appareils d'une personne. Le son
+ * n'y est pas : il passe directement d'un appareil à l'autre (transfer.js).
+ *
+ * Une fiche vaut `{ id, hs: appareils qui ont le son, sz: taille, u: dernier changement, … }`.
+ */
+import { getCollection, getData, saveData } from "../../../shared/legacy.js";
+import { copyData } from "../../../shared/lists.js";
+import { deviceId } from "./identity.js";
+
+/** Infos écrites par la personne : elles suivent d'un appareil à l'autre. */
+const WRITTEN_FIELDS = ["name", "ctx", "where", "who", "note", "links"];
+export const CARD_FIELDS = [...WRITTEN_FIELDS, "t", "dur", "mime", "norm"];
+
+export const listCards = () => getCollection("dicm");
+export const findCard = (id) => listCards().find((card) => card.id === id);
+export const isOnThisDevice = ({ hs: holders = [] }) => holders.includes(deviceId);
+export const listOtherHolders = ({ hs: holders = [] }) =>
+  holders.filter((holder) => holder !== deviceId);
+
+/** Met la fiche à jour après un changement fait ici. */
+export function shareCard(recording) {
+  if (updateCard(recording).hasChanged) saveData();
+}
+
+/**
+ * Rend `{ hasChanged, isOutdated }` ; `isOutdated` si un autre appareil a changé la fiche depuis :
+ * c'est alors l'enregistrement d'ici qu'il faut mettre à jour.
+ */
+export function updateCard(recording) {
+  const { card, isNew } = findOrCreateCard(recording.id);
+  const isNewHolder = !isOnThisDevice(card);
+  if (isNewHolder) card.hs = [...(card.hs || []), deviceId];
+
+  const changedAt = recording.u || recording.t || 0;
+  if ((card.u || 0) > changedAt) return { isOutdated: true, hasChanged: false };
+
+  const fields = Object.fromEntries(CARD_FIELDS.map((name) => [name, recording[name]]));
+  const values = { ...fields, sz: recording.blob.size, u: changedAt };
+  const hasNewValues = copyValues(values, card);
+  return { isOutdated: false, hasChanged: isNew || isNewHolder || hasNewValues };
+}
+
+function findOrCreateCard(id) {
+  const known = findCard(id);
+  if (known) return { card: known, isNew: false };
+  const card = { id, hs: [] };
+  listCards().push(card);
+  return { card, isNew: true };
+}
+
+/** Copie les valeurs différentes ; une valeur absente est retirée. Rend `true` si ça a changé. */
+function copyValues(values, target) {
+  let hasChanged = false;
+  for (const [name, value] of Object.entries(values)) {
+    const isEmpty = value == null;
+    const isSame = JSON.stringify(target[name]) === JSON.stringify(isEmpty ? undefined : value);
+    if (isSame) continue;
+    if (isEmpty) delete target[name];
+    else target[name] = copyData(value);
+    hasChanged = true;
+  }
+  return hasChanged;
+}
+
+/** Reprend ce qu'un autre appareil a écrit sur la fiche. */
+export function copyFromCard(recording) {
+  const card = findCard(recording.id);
+  copyValues(Object.fromEntries(WRITTEN_FIELDS.map((name) => [name, card[name]])), recording);
+  recording.u = card.u;
+}
+
+/** Le son n'est plus ici ; la fiche disparaît quand plus aucun appareil ne l'a. */
+export function unshareCard(id) {
+  const card = findCard(id);
+  if (!card) return;
+  card.hs = listOtherHolders(card);
+  removeOrphanCards();
+  saveData();
+}
+
+/** Rend `true` si des fiches ont été retirées. */
+export function removeOrphanCards() {
+  const cards = listCards();
+  const kept = cards.filter((card) => card.hs?.length);
+  getData().dicm = kept;
+  return kept.length !== cards.length;
+}

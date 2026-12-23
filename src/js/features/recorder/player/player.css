@@ -1,0 +1,259 @@
+/* Lecteur d'un enregistrement */
+.recording-player {
+  margin: 8px 0;
+  padding: 10px;
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  background: var(--card);
+}
+.player-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+.player-header b {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.player-header button {
+  flex: none;
+  margin: 0;
+}
+.player-header button:not(.xb) {
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 16px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+/* Forme d'onde */
+.waveform {
+  position: relative;
+}
+.waveform canvas {
+  display: block;
+  width: 100%;
+  height: 72px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  cursor: pointer;
+  touch-action: none;
+}
+.waveform canvas.near-edge {
+  cursor: ew-resize;
+}
+.waveform-message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-s, 12.5px);
+  pointer-events: none;
+}
+.waveform-message.error {
+  color: #c0392b;
+}
+.waveform-zoom {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.waveform-zoom button {
+  width: 28px;
+  height: 26px;
+  min-height: 26px;
+  margin: 0;
+  padding: 0;
+  border-radius: 8px;
+  font-size: 15px;
+  opacity: 0.85;
+}
+.waveform-zoom span {
+  color: var(--mut);
+  font-size: var(--fs-xs, 11.5px);
+  font-weight: 700;
+}
+.waveform-scroll {
+  width: 100%;
+  margin: 4px 0 0;
+}
+.player-preparing {
+  margin-top: 4px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+/* Boutons */
+.player-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+.player-row button {
+  flex: none;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 11px;
+  border-radius: 10px;
+}
+.player-transport {
+  justify-content: center;
+}
+.player-transport .player-play {
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 20px;
+}
+.player-time {
+  min-width: 96px;
+  font-size: var(--fs-m, 13.5px);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.loop-label {
+  flex: 1 1 140px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+/* Réglages du son */
+.player-setting {
+  display: grid;
+  grid-template-columns: 92px 1fr 70px;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  font-size: var(--fs-m, 13.5px);
+}
+.player-setting input[type="range"] {
+  width: 100%;
+  margin: 0;
+}
+.player-setting b {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.player-setting small {
+  font-size: var(--fs-xs, 11.5px);
+  text-align: right;
+  white-space: nowrap;
+}
+.semitones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.semitones button {
+  width: 38px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border-radius: 10px;
+  font-size: 18px;
+}
+.semitones b {
+  min-width: 28px;
+  text-align: center;
+}
+.trim-row .mut,
+.trim-row button,
+.speed-choices button {
+  font-size: var(--fs-s, 12.5px);
+}
+.trim-row button {
+  min-height: 32px;
+  padding: 4px 10px;
+}
+.trim-row button:disabled {
+  opacity: 0.45;
+}
+.speed-choices button {
+  min-height: 30px;
+  padding: 4px 9px;
+}
+.speed-choices button.on {
+  border-color: var(--ac);
+  background: var(--ac);
+  color: var(--on);
+}
+
+/* En haut de l'onglet : reste visible quand la liste défile */
+.player-place {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 -2px;
+}
+.player-place .recording-player {
+  max-height: calc(100vh - 150px);
+  overflow: auto;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+}
+.player-place .recording-player.empty {
+  border-style: dashed;
+  box-shadow: none;
+  font-size: var(--fs-s, 12.5px);
+  text-align: center;
+}
+
+/* Grand écran, deux colonnes : la liste à gauche, le lecteur à droite */
+@media (min-width: 1100px) {
+  html.wide main:has(.player-place .recording-player:not(.empty)) {
+    box-sizing: border-box;
+    width: 44vw;
+    max-width: none;
+    margin: 0;
+    padding-left: max(16px, 2.5vw);
+  }
+  html.wide .player-place:has(.recording-player:not(.empty)) {
+    position: fixed;
+    top: calc(12px + var(--st));
+    right: max(16px, 2.5vw);
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    left: calc(44vw + 12px);
+    z-index: 6;
+    margin: 0;
+  }
+  html.wide .player-place .recording-player {
+    box-sizing: border-box;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+  }
+  html.wide .player-place .recording-player.empty {
+    height: auto;
+  }
+  html.wide .player-place .player-settings[hidden] {
+    display: block !important;
+  }
+  html.wide .player-place .player-header button:not(.xb) {
+    display: none;
+  }
+}
+
+/* Posé en bas de l'écran (`#zply`, voir js/features/link-player/) */
+#zply.bottom-recording-player {
+  max-height: 75vh;
+  padding: 0;
+  overflow: auto;
+}
+.bottom-recording-player .recording-player {
+  margin: 0;
+  border: 0;
+}
+.bottom-recording-player .trim-row,
+.bottom-recording-player [data-ref="recognize"],
+.compact :is(.waveform, .waveform-scroll, .player-loop),
+.compact .player-settings > :not(.volume-setting) {
+  display: none;
+}

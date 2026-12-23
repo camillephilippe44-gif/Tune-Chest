@@ -1,0 +1,71 @@
+/* Infos d'un enregistrement, et fenêtre « Modifier l'enregistrement » */
+.recorder-dialog {
+  z-index: 76;
+}
+.recorder-dialog input:not([type="checkbox"]),
+.recorder-dialog textarea,
+.recorder-dialog .details-context select {
+  width: 100%;
+}
+.recorder-dialog textarea {
+  font-family: inherit;
+}
+
+.recording-details {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+}
+.recording-details summary {
+  font-size: var(--fs-m, 13.5px);
+  font-weight: 600;
+  cursor: pointer;
+}
+.recording-details .row {
+  margin: 6px 0 0;
+}
+.details-context {
+  flex: 1 1 140px;
+}
+.details-place {
+  flex: 2 1 180px;
+}
+
+.players-title {
+  margin: 8px 0 2px;
+  font-weight: 600;
+}
+.players-title .optional {
+  font-weight: 400;
+}
+.tune-player {
+  flex-wrap: nowrap;
+  align-items: center;
+  margin: 3px 0;
+}
+.tune-player-title {
+  flex: 0 1 45%;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-m, 13.5px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recorder-dialog .tune-player input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.sound-tool {
+  align-items: center;
+  margin: 8px 0 0;
+}
+.sound-tool button {
+  flex: none;
+}
+.sound-tool span {
+  flex: 1 1 auto;
+  font-size: var(--fs-s, 12.5px);
+}

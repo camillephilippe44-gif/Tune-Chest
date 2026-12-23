@@ -184,16 +184,15 @@ def main():
 
         etape[0] = "import d'un fichier audio au dictaphone"
         try:
-            r = page.evaluate("""async()=>{if(typeof dicImport!=='function')return 'absent';tab='dic';show();const sr=22050,n=sr,x=new Int16Array(n);for(let i=0;i<n;i++)x[i]=Math.round(9000*Math.sin(2*Math.PI*440*i/sr));
+            r = page.evaluate("""async()=>{tab='dic';show();const sr=22050,n=sr,x=new Int16Array(n);for(let i=0;i<n;i++)x[i]=Math.round(9000*Math.sin(2*Math.PI*440*i/sr));
               const h=new DataView(new ArrayBuffer(44)),w=(o,t)=>{for(let k=0;k<t.length;k++)h.setUint8(o+k,t.charCodeAt(k))};w(0,'RIFF');h.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,sr,true);h.setUint32(28,sr*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,n*2,true);
-              await dicImport(new File([h.buffer,x.buffer],'Son du test.wav',{type:'audio/wav'}));await new Promise(z=>setTimeout(z,800));
-              const L=await dicAll(),r=L.find(y=>y.name==='Son du test');const vu=document.getElementById('v').innerText.includes('Son du test');if(r)await dicDel(r.id);tab='cat';show();return JSON.stringify([!!r,r?Math.round(r.dur):0,vu])}""")
+              const f=new DataTransfer();f.items.add(new File([h.buffer,x.buffer],'Son du test.wav',{type:'audio/wav'}));const c=document.querySelector('#v .record-panel input[type=file]');c.files=f.files;c.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(z=>setTimeout(z,1500));
+              const r=(await Recorder.listRecordings()).find(y=>y.name==='Son du test'),vu=!!document.querySelector('.recording-player canvas')&&document.getElementById('v').innerText.includes('Son du test');if(r)await Recorder.deleteRecording(r.id);tab='cat';show();return JSON.stringify([!!r,r?Math.round(r.dur):0,vu])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         try: page.evaluate("()=>{if(tab!=='cat'){tab='cat';show()}}")
         except Exception: pass
-        if r == 'absent': print("  · dictaphone : pas d'import audio dans cette version (ajouté en 6.9)")
-        elif r != '[true,1,true]': err.append(f"[dictaphone] attendu un fichier audio importé (1 s) et visible dans la liste ; obtenu {r}")
-        else: print("  ✓ dictaphone : import d'un fichier audio, durée, liste")
+        if r != '[true,1,true]': err.append(f"[dictaphone] attendu un fichier audio importé (1 s), ouvert dans le lecteur et visible dans la liste ; obtenu {r}")
+        else: print("  ✓ dictaphone : import d'un fichier audio, durée, lecteur, liste")
 
         etape[0] = "gestes dans le catalogue"
         try:

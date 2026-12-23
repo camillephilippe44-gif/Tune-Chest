@@ -1,0 +1,32 @@
+/* Sur la carte d'un morceau : versions enregistrées et passages */
+.recorded-title {
+  margin: 6px 0 2px;
+  font-weight: 600;
+}
+.recorded-version {
+  margin: 5px 0;
+  padding: 4px 0 4px 8px;
+  border-left: 3px solid var(--ac);
+}
+.recorded-facts,
+.recorded-note {
+  font-size: var(--fs-s, 12.5px);
+}
+.recorded-note {
+  font-style: italic;
+}
+.recorded-version .row {
+  gap: 5px;
+  margin: 3px 0 0;
+}
+.recorded-version button {
+  flex: none;
+  min-height: 0;
+  margin: 0;
+  padding: 3px 9px;
+  font-size: var(--fs-s, 12.5px);
+}
+.recorded-audio {
+  width: 100%;
+  margin-top: 4px;
+}

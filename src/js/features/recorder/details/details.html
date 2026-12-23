@@ -1,0 +1,91 @@
+<!-- Infos facultatives d'un enregistrement, et fenêtre « Modifier l'enregistrement ». -->
+
+<template id="details">
+  <details class="recording-details" data-ref="details">
+    <summary>
+      ℹ️ Infos sur l’enregistrement
+      <span class="mut">(facultatif)</span>
+    </summary>
+    <div class="row">
+      <label class="mut details-context">
+        Contexte
+        <select data-ref="ctx">
+          <option value="">—</option>
+          <option value="session">Session</option>
+          <option value="concert">Concert</option>
+          <option value="rep">Répétition</option>
+          <option value="cours">Cours / stage</option>
+          <option value="perso">Pratique perso</option>
+          <option value="autre">Autre</option>
+        </select>
+      </label>
+      <label class="mut details-place">
+        Lieu
+        <input placeholder="ex. La Peau de l’Ours, Port-Louis" maxlength="80" data-ref="where" />
+      </label>
+    </div>
+    <label class="mut">
+      Qui joue ?
+      <input
+        list="recorder-musicians"
+        placeholder="ex. Marie (flûte) au plus près, Yann (bouzouki)…"
+        maxlength="160"
+        data-ref="who"
+      />
+    </label>
+    <datalist id="recorder-musicians" data-ref="musicians"></datalist>
+    <label class="mut">
+      Notes
+      <textarea
+        rows="2"
+        maxlength="400"
+        placeholder="ex. joué assez vite, deuxième partie un peu différente"
+        data-ref="note"
+      ></textarea>
+    </label>
+  </details>
+</template>
+
+<template id="edit-dialog">
+  <div class="overlay sheet-backdrop recorder-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>✏️ Modifier l’enregistrement</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <label class="mut">
+        Nom de l’enregistrement
+        <input maxlength="120" data-ref="name" />
+      </label>
+      <div data-ref="details"></div>
+      <div data-ref="players">
+        <div class="mut players-title">
+          Qui joue chaque morceau ?
+          <span class="optional">(facultatif)</span>
+        </div>
+      </div>
+      <div class="row sound-tool" data-ref="compressing">
+        <button data-ref="compress">🗜 Compresser (MP3)</button>
+        <span class="mut">8 à 10 fois moins de place, bien audible</span>
+      </div>
+      <div class="row sound-tool" data-ref="normalizing">
+        <button data-ref="normalize">🔊 Normaliser le volume</button>
+        <span class="mut">monte le son d’un enregistrement trop faible</span>
+      </div>
+      <div class="row">
+        <button class="p" data-ref="save">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tune-player">
+  <div class="row tune-player">
+    <span class="tune-player-title">
+      <span class="mut" data-ref="time"></span>
+      &#32;
+      <span translate="no" data-ref="title"></span>
+    </span>
+    <input list="recorder-musicians" placeholder="joué par…" maxlength="80" data-ref="who" />
+  </div>
+</template>

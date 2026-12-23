@@ -1,7 +1,7 @@
 /** Pont vers l'ancien code : compte, synchro, sauvegarde en ligne, membres (js/services/). */
 /* global MEP:writable, INBOX:writable */
 /* global ACCT, AV, NMS, MINS, MSG, MUS, SES, AGD, SB, cGet, cSet, cStore, cTok, sbF, syncEnable,
-   syncKick, sySetBase, cloudUp, cloudKick, cloudList, cloudGet, hashStr, cDev, myPseudo,
+   syncKick, syOn, sySetBase, cloudUp, cloudKick, cloudList, cloudGet, hashStr, cDev, myPseudo,
    setPseudo, avLoad, avSet, pubSet, pubRow, blocksRow, onlShare, onlRestart, inboxBanner,
    rolesLoad, tsOffer, topScroll, show, devName, scnAuto, recQ, crown, ROLES, ROK, RERR, RPLUS,
    RTEACH, DEVID */
@@ -43,6 +43,14 @@ export async function forgetAccount() {
 }
 
 // Synchro et sauvegarde en ligne
+export const isSyncOn = () => syOn();
+/** Adresse du temps réel de Supabase, et jeton du compte. */
+export async function getRealtimeAccess() {
+  const server = SB.u.replace(/^http/, "ws");
+  const key = encodeURIComponent(SB.k);
+  const url = `${server}/realtime/v1/websocket?apikey=${key}&vsn=1.0.0`;
+  return { url, token: await cTok().catch(() => null) };
+}
 /** Rend `true` si la synchro est en marche. */
 export const enableSync = async () => Boolean(await syncEnable());
 export function disableSync() {

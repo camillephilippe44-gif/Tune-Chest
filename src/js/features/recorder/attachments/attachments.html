@@ -1,0 +1,22 @@
+<!-- Fichiers audio joints à un morceau, une suite, une chanson ou un set. -->
+
+<template id="attachments">
+  <div class="attachments" data-ref="list">
+    <label
+      class="btn alt"
+      title="Fichiers, Google Drive, pièce jointe enregistrée dans Fichiers…"
+      data-ref="importing"
+    >
+      📂
+      <span data-ref="importLabel">Importer un fichier audio</span>
+      <input type="file" hidden data-ref="file" />
+    </label>
+  </div>
+</template>
+
+<template id="attachment">
+  <span class="attachment" data-ref="attachment">
+    <button title="Écouter dans le lecteur" translate="no" data-ref="open"></button>
+    <button aria-label="Retirer le fichier" title="Retirer le fichier" data-ref="remove">✕</button>
+  </span>
+</template>

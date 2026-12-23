@@ -1,9 +1,9 @@
 /** Pont vers l'ancien code : partition affichée, versions, grille et lecture d'un morceau. */
 /* global vAbc, pAbc, scAbc, tabAbc, tabOpt, tabLegend, first4, abcHasCh, abcNoCh, hasAcc, gHas, tzHas, gFull,
-   gAll, gAccEvs, VSEL, vFav, vRow, vUpHtml, vUpAct, VUP, TABO, TRN, trnHtml, ciBtn, INKM, BPM, prep, noteAt,
+   gAll, gAccEvs, VSEL, vFav, vUpHtml, vUpAct, VUP, TABO, TRN, trnHtml, ciBtn, INKM, BPM, prep, noteAt,
    play, stopA, setBpm, rhC, keyLbl, normKey, transposeAbc, T_TONICS, parse, tidSync, stats, delN, norm, fixT,
    openFix, openPrint, shareTunes, openGridView, zGrid, gPick, gWrite, gLink, scoreFull, openVers, commOpen,
-   disco, pairsFill, trxFill, attHtml, RAbc, ctxList, ctxChips, tq, rk, setCat, catLbl, abcvMode, abcvDef,
+   disco, pairsFill, Recorder, RAbc, ctxList, ctxChips, tq, rk, setCat, catLbl, abcvMode, abcvDef,
    tKey, commCats, vWho, hasSty, styList */
 /* global CUR:writable */
 import { toElement } from "./legacy.js";
@@ -11,6 +11,8 @@ import { toElement } from "./legacy.js";
 // Partition
 export const getShownAbc = (tune) => vAbc(tune);
 export const getPlayableAbc = (tune) => pAbc(tune, vAbc(tune));
+/** Premières mesures d'une partition. */
+export const getOpeningBars = (abc) => first4(abc);
 export const getOpeningAbc = (tune) => first4(getPlayableAbc(tune));
 export const getTablatureLegend = () => toElement(tabLegend());
 export const isTablatureOnly = () => TABO();
@@ -95,11 +97,12 @@ export const getKeyLabel = (tune) => keyLbl(tune);
 export const rankRhythm = (rhythm) => rk(rhythm);
 export const matchesQuery = (text, query) => tq(text, query);
 export const isAnnotating = (tune) => INKM === String(tune.id);
-export const createAttachments = (tune) => toElement(attHtml(`t:${tune.id}`));
+export const createAttachments = (tune) => Recorder.createAttachments(`t:${tune.id}`);
 /** Suites et enregistrements où l'on retrouve le morceau, cherchés après l'affichage. */
 export function fillTuneTraces(id) {
   pairsFill(id);
-  trxFill(id);
+  const recordings = document.querySelector(`.trx[data-trx="${id}"]`);
+  if (recordings) Recorder.fillTunePanel(recordings, id);
 }
 /** Styles et origines (Donegal, Clare…) proposés, et présence de l'un d'eux dans un morceau. */
 export const listStyles = () => styList();

@@ -3,6 +3,7 @@
  * un enregistrement audio se lit ici. Si le fichier a déjà été importé dans le dictaphone, c'est
  * le lecteur du dictaphone qui s'ouvre (vitesse, boucle A-B).
  */
+import { followPanelSize, releasePanelSpace } from "../../shared/bottom-panel.js";
 import { loadTemplates, setCssVariables } from "../../shared/dom.js";
 import { stopPlayback, translate } from "../../shared/legacy.js";
 import {
@@ -14,7 +15,7 @@ import {
 } from "../../shared/legacy-recorder.js";
 import { AUDIO, describeLink, EXTERNAL, GOOGLE_DRIVE, YOUTUBE } from "../../shared/links.js";
 import html from "./link-player.html";
-import { followSize, stopFollowingSize } from "./size.js";
+import { fitDriveFrame } from "./size.js";
 
 const render = loadTemplates(html);
 const PLAYER_ID = "zply";
@@ -46,7 +47,7 @@ export function closePlayer() {
   const player = getPlayer();
   if (!player) return;
   if (player.dataset.rec) pauseRecording();
-  stopFollowingSize(player);
+  releasePanelSpace();
   player.querySelector("audio")?.pause();
   player.remove();
 }
@@ -64,7 +65,7 @@ function openPlayer(url, name, link) {
   refs.error.textContent = CANNOT_READ;
   mountImport(refs, url, isDrive);
   document.body.append(refs.panel);
-  followSize(refs.panel);
+  followPanelSize(refs.panel, () => fitDriveFrame(refs.panel));
 }
 
 function createMedia(link, onError) {

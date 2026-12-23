@@ -109,12 +109,7 @@ Le script principal est découpé **tel quel** en scripts classiques, chargés d
 | `../features/community/messages.js` | Communauté : messagerie, musiciens bloqués | `vMsg`, `msgThread`, `msgLoad`, `blocksRow` |
 | `../features/tools/` | Métronome, accordeur, micro partagé avec le dictaphone et la reconnaissance (chargé juste avant `13`). **Réécrit** | `microphone.js`, `audio-samples.js`, `tempo.js`, `metronome.js`, `pitch.js`, `tunings.js`, `tuner.js` ; vers l'ancien code : `vMet`, `vTun`, `micGet`, `micListen`, `toolLeave`, `mkRes`, `wavBlob` |
 | `13-outils-dictaphone.js` | Ce qui reste (le nom est resté) : ancrage des listes dépliées, barre A–Z à gauche, présence des musiciens connectés | `ankScroller`, `azLeft`, `onlOpen` |
-| `../features/recorder/store.js` | Dictaphone : enregistrements (IndexedDB), démarrage, MP3 (chargé juste après `13`) | `DIC`, `dicAll`, `dicStart`, `mp3Enc` |
-| `../features/recorder/devices.js` | Dictaphone : enregistrements sur tous mes appareils, signalisation, transfert direct | `dmSyncAll`, `dsOpen`, `dicFetch`, `dicGet` |
-| `../features/recorder/aac.js` | Dictaphone : compression et lecture AAC | `dicCompress`, `aacPcm` |
-| `../features/recorder/player.js` | Dictaphone : lecteur de travail (onde, boucle, vitesse, hauteur), moteur « tampon », rogner, lieu | `dicPlayerBind`, `dicBP`, `dicTrim`, `tunePick` |
-| `../features/recorder/scan.js` | Dictaphone : reconnaissance en session, infos, transcription, import d'un fichier | `scnRun`, `dicEdit`, `scnTx`, `dicImport` |
-| `../features/recorder/screen.js` | Dictaphone : fichiers audio joints, onglet | `xpOpen`, `attFill`, `vDic` |
+| `../features/recorder/` | Dictaphone et fichiers audio joints (chargé juste après `13`). **Réécrit** (ADR 0007), testé. `storage/` = enregistrements gardés dans IndexedDB ; `capture/` = prise de son, décompte, lieu, qualité ; `audio/` = décoder, lire par morceaux, MP3, volume, ralenti (sans écran) ; `player/` = lecteur (`sound/` : en mémoire, ou élément audio pour un son long ; `waveform/` : forme d'onde), rogner, lecteur du bas ; `recognition/` = morceaux d'une session (`segments.js` = calcul pur ; `review/` = fenêtre de vérification) ; `devices/` = fiches partagées entre les appareils et transfert direct ; `attachments/`, `tune-panel/` = sur les autres écrans ; `screen/` = l'onglet | `index.js` ; vers l'ancien code : `vDic`, `Recorder`, `bandF`, `bestWin`, `audioPlayback` |
 | `14-amis.js` | Carte morceau unifiée, renvoi de l'abonnement aux notifications, pas de zoom automatique sur iPhone (le nom est resté) | `tcHead`, `tRow`, `pushResync` |
 | `../features/friends/` | Amis : demandes, état, boutons, actions (chargé juste après `14`). **Réécrit** : `relations.js` = calcul pur, testé | `frLoad`, `frBtn`, `frAct`, `mountFriendRequests` |
 | `99-demarrage.js` | Premier affichage (reprise de l'onglet), case d'administration : lignes déplacées telles quelles pour s'exécuter après tous les fichiers | `show()` |
@@ -144,3 +139,8 @@ Les écrans sont des fonctions `vXxx()` appelées par `show()` selon la variable
 | qrcode-generator, jsQR | 1.4.4, 1.4.0 | MIT | CDN, à la demande (synchro par QR) |
 | pdf.js | 3.11.174 | Apache 2.0 | CDN, à la demande (import de PDF) |
 | chords-db (dérivé, `DGDB`) | — | MIT | `data/dgdb.js` |
+
+> **Sons du dictaphone et Safari.** Sur iOS 27, réécrire dans IndexedDB une fiche dont le son vient
+> d'être relu de la base (ou un `slice` de ce son) efface le fichier son. Toute écriture passe donc
+> par `recorder/storage/database.js`, qui copie d'abord le son (`stored-sounds.js`) ; les formes
+> d'onde ont leur propre base (`peaks-store.js`) pour qu'écouter ne réécrive rien.

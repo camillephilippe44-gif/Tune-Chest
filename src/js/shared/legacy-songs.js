@@ -1,7 +1,7 @@
 /** Pont vers l'ancien code : ce dont les chansons ont besoin (grilles, groupes, stylet, liens). */
 /* global BDS, bdTrash, shPoolC, shPoolS, gFull, gridHtml, chHtml, hashStr,
    INKCOL, INKPEN:writable, inkOutline, pzAttach, awkSync, fitGrid, fitGalt, gSheet,
-   attHtml, openSendTo, pubPush, cGet, isBdT, isCrT, vBand, vCrs, vLive, vSetlist, KEY */
+   Recorder, openSendTo, pubPush, cGet, isBdT, isCrT, vBand, vCrs, vLive, vSetlist, KEY */
 import { createRandomId } from "./ids.js";
 import { toElement } from "./legacy.js";
 import { withSpelling } from "./legacy-chords.js";
@@ -74,7 +74,7 @@ export function redrawSongScreens(tab) {
 // Liens et enregistrements
 /** Ouvre un lien dans son appli, ou dans le lecteur en bas de l'écran (link-player/). */
 export const openLink = (url, name) => window.openLink(url, name);
-export const createSongAttachments = (song) => toElement(attHtml(`g:${song.id}`));
+export const createSongAttachments = (song) => Recorder.createAttachments(`g:${song.id}`);
 
 // Partage
 export const hashContent = (text) => hashStr(text);

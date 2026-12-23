@@ -1,0 +1,28 @@
+/* Fichiers audio joints à une fiche */
+.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 4px;
+  font-size: var(--fs-m, 13.5px);
+}
+.attachments .btn {
+  flex: none;
+  cursor: pointer;
+}
+.attachment {
+  display: inline-flex;
+  gap: 2px;
+  max-width: 100%;
+}
+.attachment button:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.attachment button:last-child {
+  flex: none;
+  padding: 6px 9px;
+}

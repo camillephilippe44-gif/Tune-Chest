@@ -2,6 +2,7 @@
  * Assemble l'application prête à publier : src/ (le code) + channels/<canal>/ (nom et icônes du canal).
  *
  * - Écran converti (dossier avec un index.js) : ses modules et ses gabarits HTML deviennent un seul fichier.
+ *   Un script `.worker.js` ou `.worklet.js`, qui tourne dans un fil à part, y est joint comme du texte.
  * - Ancien code (scripts classiques) : compressé fichier par fichier, sans changer les noms partagés.
  * - index.html : annonce sa version, et l'ajoute aux adresses de ses fichiers (`?v=tc-v612`), pour ne
  *   jamais mélanger deux versions quand GitHub Pages garde d'anciennes copies (ADR 0006).
@@ -74,7 +75,7 @@ async function buildScripts(outputDir) {
       entryPoints: entries,
       bundle: true,
       format: "iife",
-      loader: { ".html": "text" },
+      loader: { ".html": "text", ".worker.js": "text", ".worklet.js": "text" },
     }),
     esbuild.build({ ...COMMON_OPTIONS, ...output, entryPoints: classic }),
     esbuild.build({ ...COMMON_OPTIONS, ...output, entryPoints: styles }),

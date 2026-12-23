@@ -1,0 +1,127 @@
+<!-- Lecteur du dictaphone : dans l'onglet Dictaphone, ou posé en bas de l'écran (compact). -->
+
+<template id="player">
+  <div class="recording-player" data-ref="panel">
+    <div class="player-header">
+      <b translate="no" data-ref="name"></b>
+      <button title="Vitesse, hauteur, volume, rogner, reconnaître" data-ref="toggleSettings">
+        🎚 Réglages
+      </button>
+      <button class="xb" aria-label="Fermer le lecteur" title="Fermer le lecteur" data-ref="close">
+        ✕
+      </button>
+    </div>
+    <div class="waveform">
+      <canvas data-ref="canvas"></canvas>
+      <div class="mut waveform-message" data-ref="message">Calcul de la forme d’onde…</div>
+      <div class="waveform-zoom">
+        <button aria-label="Zoomer" title="Zoomer dans la forme d’onde" data-ref="zoomIn">
+          ＋
+        </button>
+        <span data-ref="zoomLabel"></span>
+        <button aria-label="Dézoomer" title="Dézoomer" data-ref="zoomOut">－</button>
+      </div>
+    </div>
+    <input
+      type="range"
+      class="waveform-scroll"
+      min="0"
+      hidden
+      aria-label="Se déplacer dans la forme d’onde"
+      data-ref="scroll"
+    />
+    <div class="mut player-preparing" hidden data-ref="preparing"></div>
+
+    <div class="player-row player-transport">
+      <button
+        aria-label="Revenir au début"
+        title="Revenir au début (de la boucle s’il y en a une)"
+        data-ref="toStart"
+      >
+        ⏮&#xFE0E;
+      </button>
+      <button aria-label="Reculer de 5 secondes" title="Reculer de 5 s (←)" data-ref="back">
+        −5 s
+      </button>
+      <button
+        class="p player-play"
+        aria-label="Lecture"
+        title="Lecture / pause (Espace)"
+        data-ref="play"
+      >
+        ▶
+      </button>
+      <button aria-label="Avancer de 5 secondes" title="Avancer de 5 s (→)" data-ref="forward">
+        +5 s
+      </button>
+      <span class="player-time" data-ref="time"></span>
+    </div>
+
+    <div class="player-row player-loop">
+      <button title="Début de boucle à la position actuelle" data-ref="loopStart">A</button>
+      <button title="Fin de boucle à la position actuelle" data-ref="loopEnd">B</button>
+      <button title="Répéter la section A–B" data-ref="toggleLoop">🔁 Boucle</button>
+      <button aria-label="Effacer la boucle" title="Effacer la boucle" data-ref="clearLoop">
+        ✕
+      </button>
+      <span class="mut loop-label" data-ref="loopLabel"></span>
+    </div>
+
+    <div class="player-settings" data-ref="settings">
+      <div class="player-row trim-row">
+        <span class="mut">✂️ Rogner :</span>
+        <button disabled title="Ne garder que la section A–B" data-ref="trim">
+          Garder la sélection
+        </button>
+      </div>
+      <div class="player-setting">
+        <span>🐢 Vitesse</span>
+        <input type="range" min="25" max="150" step="5" aria-label="Vitesse" data-ref="speed" />
+        <b data-ref="speedLabel"></b>
+      </div>
+      <div class="player-row speed-choices" data-ref="speedChoices"></div>
+      <div class="player-setting">
+        <span>🎵 Hauteur</span>
+        <div class="semitones">
+          <button aria-label="Un demi-ton plus bas" data-ref="lower">−</button>
+          <b data-ref="semitones"></b>
+          <button aria-label="Un demi-ton plus haut" data-ref="higher">＋</button>
+        </div>
+        <small class="mut">demi-tons</small>
+      </div>
+      <div class="player-setting">
+        <span>Réglage fin</span>
+        <input type="range" min="-50" max="50" step="1" aria-label="Réglage fin" data-ref="cents" />
+        <b data-ref="centsLabel"></b>
+      </div>
+      <div class="player-setting volume-setting">
+        <span>🔊 Volume</span>
+        <input type="range" min="0" max="200" step="5" aria-label="Volume" data-ref="volume" />
+        <b data-ref="volumeLabel"></b>
+      </div>
+      <div class="player-row">
+        <button data-ref="reset">↺ Réglages d’origine</button>
+        <button
+          title="Place la lecture au début du morceau qui t’intéresse : 45 secondes sont analysées"
+          data-ref="recognize"
+        >
+          🎙 Reconnaître à partir d’ici
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="speed-choice">
+  <button data-ref="choice"></button>
+</template>
+
+<template id="bottom-player">
+  <div
+    id="zply"
+    class="bottom-recording-player compact"
+    role="region"
+    aria-label="Lecteur"
+    data-ref="panel"
+  ></div>
+</template>

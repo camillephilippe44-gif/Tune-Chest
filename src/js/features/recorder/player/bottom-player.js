@@ -1,0 +1,60 @@
+/**
+ * Lecteur posé en bas de l'écran, pour un fichier joint à une fiche. Compact au départ : lecture et
+ * volume. « 🎚 Réglages » montre tout le reste. js/features/link-player/ ferme ce lecteur aussi.
+ */
+import { followPanelSize } from "../../../shared/bottom-panel.js";
+import { closeBottomPlayer } from "../../../shared/legacy-recorder.js";
+import { stopPlayback } from "../../../shared/legacy.js";
+import { createPlayer } from "./panel.js";
+import {
+  canBeBuffered,
+  loadBufferSound,
+  pauseBufferSound,
+  unlockBufferSound,
+} from "./sound/buffer-sound.js";
+import { ElementSound } from "./sound/element-sound.js";
+import { render } from "./templates.js";
+
+export function openBottomPlayer(recording, startsNow) {
+  closeBottomPlayer();
+  stopPlayback();
+  pauseBufferSound();
+  const player = createPlayer(recording);
+  const { panel } = render("bottom-player").refs;
+  panel.dataset.rec = recording.id;
+  panel.append(player.panel);
+  document.body.append(panel);
+  followPanelSize(panel);
+
+  const { close, toggleSettings } = player.refs;
+  close.addEventListener("click", closeBottomPlayer);
+  toggleSettings.addEventListener("click", () => {
+    const isCompact = panel.classList.toggle("compact");
+    toggleSettings.classList.toggle("p", !isCompact);
+    if (!isCompact) improveSound(player);
+  });
+
+  // L'élément audio est prêt tout de suite : Safari ne lance le son que pendant le toucher.
+  player.use(new ElementSound(recording));
+  if (startsNow) player.play();
+}
+
+export const isOpenAtBottom = (id) => Boolean(document.querySelector(`#zply[data-rec="${id}"]`));
+
+/** Charge le son en mémoire (boucles exactes, ralenti de qualité), sans couper la lecture. */
+async function improveSound(player) {
+  const { recording, refs, panel } = player;
+  if (player.isImproving || !canBeBuffered(recording)) return;
+  player.isImproving = true;
+  unlockBufferSound();
+  refs.preparing.hidden = false;
+  refs.preparing.textContent = "⏳ Préparation du lecteur…";
+  const sound = await loadBufferSound(recording);
+  refs.preparing.hidden = true;
+  if (!sound || !panel.isConnected) return;
+  const { currentTime, isPaused } = player.sound;
+  player.sound.pause();
+  player.use(sound);
+  sound.currentTime = currentTime;
+  if (!isPaused) player.play();
+}

@@ -1,0 +1,157 @@
+<!-- Onglet Dictaphone -->
+
+<template id="screen">
+  <div class="card record-panel" data-ref="recordPanel"></div>
+  <div class="player-place" data-ref="player"></div>
+  <div data-ref="list"><p class="mut">Chargement…</p></div>
+</template>
+
+<template id="ready">
+  <button class="record-button" aria-label="Enregistrer" title="Enregistrer" data-ref="start">
+    <i></i>
+  </button>
+  <b class="record-label">Touche pour enregistrer</b>
+  <label class="mut record-option" title="Décompte avant l’enregistrement">
+    ⏱
+    <span>Décompte</span>
+    <select data-ref="countdown">
+      <option value="0">Sans</option>
+      <option value="3">3 s</option>
+      <option value="5">5 s</option>
+      <option value="10">10 s</option>
+    </select>
+  </label>
+  <label
+    class="mut record-option"
+    title="Fichiers, Google Drive, pièce jointe enregistrée dans Fichiers…"
+  >
+    📂
+    <span>Importer un fichier audio</span>
+    <input type="file" hidden data-ref="file" />
+  </label>
+  <div class="mut record-message" data-ref="message">
+    Garde l’appli ouverte : sur iPhone, l’enregistrement s’arrête si l’écran se verrouille.
+  </div>
+</template>
+
+<template id="countdown">
+  <span class="mut">Enregistrement dans</span>
+  <div class="record-button counting"><b data-ref="seconds"></b></div>
+  <button class="record-option" data-ref="cancel">✕ Annuler le décompte</button>
+</template>
+
+<template id="recording">
+  <div class="record-time">
+    <span class="record-dot"></span>
+    <b data-ref="time"></b>
+  </div>
+  <div class="record-level"><div data-ref="level"></div></div>
+  <button
+    class="record-button on"
+    aria-label="Arrêter et garder"
+    title="Arrêter et garder"
+    data-ref="stop"
+  >
+    <i></i>
+  </button>
+  <b class="record-label">Arrêter et garder</b>
+  <button class="record-option" title="Arrêter sans rien garder" data-ref="cancel">
+    ✕ Annuler
+  </button>
+  <div class="mut record-message">
+    Garde l’appli ouverte et l’écran allumé pendant l’enregistrement.
+  </div>
+</template>
+
+<template id="choose-recording">
+  <div class="recording-player empty mut">▶ Touche un enregistrement pour l’écouter ici.</div>
+</template>
+
+<template id="no-recording">
+  <p class="mut recorder-hint">
+    Aucun enregistrement. Touche « Enregistrer » pendant la session : tu pourras réécouter,
+    partager, ou retrouver le nom d’un morceau.
+  </p>
+</template>
+
+<template id="list-header">
+  <div class="mut recorder-list-header">
+    <span data-ref="summary"></span>
+    <button data-ref="compressAll"></button>
+  </div>
+</template>
+
+<template id="recording-card">
+  <div class="card recording-card" data-ref="card">
+    <div class="recording-header">
+      <div class="recording-texts">
+        <b class="recording-name" translate="no" data-ref="name"></b>
+        <span class="mut recording-line" data-ref="facts"></span>
+        <span class="mut recording-line" data-ref="details"></span>
+        <span class="mut recording-line recording-note" data-ref="note"></span>
+      </div>
+      <button
+        class="tcb"
+        aria-label="Écouter"
+        title="Écouter dans le lecteur"
+        data-ref="open"
+      ></button>
+      <button class="tcb" aria-label="Modifier" data-ref="edit">✏️</button>
+      <button class="tcb" aria-label="Partager" data-ref="share">📤</button>
+      <button class="tcb" aria-label="Supprimer" data-ref="remove">🗑</button>
+    </div>
+    <div class="recording-tunes" data-ref="tunes"></div>
+    <div data-ref="recognition"></div>
+  </div>
+</template>
+
+<template id="linked-tune">
+  <button data-ref="open">
+    <span class="mut" data-ref="time"></span>
+    &#32;
+    <span translate="no" data-ref="title"></span>
+    &#32;
+    <span class="mut" data-ref="who"></span>
+  </button>
+</template>
+
+<template id="scan-running">
+  <div class="mut scan-progress">
+    <span>🔎 Reconnaissance des morceaux…</span>
+    &#32;
+    <b data-ref="percent"></b>
+  </div>
+</template>
+
+<template id="scan-done">
+  <div class="row"><button class="p" data-ref="review"></button></div>
+</template>
+
+<template id="scan-paused">
+  <div class="row">
+    <button data-ref="scan">
+      <span>🔎 Reprendre la reconnaissance</span>
+      &#32;
+      <span data-ref="percent"></span>
+    </button>
+  </div>
+</template>
+
+<template id="scan-none">
+  <div class="row">
+    <button data-ref="scan">🔎 Reconnaître les morceaux</button>
+    <button
+      title="Tu connais le nom : associe directement l’enregistrement au morceau"
+      data-ref="link"
+    >
+      🔗 Je connais le nom
+    </button>
+  </div>
+</template>
+
+<template id="scan-reviewed">
+  <div class="row">
+    <button class="lnk" data-ref="review">✏️ Revoir les morceaux</button>
+    <button class="lnk" data-ref="link">🔗 Ajouter un morceau par son nom</button>
+  </div>
+</template>

@@ -16,6 +16,7 @@
 !src/js/features/install/**
 !src/js/features/link-player/**
 !src/js/features/random/**
+!src/js/features/recorder/**
 !src/js/features/review/**
 !src/js/features/search/**
 !src/js/features/setlists/**
@@ -43,6 +44,7 @@
 !tests/unit/metronome.test.mjs
 !tests/unit/pitch.test.mjs
 !tests/unit/random.test.mjs
+!tests/unit/recorder.test.mjs
 !tests/unit/review.test.mjs
 !tests/unit/search.test.mjs
 !tests/unit/setlists.test.mjs

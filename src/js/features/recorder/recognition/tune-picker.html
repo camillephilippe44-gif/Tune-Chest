@@ -1,0 +1,27 @@
+<!-- Fenêtre « Quel morceau ? » -->
+
+<template id="tune-picker">
+  <div class="overlay tune-picker" data-ref="dialog">
+    <div class="tune-picker-panel">
+      <div class="row tune-picker-header">
+        <b>🔗 Quel morceau ?</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <input
+        placeholder="Tape le nom du morceau…"
+        aria-label="Nom du morceau"
+        autocomplete="off"
+        data-ref="search"
+      />
+      <p class="mut" data-ref="message">Chargement…</p>
+      <div data-ref="results"></div>
+    </div>
+  </div>
+</template>
+
+<template id="result">
+  <button class="tune-picker-result" data-ref="button">
+    <span translate="no" data-ref="title"></span>
+    <span class="mut" data-ref="facts"></span>
+  </button>
+</template>

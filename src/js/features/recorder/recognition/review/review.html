@@ -1,0 +1,83 @@
+<!-- Fenêtre « Morceaux reconnus » : vérifier chaque piste, puis valider. -->
+
+<template id="review">
+  <div class="overlay sheet-backdrop recorder-dialog scan-review" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>🎙 Morceaux reconnus</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut review-help">
+        Vérifie chaque piste (▶ pour écouter), corrige le nom proposé ou décoche-la. Rien n’est
+        changé avant « Valider ».
+      </p>
+      <p class="mut review-note" data-ref="smallDatabase">
+        La base The Session n’étant pas téléchargée, seuls tes morceaux ont été comparés.
+      </p>
+      <audio controls playsinline data-ref="audio"></audio>
+      <div data-ref="tracks"></div>
+      <p class="mut" data-ref="empty">Aucune piste musicale détectée.</p>
+      <label class="mut">
+        Nom de l’enregistrement
+        <input data-ref="name" />
+      </label>
+      <div data-ref="details"></div>
+      <div class="row">
+        <button class="restart" data-ref="restart">↻ Relancer</button>
+        <button class="p" data-ref="validate">✔ Valider</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="track">
+  <div class="card review-track" data-ref="card">
+    <div class="row review-choice">
+      <input type="checkbox" aria-label="Garder cette piste" data-ref="isKept" />
+      <button title="Écouter" data-ref="listen"></button>
+      <span class="mut" data-ref="length"></span>
+      <select aria-label="Morceau" data-ref="tune">
+        <option value="__pick">🔎 Je connais le nom…</option>
+        <option value="__new">＋ Nouveau morceau…</option>
+        <option value="">(sans nom)</option>
+      </select>
+    </div>
+    <input
+      hidden
+      placeholder="Titre du nouveau morceau"
+      aria-label="Titre du nouveau morceau"
+      maxlength="80"
+      data-ref="newTitle"
+    />
+    <div class="row review-compare" data-ref="comparing">
+      <button data-ref="compare">🎼 ▶ Morceau proposé</button>
+      <span class="mut">pour comparer avec l’enregistrement</span>
+    </div>
+    <div class="score review-opening" hidden data-ref="opening"></div>
+    <button class="lnk" data-ref="togglePreview">👁 Aperçu de la version (partition + audio)</button>
+    <div class="mut" hidden data-ref="preview"></div>
+    <input
+      class="review-musician"
+      list="recorder-musicians"
+      placeholder="Joué par… (facultatif)"
+      aria-label="Joué par"
+      maxlength="80"
+      data-ref="who"
+    />
+    <div class="mut review-note" data-ref="uncertain">
+      Pas reconnu avec certitude : simples suggestions.
+    </div>
+  </div>
+</template>
+
+<template id="preview">
+  <div class="row review-preview-buttons">
+    <button data-ref="playScore">▶ Partition</button>
+    <button data-ref="playAudio">🎙 ▶ Audio</button>
+    <button aria-label="Arrêter" data-ref="stop">■</button>
+  </div>
+  <div class="score review-preview" data-ref="score"></div>
+  <p class="mut review-note">
+    Transcription automatique de la première minute : tu pourras la corriger ensuite.
+  </p>
+</template>

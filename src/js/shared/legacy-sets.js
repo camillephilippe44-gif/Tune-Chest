@@ -3,7 +3,7 @@
 /* global dbAllP, dbSearch, addFromDb,
    dsLoad, openFix, openGrid, openCtx, importCatalogue, gAll, gHas, chordGrid,
    chordEvsG, buildGI, gridIdx, gridHtml, chIdx, abcNoCh, melBtn, pzAttach, abcvDef, abcvAll,
-   play, RAbc, attHtml, ctxChips, KS */
+   play, RAbc, Recorder, ctxChips, KS */
 import { getSetlists, getSongs, openTab, scrollToTop, stopPlayback, toElement } from "./legacy.js";
 
 // Bases de morceaux et de disques
@@ -33,7 +33,7 @@ export const openContextManager = () => openCtx();
 export const createContextButtons = (selected, attribute) =>
   toElement(ctxChips(selected, attribute));
 /** Fichiers joints ; `owner` : « s: » suivi de la date de création de la suite. */
-export const createSetAttachments = (set) => toElement(attHtml(`s:${set.t || set.name}`));
+export const createSetAttachments = (set) => Recorder.createAttachments(`s:${set.t || set.name}`);
 
 /** Éditeur de partition, pour un extrait qui n'est pas un morceau du catalogue. */
 export const editExcerpt = ({ title, abc, onSave }) => openFix(null, { title, abc, onSave });

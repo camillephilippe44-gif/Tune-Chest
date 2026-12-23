@@ -4,6 +4,7 @@ import { setBarsPerLine } from "./bars-per-line.js";
 import { openScoreEditor } from "./editor/window.js";
 import { readSettings } from "./full-score/settings.js";
 import { openFullScore } from "./full-score/window.js";
+import { fixGraceSlurs } from "./grace-slurs.js";
 
 exposeToLegacy({
   openFix: openScoreEditor,
@@ -13,3 +14,5 @@ exposeToLegacy({
   abcBreak: setBarsPerLine,
   FSS: readSettings,
 });
+
+fixGraceSlurs();

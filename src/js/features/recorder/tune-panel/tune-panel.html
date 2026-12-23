@@ -1,0 +1,35 @@
+<!-- Sur la carte d'un morceau : ses versions enregistrées et ses passages dans les enregistrements. -->
+
+<template id="panel">
+  <div data-ref="versions">
+    <div class="mut recorded-title">🎼 Mes versions enregistrées</div>
+  </div>
+  <div class="tsxl" data-ref="passages">
+    <span class="mut">🎙 Dans mes enregistrements</span>
+  </div>
+  <audio class="recorded-audio" controls playsinline hidden data-ref="audio"></audio>
+</template>
+
+<template id="version">
+  <div class="recorded-version">
+    <div class="recorded-facts">
+      <span data-ref="facts"></span>
+      &#32;
+      <span class="mut" data-ref="recording"></span>
+    </div>
+    <div class="mut recorded-note" data-ref="note"></div>
+    <div class="row">
+      <button data-ref="play">▶ Écouter</button>
+      <button data-ref="show">🎼 Voir</button>
+      <button data-ref="listen">🎙 Enregistrement</button>
+      <button data-ref="edit">✏️ Corriger</button>
+      <button data-ref="use">Utiliser</button>
+      <button class="tcb" aria-label="Supprimer la version" data-ref="remove">🗑</button>
+    </div>
+    <div class="score" hidden data-ref="score"></div>
+  </div>
+</template>
+
+<template id="passage">
+  <button data-ref="passage"></button>
+</template>

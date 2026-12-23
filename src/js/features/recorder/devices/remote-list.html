@@ -1,0 +1,41 @@
+<!-- Enregistrements des autres appareils du compte. -->
+
+<template id="sync-off">
+  <p class="mut recorder-hint">
+    💡 Active la synchro de ton compte pour retrouver tes enregistrements sur tes autres appareils
+    (le son passe directement d’un appareil à l’autre, rien n’est stocké en ligne).
+  </p>
+</template>
+
+<template id="remote-list">
+  <div class="mut recorder-list-header">
+    <span data-ref="title"></span>
+    <span class="channel-state" data-ref="state"></span>
+    <button data-ref="refresh">↻ Actualiser</button>
+  </div>
+  <div data-ref="cards"></div>
+  <p class="mut remote-help">
+    Pour récupérer, ouvre ReelMate sur l’autre appareil en même temps. Le son passe directement d’un
+    appareil à l’autre (même Wi-Fi conseillé).
+  </p>
+</template>
+
+<template id="remote-card">
+  <div class="card recording-card remote-card" data-ref="card">
+    <b class="recording-name" data-ref="name"></b>
+    <span class="mut recording-line" data-ref="facts"></span>
+    <span class="mut recording-line" data-ref="details"></span>
+    <div class="row">
+      <span class="mut remote-devices" data-ref="devices"></span>
+      <button class="p" data-ref="fetch">⬇️ Récupérer</button>
+    </div>
+  </div>
+</template>
+
+<template id="remote-device">
+  <span>
+    <span data-ref="name"></span>
+    &#32;
+    <span class="device-state" data-ref="state"></span>
+  </span>
+</template>

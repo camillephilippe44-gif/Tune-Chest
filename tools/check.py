@@ -58,8 +58,8 @@ def fichiers(dossier, nom):
     refs = [re.search(r'src="([^"]+)"', t).group(1) for t in hors if 'src="' in t]
     refs += [re.search(r'href="([^"]+)"', t).group(1) for t in re.findall(r"<link\b[^>]*>", html) if 'rel="stylesheet"' in t and 'href="' in t]
     refs = [r.split("?")[0].lstrip("./") for r in refs if not re.match(r"(https?:)?//", r)]
-    # Bibliothèques chargées à la demande (loadLib("…"), Worker) : le fichier doit exister.
-    for r in re.findall(r'(?:loadLib\(|new URL\()"([^"]+\.js)"', code(base)):
+    # Bibliothèques chargées à la demande (loadLib("…"), Worker, constante LIBRARY) : le fichier doit exister.
+    for r in re.findall(r'(?:loadLib\(|new URL\(|LIBRARY = )"([^"]+\.js)"', code(base)):
         if not re.match(r"(https?:)?//", r) and not os.path.exists(os.path.join(base, r)): ko(f"{nom} : {r} chargé à la demande mais absent du dossier")
     manque = [r for r in refs if r not in core]
     for r in refs:

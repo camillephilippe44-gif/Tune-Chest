@@ -1,7 +1,6 @@
 /** Pont vers l'ancien code : ce dont l'espace Groupe a besoin. */
-/* global cropPhoto, avShrink, sgInfo, attHtml, openGrid, openGridView, musImport,
+/* global cropPhoto, avShrink, sgInfo, Recorder, openGrid, openGridView, musImport,
    tKey */
-import { toElement } from "./legacy.js";
 
 // Photo du groupe
 /** Recadrage au doigt. Rend l'image (texte data:), ou rien si la personne annule. */
@@ -14,7 +13,7 @@ export const editNewSong = (song) => sgInfo(song, { isNew: true });
 // Grille libre d'un set (js/features/free-sheet/)
 export const openFreeSheet = (setId, isEditing) => window.openFreeSheet(setId, { isEditing });
 export const createSheetPreview = (sheet) => window.createFreeSheet(sheet);
-export const createSetAttachments = (set) => toElement(attHtml(`z:${set.id}`));
+export const createSetAttachments = (set) => Recorder.createAttachments(`z:${set.id}`);
 
 // Morceaux du groupe
 export const viewTuneGrid = (id) => openGridView(id);

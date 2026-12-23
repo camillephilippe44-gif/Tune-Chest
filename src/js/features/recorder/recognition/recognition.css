@@ -1,0 +1,128 @@
+/* Choix d'un morceau par son nom */
+.tune-picker {
+  z-index: 80;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: calc(var(--st) + 14px) 10px 10px;
+  background: rgb(0 0 0 / 55%);
+}
+.tune-picker-panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  max-height: 100%;
+  padding: 14px;
+  overflow: auto;
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.tune-picker-header {
+  align-items: center;
+  margin-top: 0;
+}
+.tune-picker-header b {
+  flex: 1 1 auto;
+}
+.tune-picker input {
+  width: 100%;
+  font-size: 16px;
+}
+.tune-picker .mut {
+  font-size: var(--fs-s, 12.5px);
+}
+.tune-picker-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 4px 0;
+  padding: 9px 11px;
+  text-align: left;
+}
+.tune-picker-result span:first-child {
+  flex: 1 1 auto;
+}
+
+/* Vérifier les morceaux reconnus */
+.scan-review audio {
+  width: 100%;
+}
+.review-help {
+  margin: 2px 0 6px;
+  font-size: var(--fs-m, 13.5px);
+}
+.review-note {
+  margin: 2px 0 6px;
+  font-size: var(--fs-s, 12.5px);
+}
+.scan-review .restart {
+  flex: none;
+}
+.card.review-track {
+  margin: 6px 0;
+  padding: 8px 10px;
+}
+.review-choice {
+  flex-wrap: nowrap;
+  align-items: center;
+  margin: 0;
+}
+.review-choice input {
+  flex: none;
+  width: auto;
+  margin: 0;
+}
+.review-choice button {
+  flex: none;
+  padding: 4px 8px;
+}
+.review-choice span {
+  flex: none;
+  font-size: var(--fs-s, 12.5px);
+}
+.review-choice select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.review-track > input {
+  margin-top: 5px;
+}
+.review-track .review-musician {
+  font-size: 16px;
+}
+.review-compare {
+  align-items: center;
+  gap: 6px;
+  margin: 5px 0 0;
+}
+.review-compare button {
+  flex: none;
+  padding: 4px 10px;
+}
+.review-compare span {
+  flex: 1 1 auto;
+  font-size: var(--fs-s, 12.5px);
+}
+.review-opening {
+  margin: 4px 0 0;
+  padding: 2px;
+}
+.review-track > .lnk {
+  margin: 2px 0 0;
+  padding: 2px 0;
+  font-size: var(--fs-s, 12.5px);
+}
+.review-preview-buttons {
+  gap: 5px;
+  margin: 4px 0;
+}
+.review-preview-buttons button {
+  flex: none;
+}
+.review-preview {
+  max-height: 240px;
+  overflow: auto;
+}
