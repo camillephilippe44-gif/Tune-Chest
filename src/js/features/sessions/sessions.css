@@ -1,0 +1,82 @@
+/* Sessions et concerts : éléments communs à leurs écrans */
+.row > .session-fit {
+  flex: none;
+}
+.session-grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.row > .session-search {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.session-title-bar {
+  align-items: center;
+}
+.session-title-bar button {
+  flex: none;
+}
+.session-title-bar b {
+  flex: 1 1 auto;
+}
+.session-heading {
+  margin: 12px 2px 2px;
+  font-weight: 700;
+}
+.session-detail {
+  font-size: var(--fs-m, 13.5px);
+}
+.session-small {
+  font-size: var(--fs-s, 12.5px);
+}
+.session-tiny {
+  font-size: var(--fs-xs, 11.5px);
+}
+.session-date::first-letter {
+  text-transform: uppercase;
+}
+.session-date {
+  display: inline-block;
+}
+.card.session-block {
+  padding: 8px 10px;
+}
+.tag.session-owned {
+  border-color: #2e9e5b;
+  color: #2e9e5b;
+}
+button.session-link {
+  display: inline;
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ac);
+  font: inherit;
+  text-decoration: underline;
+}
+
+/* Choix d'un musicien, d'un morceau ou d'une suite */
+.session-dialog {
+  z-index: 79;
+}
+.picker-list {
+  max-height: 55vh;
+  margin: 4px 0;
+  overflow: auto;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+}
+.picker-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--bd);
+  cursor: pointer;
+}
+.picker-row input {
+  width: auto;
+  margin: 0;
+}

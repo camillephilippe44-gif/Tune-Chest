@@ -1,0 +1,123 @@
+<!-- Morceaux en commun des inscrits d'une session -->
+<template id="common">
+  <div data-ref="summary"></div>
+  <p class="mut common-counts">
+    <span data-ref="count"></span>
+    ·
+    <button class="session-link" data-ref="known"></button>
+    ·
+    <button class="session-link" data-ref="unknown"></button>
+  </p>
+  <div class="row common-tabs">
+    <button data-ref="tunes">🎶 Morceaux</button>
+    <button data-ref="sets"></button>
+  </div>
+  <div data-ref="list"></div>
+</template>
+
+<template id="common-summary">
+  <div class="card session-block" data-ref="card">
+    <div class="mut session-detail">
+      <span translate="no" data-ref="place"></span>
+      <span data-ref="schedule"></span>
+      <div translate="no" data-ref="info"></div>
+    </div>
+    <div class="mut session-detail common-members">
+      👥&#32;
+      <span data-ref="nobody">personne</span>
+      <span translate="no" data-ref="members"></span>
+      <i data-ref="hidden"></i>
+    </div>
+    <div class="row">
+      <button class="session-fit" data-ref="leave">Me désinscrire</button>
+      <button class="p" data-ref="join">📍 M’inscrire à cette session</button>
+      <button class="session-fit" data-ref="open">📍 Voir la session</button>
+      <button class="session-fit" data-ref="edit">✏️ Modifier</button>
+    </div>
+  </div>
+</template>
+
+<template id="common-member"><button class="session-link" data-ref="member"></button></template>
+
+<template id="common-tunes">
+  <div class="row">
+    <input placeholder="Rechercher un titre…" data-ref="query" />
+    <button class="session-fit" data-ref="compose">☑ Créer une suite</button>
+  </div>
+  <div class="row"><select aria-label="Musiciens" data-ref="among"></select></div>
+  <div class="row">
+    <select aria-label="Tri" data-ref="sortBy"></select>
+    <select aria-label="Grouper" data-ref="groupBy"></select>
+  </div>
+  <div class="row">
+    <select aria-label="Rythme" data-ref="rhythm"></select>
+    <select aria-label="Tonalité" data-ref="key"></select>
+  </div>
+  <div class="row">
+    <select aria-label="Nombre de musiciens" data-ref="minPlayers"></select>
+    <select aria-label="Mon catalogue" data-ref="shared"></select>
+  </div>
+  <div data-ref="composer"></div>
+  <div data-ref="list"></div>
+</template>
+
+<template id="composer">
+  <div class="card session-block composer" data-ref="card">
+    <b>📑 Nouvelle suite</b>
+    &#32;
+    <span class="mut session-detail">touche les morceaux dans l’ordre</span>
+    <div class="mut session-detail composer-titles" translate="no" data-ref="titles">
+      Aucun morceau choisi.
+    </div>
+    <div class="row">
+      <input class="session-grow" placeholder="Nom (vide = titres)" data-ref="name" />
+      <button class="p session-fit" data-ref="create">Créer</button>
+      <button class="session-fit" data-ref="clear">Vider</button>
+    </div>
+  </div>
+</template>
+
+<template id="common-tune">
+  <div class="card common-tune" data-ref="card">
+    <div data-ref="face">
+      <div class="session-tune-line">
+        <span class="t session-grow">
+          <span data-ref="check"></span>
+          <span translate="no" data-ref="title"></span>
+        </span>
+        <span
+          class="tag"
+          title="Nombre de musiciens inscrits qui le jouent"
+          data-ref="players"
+        ></span>
+        <span
+          class="tag common-perfect"
+          title="Le connaissent parfaitement"
+          data-ref="perfect"
+        ></span>
+      </div>
+      <div>
+        <span class="tag" data-ref="tonality"></span>
+        <span data-ref="owned"></span>
+      </div>
+      <div class="mut session-small" translate="no" data-ref="names"></div>
+    </div>
+  </div>
+</template>
+
+<template id="add-to-official">
+  <button class="session-fit" data-ref="add">⭐ Au répertoire</button>
+</template>
+
+<template id="common-set">
+  <div class="card session-block" data-ref="card">
+    <div class="t" translate="no" data-ref="name"></div>
+    <div class="mut session-small">
+      <span>de</span>
+      &#32;
+      <span translate="no" data-ref="pseudo"></span>
+    </div>
+    <div class="mut session-detail" translate="no" data-ref="tunes"></div>
+    <div class="row"><button data-ref="import">＋ Importer la suite</button></div>
+  </div>
+</template>

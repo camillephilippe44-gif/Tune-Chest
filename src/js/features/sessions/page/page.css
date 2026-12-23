@@ -1,0 +1,130 @@
+/* Page d'une session ou d'un concert */
+.session-schedule {
+  margin-top: 6px;
+}
+.session-text {
+  margin: 6px 0 0;
+}
+.session-map {
+  width: 100%;
+  height: 190px;
+  margin-top: 6px;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+}
+.row.session-map-links {
+  gap: 12px;
+  margin-top: 4px;
+  font-size: var(--fs-m, 13.5px);
+}
+.row.session-join {
+  margin-top: 8px;
+}
+.row.session-answers {
+  gap: 6px;
+}
+.session-answers button {
+  flex: 1 1 0;
+}
+.session-credits {
+  margin: 2px 4px;
+}
+.session-admin-list {
+  margin: 4px 0;
+}
+.session-admin {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0;
+}
+.session-admin button {
+  flex: none;
+  padding: 2px 9px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+/* Discussion et annonces */
+.card.session-announcement {
+  padding: 8px 10px;
+  border: 2px solid var(--ac);
+  background: rgb(200 90 15 / 8%);
+}
+.session-post-line {
+  display: flex;
+  align-items: flex-start;
+}
+button.session-post-delete {
+  flex: none;
+  width: auto;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: var(--fs-s, 12.5px);
+  opacity: 0.7;
+}
+.session-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0;
+}
+.session-messages p {
+  margin: 0;
+}
+.session-message {
+  align-self: flex-start;
+  max-width: 85%;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--fg);
+  word-break: break-word;
+}
+.session-message-text {
+  white-space: pre-wrap;
+}
+.session-message.is-mine {
+  align-self: flex-end;
+  border-color: var(--ac);
+  background: var(--ac);
+  color: #fff;
+}
+.session-message-date {
+  font-size: 10px;
+  text-align: right;
+  opacity: 0.7;
+}
+.row.session-writer {
+  align-items: flex-end;
+  margin: 0;
+}
+.session-writer textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  font-family: inherit;
+}
+.session-writer button {
+  flex: none;
+}
+.session-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+.session-choice input {
+  margin: 0;
+}
+.row.session-until {
+  align-items: center;
+  margin: 4px 0 0;
+}
+.session-until input {
+  flex: 1 1 auto;
+}

@@ -1,0 +1,87 @@
+<!-- Agenda des sessions et concerts -->
+<template id="sessions-signed-out">
+  <div class="card">
+    <b>📍 Sessions</b>
+    <p class="mut">
+      L’agenda des sessions de musique irlandaise, en France et ailleurs : où, quand, et le
+      répertoire des musiciens qui y jouent. Il faut un compte (gratuit, juste ton email).
+    </p>
+    <div class="row">
+      <button class="p" data-inv="go">👤 Créer mon compte / me connecter</button>
+    </div>
+  </div>
+</template>
+
+<template id="agenda">
+  <div class="card">
+    <div class="seg agenda-views" data-ref="views"></div>
+    <div data-ref="heading"></div>
+    <div class="row">
+      <select class="agenda-place" aria-label="Pays" data-ref="country"></select>
+      <select class="agenda-place" aria-label="Région" data-ref="region"></select>
+    </div>
+    <div data-ref="options">
+      <div class="row">
+        <select class="session-grow" aria-label="Période" data-ref="period"></select>
+      </div>
+      <div class="row">
+        <button class="session-fit" data-ref="onlyMine"></button>
+        <button class="p" data-ref="add"></button>
+      </div>
+    </div>
+  </div>
+  <div data-ref="list"><p class="mut">Chargement…</p></div>
+</template>
+
+<template id="agenda-heading-ses">
+  <b>📍 Sessions</b>
+  <p class="mut">
+    Les sessions de musique irlandaise, en France et ailleurs, dans l’ordre des dates. Tout le monde
+    peut en ajouter.
+  </p>
+</template>
+
+<template id="agenda-heading-evt">
+  <b>🎤 Concerts</b>
+  <p class="mut">
+    Les concerts de musique irlandaise annoncés par les musiciens, dans l’ordre des dates. Annonce
+    ceux de ton groupe !
+  </p>
+</template>
+
+<template id="agenda-heading-map">
+  <b>🗺 Carte</b>
+  <p class="mut">Les sessions et les concerts sur la carte. Touche un point pour le détail.</p>
+</template>
+
+<template id="agenda-day">
+  <div class="mut session-heading">
+    <span data-ref="today">
+      <span>Aujourd’hui</span>
+      ·&#32;
+    </span>
+    <span class="session-date" data-ref="day"></span>
+  </div>
+</template>
+
+<template id="agenda-empty">
+  <div class="card"><p class="mut" data-ref="message"></p></div>
+</template>
+
+<template id="agenda-session">
+  <div class="card agenda-session" data-ref="card">
+    <b>
+      <span data-ref="symbol"></span>
+      &#32;
+      <span translate="no" data-ref="name"></span>
+    </b>
+    <div class="agenda-announcement" data-ref="announcement"></div>
+    &#32;
+    <span class="tag" data-ref="time"></span>
+    <div class="mut session-detail" data-ref="place"></div>
+    <div class="mut session-small">
+      <span data-ref="schedule"></span>
+      <span data-ref="repertoire"></span>
+    </div>
+  </div>
+</template>

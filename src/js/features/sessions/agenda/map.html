@@ -1,0 +1,60 @@
+<!-- Carte des sessions -->
+<template id="map-view">
+  <div class="card map-card">
+    <div class="row map-layers">
+      <label class="map-layer">
+        <input type="checkbox" data-ref="reelmate" />
+        <span class="map-marker is-session"></span>
+        Sessions ReelMate
+      </label>
+      <label class="map-layer">
+        <input type="checkbox" data-ref="concerts" />
+        <span class="map-marker is-concert"></span>
+        Concerts
+      </label>
+      <label class="map-layer">
+        <input type="checkbox" data-ref="theSession" />
+        <span class="map-marker is-the-session"></span>
+        Sessions de The Session
+      </label>
+    </div>
+    <div class="map-area" data-ref="map"></div>
+    <div class="mut session-small map-status" data-ref="status"></div>
+  </div>
+</template>
+
+<template id="mini-map">
+  <div class="mini-map" data-ref="map">
+    <div data-ref="tiles"></div>
+    <div class="map-markers" data-ref="markers"></div>
+    <div class="map-buttons">
+      <button aria-label="Zoom avant" data-ref="zoomIn">＋</button>
+      <button aria-label="Zoom arrière" data-ref="zoomOut">－</button>
+      <button aria-label="Me localiser" title="Me localiser" data-ref="locate">◎</button>
+    </div>
+    <div class="map-credit">© OpenStreetMap</div>
+    <div class="map-popup" hidden data-ref="popup"></div>
+  </div>
+</template>
+
+<template id="map-marker"><button class="map-marker" data-ref="marker"></button></template>
+
+<template id="session-popup">
+  <b>
+    <span data-ref="symbol"></span>
+    &#32;
+    <span translate="no" data-ref="name"></span>
+  </b>
+  <div class="mut session-small" data-ref="place"></div>
+  <div class="mut session-small" data-ref="schedule"></div>
+  <button class="p map-open" data-ref="open">Voir</button>
+</template>
+
+<template id="place-popup">
+  <b>
+    📍&#32;
+    <span translate="no" data-ref="name"></span>
+  </b>
+  <div class="mut session-small" data-ref="town"></div>
+  <a class="map-link" target="_blank" rel="noopener" data-ref="link">Voir sur thesession.org ↗</a>
+</template>

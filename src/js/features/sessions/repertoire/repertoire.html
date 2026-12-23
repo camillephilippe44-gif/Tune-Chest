@@ -1,0 +1,117 @@
+<!-- Répertoire choisi par les administrateurs d'une session -->
+<template id="repertoire">
+  <p class="mut session-credits">
+    <span>Le répertoire choisi par les administrateurs de la session.</span>
+    &#32;
+    <span data-ref="update">
+      <span>Mis à jour par</span>
+      &#32;
+      <span translate="no" data-ref="updatedBy"></span>
+      &#32;
+      <span data-ref="updatedAt"></span>
+      <span>.&#32;</span>
+    </span>
+    <span data-ref="tuneCount"></span>
+    &#32;·&#32;
+    <span data-ref="setCount"></span>
+    &#32;·&#32;
+    <span data-ref="missingCount"></span>
+  </p>
+  <div class="row" data-ref="adminButtons">
+    <button class="p" data-ref="addTunes">＋ Ajouter de mes morceaux</button>
+    <button data-ref="addSet">＋ Ajouter une de mes suites</button>
+  </div>
+  <div class="row" data-ref="importRow">
+    <button class="session-fit" data-ref="importMissing">＋ Importer tout ce qui me manque</button>
+  </div>
+</template>
+
+<template id="repertoire-empty">
+  <div class="card">
+    <p class="mut" data-ref="admin">
+      Le répertoire est vide : ajoute des morceaux ou des suites, ou ajoute-les depuis « 🤝 Morceaux
+      en commun » avec ⭐.
+    </p>
+    <p class="mut" data-ref="member">
+      Les administrateurs n’ont pas encore rempli le répertoire de la session.
+    </p>
+  </div>
+</template>
+
+<template id="repertoire-set">
+  <div class="card repertoire-item" data-ref="card">
+    <div class="session-tune-line">
+      <span class="t session-grow" translate="no" data-ref="name"></span>
+      <button aria-label="Retirer" title="Retirer du répertoire" data-ref="remove">✕</button>
+    </div>
+    <div class="mut session-detail" translate="no" data-ref="tunes"></div>
+    <div class="row">
+      <button class="repertoire-import" data-ref="import">＋ Importer la suite</button>
+    </div>
+  </div>
+</template>
+
+<template id="repertoire-tune">
+  <div class="card repertoire-item" data-ref="card">
+    <div class="session-tune-line">
+      <span class="t session-grow repertoire-title" translate="no" data-ref="title"></span>
+      <span class="tag" data-ref="tonality"></span>
+      <button aria-label="Retirer" title="Retirer du répertoire" data-ref="remove">✕</button>
+    </div>
+    <span class="tag" data-ref="missing">✨ pas encore chez toi</span>
+  </div>
+</template>
+
+<template id="tunes-picker">
+  <div
+    class="overlay sheet-backdrop session-dialog"
+    role="dialog"
+    aria-modal="true"
+    data-ref="dialog"
+  >
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>＋ Ajouter de mes morceaux</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="row">
+        <input class="session-search" placeholder="Chercher un titre…" data-ref="search" />
+      </div>
+      <div class="picker-list" data-ref="list"></div>
+      <div class="row"><button class="p" data-ref="add"></button></div>
+    </div>
+  </div>
+</template>
+
+<template id="picked-tune">
+  <label class="picker-row" data-ref="row">
+    <input type="checkbox" data-ref="check" />
+    <span class="session-grow" translate="no" data-ref="title"></span>
+    <span class="tag" data-ref="rhythm"></span>
+    <span class="tag" data-ref="tonality"></span>
+  </label>
+</template>
+
+<template id="set-picker">
+  <div
+    class="overlay sheet-backdrop session-dialog"
+    role="dialog"
+    aria-modal="true"
+    data-ref="dialog"
+  >
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>＋ Ajouter une de mes suites</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div data-ref="list"></div>
+    </div>
+  </div>
+</template>
+
+<template id="picked-set">
+  <div class="card repertoire-item is-choice" translate="no" data-ref="card">
+    <b data-ref="name"></b>
+    <div class="mut session-small" data-ref="tunes"></div>
+  </div>
+</template>

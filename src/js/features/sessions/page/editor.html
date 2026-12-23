@@ -1,0 +1,78 @@
+<!-- Fiche d'une session ou d'un concert -->
+<template id="session-editor">
+  <div
+    class="overlay sheet-backdrop session-editor"
+    role="dialog"
+    aria-modal="true"
+    data-ref="dialog"
+  >
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <label class="mut">
+        <span data-ref="nameLabel"></span>
+        <input maxlength="80" data-ref="name" />
+      </label>
+      <label class="mut">
+        Lieu (bar, salle…)
+        <input placeholder="ex. La Peau de l’Ours" data-ref="venue" />
+      </label>
+      <label class="mut" for="session-address">Adresse (pour la carte)</label>
+      <div class="row session-address">
+        <input
+          id="session-address"
+          class="session-grow"
+          placeholder="ex. 2 rue du Port, Port-Louis"
+          data-ref="address"
+        />
+        <button class="session-fit" aria-label="Chercher l’adresse" data-ref="searchAddress">
+          🔎
+        </button>
+      </div>
+      <div data-ref="addressResults"></div>
+      <div class="mut session-small" data-ref="addressStatus"></div>
+      <div class="row">
+        <input class="session-half" placeholder="Ville" aria-label="Ville" data-ref="town" />
+        <select class="session-half" aria-label="Pays" data-ref="country"></select>
+      </div>
+      <div class="row" data-ref="regionRow">
+        <select class="session-grow" aria-label="Région" data-ref="region"></select>
+      </div>
+      <label class="mut" data-ref="frequencyRow">
+        Quand ?
+        <select data-ref="frequency"></select>
+      </label>
+      <div class="row" data-ref="weekdayRow">
+        <select class="session-rank" aria-label="Rang dans le mois" data-ref="rank"></select>
+        <select class="session-grow" aria-label="Jour" data-ref="weekday"></select>
+      </div>
+      <div class="row" data-ref="dateRow">
+        <input class="session-grow" type="date" aria-label="Date" data-ref="date" />
+      </div>
+      <label class="mut">
+        Heure (facultatif)
+        <input placeholder="ex. 20h30" data-ref="time" />
+      </label>
+      <label class="mut">
+        Infos (facultatif)
+        <textarea rows="2" data-ref="info"></textarea>
+      </label>
+      <label class="mut" data-ref="linkRow">
+        Lien (billetterie, page de l’événement…)
+        <input placeholder="https://…" data-ref="link" />
+      </label>
+      <label class="mut session-choice" data-ref="repertoireRow">
+        <input class="sw" type="checkbox" data-ref="repertoire" />
+        <span>🗂 Créer aussi le répertoire de la session (et m’y inscrire)</span>
+      </label>
+      <div class="row">
+        <button class="p" data-ref="save"></button>
+        <button class="session-fit" data-ref="delete">Supprimer</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="address-result"><button class="address-result" data-ref="result"></button></template>

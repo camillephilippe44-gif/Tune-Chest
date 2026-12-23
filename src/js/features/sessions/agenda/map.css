@@ -1,0 +1,126 @@
+/* Carte des sessions */
+.card.map-card {
+  padding: 8px;
+}
+.map-area {
+  height: min(62vh, 520px);
+}
+.row.map-layers {
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: var(--fs-m, 13.5px);
+}
+.map-layer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.map-layer input {
+  width: auto;
+  margin: 0;
+}
+.map-status {
+  margin-top: 4px;
+}
+
+.mini-map {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #dfe9ef;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.mini-map img {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: 256px;
+  max-width: none;
+  height: 256px;
+  pointer-events: none;
+}
+.map-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.map-marker {
+  width: 14px;
+  min-height: 0;
+  height: 14px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+}
+.map-markers .map-marker {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+.map-layer .map-marker {
+  display: inline-block;
+  margin: 0 4px 0 2px;
+}
+.map-marker.is-session {
+  background: #c85a0f;
+}
+.map-marker.is-concert {
+  background: #7a4fd0;
+}
+.map-marker.is-the-session {
+  width: 10px;
+  height: 10px;
+  background: #2e7d9e;
+}
+.map-buttons {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.map-buttons button {
+  width: 34px;
+  min-height: 0;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border-radius: 8px;
+  font-size: 18px;
+}
+.map-credit {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 75%);
+  color: #333;
+  font-size: 10px;
+}
+.map-popup {
+  position: absolute;
+  right: 8px;
+  bottom: 18px;
+  left: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 30%);
+  color: var(--fg);
+}
+.map-open {
+  margin-top: 6px;
+  padding: 4px 10px;
+}
+.map-link {
+  display: inline-block;
+  margin-top: 6px;
+}

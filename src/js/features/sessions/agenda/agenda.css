@@ -1,0 +1,25 @@
+/* Agenda des sessions et concerts */
+.seg.agenda-views {
+  display: flex;
+}
+.agenda-views button {
+  flex: 1 1 0;
+}
+.row > .agenda-place {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.card.agenda-session {
+  margin: 5px 0;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.agenda-announcement {
+  margin: 3px 0;
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: rgb(200 90 15 / 12%);
+  color: var(--ac);
+  font-size: var(--fs-m, 13.5px);
+  font-weight: 600;
+}

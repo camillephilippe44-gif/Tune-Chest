@@ -1,0 +1,112 @@
+<!-- Page d'une session ou d'un concert -->
+<template id="session-page">
+  <div data-ref="announcements"></div>
+  <div data-ref="details"></div>
+  <div data-ref="presence"></div>
+  <div class="row">
+    <button data-ref="common">🤝 Morceaux en commun</button>
+    <button data-ref="official">⭐ Répertoire de la session</button>
+  </div>
+  <div data-ref="admins"></div>
+  <div data-ref="discussion"><p class="mut">Chargement des messages…</p></div>
+</template>
+
+<template id="session-details">
+  <div class="card" data-ref="card">
+    <div translate="no"><b data-ref="venue"></b></div>
+    <div class="mut">
+      <span translate="no" data-ref="address"></span>
+      <span data-ref="regionPart">
+        &#32;·&#32;
+        <span data-ref="region"></span>
+      </span>
+    </div>
+    <div class="session-schedule">
+      🗓&#32;
+      <span data-ref="schedule"></span>
+      <div class="mut session-detail" data-ref="over">
+        <span>✔️ Session terminée</span>
+        <span data-ref="reschedule">&#32;— tu peux la reprogrammer avec une nouvelle date</span>
+      </div>
+      <div class="mut session-detail" data-ref="next">
+        <span>Prochaine :</span>
+        &#32;
+        <b class="session-date" data-ref="nextDay"></b>
+      </div>
+    </div>
+    <p class="session-text" translate="no" data-ref="info"></p>
+    <p class="session-text" data-ref="linkRow">
+      <a target="_blank" rel="noopener" data-ref="link"></a>
+    </p>
+    <div data-ref="map">
+      <iframe class="session-map" title="Carte" loading="lazy" data-ref="mapFrame"></iframe>
+      <div class="row session-map-links">
+        <a class="mut" target="_blank" rel="noopener" data-ref="appleMaps">🧭 Itinéraire (Plans)</a>
+        <a class="mut" target="_blank" rel="noopener" data-ref="googleMaps">Google Maps</a>
+      </div>
+    </div>
+    <div class="row session-join">
+      <button class="session-fit" data-ref="leave">🔔 Inscrit · se désinscrire</button>
+      <button class="p" data-ref="join">🔔 M’inscrire à cette session</button>
+    </div>
+    <div class="mut session-small">
+      <span data-ref="memberCount"></span>
+      <span translate="no" data-ref="memberNames"></span>
+    </div>
+  </div>
+</template>
+
+<template id="session-presence">
+  <div class="card session-block" data-ref="card">
+    <b>
+      <span>🙋 Prochaine session :</span>
+      &#32;
+      <span class="session-date" data-ref="day"></span>
+    </b>
+    <div class="row session-answers">
+      <button data-ref="yes">✅ J’y serai</button>
+      <button data-ref="no">❌ Pas cette fois</button>
+    </div>
+    <div class="mut session-detail">
+      <span data-ref="count"></span>
+      <span translate="no" data-ref="names"></span>
+    </div>
+    <div class="mut session-tiny">Les réponses repartent à zéro après chaque session.</div>
+  </div>
+</template>
+
+<template id="session-credits">
+  <p class="mut session-small session-credits">
+    <span>Administrée par</span>
+    &#32;
+    <span translate="no" data-ref="names"></span>
+    <span>.&#32;</span>
+    <span>Une info à signaler ? Écris dans la discussion.</span>
+  </p>
+</template>
+
+<template id="session-admins">
+  <div class="card session-block" data-ref="card">
+    <b>👑 Administrateurs</b>
+    <div class="session-admin-list" data-ref="list"></div>
+    <div class="row">
+      <button class="session-fit" data-ref="add">＋ Ajouter un administrateur</button>
+      <button class="session-fit" data-ref="edit">✏️ Modifier</button>
+      <button class="session-fit" data-ref="newDate">📅 Nouvelle date</button>
+    </div>
+    <div class="mut session-small">
+      Les administrateurs modifient la session, publient des annonces et gèrent le répertoire de la
+      session.
+    </div>
+  </div>
+</template>
+
+<template id="session-admin">
+  <div class="session-admin" data-ref="row">
+    <span class="session-grow">
+      <span translate="no" data-ref="pseudo"></span>
+      <span class="mut session-small" data-ref="creator">&#32;(créateur)</span>
+    </span>
+    <button data-ref="remove">Retirer</button>
+  </div>
+</template>

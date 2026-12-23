@@ -3,6 +3,8 @@ import { getActiveTab, openTab, stopPlayback } from "../../../shared/legacy.js";
 import { openImport } from "../../../shared/legacy-musicians.js";
 
 const REDRAW_DELAY_MS = 120;
+/** Onglets qui montrent les morceaux d'autres musiciens : musiciens, répertoires d'une session. */
+const TABS = ["mus", "ses", "off"];
 
 /** `from` : de qui ils viennent, écrit sur chaque morceau. */
 export function importTunes(tunes, sets, from) {
@@ -24,10 +26,11 @@ function withoutPersonalNotes({ lvl, added, pop, diff, ...tune }) {
 
 /** Les morceaux importés passent à « ✓ chez toi », sans que la liste remonte en haut. */
 function refreshAtSamePlace() {
-  if (getActiveTab() !== "mus") return;
+  const tab = getActiveTab();
+  if (!TABS.includes(tab)) return;
   const top = window.scrollY;
   const restore = () => window.scrollTo(0, top);
-  openTab("mus");
+  openTab(tab);
   requestAnimationFrame(() => {
     restore();
     setTimeout(restore, REDRAW_DELAY_MS);

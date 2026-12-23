@@ -1,0 +1,29 @@
+/* Fiche d'une session ou d'un concert */
+.session-editor {
+  z-index: 78;
+}
+.session-editor label input:not([type="checkbox"]),
+.session-editor label select,
+.session-editor label textarea {
+  width: 100%;
+  color: var(--fg);
+  font-family: inherit;
+}
+.row.session-address {
+  margin-top: 2px;
+}
+.row > .session-half {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.row > .session-rank {
+  flex: 0 1 auto;
+}
+.address-result {
+  display: block;
+  width: 100%;
+  margin: 3px 0;
+  padding: 6px 10px;
+  font-size: var(--fs-l, 15px);
+  text-align: left;
+}

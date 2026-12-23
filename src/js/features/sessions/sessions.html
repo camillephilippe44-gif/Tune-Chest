@@ -1,0 +1,72 @@
+<!-- Éléments communs aux écrans des sessions. translate="no" : nom, jamais traduit. -->
+<template id="note"><p class="mut" data-ref="note"></p></template>
+
+<template id="heading"><div class="mut session-heading" data-ref="heading"></div></template>
+
+<template id="title-bar">
+  <div class="row session-title-bar">
+    <button data-ref="back"></button>
+    <b>
+      <span data-ref="symbol"></span>
+      &#32;
+      <span translate="no" data-ref="title"></span>
+    </b>
+  </div>
+  <div data-ref="body"><p class="mut" data-ref="loading"></p></div>
+</template>
+
+<template id="tune-group">
+  <div class="gh t" data-ref="header">
+    <span class="ch">▸</span>
+    <span data-ref="label"></span>
+    <span class="cnt" data-ref="count"></span>
+  </div>
+</template>
+
+<!-- Morceau déplié : partition, lecture, import -->
+<template id="open-tune">
+  <div class="score" data-ref="score"></div>
+  <div class="row" data-ref="buttons">
+    <button class="p tg" data-l="▶ Écouter" data-ref="play">▶ Écouter</button>
+    <button data-ref="import"></button>
+  </div>
+</template>
+
+<template id="owned"><span class="tag session-owned" data-ref="owned"></span></template>
+
+<template id="musician-picker">
+  <div
+    class="overlay sheet-backdrop session-dialog"
+    role="dialog"
+    aria-modal="true"
+    data-ref="dialog"
+  >
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="row">
+        <input
+          class="session-search"
+          placeholder="Chercher un pseudo, un prénom, un nom…"
+          autocomplete="off"
+          data-ref="search"
+        />
+      </div>
+      <div data-ref="results"><p class="mut">Chargement des musiciens…</p></div>
+    </div>
+  </div>
+</template>
+
+<template id="picker-list"><div class="picker-list" data-ref="list"></div></template>
+
+<template id="picked-musician">
+  <div class="picker-row" data-ref="row">
+    <span data-ref="avatar"></span>
+    <div class="session-grow" translate="no">
+      <b data-ref="pseudo"></b>
+      <div class="mut session-small" data-ref="fullName"></div>
+    </div>
+  </div>
+</template>

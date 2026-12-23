@@ -1,0 +1,35 @@
+/* Morceaux en commun des inscrits d'une session */
+.common-counts {
+  margin: 4px 0;
+}
+.row.common-tabs {
+  gap: 6px;
+}
+.common-tabs button {
+  flex: 1 1 0;
+}
+.common-members {
+  margin-top: 4px;
+}
+.card.common-tune {
+  margin: 5px 0;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.common-tune.is-chosen {
+  outline: 3px solid var(--ac);
+}
+.session-tune-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.tag.common-perfect {
+  color: var(--ac);
+}
+.card.composer {
+  border: 2px solid var(--ac);
+}
+.composer-titles {
+  margin: 4px 0;
+}

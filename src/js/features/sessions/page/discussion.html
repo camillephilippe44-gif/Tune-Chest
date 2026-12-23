@@ -1,0 +1,74 @@
+<!-- Discussion et annonces d'une session -->
+<template id="announcement">
+  <div class="card session-announcement" data-ref="card">
+    <div class="session-post-line">
+      <b class="session-grow">
+        📢&#32;
+        <span translate="no" data-ref="text"></span>
+      </b>
+      <button
+        class="session-post-delete"
+        title="Supprimer"
+        aria-label="Supprimer"
+        data-ref="delete"
+      >
+        ✕
+      </button>
+    </div>
+    <div class="mut session-small">
+      <span translate="no" data-ref="pseudo"></span>
+      ·
+      <span data-ref="date"></span>
+      <span data-ref="until"></span>
+    </div>
+  </div>
+</template>
+
+<template id="discussion">
+  <div class="card session-block">
+    <b>💬 Discussion</b>
+    <div class="session-messages" data-ref="messages">
+      <p class="mut">Pas encore de message. Une question sur la session ? Pose-la ici.</p>
+    </div>
+    <div class="row session-writer">
+      <textarea rows="2" maxlength="1000" placeholder="Ton message…" data-ref="text"></textarea>
+      <button class="p" data-ref="send">Envoyer</button>
+    </div>
+    <label class="mut session-detail session-choice" data-ref="announceRow">
+      <input class="sw" type="checkbox" data-ref="announce" />
+      <span>📢 Publier comme annonce (en haut de la fiche et dans l’agenda)</span>
+    </label>
+    <div class="row session-until" hidden data-ref="untilRow">
+      <span class="mut session-detail">Visible jusqu’au</span>
+      <input type="date" aria-label="Visible jusqu’au" data-ref="until" />
+    </div>
+  </div>
+</template>
+
+<template id="discussion-message">
+  <div class="session-message" data-ref="bubble">
+    <div class="session-post-line">
+      <div class="session-grow">
+        <div data-ref="author">
+          <b class="session-small">
+            <span translate="no" data-ref="pseudo"></span>
+            <span data-ref="creator">&#32;👑</span>
+          </b>
+        </div>
+        <span class="session-message-text" translate="no" data-ref="text"></span>
+      </div>
+      <button
+        class="session-post-delete"
+        title="Supprimer"
+        aria-label="Supprimer"
+        data-ref="delete"
+      >
+        ✕
+      </button>
+    </div>
+    <div class="session-message-date">
+      <span data-ref="date"></span>
+      <span data-ref="oldAnnouncement">&#32;· ancienne annonce</span>
+    </div>
+  </div>
+</template>

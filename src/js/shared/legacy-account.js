@@ -1,6 +1,6 @@
 /** Pont vers l'ancien code : compte, synchro, sauvegarde en ligne, membres (js/services/). */
 /* global MEP:writable, INBOX:writable */
-/* global ACCT, AV, NMS, MINS, MSG, SES, AGD, SB, cGet, cSet, cStore, cTok, sbF, syncEnable,
+/* global ACCT, AV, NMS, MINS, MSG, SB, cGet, cSet, cStore, cTok, sbF, syncEnable,
    syncKick, syOn, sySetBase, cloudUp, cloudKick, cloudList, cloudGet, hashStr, cDev, myPseudo,
    setPseudo, avLoad, avSet, pubSet, pubRow, blocksRow, onlShare, onlRestart, inboxBanner,
    rolesLoad, tsOffer, topScroll, show, devName, scnAuto, recQ, crown, ROLES, ROK, RERR, RPLUS,
@@ -34,10 +34,9 @@ export async function forgetAccount() {
   cSet(null);
   sySetBase(null);
   MEP = null;
-  AGD.cur = null;
   Object.assign(MSG, { conv: null, un: 0 });
-  Object.assign(SES, { l: null, cur: null, agg: null });
   window.forgetMusicians();
+  window.forgetSessions();
   INBOX = { n: 0, l: [] };
   inboxBanner();
 }
