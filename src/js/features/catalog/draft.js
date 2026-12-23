@@ -6,11 +6,11 @@ import {
   saveData,
   toast,
 } from "../../shared/legacy.js";
-import { getFilters, setOpenTuneId } from "../../shared/legacy-catalog.js";
 import { editScore, linkGridToTune, writeScoreOnGrid } from "../../shared/legacy-tune.js";
 import { removeTune } from "./remove-tune.js";
 import { redrawScreen } from "./redraw.js";
 import { render } from "./templates.js";
+import { getFilters, setOpenTuneId } from "./state.js";
 
 /** Une grille notée d'abord (`gfirst`) attend sa partition ; sinon la partition est commencée. */
 export function createDraftPanel(tune, card) {

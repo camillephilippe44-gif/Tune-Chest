@@ -5,7 +5,7 @@ import { showStudentsScreen } from "./student-list.js";
 import { closeSheet, getSheets, isCourseInvitation, isTeacherOf, isTeachingTab } from "./store.js";
 
 exposeToLegacy({
-  // Appelés par show() (js/legacy/07-catalogue.js) : onglets « crs », « crl » et « crq ».
+  // Appelés par js/shared/legacy-screens.js : onglets « crs », « crl » et « crq ».
   vCrs: showStudentsScreen,
   vCrl: showLessonsScreen,
   vCrq: showQuestionsScreen,

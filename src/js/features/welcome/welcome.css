@@ -1,0 +1,100 @@
+/* Fenêtres d'accueil : une feuille en bas de l'écran, sur un fond assombri */
+
+.welcome {
+  z-index: 97;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  box-sizing: border-box;
+  padding-top: calc(var(--st) + 8px);
+  background: rgb(0 0 0 / 50%);
+}
+
+.the-session-offer {
+  z-index: 98;
+  padding-top: var(--st);
+}
+
+.welcome-sheet {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 520px;
+  padding: 22px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  border-radius: 22px 22px 0 0;
+  background: var(--bg);
+  box-shadow: 0 -8px 30px rgb(0 0 0 / 30%);
+  color: var(--fg);
+  text-align: center;
+}
+
+.welcome-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 22%;
+}
+
+.welcome-icon {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.welcome-sheet h2 {
+  margin: 10px 0 4px;
+  font-size: 22px;
+}
+
+.the-session-offer h2 {
+  margin-top: 8px;
+  font-size: 20px;
+}
+
+.welcome-sheet p {
+  margin: 0 0 16px;
+  font-size: var(--fs-l, 15px);
+  line-height: 1.45;
+}
+
+.the-session-offer p {
+  margin-bottom: 6px;
+}
+
+.welcome-sheet .welcome-size,
+.welcome-sheet .welcome-note {
+  margin: 0 0 14px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.welcome-sheet .welcome-note {
+  margin: 10px 0 0;
+}
+
+.the-session-offer .welcome-note {
+  margin-top: 8px;
+}
+
+.welcome-sheet .welcome-progress {
+  min-height: 1.2em;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.welcome-sheet button {
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 12px;
+  font-size: var(--fs-l, 15px);
+}
+
+.welcome-sheet .welcome-main {
+  padding: 13px;
+  font-size: 16px;
+}
+
+.welcome-sheet .welcome-later {
+  margin: 0;
+  padding: 10px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--mut);
+}

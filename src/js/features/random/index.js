@@ -2,5 +2,5 @@
 import { exposeToLegacy } from "../../shared/legacy.js";
 import { showRandomScreen } from "./screen.js";
 
-// Appelé par show() (js/legacy/07-catalogue.js) quand on ouvre l'onglet « rnd ».
+// Appelé par js/shared/legacy-screens.js quand on ouvre l'onglet « rnd ».
 exposeToLegacy({ vRnd: showRandomScreen });

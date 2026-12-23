@@ -1,0 +1,59 @@
+/* Partitions dessinées par abcjs, et tablature */
+.abcjs-chord {
+  font-weight: 600;
+}
+.abcjs-part {
+  fill: var(--ac);
+}
+
+/* Tablature seule : la portée est cachée, le reste garde sa place */
+.is-tablature-only * {
+  visibility: hidden;
+}
+.is-tablature-only
+  :is(
+    .abcjs-v1,
+    .abcjs-tabNumber,
+    .abcjs-chord,
+    .abcjs-ending,
+    .abcjs-part,
+    .abcjs-title,
+    .abcjs-meta-top,
+    .abcjs-tempo,
+    .tablature-extra,
+    clipPath
+  ),
+.is-tablature-only
+  :is(
+    .abcjs-v1,
+    .abcjs-tabNumber,
+    .abcjs-chord,
+    .abcjs-ending,
+    .abcjs-part,
+    .abcjs-title,
+    .abcjs-meta-top,
+    .abcjs-tempo,
+    .tablature-extra,
+    clipPath
+  )
+  * {
+  visibility: visible;
+}
+.tablature-rhythm path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+.tablature-rhythm path.is-beam {
+  stroke-width: 2.2;
+}
+.tablature-rhythm circle {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* Explication des numéros de boutons */
+.button-legend {
+  margin: 2px 4px 6px;
+  font-size: var(--fs-xs, 11.5px);
+}

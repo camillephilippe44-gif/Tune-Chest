@@ -1,0 +1,46 @@
+<!-- Première ouverture -->
+<template id="welcome">
+  <div class="overlay welcome" id="welmod" data-ref="dialog">
+    <div class="welcome-sheet">
+      <img class="welcome-logo" src="icon-192-3.png" alt="" />
+      <h2>Bienvenue sur ReelMate</h2>
+      <p class="mut">
+        Avec un compte, ton catalogue est sauvegardé en ligne, synchronisé entre tes appareils, et
+        tu peux échanger morceaux et suites avec tes amis. Juste ton email, sans mot de passe.
+      </p>
+      <button class="p welcome-main" data-ref="create">👤 Créer mon compte</button>
+      <button class="welcome-second" data-ref="signIn">🔑 J’ai déjà un compte</button>
+      <button class="welcome-later" data-ref="later">Continuer sans compte</button>
+      <p class="mut welcome-note">
+        Tu pourras créer ton compte plus tard depuis ⚙️ Réglages → Mon compte.
+      </p>
+    </div>
+  </div>
+</template>
+
+<!-- Après la connexion : base de morceaux -->
+<template id="the-session">
+  <div class="overlay welcome the-session-offer" id="tsofr" data-ref="dialog">
+    <div class="welcome-sheet">
+      <div class="welcome-icon">🗄</div>
+      <h2>Charger la base The Session ?</h2>
+      <p class="mut">
+        <span>
+          Des milliers de morceaux avec leurs partitions, pour chercher et ajouter des airs, voir
+          leurs versions et retrouver les disques.
+        </span>
+        <span data-ref="date"></span>
+      </p>
+      <p class="mut welcome-size">
+        Quelques dizaines de Mo : le Wi-Fi est conseillé. Ça prend environ une minute.
+      </p>
+      <!-- L'avancement y est écrit par le téléchargement. -->
+      <p class="mut welcome-progress" id="dbst" data-ref="progress"></p>
+      <button class="p welcome-main" data-ref="download">📥 Charger maintenant</button>
+      <button class="welcome-later" data-ref="later">Plus tard</button>
+      <p class="mut welcome-note">
+        Tu pourras le faire plus tard depuis ⚙️ Réglages → 🗄 Bases de recherche.
+      </p>
+    </div>
+  </div>
+</template>

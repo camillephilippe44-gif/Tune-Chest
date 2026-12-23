@@ -1,0 +1,8 @@
+/* Icônes : à la taille du texte */
+.ic {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+  pointer-events: none;
+}

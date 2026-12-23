@@ -3,7 +3,7 @@ import { closeSettingsMenu, exposeToLegacy, openTab, scrollToTop } from "../../s
 import { openBackupPanel } from "./backup-panel.js";
 import { showExportScreen, showSubscriptionScreen } from "./export-screen.js";
 
-// Appelés par show() (js/legacy/07-catalogue.js) : onglets « cmp » et « grp ».
+// Appelés par js/shared/legacy-screens.js : onglets « cmp » et « grp ».
 exposeToLegacy({ vCmp: showExportScreen, vGrp: showSubscriptionScreen });
 
 document.getElementById("bkopen").addEventListener("click", () => {

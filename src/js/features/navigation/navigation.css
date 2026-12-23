@@ -1,0 +1,286 @@
+/* Navigation : barre du bas, menu, haut de l'écran */
+
+/* Barre du bas */
+
+#tbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 45;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding: 5px 2px calc(5px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--bd);
+  background: color-mix(in srgb, var(--card) 90%, transparent);
+  -webkit-backdrop-filter: saturate(1.5) blur(16px);
+  backdrop-filter: saturate(1.5) blur(16px);
+}
+
+#tbar button {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 84px;
+  padding: 3px 0 1px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--mut);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+}
+
+#tbar button > span {
+  white-space: nowrap;
+}
+
+#tbar button svg {
+  width: 23px;
+  height: 23px;
+  opacity: 0.75;
+}
+
+#tbar button.on {
+  color: var(--act);
+}
+
+#tbar button.on svg {
+  opacity: 1;
+}
+
+/* Bouton rond, au milieu de la barre */
+#tbar .is-main i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -15px;
+  border-radius: 50%;
+  background: var(--ac);
+  box-shadow: 0 3px 10px rgb(60 30 10 / 25%);
+  color: var(--on);
+  font-size: 28px;
+  font-style: normal;
+  font-weight: 300;
+  line-height: 1.25;
+}
+
+#tbar .nb {
+  position: absolute;
+  top: -2px;
+  left: calc(50% + 5px);
+  min-width: 16px;
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 16px;
+}
+
+/* Menu, qui monte du bas */
+
+#nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 95;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  box-sizing: border-box;
+  max-width: 720px;
+  max-height: 84vh;
+  margin: 0 auto;
+  padding: 16px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+  border-radius: 22px 22px 0 0;
+  background: var(--card);
+  box-shadow: 0 -8px 30px rgb(0 0 0 / 28%);
+  transform: translateY(105%);
+  visibility: hidden;
+  transition:
+    transform 0.22s ease,
+    visibility 0s 0.22s;
+}
+
+.navo #nav {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.22s ease;
+}
+
+#navbd {
+  position: fixed;
+  inset: 0;
+  z-index: 94;
+  background: rgb(0 0 0 / 38%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.navo #navbd {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#nav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 8px 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: var(--fs-l, 15px);
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+  white-space: normal;
+}
+
+#nav button .ic {
+  color: var(--mut);
+  font-size: 18px;
+}
+
+#nav button.on {
+  background: var(--soft);
+  color: var(--act);
+  font-weight: 700;
+}
+
+#nav button.on .ic {
+  color: inherit;
+}
+
+#nav .nb {
+  margin-left: auto;
+}
+
+#nav .menu-header {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+  font-size: 18px;
+}
+
+#nav .menu-header button {
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+}
+
+#nav .menu-title {
+  grid-column: 1 / -1;
+  margin: 14px 2px 0;
+  color: var(--mut);
+  font-size: var(--fs-m, 13.5px);
+  font-weight: 600;
+}
+
+/* Choix de l'espace, en haut du menu */
+
+#nav .spaces {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+#nav .spaces button {
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 4px 10px;
+  text-align: center;
+}
+
+#nav .spaces button.on {
+  border-color: var(--ac);
+}
+
+.spaces button i,
+#nav .spaces button .ic {
+  font-size: 24px;
+  font-style: normal;
+}
+
+.spaces button b {
+  font-size: 13px;
+}
+
+.spaces button small {
+  color: var(--mut);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.spaces button.on small {
+  color: var(--act);
+}
+
+/* Haut de l'écran */
+
+/* Toucher le nom de l'appli ouvre le menu. */
+h1 > span {
+  cursor: pointer;
+}
+
+/* Espace affiché */
+#spl {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  margin-top: 1px;
+  overflow: hidden;
+  color: var(--act);
+  font:
+    700 12px system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  white-space: nowrap;
+}
+
+#spl .ic {
+  width: 12px;
+  height: 12px;
+}
+
+#vseg .seg {
+  margin-top: 8px;
+}
+
+/* Titre */
+#vt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 6px;
+  padding: 2px;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+#vt:empty {
+  display: none;
+}

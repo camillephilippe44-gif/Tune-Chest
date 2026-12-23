@@ -15,7 +15,7 @@ function openConversation(userId, pseudo) {
   scrollToTop();
 }
 
-// Anciens noms, utilisés par js/features/community/ et js/legacy/07-catalogue.js.
+// Anciens noms, utilisés par js/shared/legacy-screens.js.
 exposeToLegacy({
   vMsg: showMessages,
   msgOpen: openConversation,

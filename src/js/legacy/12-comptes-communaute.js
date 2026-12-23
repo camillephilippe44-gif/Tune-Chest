@@ -7,11 +7,6 @@ async function snapRestore(s){if(!await cfm("Revenir à la sauvegarde du "+new D
 try{localStorage.setItem(KEY+"_prev",JSON.stringify(S));localStorage.setItem(PK,s.d)}catch(e){note("Restauration impossible.");return}location.reload()}
 /* (profils : profiles.js ; menu et réglages : menu.js : déplacé dans js/features/settings/) */
 
-/* (déplacé dans 99-demarrage.js) */
-/* (déplacé dans 99-demarrage.js) */
-/* (déplacé dans 99-demarrage.js) */
-/* (déplacé dans 99-demarrage.js) */
-/* (déplacé dans 99-demarrage.js) */
 
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}));
 /* (compte et sauvegarde en ligne : cloud.js : déplacé dans js/features/settings/) */

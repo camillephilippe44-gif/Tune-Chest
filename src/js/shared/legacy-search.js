@@ -1,6 +1,7 @@
 /** Pont vers l'ancien code : bases de morceaux (The Session…), recherche, partitions. */
-/* global DBI:writable, PV:writable, RC, sq:writable, tab:writable, open:writable */
-/* global F, RHY, parse, blankAbc, fileToAbc, abcSeq, matchAll, phOk, dbAll, tsUpdate,
+/* global DBI:writable, PV:writable, RC, sq:writable, tab:writable, openTuneId:writable */
+/* global catalogFilters, tsErr, dbMeta */
+/* global RHY, parse, blankAbc, fileToAbc, abcSeq, matchAll, phOk, dbAll, tsUpdate,
    addFromDb, drawFlt, doSearch, resClick, openFix, Grids, find, show, navGo */
 
 /** Lit un texte ABC. Rend un morceau par partition valide (au moins X: et K:). */
@@ -26,6 +27,13 @@ export async function downloadTheSession() {
   await tsUpdate(true);
   DBI = null;
 }
+/** Même chose, en écrivant l'avancement dans l'élément `#dbst`. Rend le nombre de morceaux. */
+export const updateTheSession = () => tsUpdate(false);
+export const describeDownloadError = (error) => tsErr(error);
+/** Date du dernier téléchargement, en millisecondes, ou rien. */
+export const getTheSessionDate = () => dbMeta()?.t;
+/** Propose de télécharger la base, si elle manque ou date trop (js/features/welcome/). */
+export const offerTheSession = () => window.offerTheSession();
 /** Tous les morceaux comparables à une mélodie : les bases et le catalogue. */
 export const loadMelodyPool = () => RC.pool();
 /** Compare des hauteurs aux morceaux ; rend `[{ t: morceau, pct }]`, du plus au moins proche. */
@@ -63,7 +71,7 @@ export function stopTranscription() {
 /** Montre un morceau du catalogue, sa carte ouverte. */
 export function showTuneInCatalogue(tuneId) {
   tab = find(tuneId)?.learn ? "learn" : "cat";
-  open = String(tuneId);
-  F.q = "";
+  openTuneId = String(tuneId);
+  catalogFilters.q = "";
   show();
 }

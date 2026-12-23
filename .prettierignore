@@ -15,10 +15,18 @@
 !src/js/features/help/**
 !src/js/features/import/**
 !src/js/features/install/**
+!src/js/features/letter-index/**
 !src/js/features/link-player/**
+!src/js/features/comfort/**
+!src/js/features/drawn-icons/**
+!src/js/features/navigation/**
+!src/js/features/roles/**
+!src/js/features/startup/**
+!src/js/features/welcome/**
 !src/js/features/messages/**
 !src/js/features/musicians/**
 !src/js/features/sessions/**
+!src/js/features/presence/**
 !src/js/features/random/**
 !src/js/features/recorder/**
 !src/js/features/review/**
@@ -27,6 +35,7 @@
 !src/js/features/sets/**
 !src/js/features/settings/**
 !src/js/features/songs/**
+!src/js/features/tablature/**
 !src/js/features/teach/**
 !src/js/features/tools/**
 !src/js/features/trash/**
@@ -42,6 +51,8 @@
 !tests/unit/free-sheet.test.mjs
 !tests/unit/scores.test.mjs
 !tests/unit/friends.test.mjs
+!tests/unit/comfort.test.mjs
+!tests/unit/navigation.test.mjs
 !tests/unit/grids.test.mjs
 !tests/unit/help.test.mjs
 !tests/unit/import.test.mjs
@@ -57,6 +68,7 @@
 !tests/unit/sets.test.mjs
 !tests/unit/settings.test.mjs
 !tests/unit/songs.test.mjs
+!tests/unit/tablature.test.mjs
 !tests/unit/teach.test.mjs
 !tests/unit/trash.test.mjs
 !tools/build.mjs

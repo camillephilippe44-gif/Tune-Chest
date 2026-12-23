@@ -3,5 +3,5 @@ import { exposeToLegacy } from "../../shared/legacy.js";
 import { showReviewBanner } from "./banner.js";
 import { showReviewScreen } from "./screen.js";
 
-// Appelés par show() (js/legacy/07-catalogue.js) : onglets « rev » et « learn ».
+// Appelés par js/shared/legacy-screens.js : onglets « rev » et « learn ».
 exposeToLegacy({ vRev: showReviewScreen, showReviewBanner });

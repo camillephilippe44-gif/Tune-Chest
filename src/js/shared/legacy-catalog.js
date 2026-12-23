@@ -1,20 +1,14 @@
-/** Pont vers l'ancien code : filtres et carte ouverte du catalogue (js/legacy/06-enseignement.js). */
+/** Pont vers le catalogue : filtres et morceau déplié (js/features/catalog/state.js), suites. */
 /* global S, doSearch, shPoolT, shPoolC, bdSong */
-/* global F:writable, open:writable, tab:writable, sq:writable */
+/* global catalogFilters, openTuneId:writable, tab:writable, sq:writable */
 import { getSongs, goToTab, openTab } from "./legacy.js";
 
 const WIDE_LAYOUT_WIDTH = 1100;
 
-/** Filtres : `q` texte, `r` rythme, `k` tonalité, `g` regroupement, `o` tri… (catalog/filters.js) */
-export const getFilters = () => F;
-export function setFilters(filters) {
-  F = filters;
-}
-
-/** Identifiant du morceau déplié, ou `null`. */
-export const getOpenTuneId = () => open;
+export const getFilters = () => catalogFilters;
+export const getOpenTuneId = () => openTuneId;
 export function setOpenTuneId(id) {
-  open = id;
+  openTuneId = id;
 }
 
 /** Grand écran : liste à gauche, morceau ouvert à droite. */
@@ -32,6 +26,9 @@ export function searchToAdd(title) {
     doSearch();
   }, 60);
 }
+
+/** Montre une suite dans l'onglet Suites, en ouvrant son groupe ; rend sa carte. */
+export const revealSet = (index) => window.revealSet(index);
 
 /** Commence une suite avec ces morceaux. */
 export function startSet(tuneIds) {

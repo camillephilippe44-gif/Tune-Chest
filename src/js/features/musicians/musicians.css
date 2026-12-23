@@ -1,4 +1,4 @@
-/* Onglet Musiciens : liste (l'index alphabétique #azbar est dans app.css, commun aux morceaux) */
+/* Onglet Musiciens : liste (l'index alphabétique est dans js/shared/letter-bar/) */
 .musicians-help,
 .musician-detail {
   font-size: var(--fs-m, 13.5px);
@@ -62,7 +62,8 @@
   font-size: var(--fs-m, 13.5px);
 }
 
-/* Place de la lettre agrandie, à la hauteur du doigt */
-#azbar #azbub {
-  top: var(--bubble-top, 50%);
+/* Place de l'index alphabétique */
+#mul:has(~ #azbar),
+#v:has(#azbar) #mul {
+  padding-right: 18px;
 }

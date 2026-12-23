@@ -2,9 +2,8 @@
 /* global MEP:writable, INBOX:writable */
 /* global ACCT, AV, NMS, MINS, MSG, SB, cGet, cSet, cStore, cTok, sbF, syncEnable,
    syncKick, syOn, sySetBase, cloudUp, cloudKick, cloudList, cloudGet, hashStr, cDev, myPseudo,
-   setPseudo, avLoad, avSet, pubSet, pubRow, blocksRow, onlShare, onlRestart, inboxBanner,
-   rolesLoad, tsOffer, topScroll, show, devName, scnAuto, recQ, crown, ROLES, ROK, RERR, RPLUS,
-   RTEACH, DEVID */
+   setPseudo, avLoad, avSet, pubSet, pubRow, blocksRow, Presence, inboxBanner,
+     topScroll, show, devName, scnAuto, recQ,    DEVID */
 /* global tab:writable */
 import { toElement } from "./legacy.js";
 
@@ -43,12 +42,15 @@ export async function forgetAccount() {
 
 // Synchro et sauvegarde en ligne
 export const isSyncOn = () => syOn();
-/** Adresse du temps réel de Supabase, et jeton du compte. */
-export async function getRealtimeAccess() {
+/** Adresse du temps réel de Supabase. */
+export function getRealtimeUrl() {
   const server = SB.u.replace(/^http/, "ws");
   const key = encodeURIComponent(SB.k);
-  const url = `${server}/realtime/v1/websocket?apikey=${key}&vsn=1.0.0`;
-  return { url, token: await cTok().catch(() => null) };
+  return `${server}/realtime/v1/websocket?apikey=${key}&vsn=1.0.0`;
+}
+/** Adresse du temps réel, et jeton du compte. */
+export async function getRealtimeAccess() {
+  return { url: getRealtimeUrl(), token: await cTok().catch(() => null) };
 }
 /** Rend `true` si la synchro est en marche. */
 export const enableSync = async () => Boolean(await syncEnable());
@@ -66,15 +68,22 @@ export const fetchOnlineBackup = (id) => cloudGet(id);
 /** Empreinte d'une sauvegarde, sans sa date : évite de renvoyer deux fois la même. */
 export const getBackupHash = (backup) => hashStr(JSON.stringify({ ...backup, date: 0 }));
 
-// Présence en ligne
-export const isPresenceShared = () => onlShare();
+// Présence en ligne (js/features/presence/)
+/** La personne accepte de montrer qu'elle est connectée. */
+export function isPresenceShared() {
+  try {
+    return localStorage.getItem("tc_onl") === "1";
+  } catch {
+    return false;
+  }
+}
 export function sharePresence(isShared) {
   try {
     localStorage.setItem("tc_onl", isShared ? "1" : "0");
   } catch (error) {
     console.warn("Stockage plein", error);
   }
-  onlRestart();
+  Presence.reconnect();
 }
 
 // Pseudo, photo et catalogue publics
@@ -101,30 +110,14 @@ export const publishCatalogue = () => pubSet(true);
 export const drawPublicCatalogue = (panel) => pubRow(panel);
 /** Dessine la liste des musiciens bloqués dans l'élément `#cblk` du panneau. */
 export const drawBlockedMusicians = (panel) => blocksRow(panel);
+/** Entrées du menu Réglages réservées à l'administrateur (js/features/admin/). */
+export const refreshAdminMenu = () => window.admBox();
 export const countMessages = () => INBOX.n;
 export function openMessages() {
   tab = "inb";
   show();
   topScroll();
 }
-
-// Après la connexion
-/** Propose de télécharger la base The Session, si elle manque. */
-export const offerTheSession = () => tsOffer();
-
-// Rôles des musiciens
-/** Recharge les rôles. Rend `{ error }`, vide si la liste a pu être lue. */
-export async function loadRoles() {
-  await rolesLoad();
-  return { error: ROK ? "" : RERR || "?" };
-}
-export const getRole = (userId) => ROLES[userId] || {};
-export function rememberRole(userId, role) {
-  ROLES[userId] = role;
-}
-/** Colonnes ajoutées après coup à la table des rôles : existent-elles sur le serveur ? */
-export const getRoleSupport = () => ({ band: RPLUS, teaching: RTEACH });
-export const createRoleBadge = (userId) => toElement(crown(userId));
 
 // Appareil
 /** Famille d'appareil : iPhone, iPad, Mac, PC… */

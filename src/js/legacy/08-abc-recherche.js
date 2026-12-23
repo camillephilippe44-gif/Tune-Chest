@@ -136,7 +136,7 @@ w.onchange=e=>{const t=e.target;if(t.dataset.sfl){SFL[t.dataset.sfl]=t.value;dra
 const bodyOf=a=>(a||"").replace(/^[XI]:.*$/mg,"").replace(/\s+/g,"");
 const haveT=r=>{let n;try{n=parse(r.abc)[0]}catch(e){}if(!n)return null;const b=bodyOf(n.abc);return S.tunes.find(t=>t.abc&&norm(t.title)===norm(n.title)&&t.key===n.key&&bodyOf(t.abc)===b)||null},isHave=r=>!!haveT(r);
 /* ouvre un morceau dans « Mes morceaux » (ou « À apprendre ») */
-function openMine(id){const t=find(id);if(!t)return;stopA();const go=q=>{tab=t.learn?"learn":"cat";open=String(t.id);F.q=q;show();setTimeout(()=>{const x=document.querySelector('.card.tc[data-id="'+t.id+'"]');if(x)x.scrollIntoView({block:"start"});else if(!q)go(t.title)},80)};go("")}
+function openMine(id){const t=find(id);if(!t)return;stopA();const go=q=>{tab=t.learn?"learn":"cat";openTuneId=String(t.id);catalogFilters.q=q;show();setTimeout(()=>{const x=document.querySelector('.card.tc[data-id="'+t.id+'"]');if(x)x.scrollIntoView({block:"start"});else if(!q)go(t.title)},80)};go("")}
 const phOk=(x,t)=>!x.abc&&norm(x.title)===norm(t.title)&&(x.rhythm==="?"||t.rhythm==="?"||x.rhythm===t.rhythm);
 let CVQ=0,CVC=(()=>{try{return JSON.parse(localStorage.getItem("tc_cov")||"{}")}catch(e){return{}}})();
 const cvBox=(k,sz)=>`<span data-cv="${encodeURIComponent(k)}" style="flex:none;width:${sz}px;height:${sz}px;border-radius:6px;background:var(--bd);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:${Math.round(sz/2.5)}px">💿</span>`;
@@ -327,8 +327,8 @@ if((e.metaKey||e.ctrlKey)&&String(k).toLowerCase()==="k"||(k==="/"&&!e.metaKey&&
 if(e.metaKey||e.ctrlKey||e.altKey)return;if(kbTop())return;
 if(k==="?"){e.preventDefault();kbHelp();return}
 if(/^[1-7]$/.test(k)){const T=["cat","sets","learn","add","comm","tools","more"][+k-1],b=document.querySelector(`#tbar [data-tb="${T}"]`);if(b){e.preventDefault();b.click()}return}
-if((tab==="cat"||tab==="learn")&&$("list")){const cards=[...document.querySelectorAll("#list .card.tc[data-id]")];if(!cards.length)return;const ci=cards.findIndex(c=>String(c.dataset.id)===String(open));
-if(k==="ArrowDown"||k==="ArrowUp"){e.preventDefault();const ni=ci<0?0:Math.max(0,Math.min(cards.length-1,ci+(k==="ArrowDown"?1:-1)));stopA();open=cards[ni].dataset.id;list();const c=document.querySelector(`#list .card.tc[data-id="${open}"]`);if(c)c.scrollIntoView({block:"start",behavior:"smooth"});return}
+if((tab==="cat"||tab==="learn")&&$("list")){const cards=[...document.querySelectorAll("#list .card.tc[data-id]")];if(!cards.length)return;const ci=cards.findIndex(c=>String(c.dataset.id)===String(openTuneId));
+if(k==="ArrowDown"||k==="ArrowUp"){e.preventDefault();const ni=ci<0?0:Math.max(0,Math.min(cards.length-1,ci+(k==="ArrowDown"?1:-1)));stopA();openTuneId=cards[ni].dataset.id;list();const c=document.querySelector(`#list .card.tc[data-id="${openTuneId}"]`);if(c)c.scrollIntoView({block:"start",behavior:"smooth"});return}
 if(k===" "&&ci>=0){const b=cards[ci].querySelector('[data-a="play"]');if(b){e.preventDefault();b.click()}return}
-if(k==="Enter"&&ci>=0){e.preventDefault();open=null;stopA();list();return}}});
+if(k==="Enter"&&ci>=0){e.preventDefault();openTuneId=null;stopA();list();return}}});
 

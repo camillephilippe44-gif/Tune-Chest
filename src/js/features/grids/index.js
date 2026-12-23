@@ -69,7 +69,7 @@ exposeToLegacy({
     writeScoreOnGrid,
   },
 
-  // Catalogue (js/legacy/07-catalogue.js) et réglages (11-beta-admin.js)
+  // Catalogue et réglages (js/legacy/11-beta-admin.js)
   vGrid: showGridScreen,
   openGrid: openGridEditor,
   galtSet: setDiagonal,
@@ -88,7 +88,7 @@ exposeToLegacy({
   gPrune: removeEmptyGrids,
   gPubG: getPublicGrid,
   gPubA: getOtherPublicGrids,
-  // Au démarrage (js/legacy/99-demarrage.js)
+  // Au démarrage (js/features/startup/)
   gTsAll: () => getTunes().forEach(applyMeter),
 });
 

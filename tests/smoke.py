@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Test de fumée de ReelMate : ouvre l'appli dans un navigateur sans écran et vérifie qu'elle ne plante pas.
 Scénario (données fictives, aucun appel à Supabase) :
-  1. ouverture sans erreur ;  2. chaque écran connu de show() ;  3. création d'un morceau, rechargement, il est toujours là ;
+  1. ouverture sans erreur ;  2. chaque écran de l'appli ;  3. création d'un morceau, rechargement, il est toujours là ;
   4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori), création d'une suite, éditeur de partition (note montée, enregistrée) partition plein écran, nouvelle chanson affichée en grand, groupe créé avec une tâche, élève créé avec un cours, setlist créée et ouverte en plein écran, onglets de la communauté, métronome et accordeur, import au dictaphone, recherche et réglage d'un morceau du catalogue, ajout d'un morceau en ABC, séance du jour, recherche dans l'aide, réglages, profils et compte, amis, boîte à retours, recherche globale, Aléatoire, corbeille et sauvegarde ;  5. hors ligne : l'appli s'ouvre depuis le cache.
 Usage : python3 tests/smoke.py [dossier]   (dossier assemblé par tools/build.mjs, dist par défaut)
 Prérequis (CI seulement, rien n'est publié avec l'appli) : pip install playwright && python3 -m playwright install chromium
@@ -50,8 +50,8 @@ def main():
         print(f"  ✓ ouverture ({page.evaluate('APPV')}, {page.evaluate('APPL')})")
 
         etape[0] = "écrans"; avant = len(err)
-        ecrans = page.evaluate(r"""[...show.toString().matchAll(/(\w+):v[A-Z]\w*/g)].map(m=>m[1])""")
-        if len(ecrans) < 10: err.append(f"[écrans] liste des écrans introuvable dans show() ({len(ecrans)})")
+        ecrans = page.evaluate("Navigation.listScreens()")
+        if len(ecrans) < 10: err.append(f"[écrans] liste des écrans introuvable (Navigation.listScreens) ({len(ecrans)})")
         for k in ecrans:
             etape[0] = f"écran {k}"
             r = page.evaluate("k=>{try{document.querySelectorAll('#gmod,#svmod,#dgmod').forEach(x=>x.remove());tab=k;show();return ''}catch(e){return String(e&&e.stack||e)}}", k)
@@ -199,10 +199,10 @@ def main():
         try:
             r = page.evaluate("""async()=>{tab='cat';show();const t=S.tunes.find(x=>x.abc&&!x.learn);if(!t)return 'aucun';const d0=t.diff;
               const q=document.getElementById('q');q.value=t.title;q.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(z=>setTimeout(z,400));
-              const vu=document.getElementById('list').innerText.includes(t.title);open=t.id;list();await new Promise(z=>setTimeout(z,300));
+              const vu=document.getElementById('list').innerText.includes(t.title);openTuneId=t.id;list();await new Promise(z=>setTimeout(z,300));
               [...document.querySelectorAll('#list button')].find(b=>b.textContent.trim()==='Infos')?.click();await new Promise(z=>setTimeout(z,300));
               document.querySelector('[data-diff="3"]')?.click();await new Promise(z=>setTimeout(z,300));const ok=t.diff===3;
-              t.diff=d0;if(d0==null)delete t.diff;save();open=null;q.value='';F.q='';tab='cat';show();return JSON.stringify([vu,ok])}""")
+              t.diff=d0;if(d0==null)delete t.diff;save();openTuneId=null;q.value='';catalogFilters.q='';tab='cat';show();return JSON.stringify([vu,ok])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true]': err.append(f"[catalogue] attendu un morceau trouvé par la recherche, ouvert, et sa difficulté changée ; obtenu {r}")
         else: print("  ✓ catalogue : recherche, morceau ouvert, difficulté changée")
@@ -265,7 +265,7 @@ def main():
         etape[0] = "recherche globale, Aléatoire, corbeille"
         try:
             r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));document.getElementById('gsr').click();await w(150);const q=document.querySelector('.search-input');q.value=S.tunes[0].title.slice(0,5);q.dispatchEvent(new Event('input',{bubbles:true}));await w(400);
-              const g=document.querySelectorAll('.search-result').length;document.querySelector('.search-result').click();await w(400);const op=!!document.querySelector('.card.tc[data-id="'+S.tunes[0].id+'"]');F.q='';
+              const g=document.querySelectorAll('.search-result').length;document.querySelector('.search-result').click();await w(400);const op=!!document.querySelector('.card.tc[data-id="'+S.tunes[0].id+'"]');catalogFilters.q='';
               tab='rnd';show();await w(150);document.querySelector('[data-tab="set"]')?.click();document.querySelector('[data-ref="drawSet"]')?.click();await w(200);const rn=document.querySelectorAll('[data-ref="setResult"] [data-tr]').length;
               tab='pbin';show();const pb=document.getElementById('v').innerText.includes('Corbeille');document.getElementById('bkopen').click();await w(150);const bp=document.querySelector('.backup-panel'),bk=!!bp?.querySelector('[data-ref=save]');bp?.querySelector('[data-ref=close]')?.click();
               stopA();tab='cat';show();return JSON.stringify([g>0,op,rn>0,pb,bk])}""")
@@ -278,7 +278,7 @@ def main():
         vieux = nav.new_context(service_workers="block"); vieux.route("**/*.supabase.co/**", lambda r: r.abort())
         page2 = vieux.new_page(); vues = []
         with open(os.path.join(DOSSIER, "index.html"), encoding="utf-8") as f:
-            ancienne = f.read().replace("js/legacy/99-demarrage.js", "js/legacy/disparu.js")
+            ancienne = f.read().replace("js/features/startup/index.js", "js/features/disparu/index.js")
         def accueil(r):
             vues.append(r.request.url)
             if "maj=" in r.request.url: r.continue_()

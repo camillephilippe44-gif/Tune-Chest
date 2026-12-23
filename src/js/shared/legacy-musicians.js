@@ -1,19 +1,14 @@
 /** Pont vers l'ancien code : musiciens, amis, membres des groupes, grilles et chansons d'un catalogue. */
-/* global ROK, rolesLoad, isBlk, insList, MNOM, MPRE, ONL, FR, frLoad, frSt, frOk, frIn, frAct, frBtn,
+/* global insList, MNOM, MPRE, Presence, FR, frLoad, frSt, frOk, frIn, frAct, frBtn,
    CRS, crMine, BDM, bdMem, vlabel, NM, POPL, DIFL, FINB, pAbc, play, Grids,
    sgTmp, importCatalogue, msgOpen */
-import { getMyId, toElement } from "./legacy.js";
+import { toElement } from "./legacy.js";
 
 // Musiciens
-/** Charge les rôles (musiciens bloqués…) s'ils ne le sont pas encore. */
-export function loadMissingRoles() {
-  if (!ROK && getMyId()) rolesLoad();
-}
-export const isBannedByAdmin = (userId) => isBlk(userId);
 export const getInstruments = (userId) => insList(userId);
 export const getLastName = (userId) => (MNOM[userId] || "").trim();
 export const getFirstName = (userId) => (MPRE[userId] || "").trim();
-export const isOnline = (userId) => ONL.set.has(userId);
+export const isOnline = (userId) => Presence.isOnline(userId);
 export const openConversation = (userId, pseudo) => msgOpen(userId, pseudo);
 
 // Amis (js/features/friends/)

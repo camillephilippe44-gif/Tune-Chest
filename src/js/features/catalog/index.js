@@ -28,7 +28,7 @@ exposeToLegacy({
   find: (id) =>
     getTunes().find((tune) => String(tune.id) === String(id)) ?? findOutsideCatalog(String(id)),
 
-  // Rubriques dépliées, retrouvées après une mise à jour (js/legacy/99-demarrage.js).
+  // Rubriques dépliées, retrouvées après une mise à jour (js/features/startup/).
   LZ: openSections.links,
   VZ: openSections.versions,
 

@@ -3,10 +3,10 @@ import { describeError } from "../../shared/legacy.js";
 import {
   getAccount,
   hasOwnAccount,
-  offerTheSession,
   rememberSession,
   requestAnonymously,
 } from "../../shared/legacy-account.js";
+import { offerTheSession } from "../../shared/legacy-search.js";
 import { finishSignIn } from "./after-sign-in.js";
 import { showOwnProfile } from "./own-profile.js";
 import { render } from "./templates.js";

@@ -12,9 +12,9 @@ import {
   canSeeCatalogue,
   createFriendButtons,
   getInstruments,
-  isBannedByAdmin,
   isOnline,
 } from "../../shared/legacy-musicians.js";
+import { isBannedByAdmin } from "../../shared/legacy-roles.js";
 import { createMemberButton } from "./space-member.js";
 import { render } from "./templates.js";
 
@@ -28,7 +28,7 @@ export function createMusicianRow(musician) {
   row.dataset.mu = userId;
   refs.avatar.replaceWith(createAvatar(userId, pseudo, AVATAR_SIZE));
   refs.pseudo.textContent = pseudo || "?";
-  // L'ancien code met la présence à jour par `data-onl` (js/legacy/13-outils-dictaphone.js).
+  // La présence est mise à jour par `data-onl` (js/features/presence/).
   refs.presence.dataset.onl = userId;
   refs.presence.classList.toggle("on", isOnline(userId));
   refs.presence.textContent = isOnline(userId) ? "● en ligne" : "";

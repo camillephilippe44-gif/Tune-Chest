@@ -1,7 +1,7 @@
 /** Carte d'un morceau dans Mes morceaux et À apprendre, repliée ou ouverte. */
 import { setCssVariables } from "../../shared/dom.js";
 import { getActiveTab, stopPlayback } from "../../shared/legacy.js";
-import { getOpenTuneId, isWideLayout, setOpenTuneId } from "../../shared/legacy-catalog.js";
+import { isWideLayout } from "../../shared/legacy-catalog.js";
 import { getRhythmColor, playPreview, togglePlayback } from "../../shared/legacy-tune.js";
 import { createActions } from "./actions.js";
 import { closePanel, isSectionOpen } from "./card-state.js";
@@ -17,6 +17,7 @@ import { render } from "./templates.js";
 import { createTuneHead } from "./tune-head.js";
 import { isOnFace } from "./tune-row.js";
 import { createVersionButtons, createVersionsSection } from "./versions.js";
+import { getOpenTuneId, setOpenTuneId } from "./state.js";
 
 export const isTuneOpen = (tune) => String(tune.id) === String(getOpenTuneId());
 

@@ -5,7 +5,7 @@ import { showSetlistsScreen } from "./screen.js";
 import { selectSetlist } from "./state.js";
 
 exposeToLegacy({
-  // Appelés par show() (js/legacy/07-catalogue.js) : onglets « setlist » et « live ».
+  // Appelés par js/shared/legacy-screens.js : onglets « setlist » et « live ».
   vSetlist: showSetlistsScreen,
   vLive: showLiveScreen,
   /** Ouvre une setlist, ou la liste si `index` vaut -1. */

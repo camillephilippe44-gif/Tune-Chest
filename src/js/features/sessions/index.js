@@ -11,7 +11,7 @@ const showSessions = () =>
   agenda.session && isSignedIn() ? showSessionPage() : showAgenda(showSessions);
 
 exposeToLegacy({
-  // Appelés par show() (js/legacy/07-catalogue.js) : onglets « agd », « ses » et « off ».
+  // Appelés par js/shared/legacy-screens.js : onglets « agd », « ses » et « off ».
   vAgd: showSessions,
   vSes: () => (common.session && isSignedIn() ? showCommonTunes() : showSessions()),
   vOff: () => (official.session && isSignedIn() ? showRepertoire() : showSessions()),

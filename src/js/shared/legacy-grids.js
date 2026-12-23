@@ -2,7 +2,7 @@
 /* global ABCJS, prep, measMap, ordOf, abcNoCh, abcHasCh, abcWithChords, chordGrid, blankAbc, RHY,
    stats, keysOf, keyParse, TON, MODES, gTrans, chHabits, autoGrid, autoGridNew, gStyle, AH,
    play, BPM, ciBtn, melBtn, GLOOP, gLoopSet, rhC, tzHas, zGrid, openFix,
-   commOpen, undoBarFn, kbHelp, syOn, syncNow, useTick, pzAttach, vSongs, vpFix, F, S,
+   commOpen, undoBarFn, kbHelp, syOn, syncNow, useTick, pzAttach, vSongs, vpFix, catalogFilters, S,
    dgFavL, dgFavEff, dgFavRemove, dgFavAttach, dgStrip, dgPick, dgWasLong, dgSave,
    chPrevA, cpH, chUnSym, gPal, CHSYM, kbTyping */
 /* global DGKEY:writable, DGFO:writable, DGFE:writable, DGFK:writable */
@@ -224,8 +224,8 @@ export function redrawCurrentScreen() {
 }
 /** Montre un morceau dans son onglet, sans filtre qui le cacherait. */
 export function revealTune(tune) {
-  F.q = "";
-  if (!S.tunes.some((other) => other.draft)) F.dr = "";
+  catalogFilters.q = "";
+  if (!S.tunes.some((other) => other.draft)) catalogFilters.dr = "";
   openTuneCard(tune);
 }
 /** Enregistre, puis synchronise. Rend `true` ou `false` ; `null` sans compte. */

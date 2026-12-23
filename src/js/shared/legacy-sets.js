@@ -17,6 +17,10 @@ export async function hasTuneDatabase() {
 /** Cherche un titre ; `accepts` garde ou non chaque morceau trouvé. */
 export const searchDatabase = (title, accepts) => dbSearch(title, "", accepts);
 export const addDatabaseTune = (record) => addFromDb(record, false);
+/** La discographie, ouverte depuis une suite, ne ramènera plus à elle. */
+export function forgetDiscSearch() {
+  Object.assign(DS, { back: 0, ar: null });
+}
 /** Disques de The Session : `Map` de `{ a: artiste, al: album }`. */
 export const loadDiscs = () => dsLoad();
 /** Ouvre la discographie sur un artiste, ou sur un disque. */

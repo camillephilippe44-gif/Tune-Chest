@@ -6,13 +6,12 @@ import {
   openTab,
   scrollToTop,
 } from "../../shared/legacy.js";
-import { loadMissingRoles } from "../../shared/legacy-musicians.js";
+import { loadMissingRoles } from "../../shared/legacy-roles.js";
 import { indexOwnTunes } from "./catalogue/own-tunes.js";
 import { showCatalogue, startCatalogue } from "./catalogue/screen.js";
 import { quitSelection } from "./catalogue/selection.js";
 import { importTunes } from "./importing/import-tunes.js";
 import { showList } from "./list.js";
-import { getFirstLetter } from "./sections.js";
 import { forgetEverything, listState, visit } from "./state.js";
 
 /** Liste à montrer à la prochaine arrivée dans l'onglet. */
@@ -48,7 +47,7 @@ function openRequests() {
 }
 
 exposeToLegacy({
-  // Appelés par show() et navGo() (js/legacy/07-catalogue.js et 06-enseignement.js).
+  // Appelés par js/features/navigation/.
   vMus: showMusicians,
   prepareMusicians: prepareNavigation,
   // Appelés par js/shared/legacy.js et legacy-account.js.
@@ -57,6 +56,4 @@ exposeToLegacy({
   // Utilisés par les sessions, le Groupe et les invitations.
   musImport: importTunes,
   musMine: indexOwnTunes,
-  // Index alphabétique des morceaux (js/legacy/13-outils-dictaphone.js).
-  azL: getFirstLetter,
 });

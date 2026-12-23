@@ -1,7 +1,7 @@
 /** Liste de Mes morceaux et de À apprendre : groupes de cartes. */
 import { setCssVariables } from "../../shared/dom.js";
 import { getActiveTab, getTunes, stopPlayback } from "../../shared/legacy.js";
-import { getFilters, isWideLayout, searchToAdd } from "../../shared/legacy-catalog.js";
+import { isWideLayout, searchToAdd } from "../../shared/legacy-catalog.js";
 import {
   forgetOpenScore,
   getRhythmColor,
@@ -19,6 +19,7 @@ import { createSelectableCard, isSelecting, setShownTunes } from "./selection.js
 import { splitStyles } from "./styles.js";
 import { render } from "./templates.js";
 import { createClosedCard, createOpenCard, isTuneOpen } from "./tune-card.js";
+import { getFilters } from "./state.js";
 
 const NOTHING_TO_LEARN =
   "Rien à apprendre pour l’instant. Ajoute un titre depuis « Ajouter »," +

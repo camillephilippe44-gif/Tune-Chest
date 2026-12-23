@@ -25,7 +25,7 @@ import { getShift } from "./transposition.js";
 import { openSongView } from "./view/song-view.js";
 
 exposeToLegacy({
-  // Onglet (js/legacy/07-catalogue.js)
+  // Onglet (js/shared/legacy-screens.js)
   vSongs: showSongs,
 
   // Chansons : Groupe, communauté, sauvegardes, synchro

@@ -1,0 +1,62 @@
+<!-- Barre du bas et fond du menu -->
+<template id="bar">
+  <div id="tbar" data-ref="bar"></div>
+</template>
+<template id="backdrop">
+  <div id="navbd" data-ref="backdrop"></div>
+</template>
+
+<template id="bar-button">
+  <button data-ref="button"><span data-ref="label"></span></button>
+</template>
+<template id="main-button">
+  <button class="is-main" data-ref="button">
+    <i>＋</i>
+    <span data-ref="label"></span>
+  </button>
+</template>
+
+<!-- Nombre d'éléments en attente -->
+<template id="count"><span class="nb" data-ref="count"></span></template>
+
+<!-- Menu -->
+<template id="menu-header">
+  <div class="menu-header">
+    <b>Menu</b>
+    <button aria-label="Fermer" data-ref="close">✕</button>
+  </div>
+</template>
+<template id="menu-title"><div class="menu-title" data-ref="title"></div></template>
+<template id="menu-button"><button data-ref="button"></button></template>
+
+<template id="spaces"><div class="spaces" data-ref="spaces"></div></template>
+<template id="space">
+  <button data-ref="button">
+    <i data-ref="icon"></i>
+    <b data-ref="name"></b>
+    <small data-ref="summary"></small>
+  </button>
+</template>
+
+<!-- Espace affiché, sous le nom de l'appli -->
+<template id="space-name">
+  <span data-ref="name"></span>
+  <svg
+    class="ic"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+</template>
+
+<!-- Sous-onglets, en haut de l'écran -->
+<template id="sub-tabs"><div class="seg tseg" data-ref="tabs"></div></template>
+<template id="sub-tab">
+  <button data-ref="button"><i data-ref="icon"></i></button>
+</template>

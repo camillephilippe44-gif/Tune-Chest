@@ -1,19 +1,10 @@
 /** Classement de la liste des musiciens : par pseudo, nom, prénom ou instrument. Logique pure. */
 
-export const OTHER_LETTER = "#";
+import { getFirstLetter, OTHER_LETTER } from "../../shared/letter-bar/letters.js";
+
 const UNKNOWN_INSTRUMENT = "Instrument non précisé";
 /** Au-delà, les amis sont rappelés en haut de la liste. */
 const LONG_LIST = 14;
-
-/** Première lettre, sans accent ; `#` si ce n'est pas une lettre. */
-export function getFirstLetter(text) {
-  const plain = String(text || "")
-    .trim()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-  const letter = plain.charAt(0).toUpperCase();
-  return /[A-Z]/.test(letter) ? letter : OTHER_LETTER;
-}
 
 const compareText = (a, b) => (a || "").localeCompare(b || "", "fr", { sensitivity: "base" });
 const comparePseudos = (a, b) => compareText(a.pseudo, b.pseudo);

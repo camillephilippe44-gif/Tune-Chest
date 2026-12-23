@@ -143,7 +143,7 @@ function colorNote({ shapes }, color) {
   for (const shape of shapes) {
     shape.setAttribute("fill", color);
     shape.setAttribute("stroke", color);
-    // Chiffre de tablature relié à la note (js/legacy/07-catalogue.js).
+    // Chiffre de tablature relié à la note (js/features/tablature/).
     (shape._tb || []).forEach((tabNumber) => tabNumber.setAttribute("fill", color));
   }
 }

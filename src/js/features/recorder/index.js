@@ -36,7 +36,7 @@ function openRecording(recording, startsNow = false) {
 }
 
 exposeToLegacy({
-  // Onglet « dic » (js/legacy/07-catalogue.js).
+  // Onglet « dic » (js/shared/legacy-screens.js).
   vDic: showRecorder,
   // Lus par le pont js/shared/legacy-recorder.js, pour les autres écrans.
   Recorder: {

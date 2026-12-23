@@ -1,6 +1,6 @@
 /** Pont vers l'ancien code : partition affichée, versions, grille et lecture d'un morceau. */
-/* global vAbc, pAbc, scAbc, tabAbc, tabOpt, tabLegend, first4, abcHasCh, abcNoCh, hasAcc, Grids, tzHas,
-   gAccEvs, VSEL, vFav, vUpHtml, vUpAct, VUP, TABO, TRN, trnHtml, ciBtn, INKM, BPM, prep, noteAt,
+/* global vAbc, pAbc, scAbc, Tablature, first4, abcHasCh, abcNoCh, hasAcc, Grids, tzHas,
+   gAccEvs, VSEL, vFav, vUpHtml, vUpAct, VUP, TRN, trnHtml, ciBtn, INKM, BPM, prep, noteAt,
    play, stopA, setBpm, rhC, keyLbl, normKey, transposeAbc, T_TONICS, parse, tidSync, stats, delN, norm, fixT,
    openFix, openPrint, shareTunes, zGrid, gPick, scoreFull, openVers, commOpen,
    disco, pairsFill, Recorder, RAbc, ctxList, ctxChips, tq, rk, setCat, catLbl, abcvMode, abcvDef,
@@ -14,8 +14,8 @@ export const getPlayableAbc = (tune) => pAbc(tune, vAbc(tune));
 /** Premières mesures d'une partition. */
 export const getOpeningBars = (abc) => first4(abc);
 export const getOpeningAbc = (tune) => first4(getPlayableAbc(tune));
-export const getTablatureLegend = () => toElement(tabLegend());
-export const isTablatureOnly = () => TABO();
+export const getTablatureLegend = () => Tablature.createLegend();
+export const isTablatureOnly = () => Tablature.isTablatureOnly();
 export const hasWrittenChords = (abc) => abcHasCh(abc);
 export const removeWrittenChords = (abc) => abcNoCh(abc);
 /** Vrai si un accompagnement peut être joué : accords écrits dans la partition, ou grille. */
@@ -33,7 +33,8 @@ export function renderPlayableScore(element, abc, options = {}) {
 }
 /** Partition de la carte ouverte : accords de la grille et tablature choisie compris. */
 export function renderOpenScore(element, tune) {
-  CUR = renderPlayableScore(element, tabAbc(scAbc(tune)), tabOpt());
+  const abc = Tablature.addButtonNumbers(scAbc(tune));
+  CUR = renderPlayableScore(element, abc, Tablature.getOptions());
   return CUR;
 }
 export function forgetOpenScore() {

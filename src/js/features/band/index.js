@@ -7,7 +7,7 @@ import { showBand } from "./screen.js";
 import { findBandItem, getBands, isBandInvitation, isBandTab, updateView, view } from "./store.js";
 
 exposeToLegacy({
-  // Appelée par show() (js/legacy/07-catalogue.js) : onglets « bda », « bdt », « bdr » et « bds ».
+  // Appelée par js/shared/legacy-screens.js : onglets « bda », « bdt », « bdr » et « bds ».
   vBand: showBand,
 
   // Navigation, communauté, recherche et travail à plusieurs

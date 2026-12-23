@@ -1,10 +1,10 @@
 /** Panneau « ⚙ Filtres » : tri, regroupement et filtres choisis par la personne. */
 import { addOptions, selectValue } from "../../shared/dom.js";
 import { getActiveTab, notify, readStored, writeStored } from "../../shared/legacy.js";
-import { getFilters, setFilters } from "../../shared/legacy-catalog.js";
 import { FILTERS, OPTIONAL_FILTERS } from "./filter-choices.js";
 import { DEFAULT_FILTERS } from "./filters.js";
 import { render } from "./templates.js";
+import { getFilters, setFilters } from "./state.js";
 
 const FIXED_FILTERS = ["o", "wip", "r", "k", "fin", "g", "d"];
 

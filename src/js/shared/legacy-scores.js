@@ -1,5 +1,5 @@
-/** Pont vers l'ancien code : dessin et lecture d'une partition (js/legacy/01, 03, 07 et 10). */
-/* global RAbc, TABK, TABS_I, tabOpt, tabAbc, mkDur, prep, play, gAccEvs, scAbc, abcNoCh, vAbc */
+/** Pont : dessin et lecture d'une partition (js/legacy/01, 03 et 10, js/features/tablature/). */
+/* global RAbc, Tablature, mkDur, prep, play, gAccEvs, scAbc, abcNoCh, vAbc */
 /* global drSave, drDel, pzAttach, awkSync, kbTyping, list */
 import { getPlayableAbc } from "./legacy-tune.js";
 
@@ -12,9 +12,9 @@ const THREE_TIMES = 3;
 export const drawAbc = (element, abc, options) => RAbc(element, abc, options)[0];
 
 // Tablature choisie dans les réglages
-export const getTabInstrument = () => (TABS_I[TABK()] ? TABK() : null);
-export const getTablatureOptions = () => tabOpt();
-export const addBoxTablature = (abc) => tabAbc(abc);
+export const getTabInstrument = () => Tablature.getStringInstrument();
+export const getTablatureOptions = () => Tablature.getOptions();
+export const addButtonNumbers = (abc) => Tablature.addButtonNumbers(abc);
 
 /** Fonction à appeler sur chaque note, dans l'ordre : sa durée en rondes, triolets compris. */
 export const createLengthReader = () => mkDur();

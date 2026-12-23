@@ -17,7 +17,7 @@ import {
   getRoleSupport,
   loadRoles,
   rememberRole,
-} from "../../shared/legacy-account.js";
+} from "../../shared/legacy-roles.js";
 import { BLOCKED, buildRole, listRoles } from "./roles.js";
 import { createMessage, openPanel, render } from "./templates.js";
 

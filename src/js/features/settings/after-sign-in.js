@@ -5,12 +5,12 @@ import {
   getAccount,
   listOnlineBackups,
   loadPseudo,
-  loadRoles,
   publishCatalogue,
   scheduleBackup,
   scheduleSync,
   uploadBackup,
 } from "../../shared/legacy-account.js";
+import { loadRoles } from "../../shared/legacy-roles.js";
 import { formatDateTime } from "./dates.js";
 import { askIdentityIfMissing } from "./identity-dialog.js";
 import { removeInvitation } from "./invitation.js";

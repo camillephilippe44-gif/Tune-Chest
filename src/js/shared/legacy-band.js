@@ -29,6 +29,8 @@ export const getTuneKey = (tune) => tKey(tune);
 // Pour la grille libre d'un set
 /** Réglages d'affichage de l'espace Groupe ; `fs` : taille des grilles libres. */
 export const getBandView = () => window.BDV;
+/** Répertoire du groupe, sur les morceaux que tous ses membres connaissent. */
+export const showBandTogether = () => updateBandView({ r: "c", s: null });
 export const updateBandView = (changes) => window.updateBandView(changes);
 export const getBandSetRhythm = (band, set) => window.getBandSetRhythm(band, set);
 export const listBandSetKeys = (band, set) => window.listBandSetKeys(band, set);

@@ -5,11 +5,11 @@
  * modernes qui ont le droit de lire les anciens noms globaux. Quand une fonction ancienne est
  * réécrite, seuls ces fichiers changent.
  */
-/* global APPV, vlabel, TABS, COMM, ACTS, TOOLS, ADDG, BANDT, TEACHT, SCENE */
-/* global RO, stats, srcOf, list, S, KEY, BPM, ctx, F, LANG, LV, HELP, HELP_EN, BDV, NMS,
+/* global APPV, vlabel, Navigation */
+/* global RO, stats, srcOf, list, S, KEY, BPM, ctx, LANG, LV, HELP, HELP_EN, BDV, NMS,
    save, find, note, cfm, ask, norm, fixT, rk, first4, setName, pAbc, vAbc, shAgo, trN,
    play, stopA, setBpm, RAbc, trRender, trClick, nav, navGo, show, topScroll,
-   BDS, KS, spOk, zNm, isStand,
+   BDS, KS, zNm, isStand,
    gAll, gK, gPut, vNorm, vAddTo, autoCat, ctxSync,
    buildFull, restoreFull, saveFile, snapList, snapRestore, rEx, vAbo,
    sbF, cGet, cErr, meUid, isAdmin, avHtml, inboxCheck, openMine */
@@ -150,8 +150,8 @@ export const ensureSetUid = (set) => window.slUid(set);
 export const addTuneContexts = (set) => ctxSync(set);
 
 // Groupes
-export const canUseBandSpace = () => spOk("b");
-export const canUseTeachingSpace = () => spOk("e");
+export const canUseBandSpace = () => Navigation.canUseSpace("b");
+export const canUseTeachingSpace = () => Navigation.canUseSpace("e");
 export const getBands = () => BDS();
 export const getBandSetName = (band, set) => zNm(band, set);
 export const openBandSets = (bandIndex) => openBandRepertoire(bandIndex, "s");
@@ -186,10 +186,7 @@ export const getVersionLabel = () => vlabel(APPV);
 /** Espace affiché : `s` (Session), `b` (Groupe) ou `e` (Enseignement). */
 export const getSpace = () => SPACE;
 /** Nom d'un onglet avec son symbole, ou rien s'il n'existe pas. */
-export function findTabName(id) {
-  const tabs = [TABS, COMM, ACTS, TOOLS, ADDG, BANDT, TEACHT, SCENE].flat();
-  return tabs.find(([tabId]) => tabId === id)?.[1];
-}
+export const findTabName = (id) => Navigation.findTabName(id);
 
 /** Boîte à retours : signaler un bug, proposer une idée. */
 export const openFeedback = () => window.fbOpen();

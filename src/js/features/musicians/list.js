@@ -21,9 +21,9 @@ import {
   getFriendStatus,
   getInstruments,
   getLastName,
-  isBannedByAdmin,
   loadFriends,
 } from "../../shared/legacy-musicians.js";
+import { isBannedByAdmin } from "../../shared/legacy-roles.js";
 import { mountLetterBar } from "./letter-bar.js";
 import { createMusicianRow } from "./musician-row.js";
 import { buildSections, sortByPseudo } from "./sections.js";

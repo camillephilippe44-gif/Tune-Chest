@@ -12,7 +12,8 @@ import {
   applyInfoChanges,
   listInfoChanges,
 } from "../../src/js/features/musicians/importing/info-changes.js";
-import { buildSections, getFirstLetter } from "../../src/js/features/musicians/sections.js";
+import { buildSections } from "../../src/js/features/musicians/sections.js";
+import { getFirstLetter } from "../../src/js/shared/letter-bar/letters.js";
 
 const NOW = Date.parse("2026-12-23T10:00:00");
 const DAY = 864e5;

@@ -1,7 +1,7 @@
 /** Dessine la partition en plein écran, selon les réglages. */
 import { displayTitle } from "../../../shared/legacy.js";
 import {
-  addBoxTablature,
+  addButtonNumbers,
   drawAbc,
   getShownAbc,
   getTablatureOptions,
@@ -22,7 +22,7 @@ const WIDENING = 1.17;
 /** Texte à dessiner : titre, compositeur, accords et espace entre les lignes. */
 export function prepareAbc(tune, settings) {
   const shown = getShownAbc(tune, { hasChords: settings.ch });
-  const abc = changeHeading(addBoxTablature(shown.replace(/\r/g, "")), tune, settings.hd);
+  const abc = changeHeading(addButtonNumbers(shown.replace(/\r/g, "")), tune, settings.hd);
   const spacing = `%%staffsep ${LINE_SPACES[settings.sp] || LINE_SPACES.n}`;
   const number = /^X:.*$/m;
   if (!number.test(abc)) return `${spacing}\n${abc}`;

@@ -3,6 +3,6 @@ import { exposeToLegacy } from "../../shared/legacy.js";
 import { showAddScreen } from "./screen.js";
 
 exposeToLegacy({
-  // Appelé par show() (js/legacy/07-catalogue.js) : onglet « add ».
+  // Appelé par js/shared/legacy-screens.js : onglet « add ».
   vAdd: showAddScreen,
 });

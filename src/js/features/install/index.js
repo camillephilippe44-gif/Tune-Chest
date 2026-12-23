@@ -6,7 +6,7 @@ import { showInstallScreen } from "./screen.js";
 
 const BANNER_DELAY_MS = 2500;
 
-// Appelé par show() (js/legacy/07-catalogue.js) quand on ouvre l'onglet « inst ».
+// Appelé par js/shared/legacy-screens.js quand on ouvre l'onglet « inst ».
 exposeToLegacy({ vInst: showInstallScreen });
 
 watchInstallPrompt({

@@ -5,7 +5,7 @@
  * 0 pour une corde à vide, -1 pour une corde étouffée. Une note est un nombre de 0 (Do) à 11 (Si).
  */
 /* global DGT, DGQ, DGQG, DGQS, DGDB, DGFGDB, dgNN, dgParse, dgName, dgVoicings, dgStr, dgArr, dgHabPick,
-   chSh, chMk, chStarts, transChord, PCI */
+   chSh, chMk, chStarts, transChord, PCI, keyParse, keyFifths, spellMap */
 /* global CHPREF:writable */
 
 /** Réglages d'accordage : `std`, `dad`, `man`, `bzke`, `bzk`, `bzka`. */
@@ -39,6 +39,17 @@ export const nameChord = (frets, instrument, accidental) => dgName(frets, instru
 export const listPositions = (name, instrument) => dgVoicings(name, instrument);
 /** Nom écrit en notes anglaises → numéro de note. */
 export const getNoteNumber = (name) => PCI[name];
+/** Notes altérées à la clé d'une tonalité ABC (« Dmix ») : `{ F: 1 }` pour un fa dièse. */
+export function readKeySignature(key) {
+  const fifths = keyFifths(keyParse(key) || { pc: 0, sh: 0 });
+  const signature = {};
+  for (const [note, letter] of Object.entries(spellMap(fifths))) {
+    const difference = (note - PCI[letter] + 12) % 12;
+    if (difference === 1) signature[letter] = 1;
+    if (difference === 11) signature[letter] = -1;
+  }
+  return signature;
+}
 /** `spelling` : `f` pour des bémols, `s` pour des dièses, rien pour l'orthographe courante. */
 export const transposeChord = (name, semitones, spelling = null) =>
   withSpelling(spelling, () => transChord(name, semitones));

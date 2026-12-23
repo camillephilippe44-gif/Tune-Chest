@@ -16,7 +16,7 @@ import { stopTuner } from "./tuner.js";
 import { showTunerScreen } from "./tuner-screen.js";
 
 exposeToLegacy({
-  // Appelés par show() (js/legacy/07-catalogue.js) : onglets « met » et « tun ».
+  // Appelés par js/shared/legacy-screens.js : onglets « met » et « tun ».
   vMet: showMetronomeScreen,
   vTun: showTunerScreen,
   toolLeave: stopOtherTools,

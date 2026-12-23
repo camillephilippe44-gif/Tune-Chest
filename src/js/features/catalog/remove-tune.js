@@ -1,8 +1,8 @@
 /** Suppression d'un ou plusieurs morceaux, retirés aussi des suites. */
 import { confirmAction, getData, getSets, getTunes, saveData } from "../../shared/legacy.js";
-import { setOpenTuneId } from "../../shared/legacy-catalog.js";
 import { declareDeletions } from "../../shared/legacy-tune.js";
 import { saveAndRedraw } from "./redraw.js";
+import { setOpenTuneId } from "./state.js";
 
 export const removeTune = (id) => removeTunes([id]);
 

@@ -3,7 +3,7 @@ import { exposeToLegacy, goToTab } from "../../shared/legacy.js";
 import { setHelpSearch, showHelpScreen } from "./screen.js";
 
 exposeToLegacy({
-  // Appelé par show() (js/legacy/07-catalogue.js) quand on ouvre l'onglet « help ».
+  // Appelé par js/shared/legacy-screens.js quand on ouvre l'onglet « help ».
   vHelp: showHelpScreen,
   // Appelé par le menu ⚙ et par la recherche globale.
   openHelpScreen(searchText = "") {
