@@ -2,7 +2,7 @@
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { displayTitle, saveData } from "../../../shared/legacy.js";
 import { getRhythmColor } from "../../../shared/legacy-grids.js";
-import { getKeyLabel, shareTune } from "../../../shared/legacy-tune.js";
+import { getKeyLabel } from "../../../shared/legacy-tune.js";
 import { fillCapos, setCapo } from "../capo.js";
 import { deleteGrid } from "../delete-grid.js";
 import { createBarGrid } from "../drawing/bar-grid.js";
@@ -11,6 +11,7 @@ import { openGridViewer } from "../full-screen/viewer.js";
 import { listFilledGrids, listGrids } from "../model/tune-grids.js";
 import { render } from "../templates.js";
 import { createVersionButtons } from "../version-buttons.js";
+import { shareTune } from "../../../shared/legacy-sharing.js";
 
 const LAST_CAPO = 10;
 

@@ -2,13 +2,13 @@
 import { addOptions, selectValue } from "../../shared/dom.js";
 import { compareRhythms, getActiveTab, getTunes, notify, toast } from "../../shared/legacy.js";
 import { hasStyle, listStyles } from "../../shared/legacy-tune.js";
-import { fillContexts } from "./contexts.js";
 import { fillDraftTunes } from "./draft-tunes.js";
 import { getDraft, isEditingSet, resetDraft, saveDraft } from "./draft.js";
 import { drawDiscResults } from "./search-discs.js";
 import { drawOwnResults } from "./search-own.js";
 import { drawSessionResults } from "./search-session.js";
 import { render } from "./templates.js";
+import { createRepertoireButtons } from "../../shared/repertoires.js";
 
 export function createEditor({ onClose }) {
   const { content, refs } = render("editor");
@@ -60,10 +60,11 @@ function fillFields({ name, number, isVisible }) {
 }
 
 function fillChosenContexts(container) {
-  fillContexts(container, getDraft().ctx, (contexts) => {
-    getDraft().ctx = contexts;
+  const buttons = createRepertoireButtons(getDraft().ctx, (chosen) => {
+    getDraft().ctx = chosen;
     fillChosenContexts(container);
   });
+  container.replaceChildren(...buttons);
 }
 
 function fillSearch(refs) {

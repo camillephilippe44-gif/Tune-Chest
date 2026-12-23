@@ -1,5 +1,5 @@
 /** Pont vers l'ancien code : contenu des setlists et chansons (js/features/songs/). */
-/* global ctxList, setCat, catLbl, rhC */
+/* global setCat, catLbl, rhC */
 
 // Contenu d'une setlist
 /** Lignes à afficher : `{ k, num, title, sub, tag, who, txt }`. */
@@ -17,8 +17,7 @@ export const getItemSong = (item) => window.slSong(item);
 /** Setlist prête à envoyer, avec le texte des chansons. */
 export const packSetlist = (setlist) => window.slPack(setlist);
 
-// Suites et répertoires
-export const listContexts = () => ctxList();
+// Suites
 export const getSetUid = (set) => window.slUid(set);
 export const getSetCategory = (set) => setCat(set);
 export const categoryLabel = (category) => catLbl(category);

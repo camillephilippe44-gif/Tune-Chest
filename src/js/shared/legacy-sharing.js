@@ -1,6 +1,6 @@
 /** Pont vers l'ancien code : pseudo, travail à plusieurs (élèves, setlists partagées). */
 /* global MEP, SHBUSY, myPseudo, shAll, shSyncAll, shStart, shMembers, shTune, shBar,
-   scoreFull, shareTunes */
+   scoreFull, Share */
 import { createRandomId } from "./ids.js";
 import { toElement } from "./legacy.js";
 
@@ -30,6 +30,6 @@ export function createSharingBar(shared, { onStart, onMembers }) {
   return bar;
 }
 
-/** Fenêtre d'envoi à un autre musicien, avec les suites et la setlist jointes. */
-export const openShareWindow = ({ tunes, sets, label, setlist }) =>
-  shareTunes(tunes, sets, label, setlist);
+/** Fenêtre « 📤 Partager » : `{ tunes, sets, label, setlist }` (js/features/share/). */
+export const openShareWindow = (shared) => Share.openShareWindow(shared);
+export const shareTune = (tune) => openShareWindow({ tunes: [tune], label: tune.title });

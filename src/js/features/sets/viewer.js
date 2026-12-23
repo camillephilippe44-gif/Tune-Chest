@@ -4,7 +4,6 @@ import { getSets, stopPlayback } from "../../shared/legacy.js";
 import {
   applyScoreView,
   createMelodyButton,
-  enablePinchZoom,
   getDefaultScoreView,
   stopFollowing,
 } from "../../shared/legacy-sets.js";
@@ -14,6 +13,7 @@ import { render } from "./templates.js";
 import { showGrids } from "./viewer-grids.js";
 import { showScores } from "./viewer-scores.js";
 import { keepScreenOn } from "./wake-lock.js";
+import { enablePinchZoom } from "../../shared/pinch-zoom.js";
 
 const REDRAW_DELAY = 250;
 const VIEWS = {

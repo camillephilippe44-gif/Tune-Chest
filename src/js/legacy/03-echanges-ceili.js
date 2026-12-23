@@ -40,18 +40,14 @@ function drResume(d){if(d.k==="tune"){const t=find(d.tid);if(!t){note("Le morcea
 const ti=d.title||"Sans titre";openFix(null,{title:ti,abc:d.abc,dk:d.k==="rec"?"rec":"new",resume:true,onSave:abc=>{const n=parse(abc);if(!n.length){note("Partition invalide.");return}const t=n[0];t.title=fixT(ti);t.added=Date.now();t.draft=1;S.tunes.push(t);save();nav();Recognition.stopTranscription();note("📝 « "+t.title+" » est enregistré en brouillon.");toast("📝 Brouillon enregistré",t.title+" · Mes morceaux → Brouillons",true)}})}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-dr]");if(!b)return;const d=drGet();if(b.dataset.dr==="del"){if(await cfm("Supprimer ce brouillon ?")){drDel();show()}return}if(d)drResume(d)});
 /* ===== Échanges : lien, presse-papier, répertoire de groupe ===== */
-const TCQ={};
-TCQ.enc=async o=>{const raw=new TextEncoder().encode(JSON.stringify(o));let z=1,d;try{d=await strm(raw,CompressionStream)}catch(e){z=0;d=raw}return"TCQ"+z+":"+u8b64(d).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
-TCQ.dec=async code=>{const m=/TCQ([01]):([A-Za-z0-9_-]+)/.exec(code);if(!m)return null;let b=m[2].replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";let u=b64u8(b);if(m[1]==="1")u=await strm(u,DecompressionStream);return JSON.parse(new TextDecoder().decode(u))};
-TCQ.link=code=>location.origin+location.pathname+"#tc="+code;
 async function tcqAsk(o){if(!o||o.app!=="tune-chest"||!Array.isArray(o.tunes)){note("Données non reconnues.");return}const ns=(o.sets||[]).length;if(await cfm("Reçu : "+o.tunes.length+" morceau"+(o.tunes.length>1?"x":"")+(ns?" et "+ns+" suite"+(ns>1?"s":""):"")+". Les ajouter à ton catalogue ?"))importCatalogue(o)}
-async function impAny(t){t=String(t||"");const m=/TCQ[01]:[A-Za-z0-9_-]+/.exec(t);if(m){let o=null;try{o=await TCQ.dec(m[0])}catch(e){}tcqAsk(o);return}
+async function impAny(t){t=String(t||"");const m=/TCQ[01]:[A-Za-z0-9_-]+/.exec(t);if(m){let o=null;try{o=await Share.decode(m[0])}catch(e){}tcqAsk(o);return}
 const ab=/#abo=([^\s]+)/.exec(t);if(ab){let u="";try{u=decodeURIComponent(ab[1])}catch(e){}if(u){aboAsk(u);return}}
 try{const r=t.replace(/[“”]/g,'"'),a0=r.indexOf("{"),a1=r.lastIndexOf("}"),o=JSON.parse(r.slice(a0,a1+1));if(o&&o.app==="tune-chest"&&Array.isArray(o.tunes)){tcqAsk(o);return}}catch(e){}
 note("Rien à importer dans le presse-papier : copie d’abord le lien ou le message reçu.")}
 const isStand=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches));
 async function hashCheck(){const h=location.hash||"";if(!h)return;let m=/^#tc=(TCQ[01]:[A-Za-z0-9_-]+)/.exec(h);
-if(m){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}const code=m[1];let o=null;try{o=await TCQ.dec(code)}catch(e){}if(!o){note("Lien illisible ou incomplet.");return}
+if(m){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}const code=m[1];let o=null;try{o=await Share.decode(code)}catch(e){}if(!o){note("Lien illisible ou incomplet.");return}
 if(isStand()){tcqAsk(o);return}
 const md=document.createElement("div");md.style.cssText="position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box";
 md.innerHTML='<div style="background:var(--bg);color:var(--fg);max-width:420px;width:100%;border-radius:14px;padding:16px"><b>📥 Morceaux reçus</b><p class="mut">'+o.tunes.length+' morceau'+(o.tunes.length>1?"x":"")+((o.sets||[]).length?" et "+o.sets.length+" suite"+(o.sets.length>1?"s":""):"")+'.</p><p class="mut">Si tu utilises l’appli installée sur ton écran d’accueil : touche « Copier », ouvre l’appli puis touche 📥 en haut. Sinon, importe ici.</p><div class="row"><button class="p" id="lkcp">📋 Copier</button><button id="lkim">Importer ici</button></div><div class="row"><button id="lkx">Fermer</button></div></div>';
@@ -163,7 +159,7 @@ if(d.kpa){kPlayBtn(b,ev.sets.flatMap(abcsOf));return}
 if(d.kfs){kFull(ev);return}
 if(d.kex){kExport(ev);return}
 if(d.ksh){kShare(ev);return}}}
-function kShare(ev){const fg=ev.sets.flatMap(q=>q.figs.map((f,i)=>({q,f,i}))).filter(x=>x.f.items.length),tn=[...new Set(fg.flatMap(x=>x.f.items.map(it=>String(it.id))))].map(find).filter(Boolean);if(!tn.length){note("Programme vide.");return}shareTunes(tn,fg.map(x=>({name:ev.name+(ev.sets.length>1||x.q.name!==ev.name?" · "+x.q.name:"")+" · Fig. "+(x.i+1)+" ("+x.f.r+", "+x.f.bars+" mes.)",ids:x.f.items.map(it=>String(it.id)),ctx:[]})),ev.name)}
+function kShare(ev){const fg=ev.sets.flatMap(q=>q.figs.map((f,i)=>({q,f,i}))).filter(x=>x.f.items.length),tn=[...new Set(fg.flatMap(x=>x.f.items.map(it=>String(it.id))))].map(find).filter(Boolean);if(!tn.length){note("Programme vide.");return}Share.openShareWindow({tunes:tn,sets:fg.map(x=>({name:ev.name+(ev.sets.length>1||x.q.name!==ev.name?" · "+x.q.name:"")+" · Fig. "+(x.i+1)+" ("+x.f.r+", "+x.f.bars+" mes.)",ids:x.f.items.map(it=>String(it.id)),ctx:[]})),label:ev.name})}
 function kProg(){
 const ev=KS()[KL.cur],p=ev&&ev.sets[KL.st];if(!p){KL.st=-1;vCéilí();return}
 const nK=S.tunes.filter(isK).length;

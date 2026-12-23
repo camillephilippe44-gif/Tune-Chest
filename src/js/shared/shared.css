@@ -51,3 +51,35 @@
 .sheet-header b {
   flex: 1 1 auto;
 }
+
+/* Boutons des répertoires (repertoires.js) */
+.repertoire-choice {
+  flex: none;
+  padding: 4px 11px;
+  font-size: var(--fs-l, 15px);
+}
+
+.repertoire-choice.is-new {
+  border-style: dashed;
+}
+
+/* Zone agrandie avec deux doigts (pinch-zoom.js), et bouton qui rend la taille normale */
+.is-pinch-zoomed > * {
+  zoom: var(--pinch-zoom);
+}
+
+.pinch-zoom-reset {
+  position: absolute;
+  right: 12px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--sh);
+  font-weight: 700;
+}
+
+.pinch-zoom-reset[hidden] {
+  display: none;
+}

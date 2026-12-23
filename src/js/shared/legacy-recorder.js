@@ -23,6 +23,9 @@ export const isBottomPlayerOpen = () => Boolean(document.querySelector("#zply[da
 // Reconnaissance (js/features/recognition/)
 /** `samples` à 16 000 Hz. Rend `[{ t: morceau, pct }]`, du plus au moins ressemblant. */
 export const findTunesInAudio = (samples, pool) => Recognition.findTunesInPool(samples, pool);
+/** Un enregistrement est en cours, dans le dictaphone ou dans la reconnaissance. */
+export const isRecording = () =>
+  Boolean(window.Recorder?.isRecording() || window.Recognition?.isRecording());
 export const isDatabaseEmpty = async () => !(await dbAll()).length;
 /** Écrit la mélodie en ABC. Rend `null` si trop peu de notes sont nettes. */
 export const transcribe = (samples) => Recognition.transcribePassage(samples);

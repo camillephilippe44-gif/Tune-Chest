@@ -3999,5 +3999,7 @@ const EN2={
 ["^👤 Envoyer « (.*) »$","👤 Send “$1”"],
 ["^✨ Nouvelle version disponible \\((.*)\\)$","✨ New version available ($1)"],
 ["^Ajouter en version alternative(.*)$","Add as an alternative version$1"],
-["^ ?\\(de (.*)\\)$"," (from $1)"]
+["^ ?\\(de (.*)\\)$"," (from $1)"],
+["^Répertoire « (.*) » créé\\.$","Repertoire “$1” created."],
+["^Supprimer le répertoire « (.*) » \\? Les suites et morceaux ne sont pas supprimés, ils perdent seulement cette étiquette\\.$","Delete the repertoire “$1”? The sets and tunes aren’t deleted, they just lose this label."]
 ].map(([r,e])=>{try{return[new RegExp(r),e]}catch(x){return null}}).filter(Boolean);

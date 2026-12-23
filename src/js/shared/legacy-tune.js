@@ -1,16 +1,16 @@
 /** Pont vers l'ancien code : partition affichée, versions, grille et lecture d'un morceau. */
-/* global vAbc, pAbc, scAbc, Tablature, first4, abcHasCh, abcNoCh, hasAcc, Grids, tzHas,
-   gAccEvs, VSEL, vFav, vUpHtml, vUpAct, VUP, Training, ciBtn, INKM, BPM, prep, noteAt,
+/* global Versions, pAbc, scAbc, Tablature, first4, abcHasCh, abcNoCh, hasAcc, Grids, tzHas,
+   gAccEvs, vFav, vUpHtml, vUpAct, VUP, Training, ciBtn, INKM, BPM, prep, noteAt,
    play, stopA, setBpm, rhC, keyLbl, normKey, transposeAbc, T_TONICS, parse, tidSync, stats, delN, norm, fixT,
-   openFix, openPrint, shareTunes, zGrid, gPick, scoreFull, openVers, commOpen,
-   disco, pairsFill, Recorder, RAbc, ctxList, ctxChips, tq, rk, setCat, catLbl, abcvMode, abcvDef,
+   openFix, openPrint, zGrid, gPick, scoreFull, openVers, commOpen,
+   disco, pairsFill, Recorder, RAbc, tq, rk, setCat, catLbl, abcvMode, abcvDef,
    tKey, commCats, vWho, hasSty, styList */
 /* global CUR:writable */
 import { toElement } from "./legacy.js";
 
 // Partition
-export const getShownAbc = (tune) => vAbc(tune);
-export const getPlayableAbc = (tune) => pAbc(tune, vAbc(tune));
+export const getShownAbc = (tune) => Versions.getShownAbc(tune);
+export const getPlayableAbc = (tune) => pAbc(tune, Versions.getShownAbc(tune));
 /** Premières mesures d'une partition. */
 export const getOpeningBars = (abc) => first4(abc);
 export const getOpeningAbc = (tune) => first4(getPlayableAbc(tune));
@@ -20,7 +20,7 @@ export const hasWrittenChords = (abc) => abcHasCh(abc);
 export const removeWrittenChords = (abc) => abcNoCh(abc);
 /** Vrai si un accompagnement peut être joué : accords écrits dans la partition, ou grille. */
 export const hasAccompaniment = (tune) =>
-  hasAcc(vAbc(tune)) || Grids.listGrids(tune).some(Grids.isFilled);
+  hasAcc(Versions.getShownAbc(tune)) || Grids.listGrids(tune).some(Grids.isFilled);
 export const hasGrid = (tune) => Grids.listGrids(tune).some(Grids.isFilled);
 export const countFullGrids = (tune) => Grids.listGrids(tune).filter(Grids.isFilled).length;
 export const hasFreeSheet = (tune) => tzHas(tune);
@@ -104,10 +104,8 @@ export const createVersionButtons = (tune) => toElement(vRow(tune));
 export const createVersionUpdates = (tune) => toElement(vUpHtml(tune));
 export const countVersionUpdates = (tune) => (VUP[String(tune.id)] || []).length;
 export const answerVersionUpdate = (action, id, button) => vUpAct(action, id, button);
-export const getShownVersion = (id) => VSEL[id] || 0;
-export function setShownVersion(id, index) {
-  VSEL[id] = index;
-}
+export const getShownVersion = (id) => Versions.getShownIndex(id);
+export const setShownVersion = (id, index) => Versions.showVersion(id, index);
 export const makeFavoriteVersion = (tune, index) => vFav(tune, index);
 
 // Présentation
@@ -126,9 +124,6 @@ export function fillTuneTraces(id) {
 /** Styles et origines (Donegal, Clare…) proposés, et présence de l'un d'eux dans un morceau. */
 export const listStyles = () => styList();
 export const hasStyle = (tune, style) => hasSty(tune, style);
-export const listContexts = () => ctxList();
-/** Boutons des répertoires, repérés par `data-k` ; « ＋ Nouveau répertoire » en fait partie. */
-export const createContextChips = (selected) => toElement(ctxChips(selected, "data-k"));
 export const getSetCategoryLabel = (set) => catLbl(setCat(set));
 
 // Modifier
@@ -150,8 +145,7 @@ export function editScore(id, card) {
   openFix(id);
   if (showsAbc) document.querySelector('.score-editor [data-action="editText"]')?.click();
 }
-export const printTune = (tune) => openPrint(String(tune.id), vAbc(tune));
-export const shareTune = (tune) => shareTunes([tune], [], tune.title);
+export const printTune = (tune) => openPrint(String(tune.id), Versions.getShownAbc(tune));
 export const openFullScore = (id) => scoreFull(id);
 export function openTuneGrid(tune, onChange) {
   if (hasGrid(tune)) Grids.openGridViewer(String(tune.id));

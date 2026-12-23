@@ -2,7 +2,7 @@
 /* global ABCJS, prep, measMap, ordOf, abcNoCh, abcHasCh, abcWithChords, chordGrid, blankAbc, RHY,
    stats, keysOf, TON, MODES, gTrans, chHabits, autoGrid, autoGridNew, gStyle, AH,
    play, BPM, ciBtn, melBtn, GLOOP, gLoopSet, rhC, tzHas, zGrid, openFix,
-   commOpen, undoBarFn, kbHelp, syOn, syncNow, useTick, pzAttach, vSongs, vpFix, catalogFilters, S,
+   commOpen, undoBarFn, kbHelp, syOn, syncNow, useTick, vSongs, vpFix, catalogFilters, S,
    dgFavL, dgFavEff, dgFavRemove, dgFavAttach, dgStrip, dgPick, dgWasLong, dgSave,
    chPrevA, cpH, chUnSym, gPal, CHSYM, kbTyping */
 /* global DGKEY:writable, DGFO:writable, DGFE:writable, DGFK:writable */
@@ -200,7 +200,6 @@ export const hasFreeSheet = (tune) => tzHas(tune);
 export const openFreeSheet = (id, { isEditing, onClose }) => zGrid(String(id), isEditing, onClose);
 export const openGridsOfOthers = (id, onClose) => commOpen(id, "g", onClose);
 export const showKeyboardHelp = () => kbHelp();
-export const enablePinchZoom = (element) => pzAttach(element);
 /** Remet la page en place après la fermeture du clavier de l'iPhone. */
 export const settleViewport = () => vpFix();
 /** Bandeau « Annuler », affiché quelques secondes. */
@@ -233,3 +232,5 @@ export async function saveAndSync() {
   }
 }
 export const isTyping = (event) => Boolean(kbTyping(event));
+/** Grilles que l'on accepte de montrer : ni automatiques, ni privées. */
+export const listPublicGrids = (tune) => Grids.listPublicGrids(tune);

@@ -1,0 +1,44 @@
+<template id="share">
+  <div class="overlay sheet-backdrop share-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut share-content" data-ref="content"></p>
+      <div class="row" data-ref="signedIn">
+        <button class="p" data-ref="send">👤 Envoyer à un utilisateur ReelMate</button>
+      </div>
+      <div data-ref="signedOut">
+        <p class="mut">
+          Pour envoyer directement à un autre musicien, crée ton compte (gratuit, juste ton email).
+        </p>
+        <div class="row">
+          <button class="p" data-ref="createAccount">👤 Créer mon compte</button>
+        </div>
+      </div>
+      <div class="share-other">
+        <p class="mut">La personne n’a pas encore de compte ?</p>
+        <button disabled data-ref="link">🔗 Préparation du lien…</button>
+        &#32;
+        <button disabled data-ref="qrCode">▦ QR code</button>
+        <div data-ref="qrCodePlace"></div>
+      </div>
+      <div class="share-other">
+        <p class="mut">Pour MuseScore ou un autre logiciel de partition :</p>
+        <button data-ref="musicXml">🎼 Exporter en MusicXML</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="qr-code">
+  <div class="share-qr-code">
+    <div class="share-qr-image" data-ref="image"></div>
+    <div class="mut" data-ref="help"></div>
+  </div>
+</template>
+
+<template id="qr-code-error">
+  <p class="mut" data-ref="message"></p>
+</template>

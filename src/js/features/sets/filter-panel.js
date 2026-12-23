@@ -1,10 +1,10 @@
 /** Bouton « ⚙ Filtres » et son panneau : répertoire, origine, groupes et tri des suites. */
 import { addOptions, selectValue } from "../../shared/dom.js";
 import { getSets } from "../../shared/legacy.js";
-import { openContextManager } from "../../shared/legacy-sets.js";
-import { listContexts } from "../../shared/legacy-tune.js";
+import { openRepertoireManager } from "../../shared/legacy-sets.js";
 import { DEFAULT_FILTERS, WITHOUT_CONTEXT, areFiltersChanged, fromMusician } from "./filters.js";
 import { redrawList } from "./redraw.js";
+import { listRepertoires } from "../../shared/repertoires.js";
 
 export const filters = { ...DEFAULT_FILTERS };
 let isOpen = false;
@@ -22,7 +22,7 @@ export function fillFilters(refs) {
   });
   fillToggle(refs);
   fillChoices(refs);
-  refs.manageContexts.addEventListener("click", openContextManager);
+  refs.manageContexts.addEventListener("click", openRepertoireManager);
 }
 
 function fillToggle({ showFilters, filterArrow, filterPanel }) {
@@ -41,7 +41,7 @@ function fillToggle({ showFilters, filterArrow, filterPanel }) {
 function fillChoices({ context, origin, originRow, grouping, sort }) {
   addOptions(context, [
     { value: "", label: "Tous les répertoires" },
-    ...listContexts().map((name) => ({ value: name, label: name })),
+    ...listRepertoires().map((name) => ({ value: name, label: name })),
     { value: WITHOUT_CONTEXT, label: "Sans répertoire" },
   ]);
   const musicians = [...new Set(getSets().map(({ from }) => from))].filter(Boolean).sort();

@@ -10,11 +10,9 @@ globalThis.window = globalThis;
 Object.assign(globalThis, {
   fixT: (title) => title.trim(),
   norm: (title) => title.trim().toLowerCase(),
-  vNorm: (abc) => abc,
   gAll: (tune) => [tune.grid, ...(tune.galt || [])].filter((grid) => grid?.m),
   gK: (grid) => JSON.stringify(grid.m),
   gPut: (tune, [grid, ...others]) => Object.assign(tune, { grid, galt: others }),
-  vAddTo: (tune, other) => (tune.alts = [...(tune.alts || []), other]).length,
   autoCat: () => "reel",
   slUid: (set) => (set.uid ||= "u-moi"),
   ctxSync: () => {},

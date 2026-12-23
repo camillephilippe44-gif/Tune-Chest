@@ -9,13 +9,13 @@ import {
   isTablatureOnly,
   openTuneGrid,
   printTune,
-  shareTune,
 } from "../../shared/legacy-tune.js";
 import { isSectionOpen, openSections, toggleSection } from "./card-state.js";
 import { toggleLearning } from "./learning.js";
 import { askToRemove } from "./remove-tune.js";
 import { redrawList } from "./redraw.js";
 import { render } from "./templates.js";
+import { shareTune } from "../../shared/legacy-sharing.js";
 
 const SCROLL_DELAY = 60;
 

@@ -1,15 +1,15 @@
 /** Import des morceaux : reconnaît ceux qu'on a déjà, et applique les choix en cas de conflit. */
 import {
-  addVersion,
   displayTitle,
   getData,
   getGrids,
   getTunes,
   gridKey,
-  normalizeAbc,
   normalizeTitle,
   setGrids,
 } from "../../shared/legacy.js";
+import { normalizeAbc } from "../../shared/music/abc-text.js";
+import { addVersion } from "../../shared/music/versions.js";
 
 const CEILIDH_STYLE = "Céilí";
 

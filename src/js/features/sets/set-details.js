@@ -4,7 +4,6 @@ import { createSetAttachments } from "../../shared/legacy-sets.js";
 import { getCountInButton } from "../../shared/legacy-tune.js";
 import { contextPanel, foldAll } from "./card-state.js";
 import { shareContexts } from "./category.js";
-import { fillContexts } from "./contexts.js";
 import { editSet } from "./draft.js";
 import { canBeAccompanied, playSet } from "./playback.js";
 import { redrawList, saveAndRedraw } from "./redraw.js";
@@ -13,6 +12,7 @@ import { shareSet } from "./share.js";
 import { render } from "./templates.js";
 import { bindTempo } from "./tempo.js";
 import { openViewer } from "./viewer.js";
+import { createRepertoireButtons } from "../../shared/repertoires.js";
 
 export function createDetails(set, index, scoreDrawings) {
   const { details, ...refs } = render("set-details").refs;
@@ -65,11 +65,12 @@ function fillContextPanel({ showContexts, contexts }, set, index) {
     contexts.remove();
     return;
   }
-  fillContexts(contexts, set.ctx || [], (chosen, isAdded) => {
+  const buttons = createRepertoireButtons(set.ctx || [], (chosen, isAdded) => {
     set.ctx = chosen;
     if (isAdded) shareContexts(set);
     saveAndRedraw();
   });
+  contexts.replaceChildren(...buttons);
 }
 
 async function removeSet(index) {

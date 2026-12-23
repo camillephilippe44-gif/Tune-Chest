@@ -3,7 +3,6 @@ import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { stopPlayback } from "../../../shared/legacy.js";
 import {
   createSongAttachments,
-  enablePinchZoom,
   keepScreenOn,
   openLink,
   openSongGrid,
@@ -27,6 +26,7 @@ import {
 } from "../view-settings.js";
 import { createAnnotations } from "./annotations.js";
 import { openFullScreen } from "./full-screen.js";
+import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
 
 const SIZE_STEP = 2;
 /** La grille est écrite un peu plus petit que les paroles. */

@@ -2,7 +2,6 @@
 import { loadTemplates } from "../../../shared/dom.js";
 import { displayTitle, findTune, stopPlayback } from "../../../shared/legacy.js";
 import {
-  enablePinchZoom,
   isTyping,
   playWithScore,
   preparePlayback,
@@ -18,6 +17,7 @@ import {
   writeSettings,
 } from "./settings.js";
 import windowHtml from "./window.html";
+import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
 
 const render = loadTemplates(windowHtml);
 const RESIZE_DELAY = 200;

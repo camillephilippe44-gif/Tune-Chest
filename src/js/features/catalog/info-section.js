@@ -7,7 +7,8 @@ import {
   stopPlayback,
   toast,
 } from "../../shared/legacy.js";
-import { createContextChips, listContexts, openDiscography } from "../../shared/legacy-tune.js";
+import { openDiscography } from "../../shared/legacy-tune.js";
+import { createRepertoireButtons } from "../../shared/repertoires.js";
 import { isPanelOpen, togglePanel } from "./card-state.js";
 import { createComposerField } from "./composer-field.js";
 import {
@@ -42,19 +43,13 @@ export function createInfoSection(tune) {
   return content;
 }
 
-/** Le bouton « ＋ Nouveau répertoire » ajoute lui-même son bouton : le clic est donc suivi ici. */
 function fillContexts(container, tune) {
-  container.append(createContextChips(tune.ctx || []));
-  container.addEventListener("click", ({ target }) => {
-    const context = listContexts()[target.dataset.k];
-    if (context === undefined) return;
-    const contexts = tune.ctx || [];
-    tune.ctx = contexts.includes(context)
-      ? contexts.filter((other) => other !== context)
-      : [...contexts, context];
+  const buttons = createRepertoireButtons(tune.ctx || [], (chosen) => {
+    tune.ctx = chosen;
     saveData();
     redrawList();
   });
+  container.append(...buttons);
 }
 
 function fillRatings(refs, tune) {

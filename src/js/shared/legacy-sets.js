@@ -1,8 +1,8 @@
 /** Pont vers l'ancien code : brouillon de suite, bases de morceaux, lecture et grilles d'une suite. */
 /* global DS, S */
 /* global dbAllP, dbSearch, addFromDb,
-   dsLoad, openFix, openCtx, importCatalogue, abcNoCh, melBtn, pzAttach, abcvDef, abcvAll,
-   play, RAbc, Recorder, ctxChips, KS, Grids */
+   dsLoad, openFix, importCatalogue, abcNoCh, melBtn, abcvDef, abcvAll,
+   play, RAbc, Recorder, KS, Grids */
 import { getSetlists, getSongs, openTab, scrollToTop, stopPlayback, toElement } from "./legacy.js";
 import { measureScore, readGridFromScore } from "./legacy-grids.js";
 
@@ -31,11 +31,10 @@ export function openDiscs({ artist, discKey = null }) {
   scrollToTop();
 }
 
-// Répertoires et pièces jointes
-export const openContextManager = () => openCtx();
-/** Boutons des répertoires. `attribute` : l'attribut qui porte leur numéro. */
-export const createContextButtons = (selected, attribute) =>
-  toElement(ctxChips(selected, attribute));
+// Répertoires (js/features/repertoires/) et pièces jointes
+export const openRepertoireManager = () => window.openRepertoireManager();
+/** Suit, dans les filtres des suites, un répertoire renommé ou supprimé. */
+export const renameFilteredContext = (name, newName) => window.renameFilteredContext(name, newName);
 /** Fichiers joints ; `owner` : « s: » suivi de la date de création de la suite. */
 export const createSetAttachments = (set) => Recorder.createAttachments(`s:${set.t || set.name}`);
 
@@ -68,6 +67,13 @@ export const showGridCursor = (root, tune, score, time) =>
     partCount: tune.parts,
   }).element;
 
+// Suites, pour l'onglet Répertoires (js/features/sets/)
+export const showSets = () => window.vSets();
+export const countSetBars = ({ ids }) => window.barsOf(ids);
+export const listSetScores = (set) => window.setAbcs(set);
+export const editSet = (index) => window.editSet(index);
+export const shareSet = (index) => window.shareSet(index);
+
 // Lecture
 /** Joue les partitions à la suite. `accompaniment` : accords de chacune, à la place des siens. */
 export const playAccompanied = (scores, accompaniment) =>
@@ -99,8 +105,6 @@ export function stopFollowing() {
 
 // Plein écran
 export const createMelodyButton = () => toElement(melBtn());
-/** Permet d'agrandir la zone avec deux doigts. */
-export const enablePinchZoom = (element) => pzAttach(element);
 /** `abc` ou `sc` (partition) : l'affichage choisi dans les réglages. */
 export const getDefaultScoreView = () => abcvDef();
 export const applyScoreView = (root) => abcvAll(root);

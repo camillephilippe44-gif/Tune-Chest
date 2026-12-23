@@ -2,7 +2,13 @@
  * Grilles d'accords en mesures : onglet « Grilles », éditeur, plein écran, et dessin d'une grille
  * partout ailleurs (suites, chansons, grilles libres, catalogues des autres musiciens).
  */
-import { exposeStateToLegacy, exposeToLegacy, getTunes } from "../../shared/legacy.js";
+import {
+  exposeStateToLegacy,
+  exposeToLegacy,
+  getActiveTab,
+  getTunes,
+  saveData,
+} from "../../shared/legacy.js";
 import { clipboard } from "./editor/clipboard.js";
 import { openActionSheet } from "./action-sheet.js";
 import { linkGridToTune, writeScoreOnGrid } from "./create/complete-draft.js";
@@ -33,6 +39,8 @@ import { previewChord } from "./playback/preview.js";
 import { showGridScreen } from "./screen/screen.js";
 import { setDiagonal, settings } from "./settings.js";
 
+const CLEANING_DELAY_MS = 2500;
+
 const isByHand = (grid) => getOrigin(grid) === BY_HAND;
 
 // Grilles envoyées aux autres musiciens : `null` et `[]` quand il n'y en a pas.
@@ -58,6 +66,7 @@ exposeToLegacy({
     linkGridToTune,
     listChordEvents,
     listGrids,
+    listPublicGrids,
     openActionSheet,
     openGridEditor,
     openGridViewer,
@@ -80,12 +89,11 @@ exposeToLegacy({
   gBadge: (grid) => createOriginBadge(grid).outerHTML,
   gSt: getOrigin,
   gK: getGridKey,
-  // Grille automatique et partitions (js/legacy/08-abc-recherche.js, 10-grilles-partitions.js)
+  // Grille automatique et partitions (js/legacy/08-abc-recherche.js)
   gAll: listGrids,
   gPut: setGrids,
   gHas: hasGrid,
   gFull: isFilled,
-  gPrune: removeEmptyGrids,
   gPubG: getPublicGrid,
   gPubA: getOtherPublicGrids,
   // Au démarrage (js/features/startup/)
@@ -109,3 +117,12 @@ exposeStateToLegacy({
 });
 
 watchGrids();
+
+/** Les grilles vides, laissées par d'anciennes versions, sont retirées au démarrage. */
+setTimeout(() => {
+  if (document.querySelector(".grid-editor")) return;
+  const cleaned = getTunes().filter(removeEmptyGrids);
+  if (!cleaned.length) return;
+  saveData();
+  if (getActiveTab() === "grid") showGridScreen();
+}, CLEANING_DELAY_MS);

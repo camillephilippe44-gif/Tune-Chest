@@ -7,10 +7,10 @@
  */
 /* global APPV, vlabel, Navigation */
 /* global RO, stats, srcOf, list, S, KEY, BPM, ctx, LANG, LV, HELP, HELP_EN, BDV, NMS,
-   save, find, note, cfm, ask, norm, fixT, rk, first4, setName, pAbc, vAbc, shAgo, trN,
+   save, find, note, cfm, ask, norm, fixT, rk, first4, setName, pAbc, shAgo, trN,
    play, stopA, setBpm, RAbc, trRender, trClick, nav, navGo, show, topScroll,
    BDS, KS, zNm, isStand,
-   gAll, gK, gPut, vNorm, vAddTo, autoCat, ctxSync,
+   gAll, gK, gPut, Versions, autoCat, ctxSync,
    buildFull, restoreFull, saveFile, snapList, snapRestore, rEx, vAbo,
    sbF, cGet, cErr, meUid, isAdmin, avHtml, inboxCheck, openMine */
 /* global tab:writable, SPACE:writable */
@@ -137,10 +137,6 @@ export const importSong = (song) => Boolean(window.sgImp(song));
 export const getCeilidhPrograms = () => KS();
 
 // Partitions, grilles et suites : outils de l'import
-/** Partition sans en-têtes ni espaces, pour comparer. */
-export const normalizeAbc = (abc) => vNorm(abc);
-/** Ajoute la partition de `other` comme version de `tune`. Rend `false` si elle y est déjà. */
-export const addVersion = (tune, other, from) => Boolean(vAddTo(tune, other, from));
 export const getGrids = (tune) => gAll(tune);
 export const setGrids = (tune, grids) => gPut(tune, grids);
 export const gridKey = (grid) => gK(grid);
@@ -254,7 +250,8 @@ export const stopPlayback = () => stopA();
 /** Joue une seule partition, reprises comprises. */
 export const playAbc = (abc) => play([abc], null, 0, null, 1);
 /** Joue la version affichée du morceau, avec ses accords s'ils sont activés. */
-export const playShownVersion = (tune) => play([pAbc(tune, vAbc(tune))], null, 0, null, 1);
+export const playShownVersion = (tune) =>
+  play([pAbc(tune, Versions.getShownAbc(tune))], null, 0, null, 1);
 export const openingBars = (tune) => pAbc(tune, first4(tune.abc));
 
 /** Dessine une partition ; une partition illisible laisse la zone vide. */

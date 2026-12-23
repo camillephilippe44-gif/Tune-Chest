@@ -5,7 +5,6 @@ import { isWideLayout, searchToAdd } from "../../shared/legacy-catalog.js";
 import {
   forgetOpenScore,
   getRhythmColor,
-  listContexts,
   matchesQuery,
   rankRhythm,
 } from "../../shared/legacy-tune.js";
@@ -20,6 +19,7 @@ import { splitStyles } from "./styles.js";
 import { render } from "./templates.js";
 import { createClosedCard, createOpenCard, isTuneOpen } from "./tune-card.js";
 import { getFilters } from "./state.js";
+import { listRepertoires } from "../../shared/repertoires.js";
 
 const NOTHING_TO_LEARN =
   "Rien à apprendre pour l’instant. Ajoute un titre depuis « Ajouter »," +
@@ -74,7 +74,7 @@ function createGroups(tunes, filters, tab, openCard) {
   const isFoldable = Boolean(grouping) && tab !== "learn" && !isSearching(filters, tab);
   const groups = groupTunes(tunes, grouping, filters.o, {
     rankRhythm,
-    contexts: listContexts(),
+    contexts: listRepertoires(),
   });
   return groups.flatMap(({ label, tunes: grouped }) => {
     const key = `${grouping}|${label}`;

@@ -1,0 +1,83 @@
+<template id="screen">
+  <div class="row">
+    <input placeholder="Nouveau répertoire (ex. Poppy Seeds)" data-ref="newName" />
+    <button class="p repertoire-action" data-ref="create">＋ Créer</button>
+    <button class="repertoire-action" data-ref="manage">⚙ Gérer</button>
+  </div>
+  <div class="row">
+    <select data-ref="repertoire"></select>
+    <select data-ref="kinds">
+      <option value="both">Suites et morceaux</option>
+      <option value="sets">Suites seulement</option>
+      <option value="tunes">Morceaux seulement</option>
+    </select>
+  </div>
+  <div data-ref="sets">
+    <h3 data-ref="setCount"></h3>
+    <p class="mut" data-ref="noSet">
+      Aucune suite dans ce répertoire. Range-en depuis l’onglet Suites (bouton 🗂 Répertoire).
+    </p>
+  </div>
+  <div data-ref="tunes">
+    <h3 data-ref="tuneCount"></h3>
+    <p class="mut" data-ref="noTune">
+      Aucun morceau dans ce répertoire. Ouvre un morceau dans « Mes morceaux » et touche le
+      répertoire pour l’y ranger.
+    </p>
+  </div>
+  <div class="row">
+    <button data-ref="stop">■ Stop</button>
+    <label class="mut">
+      Tempo
+      <b class="bv" data-ref="tempoValue"></b>
+      <input type="range" min="60" max="300" data-ref="tempo" />
+    </label>
+  </div>
+</template>
+
+<template id="set">
+  <div class="card">
+    <div class="t" translate="no" data-ref="name"></div>
+    <span class="tag" data-ref="category"></span>
+    <span class="tag" data-ref="tuneCount"></span>
+    <span class="tag" data-ref="barCount"></span>
+    <div class="mut" translate="no" data-ref="titles"></div>
+    <div class="row">
+      <button class="p tg" data-l="▶ Écouter" data-ref="play">▶ Écouter</button>
+      <button data-ref="edit">✏️ Modifier</button>
+      <button data-ref="share">📤 Partager</button>
+    </div>
+  </div>
+</template>
+
+<template id="manager">
+  <div class="overlay sheet-backdrop repertoire-manager" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>🗂 Répertoires</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut">
+        Un répertoire regroupe des suites et des morceaux : une session, un groupe, un bal… Chacun
+        peut appartenir à plusieurs répertoires.
+      </p>
+      <div data-ref="list"></div>
+      <div class="row">
+        <input placeholder="Nouveau répertoire (ex. : nom d’un groupe)" data-ref="newName" />
+        <button class="p repertoire-action" data-ref="add">＋ Ajouter</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="manager-row">
+  <div class="row repertoire-row" data-ref="row">
+    <span class="repertoire-name">
+      <span translate="no" data-ref="name"></span>
+      &#32;
+      <span class="mut" data-ref="count"></span>
+    </span>
+    <button class="repertoire-action" aria-label="Renommer" data-ref="rename">✏️</button>
+    <button class="repertoire-action" aria-label="Supprimer" data-ref="remove">🗑</button>
+  </div>
+</template>

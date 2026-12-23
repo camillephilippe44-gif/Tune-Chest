@@ -22,7 +22,6 @@ import {
   createCountInButton,
   createMelodyButton,
   createViewerStrip,
-  enablePinchZoom,
   followTime,
   isLooping,
   measureScore,
@@ -44,6 +43,7 @@ import { setDiagonal, settings } from "../settings.js";
 import { render } from "../templates.js";
 import { createVersionButtons } from "../version-buttons.js";
 import { fitToScreen } from "./fit-to-screen.js";
+import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
 
 const LAST_CAPO = 7;
 const REDRAW_DELAY = 250;

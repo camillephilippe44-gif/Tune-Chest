@@ -1,0 +1,17 @@
+/* Onglet Répertoires, et fenêtre pour les renommer ou les supprimer */
+
+.repertoire-action {
+  flex: none;
+}
+
+.repertoire-manager {
+  z-index: 60;
+}
+
+.repertoire-row {
+  align-items: center;
+}
+
+.repertoire-name {
+  flex: 1 1 auto;
+}

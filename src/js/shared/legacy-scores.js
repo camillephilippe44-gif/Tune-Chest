@@ -1,6 +1,6 @@
 /** Pont : dessin et lecture d'une partition (js/legacy/01, 03 et 10, js/features/tablature/). */
-/* global RAbc, Tablature, mkDur, prep, play, gAccEvs, scAbc, abcNoCh, vAbc */
-/* global drSave, drDel, pzAttach, awkSync, kbTyping, list */
+/* global RAbc, Tablature, mkDur, prep, play, gAccEvs, scAbc, abcNoCh, Versions */
+/* global drSave, drDel, kbTyping, list */
 import { getPlayableAbc } from "./legacy-tune.js";
 
 const FROM_START = 0;
@@ -9,6 +9,8 @@ const ONCE = 1;
 const THREE_TIMES = 3;
 
 /** Dessine la partition et rend l'objet d'abcjs. Lève une erreur si le texte est illisible. */
+/** Lit une partition sans la dessiner. Rend l'objet d'abcjs. */
+export const readScore = (abc) => RAbc("*", abc)[0];
 export const drawAbc = (element, abc, options) => RAbc(element, abc, options)[0];
 
 // Tablature choisie dans les réglages
@@ -20,7 +22,8 @@ export const addButtonNumbers = (abc) => Tablature.addButtonNumbers(abc);
 export const createLengthReader = () => mkDur();
 
 /** Accords écrits, ou ceux de la grille du morceau ; ou aucun accord. */
-export const getShownAbc = (tune, { hasChords }) => (hasChords ? scAbc(tune) : abcNoCh(vAbc(tune)));
+export const getShownAbc = (tune, { hasChords }) =>
+  hasChords ? scAbc(tune) : abcNoCh(Versions.getShownAbc(tune));
 
 // Lecture
 export function preparePlayback(visual) {
@@ -42,7 +45,6 @@ export const saveDraft = (draft) => drSave(draft);
 export const deleteDraft = () => drDel();
 
 export const redrawTunes = () => list();
-/** Deux doigts pour agrandir. */
-export const enablePinchZoom = (element) => pzAttach(element);
-export const updateWakeLock = () => awkSync();
+/** À appeler quand une fenêtre pour jouer s'ouvre ou se ferme (js/features/wake-lock/). */
+export const updateWakeLock = () => window.updateWakeLock();
 export const isTyping = (event) => Boolean(kbTyping(event));

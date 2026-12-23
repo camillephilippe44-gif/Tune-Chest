@@ -1,7 +1,6 @@
 /** Fenêtre « Modifier … morceaux » : un même changement pour tous les morceaux choisis. */
 import { addOptions, openDialog } from "../../shared/dom.js";
 import { confirmAction, getData, listRhythms, notify, toast } from "../../shared/legacy.js";
-import { listContexts } from "../../shared/legacy-tune.js";
 import {
   DIFFICULTIES,
   LEVEL_NAMES,
@@ -13,6 +12,7 @@ import { saveAndRedraw } from "./redraw.js";
 import { removeTunes } from "./remove-tune.js";
 import { listStyles } from "./styles.js";
 import { render } from "./templates.js";
+import { listRepertoires } from "../../shared/repertoires.js";
 
 const setNumber = (name) => (tune, value) => {
   tune[name] = Number(value);
@@ -142,7 +142,7 @@ function createSelects(container) {
 /** Chaque répertoire passe par trois états : inchangé, à ajouter, à retirer. */
 function fillContexts({ contexts: container, noContext }) {
   const choice = { added: new Set(), removed: new Set() };
-  const names = listContexts();
+  const names = listRepertoires();
   if (names.length) noContext.remove();
   for (const name of names) {
     const button = document.createElement("button");

@@ -1,0 +1,11 @@
+/* Vidéo muette qui garde l'écran allumé : présente, mais invisible */
+.wake-lock-video {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  width: 1px;
+  height: 1px;
+  opacity: 0.01;
+  pointer-events: none;
+}

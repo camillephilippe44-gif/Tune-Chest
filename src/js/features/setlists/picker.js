@@ -12,11 +12,11 @@ import {
   categoryLabel,
   getSetCategory,
   getSetUid,
-  listContexts,
   rhythmColor,
 } from "../../shared/legacy-setlists.js";
 import { SET, TUNE } from "./items.js";
 import { render } from "./templates.js";
+import { listRepertoires } from "../../shared/repertoires.js";
 
 const MAX_TUNES = 150;
 const NO_CONTEXT = "__none";
@@ -30,7 +30,7 @@ export function openPicker(setlist, onClose) {
 
   addOptions(
     refs.context,
-    listContexts().map((name) => ({ value: name, label: name })),
+    listRepertoires().map((name) => ({ value: name, label: name })),
   );
   refs.context.addEventListener("change", draw);
   refs.search.addEventListener("input", draw);

@@ -6,6 +6,7 @@ import { matchesQuery } from "../../shared/legacy-tune.js";
 import { addSong, deleteSong, TUNE_TYPE } from "./library.js";
 import { SONG } from "./setlist-items.js";
 import { render } from "./templates.js";
+import { listRepertoires } from "../../shared/repertoires.js";
 
 const NO_CONTEXT = "__none";
 const toOption = (value) => ({ value, label: value });
@@ -18,7 +19,7 @@ export function openSongPicker(setlist, onClose) {
 
   addOptions(refs.rhythm, listRhythms().map(toOption));
   for (const select of [refs.context, refs.filter]) {
-    addOptions(select, listContexts().map(toOption));
+    addOptions(select().map(toOption));
   }
   refs.filter.addEventListener("change", () => {
     refs.context.value = refs.filter.value === NO_CONTEXT ? "" : refs.filter.value;

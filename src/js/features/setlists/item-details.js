@@ -1,13 +1,9 @@
 /** Réglages d'un élément : nom affiché, présentateur, pense-bête, répertoires de la chanson. */
 import { findTune, openSong, saveData } from "../../shared/legacy.js";
-import {
-  createSongButtons,
-  getItemSet,
-  getItemSong,
-  listContexts,
-} from "../../shared/legacy-setlists.js";
+import { createSongButtons, getItemSet, getItemSong } from "../../shared/legacy-setlists.js";
 import { NOTE, SET, SONG, TUNE } from "./items.js";
 import { render } from "./templates.js";
+import { listRepertoires } from "../../shared/repertoires.js";
 
 export function createItemDetails(item, refresh) {
   const { content, refs } = render("details");
@@ -60,7 +56,7 @@ function createTitleFields(item, refresh) {
     parts.push(artist.content);
   }
   if (song) {
-    if (listContexts().length) parts.push(createContexts(song));
+    if (listRepertoires().length) parts.push(createContexts(song));
     parts.push(createSongActions(song, refresh));
   }
   return parts;
@@ -68,7 +64,7 @@ function createTitleFields(item, refresh) {
 
 function createContexts(song) {
   const { content, refs } = render("contexts");
-  for (const name of listContexts()) {
+  for (const name of listRepertoires()) {
     const context = render("context");
     context.refs.name.textContent = name;
     context.refs.checked.checked = (song.ctx || []).includes(name);

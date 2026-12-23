@@ -1,0 +1,52 @@
+/* Fenêtre « Partager » : envoi à un musicien, lien, QR code, export pour MuseScore */
+
+.share-dialog {
+  z-index: 75;
+}
+
+.share-content {
+  margin: 4px 0;
+}
+
+.share-other {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bd);
+}
+
+.share-other > p {
+  margin: 0 0 4px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.share-other button {
+  width: auto;
+  padding: 4px 12px;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.share-qr-code {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 10px 0;
+}
+
+.share-qr-code .mut {
+  margin-top: 6px;
+  font-size: var(--fs-s, 12.5px);
+  text-align: center;
+}
+
+/* Fond blanc même en mode sombre : l'appareil photo en a besoin. */
+.share-qr-image {
+  padding: 12px;
+  border-radius: 12px;
+  background: #fff;
+  line-height: 0;
+}
+
+.share-qr-image img,
+.share-qr-image canvas {
+  display: block;
+}

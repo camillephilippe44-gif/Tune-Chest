@@ -1,6 +1,6 @@
 /** Pont vers l'ancien code : ce dont les chansons ont besoin (grilles, groupes, stylet, liens). */
 /* global BDS, bdTrash, shPoolC, shPoolS, hashStr,
-   INKCOL, INKPEN:writable, inkOutline, pzAttach, awkSync, Grids,
+   INKCOL, INKPEN:writable, inkOutline, Grids,
    Recorder, openSendTo, pubPush, cGet, isBdT, isCrT, vBand, vCrs, vLive, vSetlist, KEY */
 import { createRandomId } from "./ids.js";
 import { withSpelling } from "./legacy-chords.js";
@@ -43,8 +43,7 @@ export const readInkSettings = () => readSetting(`${KEY}_zink`, {});
 export const saveInkSettings = (settings) => writeSetting(`${KEY}_zink`, settings);
 
 // Écran
-export const enablePinchZoom = (element) => pzAttach(element);
-export const keepScreenOn = () => awkSync();
+export const keepScreenOn = () => window.updateWakeLock();
 /** Menu en bas de l'écran. `actions` : `[{ label, detail, isDanger, action }]`. */
 export const openActionSheet = (title, actions) => Grids.openActionSheet(title, actions);
 /** Redessine l'écran en cours s'il montre des chansons (Live, setlists, Groupe, Enseignement). */
