@@ -15,6 +15,7 @@
     >
       Supprimer la mesure
     </button>
+    <button data-action="checkBars">Vérifier les mesures</button>
     <button
       data-action="toggleExtending"
       data-ref="extend"
@@ -45,19 +46,6 @@
 <template id="panel-bars">
   <div data-panel="bars">
     <div class="tools-line">
-      <button
-        class="delete-bar"
-        data-action="deleteBar"
-        data-need="selection"
-        title="Supprimer la mesure de la note sélectionnée"
-      >
-        <svg class="line-icon" width="28" height="22" viewBox="0 0 28 22" aria-hidden="true">
-          <rect x="2" y="4" width="16" height="14" rx="2" stroke-dasharray="3 2.5" />
-          <path d="M20 7l6 8M26 7l-6 8" />
-        </svg>
-        Supprimer la mesure
-      </button>
-      <span class="separator"></span>
       <button
         data-action="putBarLine"
         data-value="|"
@@ -146,16 +134,6 @@
         title="Partie (A, B, C…) : repère au début de cette mesure"
       >
         <span class="glyph is-small">A·B</span>
-      </button>
-
-      <button
-        data-action="checkBars"
-        aria-label="Vérifier les mesures"
-        title="Vérifier les mesures"
-      >
-        <svg class="line-icon" width="24" height="22" viewBox="0 0 24 22" aria-hidden="true">
-          <path d="M3 18h18M5 18v-4M9 18v-6M13 18v-4M17 18v-6M21 18v-4" />
-        </svg>
       </button>
     </div>
     <div class="tool-choices">

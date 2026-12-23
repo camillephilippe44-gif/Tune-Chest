@@ -84,12 +84,6 @@
 .tools-line > :last-child {
   margin-right: auto;
 }
-.tools-line .delete-bar {
-  gap: 6px;
-  padding: 2px 10px;
-  font-size: var(--fs-m, 13.5px);
-  white-space: nowrap;
-}
 .tools-line .separator {
   flex: none;
   width: 1px;
