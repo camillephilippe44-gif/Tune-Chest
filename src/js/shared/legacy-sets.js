@@ -1,10 +1,10 @@
 /** Pont vers l'ancien code : brouillon de suite, bases de morceaux, lecture et grilles d'une suite. */
 /* global DS, S */
 /* global dbAllP, dbSearch, addFromDb,
-   dsLoad, openFix, openGrid, openCtx, importCatalogue, gAll, gHas, chordGrid,
-   chordEvsG, buildGI, gridIdx, gridHtml, chIdx, abcNoCh, melBtn, pzAttach, abcvDef, abcvAll,
-   play, RAbc, Recorder, ctxChips, KS */
+   dsLoad, openFix, openCtx, importCatalogue, abcNoCh, melBtn, pzAttach, abcvDef, abcvAll,
+   play, RAbc, Recorder, ctxChips, KS, Grids */
 import { getSetlists, getSongs, openTab, scrollToTop, stopPlayback, toElement } from "./legacy.js";
+import { measureScore, readGridFromScore } from "./legacy-grids.js";
 
 // Bases de morceaux et de disques
 export async function hasTuneDatabase() {
@@ -43,23 +43,26 @@ export const importReceived = (received) => importCatalogue(received);
 export const removeChords = (abc) => abcNoCh(abc);
 /** Accords à jouer : ceux de la grille du morceau, sinon ceux écrits dans la partition. */
 export function listChordEvents(tune, abc) {
-  const grid = gHas(tune) ? gAll(tune)[0] : chordGrid(abc);
-  if (!grid?.m?.length) return [];
-  return chordEvsG(grid, buildGI({ ...tune, abc })) || [];
+  const grid = Grids.listGrids(tune).some(Grids.isFilled)
+    ? Grids.listGrids(tune)[0]
+    : readGridFromScore(abc);
+  return (grid && Grids.listChordEvents(grid, measureScore(abc))) || [];
 }
-export const createGrid = (grid, fontSize) => toElement(gridHtml(grid, -1, false, fontSize));
-export const openGridEditor = (tuneId) => openGrid(tuneId, 0);
+export const createGrid = (grid, textSize) => Grids.createBarGrid(grid, { textSize });
+export const openGridEditor = (tuneId) => Grids.openGridEditor(tuneId);
 /** Mesures de la partition, pour suivre la grille pendant la lecture. */
-export const measureTune = (tune) => buildGI(tune);
-export const listGridEvents = (tune, measures) => chordEvsG(gAll(tune)[0], measures) || [];
-/** Mesure et accord joués à cet instant du morceau. */
-export function findPlayedChord(tune, measures, time) {
-  const [grid] = gAll(tune);
-  const { idx: bar, x: position, mi: start } = gridIdx(measures, grid, tune, time);
-  const chords = grid.m[bar] || [];
-  const elapsed = (position - start) * Math.round(measures.ml * 8);
-  return { bar, chordCount: chords.length, chord: chIdx(chords, elapsed, measures.ml) };
-}
+export const measureTune = ({ abc }) => measureScore(abc);
+export const listGridEvents = (tune, score) =>
+  Grids.listChordEvents(Grids.listGrids(tune)[0], score) || [];
+export const clearGridCursor = (root) => Grids.clearCursor(root);
+/** Montre la mesure et l'accord joués à cet instant du morceau. Rend la mesure. */
+export const showGridCursor = (root, tune, score, time) =>
+  Grids.showCursor(root, {
+    grid: Grids.listGrids(tune)[0],
+    score,
+    time,
+    partCount: tune.parts,
+  }).element;
 
 // Lecture
 /** Joue les partitions à la suite. `accompaniment` : accords de chacune, à la place des siens. */

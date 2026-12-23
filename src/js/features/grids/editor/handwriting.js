@@ -1,0 +1,68 @@
+/**
+ * Grille « à la main » : chaque case est un champ où l'on écrit au stylet ; l'iPad (Griffonner) ou
+ * Android transforme l'écriture en texte, où l'on reconnaît les accords.
+ */
+import { formatTypedChord } from "../../../shared/chord-timing.js";
+import { listKeyChords, settleViewport, unifyChord } from "../../../shared/legacy-grids.js";
+import { formatBar } from "../model/bar-text.js";
+import { readHandwriting } from "../model/handwriting.js";
+import { selectBar } from "../model/selection.js";
+import { render } from "../templates.js";
+
+/** Attente après le dernier trait, avant de lire ce qui est écrit. */
+const READING_DELAY = 500;
+const TOUCH_EVENTS = ["click", "pointerdown", "mousedown", "touchstart", "pointerup", "touchend"];
+
+export function mountHandwriting(container, editor) {
+  const { grid, selection, tune } = editor;
+  const keyChords = listKeyChords(tune.key).map(editor.showChord);
+  const inputs = [...container.querySelectorAll(".grid-bar[data-bar]")].map(createInput);
+
+  function createInput(bar) {
+    const index = Number(bar.dataset.bar);
+    const { content, refs } = render("bar-writing");
+    const { input, reading } = refs;
+    let timer = null;
+    input.ariaLabel = `Accords de la mesure ${index + 1}`;
+    input.value = formatBar(grid.m[index].map(editor.showChord));
+
+    const read = ({ isDone }) => {
+      clearTimeout(timer);
+      const text = input.value.trim();
+      const { chords, isUnclear } = readHandwriting(text, keyChords, unifyChord);
+      if (!text) grid.m[index] = [];
+      else if (chords.length) grid.m[index] = chords.map(editor.hearChord);
+      editor.record({ isTyping: true });
+      input.classList.toggle("is-unclear", isUnclear || (Boolean(text) && !chords.length));
+      reading.textContent = chords.map(formatTypedChord).join(" · ");
+      if (isDone && chords.length && !isUnclear) input.value = formatBar(chords);
+    };
+    input.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => read({ isDone: false }), READING_DELAY);
+    });
+    input.addEventListener("change", () => read({ isDone: true }));
+    input.addEventListener("blur", () => {
+      if (timer) read({ isDone: true });
+      settleViewport();
+    });
+    input.addEventListener("focus", () => {
+      editor.isFollowing = false;
+      selectBar(selection, index);
+    });
+    // Écrire dans la case ne choisit pas la mesure et ne commence pas un glisser.
+    for (const name of TOUCH_EVENTS) {
+      input.addEventListener(name, (event) => event.stopPropagation(), { passive: true });
+    }
+    input.addEventListener("keydown", (event) => {
+      event.stopPropagation();
+      const isNext = event.key === "Enter" || (event.key === "Tab" && !event.shiftKey);
+      if (!isNext && event.key !== "Escape") return;
+      event.preventDefault();
+      if (isNext && inputs[index + 1]) inputs[index + 1].focus();
+      else input.blur();
+    });
+    bar.append(content);
+    return input;
+  }
+}

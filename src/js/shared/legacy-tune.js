@@ -1,8 +1,8 @@
 /** Pont vers l'ancien code : partition affichée, versions, grille et lecture d'un morceau. */
-/* global vAbc, pAbc, scAbc, tabAbc, tabOpt, tabLegend, first4, abcHasCh, abcNoCh, hasAcc, gHas, tzHas, gFull,
-   gAll, gAccEvs, VSEL, vFav, vUpHtml, vUpAct, VUP, TABO, TRN, trnHtml, ciBtn, INKM, BPM, prep, noteAt,
+/* global vAbc, pAbc, scAbc, tabAbc, tabOpt, tabLegend, first4, abcHasCh, abcNoCh, hasAcc, Grids, tzHas,
+   gAccEvs, VSEL, vFav, vUpHtml, vUpAct, VUP, TABO, TRN, trnHtml, ciBtn, INKM, BPM, prep, noteAt,
    play, stopA, setBpm, rhC, keyLbl, normKey, transposeAbc, T_TONICS, parse, tidSync, stats, delN, norm, fixT,
-   openFix, openPrint, shareTunes, openGridView, zGrid, gPick, gWrite, gLink, scoreFull, openVers, commOpen,
+   openFix, openPrint, shareTunes, zGrid, gPick, scoreFull, openVers, commOpen,
    disco, pairsFill, Recorder, RAbc, ctxList, ctxChips, tq, rk, setCat, catLbl, abcvMode, abcvDef,
    tKey, commCats, vWho, hasSty, styList */
 /* global CUR:writable */
@@ -19,9 +19,10 @@ export const isTablatureOnly = () => TABO();
 export const hasWrittenChords = (abc) => abcHasCh(abc);
 export const removeWrittenChords = (abc) => abcNoCh(abc);
 /** Vrai si un accompagnement peut être joué : accords écrits dans la partition, ou grille. */
-export const hasAccompaniment = (tune) => hasAcc(vAbc(tune)) || gHas(tune);
-export const hasGrid = (tune) => gHas(tune);
-export const countFullGrids = (tune) => gAll(tune).filter(gFull).length;
+export const hasAccompaniment = (tune) =>
+  hasAcc(vAbc(tune)) || Grids.listGrids(tune).some(Grids.isFilled);
+export const hasGrid = (tune) => Grids.listGrids(tune).some(Grids.isFilled);
+export const countFullGrids = (tune) => Grids.listGrids(tune).filter(Grids.isFilled).length;
 export const hasFreeSheet = (tune) => tzHas(tune);
 
 /** Dessine une partition et rend l'objet d'abcjs, prêt à être suivi pendant la lecture. */
@@ -135,12 +136,12 @@ export const printTune = (tune) => openPrint(String(tune.id), vAbc(tune));
 export const shareTune = (tune) => shareTunes([tune], [], tune.title);
 export const openFullScore = (id) => scoreFull(id);
 export function openTuneGrid(tune, onChange) {
-  if (gHas(tune)) openGridView(String(tune.id));
+  if (hasGrid(tune)) Grids.openGridViewer(String(tune.id));
   else if (tzHas(tune)) zGrid(String(tune.id), false, onChange);
   else gPick(tune, onChange);
 }
-export const writeScoreOnGrid = (id) => gWrite(id);
-export const linkGridToTune = (id) => gLink(id);
+export const writeScoreOnGrid = (id) => Grids.writeScoreOnGrid(id);
+export const linkGridToTune = (id) => Grids.linkGridToTune(id);
 export const openSessionVersions = (id) => openVers(id);
 export const openFriendVersions = (id) => commOpen(id, "v");
 export const openFriendGrids = (id) => commOpen(id, "g");

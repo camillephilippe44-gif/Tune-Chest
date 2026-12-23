@@ -1,0 +1,280 @@
+/* Grille d'accords, sur tous les écrans (fiches, plein écran, suites, chansons, grilles libres) */
+.bar-grid {
+  margin: 6px 0;
+  font-size: var(--text-size, inherit);
+}
+.grid-row {
+  display: flex;
+  gap: 0;
+}
+.grid-row.has-gap {
+  margin-top: 12px;
+}
+.grid-bar {
+  display: flex;
+  flex: var(--widening, 1) 1 0;
+  min-width: 0;
+  min-height: 2.3em;
+  margin-left: -2px;
+  border: 2px solid var(--fg);
+  cursor: default;
+}
+.grid-bar.is-missing {
+  border-style: dashed;
+  opacity: 0.25;
+}
+.grid-bar.is-playing {
+  background: rgb(30 111 217 / 20%);
+}
+.grid-bar.is-selected {
+  z-index: 1;
+  outline: 3px solid var(--ac);
+  background: rgb(200 90 15 / 28%);
+}
+.grid-bar.is-editable {
+  cursor: pointer;
+}
+.row-repeat {
+  display: flex;
+  flex: 0 0 2.4em;
+  align-items: center;
+  justify-content: center;
+  color: var(--ac);
+  font-weight: 700;
+}
+
+/* Sections d'une chanson */
+.grid-section {
+  margin: 0.9em 0 0.25em;
+  color: var(--ac);
+  font-size: 0.72em;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.grid-section:first-child {
+  margin-top: 0;
+}
+
+/* Parties : A, A′… */
+.grid-part {
+  display: flex;
+  align-items: stretch;
+}
+.grid-part + .grid-part {
+  margin-top: 4px;
+}
+.grid-part.has-gap {
+  margin-top: 12px;
+}
+.part-rows {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.part-label {
+  display: flex;
+  flex: 0 0 1.5em;
+  align-items: center;
+  justify-content: center;
+  margin-right: 5px;
+  border: 2px solid var(--ac);
+  border-right: 0;
+  border-radius: 8px 0 0 8px;
+  color: var(--ac);
+  font-size: 0.85em;
+  font-weight: 800;
+  line-height: 1;
+}
+.part-label.is-long {
+  border-right: 2px solid var(--ac);
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.7em;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  overflow: hidden;
+  transform: rotate(180deg);
+}
+
+/* Accords */
+.bar-chord {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 2px 1px;
+  border-left: 1px solid var(--bd);
+  font-size: var(--chord-size, inherit);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.bar-chord:first-child {
+  border-left: 0;
+}
+.bar-chord sup {
+  margin-left: 1px;
+  font-size: 0.6em;
+  line-height: 1;
+  vertical-align: super;
+}
+.bar-chord.is-playing {
+  border-radius: 3px;
+  background: var(--play);
+  color: #fff;
+}
+.is-held {
+  opacity: 0.45;
+}
+.chord-silence {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.rest {
+  width: 0.55em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+}
+.beat-shift {
+  color: var(--danger);
+  font-size: 1em;
+  font-weight: 800;
+}
+.eighth-shift {
+  font-size: 0.95em;
+  opacity: 0.95;
+}
+
+/* Mesures en diagonale */
+.bar-grid.is-diagonal .grid-bar {
+  position: relative;
+  display: block;
+  height: 2.9em;
+  min-height: 0;
+  overflow: hidden;
+}
+.bar-diagonals {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.bar-diagonals line {
+  stroke: var(--fg);
+  stroke-width: 1.6;
+}
+.diagonal-chord {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  font-size: var(--chord-size);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.sample-bar {
+  position: absolute;
+  top: 0;
+  left: -9999px;
+  visibility: hidden;
+}
+.sample-bar .grid-row {
+  width: var(--width);
+}
+.sample-bar .grid-bar {
+  height: var(--height);
+  min-height: var(--height);
+}
+
+/* Règle des croches d'une mesure */
+.eighth-ruler {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  margin: 0 0 4px;
+}
+.eighth-ruler span {
+  flex: 1 1 0;
+  padding: 3px 0;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--mut);
+  font-size: var(--fs-s, 12.5px);
+  text-align: center;
+}
+.eighth-ruler .is-beat {
+  border-left: 2px solid var(--fg);
+}
+.eighth-ruler .is-filled {
+  border-color: var(--ac);
+  background: var(--ac);
+  color: var(--on);
+  font-weight: 800;
+}
+.eighth-ruler .is-before {
+  flex: 0 0 auto;
+  padding: 3px 6px;
+  background: color-mix(in srgb, var(--ac) 25%, transparent);
+  color: var(--fg);
+  font-weight: 800;
+}
+.eighth-ruler i {
+  font-style: normal;
+}
+.eighth-ruler i + i::before {
+  content: "·";
+}
+
+/* Réglage et étiquettes */
+select.chord-level {
+  flex: none;
+  width: auto;
+  margin: 0;
+  padding: 3px 6px;
+}
+.grid-origin {
+  border-color: var(--origin);
+  color: var(--origin);
+  font-weight: 700;
+}
+.grid-mark {
+  color: var(--origin);
+  font-size: 0.8em;
+  font-weight: 700;
+}
+.grid-count {
+  font-size: 0.7em;
+}
+.is-by-hand {
+  --origin: #2e9e5b;
+}
+.is-retouched {
+  --origin: #2e7d9e;
+}
+.is-kept {
+  --origin: #7a4fd0;
+}
+.is-automatic {
+  --origin: #9a8a7a;
+}
+
+@media (hover: hover) {
+  .grid-bar.is-editable:hover {
+    background: color-mix(in srgb, var(--ac) 8%, transparent);
+  }
+}
+
+/* Partition dessinée hors de l'écran, pour relever sa mélodie ou ses accords */
+.hidden-score {
+  position: absolute;
+  left: -9999px;
+  width: 700px;
+  visibility: hidden;
+}

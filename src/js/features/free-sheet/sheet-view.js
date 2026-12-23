@@ -135,7 +135,7 @@ function createBars(element, options) {
   const template = render("bars");
   const { bars, handle, repeats } = template.refs;
   const offset = getOffset(element);
-  bars.classList.toggle("galt", areCellsSlanted());
+  bars.classList.toggle("is-diagonal", areCellsSlanted());
 
   if (offset) {
     const space = document.createElement("span");
@@ -177,8 +177,8 @@ function createLabel(element, row) {
 /** `part` : place choisie dans la mesure, ou `null` si ce n'est pas la mesure choisie. */
 function createBar(bar, index, { semitones = 0, part }) {
   const cell = document.createElement("div");
-  cell.className = "gm";
-  cell.classList.toggle("sel", part != null);
+  cell.className = "grid-bar";
+  cell.classList.toggle("is-selected", part != null);
   cell.dataset.bar = index;
   const parts = listParts(bar);
   if (areCellsSlanted()) {
@@ -189,7 +189,7 @@ function createBar(bar, index, { semitones = 0, part }) {
   cell.append(
     ...parts.map(({ chord, length }, position) => {
       const place = document.createElement("div");
-      place.className = "gc";
+      place.className = "bar-chord";
       place.classList.toggle("is-chosen", parts.length > 1 && position === part);
       setCssVariables(place, { "--beats": length });
       if (chord) {

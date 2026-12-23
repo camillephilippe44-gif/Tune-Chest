@@ -86,13 +86,13 @@
 .is-editing .free-row-label.on {
   background: color-mix(in srgb, var(--ac) 28%, transparent);
 }
-.is-editing .free-bars .gm {
+.is-editing .free-bars .grid-bar {
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
 }
-.is-editing .free-bars .gm.sel {
+.is-editing .free-bars .grid-bar.is-selected {
   outline-width: 2.5px;
   background: color-mix(in srgb, var(--ac) 12%, transparent);
 }
@@ -167,7 +167,7 @@
 html:not(.penseen) .is-annotating .free-body {
   touch-action: none;
 }
-html.penseen .free-window.is-annotating :is(.free-handle, .gm) {
+html.penseen .free-window.is-annotating :is(.free-handle, .grid-bar) {
   touch-action: auto;
 }
 .free-window .free-bars .free-handwriting {

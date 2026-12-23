@@ -1,0 +1,249 @@
+<!-- Panneaux du bas de l'éditeur -->
+<template id="held-chord-details">
+  <div class="chord-details-row">
+    <span class="mut chord-details-held" data-ref="label"></span>
+    <button
+      class="is-dangerous"
+      aria-label="Supprimer cet accord"
+      title="Supprimer cet accord"
+      data-ref="remove"
+    >
+      ✕
+    </button>
+  </div>
+</template>
+
+<template id="chord-details">
+  <div class="chord-details-row">
+    <span class="mut" data-ref="number"></span>
+    <button
+      class="chord-shift is-beat"
+      title="Un temps plus tôt (sur la noire d’avant)"
+      aria-label="Un temps plus tôt"
+      data-ref="beatEarlier"
+    >
+      ←
+    </button>
+    <button
+      class="chord-shift"
+      title="Une croche plus tôt"
+      aria-label="Une croche plus tôt"
+      data-ref="eighthEarlier"
+    >
+      ◀
+    </button>
+    <b data-ref="name"></b>
+    <button
+      class="chord-shift"
+      title="Une croche plus tard"
+      aria-label="Une croche plus tard"
+      data-ref="eighthLater"
+    >
+      ▶
+    </button>
+    <button
+      class="chord-shift is-beat"
+      title="Un temps plus tard (sur la noire d’après)"
+      aria-label="Un temps plus tard"
+      data-ref="beatLater"
+    >
+      →
+    </button>
+    <select aria-label="Type d’accord" data-ref="type"></select>
+    <button
+      class="is-dangerous"
+      aria-label="Supprimer cet accord"
+      title="Supprimer cet accord"
+      data-ref="remove"
+    >
+      ✕
+    </button>
+  </div>
+</template>
+
+<!-- Accords -->
+<template id="chords-panel">
+  <div data-ref="usual">
+    <div
+      class="mut palette-title"
+      title="Les accords que tu mets le plus souvent dans tes grilles dans ce mode, ramenés à cette tonalité"
+    >
+      ⭐ Tes habituels&#32;
+      <small>(d’après tes grilles dans ce mode)</small>
+    </div>
+    <div class="chord-palette" data-ref="usualChords"></div>
+    <div class="mut palette-title">Accords de la tonalité</div>
+  </div>
+  <div class="chord-palette" data-ref="keyChords"></div>
+  <div data-ref="types"></div>
+</template>
+
+<template id="special-chords">
+  <button title="Même accord que juste avant" data-ref="same">%</button>
+  <button
+    title="Silence : on ne joue pas d’accord"
+    aria-label="Silence"
+    data-ref="silence"
+  ></button>
+  <button title="Effacer le dernier accord" aria-label="Effacer le dernier accord" data-ref="erase">
+    ⌫
+  </button>
+</template>
+
+<template id="chord-types">
+  <div
+    class="chord-type-buttons"
+    title="Change le type du dernier accord de la mesure"
+    data-ref="buttons"
+  ></div>
+</template>
+
+<!-- Couleurs -->
+<template id="colors-panel">
+  <div data-ref="colors">
+    <div class="mut palette-title">
+      Accords de couleur&#32;
+      <small>(un par demi-ton, depuis la tonique)</small>
+    </div>
+    <div class="chord-palette color-palette" data-ref="colorChords"></div>
+    <div data-ref="types"></div>
+  </div>
+  <div class="panel-row">
+    <span class="mut panel-label">Autre</span>
+    <select aria-label="Fondamentale" data-ref="root"></select>
+    <select class="is-wide" aria-label="Type d’accord" data-ref="type"></select>
+    <button
+      class="p is-narrow"
+      title="Ajouter cet accord"
+      aria-label="Ajouter cet accord"
+      data-ref="add"
+    >
+      ＋
+    </button>
+  </div>
+  <div class="panel-row">
+    <span class="mut panel-label">Basse</span>
+    <select aria-label="Basse" data-ref="bass"></select>
+    <button class="is-wide" title="Ex. : D → D/F#" data-ref="setBass">Sur le dernier accord</button>
+  </div>
+</template>
+
+<!-- Diagrammes -->
+<template id="diagrams-panel">
+  <div class="chord-palette">
+    <button title="Même accord que juste avant" data-ref="same">
+      %
+      <small>même accord</small>
+    </button>
+    <button title="Silence : on ne joue pas d’accord" data-ref="silence">
+      <span data-ref="rest"></span>
+      <small>silence</small>
+    </button>
+    <button
+      title="Effacer le dernier accord"
+      aria-label="Effacer le dernier accord"
+      data-ref="erase"
+    >
+      ⌫
+    </button>
+  </div>
+  <div data-ref="strip"></div>
+</template>
+
+<!-- Mesures -->
+<template id="bars-panel">
+  <div class="panel-row">
+    <button data-ref="repeat"></button>
+    <button data-ref="unfold">⧉ Dérouler le bloc</button>
+  </div>
+  <div class="panel-row">
+    <button
+      title="Remettre le nombre de mesures et les parties du morceau, en gardant les accords"
+      data-ref="restore"
+    >
+      ↺ Mesures du morceau
+    </button>
+    <button data-ref="add">＋ Mesure à la fin</button>
+    <button data-ref="remove"></button>
+    <button data-ref="copyPrevious">📋 Copier la précédente</button>
+    <label class="mut">
+      Par ligne&#32;
+      <select data-ref="barsPerLine">
+        <option>2</option>
+        <option>4</option>
+        <option>8</option>
+      </select>
+    </label>
+  </div>
+  <div class="panel-row">
+    <span class="mut">🅰 Parties</span>
+    <select aria-label="Longueur des parties" data-ref="partLength">
+      <option value="">auto</option>
+      <option value="8">8 mesures</option>
+      <option value="16">16 mesures</option>
+      <option value="4">4 mesures</option>
+      <option value="12">12 mesures</option>
+      <option value="off">masquer</option>
+    </select>
+    <select aria-label="Moitiés d’une partie" data-ref="partHalves">
+      <option value="">A et A’ : auto</option>
+      <option value="split">toujours A puis A’</option>
+      <option value="span">un seul A</option>
+    </select>
+    <button title="Renommer les parties (A, A′, Refrain…)" data-ref="names">✏️ Noms</button>
+  </div>
+  <div data-ref="nameForm"></div>
+</template>
+
+<template id="part-names">
+  <div class="panel-form">
+    <div data-ref="rows"></div>
+    <div class="mut panel-help">Laisse vide pour garder la lettre automatique.</div>
+  </div>
+</template>
+
+<template id="part-name">
+  <label class="panel-row">
+    <span class="mut part-name-label" data-ref="label"></span>
+    <input maxlength="24" data-ref="input" />
+  </label>
+</template>
+
+<template id="no-part">
+  <p class="mut">Pas de parties dans cette grille (règle « 🅰 Parties » sur auto ou 8 mesures).</p>
+</template>
+
+<!-- Grille : partition, suppression -->
+<template id="grid-panel">
+  <div data-ref="automatic"></div>
+  <div class="panel-row">
+    <button class="is-wide" data-ref="write">🎼 Écrire ces accords dans la partition</button>
+    <button data-ref="erase">Retirer de la partition</button>
+  </div>
+  <div data-ref="writeForm"></div>
+  <div class="mut panel-help" data-ref="message">
+    ▶ Écouter joue la partition avec les accords plaqués de cette grille (aperçu : la partition
+    n’est pas modifiée).
+  </div>
+  <div class="panel-row">
+    <button data-ref="read">↻ Relire les accords de la partition</button>
+    <button data-ref="remove">🗑 Supprimer…</button>
+  </div>
+</template>
+
+<template id="write-chords">
+  <div class="panel-form">
+    <b>Écrire quels accords dans la partition ?</b>
+    <div class="panel-row" data-ref="choices">
+      <button class="p" data-ref="all">Tout le morceau</button>
+    </div>
+    <div class="mut panel-help" data-ref="selectionHelp">
+      Pour n’écrire que certaines mesures : choisis-les d’abord (« Mes. », puis « ↔ Jusqu’à… »),
+      puis reviens ici.
+    </div>
+    <div class="mut panel-help">
+      Seuls les accords des mesures choisies sont remplacés ; ceux des autres mesures restent tels
+      quels.
+    </div>
+  </div>
+</template>

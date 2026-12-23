@@ -11,6 +11,7 @@
 !src/js/features/scores/**
 !src/js/features/fresh-page/**
 !src/js/features/friends/**
+!src/js/features/grids/**
 !src/js/features/help/**
 !src/js/features/import/**
 !src/js/features/install/**
@@ -41,6 +42,7 @@
 !tests/unit/free-sheet.test.mjs
 !tests/unit/scores.test.mjs
 !tests/unit/friends.test.mjs
+!tests/unit/grids.test.mjs
 !tests/unit/help.test.mjs
 !tests/unit/import.test.mjs
 !tests/unit/links.test.mjs

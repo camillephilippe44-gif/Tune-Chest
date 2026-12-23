@@ -279,7 +279,6 @@ if(c==="|"||c===":"){if(c===":"&&body[i+1]!=="|"&&body[i+1]!==":"&&prev!=="|"){i
 if(/[A-Ga-gzxZ]/.test(c))note=true;
 prev=c;i++}
 push();return any&&ms.length?{m:ms,k:4}:null}catch(e){return null}}
-let GCLIP=[],GR=new Set(),GLAB=null,GZ=+(localStorage.getItem("tc_gz")||20),GSEL=-1;
 const NOTES_S=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],NOTES_F=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"],PCI={C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11};
 /* ===== 5.1 β9 : accords « habituels » — appris de tes grilles, par tonalité et mode.
    Chaque accord est retenu par sa place dans la tonalité (ex. D/F# en Sol = V avec la tierce à la basse),
@@ -307,7 +306,6 @@ function chIdx(c,posE,ml){const S=chStarts(c,ml);let b=-1,bs=-9;S.forEach((q,j)=
 const CHSYM=()=>{try{return localStorage.getItem("tc_chn")!=="txt"}catch(e){return true}};
 function chDisp(x){x=String(x);if(!CHSYM())return x;return x.replace(/^([A-G][#b]?)([^\/]*)/,(a,r,q)=>r+q.replace(/^maj7/,"Δ7").replace(/^maj9/,"Δ9").replace(/^maj/,"Δ").replace(/^m7b5/,"ø7").replace(/^dim7/,"°7").replace(/^dim/,"°").replace(/^aug/,"+"))}
 const chUnSym=x=>String(x).replace(/^([A-G][#b]?)([^\/]*)/,(a,r,q)=>r+q.replace(/^Δ7?/,"maj7").replace(/^ø7?/,"m7b5").replace(/^°7/,"dim7").replace(/^°/,"dim").replace(/^\+/,"aug"));
-const gQRow=()=>`<div class="gqrow" title="Change le type du dernier accord de la mesure">${[["m","m","mineur"],["7","7","septième (de dominante)"],["m7","m7","mineur septième"],["maj7",CHSYM()?"Δ7":"maj7","septième majeure"],["dim",CHSYM()?"°":"dim","diminué"],["m7b5",CHSYM()?"ø7":"m7♭5","demi-diminué"],["sus2","sus2","sus2"],["sus4","sus4","sus4"],["6","6","sixte"],["aug",CHSYM()?"+":"aug","augmenté"]].map(([v,l,ti])=>`<button data-gq2="${v}" title="${ti}">${l}</button>`).join("")}</div>`;
 function gTrans(key){const m=String(key||"").trim().match(/^([A-G][#b]?)\s*(\w*)/i);if(!m)return[];const r=PCI[m[1][0].toUpperCase()+m[1].slice(1)];if(r==null)return[];const md=m[2].toLowerCase().slice(0,3);
 const SC={mix:[0,2,4,5,7,9,10],dor:[0,2,3,5,7,9,10],min:[0,2,3,5,7,8,10],aeo:[0,2,3,5,7,8,10],m:[0,2,3,5,7,8,10],lyd:[0,2,4,6,7,9,11],phr:[0,1,3,5,7,8,10],loc:[0,1,3,5,6,8,10]}[md]||[0,2,4,5,7,9,11];
 const add={mix:5,dor:10,min:3,aeo:3,m:3,lyd:7,phr:8,loc:1}[md]||0,mt=(r+add)%12,N=[5,10,3,8,1].includes(mt)?NOTES_F:NOTES_S;

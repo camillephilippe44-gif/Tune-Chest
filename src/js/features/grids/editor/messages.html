@@ -1,0 +1,56 @@
+<!-- Messages au-dessus de la grille -->
+<template id="automatic-status">
+  <div class="automatic-status">
+    <i>✨</i>
+    <div>
+      <b>Proposition automatique</b>
+      <small class="mut">
+        Écoute-la avec ▶ Écouter, retouche ce que tu veux, puis garde-la. Elle reste privée tant que
+        tu ne l’as pas gardée.
+      </small>
+    </div>
+    <div class="automatic-status-actions">
+      <button class="p" data-ref="keep">✔ Garder</button>
+      <button title="Proposer une autre grille" data-ref="again">↻ Une autre</button>
+      <button
+        class="is-dangerous"
+        title="Supprimer cette proposition"
+        aria-label="Supprimer cette proposition"
+        data-ref="refuse"
+      >
+        🗑
+      </button>
+    </div>
+  </div>
+</template>
+
+<template id="kept-status">
+  <div class="mut kept-status">
+    <span>✔ Grille automatique gardée</span>
+    <button data-ref="cancel">Annuler</button>
+  </div>
+</template>
+
+<template id="retouched-status">
+  <div class="mut kept-status"><span>✨ Grille automatique que tu as retouchée</span></div>
+</template>
+
+<template id="structure-warning">
+  <div class="structure-warning">
+    <span data-ref="message"></span>
+    <button class="p" data-ref="fix">↺ Remettre les mesures du morceau</button>
+  </div>
+</template>
+
+<!-- Quitter -->
+<template id="leave">
+  <div class="overlay leave-dialog" data-ref="dialog">
+    <div class="card">
+      <b>Enregistrer les modifications de la grille ?</b>
+      <p class="mut">Tu as modifié cette grille depuis son ouverture.</p>
+      <button class="p" data-ref="save">💾 Enregistrer</button>
+      <button class="is-dangerous" data-ref="leave">Quitter sans enregistrer</button>
+      <button data-close data-ref="stay">Continuer à modifier</button>
+    </div>
+  </div>
+</template>

@@ -155,19 +155,19 @@ body:has(#zply) .song-view-body {
 
 /* « !important » : la grille est dessinée avec une taille fixe. */
 .song-full-page > .zgv,
-.song-full-page > .gr {
+.song-full-page > .bar-grid {
   font-size: 0.85em !important;
 }
 
 .song-full-page .lyrics-line,
 .song-full-page .free-item,
-.song-full-page .gl,
-.song-full-page .gm {
+.song-full-page .grid-row,
+.song-full-page .grid-bar {
   break-inside: avoid;
 }
 
 .song-full-page .lyrics-part,
-.song-full-page .gsn,
+.song-full-page .grid-section,
 .song-full-page .free-item.is-title {
   break-after: avoid;
 }

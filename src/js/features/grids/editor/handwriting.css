@@ -1,0 +1,62 @@
+/* Écrire au stylet dans les cases (aussi dans les grilles libres) */
+.handwriting-help {
+  margin: 4px 0 6px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--ac) 35%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ac) 10%, var(--card));
+  font-size: var(--fs-s, 12.5px);
+  line-height: 1.4;
+}
+.handwriting-help summary {
+  cursor: pointer;
+}
+.is-handwriting .grid-editor-panel {
+  display: none !important;
+}
+.is-handwriting .grid-bar {
+  position: relative;
+  min-height: 66px;
+}
+.grid-bar input.bar-writing {
+  position: absolute;
+  inset: 3px;
+  z-index: 3;
+  box-sizing: border-box;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  min-height: 0;
+  margin: 0;
+  padding: 0 4px 10px;
+  border: 1.5px dashed color-mix(in srgb, var(--ac) 55%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  color: var(--fg);
+  font-size: 1.05em;
+  font-weight: 700;
+  text-align: center;
+}
+.grid-bar input.bar-writing:focus {
+  outline: none;
+  border-color: var(--ac);
+  border-style: solid;
+  background: var(--bg);
+}
+.grid-bar input.bar-writing.is-unclear {
+  border-color: var(--danger);
+  border-style: solid;
+}
+.bar-reading {
+  position: absolute;
+  right: 4px;
+  bottom: 5px;
+  left: 4px;
+  z-index: 4;
+  color: var(--ac);
+  font-size: var(--fs-xs, 11.5px);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+}

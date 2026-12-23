@@ -13,7 +13,7 @@ Object.assign(globalThis, {
   norm: (text) => text.toLowerCase(),
   shTune: ({ title, rhythm, key }) => ({ id: "x", title, rhythm, key, grid: undefined }),
   transChord: (chord, semitones) => `${chord}${semitones}`,
-  gFull: (grid) => Boolean(grid?.m?.some((bar) => bar?.length)),
+  Grids: { isFilled: (grid) => Boolean(grid?.m?.some((bar) => bar?.length)) },
   ...Object.fromEntries(["DGT", "DGQ", "DGQG", "DGQS", "DGDB"].map((name) => [name, []])),
 });
 const band = "../../src/js/features/band";

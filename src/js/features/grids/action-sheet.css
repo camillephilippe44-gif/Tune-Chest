@@ -1,0 +1,44 @@
+/* Menu en bas de l'écran, au-dessus de toutes les fenêtres */
+.action-sheet-backdrop {
+  z-index: 260;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  box-sizing: border-box;
+  padding-top: var(--st);
+  background: rgb(0 0 0 / 40%);
+}
+.action-sheet {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 520px;
+  max-height: 100%;
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+  border-radius: 18px 18px 0 0;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 -8px 30px rgb(0 0 0 / 30%);
+}
+.action-sheet > b {
+  display: block;
+  margin: 0 2px 10px;
+  font-size: 16px;
+}
+.action-sheet button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+}
+.action-sheet .action {
+  margin: 0 0 8px;
+  text-align: left;
+}
+.action-sheet .is-dangerous {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.action b,
+.action span {
+  display: block;
+}

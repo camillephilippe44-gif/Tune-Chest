@@ -36,7 +36,10 @@ export const createDiagramStrip = (grid) => toElement(dgStrip(grid, (chord) => c
 export const watchChordPress = (root, onPress) => dgLong(root, onPress);
 export const chooseChordPosition = (sheet, chord, onChange) => dgChoose(sheet, chord, onChange);
 
-/** Fenêtre de création d'un accord. `onConfirm` reçoit son nom et sa position en texte. */
+/**
+ * Fenêtre de création d'un accord. `onConfirm` reçoit son nom et sa position en texte ;
+ * `onFavoriteChange` est appelée quand on y change les favoris.
+ */
 export function openChordEditor({
   chord,
   position,
@@ -44,6 +47,7 @@ export function openChordEditor({
   isLocked,
   confirmLabel,
   onConfirm,
+  onFavoriteChange,
 }) {
   if (instrument && isInstrument(instrument)) DGTUN = instrument;
   dgEditor({
@@ -52,5 +56,6 @@ export function openChordEditor({
     lock: isLocked,
     okLabel: confirmLabel,
     onOk: onConfirm,
+    onFav: onFavoriteChange,
   });
 }

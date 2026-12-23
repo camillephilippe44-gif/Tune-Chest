@@ -1,7 +1,7 @@
 /** Pont vers l'ancien code : musiciens, amis, membres des groupes, grilles et chansons d'un catalogue. */
 /* global ROK, rolesLoad, isBlk, insList, MNOM, MPRE, ONL, FR, frLoad, frSt, frOk, frIn, frAct, frBtn,
-   CRS, crMine, BDM, bdMem, vlabel, NM, POPL, DIFL, FINB, pAbc, play, gFull, gSt, gBadge, gIcoT,
-   openGridView, sgTmp, importCatalogue, msgOpen */
+   CRS, crMine, BDM, bdMem, vlabel, NM, POPL, DIFL, FINB, pAbc, play, Grids,
+   sgTmp, importCatalogue, msgOpen */
 import { getMyId, toElement } from "./legacy.js";
 
 // Musiciens
@@ -44,11 +44,12 @@ export const createValidatedBadge = () => toElement(FINB);
 export const getWrittenAbc = (tune) => pAbc(tune, tune.abc);
 export const playWrittenScore = (abc) => play([abc]);
 
-export const isFilledGrid = (grid) => gFull(grid);
+export const isFilledGrid = (grid) => Grids.isFilled(grid);
 /** Étiquette « automatique » ou « validée » d'une grille ; `null` pour une grille faite à la main. */
-export const createGridOrigin = (grid) => (gSt(grid) === "man" ? null : toElement(gBadge(grid)));
-export const createGridMark = (tune) => toElement(gIcoT(tune));
-export const openGridOf = (tune) => openGridView(tune);
+export const createGridOrigin = (grid) =>
+  Grids.isByHand(grid) ? null : Grids.createOriginBadge(grid);
+export const createGridMark = (tune) => Grids.createGridMark(tune);
+export const openGridOf = (tune) => Grids.openGridViewer(tune);
 /** Chanson d'un autre musicien, prête à être affichée sans être ajoutée. */
 export const prepareVisitedSong = (song) => sgTmp(song);
 

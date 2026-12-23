@@ -49,7 +49,7 @@ export function watchHandles(root, editor) {
       startOffset: element.of || 0,
       offset: element.of || 0,
       maxOffset: getMaxOffset(element),
-      barWidth: item.querySelector(".gm")?.offsetWidth || 1,
+      barWidth: item.querySelector(".grid-bar")?.offsetWidth || 1,
       position: 0,
       isMoving: false,
     };

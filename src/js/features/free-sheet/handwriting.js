@@ -47,7 +47,7 @@ export function mountHandwriting(root, editor) {
       const usualChords = listUsualChords(editor.getKey()).map(editor.showChord);
       const { chords, isUnclear } = readHandwriting(text, usualChords);
       const hasChords = chords.length > 0;
-      input.classList.toggle("bad", Boolean(text) && (isUnclear || !hasChords));
+      input.classList.toggle("is-unclear", Boolean(text) && (isUnclear || !hasChords));
       const bar = getBar();
       if (!bar || (text && !hasChords)) return;
       const { shape } = describeSplit(bar);

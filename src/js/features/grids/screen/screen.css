@@ -1,0 +1,75 @@
+/* Onglet « Grilles » */
+.free-sheets-title {
+  margin: 8px 0 2px;
+  font-weight: 600;
+}
+.free-sheets-title i {
+  font-style: normal;
+}
+.free-sheets {
+  gap: 6px;
+  margin-top: 2px;
+}
+.free-sheets button {
+  flex: none;
+  padding: 5px 11px;
+}
+.grid-display {
+  align-items: center;
+}
+.grid-display .mut {
+  font-size: var(--fs-m, 13.5px);
+}
+
+/* Un morceau */
+.grid-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  cursor: pointer;
+}
+.grid-card-header .t {
+  margin: 0;
+}
+.grid-card-private {
+  font-size: var(--fs-m, 13.5px);
+}
+.grid-card-actions {
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+}
+.grid-card-actions > button {
+  flex: none;
+  padding: 4px 12px;
+  font-size: 16px;
+}
+.grid-card-actions label {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 0 auto;
+  font-size: var(--fs-m, 13.5px);
+  white-space: nowrap;
+}
+.grid-card-actions select {
+  margin: 0;
+  padding: 2px 4px;
+}
+.grid-versions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0 0;
+}
+.grid-versions .mut {
+  font-size: var(--fs-s, 12.5px);
+}
+.grid-versions button {
+  flex: none;
+  margin: 0;
+  padding: 3px 11px;
+}

@@ -1,0 +1,62 @@
+<!-- Grille en plein écran, « pour jouer ». Les classes sv… : disposition à l'horizontale (css/app.css). -->
+<template id="grid-viewer">
+  <div id="svmod" class="overlay grid-viewer" data-ref="dialog">
+    <div class="svh">
+      <b>
+        🎸&#32;
+        <bdi class="notr" data-ref="title"></bdi>
+        <span data-ref="composer"></span>
+        &#32;
+        <span class="mut grid-viewer-key" data-ref="key"></span>
+        &#32;
+        <span data-ref="origin"></span>
+      </b>
+      <button class="svp2 tg" data-l="▶" title="Écouter" aria-label="Écouter" data-ref="playSmall">
+        ▶
+      </button>
+      <select title="Capodastre" aria-label="Capodastre" data-ref="capo"></select>
+      <button title="Modifier la grille" aria-label="Modifier la grille" data-ref="edit">✏️</button>
+      <button id="svx" class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">
+        ✕
+      </button>
+    </div>
+    <div class="svtp">
+      <button class="p tg" data-l="▶ Écouter" data-ref="play">▶ Écouter</button>
+      <span data-ref="soundButtons"></span>
+      <button
+        title="Grille en diagonales (à la française)"
+        aria-label="Grille en diagonales"
+        data-ref="diagonals"
+      >
+        ⧄
+      </button>
+      <button title="Diagrammes d’accords" aria-label="Diagrammes d’accords" data-ref="diagrams">
+        ▦
+      </button>
+      <label class="mut">
+        ♩
+        <b class="bv" data-ref="tempoValue"></b>
+        <input type="range" min="60" max="300" aria-label="Tempo" data-ref="tempo" />
+      </label>
+    </div>
+    <div class="svlv">
+      <span class="mut">Affichage</span>
+      <span data-ref="level"></span>
+      <button
+        title="Lecture en boucle : la fin s’enchaîne avec le début"
+        aria-label="Lecture en boucle"
+        data-ref="loop"
+      >
+        🔁 Boucle
+      </button>
+    </div>
+    <div id="svc" class="grid-viewer-versions" data-ref="versions"></div>
+    <div id="svb" data-ref="body"></div>
+  </div>
+</template>
+
+<template id="grid-viewer-versions">
+  <span class="mut">Grille</span>
+  <span class="grid-viewer-buttons" data-ref="buttons"></span>
+  <button data-ref="makeFavorite">★ En faire ma préférée</button>
+</template>

@@ -1,0 +1,76 @@
+/* Proposition automatique, et nombre de mesures anormal */
+.automatic-status {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 9px 10px;
+  margin: 8px 0 2px;
+  padding: 10px 12px;
+  border: 1.5px solid #7a4fd0;
+  border-radius: 14px;
+  background: color-mix(in srgb, #7a4fd0 8%, var(--card));
+}
+.automatic-status i {
+  font-size: 20px;
+  font-style: normal;
+}
+.automatic-status b,
+.automatic-status small {
+  display: block;
+}
+.automatic-status b {
+  font-size: var(--fs-l, 15px);
+}
+.automatic-status small {
+  margin-top: 2px;
+  font-size: var(--fs-s, 12.5px);
+  line-height: 1.35;
+}
+.automatic-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 6px;
+}
+.automatic-status-actions button {
+  flex: none;
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: var(--fs-m, 13.5px);
+}
+.automatic-status-actions .p {
+  flex: 1 1 auto;
+}
+.kept-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 2px 0;
+  font-size: var(--fs-s, 12.5px);
+}
+.kept-status button {
+  margin: 0 0 0 auto;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: var(--fs-s, 12.5px);
+}
+.structure-warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 8px 0;
+  padding: 7px 10px;
+  border: 1px solid #d9a520;
+  border-radius: 10px;
+  background: rgb(217 165 32 / 12%);
+  font-size: var(--fs-m, 13.5px);
+}
+.structure-warning span {
+  flex: 1 1 200px;
+}
+.structure-warning button {
+  flex: none;
+  margin: 0;
+  font-size: var(--fs-m, 13.5px);
+}

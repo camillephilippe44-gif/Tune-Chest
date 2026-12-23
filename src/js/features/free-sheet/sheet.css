@@ -42,8 +42,8 @@
   border-radius: 8px;
 }
 
-/* Mesures : `.gr`, `.gm` et `.gc` viennent des grilles en mesures */
-.free-bars.gr {
+/* Mesures : les classes `.bar-grid`, `.grid-bar`… viennent de js/features/grids/ */
+.free-bars.bar-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
@@ -51,8 +51,9 @@
   padding: 0 0 0 2px;
   font-size: inherit;
 }
-.free-bars.gr .gm,
-.free-bars.gr.galt .gm {
+.free-bars.bar-grid .grid-bar,
+.free-bars.bar-grid.is-diagonal .grid-bar {
+  position: relative;
   box-sizing: border-box;
   min-width: 0;
   height: 3.1em;
@@ -60,14 +61,14 @@
   margin: 0 0 -1.5px -1.5px;
   border-width: 1.5px;
 }
-.free-bars.gr .gc {
+.free-bars.bar-grid .bar-chord {
   flex: var(--beats, 1) 1 0;
 }
-.free-bars.gr .gc.is-chosen {
+.free-bars.bar-grid .bar-chord.is-chosen {
   border-radius: 6px;
   background: color-mix(in srgb, var(--ac) 32%, transparent);
 }
-.free-bars.galt .gax line {
+.free-bars .bar-diagonals line {
   stroke-width: 1.3;
 }
 .free-chosen-part {

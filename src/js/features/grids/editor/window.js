@@ -1,0 +1,229 @@
+/** Fenêtre de l'éditeur de grille : ouverture, changement de version, enregistrement et fermeture. */
+import { displayTitle, findTune, saveData, stopPlayback, toast } from "../../../shared/legacy.js";
+import {
+  countUse,
+  followTime,
+  readGridFromScore,
+  redrawCurrentScreen,
+  saveAndSync,
+  setDiagramKey,
+} from "../../../shared/legacy-grids.js";
+import { getKeyLabel } from "../../../shared/legacy-tune.js";
+import { openGridViewer } from "../full-screen/viewer.js";
+import { createBlankGrid } from "../model/structure.js";
+import { applyMeter, listGrids, removeEmptyGrids, setGrids } from "../model/tune-grids.js";
+import { render } from "../templates.js";
+import { mountAutomaticActions } from "./automatic/actions.js";
+import { mountBarLine } from "./bar-line.js";
+import { mountBarTools } from "./bar-tools.js";
+import { createEditor } from "./editor.js";
+import { mountGrid } from "./grid-view.js";
+import { watchKeyboard } from "./keyboard.js";
+import { askBeforeLeaving } from "./leave-dialog.js";
+import { mountOptions } from "./options.js";
+import { mountPanel } from "./panels/panel.js";
+import { mountPlayer } from "./player.js";
+import { preferences, toggleOptions } from "./preferences.js";
+import { openSession } from "./session.js";
+import { drawStatus } from "./status.js";
+import { mountVersions } from "./versions.js";
+
+/** Éditeur ouvert : `{ tune, showVersion, close }`. */
+let current = null;
+
+/** `index` : version à modifier. Un morceau sans grille en reçoit une, vierge ou lue dans la partition. */
+export function openGridEditor(id, index = 0) {
+  countUse("a:grid");
+  const tune = findTune(id);
+  if (!tune) return;
+  if (current?.tune === tune) {
+    current.showVersion(index);
+    return;
+  }
+  current?.close();
+  prepareGrid(tune);
+  current = createWindow(tune);
+  current.showVersion(index);
+}
+
+function prepareGrid(tune) {
+  if (!Array.isArray(tune.grid?.m)) {
+    tune.grid = readGridFromScore(tune.abc) || createBlankGrid(tune);
+    saveData();
+  }
+  applyMeter(tune);
+}
+
+function createWindow(tune) {
+  const session = openSession(tune);
+  /** Version affichée : `{ index, editor, showSaving, remove }`. */
+  let shown = null;
+
+  const editorWindow = {
+    tune,
+    showVersion,
+    reopen,
+    restart,
+    addVersion,
+    openAutomatic,
+    save,
+    close,
+    leave,
+  };
+  return editorWindow;
+
+  function isOpen() {
+    return current === editorWindow;
+  }
+
+  function showVersion(index) {
+    shown?.remove();
+    applyMeter(tune);
+    const grids = listGrids(tune);
+    const version = Math.max(0, Math.min(index, grids.length - 1));
+    shown = drawVersion(editorWindow, session, { tune, grid: grids[version], index: version });
+  }
+
+  /** Après « Annuler », la fenêtre a pu être fermée. */
+  function reopen(index) {
+    if (isOpen()) showVersion(index);
+    else redrawCurrentScreen();
+  }
+
+  /** Comme à l'ouverture : la dernière version a pu être retirée. */
+  function restart(index) {
+    prepareGrid(tune);
+    showVersion(index);
+  }
+
+  function openAutomatic() {
+    shown.editor.openAutomatic();
+  }
+
+  function addVersion(grid) {
+    const grids = [...listGrids(tune), grid];
+    setGrids(tune, grids);
+    saveData();
+    showVersion(grids.length - 1);
+  }
+
+  async function save() {
+    session.accept();
+    const isSynced = await saveAndSync();
+    toast("💾 Grille enregistrée", describeSaving(isSynced));
+    if (!isOpen()) return;
+    // La synchronisation a pu remplacer le morceau par une nouvelle copie.
+    if (findTune(tune.id) === tune) shown.showSaving();
+    else openGridEditor(tune.id, shown.index);
+  }
+
+  function close() {
+    shown.remove();
+    current = null;
+    setDiagramKey(null);
+    if (removeEmptyGrids(tune)) saveData();
+    redrawCurrentScreen();
+  }
+
+  function leave() {
+    if (!session.isChanged()) {
+      close();
+      return;
+    }
+    askBeforeLeaving({
+      onSave: async () => {
+        await save();
+        if (isOpen()) close();
+      },
+      onLeave: () => {
+        session.cancel();
+        saveData();
+        close();
+        toast("↩︎ Modifications annulées", "La grille est revenue à son état d’ouverture.");
+      },
+    });
+  }
+}
+
+function describeSaving(isSynced) {
+  if (isSynced) return "Synchronisée avec ton compte : tes autres appareils la recevront.";
+  if (isSynced === false) {
+    return "Enregistrée sur cet appareil · la synchro en ligne réessaiera toute seule.";
+  }
+  return "Enregistrée sur cet appareil.";
+}
+
+/** Dessine la fenêtre pour une version. Rend `{ index, editor, showSaving, remove }`. */
+function drawVersion(editorWindow, session, { tune, grid, index }) {
+  const { dialog, ...refs } = render("editor").refs;
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  const showSaving = () => {
+    refs.save.hidden = !session.isChanged();
+  };
+  const draws = [];
+  const editor = createEditor(
+    { tune, grid, index },
+    {
+      onRedraw: () => draws.forEach((draw) => draw()),
+      onRecord: showSaving,
+      onAdvance: () => setTimeout(() => editor.scrollToSelection()),
+    },
+  );
+  Object.assign(editor, mountAutomaticActions(editor, editorWindow));
+
+  refs.title.textContent = displayTitle(tune.title);
+  const showKey = () => {
+    refs.keyLabel.textContent = getKeyLabel(tune);
+  };
+  showKey();
+  const showOptions = () => {
+    dialog.classList.toggle("has-options", preferences.areOptionsOpen);
+    refs.options.classList.toggle("p", preferences.areOptionsOpen);
+  };
+  showOptions();
+  refs.options.addEventListener("click", () => {
+    toggleOptions();
+    showOptions();
+  });
+  refs.save.addEventListener("click", editorWindow.save);
+  refs.close.addEventListener("click", editorWindow.leave);
+  refs.fullScreen.addEventListener("click", () => {
+    stopPlayback();
+    openGridViewer(tune.id, { version: index });
+  });
+
+  mountVersions(refs.versions, editor, editorWindow);
+  mountOptions(refs.optionPanel, editor, { editorWindow, onKeyChange: showKey });
+  const player = mountPlayer(refs, editor);
+  const view = mountGrid({ dialog, ...refs }, editor);
+  editor.scrollToSelection = view.scrollToSelection;
+  const barLine = mountBarLine(refs, editor, { onType: view.drawBars });
+  player.followWith((time, score) => {
+    if (view.follow(time, score)) barLine.show();
+  });
+  draws.push(
+    () => drawStatus(refs, editor),
+    mountBarTools(refs.barTools, editor),
+    view.draw,
+    barLine.draw,
+    mountPanel(refs, editor, editorWindow),
+    player.showLabel,
+  );
+  watchKeyboard({ dialog, ...refs }, editor, { signal, player });
+
+  document.body.append(dialog);
+  editor.redraw();
+  showSaving();
+  return {
+    index,
+    editor,
+    showSaving,
+    remove() {
+      listeners.abort();
+      stopPlayback();
+      followTime(null);
+      dialog.remove();
+    },
+  };
+}

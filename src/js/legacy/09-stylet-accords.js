@@ -1,5 +1,5 @@
 /* ===== annotations au stylet : sur la partition (t.ink) et bloc-notes manuscrit (t.inkn) ===== */
-var GHW=false,INKM=null,INKLK="ink",INKPEN=false;let INKC="#c0392b",INKE=false,INKW=4;try{const o=JSON.parse(localStorage.getItem(KEY+"_ink")||"{}");if(o.c)INKC=o.c;if(o.w)INKW=o.w}catch(e){}const inkPref=()=>{try{localStorage.setItem(KEY+"_ink",JSON.stringify({c:INKC,w:INKW}))}catch(e){}};const INKCOL=["#c0392b","#1f6feb","#2a2118","#2e9e44"];
+var INKM=null,INKLK="ink",INKPEN=false;let INKC="#c0392b",INKE=false,INKW=4;try{const o=JSON.parse(localStorage.getItem(KEY+"_ink")||"{}");if(o.c)INKC=o.c;if(o.w)INKW=o.w}catch(e){}const inkPref=()=>{try{localStorage.setItem(KEY+"_ink",JSON.stringify({c:INKC,w:INKW}))}catch(e){}};const INKCOL=["#c0392b","#1f6feb","#2a2118","#2e9e44"];
 const inkPath=st=>{const p=st.p;if(!p.length)return"";let d="M"+p[0][0]+" "+p[0][1];if(p.length===1)return d+" l0.1 0";for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;d+=" Q"+p[i][0]+" "+p[i][1]+" "+mx.toFixed(1)+" "+my.toFixed(1)}const l=p[p.length-1];return d+" L"+l[0]+" "+l[1]};
 function inkOutline(st){const P=st.p,n=P.length,w=st.w||3;if(!n)return"";const pr=i=>P[i][2]!=null?.55+P[i][2]*.9:1;
 const R0=i=>{const ta=Math.min(1,.35+.65*Math.min(i,n-1-i)/3);return Math.max(.35,w/2*pr(i)*(n>4?ta:1))};

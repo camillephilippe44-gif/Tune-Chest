@@ -1,0 +1,66 @@
+/** La grille dans l'éditeur : dessin, mesures choisies, suivi de la lecture. */
+import { createBarGrid } from "../drawing/bar-grid.js";
+import { selectBar, touchBar } from "../model/selection.js";
+import { clearCursor, showCursor } from "../playback/cursor.js";
+import { settings } from "../settings.js";
+import { watchDragSelection } from "./drag-selection.js";
+import { mountHandwriting } from "./handwriting.js";
+import { preferences } from "./preferences.js";
+
+const LARGEST_TEXT = 22;
+
+export function mountGrid({ dialog, grid: container, handwritingHelp }, editor) {
+  const { selection } = editor;
+  const markSelected = () => {
+    const selected = new Set(editor.listSelected());
+    for (const bar of container.querySelectorAll(".grid-bar[data-bar]")) {
+      bar.classList.toggle("is-selected", selected.has(Number(bar.dataset.bar)));
+    }
+  };
+  container.addEventListener("click", (event) => {
+    const bar = event.target.closest(".grid-bar[data-bar]");
+    if (!bar) return;
+    editor.isFollowing = false;
+    touchBar(selection, Number(bar.dataset.bar), { extends: event.shiftKey });
+    editor.redraw();
+  });
+  watchDragSelection(container, editor, markSelected);
+  return { draw, drawBars, follow, scrollToSelection };
+
+  function draw() {
+    const { isHandwriting } = preferences;
+    dialog.classList.toggle("is-handwriting", isHandwriting);
+    handwritingHelp.hidden = !isHandwriting;
+    drawBars();
+    if (isHandwriting) mountHandwriting(container, editor);
+  }
+
+  function drawBars() {
+    container.replaceChildren(
+      createBarGrid(editor.grid, {
+        isEditable: true,
+        selection: new Set(editor.listSelected()),
+        textSize: Math.min(settings.textSize, LARGEST_TEXT),
+      }),
+    );
+  }
+
+  /** Montre la mesure entendue. Rend `true` si elle devient la mesure choisie. */
+  function follow(time, score) {
+    clearCursor(container);
+    if (time < 0) return false;
+    const { grid, tune } = editor;
+    const { bar, element } = showCursor(container, { grid, score, time, partCount: tune.parts });
+    const isSame = bar === selection.current;
+    if (!element || !editor.isFollowing || selection.range || isSame) return false;
+    selectBar(selection, bar);
+    markSelected();
+    element.scrollIntoView({ block: "nearest" });
+    return true;
+  }
+
+  function scrollToSelection() {
+    const bar = container.querySelector(".is-selected");
+    bar?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+}

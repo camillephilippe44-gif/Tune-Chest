@@ -1,7 +1,7 @@
 /** Pont vers l'ancien code : bases de morceaux (The Session…), recherche, partitions. */
 /* global DBI:writable, PV:writable, RC, sq:writable, tab:writable, open:writable */
 /* global F, RHY, parse, blankAbc, fileToAbc, abcSeq, matchAll, phOk, dbAll, tsUpdate,
-   addFromDb, drawFlt, doSearch, resClick, openFix, openGridNew, find, show, navGo */
+   addFromDb, drawFlt, doSearch, resClick, openFix, Grids, find, show, navGo */
 
 /** Lit un texte ABC. Rend un morceau par partition valide (au moins X: et K:). */
 export const parseAbc = (text) => parse(text);
@@ -18,7 +18,7 @@ export const canBeCompletedBy = (tune, other) => phOk(tune, other);
 /** Éditeur de partition, pour un morceau pas encore enregistré. */
 export const openNewScoreEditor = ({ title, abc, onSave }) =>
   openFix(null, { title, abc, dk: "new", blank: true, onSave });
-export const openNewGrid = (title) => openGridNew(title);
+export const openNewGrid = (title) => Grids.openNewGrid(title);
 
 /** Morceaux des bases de recherche : `{ src, tid, title, abc, alts… }`. */
 export const loadTuneDatabases = () => dbAll();

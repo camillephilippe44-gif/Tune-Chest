@@ -1,0 +1,46 @@
+/* Nouvelle grille, et association d'une grille à un morceau */
+.grid-dialog {
+  z-index: 75;
+}
+.grid-dialog-help {
+  margin: 2px 0 8px;
+  font-size: var(--fs-m, 13.5px);
+}
+.grid-dialog .seg {
+  margin: 0 0 8px;
+}
+.grid-kind-help {
+  margin: -2px 0 8px;
+  font-size: var(--fs-s, 12.5px);
+}
+.new-grid-parts {
+  align-items: center;
+}
+.new-grid-parts label {
+  display: flex;
+  flex: 1 1 140px;
+  align-items: center;
+  gap: 6px;
+}
+.new-grid-parts select {
+  width: auto;
+}
+.link-grid {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.link-grid-results {
+  flex: 1 1 auto;
+  margin-top: 8px;
+  overflow: auto;
+}
+.link-grid-results button {
+  display: block;
+  width: 100%;
+  margin: 0 0 6px;
+  text-align: left;
+}
+.link-grid-results .mut {
+  font-size: var(--fs-s, 12.5px);
+}

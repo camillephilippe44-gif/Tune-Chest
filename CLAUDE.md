@@ -42,7 +42,7 @@ Objectif : lisible par un humain, modulaire, simple. Tout code **réécrit ou no
 
 ## Repères dans le code
 
-- Grilles d'accords (`src/js/features/grids/`) : `openGrid` (éditeur), `vGrid` (onglet Grilles), `openGridView` (plein écran), `gridHtml`, `gridParts` (parties A / A′), `chSh` / `chMk` (décalages : `<` `>` croche, `^` `_` temps), `chordEvsG` (lecture), « NC » = silence.
+- Grilles d'accords (`src/js/features/grids/`) : `model/` = calculs sans écran (parties A / A′ : `parts.js`, reprises : `blocks.js`), `drawing/bar-grid.js` = dessin, `editor/` = éditeur (`openGridEditor`), `screen/` = onglet Grilles, `full-screen/` = pour jouer, `playback/chord-events.js` = lecture. Décalages d'un accord dans `src/js/shared/chord-timing.js` : `<` `>` croche, `^` `_` temps ; « NC » = silence.
 - Diagrammes (`src/js/features/diagrams/`, théorie dans `src/js/core/chords.js`) : `DGQ` (types d'accords), `dgParse`, `dgName` (nom automatique), `dgVoicings` (positions, dictionnaire `DGDB` d'après chords-db, MIT), `dgEditor`.
-- Niveaux d'affichage des accords : `chLv` ; lecture en boucle : `GLOOP`.
+- Niveaux d'affichage des accords : `simplifyChord` (`grids/model/chord-name.js`) ; lecture en boucle : `GLOOP`.
 - Les commentaires du code sont en français ; l'ancien style compact disparaît écran par écran (voir « Règles de lisibilité »).

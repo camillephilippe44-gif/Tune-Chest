@@ -1,0 +1,82 @@
+<!-- Nouvelle grille, sans partition -->
+<template id="new-grid">
+  <div class="overlay sheet-backdrop grid-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>🎸 Nouvelle grille</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut grid-dialog-help">
+        Pour une répétition : note la grille maintenant, la partition viendra plus tard (toi ou un
+        collègue). Elle reste en brouillon, visible de toi seul, jusqu’à ce que tu la valides.
+      </p>
+      <div class="seg">
+        <button data-ref="inBars">📏 En mesures</button>
+        <button data-ref="free">✏️ Grille libre</button>
+      </div>
+      <p class="mut grid-kind-help" data-ref="help"></p>
+      <div class="row">
+        <input
+          placeholder="Nom du morceau (même provisoire)"
+          aria-label="Nom du morceau"
+          autocomplete="off"
+          data-ref="title"
+        />
+      </div>
+      <div class="row">
+        <select aria-label="Rythme" data-ref="rhythm"></select>
+        <select aria-label="Tonalité" data-ref="key"></select>
+      </div>
+      <div class="row new-grid-parts" data-ref="parts">
+        <label>
+          Parties&#32;
+          <select data-ref="partCount"></select>
+          &#32;
+          <span class="mut">× 8 mesures</span>
+        </label>
+        <label>
+          <input type="checkbox" checked data-ref="isRepeated" />
+          &#32;chaque partie jouée 2 fois
+        </label>
+      </div>
+      <div class="row"><button class="p" data-ref="create">Créer la grille</button></div>
+    </div>
+  </div>
+</template>
+
+<!-- Associer une « grille seule » au morceau qui a la partition -->
+<template id="link-grid">
+  <div class="overlay sheet-backdrop grid-dialog" data-ref="dialog">
+    <div class="sheet link-grid">
+      <div class="row sheet-header">
+        <b data-ref="heading"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut grid-dialog-help">
+        Choisis le morceau (avec sa partition) qui reçoit cette grille. Le brouillon « grille seule
+        » est ensuite retiré.
+      </p>
+      <input
+        placeholder="Chercher un morceau"
+        aria-label="Chercher un morceau"
+        autocomplete="off"
+        data-ref="search"
+      />
+      <div class="link-grid-results" data-ref="results"></div>
+    </div>
+  </div>
+</template>
+
+<template id="link-result">
+  <button data-ref="button">
+    <b class="notr" data-ref="title"></b>
+    <span class="mut" data-ref="details"></span>
+  </button>
+</template>
+
+<template id="no-link-result">
+  <p class="mut">
+    Aucun morceau trouvé. La partition n’est pas encore là ? Utilise plutôt « ✍️ Écrire la partition
+    sur cette grille », ou envoie le brouillon à ton collègue.
+  </p>
+</template>

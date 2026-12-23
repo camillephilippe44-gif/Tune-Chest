@@ -98,7 +98,9 @@ export function openFreeSheet(subjectId, { isEditing = false, onClose = () => {}
     restoreScroll();
     fitSlantedCells(root);
     if (!isWriting) enablePinchZoom(root.querySelector(".free-body"));
-    root.querySelector(".gm.sel, .free-item.is-selected")?.scrollIntoView({ block: "nearest" });
+    root
+      .querySelector(".grid-bar.is-selected, .free-item.is-selected")
+      ?.scrollIntoView({ block: "nearest" });
     focusChords();
   }
 
@@ -268,8 +270,8 @@ export function openFreeSheet(subjectId, { isEditing = false, onClose = () => {}
     if (!state.selection) return;
     Object.assign(state, { selection: null, choice: "" });
     root.querySelector(".tool-panel")?.remove();
-    for (const element of root.querySelectorAll(".sel, .is-selected, .on")) {
-      element.classList.remove("sel", "is-selected", "on");
+    for (const element of root.querySelectorAll(".is-selected, .on")) {
+      element.classList.remove("is-selected", "on");
     }
     for (const mark of root.querySelectorAll(".free-chosen-part")) mark.remove();
   }

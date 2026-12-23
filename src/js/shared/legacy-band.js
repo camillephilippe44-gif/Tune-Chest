@@ -1,5 +1,5 @@
 /** Pont vers l'ancien code : ce dont l'espace Groupe a besoin. */
-/* global cropPhoto, avShrink, sgInfo, Recorder, openGrid, openGridView, musImport,
+/* global cropPhoto, avShrink, sgInfo, Recorder, Grids, musImport,
    tKey */
 
 // Photo du groupe
@@ -16,8 +16,8 @@ export const createSheetPreview = (sheet) => window.createFreeSheet(sheet);
 export const createSetAttachments = (set) => Recorder.createAttachments(`z:${set.id}`);
 
 // Morceaux du groupe
-export const viewTuneGrid = (id) => openGridView(id);
-export const editTuneGrid = (id) => openGrid(id);
+export const viewTuneGrid = (id) => Grids.openGridViewer(id);
+export const editTuneGrid = (id) => Grids.openGridEditor(id);
 /** Copie un morceau du groupe dans Mes morceaux. */
 export function copyToOwnTunes(tune, bandName) {
   const { by, ...copy } = JSON.parse(JSON.stringify(tune));

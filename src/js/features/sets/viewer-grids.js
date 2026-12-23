@@ -1,14 +1,15 @@
 /** Grilles d'accords de la suite, aussi grandes que l'écran le permet, suivies pendant la lecture. */
 import { getGrids, notify } from "../../shared/legacy.js";
 import {
+  clearGridCursor,
   createGrid,
-  findPlayedChord,
   followPlayback,
   listGridEvents,
   measureTune,
   openGridEditor,
   playAccompanied,
   removeChords,
+  showGridCursor,
 } from "../../shared/legacy-sets.js";
 import { getKeyLabel, togglePlayback } from "../../shared/legacy-tune.js";
 import { displayTitle } from "../../shared/legacy.js";
@@ -84,29 +85,17 @@ function playGrids(button, tunes, body) {
   togglePlayback(button, "■", () => {
     const measures = playable.map(measureTune);
     followPlayback((played) => {
-      clearCursor(body);
+      clearGridCursor(body);
       if (!played || !measures[played.index]) return;
       const tune = playable[played.index];
       const block = body.children[tunes.indexOf(tune)];
-      if (block) showCursor(block, findPlayedChord(tune, measures[played.index], played.time));
+      if (!block) return;
+      const bar = showGridCursor(block, tune, measures[played.index], played.time);
+      bar?.scrollIntoView({ block: "nearest" });
     });
     playAccompanied(
       playable.map(({ abc }) => removeChords(abc)),
       playable.map((tune, index) => listGridEvents(tune, measures[index])),
     );
   });
-}
-
-function clearCursor(body) {
-  for (const bar of body.querySelectorAll(".gm.pl")) bar.classList.remove("pl");
-  for (const chord of body.querySelectorAll(".gc.pc")) chord.classList.remove("pc");
-}
-
-function showCursor(block, { bar, chord, chordCount }) {
-  const element = block.querySelector(`.gm[data-gi="${bar}"]`);
-  if (!element) return;
-  element.classList.add("pl");
-  const chords = element.querySelectorAll(".gc");
-  if (chordCount) chords[Math.min(chords.length - 1, chord)]?.classList.add("pc");
-  element.scrollIntoView({ block: "nearest" });
 }

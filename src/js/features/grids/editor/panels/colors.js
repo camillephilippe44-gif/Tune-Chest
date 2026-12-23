@@ -1,0 +1,48 @@
+/** Onglet « Couleurs » : accords moins attendus, autre accord, note de basse. */
+import { stripChordTiming } from "../../../../shared/chord-timing.js";
+import { addOptions } from "../../../../shared/dom.js";
+import { listColorChords, listKeyChords } from "../../../../shared/legacy-grids.js";
+import { changeBass, splitName } from "../../model/chord-name.js";
+import { previewChord } from "../../playback/preview.js";
+import { render } from "../../templates.js";
+import { CHORD_TYPES, NOTES } from "../chord-types.js";
+import { changeLastChord, createChordButtons, createTypeButtons } from "./palette.js";
+
+/** Choix gardés d'un accord à l'autre. */
+const choices = { root: "", type: "", bass: "" };
+
+export function createColorsPanel(editor) {
+  const { tune, showChord, hearChord } = editor;
+  const { content, refs } = render("colors-panel");
+  const colors = listColorChords(tune.key);
+  refs.colorChords.append(...createChordButtons(colors, editor, { hasTitle: true }));
+  refs.types.replaceWith(createTypeButtons(editor));
+  if (!colors.length) refs.colors.remove();
+
+  const notes = NOTES.map((value) => ({ value, label: value }));
+  addOptions(refs.root, notes);
+  addOptions(refs.type, CHORD_TYPES);
+  addOptions(refs.bass, notes);
+  const [firstChord] = listKeyChords(tune.key);
+  const tonic = splitName(showChord(firstChord))?.root;
+  refs.root.value = choices.root || (NOTES.includes(tonic) ? tonic : NOTES[0]);
+  refs.type.value = choices.type;
+  refs.bass.value = choices.bass || NOTES[0];
+  for (const name of Object.keys(choices)) {
+    refs[name].addEventListener("change", () => {
+      choices[name] = refs[name].value;
+    });
+  }
+  refs.add.addEventListener("click", () => {
+    const chord = hearChord(refs.root.value + refs.type.value);
+    previewChord(chord);
+    editor.addChord(chord);
+  });
+  refs.setBass.addEventListener("click", () => {
+    const bass = hearChord(refs.bass.value);
+    changeLastChord(editor, "Ajoute d’abord un accord dans cette mesure.", (chord) =>
+      splitName(stripChordTiming(chord)) ? changeBass(chord, bass) : chord,
+    );
+  });
+  return content;
+}

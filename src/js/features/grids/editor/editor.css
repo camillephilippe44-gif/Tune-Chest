@@ -1,0 +1,267 @@
+/* Éditeur de grille */
+.grid-editor {
+  z-index: 70;
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--fg);
+}
+.grid-editor-page {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 760px;
+  height: 100%;
+  padding: 0 12px;
+  overflow: auto;
+}
+.grid-editor-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: calc(18px + var(--st)) 0 6px;
+  border-bottom: 1px solid var(--bd);
+  background: var(--bg);
+}
+.grid-editor-body {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+.grid-editor .is-dangerous {
+  color: var(--danger);
+}
+
+/* Titre et boutons */
+.grid-editor-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.grid-editor-title > div {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.grid-editor-title b,
+.grid-editor-title span {
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.grid-editor-title b {
+  font-size: 16px;
+}
+.grid-editor-title span {
+  font-size: var(--fs-s, 12.5px);
+}
+.grid-editor-title button {
+  margin: 0;
+}
+.grid-save {
+  flex: none;
+  min-height: 38px;
+  padding: 4px 12px;
+  border-radius: 19px;
+  font-size: var(--fs-m, 13.5px);
+}
+.round-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 17px;
+}
+
+/* Versions et options : cachées en partie tant que ⚙ n'est pas touché */
+.grid-editor-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 5px 0 0;
+}
+.grid-editor-chips {
+  display: contents;
+}
+.grid-editor-label {
+  margin: 0 2px 0 0;
+  color: var(--mut);
+  font-size: var(--fs-s, 12.5px);
+  font-weight: 600;
+}
+.grid-editor-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+.grid-editor-line button {
+  flex: none;
+  min-height: 30px;
+  margin: 0;
+  padding: 2px 10px;
+  border-radius: 15px;
+  font-size: var(--fs-m, 13.5px);
+}
+.grid-editor-tools button {
+  font-weight: 600;
+}
+.grid-editor-label select {
+  width: auto;
+  margin: 0;
+  padding: 3px 6px;
+  border-radius: 10px;
+  color: var(--fg);
+  font-size: var(--fs-m, 13.5px);
+  font-weight: 400;
+}
+.grid-editor-label.grid-public {
+  padding: 3px 10px 3px 5px;
+  border: 1.5px solid var(--bd);
+  border-radius: 20px;
+  background: var(--card);
+}
+.grid-editor-label.grid-public:has(:checked) {
+  border-color: var(--ac);
+  color: var(--ac);
+}
+.grid-public input {
+  margin: 0;
+}
+.grid-capo-help {
+  display: block;
+  font-size: var(--fs-xs, 11.5px);
+  line-height: 1.2;
+}
+.grid-editor:not(.has-options) :is(.is-option, .grid-editor-versions.is-alone, [data-ci], .melb),
+.grid-editor:not(.has-options) [data-ref="options"]:not(button) {
+  display: none !important;
+}
+.grid-key summary {
+  font-size: var(--fs-l, 15px);
+  cursor: pointer;
+}
+.grid-key-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+.grid-key-row .mut {
+  min-width: 72px;
+  font-size: var(--fs-m, 13.5px);
+}
+.grid-key-row select {
+  width: auto;
+  margin: 0;
+  padding: 2px 4px;
+  font-size: var(--fs-m, 13.5px);
+}
+
+/* Lecture */
+.grid-editor-player {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+.grid-editor-player > button:not([data-ci], .melb) {
+  flex: none;
+  padding: 3px 10px;
+  font-size: var(--fs-m, 13.5px);
+}
+.grid-editor-player > button:not([data-ci], .melb, .p.tg) {
+  padding: 3px 9px;
+  font-size: var(--fs-l, 15px);
+}
+.grid-editor-player label {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-s, 12.5px);
+}
+.grid-editor-player input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Outils des mesures choisies */
+.bar-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 2px;
+  padding: 4px 0 6px;
+  border-bottom: 1px dashed var(--bd);
+}
+.bar-tools b {
+  flex: none;
+  font-size: var(--fs-s, 12.5px);
+  white-space: nowrap;
+}
+.bar-tools button {
+  flex: none;
+  min-height: 30px;
+  margin: 0;
+  padding: 2px 9px;
+  border-radius: 15px;
+  font-size: var(--fs-s, 12.5px);
+  white-space: nowrap;
+}
+.bar-tools .is-automatic-action {
+  border-color: #7a4fd0;
+  color: #7a4fd0;
+}
+
+/* Grille : un appui long choisit des mesures, pas du texte */
+.grid-editor .grid-bar {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Quitter sans enregistrer ? */
+.leave-dialog {
+  z-index: 96;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 50%);
+}
+.leave-dialog .card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 380px;
+  margin: 0;
+  background: var(--bg);
+}
+.leave-dialog b {
+  font-size: 16px;
+}
+.leave-dialog p {
+  margin: 0 0 2px;
+}
+.leave-dialog button {
+  margin: 0;
+}
+.leave-dialog .is-dangerous {
+  color: var(--danger);
+}

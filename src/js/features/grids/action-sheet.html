@@ -1,0 +1,17 @@
+<!-- Menu en bas de l'écran -->
+<template id="action-sheet">
+  <div class="overlay action-sheet-backdrop" data-ref="dialog">
+    <div class="action-sheet">
+      <b data-ref="title"></b>
+      <div data-ref="actions"></div>
+      <button class="action-sheet-cancel" data-close data-ref="cancel">Annuler</button>
+    </div>
+  </div>
+</template>
+
+<template id="action">
+  <button class="action" data-ref="button">
+    <b data-ref="label"></b>
+    <span class="mut" data-ref="detail"></span>
+  </button>
+</template>

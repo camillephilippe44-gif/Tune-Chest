@@ -77,11 +77,12 @@ def main():
         page.evaluate("id=>{const t=S.tunes.find(x=>String(x.id)===id);t.grid={m:[['D'],['G'],['D'],['A']],k:4};save();tab='grid';show()}", tid)
         page.wait_for_timeout(200)
         vu = page.evaluate("()=>document.getElementById('v').innerText.includes('Test')")
-        G = [("id=>openGrid(id)", 400), ("()=>document.querySelector('#gb .gm[data-gi=\"1\"]').click()", 200),
-             ("()=>{const i=document.getElementById('gi');i.value='Em D';i.dispatchEvent(new Event('input',{bubbles:true}))}", 200),
-             ("()=>document.getElementById('ga').click()", 200),
-             ("()=>{const k=document.getElementById('gk');k.value='8';k.dispatchEvent(new Event('change',{bubbles:true}))}", 200),
-             ("()=>document.getElementById('gx').click()", 300), ("()=>document.querySelector('[data-gk=\"s\"]').click()", 400)]  # ✕ puis « 💾 Enregistrer »
+        G = [("id=>openGrid(id)", 400), ("()=>document.querySelector('#gmod .grid-bar[data-bar=\"1\"]').click()", 200),
+             ("()=>{const i=document.querySelector('#gmod .bar-line input');i.value='Em D';i.dispatchEvent(new Event('input',{bubbles:true}))}", 200),
+             ("()=>[...document.querySelectorAll('#gmod .panel-tabs button')].find(b=>b.textContent.includes('Mesures')).click()", 200),
+             ("()=>[...document.querySelectorAll('#gmod button')].find(b=>b.textContent.includes('Mesure à la fin')).click()", 200),
+             ("()=>{const k=[...document.querySelectorAll('#gmod label')].find(l=>l.textContent.includes('Par ligne')).querySelector('select');k.value='8';k.dispatchEvent(new Event('change',{bubbles:true}))}", 200),
+             ("()=>document.querySelector('#gmod [aria-label=\"Fermer\"]').click()", 300), ("()=>document.querySelector('.leave-dialog .p').click()", 400)]  # ✕ puis « 💾 Enregistrer »
         try:
             for js, w in G: page.evaluate(js, tid) if js.startswith("id") else page.evaluate(js); page.wait_for_timeout(w)
             r = page.evaluate("id=>{const g=S.tunes.find(x=>String(x.id)===id).grid;return JSON.stringify([g.m[1],g.m.length,g.k,!!document.getElementById('gmod')])}", tid)

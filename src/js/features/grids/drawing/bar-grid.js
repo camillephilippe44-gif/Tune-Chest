@@ -1,0 +1,113 @@
+/** Dessin d'une grille d'accords, mesure par mesure. */
+import { updateCssVariables } from "../../../shared/dom.js";
+import { SAME_CHORD } from "../../../shared/chord-timing.js";
+import { parseChord, shiftChord } from "../../../shared/legacy-chords.js";
+import { getBarsPerLine, hasRepeats, listIndexes } from "../model/blocks.js";
+import { simplifyBar } from "../model/chord-name.js";
+import { layOutGrid } from "../model/grid-layout.js";
+import { settings } from "../settings.js";
+import { render } from "../templates.js";
+import { createChordLabel } from "./chord-label.js";
+import { createDiagonalBar } from "./diagonal-bar.js";
+
+/** Élargissement d'une mesure par accord en plus, selon le réglage. */
+const WIDENING = [0, 0.1, 0.25, 0.45];
+const MAX_COUNTED_CHORDS = 4;
+/** Au-delà, le nom d'une partie s'écrit à la verticale. */
+const LONGEST_FLAT_LABEL = 3;
+
+/**
+ * `isEditable` : toutes les mesures montrent ce qui y est écrit, même rien ; `selection` : numéros
+ * des mesures choisies ; `textSize` : en pixels.
+ */
+export function createBarGrid(grid, { textSize, isEditable = false, selection = new Set() } = {}) {
+  const element = document.createElement("div");
+  element.className = "bar-grid";
+  element.classList.toggle("is-diagonal", settings.isDiagonal);
+  updateCssVariables(element, { "--text-size": `${textSize || settings.textSize}px` });
+
+  const context = { grid, isEditable, selection, showsRepeats: hasRepeats(grid) };
+  for (const { title, part, hasGap, rows } of layOutGrid(grid)) {
+    const lines = rows.map((row) => createRow(row, context));
+    if (part) element.append(createPart(part, hasGap, lines));
+    else if (title) element.append(createTitle(title), ...lines);
+    else element.append(...lines);
+  }
+  return element;
+}
+
+function createTitle(text) {
+  const title = document.createElement("div");
+  title.className = "grid-section notr";
+  title.textContent = text;
+  return title;
+}
+
+function createPart(name, hasGap, lines) {
+  const { part, label, rows } = render("part").refs;
+  part.classList.toggle("has-gap", hasGap);
+  label.classList.toggle("is-long", [...name].length > LONGEST_FLAT_LABEL);
+  label.title = `Partie ${name}`;
+  label.textContent = name;
+  rows.append(...lines);
+  return part;
+}
+
+function createRow({ start, end, hasGap, repeat }, context) {
+  const row = document.createElement("div");
+  row.className = "grid-row";
+  row.classList.toggle("has-gap", hasGap);
+  row.append(...listIndexes(start, end).map((index) => createBar(index, context)));
+  for (let missing = end; missing < start + getBarsPerLine(context.grid); missing++) {
+    row.append(createBox("grid-bar is-missing"));
+  }
+  if (context.showsRepeats) {
+    const cell = createBox("row-repeat");
+    if (repeat) cell.textContent = `×${repeat}`;
+    row.append(cell);
+  }
+  return row;
+}
+
+function createBox(className) {
+  const box = document.createElement("div");
+  box.className = className;
+  return box;
+}
+
+function createBar(index, { grid, isEditable, selection }) {
+  const written = grid.m[index];
+  /** Mesure vide : on y tient l'accord d'avant. */
+  const isHeld = !written.length && !isEditable && index > 0;
+  const bar = createBox("grid-bar");
+  bar.classList.toggle("is-editable", isEditable);
+  bar.classList.toggle("is-selected", selection.has(index));
+  bar.dataset.bar = index;
+
+  const chords = listShownChords(written, { isHeld, isEditable });
+  const capo = grid.capo || 0;
+  if (settings.isDiagonal) {
+    bar.append(createDiagonalBar(chords, { meter: grid.ts, capo, isHeld }));
+    return bar;
+  }
+  if (settings.widening && chords.length > 1) {
+    const extraChords = Math.min(MAX_COUNTED_CHORDS, chords.length) - 1;
+    const widening = (1 + WIDENING[settings.widening] * extraChords).toFixed(2);
+    updateCssVariables(bar, { "--widening": widening });
+  }
+  bar.append(
+    ...chords.map((chord) => {
+      const box = createBox("bar-chord");
+      box.classList.toggle("is-held", isHeld);
+      box.append(createChordLabel(shiftChord(chord, -capo)));
+      return box;
+    }),
+  );
+  return bar;
+}
+
+function listShownChords(written, { isHeld, isEditable }) {
+  if (isHeld) return [SAME_CHORD];
+  if (!written.length) return [""];
+  return isEditable ? written : simplifyBar(written, settings.chordLevel, parseChord);
+}

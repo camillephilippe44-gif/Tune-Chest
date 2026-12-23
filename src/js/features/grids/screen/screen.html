@@ -1,0 +1,124 @@
+<!-- Onglet « Grilles » -->
+<template id="grid-list">
+  <div class="card">
+    <b>🎸 Grilles d’accords</b>
+    <p class="mut">
+      Les morceaux qui ont une grille. Pour en créer une : fiche du morceau → « 🎸 Grille d’accords
+      ».
+    </p>
+    <div class="row">
+      <button class="p" data-ref="create">🎸 Nouvelle grille, sans partition</button>
+    </div>
+    <div data-ref="freeSheets">
+      <div class="mut free-sheets-title">
+        <span>✏️ Grilles libres</span>
+        <i data-ref="freeCount"></i>
+      </div>
+      <div class="row free-sheets" data-ref="freeList"></div>
+    </div>
+    <div class="row grid-search">
+      <input id="gq" placeholder="Filtrer par titre" data-ref="search" />
+      <button aria-label="Texte plus petit" data-ref="smaller">A−</button>
+      <button aria-label="Texte plus grand" data-ref="larger">A+</button>
+    </div>
+    <div class="row grid-display">
+      <span class="mut">Affichage</span>
+      <span data-ref="level"></span>
+    </div>
+    <div class="row">
+      <select aria-label="Suite" data-ref="set"></select>
+    </div>
+    <div class="row">
+      <select aria-label="Rythme" data-ref="rhythm">
+        <option value="">Tous rythmes</option>
+      </select>
+      <select aria-label="Tonalité" data-ref="key">
+        <option value="">Toutes tonalités</option>
+      </select>
+      <select aria-label="Origine" data-ref="author">
+        <option value="">Toutes les grilles</option>
+        <option value="me">👤 Mes grilles</option>
+        <option value="others">👥 Grilles d’autres musiciens</option>
+      </select>
+      <select aria-label="Grouper" data-ref="grouping">
+        <option value="rhythm">Grouper : rythme</option>
+        <option value="key">Grouper : tonalité</option>
+        <option value="">Pas de groupe</option>
+      </select>
+    </div>
+    <div class="row">
+      <button data-ref="detect">🔍 Détecter les accords déjà écrits dans mes partitions</button>
+    </div>
+  </div>
+  <div id="gl" data-ref="list"></div>
+</template>
+
+<template id="free-sheet-link">
+  <button translate="no" data-ref="button"></button>
+</template>
+
+<template id="no-grid">
+  <p class="mut">Aucune grille.</p>
+</template>
+
+<template id="grid-group">
+  <div class="gh t" data-ref="header">
+    <span class="ch">▸</span>
+    <span data-ref="name"></span>
+    <span class="cnt" data-ref="count"></span>
+  </div>
+</template>
+
+<template id="grid-card">
+  <div class="card grid-card" data-ref="card">
+    <div class="grid-card-header" data-ref="header">
+      <span class="t">
+        <span data-ref="arrow"></span>
+        <span class="notr" data-ref="title"></span>
+        &#32;
+        <span
+          class="grid-card-private"
+          title="Privé : non visible par les autres musiciens"
+          data-ref="private"
+        >
+          🔒
+        </span>
+      </span>
+      <span class="tag" data-ref="rhythm"></span>
+      <span class="tag" data-ref="key"></span>
+      <span class="tag" data-ref="count"></span>
+    </div>
+    <div class="row grid-card-actions">
+      <button title="Modifier la grille" aria-label="Modifier la grille" data-ref="edit">✏️</button>
+      <button title="Lire la grille" aria-label="Lire la grille" data-ref="play">▶</button>
+      <button title="Partager" aria-label="Partager" data-ref="share">📤</button>
+      <button title="Aperçu en grand" aria-label="Aperçu en grand" data-ref="view">👁</button>
+      <button
+        title="Supprimer la grille ou une version"
+        aria-label="Supprimer la grille"
+        data-ref="remove"
+      >
+        🗑
+      </button>
+      <label class="mut" data-ref="capoLabel">
+        🎸 Capo&#32;
+        <select data-ref="capo"></select>
+      </label>
+    </div>
+    <div class="grid-versions" data-ref="versions">
+      <span class="mut">Version</span>
+    </div>
+    <div data-ref="grid"></div>
+    <div data-ref="empty">
+      <p class="mut">Pas de grille pour ce morceau.</p>
+      <div class="row"><button data-ref="createGrid">＋ Créer la grille</button></div>
+    </div>
+  </div>
+</template>
+
+<template id="version-button">
+  <button data-ref="button">
+    <span data-ref="number"></span>
+    <span class="notr" data-ref="author"></span>
+  </button>
+</template>

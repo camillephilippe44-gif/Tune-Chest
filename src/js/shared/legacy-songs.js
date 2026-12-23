@@ -1,9 +1,8 @@
 /** Pont vers l'ancien code : ce dont les chansons ont besoin (grilles, groupes, stylet, liens). */
-/* global BDS, bdTrash, shPoolC, shPoolS, gFull, gridHtml, chHtml, hashStr,
-   INKCOL, INKPEN:writable, inkOutline, pzAttach, awkSync, fitGrid, fitGalt, gSheet,
+/* global BDS, bdTrash, shPoolC, shPoolS, hashStr,
+   INKCOL, INKPEN:writable, inkOutline, pzAttach, awkSync, Grids,
    Recorder, openSendTo, pubPush, cGet, isBdT, isCrT, vBand, vCrs, vLive, vSetlist, KEY */
 import { createRandomId } from "./ids.js";
-import { toElement } from "./legacy.js";
 import { withSpelling } from "./legacy-chords.js";
 import { readSetting, writeSetting } from "./storage.js";
 
@@ -15,23 +14,20 @@ export const findSharedSet = (uid) => shPoolS(uid) || undefined;
 export const moveToBandTrash = (band, song) => bdTrash(band, "c", song);
 
 // Grilles
-export const isGridFilled = (grid) => gFull(grid);
+export const isGridFilled = (grid) => Grids.isFilled(grid);
 export const createGridElementId = () => createRandomId("e");
 /** Grille à cases ; `capo` : positions à jouer avec ce capo. */
 export const createCellGrid = (grid, fontSize, { semitones, spelling }) =>
   withSpelling(spelling, () =>
-    toElement(gridHtml(semitones ? { ...grid, capo: semitones } : grid, -1, false, fontSize)),
+    Grids.createBarGrid(semitones ? { ...grid, capo: semitones } : grid, { textSize: fontSize }),
   );
 export const createFreeSheet = (sheet, { semitones, spelling }) =>
   withSpelling(spelling, () => window.createFreeSheet(sheet, { semitones }));
 export const openSongGrid = (songId, isEditing, onClose) =>
   window.openFreeSheet(songId, { isEditing, onClose });
-export const createChordName = (chord) => toElement(chHtml(chord));
+export const createChordName = (chord) => Grids.createChordLabel(chord);
 /** Adapte la taille des accords à celle des cases. */
-export function fitGrids(root) {
-  fitGrid(root);
-  fitGalt(root);
-}
+export const fitGrids = (root) => Grids.fitGrids(root);
 
 // Stylet
 export const listInkColors = () => INKCOL;
@@ -49,24 +45,8 @@ export const saveInkSettings = (settings) => writeSetting(`${KEY}_zink`, setting
 // Écran
 export const enablePinchZoom = (element) => pzAttach(element);
 export const keepScreenOn = () => awkSync();
-/** Menu en bas de l'écran. `items` : `{ label, detail, isDanger, action }`. */
-export function openActionSheet(title, items) {
-  gSheet(
-    escapeHtml(title),
-    items.map(({ label, detail, isDanger, action }) => ({
-      l: escapeHtml(label),
-      sub: escapeHtml(detail || ""),
-      danger: isDanger,
-      fn: action,
-    })),
-  );
-}
-/** L'ancien code met ces textes dans du HTML : un nom avec « < » ne doit pas y devenir une balise. */
-function escapeHtml(text) {
-  const holder = document.createElement("i");
-  holder.textContent = text;
-  return holder.innerHTML;
-}
+/** Menu en bas de l'écran. `actions` : `[{ label, detail, isDanger, action }]`. */
+export const openActionSheet = (title, actions) => Grids.openActionSheet(title, actions);
 /** Redessine l'écran en cours s'il montre des chansons (Live, setlists, Groupe, Enseignement). */
 export function redrawSongScreens(tab) {
   if (tab === "live") vLive();

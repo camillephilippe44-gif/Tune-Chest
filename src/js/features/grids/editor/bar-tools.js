@@ -1,0 +1,102 @@
+/** Outils des mesures choisies : copier, coller, effacer, enlever, proposer d'autres accords. */
+import { confirmAction, notify } from "../../../shared/legacy.js";
+import { clearBars, copyBars, pasteBars, removeBars } from "../model/bar-edits.js";
+import { selectBar, selectBlock, selectRange } from "../model/selection.js";
+import { render } from "../templates.js";
+import { clipboard } from "./clipboard.js";
+import { preferences } from "./preferences.js";
+
+const writePlural = (count) => (count > 1 ? "s" : "");
+
+/** Rend la fonction qui redessine les outils. */
+export function mountBarTools(container, editor) {
+  const { grid, selection } = editor;
+  const tools = {
+    single: () => selectBar(selection, selection.current),
+    extend: () => {
+      selection.isExtending = !selection.isExtending;
+    },
+    block: () => selectBlock(selection, grid.m.length),
+    all: () => selectRange(selection, 0, grid.m.length - 1),
+    copy,
+    paste,
+    clear,
+    remove,
+    propose: editor.openRegeneration,
+  };
+  return () => {
+    const isOpen = preferences.areBarToolsOpen || selection.range || selection.isExtending;
+    container.replaceChildren(...(isOpen ? [createTools()] : []));
+  };
+
+  function createTools() {
+    const { content, refs } = render("bar-tools");
+    const { range, current, isExtending } = selection;
+    const count = editor.listSelected().length;
+    refs.label.textContent = describeSelection(range, current, isExtending, count);
+    refs.extend.classList.toggle("p", isExtending);
+    refs.copy.title = range ? "Copier les mesures sélectionnées" : "Copier cette mesure";
+    refs.remove.title = range
+      ? "Enlever ces mesures de la grille"
+      : "Enlever cette mesure de la grille";
+    const copied = clipboard.bars.length;
+    refs.paste.textContent = `📥 Coller${copied ? ` (${copied})` : ""}`;
+    refs.paste.disabled = !copied;
+    refs.paste.classList.toggle("p", copied > 0);
+    refs.propose.textContent = `✨ ${count}`;
+    if (!range) for (const button of [refs.single, refs.propose]) button.remove();
+    for (const [name, use] of Object.entries(tools)) {
+      refs[name].addEventListener("click", async () => {
+        await use();
+        editor.redraw();
+      });
+    }
+    return content;
+  }
+
+  function copy() {
+    clipboard.bars = copyBars(grid, editor.listSelected());
+    selectBar(selection, selection.current);
+    preferences.areBarToolsOpen = true;
+    const count = clipboard.bars.length;
+    const plural = writePlural(count);
+    const copied = `${count} mesure${plural} copiée${plural}`;
+    notify(`${copied}. Touche la mesure de destination puis « Coller ».`);
+  }
+
+  function paste() {
+    const { bars } = clipboard;
+    const [start] = editor.listSelected();
+    pasteBars(grid, bars, start);
+    selectBar(selection, start);
+    editor.record();
+    const plural = writePlural(bars.length);
+    notify(`${bars.length} mesure${plural} collée${plural}.`);
+  }
+
+  function clear() {
+    const selected = editor.listSelected();
+    clearBars(grid, selected);
+    editor.record();
+    notify(
+      selected.length > 1
+        ? `${selected.length} mesures effacées (↶ pour annuler).`
+        : "Mesure effacée (↶ pour annuler).",
+    );
+  }
+
+  async function remove() {
+    const selected = editor.listSelected();
+    const question = `Enlever ${selected.length} mesures de la grille ?`;
+    if (selected.length > 1 && !(await confirmAction(question))) return;
+    removeBars(grid, selected);
+    selectBar(selection, selection.current);
+    editor.commit();
+  }
+}
+
+function describeSelection(range, current, isExtending, count) {
+  if (isExtending) return "Touche la dernière mesure…";
+  if (range) return `Mes. ${range.first + 1}–${range.last + 1} (${count})`;
+  return `Mes. ${current + 1}`;
+}

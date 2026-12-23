@@ -1,0 +1,266 @@
+<!-- Éditeur de grille -->
+<template id="editor">
+  <div id="gmod" class="overlay grid-editor" data-ref="dialog">
+    <div class="grid-editor-page" data-ref="page">
+      <div class="grid-editor-header">
+        <div class="grid-editor-title">
+          <div>
+            <b class="notr" data-ref="title"></b>
+            <span class="mut" data-ref="keyLabel"></span>
+          </div>
+          <button
+            class="p grid-save"
+            title="Enregistrer les modifications de la grille"
+            data-ref="save"
+          >
+            💾 Enregistrer
+          </button>
+          <button
+            class="round-button"
+            aria-label="Options de la grille"
+            title="Options : versions, tonalité, capo, grille auto, visible…"
+            data-ref="options"
+          >
+            ⚙
+          </button>
+          <button
+            class="round-button"
+            aria-label="Plein écran"
+            title="Plein écran (F)"
+            data-ref="fullScreen"
+          >
+            ⛶
+          </button>
+          <button id="gx" class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">
+            ✕
+          </button>
+        </div>
+        <div class="grid-editor-line grid-editor-versions" data-ref="versions"></div>
+        <div data-ref="optionPanel"></div>
+      </div>
+      <div class="grid-editor-body">
+        <div data-ref="warning"></div>
+        <div data-ref="status"></div>
+        <div class="grid-editor-player" data-ref="player">
+          <button
+            class="p tg"
+            data-l="▶ Écouter"
+            title="Écouter à partir de la mesure sélectionnée"
+            data-ref="play"
+          >
+            ▶ Écouter
+          </button>
+          <button
+            class="is-option"
+            title="Relancer depuis le début"
+            aria-label="Relancer depuis le début"
+            data-ref="restart"
+          >
+            ⏮
+          </button>
+          <button
+            title="Lecture en boucle : la fin s’enchaîne avec le début"
+            aria-label="Lecture en boucle"
+            data-ref="loop"
+          >
+            🔁
+          </button>
+          <span data-ref="soundButtons"></span>
+          <label class="mut">
+            ♩
+            <b class="bv" data-ref="tempoValue"></b>
+            <input type="range" min="60" max="300" aria-label="Tempo" data-ref="tempo" />
+          </label>
+        </div>
+        <div data-ref="barTools"></div>
+        <details class="handwriting-help" data-ref="handwritingHelp">
+          <summary>
+            ✍️
+            <b>Écris les accords à la main</b>
+            &#32; directement dans les cases, sans les sélectionner.
+          </summary>
+          <span class="mut">
+            2 ou 4 accords dans une mesure : sépare-les par un espace ou « / » entouré d’espaces (la
+            mesure se coupe en 2 ou en 4 ; « D/F# » reste un accord avec basse). ← / → : un temps
+            plus tôt / plus tard, ◀ / ▶ (ou &lt; / &gt;) : une croche plus tôt / plus tard. « % » :
+            on garde l’accord.
+          </span>
+        </details>
+        <div data-ref="grid"></div>
+        <div class="grid-editor-panel" data-ref="panel">
+          <div class="bar-line">
+            <button title="Annuler (⌘Z)" aria-label="Annuler" data-ref="undo">↶</button>
+            <button title="Rétablir (⇧⌘Z)" aria-label="Rétablir" data-ref="redo">↷</button>
+            <button
+              class="bar-number"
+              title="Outils de mesures : copier, coller, effacer…"
+              data-ref="barNumber"
+            ></button>
+            <input
+              placeholder="ex : D  ou  D G"
+              aria-label="Accords de la mesure"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              data-ref="chords"
+            />
+            <button
+              title="Détail des accords : type, placement dans la mesure, suppression"
+              aria-label="Détail des accords"
+              data-ref="details"
+            >
+              ⇆
+            </button>
+            <button class="p" title="Mesure suivante" aria-label="Mesure suivante" data-ref="next">
+              →
+            </button>
+            <button
+              aria-label="Réduire / agrandir les outils"
+              title="Réduire / agrandir les outils"
+              data-ref="reduce"
+            ></button>
+          </div>
+          <div data-ref="chordDetails"></div>
+          <div class="panel-content" data-ref="content"></div>
+          <div class="panel-tabs" data-ref="tabs">
+            <button data-tab="a" title="Accords de la tonalité et types d’accords">
+              <i>🎸</i>
+              Accords
+            </button>
+            <button data-tab="t" title="Accords de couleur (moins attendus), autre accord, basse">
+              <i>🎨</i>
+              Couleurs
+            </button>
+            <button data-tab="d" title="Diagrammes et accords favoris">
+              <i>▦</i>
+              Diagrammes
+            </button>
+            <button data-tab="m" title="Mesures : ajouter, supprimer, sélectionner">
+              <i>☰</i>
+              Mesures
+            </button>
+            <button data-tab="g" title="Grille automatique, partition, suppression">
+              <i>⚙</i>
+              Grille
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Versions -->
+<template id="editor-versions">
+  <span class="grid-editor-label">Grille</span>
+  <span class="grid-editor-chips" data-ref="buttons"></span>
+  <button
+    class="is-option"
+    title="Nouvelle version : vierge, copie, depuis la partition…"
+    aria-label="Nouvelle version"
+    data-ref="create"
+  >
+    ＋ Nouvelle
+  </button>
+  <button class="is-option" title="Remonter" aria-label="Remonter" data-ref="up">▲</button>
+  <button class="is-option" title="Descendre" aria-label="Descendre" data-ref="down">▼</button>
+  <button
+    class="is-option"
+    title="En faire la préférée"
+    aria-label="En faire la préférée"
+    data-ref="favorite"
+  >
+    ★
+  </button>
+  <button
+    class="is-option"
+    title="Supprimer cette version ou toute la grille"
+    aria-label="Supprimer la grille"
+    data-ref="remove"
+  >
+    🗑
+  </button>
+</template>
+
+<!-- Options : tonalité, capo, affichage -->
+<template id="editor-options">
+  <div data-ref="options">
+    <div class="grid-editor-line">
+      <details class="grid-key" data-ref="key">
+        <summary>
+          🔑
+          <span class="mut">Tonalité :</span>
+          &#32;
+          <b data-ref="keyLabel"></b>
+        </summary>
+        <div data-ref="keyRows"></div>
+      </details>
+      <label class="grid-editor-label grid-editor-end">
+        🎸 Capo&#32;
+        <select data-ref="capo"></select>
+      </label>
+    </div>
+    <span class="mut grid-capo-help" data-ref="capoHelp"></span>
+    <div class="grid-editor-line grid-editor-tools">
+      <button title="Créer une grille automatiquement" data-ref="automatic">✨ Auto</button>
+      <button title="Voir les grilles des autres musiciens" data-ref="others">👥 Les autres</button>
+      <button title="Grille en diagonales (à la française)" data-ref="diagonals">
+        ⧄ Diagonales
+      </button>
+      <button title="Écrire les accords à la main dans les cases (stylet)" data-ref="handwriting">
+        ✍️ À la main
+      </button>
+      <label
+        class="grid-editor-label grid-editor-end grid-public"
+        title="Décoché : n’apparaît pas pour les autres musiciens"
+      >
+        <input type="checkbox" class="sw" data-ref="public" />
+        🌍 Visible
+      </label>
+    </div>
+  </div>
+</template>
+
+<template id="key-row">
+  <div class="grid-key-row" data-ref="row"><span class="mut" data-ref="label"></span></div>
+</template>
+
+<!-- Outils des mesures choisies -->
+<template id="bar-tools">
+  <div class="bar-tools">
+    <b data-ref="label"></b>
+    <button title="Revenir à une seule mesure" aria-label="Désélectionner" data-ref="single">
+      ✕
+    </button>
+    <button
+      title="Sélectionner de la mesure courante jusqu’à une autre (ou appui long puis glisser sur la grille)"
+      data-ref="extend"
+    >
+      ↔ Jusqu’à…
+    </button>
+    <button title="Les 8 mesures de cette partie" data-ref="block">Bloc 8</button>
+    <button title="Toute la grille" data-ref="all">Tout</button>
+    <button data-ref="copy">📋 Copier</button>
+    <button title="Coller à partir de la mesure sélectionnée" data-ref="paste"></button>
+    <button title="Effacer les accords (les mesures restent)" data-ref="clear">⌫ Effacer</button>
+    <button data-ref="remove">✂︎ Enlever</button>
+    <button
+      class="is-automatic-action"
+      title="Proposer de nouveaux accords pour ces mesures"
+      data-ref="propose"
+    ></button>
+  </div>
+</template>
+
+<!-- Case où l'on écrit au stylet -->
+<template id="bar-writing">
+  <input
+    class="bar-writing"
+    autocomplete="off"
+    autocorrect="off"
+    autocapitalize="none"
+    spellcheck="false"
+    data-ref="input"
+  />
+  <span class="bar-reading" data-ref="reading"></span>
+</template>

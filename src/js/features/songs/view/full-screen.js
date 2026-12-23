@@ -61,7 +61,9 @@ export function openFullScreen(container, song, part) {
 function fitPage(screen, page) {
   screen.classList.add("is-measuring");
   const lines = [...page.querySelectorAll(".lyrics-line")];
-  const blocks = [...page.querySelectorAll(".lyrics-line, .lyrics-part, .lyrics-chords, .gsn")];
+  const blocks = [
+    ...page.querySelectorAll(".lyrics-line, .lyrics-part, .lyrics-chords, .grid-section"),
+  ];
   const isWiderThanBox = (element) => element.scrollWidth > element.clientWidth + 1;
   const setLayout = (columns, size) =>
     setCssVariables(page, { "--columns": columns, "--text-size": `${size}px` });

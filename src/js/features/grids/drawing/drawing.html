@@ -1,0 +1,74 @@
+<!-- Dessin des grilles d'accords -->
+<template id="silence">
+  <span class="chord-silence" title="Silence : pas d’accord">
+    <svg class="rest" viewBox="0 0 10 24" aria-label="Silence" role="img">
+      <path
+        d="M3 1L7.6 6.6Q5.2 9 6.1 11.6L8.6 15.2Q5.2 13.6 4.2 16.1
+          Q4 19.2 6.6 22.4Q1.6 19.6 2.1 16.4Q2.6 13.4 5.6 14.1L2.1 9.6Q4.6 7.2 4.1 4.6Z"
+        fill="currentColor"
+      />
+    </svg>
+  </span>
+</template>
+
+<template id="chord-with-bass">
+  <span>
+    <span class="chord-name" data-ref="name"></span>
+    <sup data-ref="bass"></sup>
+  </span>
+</template>
+
+<template id="part">
+  <div class="grid-part" data-ref="part">
+    <div class="part-label" data-ref="label"></div>
+    <div class="part-rows" data-ref="rows"></div>
+  </div>
+</template>
+
+<template id="diagonals">
+  <svg
+    class="bar-diagonals"
+    viewBox="-1 -1 2 2"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+    data-ref="diagonals"
+  ></svg>
+</template>
+
+<!-- Mesure invisible, pour mesurer la taille d'accords habituelle -->
+<template id="sample-bar">
+  <div class="bar-grid sample-bar" data-ref="sample">
+    <div class="grid-row">
+      <div class="grid-bar" data-ref="bar">
+        <div class="bar-chord" data-ref="first"></div>
+        <div class="bar-chord" data-ref="second"></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="eighth-ruler">
+  <div class="eighth-ruler" data-ref="ruler"></div>
+</template>
+
+<template id="chord-levels">
+  <select
+    class="chord-level"
+    title="Niveau d’affichage des accords"
+    aria-label="Niveau d’affichage des accords"
+    data-ref="select"
+  >
+    <option value="s">Accords simplifiés</option>
+    <option value="n">Accords normaux</option>
+    <option value="e">Accords complets</option>
+  </select>
+</template>
+
+<template id="origin">
+  <span class="tag grid-origin" data-ref="badge"></span>
+</template>
+
+<template id="grid-mark">
+  <span class="grid-mark" data-ref="mark"></span>
+  <sup class="grid-count" data-ref="count"></sup>
+</template>
