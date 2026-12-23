@@ -1,0 +1,184 @@
+/** Ce qu'on fait à la mesure choisie. */
+import { notify, toast, translate } from "../../shared/legacy.js";
+import {
+  getCopiedBars,
+  playChord,
+  readTypedChords,
+  setCopiedBars,
+} from "../../shared/legacy-sheet.js";
+import { copyData } from "../../shared/lists.js";
+import {
+  eraseChord,
+  getBeatIndex,
+  isPlayedChord,
+  listParts,
+  readChord,
+  setChord,
+  splitBar,
+  writeChordName,
+} from "./bars.js";
+import { listBars, MAX_BARS, setOffset } from "./elements.js";
+import { moveChord, moveChordTo } from "./timing.js";
+
+const MAX_TYPED_CHORDS = 4;
+
+/** Écrit un accord dans la case choisie, et passe à la case suivante de la mesure. */
+export function writeChord(editor, chord) {
+  const { state } = editor;
+  const { selection } = state;
+  const bar = editor.getBar();
+  editor.setBar(setChord(bar, selection.part, chord));
+  state.lastPart = selection.part;
+  if (selection.part < listParts(bar).length - 1) selection.part++;
+  state.choice = "";
+  if (isPlayedChord(chord)) playChord(chord);
+  editor.update();
+}
+
+/** `change` reçoit et rend `{ root, quality, bass }`. */
+export function changeChord(editor, change) {
+  const target = editor.getChosenChord();
+  if (!target) {
+    notify("Touche d’abord un accord, puis son type.");
+    return;
+  }
+  const chord = readChord(target.chord);
+  if (!chord) return;
+  const name = writeChordName(change(chord));
+  editor.setBar(setChord(editor.getBar(), target.part, name + chord.timing));
+  playChord(name);
+  editor.update();
+}
+
+export function applySplit(editor, beats) {
+  const { bar, part, lastPart } = splitBar(editor.getBar(), beats);
+  editor.setBar(bar);
+  editor.state.selection.part = part;
+  editor.state.lastPart = lastPart;
+  editor.update();
+}
+
+export function eraseSelectedChord(editor) {
+  const { state } = editor;
+  const current = editor.getBar();
+  if (!current?.length) return;
+  const { bar, part } = eraseChord(current, state.selection.part, state.lastPart);
+  editor.setBar(bar);
+  state.selection.part = part;
+  state.lastPart = null;
+  editor.update();
+}
+
+/** Accords tapés au clavier : « D G » remplit la mesure. */
+export function typeChords(editor, text) {
+  if (!editor.getBar()) return;
+  const chords = readTypedChords(text).slice(0, MAX_TYPED_CHORDS);
+  editor.setBar(chords.map(editor.hearChord));
+  editor.state.selection.part = 0;
+  editor.state.lastPart = null;
+}
+
+// Accords placés sur les croches
+/** Comme l'accord choisi, mais un silence peut aussi être déplacé. */
+export function getTimedChord(editor) {
+  const target = editor.getChosenChord();
+  if (target) return target;
+  const { part } = editor.state.selection;
+  const bar = editor.getBar();
+  const chord = bar[getBeatIndex(bar, part)];
+  return chord && chord !== "%" ? { part, chord } : null;
+}
+
+function changeTiming(editor, change) {
+  const target = getTimedChord(editor);
+  if (!target) return;
+  const bar = editor.getBar();
+  const index = getBeatIndex(bar, target.part);
+  editor.setBar(setChord(bar, target.part, change(target.chord, index, bar.length)));
+  editor.update();
+}
+
+export const placeChordOn = (editor, eighth, meter) =>
+  changeTiming(editor, (chord, index, count) =>
+    moveChordTo(chord, eighth, { index, count, meter }),
+  );
+export const shiftChosenChord = (editor, { eighths = 0, beats = 0 }) =>
+  changeTiming(editor, (chord) =>
+    moveChord(chord, (shift) => ({ eighths: shift.eighths + eighths, beats: shift.beats + beats })),
+  );
+export const resetTiming = (editor) =>
+  changeTiming(editor, (chord) => moveChord(chord, () => ({ eighths: 0, beats: 0 })));
+
+// Copier, coller, insérer, enlever
+export function copyBar(editor) {
+  setCopiedBars([copyData(editor.getBar())]);
+  toast("📋 Mesure copiée", "Touche une autre mesure puis « Coller ».");
+  editor.redraw();
+}
+
+export function copyBlock(editor) {
+  const { m: bars } = editor.getSelectedElement();
+  setCopiedBars(copyData(bars));
+  toast(`📋 ${bars.length} ${translate("mesures copiées")}`, "");
+  editor.redraw();
+}
+
+function changeBars(editor, change) {
+  const element = editor.getSelectedElement();
+  change(element.m, editor.state.selection.barIndex);
+  setOffset(element, element.of || 0);
+  editor.state.lastPart = null;
+  editor.update();
+}
+
+export function pasteBars(editor) {
+  const copies = copyData(getCopiedBars());
+  if (!copies.length) return;
+  changeBars(editor, (bars, start) => {
+    copies.forEach((bar, position) => {
+      if (start + position < bars.length) bars[start + position] = bar;
+      else if (bars.length < MAX_BARS) bars.push(bar);
+    });
+  });
+}
+
+export function copyPreviousBar(editor) {
+  const { elementId, barIndex } = editor.state.selection;
+  const allBars = listBars(editor.getElements());
+  const position = allBars.findIndex(
+    (bar) => bar.elementId === elementId && bar.barIndex === barIndex,
+  );
+  const previous = allBars[position - 1];
+  if (!previous) {
+    notify("Pas de mesure avant celle-ci.");
+    return;
+  }
+  const copy = copyData(editor.findElement(previous.elementId).m[previous.barIndex]);
+  changeBars(editor, (bars, index) => (bars[index] = copy));
+}
+
+export const clearBar = (editor) => changeBars(editor, (bars, index) => (bars[index] = []));
+
+export function insertBar(editor) {
+  if (editor.getSelectedElement().m.length >= MAX_BARS) return;
+  changeBars(editor, (bars, index) => {
+    bars.splice(index + 1, 0, []);
+    selectBar(editor, index + 1);
+  });
+}
+
+export function removeBar(editor) {
+  if (editor.getSelectedElement().m.length < 2) {
+    clearBar(editor);
+    return;
+  }
+  changeBars(editor, (bars, index) => {
+    bars.splice(index, 1);
+    selectBar(editor, Math.min(index, bars.length - 1));
+  });
+}
+
+function selectBar(editor, barIndex) {
+  const { elementId } = editor.state.selection;
+  editor.state.selection = { elementId, barIndex, part: 0 };
+}

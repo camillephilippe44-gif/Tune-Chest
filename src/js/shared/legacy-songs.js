@@ -1,7 +1,8 @@
 /** Pont vers l'ancien code : ce dont les chansons ont besoin (grilles, groupes, stylet, liens). */
-/* global BDS, bdTrash, shPoolC, shPoolS, gFull, gridHtml, zSheet, zGrid, chHtml, gid, hashStr,
+/* global BDS, bdTrash, shPoolC, shPoolS, gFull, gridHtml, chHtml, hashStr,
    INKCOL, INKPEN:writable, inkOutline, pzAttach, awkSync, fitGrid, fitGalt, gSheet,
    attHtml, openSendTo, pubPush, cGet, isBdT, isCrT, vBand, vCrs, vLive, vSetlist, KEY */
+import { createRandomId } from "./ids.js";
 import { toElement } from "./legacy.js";
 import { withSpelling } from "./legacy-chords.js";
 import { readSetting, writeSetting } from "./storage.js";
@@ -15,15 +16,16 @@ export const moveToBandTrash = (band, song) => bdTrash(band, "c", song);
 
 // Grilles
 export const isGridFilled = (grid) => gFull(grid);
-export const createGridElementId = () => gid("e");
+export const createGridElementId = () => createRandomId("e");
 /** Grille à cases ; `capo` : positions à jouer avec ce capo. */
 export const createCellGrid = (grid, fontSize, { semitones, spelling }) =>
   withSpelling(spelling, () =>
     toElement(gridHtml(semitones ? { ...grid, capo: semitones } : grid, -1, false, fontSize)),
   );
 export const createFreeSheet = (sheet, { semitones, spelling }) =>
-  withSpelling(spelling, () => toElement(zSheet(sheet, false, null, semitones)));
-export const openSongGrid = (songId, isEditing, onClose) => zGrid(songId, isEditing, onClose);
+  withSpelling(spelling, () => window.createFreeSheet(sheet, { semitones }));
+export const openSongGrid = (songId, isEditing, onClose) =>
+  window.openFreeSheet(songId, { isEditing, onClose });
 export const createChordName = (chord) => toElement(chHtml(chord));
 /** Adapte la taille des accords à celle des cases. */
 export function fitGrids(root) {

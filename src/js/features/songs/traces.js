@@ -3,11 +3,10 @@
  * Chaque trait est accroché à un mot : `l` ligne, `t` début du texte de la ligne, `m` mot.
  * Les points `p` sont en centièmes de la taille du texte.
  */
-import { drawTraceOutline } from "../../shared/legacy-songs.js";
+import { createTracePath } from "../../shared/ink/pen.js";
 import { getLineMark, listWords } from "./song-text.js";
 
 const SVG = "http://www.w3.org/2000/svg";
-const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 /** Traits de chaque mot : `Map(ligne → Map(mot → traits))`. */
 export function groupTraces(traces, lines) {
@@ -49,12 +48,4 @@ export function createTraceLayer(traces = []) {
   layer.setAttribute("aria-hidden", "true");
   layer.append(...traces.map(createTracePath));
   return layer;
-}
-
-export function createTracePath(trace) {
-  const path = document.createElementNS(SVG, "path");
-  path.dataset.trace = trace.id;
-  path.setAttribute("d", drawTraceOutline(trace));
-  path.setAttribute("fill", HEX_COLOR.test(trace.c) ? trace.c : "currentColor");
-  return path;
 }

@@ -1,0 +1,115 @@
+<!-- Panneau de la mesure choisie : écrire ses accords. -->
+
+<template id="bar-panel">
+  <div class="tool-panel" data-ref="panel">
+    <div class="tool-panel-header">
+      <span class="mut">Accords en</span>
+      <select
+        aria-label="Accords de la tonalité"
+        title="Tonalité des accords proposés (sans lien avec le morceau)"
+        data-ref="key"
+      ></select>
+      <b></b>
+      <button aria-label="Mesure précédente" title="Mesure précédente" data-step="-1">‹</button>
+      <button aria-label="Mesure suivante" title="Mesure suivante" data-step="1">›</button>
+      <button class="xb" aria-label="Fermer" data-ref="close">✕</button>
+    </div>
+    <div class="free-typing">
+      <button aria-label="Annuler" title="Annuler" data-undo="-1">↶</button>
+      <button aria-label="Rétablir" title="Rétablir" data-undo="1">↷</button>
+      <button title="Outils de mesures : copier, coller, effacer…" data-ref="tools"></button>
+      <input
+        class="free-chord-input"
+        placeholder="ex : D  ou  D G"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        aria-label="Accords de la mesure"
+        data-ref="chords"
+      />
+      <button class="p" aria-label="Mesure suivante" title="Mesure suivante" data-step="1">
+        →
+      </button>
+    </div>
+    <i data-ref="barTools"></i>
+    <div class="free-scroll free-splits" data-ref="splits"></div>
+    <div data-ref="choices"></div>
+    <div class="free-scroll">
+      <span class="free-chosen-chord" data-ref="chosenChord"></span>
+      <button title="Placer l’accord sur les croches" data-ref="timing">⇆ Croches</button>
+      <button
+        aria-label="Ajouter le diagramme de cet accord"
+        title="Ajouter le diagramme de cet accord"
+        data-ref="diagram"
+      >
+        ▦
+      </button>
+      <button data-ref="bass">/ basse</button>
+      <span class="free-choices" data-ref="qualities"></span>
+    </div>
+  </div>
+</template>
+
+<template id="bar-tools">
+  <div class="free-scroll free-bar-tools">
+    <button data-action="copyBar">📋 Copier</button>
+    <button title="Copier toutes les mesures de ce bloc" data-action="copyBlock">
+      📋 Copier le bloc
+    </button>
+    <button title="Coller à partir de cette mesure" data-action="pasteBars" data-ref="paste">
+      📥 Coller
+    </button>
+    <button data-action="copyPreviousBar">📋 Copier la précédente</button>
+    <button title="Effacer les accords (la mesure reste)" data-action="clearBar">⌫ Effacer</button>
+    <button title="Ajouter une mesure vide après celle-ci" data-action="insertBar">
+      ＋ Insérer
+    </button>
+    <button title="Enlever cette mesure du bloc" data-action="removeBar">✂︎ Enlever</button>
+  </div>
+</template>
+
+<template id="notes">
+  <div class="tool-panel-help mut" data-ref="title"></div>
+  <div class="free-palette" data-ref="notes">
+    <button aria-label="Retour" data-ref="back">↩</button>
+  </div>
+</template>
+
+<template id="palette">
+  <div class="free-scroll free-used-chords" data-ref="used"></div>
+  <div class="free-palette">
+    <span class="free-choices" data-ref="usual"></span>
+    <button aria-label="Autre accord" title="Autre accord" data-ref="other">…</button>
+    <button
+      aria-label="Même accord que la mesure d’avant"
+      title="Même accord que la mesure d’avant"
+      data-ref="repeat"
+    >
+      %
+    </button>
+    <button aria-label="Silence" title="Silence" data-ref="silence"></button>
+    <button aria-label="Effacer" title="Effacer" data-ref="erase">⌫</button>
+  </div>
+</template>
+
+<template id="timing">
+  <div class="free-timing">
+    <div class="free-eighths" data-ref="eighths"></div>
+    <div class="free-shifts">
+      <button aria-label="Un temps plus tôt" title="Un temps plus tôt" data-beats="-1">←</button>
+      <button aria-label="Une croche plus tôt" title="Une croche plus tôt" data-eighths="-1">
+        ◀
+      </button>
+      <b translate="no" data-ref="chord">–</b>
+      <button aria-label="Une croche plus tard" title="Une croche plus tard" data-eighths="1">
+        ▶
+      </button>
+      <button aria-label="Un temps plus tard" title="Un temps plus tard" data-beats="1">→</button>
+      <button aria-label="Remettre à sa place" title="Remettre à sa place" data-ref="reset">
+        ↺
+      </button>
+      <select aria-label="Mesure à" title="Mesure à" data-ref="meter"></select>
+    </div>
+    <div class="mut tool-panel-help" data-ref="help"></div>
+  </div>
+</template>

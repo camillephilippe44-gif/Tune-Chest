@@ -2,33 +2,40 @@
  * Stylet sur les paroles : chaque trait est accroché au mot le plus proche, et le suit quand la
  * taille du texte change.
  */
-import { setCssVariables } from "../../../shared/dom.js";
-import { saveData } from "../../../shared/legacy.js";
 import { createRandomId } from "../../../shared/ids.js";
 import {
-  drawTraceOutline,
-  isPenKnown,
-  listInkColors,
-  readInkSettings,
-  rememberPen,
-  saveInkSettings,
-} from "../../../shared/legacy-songs.js";
+  createPen,
+  createPenTools,
+  createTracePath,
+  isScrollingFinger,
+  listMoves,
+  notePen,
+  redrawTrace,
+} from "../../../shared/ink/pen.js";
+import {
+  addLastPoint,
+  addPoint,
+  isTouching,
+  toTracePoint,
+} from "../../../shared/ink/trace-points.js";
+import { saveData } from "../../../shared/legacy.js";
+import { isPenKnown } from "../../../shared/legacy-songs.js";
 import { readLyrics, storeChordsInText } from "../lyrics-model.js";
 import { getLineMark } from "../song-text.js";
 import { render } from "../templates.js";
-import { createTraceLayer, createTracePath } from "../traces.js";
-import { addPoint, addLastPoint, isTouching, toTracePoint } from "./trace-points.js";
+import { createTraceLayer } from "../traces.js";
 
 const MAX_UNDO = 40;
-/** Noir du papier : écrit avec la couleur du texte, pour rester lisible sur fond noir. */
-const PAPER_BLACK = "#2a2118";
-const TEXT_COLOR = "t";
+/** Un trait est écrit en centièmes de la taille du texte. */
+const UNITS = 100;
+/** Écart, en pixels, entre deux points ; et en unités pour le dernier. */
+const MIN_STEP = 1.5;
+const MIN_LAST_STEP = 3;
 const TRACE_LAYER = ":scope > .lyrics-traces";
 
 export function createAnnotations(view, song, redrawLyrics) {
-  const tool = { c: listInkColors()[0], w: 2.4, ...readInkSettings() };
+  const pen = createPen();
   const undoList = [];
-  let isErasing = false;
   let isActive = false;
   let body = null;
   let toggleButton = null;
@@ -51,7 +58,7 @@ export function createAnnotations(view, song, redrawLyrics) {
     if (!button) isActive = false;
     button?.addEventListener("click", () => {
       isActive = !isActive;
-      isErasing = false;
+      pen.isErasing = false;
       drawBar();
     });
     drawBar();
@@ -79,34 +86,8 @@ export function createAnnotations(view, song, redrawLyrics) {
     refs.help.textContent = isPenKnown()
       ? "Écris au stylet, fais défiler avec le doigt."
       : "Écris au stylet ou au doigt sur les paroles.";
-    refs.eraser.classList.toggle("p", isErasing);
-    refs.eraser.addEventListener("click", () => {
-      isErasing = !isErasing;
-      drawBar();
-    });
-    refs.colors.replaceWith(...listInkColors().map(createColorButton));
-    for (const button of content.querySelectorAll("[data-width]")) {
-      const width = Number(button.dataset.width);
-      button.classList.toggle("p", tool.w === width);
-      button.addEventListener("click", () => choose({ w: width }));
-    }
+    refs.tools.replaceWith(createPenTools(pen, drawBar));
     return content;
-  }
-
-  function createColorButton(inkColor) {
-    const color = inkColor === PAPER_BLACK ? TEXT_COLOR : inkColor;
-    const { content, refs } = render("annotation-color");
-    setCssVariables(refs.color, { "--c": color === TEXT_COLOR ? "var(--fg)" : color });
-    refs.color.classList.toggle("on", !isErasing && tool.c === color);
-    refs.color.addEventListener("click", () => choose({ c: color }));
-    return content;
-  }
-
-  function choose(change) {
-    Object.assign(tool, change);
-    isErasing = false;
-    saveInkSettings({ c: tool.c, w: tool.w });
-    drawBar();
   }
 
   function setTraces(traces) {
@@ -144,14 +125,10 @@ export function createAnnotations(view, song, redrawLyrics) {
 
   function startGesture(event) {
     if (!isOnPage(event)) return;
-    if (event.pointerType === "pen" && !isPenKnown()) {
-      rememberPen();
-      setTimeout(() => isActive && drawBar());
-    }
-    const isScrolling = event.pointerType === "touch" && isPenKnown();
-    if (gesture || event.button > 0 || isScrolling) return;
+    if (notePen(event)) setTimeout(() => isActive && drawBar());
+    if (gesture || event.button > 0 || isScrollingFinger(event)) return;
     event.preventDefault();
-    if (isErasing) {
+    if (pen.isErasing) {
       gesture = { pointerId: event.pointerId, isErasing: true, hasErased: false };
       erase(event);
     } else gesture = startTrace(event);
@@ -170,12 +147,12 @@ export function createAnnotations(view, song, redrawLyrics) {
     const { text } = storeChordsInText(readLyrics(song));
     const trace = {
       id: createRandomId("k"),
-      c: tool.c,
-      w: Number(((tool.w / box.width) * 100).toFixed(1)),
+      c: pen.color,
+      w: Number(((pen.width / box.width) * UNITS).toFixed(1)),
       l: line,
       m: Number(word.dataset.word),
       t: getLineMark(text.split("\n")[line] || ""),
-      p: [toTracePoint(event, box)],
+      p: [toTracePoint(event, box, UNITS)],
     };
     const path = createTracePath(trace);
     layer.append(path);
@@ -190,18 +167,20 @@ export function createAnnotations(view, song, redrawLyrics) {
       return;
     }
     const { trace, box, path } = gesture;
-    const events = event.getCoalescedEvents?.() || [];
-    for (const step of events.length ? events : [event]) {
-      addPoint(trace.p, toTracePoint(step, box), box.width);
+    const minStep = (MIN_STEP / box.width) * UNITS;
+    for (const move of listMoves(event)) {
+      addPoint(trace.p, toTracePoint(move, box, UNITS), minStep);
     }
-    path.setAttribute("d", drawTraceOutline(trace));
+    redrawTrace(path, trace);
   }
 
   function endGesture(event) {
     if (event.pointerId !== gesture?.pointerId) return;
     const { trace, box } = gesture;
     if (trace) {
-      if (event.type === "pointerup") addLastPoint(trace.p, toTracePoint(event, box));
+      if (event.type === "pointerup") {
+        addLastPoint(trace.p, toTracePoint(event, box, UNITS), MIN_LAST_STEP);
+      }
       remember();
       setTraces([...(song.lnk || []), trace]);
     }
@@ -214,10 +193,11 @@ export function createAnnotations(view, song, redrawLyrics) {
   function erase(event) {
     const erased = new Set();
     for (const layer of body.querySelectorAll(".lyrics-traces")) {
-      const box = layer.getBoundingClientRect();
+      const { left, top, width } = layer.getBoundingClientRect();
+      const area = { left, top, scaleX: width / UNITS, scaleY: width / UNITS };
       for (const path of layer.children) {
         const trace = song.lnk?.find(({ id }) => id === path.dataset.trace);
-        if (trace && isTouching(trace.p, event, box)) erased.add(path);
+        if (trace && isTouching(trace.p, event, area)) erased.add(path);
       }
     }
     if (!erased.size) return;

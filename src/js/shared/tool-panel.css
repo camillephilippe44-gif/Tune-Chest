@@ -1,0 +1,48 @@
+/* Panneau d'outils posé en bas d'une page en plein écran (chanson, grille libre) */
+.tool-panel {
+  box-sizing: border-box;
+  flex: none;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--bd);
+  border-radius: 18px 18px 0 0;
+  background: var(--card);
+  box-shadow: 0 -4px 18px rgb(0 0 0 / 12%);
+}
+.tool-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tool-panel-header > b {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.tool-panel-header button {
+  flex: none;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0 6px;
+  font-size: 17px;
+}
+.tool-panel-header .xb {
+  margin: 0 !important;
+}
+.tool-panel-header select {
+  width: auto;
+  min-height: 38px;
+  margin: 0;
+  padding: 4px 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.tool-panel-header .seg button {
+  flex: 1 1 0;
+  font-size: 15px;
+}
+.tool-panel-help {
+  margin-top: 8px;
+  font-size: var(--fs-s, 12.5px);
+}

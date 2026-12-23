@@ -1,0 +1,22 @@
+<!-- Barre d'outils du stylet, commune aux chansons et aux grilles libres. -->
+
+<template id="pen-tools">
+  <div class="pen-tools">
+    <span data-ref="colors"></span>
+    <button aria-label="Trait fin" title="Trait fin" data-width="2.4">
+      <svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true">
+        <path class="pen-sample" d="M3 9Q9 1 13 7T23 5" stroke-width="2.4" />
+      </svg>
+    </button>
+    <button aria-label="Trait épais" title="Trait épais" data-width="5">
+      <svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true">
+        <path class="pen-sample" d="M3 9Q9 1 13 7T23 5" stroke-width="5" />
+      </svg>
+    </button>
+    <button title="Gomme : touche un trait pour l’effacer" data-ref="eraser">Gomme</button>
+  </div>
+</template>
+
+<template id="pen-color">
+  <button class="pen-color" aria-label="Couleur" data-ref="color"></button>
+</template>

@@ -161,10 +161,10 @@
   font-size: 13px;
   cursor: pointer;
 }
-.band-sheet-preview .ze {
+.band-sheet-preview .free-item {
   grid-template-columns: 30px minmax(0, 1fr) 24px;
 }
-.band-sheet-preview .zh b {
+.band-sheet-preview .free-handle b {
   font-size: 11px;
 }
 .band-write-sheet {

@@ -1,0 +1,59 @@
+<!-- Gabarits d'une feuille : ce qui se lit, et ce qui s'écrit. -->
+
+<template id="bars">
+  <div class="free-item is-bars" data-ref="item">
+    <span class="free-handle" data-ref="handle"></span>
+    <div class="free-bars gr" data-ref="bars"></div>
+    <span class="free-repeats" data-ref="repeats"></span>
+  </div>
+</template>
+
+<template id="handle">
+  <button
+    class="free-handle"
+    aria-label="Déplacer ou régler"
+    title="Glisse pour déplacer, touche pour régler"
+    data-ref="handle"
+  ></button>
+</template>
+
+<template id="written-text">
+  <div class="free-item" data-ref="item">
+    <div class="free-text" translate="no" data-ref="text"></div>
+  </div>
+</template>
+
+<template id="title-input">
+  <div class="free-item is-title" data-ref="item">
+    <i data-ref="handle"></i>
+    <input placeholder="Titre" aria-label="Titre" data-ref="text" />
+  </div>
+</template>
+
+<template id="text-input">
+  <div class="free-item is-text" data-ref="item">
+    <i data-ref="handle"></i>
+    <textarea
+      placeholder="Texte libre (ex. intro : F, Em, G/D)"
+      aria-label="Texte"
+      data-ref="text"
+    ></textarea>
+  </div>
+</template>
+
+<template id="ink">
+  <div class="free-item is-ink" data-ref="item">
+    <span class="free-handle" data-ref="handle"></span>
+    <div class="free-writing"></div>
+  </div>
+</template>
+
+<template id="diagrams">
+  <div class="free-item is-diagrams" data-ref="item">
+    <span class="free-handle" data-ref="handle"></span>
+    <div class="free-diagrams" translate="no" data-ref="diagrams">
+      <span class="mut" data-ref="empty">Diagrammes</span>
+      <small class="mut" data-ref="instruments"></small>
+    </div>
+  </div>
+</template>

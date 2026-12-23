@@ -1,0 +1,90 @@
+<!-- Fenêtre d'une grille libre, plein écran. -->
+
+<template id="window">
+  <div class="free-window" data-ref="window"></div>
+</template>
+
+<template id="reading-header">
+  <div class="free-header">
+    <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+    <b translate="no" data-ref="title"></b>
+    <button aria-label="Plus petit" title="Plus petit" data-zoom="-2">A−</button>
+    <button aria-label="Plus grand" title="Plus grand" data-zoom="2">A＋</button>
+    <button aria-label="Diagrammes d’accords" title="Diagrammes d’accords" data-ref="diagrams">
+      ▦
+    </button>
+    <button
+      class="p"
+      aria-label="Modifier la grille"
+      title="Modifier la grille"
+      data-ref="toggleEditing"
+    >
+      ✏️
+    </button>
+  </div>
+</template>
+
+<template id="writing-header">
+  <div class="free-header">
+    <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+    <b translate="no" data-ref="title"></b>
+    <span class="free-choices" data-ref="undoButtons">
+      <button aria-label="Annuler" title="Annuler" data-undo="-1">↶</button>
+      <button aria-label="Rétablir" title="Rétablir" data-undo="1">↷</button>
+    </span>
+    <button
+      class="free-pen-button"
+      aria-label="Écrire au stylet"
+      title="Écrire au stylet"
+      data-ref="pen"
+    >
+      ✍️
+    </button>
+    <button class="p" data-ref="toggleEditing">Terminé</button>
+  </div>
+</template>
+
+<template id="body">
+  <div class="free-body" data-ref="body">
+    <div class="song-controls free-capo" data-ref="capo"></div>
+    <div class="free-sheet" data-ref="sheet"></div>
+  </div>
+</template>
+
+<template id="empty-sheet">
+  <div class="free-empty">
+    <b>Feuille vierge</b>
+    <p class="mut">
+      Pose une série de mesures, un titre ou du texte. Tu pourras ensuite tout déplacer avec la
+      poignée à gauche.
+    </p>
+  </div>
+</template>
+
+<template id="ink-panel">
+  <div class="tool-panel" data-ref="panel">
+    <div class="tool-panel-header">
+      <span class="seg free-ink-modes">
+        <button data-mode="annotate">✍️ Annoter</button>
+        <button data-mode="chords">Écrire les accords</button>
+      </span>
+      <button class="xb" aria-label="Ranger le stylet" title="Ranger le stylet" data-ref="close">
+        ✕
+      </button>
+    </div>
+    <i data-ref="tools"></i>
+    <div class="mut tool-panel-help" data-ref="help"></div>
+  </div>
+</template>
+
+<template id="handwriting">
+  <input
+    class="ghwi free-handwriting"
+    autocomplete="off"
+    autocorrect="off"
+    autocapitalize="none"
+    spellcheck="false"
+    aria-label="Accords de la mesure"
+    data-ref="input"
+  />
+</template>

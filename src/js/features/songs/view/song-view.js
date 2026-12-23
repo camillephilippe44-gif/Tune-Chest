@@ -137,7 +137,7 @@ export function openSongView(song) {
   }
 
   function closeOnEscape({ key }) {
-    if (key !== "Escape" || document.getElementById("zgm")) return;
+    if (key !== "Escape" || document.querySelector(".free-window")) return;
     if (fullScreen?.isOpen()) fullScreen.close();
     else close();
   }

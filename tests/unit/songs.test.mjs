@@ -31,7 +31,7 @@ const { findWord, moveChord } = await import("../../src/js/features/songs/editor
 const { chooseLayout, findLargestSize } =
   await import("../../src/js/features/songs/view/text-layout.js");
 const { addPoint, isTouching, toTracePoint } =
-  await import("../../src/js/features/songs/view/trace-points.js");
+  await import("../../src/js/shared/ink/trace-points.js");
 
 const BOLD = '{"b":1}';
 const createModel = (text) => ({
@@ -147,12 +147,13 @@ test("trouve la plus grande taille, et le meilleur nombre de colonnes", () => {
 test("un trait suit la taille du texte, et la gomme le retrouve", () => {
   const box = { left: 100, top: 50, width: 20 };
   const pen = { clientX: 110, clientY: 60, pointerType: "pen", pressure: 0.5 };
-  assert.deepEqual(toTracePoint(pen, box), [50, 50, 0.5]);
+  assert.deepEqual(toTracePoint(pen, box, 100), [50, 50, 0.5]);
   const points = [[50, 50]];
-  addPoint(points, [50.5, 50], box.width);
+  addPoint(points, [50.5, 50], 2);
   assert.equal(points.length, 1);
-  addPoint(points, [100, 50], box.width);
+  addPoint(points, [100, 50], 2);
   assert.equal(points.length, 2);
-  assert.equal(isTouching(points, { clientX: 112, clientY: 62 }, box), true);
-  assert.equal(isTouching(points, { clientX: 200, clientY: 60 }, box), false);
+  const place = { left: 100, top: 50, scaleX: 0.2, scaleY: 0.2 };
+  assert.equal(isTouching(points, { clientX: 112, clientY: 62 }, place), true);
+  assert.equal(isTouching(points, { clientX: 200, clientY: 60 }, place), false);
 });

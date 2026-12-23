@@ -40,7 +40,7 @@ exposeToLegacy({
   lyP: copyDetails,
   createSongCard,
 
-  // Grille d'une chanson (js/features/band/free-grid.js)
+  // Grille d'une chanson (js/features/free-sheet/)
   createCapoControls,
   cpOf: getSheetCapo,
   sgOg: hasCellGrid,

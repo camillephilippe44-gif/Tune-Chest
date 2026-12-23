@@ -1,0 +1,202 @@
+/* Fenêtre d'une grille libre, plein écran */
+.free-window {
+  position: fixed;
+  z-index: 84;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--st);
+  background: var(--bg);
+  color: var(--fg);
+}
+.free-window button {
+  margin: 0;
+}
+.free-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--bd);
+}
+.free-header > b {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.free-header button {
+  flex: none;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 4px 9px;
+}
+.free-header .xb {
+  margin: 0 !important;
+}
+.free-choices {
+  display: contents;
+}
+.free-body {
+  flex: 1 1 0;
+  padding: 12px 8px 24px;
+  overflow: auto;
+}
+.free-capo {
+  max-width: 640px;
+  margin: 0 auto 12px;
+}
+.free-sheet {
+  max-width: 640px;
+  margin: 0 auto;
+  font-size: var(--sheet-size, 20px);
+}
+.free-window:not(.is-editing) .free-sheet {
+  max-width: none;
+  columns: 340px;
+  column-gap: 24px;
+}
+.free-empty {
+  padding: 9vh 20px 10px;
+  font-size: 16px;
+  text-align: center;
+}
+.free-empty b {
+  font-size: 19px;
+}
+
+/* Écrire : tout se choisit et se déplace */
+.is-editing .free-item .free-handle {
+  border-radius: 8px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
+.is-editing button.free-handle:empty::before,
+.is-editing .free-row-label:empty::before {
+  content: "⠿";
+  color: var(--mut);
+  font-size: 18px;
+  font-weight: 400;
+}
+.is-editing .free-row-label.on {
+  background: color-mix(in srgb, var(--ac) 28%, transparent);
+}
+.is-editing .free-bars .gm {
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.is-editing .free-bars .gm.sel {
+  outline-width: 2.5px;
+  background: color-mix(in srgb, var(--ac) 12%, transparent);
+}
+.is-editing .free-item.is-selected {
+  background: var(--soft);
+}
+.free-window .free-item :is(input, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 6px 4px;
+  border-color: transparent;
+  border-bottom: 1px dashed var(--bd);
+  border-radius: 0;
+  background: none;
+  font-family: inherit;
+  font-size: max(16px, 0.85em);
+  line-height: 1.4;
+  resize: none;
+}
+.free-window .free-item input {
+  font-size: max(17px, 0.95em);
+  font-weight: 700;
+}
+.free-window .free-diagrams button {
+  flex: none;
+  width: auto;
+  min-height: 0;
+  padding: 2px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  box-shadow: none;
+  color: var(--fg);
+}
+.free-window .free-diagrams button.on {
+  border-color: var(--ac);
+  background: var(--soft);
+}
+
+.free-window .free-item :is(input, textarea):focus {
+  border-color: transparent transparent var(--bd);
+}
+
+/* Glisser un élément */
+.free-item.is-dragged {
+  z-index: 5;
+  background: var(--card);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+  opacity: 0.92;
+  transform: translate(var(--drag-x, 0), var(--drag-y, 0));
+}
+.free-item.is-drop-before {
+  box-shadow: 0 -4px 0 -1px var(--ac);
+}
+.free-item.is-drop-after {
+  box-shadow: 0 4px 0 -1px var(--ac);
+}
+
+/* Annoter au stylet : la page ne défile plus sous le doigt, sauf si un vrai stylet est connu */
+.is-annotating .free-sheet {
+  cursor: crosshair;
+}
+.is-annotating .free-writing {
+  border: 1px dashed var(--bd);
+  border-radius: 10px;
+}
+.is-annotating .free-item :is(input, textarea, button) {
+  pointer-events: none;
+}
+html:not(.penseen) .is-annotating .free-body {
+  touch-action: none;
+}
+html.penseen .free-window.is-annotating :is(.free-handle, .gm) {
+  touch-action: auto;
+}
+.free-window .free-bars .free-handwriting {
+  padding: 0 2px;
+  border-radius: 6px;
+  background: var(--bg) !important;
+  font-size: max(16px, 0.62em);
+}
+
+@media (max-width: 599px) {
+  .free-pen-button {
+    display: none;
+  }
+}
+
+/* Téléphone couché : le panneau passe à droite */
+@media (orientation: landscape) and (max-height: 540px) {
+  .free-window.is-editing:has(.tool-panel) {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 350px;
+  }
+  .free-header {
+    grid-column: 1 / -1;
+    padding: 3px 10px;
+  }
+  .free-window .tool-panel {
+    border-left: 1px solid var(--bd);
+    border-radius: 0;
+    box-shadow: none;
+    overflow: auto;
+  }
+}

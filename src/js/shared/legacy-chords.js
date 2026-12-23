@@ -5,7 +5,7 @@
  * 0 pour une corde à vide, -1 pour une corde étouffée. Une note est un nombre de 0 (Do) à 11 (Si).
  */
 /* global DGT, DGQ, DGQG, DGQS, DGDB, DGFGDB, dgNN, dgParse, dgName, dgVoicings, dgStr, dgArr, dgHabPick,
-   chSh, transChord, PCI */
+   chSh, chMk, chStarts, transChord, PCI */
 /* global CHPREF:writable */
 
 /** Réglages d'accordage : `std`, `dad`, `man`, `bzke`, `bzk`, `bzka`. */
@@ -53,11 +53,13 @@ export function withSpelling(spelling, draw) {
     CHPREF = previous;
   }
 }
-/** Comme `withSpelling`, le temps de l'affichage en cours (js/features/band/free-grid.js). */
+/** Comme `withSpelling`, le temps de l'affichage en cours (js/features/free-sheet/). */
 export function preferSpelling(spelling) {
   CHPREF = spelling;
   setTimeout(() => (CHPREF = null));
 }
+/** Transpose avec l'orthographe en cours, choisie par `withSpelling` ou `preferSpelling`. */
+export const shiftChord = (name, semitones) => transChord(name, semitones);
 /** Accord écrit dans une grille, sans ses signes de décalage. */
 export const stripChordTiming = (chord) => chSh(chord).c;
 
@@ -88,3 +90,12 @@ function listDictionaryPositions() {
       return { frets, fingers };
     });
 }
+
+/** Lit un accord décalé, comme `G>` : `{ name: "G", eighths: 1, beats: 0 }`. */
+export function readChordTiming(chord) {
+  const { c: name, sh: eighths, ant: beats } = chSh(chord);
+  return { name, eighths, beats };
+}
+export const writeChordTiming = (name, eighths, beats) => chMk(name, eighths, beats);
+/** Croche où commence chaque accord d'une mesure ; `length` : durée de la mesure, en rondes. */
+export const listChordStarts = (bar, length) => chStarts(bar, length);

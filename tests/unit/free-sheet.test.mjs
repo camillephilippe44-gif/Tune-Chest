@@ -1,0 +1,177 @@
+/** Grille libre (src/js/features/free-sheet/) : éléments, accords d'une mesure, croches, historique. */
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  addSeventh,
+  eraseChord,
+  fillBar,
+  getBeatIndex,
+  listParts,
+  readChord,
+  setChord,
+  splitBar,
+  SPLITS,
+  toggleBass,
+  toggleQuality,
+  writeChordName,
+} from "../../src/js/features/free-sheet/bars.js";
+import {
+  BARS,
+  changeBarCount,
+  changeRepeats,
+  countRows,
+  createElement,
+  DIAGRAMS,
+  getLabel,
+  getOffset,
+  INK,
+  listBars,
+  listLabels,
+  listWrittenChords,
+  moveElement,
+  removeEmptyBlocks,
+  setLabel,
+  setOffset,
+  TEXT,
+  TITLE,
+} from "../../src/js/features/free-sheet/elements.js";
+import { createHistory } from "../../src/js/features/free-sheet/history.js";
+import { readMeter } from "../../src/js/features/free-sheet/meters.js";
+
+const findSplit = (shape) => SPLITS.find((split) => split.shape === shape).beats;
+
+test("une suite de mesures se range par lignes de quatre, décalage compris", () => {
+  const element = createElement(BARS, 3);
+  assert.deepEqual(element.m, [[], [], []]);
+  assert.equal(countRows(element), 1);
+  setOffset(element, 5);
+  assert.equal(getOffset(element), 1);
+  changeBarCount(element, 1);
+  assert.equal("of" in element, false);
+  changeBarCount(element, 1);
+  assert.equal(countRows(element), 2);
+  assert.equal(countRows({ k: TEXT, tx: "a\nb\nc" }), 3);
+  assert.equal(countRows({ k: TITLE, tx: "a" }), 1);
+});
+
+test("une suite garde au moins une mesure, et se répète 16 fois au plus", () => {
+  const element = createElement(BARS, 1);
+  changeBarCount(element, -1);
+  assert.equal(element.m.length, 1);
+  for (let count = 0; count < 20; count++) changeRepeats(element, 1);
+  assert.equal(element.rp, 16);
+  for (let count = 0; count < 20; count++) changeRepeats(element, -1);
+  assert.equal("rp" in element, false);
+});
+
+test("chaque ligne a son repère ; un repère vidé ne laisse pas de trace", () => {
+  const element = createElement(BARS, 8);
+  setLabel(element, 0, " A ");
+  setLabel(element, 1, "B");
+  assert.equal(getLabel(element, 1), "B");
+  assert.deepEqual(listLabels([element, createElement(TITLE)]), ["A", "B"]);
+  setLabel(element, 0, "");
+  setLabel(element, 1, "");
+  assert.deepEqual(Object.keys(element).sort(), ["id", "k", "m"]);
+});
+
+test("les mesures et les accords sont lus dans l'ordre de la feuille", () => {
+  const first = { id: "a", k: BARS, m: [["D", "%", "G"], []] };
+  const last = { id: "b", k: BARS, m: [["NC"]] };
+  const elements = [first, createElement(TITLE), last];
+  assert.deepEqual(listBars(elements), [
+    { elementId: "a", barIndex: 0 },
+    { elementId: "a", barIndex: 1 },
+    { elementId: "b", barIndex: 0 },
+  ]);
+  assert.deepEqual(listWrittenChords(elements), ["D", "G", "NC"]);
+});
+
+test("déplacer un élément, retirer les blocs vides", () => {
+  const bars = { id: "a", k: BARS, m: [[]] };
+  const elements = [
+    bars,
+    { id: "b", k: TITLE },
+    { id: "c", k: INK },
+    { id: "d", k: DIAGRAMS, d: [] },
+  ];
+  moveElement(elements, "a", 1, 2);
+  assert.deepEqual(
+    elements.map(({ id }) => id),
+    ["b", "a", "c", "d"],
+  );
+  assert.equal(bars.of, 2);
+  assert.deepEqual(
+    removeEmptyBlocks(elements).map(({ id }) => id),
+    ["b", "a"],
+  );
+});
+
+test("les prolongations font partie de l'accord d'avant", () => {
+  assert.deepEqual(listParts(["D", "%", "G"]), [
+    { chord: "D", length: 2, index: 0 },
+    { chord: "G", length: 1, index: 2 },
+  ]);
+  assert.deepEqual(listParts([]), [{ chord: "", length: 1, index: 0 }]);
+  assert.equal(getBeatIndex(["D", "%", "G"], 1), 2);
+  assert.equal(getBeatIndex(["D"], 3), 0);
+});
+
+test("découper une mesure garde ses accords", () => {
+  assert.deepEqual(splitBar(["D"], findSplit("3/4,1/4")), {
+    bar: ["D", "%", "%", ""],
+    part: 1,
+    lastPart: 0,
+  });
+  assert.deepEqual(splitBar(["D", "G"], findSplit("1")), { bar: ["D"], part: 0, lastPart: 0 });
+  assert.deepEqual(splitBar([], findSplit("1/2,1/2")), {
+    bar: ["", ""],
+    part: 0,
+    lastPart: null,
+  });
+});
+
+test("effacer retire l'accord choisi, sinon le dernier écrit, puis vide la mesure", () => {
+  assert.deepEqual(eraseChord(["D", "G"], 1, null), { bar: ["D", ""], part: 1 });
+  assert.deepEqual(eraseChord(["D", ""], 1, 0), { bar: ["", ""], part: 0 });
+  assert.deepEqual(eraseChord(["", ""], 0, null), { bar: [], part: 0 });
+  assert.deepEqual(eraseChord(["D"], 0, null), { bar: [], part: 0 });
+});
+
+test("remplir une mesure garde son découpage quand le nombre d'accords est le même", () => {
+  assert.deepEqual(fillBar(["D", "%", "%", "G"], "3/4,1/4", ["A", "E"]), ["A", "%", "%", "E"]);
+  assert.deepEqual(fillBar(["D", "%", "%", "G"], "3/4,1/4", ["A"]), ["A"]);
+  assert.deepEqual(fillBar([], "1", ["A", "D", "G"]), ["A", "%", "D", "G"]);
+  assert.deepEqual(setChord([], 0, "D"), ["D"]);
+});
+
+test("changer le type ou la basse d'un accord ; le même deux fois l'enlève", () => {
+  const chord = readChord("Dm/F>");
+  assert.deepEqual(chord, { root: "D", quality: "m", bass: "F", timing: ">" });
+  assert.equal(writeChordName(toggleQuality(chord, "m")), "D/F");
+  assert.equal(writeChordName(toggleBass(chord, "F")), "Dm");
+  assert.equal(writeChordName(toggleBass(chord, "D")), "Dm");
+  assert.equal(writeChordName(addSeventh(chord)), "Dm7/F");
+  assert.equal(writeChordName(addSeventh(readChord("Dmaj7"))), "D7");
+  assert.equal(readChord("NC"), null);
+});
+
+test("croches et temps d'une mesure", () => {
+  assert.deepEqual(readMeter("6/8"), { eighths: 6, beat: 3, length: 0.75 });
+  assert.deepEqual(readMeter("3/4"), { eighths: 6, beat: 2, length: 0.75 });
+});
+
+test("annuler et rétablir ; écrire après une annulation oublie la suite", () => {
+  const history = createHistory({ e: [] });
+  history.record({ e: [1] });
+  history.record({ e: [1] });
+  history.record({ e: [1, 2] });
+  assert.deepEqual(history.move(-1), { e: [1] });
+  assert.equal(history.canRedo(), true);
+  history.record({ e: [3] });
+  assert.equal(history.canRedo(), false);
+  assert.equal(history.move(1), null);
+  assert.deepEqual(history.move(-1), { e: [1] });
+  assert.deepEqual(history.move(-1), { e: [] });
+  assert.equal(history.canUndo(), false);
+});

@@ -64,32 +64,15 @@
 </template>
 
 <template id="annotation-bar">
-  <div class="zpn annotation-bar" data-ref="bar">
-    <div class="zph">
+  <div class="tool-panel annotation-bar" data-ref="bar">
+    <div class="tool-panel-header">
       <b>✍️ Annoter</b>
       <button aria-label="Annuler" title="Annuler" data-ref="undo">↶</button>
       <button class="xb" aria-label="Ranger le stylet" title="Ranger le stylet" data-ref="close">
         ✕
       </button>
     </div>
-    <div class="annotation-tools">
-      <span class="annotation-colors" data-ref="colors"></span>
-      <button aria-label="Trait fin" title="Trait fin" data-width="2.4">
-        <svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true">
-          <path class="annotation-sample" d="M3 9Q9 1 13 7T23 5" stroke-width="2.4" />
-        </svg>
-      </button>
-      <button aria-label="Trait épais" title="Trait épais" data-width="5">
-        <svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true">
-          <path class="annotation-sample" d="M3 9Q9 1 13 7T23 5" stroke-width="5" />
-        </svg>
-      </button>
-      <button title="Gomme : touche un trait pour l’effacer" data-ref="eraser">Gomme</button>
-    </div>
-    <div class="mut zlb" data-ref="help"></div>
+    <i data-ref="tools"></i>
+    <div class="mut tool-panel-help" data-ref="help"></div>
   </div>
-</template>
-
-<template id="annotation-color">
-  <button class="annotation-color" aria-label="Couleur" data-ref="color"></button>
 </template>

@@ -1,0 +1,21 @@
+<!-- Boutons pour ajouter un élément à la feuille. -->
+
+<template id="add-buttons">
+  <div class="free-add">
+    <button class="sf" data-bars="4">＋ 4 mesures</button>
+    <button class="sf" data-bars="8">＋ 8 mesures</button>
+    <button data-ref="otherCount">＋ Autre…</button>
+    <button data-kind="h">＋ Titre</button>
+    <button data-kind="n">＋ Texte</button>
+    <button data-kind="d">＋ Diagrammes</button>
+    <button data-ref="pen">✍️ Stylet</button>
+  </div>
+</template>
+
+<template id="bar-count">
+  <div class="free-add">
+    <span class="mut">Combien de mesures ?</span>
+    <span class="free-choices" data-ref="counts"></span>
+    <button aria-label="Annuler" data-ref="cancel">✕</button>
+  </div>
+</template>

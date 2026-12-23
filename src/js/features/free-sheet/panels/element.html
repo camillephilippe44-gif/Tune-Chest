@@ -1,0 +1,69 @@
+<!-- Panneau d'un élément choisi par sa poignée. -->
+
+<template id="element-panel">
+  <div class="tool-panel" data-ref="panel">
+    <div class="tool-panel-header">
+      <b data-ref="title"></b>
+      <button aria-label="Monter" title="Monter" data-ref="up">↑</button>
+      <button aria-label="Descendre" title="Descendre" data-ref="down">↓</button>
+      <button aria-label="Décaler à gauche" title="Décaler à gauche" data-ref="left">←</button>
+      <button aria-label="Décaler à droite" title="Décaler à droite" data-ref="right">→</button>
+      <button aria-label="Dupliquer" title="Dupliquer" data-ref="duplicate">⧉</button>
+      <button class="free-danger" aria-label="Supprimer" title="Supprimer" data-ref="remove">
+        🗑
+      </button>
+      <button class="xb" aria-label="Fermer" data-ref="close">✕</button>
+    </div>
+    <div data-ref="settings"></div>
+    <div class="mut tool-panel-help">Ajouter en dessous</div>
+    <i data-ref="add"></i>
+  </div>
+</template>
+
+<template id="bars-settings">
+  <div class="free-label-field">
+    <label for="free-label">
+      Repère
+      <span data-ref="rowNumber"></span>
+    </label>
+    <input
+      id="free-label"
+      placeholder="ex. A, 2e tour, flûte seule"
+      maxlength="24"
+      autocomplete="off"
+      autocapitalize="sentences"
+      translate="no"
+      data-ref="label"
+    />
+  </div>
+  <div class="free-scroll" data-ref="usualLabels"></div>
+  <div class="free-counts">
+    <span>Mesures</span>
+    <button aria-label="Une mesure de moins" data-ref="fewerBars">−</button>
+    <b data-ref="barCount"></b>
+    <button aria-label="Une mesure de plus" data-ref="moreBars">＋</button>
+    <span>Répéter</span>
+    <button aria-label="Une fois de moins" data-ref="fewerRepeats">−</button>
+    <b data-ref="repeats"></b>
+    <button aria-label="Une fois de plus" data-ref="moreRepeats">＋</button>
+  </div>
+</template>
+
+<template id="diagram-choice">
+  <div class="row free-instrument">
+    <i data-ref="instrument"></i>
+    <button data-ref="create">＋ Créer un accord</button>
+  </div>
+  <div data-ref="suggestions">
+    <div class="mut tool-panel-help" data-ref="help"></div>
+    <div class="free-scroll" data-ref="chords"></div>
+  </div>
+</template>
+
+<template id="diagram-settings">
+  <div class="free-scroll">
+    <span class="free-chosen-chord" translate="no" data-ref="name"></span>
+    <button data-ref="change">✏️ Changer la position</button>
+    <button class="free-danger" data-ref="remove">Retirer</button>
+  </div>
+</template>
