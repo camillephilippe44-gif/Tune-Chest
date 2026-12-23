@@ -1,0 +1,193 @@
+/* Catalogue d'un musicien */
+.musician-loading {
+  align-items: center;
+}
+.musician-loading b {
+  flex: 1 1 auto;
+}
+.row > .fit {
+  flex: none;
+}
+
+.musician-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 10px;
+}
+.musician-back,
+.musician-write {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 18px;
+}
+.musician-back {
+  width: 38px;
+  height: 38px;
+}
+.musician-pseudo {
+  overflow: hidden;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.musician-counts {
+  font-size: var(--fs-s, 12.5px);
+}
+.musician-updated {
+  font-size: var(--fs-xs, 11.5px);
+}
+.musician-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.seg.musician-tabs {
+  margin: 0 0 8px;
+}
+
+/* Morceaux */
+.musician-links {
+  display: flex;
+  gap: 12px;
+}
+.musician-level {
+  color: var(--ac);
+}
+.musician-owned {
+  color: #2e9e5b;
+  font-weight: 600;
+}
+.musician-preview:not(.is-drawn) {
+  min-height: var(--musician-preview-height, 50px);
+}
+.musician-preview.is-drawn {
+  min-height: 0;
+}
+.musician-composer,
+.musician-story {
+  margin: 2px 0;
+}
+.musician-story {
+  white-space: pre-wrap;
+}
+
+/* Sélection de plusieurs morceaux */
+.musician-tune.is-selectable {
+  cursor: pointer;
+}
+.card.musician-tune.is-checked[style*="--rc"] {
+  border-color: var(--ac);
+  background: rgb(200 90 15 / 12%);
+}
+.musician-check {
+  flex: none;
+  width: 26px;
+  font-size: 20px;
+  text-align: center;
+}
+#musbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--bd);
+  background: var(--card);
+  box-shadow: 0 -4px 14px rgb(0 0 0 / 15%);
+}
+#musbar > * {
+  flex: none;
+}
+body.has-musician-selection {
+  padding-bottom: var(--musician-selection-height);
+}
+
+/* Suites, grilles, chansons */
+.musician-item {
+  padding: 8px 10px;
+}
+.musician-set-tunes {
+  margin-top: 4px;
+  font-size: var(--fs-m, 13.5px);
+}
+.musician-grid-mark {
+  white-space: nowrap;
+}
+.musician-grids-heading {
+  margin: 10px 2px 2px;
+  padding-left: 6px;
+  border-left: 5px solid var(--rc);
+  font-weight: 700;
+}
+.card.musician-grid {
+  margin: 4px 0;
+  padding: 7px 10px;
+}
+.musician-grid-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.musician-grid-header .t {
+  flex: 1 1 auto;
+}
+.tag.musician-owned-tag {
+  border-color: #2e9e5b;
+  color: #2e9e5b;
+}
+.musician-grid-block {
+  margin-top: 6px;
+}
+.musician-grid-caption,
+.musician-song-details {
+  font-size: var(--fs-s, 12.5px);
+}
+.row.musician-song-actions {
+  gap: 6px;
+  margin: 6px 0 0;
+}
+.musician-song-owned {
+  align-self: center;
+}
+
+/* Fenêtre « Importer ses infos » */
+.musician-info {
+  z-index: 79;
+}
+.musician-info-help {
+  margin: 4px 0;
+  font-size: var(--fs-m, 13.5px);
+}
+.card.musician-info-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 5px 0;
+  padding: 8px 10px;
+}
+.musician-info-choice input {
+  width: auto;
+  margin: 3px 0 0;
+}
+.musician-info-value,
+.musician-info-current {
+  display: block;
+  font-size: var(--fs-m, 13.5px);
+}
+.musician-info-current {
+  font-size: var(--fs-s, 12.5px);
+}

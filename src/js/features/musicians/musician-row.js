@@ -1,0 +1,53 @@
+/** Une ligne de la liste : photo, pseudo, instruments, taille du catalogue et boutons. */
+import { setTextOrRemove } from "../../shared/dom.js";
+import {
+  createAvatar,
+  getFullName,
+  getLocale,
+  getMyId,
+  getSpace,
+  isAdministrator,
+} from "../../shared/legacy.js";
+import {
+  canSeeCatalogue,
+  createFriendButtons,
+  getInstruments,
+  isBannedByAdmin,
+  isOnline,
+} from "../../shared/legacy-musicians.js";
+import { createMemberButton } from "./space-member.js";
+import { render } from "./templates.js";
+
+const AVATAR_SIZE = 44;
+
+export function createMusicianRow(musician) {
+  const { row, ...refs } = render("musician").refs;
+  const { user_id: userId, pseudo } = musician;
+  const isMe = userId === getMyId();
+  const fullName = getFullName(userId);
+  row.dataset.mu = userId;
+  refs.avatar.replaceWith(createAvatar(userId, pseudo, AVATAR_SIZE));
+  refs.pseudo.textContent = pseudo || "?";
+  // L'ancien code met la présence à jour par `data-onl` (js/legacy/13-outils-dictaphone.js).
+  refs.presence.dataset.onl = userId;
+  refs.presence.classList.toggle("on", isOnline(userId));
+  refs.presence.textContent = isOnline(userId) ? "● en ligne" : "";
+  if (!isAdministrator() || !isBannedByAdmin(userId)) refs.banned.remove();
+  setTextOrRemove(refs.fullName, fullName && ` · ${fullName}`);
+  if (!isMe) refs.me.remove();
+  setTextOrRemove(refs.instruments, getInstruments(userId).join(", "));
+  refs.catalogue.textContent = describeCatalogue(musician);
+  refs.actions.append(createFriendButtons(userId));
+  if (getSpace() !== "s" && !isMe) refs.actions.append(createMemberButton(musician));
+  return row;
+}
+
+function describeCatalogue({ user_id: userId, nt: tuneCount, ns: setCount, updated_at: date }) {
+  if (tuneCount == null) {
+    return canSeeCatalogue(userId)
+      ? "Pas de catalogue visible"
+      : "🔒 Ses morceaux sont visibles par ses amis";
+  }
+  const day = new Date(date).toLocaleDateString(getLocale());
+  return `${tuneCount} morceaux · ${setCount} suites · mis à jour le ${day}`;
+}

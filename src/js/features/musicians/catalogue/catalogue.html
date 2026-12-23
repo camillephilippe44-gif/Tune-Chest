@@ -1,0 +1,60 @@
+<!-- Catalogue d'un musicien : en-tête, onglets, et fenêtre « Importer ses infos » -->
+<template id="loading">
+  <div class="row musician-loading">
+    <button class="fit" data-ref="back">← Musiciens</button>
+    <b translate="no" data-ref="pseudo"></b>
+  </div>
+  <p class="mut" data-ref="message">Chargement…</p>
+</template>
+
+<template id="catalogue">
+  <div class="musician-header">
+    <button class="musician-back" aria-label="Retour aux musiciens" data-ref="back">←</button>
+    <span data-ref="avatar"></span>
+    <div class="musician-body">
+      <div class="musician-pseudo" translate="no" data-ref="pseudo"></div>
+      <div class="mut musician-counts" data-ref="counts"></div>
+      <div class="mut musician-updated" data-ref="updated"></div>
+    </div>
+    <button class="musician-write" aria-label="Écrire" title="Écrire" data-ref="write">✉️</button>
+  </div>
+  <div class="musician-shortcuts">
+    <button class="musician-filter" data-ref="validated"></button>
+    <button class="musician-filter" data-ref="shared"></button>
+    <button class="musician-filter" data-ref="missing"></button>
+  </div>
+  <div class="seg musician-tabs" data-ref="tabs"></div>
+  <div data-ref="view"></div>
+</template>
+
+<template id="info-dialog">
+  <div
+    class="overlay sheet-backdrop musician-info"
+    role="dialog"
+    aria-modal="true"
+    data-ref="dialog"
+  >
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut musician-info-help">
+        Coche ce que tu veux reprendre. La partition et la grille de ton morceau ne changent pas.
+      </p>
+      <div data-ref="choices"></div>
+      <div class="row"><button class="p" data-ref="apply">Mettre à jour mon morceau</button></div>
+    </div>
+  </div>
+</template>
+
+<template id="info-choice">
+  <label class="card musician-info-choice" data-ref="choice">
+    <input type="checkbox" checked data-ref="box" />
+    <span class="musician-body">
+      <b data-ref="name"></b>
+      <span class="musician-info-value" data-ref="value"></span>
+      <span class="mut musician-info-current" data-ref="current"></span>
+    </span>
+  </label>
+</template>

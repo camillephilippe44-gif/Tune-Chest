@@ -1,0 +1,35 @@
+/** Importer des morceaux et des suites d'un autre musicien. */
+import { getActiveTab, openTab, stopPlayback } from "../../../shared/legacy.js";
+import { openImport } from "../../../shared/legacy-musicians.js";
+
+const REDRAW_DELAY_MS = 120;
+
+/** `from` : de qui ils viennent, écrit sur chaque morceau. */
+export function importTunes(tunes, sets, from) {
+  stopPlayback();
+  openImport({
+    app: "tune-chest",
+    v: 2,
+    from,
+    tunes: tunes.map(withoutPersonalNotes),
+    sets: sets.map(({ name, ids, cat, tr }) => ({ name, ids, cat, ctx: [], tr })),
+    onImported: refreshAtSamePlace,
+  });
+}
+
+/** Le niveau, la date d'ajout et les avis de l'autre musicien ne sont pas les miens. */
+function withoutPersonalNotes({ lvl, added, pop, diff, ...tune }) {
+  return tune;
+}
+
+/** Les morceaux importés passent à « ✓ chez toi », sans que la liste remonte en haut. */
+function refreshAtSamePlace() {
+  if (getActiveTab() !== "mus") return;
+  const top = window.scrollY;
+  const restore = () => window.scrollTo(0, top);
+  openTab("mus");
+  requestAnimationFrame(() => {
+    restore();
+    setTimeout(restore, REDRAW_DELAY_MS);
+  });
+}

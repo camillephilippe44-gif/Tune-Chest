@@ -1,0 +1,69 @@
+<!-- Onglet Musiciens de la communauté : liste. translate="no" : nom de personne, jamais traduit. -->
+<template id="signed-out">
+  <div class="card">
+    <b>👥 Musiciens</b>
+    <p class="mut">
+      Parcours les catalogues des autres musiciens de ReelMate, vois les morceaux que vous
+      connaissez en commun et importe ceux qui t’intéressent. Il faut un compte (gratuit, juste ton
+      email).
+    </p>
+    <div class="row">
+      <button class="p" data-inv="go">👤 Créer mon compte / me connecter</button>
+    </div>
+  </div>
+</template>
+
+<template id="musicians">
+  <div class="card">
+    <b>👥 Musiciens</b>
+    <p class="mut musicians-help">
+      Ajoute des musiciens en ami : une fois qu’ils ont accepté, vous voyez vos morceaux, vous
+      pouvez vous écrire et vous envoyer des morceaux.
+    </p>
+    <div class="row">
+      <input
+        class="musicians-search"
+        id="muq"
+        placeholder="Chercher un pseudo, un nom, un instrument"
+        data-ref="search"
+      />
+      <select class="musicians-order" aria-label="Classement" data-ref="order"></select>
+    </div>
+    <div class="row musician-filters" data-ref="relations"></div>
+    <div id="mul" data-ref="list"><p class="mut">Chargement…</p></div>
+  </div>
+</template>
+
+<template id="filter-button"><button class="musician-filter" data-ref="button"></button></template>
+
+<template id="heading"><div class="mut musicians-heading" data-ref="heading"></div></template>
+
+<template id="musician">
+  <div class="card musician" data-ref="row">
+    <span data-ref="avatar"></span>
+    <div class="musician-body">
+      <b translate="no" data-ref="pseudo"></b>
+      <span class="onl" data-ref="presence"></span>
+      &#32;
+      <span class="tag musician-banned" data-ref="banned">⛔ bloqué</span>
+      <span class="mut musician-detail" translate="no" data-ref="fullName"></span>
+      &#32;
+      <span class="tag" data-ref="me">toi</span>
+      <div class="musician-detail musician-instruments" data-ref="instruments"></div>
+      <div class="mut musician-detail" data-ref="catalogue"></div>
+    </div>
+    <div class="musician-actions" data-ref="actions"></div>
+  </div>
+</template>
+
+<template id="member-button">
+  <button class="musician-member" data-member="1" data-ref="button"></button>
+</template>
+
+<template id="letter-bar">
+  <div id="azbar" aria-label="Aller à la lettre" data-ref="bar">
+    <div id="azbub" data-ref="bubble"></div>
+  </div>
+</template>
+
+<template id="note"><p class="mut" data-ref="note"></p></template>

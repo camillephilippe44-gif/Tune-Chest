@@ -6,7 +6,7 @@
  * réécrite, seuls ces fichiers changent.
  */
 /* global APPV, vlabel, TABS, COMM, ACTS, TOOLS, ADDG, BANDT, TEACHT, SCENE */
-/* global RO, stats, srcOf, list, S, KEY, BPM, ctx, F, LANG, LV, HELP, HELP_EN, BDV, NMS, MUS,
+/* global RO, stats, srcOf, list, S, KEY, BPM, ctx, F, LANG, LV, HELP, HELP_EN, BDV, NMS,
    save, find, note, cfm, ask, norm, fixT, rk, first4, setName, pAbc, vAbc, shAgo, trN,
    play, stopA, setBpm, RAbc, trRender, trClick, nav, navGo, show, topScroll,
    BDS, KS, spOk, zNm, isStand,
@@ -206,6 +206,8 @@ export const confirmAction = (question) => cfm(question);
 export const askText = (question, initialText) => ask(question, initialText);
 /** `fr` ou `en`. */
 export const getLanguage = () => LANG;
+/** Façon d'écrire les dates. */
+export const getLocale = () => (LANG === "en" ? "en-GB" : "fr-FR");
 export const translate = (text) => trN(text);
 export const formatTimeAgo = (timestamp) => shAgo(new Date(timestamp).toISOString());
 /** Jour « 2026-12-25 » → « vendredi 25 décembre 2026 ». */
@@ -217,7 +219,7 @@ export const formatShortDay = (day) =>
 function formatDay(day, options) {
   const date = new Date(`${day}T12:00`);
   if (Number.isNaN(date.getTime())) return day;
-  return date.toLocaleDateString(LANG === "en" ? "en-GB" : "fr-FR", options);
+  return date.toLocaleDateString(getLocale(), options);
 }
 
 // Compte, serveur et musiciens
@@ -234,16 +236,8 @@ export const checkInbox = () => inboxCheck();
 export const openAccount = () => window.openAccount();
 export const getFullName = (userId) => NMS[userId] || "";
 export const createAvatar = (userId, pseudo, size) => toElement(avHtml(userId, pseudo, size));
-export function openMusicianRequests() {
-  window.MUSNEXT = "req";
-  if (tab === "mus") {
-    MUS.fv = "req";
-    show();
-  } else {
-    navGo("mus");
-  }
-  topScroll();
-}
+/** Onglet Musiciens, sur les demandes d'amis reçues. */
+export const openMusicianRequests = () => window.openMusicianRequests();
 
 // Sauvegarde et export
 export const buildFullBackup = () => buildFull();

@@ -16,6 +16,7 @@
 !src/js/features/install/**
 !src/js/features/link-player/**
 !src/js/features/messages/**
+!src/js/features/musicians/**
 !src/js/features/random/**
 !src/js/features/recorder/**
 !src/js/features/review/**

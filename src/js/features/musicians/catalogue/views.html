@@ -1,0 +1,58 @@
+<!-- Suites, grilles et chansons d'un musicien -->
+<template id="musician-set">
+  <div class="card musician-item" data-ref="card">
+    <div class="t" data-ref="name"></div>
+    <span class="tag" data-ref="category"></span>
+    <span class="tag" data-ref="count"></span>
+    <span class="tag" title="Morceaux avec une grille d’accords" data-ref="grids"></span>
+    <div class="mut musician-set-tunes" data-ref="tunes"></div>
+    <div class="row"><button data-ref="import">＋ Importer la suite</button></div>
+  </div>
+</template>
+
+<template id="grid-mark">
+  <span class="musician-grid-mark" title="Grille d’accords" data-ref="mark">🎸</span>
+</template>
+
+<template id="grids-heading">
+  <div class="mut musician-grids-heading" data-ref="heading"></div>
+</template>
+
+<template id="musician-grid">
+  <div class="card musician-grid" data-ref="card">
+    <div class="musician-grid-header" data-ref="header">
+      <span class="t" data-ref="title"></span>
+      <span class="tag" data-ref="key"></span>
+      <span class="tag" data-ref="count"></span>
+      <span data-ref="origins"></span>
+      <span class="tag musician-owned-tag" data-ref="owned">✓ chez toi</span>
+      <span class="mut" data-ref="arrow"></span>
+    </div>
+  </div>
+</template>
+
+<template id="grid-block">
+  <div class="musician-grid-block" data-ref="block">
+    <div class="mut musician-grid-caption" data-ref="caption"></div>
+  </div>
+</template>
+
+<template id="grid-actions">
+  <div class="row">
+    <button class="fit" data-ref="show">🎸 Plein écran / écouter</button>
+    <button data-ref="importGrid">＋ Ajouter à mon morceau</button>
+    <button data-ref="importTune">＋ Importer le morceau et sa grille</button>
+  </div>
+</template>
+
+<template id="musician-song">
+  <div class="card musician-item" data-ref="card">
+    <div class="t" data-ref="title"></div>
+    <div class="mut musician-song-details" data-ref="details"></div>
+    <div class="row musician-song-actions">
+      <button data-ref="show">👁 Voir</button>
+      <span class="mut musician-song-owned" data-ref="owned">✓ Dans tes chansons</span>
+      <button data-ref="add">📥 Ajouter à mes chansons</button>
+    </div>
+  </div>
+</template>

@@ -51,17 +51,21 @@ export const enablePinchZoom = (element) => pzAttach(element);
 export const keepScreenOn = () => awkSync();
 /** Menu en bas de l'écran. `items` : `{ label, detail, isDanger, action }`. */
 export function openActionSheet(title, items) {
-  const holder = document.createElement("i");
-  holder.textContent = title;
   gSheet(
-    holder.innerHTML,
+    escapeHtml(title),
     items.map(({ label, detail, isDanger, action }) => ({
-      l: label,
-      sub: detail || "",
+      l: escapeHtml(label),
+      sub: escapeHtml(detail || ""),
       danger: isDanger,
       fn: action,
     })),
   );
+}
+/** L'ancien code met ces textes dans du HTML : un nom avec « < » ne doit pas y devenir une balise. */
+function escapeHtml(text) {
+  const holder = document.createElement("i");
+  holder.textContent = text;
+  return holder.innerHTML;
 }
 /** Redessine l'écran en cours s'il montre des chansons (Live, setlists, Groupe, Enseignement). */
 export function redrawSongScreens(tab) {

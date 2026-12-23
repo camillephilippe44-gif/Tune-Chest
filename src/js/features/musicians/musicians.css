@@ -1,0 +1,68 @@
+/* Onglet Musiciens : liste (l'index alphabétique #azbar est dans app.css, commun aux morceaux) */
+.musicians-help,
+.musician-detail {
+  font-size: var(--fs-m, 13.5px);
+}
+.row > .musicians-search {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.row > .musicians-order {
+  flex: 0 0 auto;
+  width: auto;
+}
+.musician-filters {
+  gap: 6px;
+}
+.musician-filter {
+  flex: none;
+  padding: 5px 11px;
+  border-radius: 16px;
+  font-size: var(--fs-m, 13.5px);
+}
+.musicians-heading {
+  margin: 12px 2px 2px;
+  font-weight: 700;
+}
+.musicians-heading.starts-all {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--bd);
+}
+
+.card.musician {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.musician-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.musician-instruments {
+  margin-top: 1px;
+}
+.musician-banned {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.musician-actions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.musician-member {
+  flex: none;
+  padding: 4px 9px;
+  font-size: var(--fs-m, 13.5px);
+}
+
+/* Place de la lettre agrandie, à la hauteur du doigt */
+#azbar #azbub {
+  top: var(--bubble-top, 50%);
+}

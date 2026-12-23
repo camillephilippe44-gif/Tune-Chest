@@ -1,0 +1,115 @@
+<!-- Morceaux d'un musicien : recherche, filtres, cartes et sélection -->
+<template id="tunes">
+  <div class="srow">
+    <span class="sq">
+      <input placeholder="Rechercher un titre…" autocomplete="off" data-ref="search" />
+    </span>
+    <button class="fbtn" data-ref="showFilters">
+      <span>⚙ Filtres</span>
+      &#32;
+      <span class="nb" data-ref="filterCount"></span>
+      &#32;
+      <span data-ref="filterArrow"></span>
+    </button>
+  </div>
+  <div class="fpan" data-ref="filters">
+    <div class="row"><select aria-label="Tri" data-ref="sortBy"></select></div>
+    <div class="row">
+      <select aria-label="Rythme" data-ref="rhythm"></select>
+      <select aria-label="Tonalité" data-ref="key"></select>
+    </div>
+    <div class="row"><select aria-label="Regroupement" data-ref="groupBy"></select></div>
+    <div data-ref="chosenFilters"></div>
+    <div class="row" data-ref="addFilterRow">
+      <button data-ref="addFilter">＋ Ajouter un filtre</button>
+    </div>
+    <div class="fmenu" data-ref="filterMenu"></div>
+    <div class="row"><button data-ref="reset">↺ Tout réinitialiser</button></div>
+  </div>
+  <div data-ref="list"></div>
+</template>
+
+<template id="chosen-filter">
+  <div class="row frow">
+    <select data-ref="select"></select>
+    <button class="x" aria-label="✕" data-ref="remove">✕</button>
+  </div>
+</template>
+
+<template id="tunes-toolbar">
+  <div class="lbar">
+    <span class="mut musician-detail" data-ref="count"></span>
+    <span class="musician-links">
+      <button class="lnk" data-ref="importAll"></button>
+      <button class="lnk" data-ref="select"></button>
+    </span>
+  </div>
+</template>
+
+<template id="tunes-group">
+  <div class="gh" data-ref="header">
+    <span class="ch" data-ref="arrow">▸</span>
+    <span data-ref="label"></span>
+    <span class="cnt" data-ref="count"></span>
+  </div>
+</template>
+
+<template id="musician-tune">
+  <div class="card tc musician-tune" data-ref="card">
+    <div class="tcr">
+      <span class="musician-check" data-ref="check"></span>
+      <button class="p tg tcp" data-l="▶" aria-label="Écouter" data-ref="play">▶</button>
+      <div class="tcx" data-ref="face">
+        <div class="tct" data-ref="title"></div>
+        <div class="tcm" data-ref="composer">
+          <span class="tcc" translate="no" data-ref="composerName"></span>
+        </div>
+        <div class="tcm" data-ref="details">
+          <span class="musician-owned" data-ref="owned"></span>
+        </div>
+      </div>
+      <button class="tcb" title="Voir sa grille" aria-label="Voir sa grille" data-ref="grid">
+        🎸
+      </button>
+      <button
+        class="tcb"
+        aria-label="Partition entière"
+        title="Partition entière et détails"
+        data-ref="open"
+      ></button>
+      <button class="p tcb" aria-label="Ajouter à mes morceaux" title="Ajouter" data-ref="add">
+        ＋
+      </button>
+    </div>
+    <div class="score tc4 musician-preview" data-ref="preview"></div>
+  </div>
+</template>
+
+<template id="musician-level"><span class="musician-level" data-ref="level"></span></template>
+
+<template id="open-musician-tune">
+  <div class="score" data-ref="score"></div>
+  <div class="row">
+    <button class="p tg" data-l="▶ Écouter" data-ref="play">▶ Écouter</button>
+    <button data-ref="import"></button>
+    <button data-ref="learn">📚 À apprendre</button>
+    <button class="fit" data-ref="importInfo">ℹ️ Importer ses infos</button>
+  </div>
+  <div class="row" data-ref="grids">
+    <button class="fit" data-ref="showGrid"></button>
+    <button data-ref="importGrid"></button>
+  </div>
+  <p class="mut musician-composer" data-ref="composer"></p>
+  <p class="mut musician-story" data-ref="story"></p>
+</template>
+
+<template id="musician-selection">
+  <div id="musbar" data-ref="bar">
+    <b data-ref="count"></b>
+    <button data-ref="all"></button>
+    <button data-ref="none">Aucun</button>
+    <button class="p" data-ref="import"></button>
+    <button data-ref="learn">📚 À apprendre</button>
+    <button data-ref="quit">✕ Quitter</button>
+  </div>
+</template>
