@@ -1,0 +1,155 @@
+<!-- Gabarits de l'agenda du groupe : dates et sondages. -->
+
+<template id="agenda">
+  <div class="row">
+    <button class="sf" data-new-event="r">＋ Répétition</button>
+    <button class="sf" data-new-event="c">＋ Concert</button>
+  </div>
+  <div class="row agenda-poll-button">
+    <button id="bdpln" data-ref="newPoll">📊 Sondage de dates</button>
+  </div>
+  <div data-ref="polls"></div>
+  <div class="card agenda-review" data-ref="review">
+    <b>🔁 À revoir</b>
+    &#32;
+    <span class="mut band-small">
+      ·
+      <span>répétition du</span>
+      &#32;
+      <span data-ref="reviewDate"></span>
+    </span>
+    <div class="agenda-review-text" data-ref="reviewText"></div>
+  </div>
+  <div data-ref="upcoming"></div>
+  <div class="row" data-ref="pastTitle"><button data-ref="togglePast"></button></div>
+  <div data-ref="past"></div>
+</template>
+
+<template id="event">
+  <div class="card agenda-event" data-ref="card">
+    <div class="agenda-event-header">
+      <div class="band-grow">
+        <b data-ref="type"></b>
+        <div class="band-medium">
+          <span data-ref="date"></span>
+          <span data-ref="placeLine">
+            &#32;·&#32;
+            <span class="agenda-place" data-ref="place"></span>
+          </span>
+        </div>
+        <div class="mut band-medium agenda-info" data-ref="info"></div>
+        <div class="mut band-small agenda-answers" data-ref="answers"></div>
+      </div>
+      <button
+        class="agenda-small-button"
+        aria-label="Notes de répétition"
+        title="Notes de répétition"
+        data-ref="editNotes"
+      >
+        📝
+      </button>
+      <button class="agenda-small-button" aria-label="Modifier" title="Modifier" data-ref="edit">
+        ✏️
+      </button>
+    </div>
+    <div class="band-medium agenda-notes" data-ref="notes">
+      <div>
+        <b>
+          📝
+          <span>Travaillé</span>
+        </b>
+        &#32;
+        <span data-ref="worked"></span>
+      </div>
+      <div>
+        <b>
+          🔁
+          <span>À revoir</span>
+        </b>
+        &#32;
+        <span data-ref="toReview"></span>
+      </div>
+      <div class="mut band-small">
+        <span>notes de</span>
+        &#32;
+        <span translate="no" data-ref="notesAuthor"></span>
+      </div>
+    </div>
+    <div class="row agenda-my-answer" data-ref="myAnswer">
+      <button data-answer="1">✅ Je viens</button>
+      <button data-answer="0">❌ Absent</button>
+    </div>
+  </div>
+</template>
+
+<!-- Sondage de dates -->
+<template id="poll">
+  <div class="card agenda-poll">
+    <div class="agenda-poll-header">
+      <b class="band-grow">
+        📊
+        <span>Sondage</span>
+        <span data-ref="title"></span>
+      </b>
+      <button
+        class="agenda-small-button"
+        aria-label="Options du sondage"
+        title="Options du sondage"
+        data-ref="menu"
+      >
+        ⋯
+      </button>
+    </div>
+    <div class="mut band-small agenda-poll-help">
+      <span data-ref="proposedBy">
+        <span>proposé par</span>
+        &#32;
+        <span translate="no" data-ref="author"></span>
+        &#32;·&#32;
+      </span>
+      <span data-ref="help"></span>
+    </div>
+    <div data-ref="dates"></div>
+    <div class="mut band-small agenda-waiting" data-ref="waiting">
+      <span>Pas encore répondu :</span>
+      &#32;
+      <span translate="no" data-ref="waitingNames"></span>
+    </div>
+  </div>
+</template>
+
+<template id="poll-date">
+  <div class="agenda-poll-date">
+    <div class="agenda-poll-line">
+      <b data-ref="date"></b>
+      <span class="band-medium" data-ref="counts"></span>
+    </div>
+    <div class="row agenda-poll-answers" data-ref="answers">
+      <button data-answer="2">✅ Oui</button>
+      <button data-answer="1">🤔 Si besoin</button>
+      <button data-answer="0">❌ Non</button>
+    </div>
+    <div class="mut band-small agenda-answers" translate="no" data-ref="voters"></div>
+  </div>
+</template>
+
+<template id="finished-poll">
+  <div class="card agenda-finished-poll">
+    <span class="band-grow">
+      <b data-ref="type"></b>
+      <span data-ref="title"></span>
+      &#32;·&#32;
+      <span>date retenue</span>
+      &#32;
+      <b data-ref="date"></b>
+    </span>
+    <button
+      class="agenda-small-button"
+      aria-label="Retirer le sondage"
+      title="Retirer le sondage"
+      data-ref="remove"
+    >
+      ✕
+    </button>
+  </div>
+</template>

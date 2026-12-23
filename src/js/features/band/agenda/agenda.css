@@ -1,0 +1,169 @@
+/* Agenda du groupe : dates, notes de répétition, sondages */
+.agenda-poll-button {
+  margin-top: 0;
+}
+.agenda-small-button {
+  flex: none;
+  padding: 4px 9px;
+}
+
+.agenda-event,
+.agenda-review,
+.agenda-poll {
+  border-color: color-mix(in srgb, var(--rc) 34%, var(--bd));
+  background: color-mix(in srgb, var(--rc) 5%, var(--card));
+}
+
+.agenda-event {
+  --rc: #6b7cff;
+  padding: 8px 10px;
+}
+.agenda-event.is-concert {
+  --rc: var(--ac);
+}
+.agenda-event-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.agenda-place {
+  display: inline-block;
+}
+.agenda-info {
+  white-space: pre-wrap;
+}
+.agenda-answers {
+  margin-top: 3px;
+}
+.agenda-notes {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--soft);
+}
+.row.agenda-my-answer {
+  gap: 6px;
+  margin: 6px 0 0;
+}
+
+.agenda-review {
+  --rc: #e0a100;
+  padding: 8px 10px;
+}
+.agenda-review-text {
+  margin-top: 3px;
+}
+
+/* Sondages */
+.agenda-poll {
+  --rc: #6b7cff;
+  padding: 8px 10px;
+}
+.agenda-poll-header,
+.agenda-finished-poll {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.agenda-finished-poll {
+  padding: 8px 10px;
+  opacity: 0.85;
+}
+.agenda-poll-help {
+  margin: 2px 0 6px;
+}
+.agenda-poll-date {
+  padding: 6px 0;
+  border-top: 1px solid var(--bd);
+}
+.agenda-poll-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.agenda-poll-line b {
+  flex: 1 1 auto;
+  min-width: 120px;
+}
+.row.agenda-poll-answers {
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 4px 0 0;
+}
+.agenda-poll-answers > button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+.agenda-waiting {
+  padding-top: 5px;
+  border-top: 1px solid var(--bd);
+}
+
+/* Fenêtres */
+.agenda-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  color: var(--fg);
+  font-size: 16px;
+}
+/* iPhone : sans cela, date et heure débordent l'une sur l'autre */
+.row > label:has(.agenda-field) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+input.agenda-field {
+  appearance: none;
+}
+.agenda-type {
+  margin: 8px 0;
+}
+.agenda-poll-type {
+  margin: 0 0 8px;
+}
+.agenda-notes-event {
+  margin: -4px 0 8px;
+}
+.agenda-notes-help,
+.agenda-dates-title {
+  font-weight: 600;
+}
+.agenda-dates-title {
+  margin: 10px 0 4px;
+}
+.row.agenda-played-items {
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+.agenda-played-items > button {
+  flex: none;
+  padding: 5px 10px;
+}
+.row.agenda-proposed-date {
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+.agenda-proposed-date > button {
+  flex: none;
+}
+.agenda-period {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 6px;
+}
+.agenda-period .mut {
+  flex: none;
+}
+.agenda-proposed-date .agenda-day {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+.agenda-proposed-date .agenda-hour {
+  flex: 0 1 96px;
+  min-width: 0;
+}

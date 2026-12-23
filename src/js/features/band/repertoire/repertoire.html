@@ -1,0 +1,157 @@
+<!-- Gabarits du répertoire du groupe : sets, morceaux, morceaux en commun, choix de morceaux. -->
+
+<template id="repertoire">
+  <div class="seg" data-ref="parts">
+    <button data-part="u"><span>Sets</span></button>
+    <button data-part="m"><span>Morceaux</span></button>
+    <button data-part="c"><span>Chansons</span></button>
+    <button data-part="k"><span>En commun</span></button>
+  </div>
+</template>
+
+<!-- Sets -->
+<template id="set-list">
+  <div class="row">
+    <button class="p" id="rpns" data-ref="create">＋ Nouveau set</button>
+    <button class="sf" data-ref="fromSet">＋ Depuis une suite</button>
+  </div>
+  <p class="mut band-total" data-ref="total">
+    <span>Durée totale</span>
+    &#32;
+    <b data-ref="duration"></b>
+  </p>
+  <i data-ref="sets"></i>
+</template>
+
+<template id="band-set">
+  <div class="card band-set" data-ref="card">
+    <div class="band-set-text" translate="no">
+      <b data-ref="name"></b>
+      <div data-ref="titles"></div>
+      <small data-ref="details"><span class="band-set-rhythm" data-ref="rhythm"></span></small>
+    </div>
+    <button aria-label="Grille du set" title="Grille du set" data-ref="sheet">🎸</button>
+    <button
+      class="band-danger"
+      aria-label="Supprimer"
+      title="Mettre dans la corbeille du groupe"
+      data-ref="remove"
+    >
+      🗑
+    </button>
+  </div>
+</template>
+
+<!-- Morceaux -->
+<template id="tune-list">
+  <div class="row"><button class="p" data-ref="add">＋ Ajouter des morceaux</button></div>
+  <input
+    class="band-search"
+    placeholder="Rechercher un titre…"
+    aria-label="Rechercher un titre"
+    data-ref="search"
+  />
+  <i data-ref="tunes"></i>
+</template>
+
+<template id="band-tune">
+  <div class="card tc" data-ref="card">
+    <div class="tcr">
+      <button class="p tg tcp" data-l="▶" aria-label="Écouter" data-ref="play">▶</button>
+      <span class="tcp tcp0" data-ref="noScore">♪</span>
+      <div class="tcx">
+        <div class="tct" data-ref="title"></div>
+        <div class="tcm"><span class="tcc" translate="no" data-ref="composer"></span></div>
+        <div class="tcm" data-ref="details"></div>
+      </div>
+    </div>
+    <div class="row band-tune-actions">
+      <button data-ref="score">🎼 Partition</button>
+      <button data-ref="grid">🎸 Grille</button>
+      <button title="Copier dans mes morceaux" data-ref="copy">⬇ Copier chez moi</button>
+      <button
+        class="band-danger band-fixed"
+        aria-label="Supprimer"
+        title="Retirer du répertoire"
+        data-ref="remove"
+      >
+        🗑
+      </button>
+    </div>
+  </div>
+</template>
+
+<!-- Morceaux en commun -->
+<template id="common-tunes">
+  <div data-ref="screen"></div>
+</template>
+
+<template id="common-result">
+  <div class="card">
+    <b>Morceaux que vous connaissez</b>
+    <div class="band-musicians" data-ref="musicians"></div>
+    <select class="band-minimum" aria-label="Connus de" data-ref="minimum">
+      <option value="0">Connus de tous les musiciens choisis</option>
+      <option value="2">Connus d’au moins deux musiciens</option>
+    </select>
+    <p class="mut band-small band-hidden" data-ref="hidden">
+      <span translate="no" data-ref="hiddenNames"></span>
+      &#32;
+      <span>
+        : collection non visible. Pour la comparer, il faut la rendre visible dans Réglages → Mon
+        compte.
+      </span>
+    </p>
+  </div>
+  <p class="mut band-common-count" data-ref="count"></p>
+  <div data-ref="tunes"></div>
+</template>
+
+<template id="musician">
+  <button data-ref="button"></button>
+</template>
+
+<!-- Un morceau ou une suite à ajouter -->
+<template id="found-tune">
+  <div class="card tc" data-ref="card">
+    <div class="tcr">
+      <div class="tcx">
+        <div class="tct" data-ref="title"></div>
+        <div class="tcm">
+          <span data-ref="details"></span>
+          <span translate="no" data-ref="pseudos"></span>
+        </div>
+      </div>
+      <span class="mut band-small band-fixed" data-ref="present"></span>
+      <button class="sf band-fixed" data-ref="add">＋ Ajouter</button>
+    </div>
+  </div>
+</template>
+
+<template id="picker">
+  <div class="overlay sheet-backdrop band-dialog band-picker" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow" data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="seg band-picker-kinds" data-ref="kinds">
+        <button data-choice="t">Morceaux</button>
+        <button data-choice="s">Suites</button>
+      </div>
+      <div class="row">
+        <select class="band-grow" aria-label="Collection" data-ref="collection">
+          <option value="rt" data-ref="bandChoice">Répertoire du groupe</option>
+          <option value="me">Ma collection</option>
+        </select>
+      </div>
+      <input
+        class="band-search"
+        placeholder="Rechercher un titre…"
+        aria-label="Rechercher un titre"
+        data-ref="search"
+      />
+      <div class="band-picker-choices" data-ref="choices"></div>
+    </div>
+  </div>
+</template>

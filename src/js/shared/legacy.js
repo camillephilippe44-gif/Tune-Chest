@@ -9,7 +9,7 @@
 /* global RO, stats, srcOf, list, S, KEY, BPM, ctx, F, LANG, LV, HELP, HELP_EN, BDV, NMS, MUS,
    save, find, note, cfm, ask, norm, fixT, rk, first4, setName, pAbc, vAbc, shAgo, trN,
    play, stopA, setBpm, RAbc, trRender, trClick, nav, navGo, show, topScroll,
-   BDS, KS, spOk, zNm, bdDay, bdDs, isStand,
+   BDS, KS, spOk, zNm, isStand,
    gAll, gK, gPut, vNorm, vAddTo, autoCat, ctxSync,
    buildFull, restoreFull, saveFile, snapList, snapRestore, rEx, vAbo,
    sbF, cGet, cErr, meUid, isAdmin, avHtml, inboxCheck, openMine */
@@ -208,8 +208,17 @@ export const askText = (question, initialText) => ask(question, initialText);
 export const getLanguage = () => LANG;
 export const translate = (text) => trN(text);
 export const formatTimeAgo = (timestamp) => shAgo(new Date(timestamp).toISOString());
-export const formatLongDay = (day) => bdDay(day);
-export const formatShortDay = (day) => bdDs(day);
+/** Jour « 2026-12-25 » → « vendredi 25 décembre 2026 ». */
+export const formatLongDay = (day) =>
+  formatDay(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+/** Jour « 2026-12-25 » → « ven. 25 déc. ». */
+export const formatShortDay = (day) =>
+  formatDay(day, { weekday: "short", day: "numeric", month: "short" });
+function formatDay(day, options) {
+  const date = new Date(`${day}T12:00`);
+  if (Number.isNaN(date.getTime())) return day;
+  return date.toLocaleDateString(LANG === "en" ? "en-GB" : "fr-FR", options);
+}
 
 // Compte, serveur et musiciens
 export function isSignedIn() {

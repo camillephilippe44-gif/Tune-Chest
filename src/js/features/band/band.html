@@ -1,0 +1,270 @@
+<!-- Gabarits de l'espace Groupe : cadre, tâches, chansons, setlists, options et corbeille. -->
+
+<template id="message">
+  <p class="mut" data-ref="text"></p>
+</template>
+
+<template id="welcome">
+  <div class="card">
+    <b>👥 Groupe</b>
+    <p class="mut">
+      L’espace de ton groupe : l’agenda des répétitions et des concerts, une liste de tâches (qui
+      fait quoi), le répertoire (morceaux, sets, chansons) et les setlists du groupe. Invite les
+      autres musiciens : tout le monde voit et modifie la même chose.
+    </p>
+    <div class="row">
+      <input id="bdn" class="band-grow" placeholder="Nom du groupe" data-ref="name" />
+      <button class="p" id="bdc" data-ref="create">Créer le groupe</button>
+    </div>
+  </div>
+</template>
+
+<!-- En haut de chaque écran -->
+<template id="band-header">
+  <div class="card">
+    <div class="row band-header">
+      <i data-ref="photo"></i>
+      <select id="bdsel" class="band-choice" aria-label="Groupe" data-ref="choice"></select>
+      <b class="band-name" data-ref="name"></b>
+      <button aria-label="Options du groupe" title="Options du groupe" data-ref="options">⋯</button>
+    </div>
+    <div class="band-news" data-ref="news">
+      <div data-ref="latest"></div>
+      <button class="band-small-button" data-ref="bin"></button>
+    </div>
+  </div>
+</template>
+
+<template id="band-photo">
+  <img class="band-photo" alt="" data-ref="photo" />
+</template>
+<template id="band-photo-missing">
+  <span class="band-photo" data-ref="photo">👥</span>
+</template>
+<template id="photo-input">
+  <input type="file" accept="image/*" hidden data-ref="input" />
+</template>
+
+<template id="activity-line">
+  <div class="band-activity">
+    <span class="band-activity-text">
+      <span data-ref="icon"></span>
+      &#32;
+      <b translate="no" data-ref="author"></b>
+      &#32;
+      <span data-ref="sentence"></span>
+      <span data-ref="quotedName">
+        &#32;«
+        <span translate="no" class="notr" data-ref="name"></span>
+        »
+      </span>
+      &#32;
+      <span class="mut" data-ref="date"></span>
+    </span>
+    <button class="band-small-button" data-ref="restore">↩ Restaurer</button>
+  </div>
+</template>
+
+<!-- Tâches -->
+<template id="tasks">
+  <div class="card">
+    <div class="row task-first-row">
+      <input
+        id="bdtx"
+        class="band-grow task-text"
+        placeholder="Nouvelle tâche (ex. réserver la salle)"
+        data-ref="text"
+      />
+    </div>
+    <div class="row">
+      <select class="band-grow" aria-label="Pour qui" data-ref="person">
+        <option value="">Pour : tout le monde</option>
+      </select>
+      <input type="date" class="band-fixed" aria-label="Échéance" title="Échéance" data-ref="day" />
+      <button id="bdta" class="p band-fixed" data-ref="add">Ajouter</button>
+    </div>
+    <label class="task-filter" data-ref="onlyMine">
+      <input type="checkbox" data-ref="isOnlyMine" />
+      Seulement mes tâches
+    </label>
+  </div>
+  <div data-ref="toDo"></div>
+  <p class="mut task-done-title" data-ref="doneTitle"></p>
+  <div data-ref="done"></div>
+</template>
+
+<template id="task">
+  <div class="card band-line task" data-ref="row">
+    <input type="checkbox" aria-label="Faite" data-ref="isDone" />
+    <div class="band-line-text">
+      <div class="task-title" data-ref="text"></div>
+      <div class="mut band-small" data-ref="details">
+        <b class="task-person" data-ref="person"></b>
+      </div>
+    </div>
+    <button aria-label="Supprimer" title="Supprimer" data-ref="remove">🗑</button>
+  </div>
+</template>
+
+<!-- Chansons -->
+<template id="songs">
+  <div class="row">
+    <button class="p" id="bdsn" data-ref="create">＋ Nouvelle chanson</button>
+    <button id="bdsm" data-ref="copy">＋ Depuis mes chansons</button>
+  </div>
+  <i data-ref="songs"></i>
+</template>
+
+<template id="song-choice">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <b>Ajouter une de mes chansons</b>
+      <i data-ref="songs"></i>
+      <div class="row"><button data-close data-ref="cancel">Annuler</button></div>
+    </div>
+  </div>
+</template>
+
+<template id="song-to-copy">
+  <div class="row">
+    <button class="band-song-choice" data-ref="choose">
+      <span data-ref="title"></span>
+      &#32;
+      <span class="mut" data-ref="artist"></span>
+    </button>
+  </div>
+</template>
+
+<!-- Setlists -->
+<template id="setlists">
+  <div class="card">
+    <b>🎤 Setlists du groupe</b>
+    <p class="mut">
+      Choisis une de tes setlists : tous les membres du groupe reçoivent une invitation (💬
+      Messages) et la modifient avec toi.
+    </p>
+    <div class="row"><button data-ref="all">📋 Toutes mes setlists</button></div>
+    <div class="row" data-ref="sharing">
+      <select class="band-grow" aria-label="Setlist" data-ref="choice">
+        <option value="">Choisir une setlist…</option>
+      </select>
+      <button class="p band-fixed" data-ref="share">Partager</button>
+    </div>
+    <p class="mut" data-ref="inviteFirst">
+      Invite d’abord les musiciens du groupe (bouton en haut).
+    </p>
+  </div>
+  <i data-ref="setlists"></i>
+</template>
+
+<template id="shared-setlist">
+  <div class="card band-line">
+    <b class="band-line-text" data-ref="name"></b>
+    <button class="p" data-ref="open">Ouvrir</button>
+    <span class="mut band-small" data-ref="waiting">invitation dans 💬 Messages</span>
+    <button aria-label="Retirer de la liste" title="Retirer de la liste" data-ref="remove">
+      ✕
+    </button>
+  </div>
+</template>
+
+<!-- Options du groupe -->
+<template id="band-options">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <i data-ref="photo"></i>
+        <b class="band-name" data-ref="name"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="card band-members">
+        <div data-ref="shared">
+          <div class="band-members-title">Membres</div>
+          <div class="band-medium" data-ref="members">Groupe partagé</div>
+          <div class="mut band-small band-last-change" data-ref="lastChange">
+            <span>Dernière modification :</span>
+            &#32;
+            <span translate="no" data-ref="author"></span>
+            &#32;
+            <span data-ref="date"></span>
+          </div>
+        </div>
+        <div class="mut band-medium" data-ref="notShared">
+          Pour l’instant ce groupe n’est que sur ton téléphone. Ajoute des musiciens pour le
+          partager.
+        </div>
+      </div>
+      <div class="row">
+        <button class="p" data-ref="addMember">＋ Ajouter un musicien</button>
+      </div>
+      <div class="row" data-ref="management">
+        <button data-ref="manage">👥 Gérer les membres</button>
+      </div>
+      <div class="row">
+        <button data-ref="changePhoto"></button>
+        <button class="band-fixed" data-ref="removePhoto">Retirer</button>
+      </div>
+      <div class="row"><button data-ref="rename">✏️ Renommer le groupe</button></div>
+      <div class="row"><button data-ref="create">＋ Créer un autre groupe</button></div>
+      <div class="row" data-ref="deletion">
+        <button class="band-danger" data-ref="remove">🗑 Supprimer ce groupe</button>
+      </div>
+      <p class="mut band-small" data-ref="leaveNotice">
+        Pour quitter le groupe ou arrêter le partage : 👥 Gérer les membres.
+      </p>
+    </div>
+  </div>
+</template>
+
+<template id="band-member">
+  <span class="band-member">
+    <span data-ref="icon"></span>
+    &#32;
+    <span translate="no" data-ref="pseudo"></span>
+    <span class="mut" data-ref="invited">
+      &#32;⏳
+      <span>invité(e)</span>
+    </span>
+  </span>
+</template>
+
+<!-- Corbeille du groupe -->
+<template id="bin-dialog">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">🗑 Corbeille du groupe</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut band-small band-dialog-help">
+        Ce qu’un membre retire arrive ici, pour tout le groupe. Chacun peut le restaurer pendant 90
+        jours.
+      </p>
+      <div data-ref="items"></div>
+    </div>
+  </div>
+</template>
+
+<template id="bin-item">
+  <div class="card band-line">
+    <div class="band-line-text">
+      <b translate="no" data-ref="name"></b>
+      <div class="mut band-small">
+        <span>retiré par</span>
+        &#32;
+        <span translate="no" data-ref="author"></span>
+        &#32;·&#32;
+        <span data-ref="date"></span>
+      </div>
+    </div>
+    <button class="p" data-ref="restore">↩ Restaurer</button>
+    <button
+      class="band-danger"
+      aria-label="Supprimer pour de bon"
+      title="Supprimer pour de bon"
+      data-ref="remove"
+    >
+      ✕
+    </button>
+  </div>
+</template>

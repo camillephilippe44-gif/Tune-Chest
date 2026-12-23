@@ -1,0 +1,96 @@
+/* Répertoire du groupe */
+.band-total {
+  margin: 6px 2px;
+}
+
+/* Un set dans la liste */
+.band-set {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+  padding: 10px 12px;
+  border-color: color-mix(in srgb, var(--rc) 38%, var(--bd));
+  background: color-mix(in srgb, var(--rc) 9%, var(--card));
+  cursor: pointer;
+}
+.band-set > button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 18px;
+}
+.band-set-text {
+  flex: 1 1 0;
+  min-width: 0;
+  line-height: 1.35;
+}
+.band-set-text > b {
+  font-size: 16px;
+}
+.band-set-text > div {
+  font-size: var(--fs-m, 13.5px);
+}
+.band-set-text small {
+  display: block;
+  margin-top: 2px;
+  color: var(--mut);
+  font-size: var(--fs-s, 12.5px);
+}
+.band-set-rhythm {
+  margin-right: 7px;
+  color: color-mix(in srgb, var(--rc) 72%, var(--fg));
+  font-weight: 700;
+}
+
+.row.band-tune-actions {
+  gap: 6px;
+  margin: 6px 0 0;
+}
+
+/* Morceaux en commun */
+.band-musicians {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.band-musicians button {
+  flex: 1 1 auto;
+}
+.band-minimum {
+  width: 100%;
+}
+.band-hidden {
+  margin: 8px 0 0;
+}
+.band-common-count {
+  margin: 8px 2px;
+}
+
+/* Choix de morceaux : la liste défile sous la recherche */
+.band-picker .sheet {
+  display: flex;
+  flex-direction: column;
+  height: 88%;
+  padding: 14px 14px 0;
+  overflow: visible;
+  border-radius: 18px 18px 0 0;
+}
+.band-picker .band-dialog-header {
+  margin-bottom: 0;
+}
+.band-picker-kinds {
+  flex: none;
+  margin: 8px 0 4px;
+}
+.band-picker .band-search {
+  margin: 0;
+}
+.band-picker-choices {
+  flex: 1 1 auto;
+  margin: 8px 0 0;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+}

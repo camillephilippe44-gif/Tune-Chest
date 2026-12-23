@@ -1,0 +1,154 @@
+/** Espace Groupe : agenda, sondages, sets, morceaux en commun (src/js/features/band/). */
+import assert from "node:assert/strict";
+import test from "node:test";
+
+// Ce que les ponts lisent dans l'ancien code.
+Object.assign(globalThis, {
+  window: globalThis,
+  localStorage: { getItem: () => null, setItem() {} },
+  LANG: "fr",
+  CHPREF: null,
+  MEP: { p: "Alice" },
+  trN: (text) => text,
+  norm: (text) => text.toLowerCase(),
+  shTune: ({ title, rhythm, key }) => ({ id: "x", title, rhythm, key, grid: undefined }),
+  transChord: (chord, semitones) => `${chord}${semitones}`,
+  gFull: (grid) => Boolean(grid?.m?.some((bar) => bar?.length)),
+  ...Object.fromEntries(["DGT", "DGQ", "DGQG", "DGQS", "DGDB"].map((name) => [name, []])),
+});
+const band = "../../src/js/features/band";
+const { answerEvent, listAnswers, listEvents } = await import(`${band}/agenda/events.js`);
+const { cleanDates, countVotes, suggestNextDate, vote } = await import(`${band}/agenda/polls.js`);
+const { describeNotes, findLatestNotes } = await import(`${band}/agenda/notes.js`);
+const { convertArrangements } = await import(`${band}/repertoire/arrangements.js`);
+const { findCommonTunes } = await import(`${band}/repertoire/common.js`);
+const keys = await import(`${band}/repertoire/keys.js`);
+const sets = await import(`${band}/repertoire/sets.js`);
+
+const createBand = () => ({
+  rt: [
+    { id: "t1", title: "The Butterfly", rhythm: "slip jig", key: "E min" },
+    { id: "t2", title: "Drowsy Maggie", rhythm: "reel", key: "E dor", pk: ["D maj", "E dor"] },
+  ],
+  zs: [],
+  rs: [],
+  songs: [],
+});
+
+test("les dates à venir vont de la plus proche à la plus lointaine", () => {
+  const events = [{ d: "2026-03-01" }, { d: "2026-02-01", h: "21:00" }, { d: "2026-02-01" }];
+  const { upcoming, past } = listEvents(events, "2026-02-15");
+  assert.deepEqual(upcoming, [{ d: "2026-03-01" }]);
+  assert.deepEqual(past, [{ d: "2026-02-01", h: "21:00" }, { d: "2026-02-01" }]);
+});
+
+test("répondre deux fois la même chose retire la réponse", () => {
+  const event = {};
+  answerEvent(event, "Alice", 1);
+  answerEvent(event, "Bob", 0);
+  assert.deepEqual(listAnswers(event), { coming: ["Alice"], absent: ["Bob"] });
+  answerEvent(event, "Alice", 1);
+  assert.deepEqual(listAnswers(event).coming, []);
+});
+
+test("sondage : votes et meilleure date", () => {
+  const poll = {};
+  vote(poll, "Alice", "d1", 2);
+  vote(poll, "Bob", "d1", 1);
+  vote(poll, "Bob", "d2", 0);
+  assert.deepEqual(countVotes(poll, "d1"), { yes: ["Alice"], maybe: ["Bob"], no: [], score: 3 });
+  vote(poll, "Alice", "d1", 2);
+  assert.deepEqual(Object.keys(poll.v), ["Bob"]);
+});
+
+test("sondage : dates vides retirées, dernier jour gardé pour une résidence", () => {
+  const dates = [
+    { id: 1, d: "2026-07-01", h: "", d2: "2026-07-05" },
+    { id: 2, d: "", h: "20:00", d2: "" },
+  ];
+  assert.deepEqual(cleanDates(dates, "s"), [{ id: 1, d: "2026-07-01", d2: "2026-07-05" }]);
+  assert.deepEqual(cleanDates(dates, "r"), [{ id: 1, d: "2026-07-01" }]);
+  assert.equal(suggestNextDate({ d: "2026-12-28", h: "20:00" }).d, "2027-01-04");
+});
+
+test("notes : les éléments qui n'existent plus sont oubliés", () => {
+  const group = createBand();
+  const notes = { it: { "m:t1": "r", "m:parti": "r", "m:t2": "w" }, r: "le tempo" };
+  assert.equal(describeNotes(group, notes, "r"), "🎶 The Butterfly · le tempo");
+  const events = [{ d: "2026-01-01", nt: 1 }, { d: "2026-01-08", nt: 1 }, { d: "2026-01-09" }];
+  assert.equal(findLatestNotes(events, "2026-01-10").d, "2026-01-08");
+});
+
+test("tonalités et durées", () => {
+  assert.equal(keys.shortenKeys("D maj / B min"), "D / Bm");
+  assert.equal(keys.joinKeys(["D maj", "?", "D maj", undefined]), "D maj");
+  assert.equal(keys.formatDuration(245), "4:05");
+  assert.equal(keys.formatDuration(0), "");
+  assert.equal(keys.toSeconds("4", "75"), 299);
+});
+
+test("rythme d'un set : celui de ses morceaux, ou medley", () => {
+  const group = createBand();
+  const set = { it: [{ id: 1, tid: "t2" }] };
+  assert.equal(sets.getSetRhythm(group, set), "reel");
+  assert.equal(sets.describeSetKeys(group, set), "E dor / D");
+  set.it.push({ id: 2, ti: "Sans partition", rh: "single reel" });
+  assert.equal(sets.getSetRhythm(group, set), "reel");
+  set.it.push({ id: 3, tid: "t1" });
+  assert.equal(sets.getSetRhythm(group, set), "medley");
+  assert.equal(sets.getSetRhythm(group, { ...set, rh: "jig" }), "jig");
+  assert.equal(sets.getSetRhythm(group, {}), "?");
+});
+
+test("un morceau retiré du répertoire reste dans les sets, avec son titre", () => {
+  const group = createBand();
+  group.zs.push({ it: [{ id: 1, tid: "t1" }] });
+  sets.detachTune(group, group.rt[0]);
+  assert.deepEqual(group.zs[0].it, [{ id: 1, ti: "The Butterfly", key: "E min", rh: "slip jig" }]);
+});
+
+test("un titre déjà au répertoire n'est pas ajouté deux fois", () => {
+  const group = createBand();
+  assert.equal(sets.addBandTune(group, { title: "the butterfly" }).id, "t1");
+  const added = sets.addBandTune(group, { title: "Cooley's" });
+  assert.deepEqual([group.rt.length, added.by, "grid" in added], [3, "Alice", false]);
+});
+
+test("morceaux en commun : les plus connus d'abord, avec une partition si possible", () => {
+  const tune = (title, abc) => ({ title, abc });
+  const musicians = [
+    { pseudo: "Alice", tunes: [tune("B"), tune("A")] },
+    { pseudo: "Bob", tunes: [tune("A", "X:1"), tune("B"), tune("C")] },
+    { pseudo: "Chloé", tunes: [tune("B")] },
+  ];
+  const found = findCommonTunes(musicians, 2, ({ title }) => title);
+  assert.deepEqual(
+    found.map(({ tune: { title }, pseudos }) => `${title} ${pseudos.length}`),
+    ["B 3", "A 2"],
+  );
+  assert.equal(found[1].tune.abc, "X:1");
+});
+
+test("une ancienne suite arrangée devient un set, une seule fois", () => {
+  const group = createBand();
+  const grid = { m: [["Em"], []], capo: 2, rep: [3] };
+  group.rs.push({
+    id: "9",
+    name: "Suite",
+    st: [
+      { id: "a", k: "i", b: 4 },
+      { id: "b", k: "t", tid: "t1", grid },
+      { id: "c", k: "t", tid: "t1", grid, nt: "plus vite" },
+    ],
+  });
+  assert.equal(convertArrangements(group), 1);
+  assert.equal(convertArrangements(group), 0);
+  const [set] = group.zs;
+  assert.equal(set.id, "z9");
+  assert.deepEqual(set.it, [{ id: "zb", tid: "t1", ti: "The Butterfly" }]);
+  assert.equal(set.nt, "Intro (4 mes.) → The Butterfly ×2\nThe Butterfly · tour 2 : plus vite");
+  assert.deepEqual(set.g.e, [
+    { id: "zhb", k: "h", tx: "The Butterfly · tour 1" },
+    { id: "zs0b", k: "s", m: [["Em-2"], ["%"]], rp: 3 },
+  ]);
+});

@@ -51,6 +51,7 @@ if(r===undefined){r=core;const c=core.match(/^(.*?)( \(\d+\))$/);if(c&&trEx(c[1]
 else{let hit=false;for(const[re,e]of EP){const m=core.match(re);if(m){r=e.replace(/\$(\d)/g,(_,n)=>{const v=m[+n]||"",t=trEx(v.trim());return t!==undefined?v.replace(v.trim(),t):v});hit=true;break}}if(hit)for(const[re,rep]of REX)r=r.replace(re,rep);
 if(!hit){for(const[re,rep]of REX)r=r.replace(re,rep);if(frLike.test(r))for(const k of ESUB)if(r.includes(k))r=r.split(k).join(EN2[k])}}}
 if(TRC.size>6000)TRC.clear();TRC.set(core,r);return r}
+const trN=x=>LANG==="en"?trNode(x):x;
 function trNode(s){const t=String(s).replace(/[  ]/g," "),m=t.match(/^(\s*)([\s\S]*?)(\s*)$/);if(!m[2])return s;const core=m[2].replace(/\s+/g," "),r=trCore(core);return r===core?s:m[1]+r+m[3]}
 const TRSKIP="textarea,script,style,svg,[translate=no],.abctv,[contenteditable=true],.notr";
 function trEl(e){for(const a of["placeholder","title","aria-label","label"]){const p=e.getAttribute&&e.getAttribute(a);if(p){const v=trNode(p);if(v!==p)e.setAttribute(a,v)}}}

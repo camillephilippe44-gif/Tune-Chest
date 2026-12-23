@@ -1,0 +1,162 @@
+<!-- Gabarits de la page d'un set du groupe. -->
+
+<template id="set-page">
+  <div class="band-set-bar">
+    <button data-ref="back">‹ Sets</button>
+    <span class="band-grow"></span>
+    <button aria-label="Options du set" title="Options du set" data-ref="options">⋯</button>
+  </div>
+  <div class="card band-set-main" data-ref="main">
+    <input class="band-set-name" aria-label="Nom du set" translate="no" data-ref="name" />
+    <div data-ref="tunes"></div>
+    <div class="row band-new-tune">
+      <input
+        class="band-new-title"
+        placeholder="Titre d’un morceau…"
+        aria-label="Titre d’un morceau"
+        data-ref="newTitle"
+      />
+      <button
+        class="band-fixed"
+        aria-label="Ajouter ce titre"
+        title="Ajouter ce titre"
+        data-ref="addTitle"
+      >
+        ＋
+      </button>
+    </div>
+    <button class="sf band-wide" data-ref="choose">🔗 Choisir dans nos collections</button>
+  </div>
+
+  <div class="card band-set-details">
+    <label>
+      <span>Rythme</span>
+      <select data-ref="rhythm">
+        <option value="" data-ref="automatic">Auto</option>
+      </select>
+    </label>
+    <label>
+      <span>Durée</span>
+      <span class="band-duration">
+        <input
+          type="number"
+          inputmode="numeric"
+          min="0"
+          max="99"
+          placeholder="min"
+          aria-label="Minutes"
+          data-ref="minutes"
+        />
+        <b>:</b>
+        <input
+          type="number"
+          inputmode="numeric"
+          min="0"
+          max="59"
+          placeholder="s"
+          aria-label="Secondes"
+          data-ref="seconds"
+        />
+      </span>
+    </label>
+    <label class="band-instruments">
+      <span>Instruments</span>
+      <input placeholder="ex. flûte, guitare DADGAD, bodhrán" data-ref="instruments" />
+    </label>
+  </div>
+
+  <div class="card">
+    <div class="band-set-bar">
+      <b class="band-grow">🎸 Grille</b>
+      <button data-ref="editSheet">✏️ Modifier</button>
+    </div>
+    <div
+      class="band-sheet-preview"
+      role="button"
+      tabindex="0"
+      aria-label="Afficher la grille en grand"
+      data-ref="sheet"
+    ></div>
+    <button class="p band-wide band-write-sheet" data-ref="writeSheet">＋ Écrire la grille</button>
+  </div>
+
+  <div class="card">
+    <b>🔗 Liens et enregistrements</b>
+    <div data-ref="recordings"></div>
+    <div class="band-recording">
+      <input
+        type="url"
+        inputmode="url"
+        placeholder="Coller un lien : Google Drive, YouTube, Apple Music…"
+        aria-label="Lien de l’enregistrement"
+        autocapitalize="off"
+        autocorrect="off"
+        autocomplete="off"
+        data-ref="newLink"
+      />
+      <button
+        aria-label="Ajouter l’enregistrement"
+        title="Ajouter l’enregistrement"
+        data-ref="addLink"
+      >
+        ＋
+      </button>
+    </div>
+    <div class="mut band-link-message" role="status" data-ref="linkMessage"></div>
+    <i data-ref="attachments"></i>
+  </div>
+
+  <div class="card">
+    <b>📝 Notes</b>
+    <textarea
+      class="band-notes"
+      rows="4"
+      placeholder="Rappels d’arrangement : qui commence, nuances, fin…"
+      data-ref="notes"
+    ></textarea>
+  </div>
+</template>
+
+<template id="set-tune">
+  <div class="band-set-tune" data-ref="row">
+    <div class="band-set-tune-line">
+      <button class="band-set-tune-title" translate="no" data-ref="title"></button>
+      <button aria-label="Monter" title="Monter" data-ref="up">↑</button>
+      <button aria-label="Retirer du set" title="Retirer du set" data-ref="remove">✕</button>
+    </div>
+    <div class="band-set-tune-details">
+      <span class="band-tune-rhythm" data-ref="rhythm"></span>
+      <select aria-label="Rythme du morceau" data-ref="rhythmChoice">
+        <option value="">Rythme…</option>
+      </select>
+      <span class="band-keys" data-ref="keys"></span>
+      <button aria-label="Ajouter une tonalité" title="Ajouter une tonalité" data-ref="addKey">
+        ＋
+      </button>
+    </div>
+  </div>
+</template>
+
+<template id="set-key">
+  <input
+    aria-label="Tonalité"
+    autocapitalize="characters"
+    autocomplete="off"
+    translate="no"
+    data-ref="key"
+  />
+</template>
+
+<template id="recording">
+  <div class="band-recording">
+    <button class="sf" aria-label="Ouvrir" title="Ouvrir" data-ref="open"></button>
+    <input aria-label="Nom de l’enregistrement" autocomplete="off" translate="no" data-ref="name" />
+    <button
+      aria-label="Retirer l’enregistrement"
+      title="Retirer l’enregistrement"
+      data-ref="remove"
+    >
+      ✕
+    </button>
+  </div>
+</template>

@@ -1,0 +1,104 @@
+/**
+ * Sets du groupe : `{ id, name, it: morceaux, rh: rythme choisi, du: durée en secondes,
+ * ins: instruments, nt: note, au: enregistrements, g: grille libre, by }`.
+ *
+ * Un morceau d'un set : `{ id, tid: morceau du répertoire, ti: titre, key, rh }`.
+ */
+import { createRandomId } from "../../../shared/ids.js";
+import { copyTuneForSharing, getMyPseudo } from "../../../shared/legacy-sharing.js";
+import { normalizeTitle, translate } from "../../../shared/legacy.js";
+import { joinKeys, shortenKeys } from "./keys.js";
+
+export const UNKNOWN = "?";
+export const MEDLEY = "medley";
+
+export const findBandTune = (band, id) => band.rt.find((tune) => tune.id === id);
+
+/** Ajoute un morceau au répertoire du groupe, ou rend celui qui a déjà ce titre. */
+export function addBandTune(band, tune) {
+  const title = normalizeTitle(tune.title);
+  const known = band.rt.find((other) => normalizeTitle(other.title) === title);
+  if (known) return known;
+  const { grid, ...copy } = copyTuneForSharing(tune);
+  const author = getMyPseudo();
+  const added = { ...copy, id: createRandomId("gt"), ...(grid && { grid }) };
+  if (author) added.by = author;
+  band.rt.push(added);
+  return added;
+}
+
+/** Morceau à mettre dans un set. */
+export const toSetItem = ({ id, title }) => ({ id: createRandomId("zi"), tid: id, ti: title });
+
+/** `addSet(band)` crée un set vide ; `name` et `items` sont facultatifs. */
+export function addSet(band, name = "", items = []) {
+  const author = getMyPseudo();
+  const set = { id: createRandomId("gz"), name, it: items, ...(author && { by: author }) };
+  band.zs.push(set);
+  return set;
+}
+
+/** Morceaux d'un set, avec ce que dit le répertoire : `{ item, tune, title, ownKey, … }`. */
+export function describeSetItems(band, set) {
+  return (set.it || []).map((item) => {
+    const tune = item.tid && findBandTune(band, item.tid);
+    const ownRhythm = tune?.rhythm && tune.rhythm !== UNKNOWN ? tune.rhythm : "";
+    const ownKey = tune ? joinKeys([tune.key, ...(tune.pk || [])]) : "";
+    return {
+      item,
+      tune,
+      title: tune ? tune.title : item.ti || "",
+      ownKey,
+      ownRhythm,
+      key: item.key || ownKey,
+      rhythm: ownRhythm || item.rh || "",
+    };
+  });
+}
+
+export const listSetTitles = (band, set) =>
+  describeSetItems(band, set)
+    .map(({ title }) => title)
+    .join(" / ");
+
+export const getSetName = (band, set) =>
+  set.name || listSetTitles(band, set) || translate("Set sans nom");
+
+/** Rythme du set : celui choisi à la main, sinon celui de ses morceaux. */
+export function getSetRhythm(band, set) {
+  if (set.rh) return set.rh;
+  const rhythms = describeSetItems(band, set).map(({ rhythm }) => rhythm);
+  return combineRhythms(rhythms.filter((rhythm) => rhythm && rhythm !== UNKNOWN));
+}
+
+function combineRhythms(rhythms) {
+  const distinct = [...new Set(rhythms)];
+  if (distinct.length === 2 && distinct.includes("reel") && distinct.includes("single reel")) {
+    return "reel";
+  }
+  if (distinct.length > 1) return MEDLEY;
+  return distinct[0] || UNKNOWN;
+}
+
+/** Tonalités du set, comme « D → G → Em ». */
+export const describeSetKeys = (band, set) =>
+  describeSetItems(band, set)
+    .map(({ key }) => shortenKeys(key))
+    .filter((key, index, keys) => key && key !== keys[index - 1])
+    .join(" → ");
+
+export const hasSheet = (set) => Boolean(set.g?.e?.length);
+
+export const isEmptySet = (set) =>
+  !set.name && !set.it?.length && !set.nt && !set.au?.length && !hasSheet(set);
+
+/** Un morceau quitte le répertoire : les sets gardent son titre, sa tonalité et son rythme. */
+export function detachTune(band, tune) {
+  const items = band.zs.flatMap((set) => set.it || []).filter(({ tid }) => tid === tune.id);
+  for (const item of items) {
+    item.ti = tune.title;
+    if (!item.key && tune.key !== UNKNOWN) item.key = tune.key;
+    item.rh = tune.rhythm;
+    delete item.tid;
+  }
+}

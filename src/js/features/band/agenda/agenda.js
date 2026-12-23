@@ -1,0 +1,55 @@
+/** Agenda du groupe : répétitions, concerts, sondages de dates. */
+import { getCurrentDay, listEvents } from "./events.js";
+import { createEventCard } from "./event-card.js";
+import { openEventEditor } from "./event-editor.js";
+import { describeNotes, findLatestNotes, TO_REVIEW } from "./notes.js";
+import { createPollCard } from "./poll-card.js";
+import { openPollEditor } from "./poll-editor.js";
+import { formatShortDay } from "../../../shared/legacy.js";
+import { updateView, view } from "../store.js";
+import { createMessage, render } from "../templates.js";
+
+const NOTHING_PLANNED = "Rien de prévu. Ajoute la prochaine répétition ou le prochain concert.";
+
+export function createAgenda(band, refresh) {
+  const { content, refs } = render("agenda");
+  for (const button of content.querySelectorAll("[data-new-event]")) {
+    const type = button.dataset.newEvent;
+    button.addEventListener("click", () => openEventEditor(band, null, type, refresh));
+  }
+  refs.newPoll.addEventListener("click", () => openPollEditor(band, refresh));
+  const openPollsFirst = (a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0);
+  const polls = [...band.polls].sort(openPollsFirst);
+  refs.polls.append(...polls.map((poll) => createPollCard(band, poll, refresh)));
+
+  const today = getCurrentDay();
+  showWhatToReview(refs, band, today);
+  const { upcoming, past } = listEvents(band.ev, today);
+  const toCard = (event) => createEventCard(band, event, refresh);
+  refs.upcoming.append(
+    ...(upcoming.length ? upcoming.map(toCard) : [createMessage(NOTHING_PLANNED)]),
+  );
+  if (past.length) {
+    refs.togglePast.textContent = view.past
+      ? "Masquer les dates passées"
+      : `Voir les dates passées (${past.length})`;
+    refs.togglePast.addEventListener("click", () => {
+      updateView({ past: view.past ? 0 : 1 });
+      refresh();
+    });
+  } else refs.pastTitle.remove();
+  if (view.past) refs.past.append(...past.map(toCard));
+  return content;
+}
+
+/** Rappel : ce qui était à revoir après la dernière répétition. */
+function showWhatToReview(refs, band, today) {
+  const event = findLatestNotes(band.ev, today);
+  const text = event && describeNotes(band, event.nt, TO_REVIEW);
+  if (!text) {
+    refs.review.remove();
+    return;
+  }
+  refs.reviewDate.textContent = formatShortDay(event.d);
+  refs.reviewText.textContent = text;
+}

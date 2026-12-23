@@ -1,0 +1,175 @@
+/* Espace Groupe : cadre, tâches, chansons, setlists et fenêtres */
+
+/* Tailles et places communes à ses écrans */
+.band-small {
+  font-size: var(--fs-s, 12.5px);
+}
+.band-medium {
+  font-size: var(--fs-m, 13.5px);
+}
+.row > .band-grow,
+.band-grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.row > .band-fixed,
+.band-fixed {
+  flex: none;
+}
+.band-wide {
+  width: 100%;
+}
+.band-danger {
+  color: var(--danger);
+}
+.band-search {
+  width: 100%;
+  margin: 4px 0;
+}
+
+/* En haut de chaque écran : photo, nom du groupe, dernières nouvelles */
+.row.band-header {
+  align-items: center;
+  margin: 0;
+}
+.row > .band-choice {
+  flex: 1 1 auto;
+  font-weight: 700;
+}
+.row > .band-name {
+  flex: 1 1 auto;
+  font-size: var(--fs-l, 17px);
+}
+.band-header > button {
+  flex: none;
+}
+.row > .band-photo {
+  --size: 36px;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--soft);
+  font-size: calc(var(--size) / 2);
+  object-fit: cover;
+}
+.row > .band-photo.is-large {
+  --size: 44px;
+}
+.band-news {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--bd);
+  font-size: var(--fs-s, 12.5px);
+}
+.band-activity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+}
+.band-activity-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.band-small-button {
+  flex: none;
+  padding: 2px 9px;
+  font-size: var(--fs-s, 12.5px);
+}
+.band-news .mut {
+  font-size: inherit;
+}
+.band-news > .band-small-button {
+  margin-top: 4px;
+}
+
+/* Carte d'une ligne : texte à gauche, boutons à droite */
+.band-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+}
+.band-line-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.band-line > button {
+  flex: none;
+}
+.band-line > button:not(.p) {
+  padding: 4px 9px;
+}
+.band-line > .mut {
+  flex: none;
+}
+
+/* Tâches */
+.task-first-row {
+  margin: 0;
+}
+.task-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.task {
+  padding: 7px 10px;
+}
+.task.is-done {
+  opacity: 0.6;
+}
+.task.is-done .task-title {
+  text-decoration: line-through;
+}
+.task-person {
+  color: var(--play);
+}
+.task-done-title {
+  margin: 10px 0 2px;
+}
+.band-song-choice {
+  text-align: left;
+}
+
+/* Fenêtres du groupe */
+.band-dialog {
+  z-index: 90;
+  padding-top: var(--st);
+}
+.band-dialog .sheet {
+  max-width: 560px;
+  max-height: 92%;
+  padding: 14px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+  border-radius: 14px 14px 0 0;
+}
+.row.band-dialog-header {
+  align-items: center;
+  gap: 10px;
+  margin-top: 0;
+}
+.band-dialog-header > .xb {
+  flex: none;
+}
+.band-dialog-help {
+  margin: 0 0 8px;
+}
+.band-members {
+  margin: 8px 0;
+  padding: 8px 10px;
+}
+.band-members-title {
+  margin-bottom: 2px;
+  font-weight: 600;
+}
+.band-member {
+  white-space: nowrap;
+}
+.band-last-change {
+  margin-top: 4px;
+}

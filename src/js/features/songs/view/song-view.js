@@ -4,12 +4,11 @@ import { stopPlayback } from "../../../shared/legacy.js";
 import {
   createSongAttachments,
   enablePinchZoom,
-  getLinkIcon,
-  getSiteName,
   keepScreenOn,
   openLink,
   openSongGrid,
 } from "../../../shared/legacy-songs.js";
+import { describeLink, getLinkIcon } from "../../../shared/links.js";
 import { createChordControls } from "../chord-controls.js";
 import { describeSong, getLinks } from "../library.js";
 import { createLyrics } from "../lyrics-view.js";
@@ -110,7 +109,7 @@ export function openSongView(song) {
     if (!links.length) refs.links.remove();
     for (const { u: url, n: name } of links) {
       const button = document.createElement("button");
-      button.textContent = `${getLinkIcon(url)} ${name || getSiteName(url) || "Lien"}`;
+      button.textContent = `${getLinkIcon(url)} ${name || describeLink(url)?.site || "Lien"}`;
       button.addEventListener("click", () => openLink(url, name || song.title));
       refs.links.append(button);
     }

@@ -1,0 +1,138 @@
+<!-- Fenêtres de l'agenda : une date, les notes de répétition, un sondage. -->
+
+<template id="event-editor">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <b data-ref="heading"></b>
+      <div class="seg agenda-type" data-ref="type">
+        <button data-choice="r">🎶 Répétition</button>
+        <button data-choice="c">🎤 Concert</button>
+      </div>
+      <label class="mut">
+        Titre (facultatif)
+        <input class="agenda-field" data-ref="title" />
+      </label>
+      <div class="row">
+        <label class="mut">
+          Date
+          <input type="date" class="agenda-field" data-ref="day" />
+        </label>
+        <label class="mut">
+          Heure
+          <input type="time" class="agenda-field" data-ref="hour" />
+        </label>
+      </div>
+      <label class="mut">
+        Lieu
+        <input class="agenda-field" data-ref="place" />
+      </label>
+      <label class="mut">
+        Infos (adresse, matériel, programme…)
+        <textarea class="agenda-field" rows="3" data-ref="info"></textarea>
+      </label>
+      <div class="row">
+        <button class="p" data-ref="save">Enregistrer</button>
+        <button
+          class="band-danger band-fixed"
+          aria-label="Supprimer"
+          title="Supprimer"
+          data-ref="remove"
+        >
+          🗑
+        </button>
+        <button class="band-fixed" data-close data-ref="cancel">Annuler</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="notes-dialog">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">📝 Notes de répétition</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="mut agenda-notes-event" data-ref="event"></div>
+      <div class="mut band-small agenda-notes-help" data-ref="itemsHelp">
+        Touche une fois : travaillé ✓, deux fois : à revoir 🔁
+      </div>
+      <div class="row agenda-played-items" data-ref="items"></div>
+      <label class="mut">
+        Ce qu’on a travaillé
+        <textarea class="agenda-field" rows="3" data-ref="worked"></textarea>
+      </label>
+      <label class="mut">
+        À revoir pour la prochaine fois
+        <textarea class="agenda-field" rows="3" data-ref="toReview"></textarea>
+      </label>
+      <div class="row">
+        <button class="p" data-ref="save">Enregistrer</button>
+        <button
+          class="band-danger band-fixed"
+          aria-label="Effacer les notes"
+          title="Effacer les notes"
+          data-ref="remove"
+        >
+          🗑
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="played-item">
+  <button class="agenda-played-item" translate="no" data-ref="button"></button>
+</template>
+
+<template id="poll-editor">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">📊 Sondage de dates</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut band-small band-dialog-help">
+        Propose plusieurs dates : chaque membre répond ✅ Oui, 🤔 Si besoin ou ❌ Non, et la
+        meilleure date ressort avec ⭐.
+      </p>
+      <div class="seg agenda-poll-type" data-ref="type">
+        <button data-choice="r">🎶 Répétition</button>
+        <button data-choice="s">🏕 Résidence</button>
+        <button data-choice="c">🎤 Concert</button>
+        <button data-choice="a">📌 Autre</button>
+      </div>
+      <label class="mut">
+        Titre (facultatif)
+        <input
+          class="agenda-field"
+          placeholder="ex. Résidence d’été, répé avant le concert"
+          data-ref="title"
+        />
+      </label>
+      <div class="mut agenda-dates-title">Dates proposées</div>
+      <div data-ref="dates"></div>
+      <div class="row"><button data-ref="addDate">＋ Une autre date</button></div>
+      <div class="row"><button class="p" data-ref="create">Créer le sondage</button></div>
+    </div>
+  </div>
+</template>
+
+<template id="proposed-date">
+  <div class="row agenda-proposed-date">
+    <input type="date" class="agenda-day" aria-label="Date" data-ref="day" />
+    <input type="time" class="agenda-hour" aria-label="Heure" data-ref="hour" />
+    <span class="agenda-period" data-ref="period">
+      <span class="mut">→</span>
+      <input type="date" class="agenda-day" aria-label="Jusqu’au" data-ref="lastDay" />
+    </span>
+    <button
+      class="agenda-small-button"
+      aria-label="Enlever cette date"
+      title="Enlever cette date"
+      data-ref="remove"
+    >
+      ✕
+    </button>
+  </div>
+</template>

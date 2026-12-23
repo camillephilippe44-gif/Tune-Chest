@@ -1,0 +1,42 @@
+<!-- Lecteur d'un lien, posé en bas de l'écran. -->
+
+<template id="link-player">
+  <div id="zply" class="link-player" role="region" aria-label="Lecteur" data-ref="panel">
+    <div class="link-player-header">
+      <b translate="no" data-ref="name"></b>
+      <a target="_blank" rel="noopener" data-ref="link">Ouvrir le lien ↗</a>
+      <button aria-label="Fermer le lecteur" title="Fermer le lecteur" data-ref="close">✕</button>
+    </div>
+    <i data-ref="player"></i>
+    <label class="link-player-import" data-ref="importing">
+      🎚
+      <span data-ref="importLabel">Lire dans le lecteur ReelMate (vitesse, boucle A-B)</span>
+      <input type="file" hidden data-ref="file" />
+    </label>
+    <details class="mut" data-ref="driveHelp">
+      <summary>Rien ne se lance ?</summary>
+      Dans Google Drive, le fichier doit être partagé avec « Tous les utilisateurs disposant du lien
+      ».
+    </details>
+    <p class="mut" hidden data-ref="error"></p>
+  </div>
+</template>
+
+<template id="audio">
+  <audio controls autoplay playsinline data-ref="audio"></audio>
+</template>
+
+<template id="drive-frame">
+  <div class="link-player-drive">
+    <iframe title="Lecteur" allow="autoplay; encrypted-media; fullscreen" data-ref="frame"></iframe>
+  </div>
+</template>
+
+<template id="site-frame">
+  <iframe
+    class="link-player-site"
+    title="Lecteur"
+    allow="autoplay; encrypted-media; fullscreen"
+    data-ref="frame"
+  ></iframe>
+</template>

@@ -1,6 +1,7 @@
 /** Liens d'une chanson : en ouvrir un, le nommer, en ajouter, en retirer. */
 import { saveData, translate } from "../../shared/legacy.js";
-import { getLinkIcon, getSiteName, isLink, openLink } from "../../shared/legacy-songs.js";
+import { openLink } from "../../shared/legacy-songs.js";
+import { describeLink, getLinkIcon } from "../../shared/links.js";
 import { getLinks } from "./library.js";
 import { render } from "./templates.js";
 
@@ -25,7 +26,7 @@ function createLink(link, song, links, redraw) {
   refs.open.textContent = getLinkIcon(link.u);
   refs.open.addEventListener("click", () => openLink(link.u, link.n || song.title));
   refs.name.value = link.n || "";
-  refs.name.placeholder = getSiteName(link.u) ?? link.u;
+  refs.name.placeholder = describeLink(link.u)?.site ?? link.u;
   refs.name.addEventListener("input", () => {
     const name = refs.name.value.trim();
     if (name) link.n = name;
@@ -59,7 +60,7 @@ function createNewLink(song, links, redraw) {
       return;
     }
     const url = /^https?:/i.test(address) ? address : `https://${address}`;
-    if (!isLink(url)) {
+    if (!describeLink(url)) {
       refs.problem.textContent = translate(
         "Ce n’est pas un lien valable : copie l’adresse complète.",
       );

@@ -1,0 +1,16 @@
+/** Gabarits de l'espace Groupe, et les petits morceaux communs à plusieurs écrans. */
+import { loadTemplates } from "../../shared/dom.js";
+import agenda from "./agenda/agenda.html";
+import agendaDialogs from "./agenda/dialogs.html";
+import screens from "./band.html";
+import repertoire from "./repertoire/repertoire.html";
+import setPage from "./set-page/set-page.html";
+
+export const render = loadTemplates(screens + agenda + agendaDialogs + repertoire + setPage);
+
+/** Message quand une liste est vide, ou pendant un chargement. */
+export function createMessage(text) {
+  const { content, refs } = render("message");
+  refs.text.textContent = text;
+  return content;
+}

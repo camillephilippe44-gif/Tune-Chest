@@ -55,6 +55,14 @@ export function setCssVariables(element, variables) {
   element.setAttribute("style", declarations.join(";"));
 }
 
+/** Change certaines variables CSS et garde les autres ; une valeur vide retire la variable. */
+export function updateCssVariables({ style }, variables) {
+  for (const [name, value] of Object.entries(variables)) {
+    if (value) style.setProperty(name, value);
+    else style.removeProperty(name);
+  }
+}
+
 /**
  * Ouvre une fenêtre ; toucher le fond la ferme. Rend la fonction qui la ferme.
  * `onClose` est appelée à chaque fermeture.

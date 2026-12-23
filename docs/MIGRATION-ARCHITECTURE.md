@@ -7,7 +7,7 @@
 > | **A** | Une branche par version, publication par GitHub Actions | le site est publié depuis `beta` et `main` |
 > | **B** | Compilation (esbuild) : compression et *source maps* | fait le 22/12/2026 (6.9 β26) |
 > | **C** | Écran pilote : `random/` (Aléatoire), réécrit selon l'ADR 0007 | fait le 22/12/2026 (6.9 β26, `tc-v606`), modèle validé : ADR 0007 acceptée |
-> | **D** | Les autres écrans, un par un, du plus petit au plus gros (`scores/editor.js` et `grids/editor.js` à la fin) | aucun `.js` de `features/` ne contient de HTML ni de style. Faits : `trash/`, `search/`, `review/` (22/12/2026, 6.9 β27) ; `backup/`, `import/`, `help/`, `install/`, `friends/` (22/12/2026, 6.9 β28) ; `teach/`, `setlists/`, `tools/` (22/12/2026, 6.9 β30) ; `add/`, `settings/`, `admin/` (22/12/2026, 6.9 β31) ; `diagrams/`, `catalog/` (23/12/2026, 6.9 β33), `sets/` (23/12/2026, 6.9 β34), `songs/` (23/12/2026, 6.9 β35) |
+> | **D** | Les autres écrans, un par un, du plus petit au plus gros (`scores/editor.js` et `grids/editor.js` à la fin) | aucun `.js` de `features/` ne contient de HTML ni de style. Faits : `trash/`, `search/`, `review/` (22/12/2026, 6.9 β27) ; `backup/`, `import/`, `help/`, `install/`, `friends/` (22/12/2026, 6.9 β28) ; `teach/`, `setlists/`, `tools/` (22/12/2026, 6.9 β30) ; `add/`, `settings/`, `admin/` (22/12/2026, 6.9 β31) ; `diagrams/`, `catalog/` (23/12/2026, 6.9 β33), `sets/` (23/12/2026, 6.9 β34), `songs/` (23/12/2026, 6.9 β35), `band/`, `link-player/` (23/12/2026, 6.9 β36) |
 > | **E** | Le socle commun (`js/legacy/`), morceau par morceau | `js/legacy/` supprimé, pont `window` retiré |
 >
 > L'ancienne étape 8 (CSS) se fait au fil de C et D : chaque écran reprend son style, `app.css` ne garde que les couleurs et les éléments communs.

@@ -4,6 +4,7 @@
 !src/js/features/add/**
 !src/js/features/admin/**
 !src/js/features/backup/**
+!src/js/features/band/**
 !src/js/features/catalog/**
 !src/js/features/diagrams/**
 !src/js/features/fresh-page/**
@@ -11,6 +12,7 @@
 !src/js/features/help/**
 !src/js/features/import/**
 !src/js/features/install/**
+!src/js/features/link-player/**
 !src/js/features/random/**
 !src/js/features/review/**
 !src/js/features/search/**
@@ -26,12 +28,14 @@
 !tests/unit/add.test.mjs
 !tests/unit/admin.test.mjs
 !tests/unit/audio.test.mjs
+!tests/unit/band.test.mjs
 !tests/unit/catalog.test.mjs
 !tests/unit/diagrams.test.mjs
 !tests/unit/fresh-page.test.mjs
 !tests/unit/friends.test.mjs
 !tests/unit/help.test.mjs
 !tests/unit/import.test.mjs
+!tests/unit/links.test.mjs
 !tests/unit/metronome.test.mjs
 !tests/unit/pitch.test.mjs
 !tests/unit/random.test.mjs

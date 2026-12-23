@@ -1,0 +1,106 @@
+/* Lecteur posé en bas de l'écran. `#zply` : ce lecteur, ou celui du dictaphone (recorder/). */
+#zply {
+  position: fixed;
+  right: 0;
+  bottom: var(--tbh, 0px);
+  left: 0;
+  z-index: 46;
+  box-sizing: border-box;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 6px 10px 8px;
+  border: 1px solid var(--bd);
+  border-radius: 16px 16px 0 0;
+  background: var(--card);
+  color: var(--fg);
+  box-shadow: 0 -4px 18px rgb(0 0 0 / 16%);
+}
+
+/* Par-dessus une chanson ou une grille en plein écran */
+body:has(#zgm, .song-view) #zply {
+  bottom: 0;
+  z-index: 85;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+body:has(.song-view) #zply {
+  z-index: 90;
+}
+body:has(#zply) #zgm {
+  bottom: var(--zplh, 0px);
+}
+body:has(#zply) main {
+  padding-bottom: calc(var(--zplh, 0px) + 110px);
+}
+
+.link-player-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.link-player-header b {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.link-player-header a {
+  flex: none;
+  padding: 10px 4px;
+  font-size: var(--fs-s, 12.5px);
+}
+.link-player-header button {
+  flex: none;
+  min-width: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+}
+
+.link-player audio,
+.link-player-site {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+}
+.link-player-site {
+  height: var(--height);
+}
+
+/* Dessiné en 480 × 190, puis réduit à la largeur du panneau */
+.link-player-drive {
+  position: relative;
+  height: calc(190px * var(--scale));
+  overflow: hidden;
+  border-radius: 10px;
+}
+.link-player-drive iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / var(--scale));
+  height: 190px;
+  border: 0;
+  transform: scale(var(--scale));
+  transform-origin: 0 0;
+}
+
+.link-player-import {
+  display: block;
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  font-size: var(--fs-m, 13.5px);
+  text-align: center;
+  cursor: pointer;
+}
+.link-player .mut {
+  margin: 4px 0 0;
+  font-size: var(--fs-s, 12.5px);
+}
+.link-player summary {
+  cursor: pointer;
+  color: var(--mut);
+}

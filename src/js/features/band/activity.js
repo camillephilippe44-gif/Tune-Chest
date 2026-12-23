@@ -1,0 +1,50 @@
+/** Fil du groupe : qui a retiré ou restauré quelque chose, lancé un sondage, retenu une date. */
+import { formatTimeAgo } from "../../shared/legacy.js";
+import { createId, getMyPseudo } from "../../shared/legacy-sharing.js";
+import { last } from "../../shared/lists.js";
+import { render } from "./templates.js";
+
+const MAX_ENTRIES = 40;
+const SHOWN_DURATION_MS = 14 * 24 * 3600 * 1000;
+
+export const REMOVED = "x";
+export const RESTORED = "r";
+export const POLL_CREATED = "p";
+export const DATE_CHOSEN = "d";
+/** Sujet d'une ligne du fil qui n'est pas dans la corbeille. */
+export const POLL = "p";
+
+const SENTENCES = {
+  [REMOVED]: { c: "a retiré la chanson", s: "a retiré le set", m: "a retiré le morceau" },
+  [RESTORED]: { c: "a restauré la chanson", s: "a restauré le set", m: "a restauré le morceau" },
+  [POLL_CREATED]: { [POLL]: "a lancé un sondage de dates" },
+  [DATE_CHOSEN]: { [POLL]: "a retenu la date" },
+};
+
+/** `action` : l'une des constantes ci-dessus ; `binId` : élément de la corbeille concerné. */
+export function logActivity(band, { action, kind, name, binId }) {
+  const entry = { id: createId(), by: getMyPseudo() || "", at: new Date().toISOString() };
+  Object.assign(entry, { a: action, k: kind, n: name, ...(binId && { b: binId }) });
+  band.log = [...(Array.isArray(band.log) ? band.log : []), entry].slice(-MAX_ENTRIES);
+}
+
+/** Dernière nouvelle des deux dernières semaines. */
+export const findLatestActivity = ({ log = [] }) =>
+  last(log.filter(({ at }) => Date.now() - new Date(at) < SHOWN_DURATION_MS));
+
+export function createActivityLine(entry) {
+  const { content, refs } = render("activity-line");
+  refs.icon.textContent = getIcon(entry);
+  if (entry.by) refs.author.textContent = entry.by;
+  else refs.author.remove();
+  refs.sentence.textContent = SENTENCES[entry.a]?.[entry.k] || "";
+  refs.name.textContent = entry.n;
+  if (!entry.n) refs.quotedName.remove();
+  refs.date.textContent = formatTimeAgo(entry.at);
+  return { content, refs };
+}
+
+function getIcon({ a: action, k: kind }) {
+  if (kind === POLL) return "📊";
+  return action === RESTORED ? "↩" : "🗑";
+}

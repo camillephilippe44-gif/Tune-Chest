@@ -1,7 +1,7 @@
 /** Pont vers l'ancien code : ce dont les chansons ont besoin (grilles, groupes, stylet, liens). */
 /* global BDS, bdTrash, shPoolC, shPoolS, gFull, gridHtml, zSheet, zGrid, chHtml, gid, hashStr,
-   INKCOL, INKPEN:writable, inkOutline, pzAttach, awkSync, fitGrid, fitGalt, gSheet, zAu, lkIc,
-   lkOpen, attHtml, openSendTo, pubPush, cGet, isBdT, isCrT, vBand, vCrs, vLive, vSetlist, KEY */
+   INKCOL, INKPEN:writable, inkOutline, pzAttach, awkSync, fitGrid, fitGalt, gSheet,
+   attHtml, openSendTo, pubPush, cGet, isBdT, isCrT, vBand, vCrs, vLive, vSetlist, KEY */
 import { toElement } from "./legacy.js";
 import { withSpelling } from "./legacy-chords.js";
 import { readSetting, writeSetting } from "./storage.js";
@@ -70,10 +70,8 @@ export function redrawSongScreens(tab) {
 }
 
 // Liens et enregistrements
-export const isLink = (url) => Boolean(zAu(url));
-export const getSiteName = (url) => zAu(url)?.s;
-export const getLinkIcon = (url) => lkIc(url);
-export const openLink = (url, name) => lkOpen({ u: url, n: name });
+/** Ouvre un lien dans son appli, ou dans le lecteur en bas de l'écran (link-player/). */
+export const openLink = (url, name) => window.openLink(url, name);
 export const createSongAttachments = (song) => toElement(attHtml(`g:${song.id}`));
 
 // Partage

@@ -1,0 +1,72 @@
+/** Carte d'une répétition ou d'un concert : date, lieu, qui vient, notes de répétition. */
+import { setTextOrRemove } from "../../../shared/dom.js";
+import { formatLongDay, saveData } from "../../../shared/legacy.js";
+import { getMyPseudo } from "../../../shared/legacy-sharing.js";
+import { render } from "../templates.js";
+import { openEventEditor } from "./event-editor.js";
+import { answerEvent, CONCERT, describeEventType, getCurrentDay, listAnswers } from "./events.js";
+import { describeNotes, TO_REVIEW, WORKED } from "./notes.js";
+import { openNotesDialog } from "./notes-dialog.js";
+
+export function createEventCard(band, event, refresh) {
+  const { content, refs } = render("event");
+  refs.card.classList.toggle("is-concert", event.ty === CONCERT);
+  refs.type.textContent = describeEventType(event);
+  if (event.ti) refs.type.after(` · ${event.ti}`);
+  refs.date.textContent = `📅 ${formatLongDay(event.d)}${event.h ? ` · ${event.h}` : ""}`;
+  if (event.lieu) refs.place.textContent = `📍 ${event.lieu}`;
+  else refs.placeLine.remove();
+  setTextOrRemove(refs.info, event.info);
+  setTextOrRemove(refs.answers, describeAnswers(event));
+
+  if (event.d > getCurrentDay() && !event.nt) refs.editNotes.remove();
+  refs.editNotes.classList.toggle("sgok", Boolean(event.nt));
+  refs.editNotes.addEventListener("click", () => openNotesDialog(band, event, refresh));
+  refs.edit.addEventListener("click", () => openEventEditor(band, event, event.ty, refresh));
+  showNotes(refs, band, event.nt);
+  mountAnswers(refs, content, event, refresh);
+  return content;
+}
+
+function describeAnswers(event) {
+  const { coming, absent } = listAnswers(event);
+  return [coming.length && `✅ ${coming.join(", ")}`, absent.length && `❌ ${absent.join(", ")}`]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function showNotes(refs, band, notes) {
+  if (!notes) {
+    refs.notes.remove();
+    return;
+  }
+  const lines = [
+    [refs.worked, describeNotes(band, notes, WORKED)],
+    [refs.toReview, describeNotes(band, notes, TO_REVIEW)],
+    [refs.notesAuthor, notes.by],
+  ];
+  for (const [element, text] of lines) {
+    if (text) element.textContent = text;
+    else element.parentElement.remove();
+  }
+}
+
+/** « Je viens » et « Absent » : seulement si on a un pseudo. */
+function mountAnswers(refs, content, event, refresh) {
+  const pseudo = getMyPseudo();
+  if (!pseudo) {
+    refs.myAnswer.remove();
+    return;
+  }
+  for (const button of content.querySelectorAll("[data-answer]")) {
+    const answer = Number(button.dataset.answer);
+    const isChosen = event.rsvp?.[pseudo] === answer;
+    button.classList.toggle("sf", isChosen);
+    button.setAttribute("aria-pressed", isChosen);
+    button.addEventListener("click", () => {
+      answerEvent(event, pseudo, answer);
+      saveData();
+      refresh();
+    });
+  }
+}
