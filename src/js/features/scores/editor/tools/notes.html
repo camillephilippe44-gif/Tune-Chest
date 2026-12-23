@@ -1,6 +1,92 @@
-<!-- Panneau « Notes ». -->
-<template id="panel-notes">
-  <div class="tool-grid" data-panel="notes">
+<!-- Ligne qui glisse, toujours visible : durées, ajouts, liaisons. -->
+<template id="note-line">
+  <div class="tools-line" data-ref="noteLine">
+    <button data-action="setLength" data-value="1/1" aria-label="Ronde" title="Ronde">
+      <svg class="line-icon" width="20" height="28" viewBox="0 0 20 28" aria-hidden="true">
+        <ellipse cx="8" cy="21" rx="5.3" ry="3.8" transform="rotate(-20 8 21)" />
+      </svg>
+    </button>
+    <button data-action="setLength" data-value="1/2" aria-label="Blanche" title="Blanche">
+      <svg class="line-icon" width="20" height="28" viewBox="0 0 20 28" aria-hidden="true">
+        <ellipse cx="8" cy="21" rx="5.3" ry="3.8" transform="rotate(-20 8 21)" />
+        <line x1="12.8" y1="20" x2="12.8" y2="3" />
+      </svg>
+    </button>
+    <button data-action="setLength" data-value="1/4" aria-label="Noire" title="Noire">
+      <svg class="line-icon" width="20" height="28" viewBox="0 0 20 28" aria-hidden="true">
+        <ellipse
+          cx="8"
+          cy="21"
+          rx="5.3"
+          ry="3.8"
+          transform="rotate(-20 8 21)"
+          fill="currentColor"
+        />
+        <line x1="12.8" y1="20" x2="12.8" y2="3" />
+      </svg>
+    </button>
+    <button data-action="setLength" data-value="1/8" aria-label="Croche" title="Croche">
+      <svg class="line-icon" width="20" height="28" viewBox="0 0 20 28" aria-hidden="true">
+        <ellipse
+          cx="8"
+          cy="21"
+          rx="5.3"
+          ry="3.8"
+          transform="rotate(-20 8 21)"
+          fill="currentColor"
+        />
+        <line x1="12.8" y1="20" x2="12.8" y2="3" />
+        <path d="M12.8 3c.5 4 6 5 4.6 11" />
+      </svg>
+    </button>
+    <button
+      data-action="setLength"
+      data-value="1/16"
+      aria-label="Double-croche"
+      title="Double-croche"
+    >
+      <svg class="line-icon" width="20" height="28" viewBox="0 0 20 28" aria-hidden="true">
+        <ellipse
+          cx="8"
+          cy="21"
+          rx="5.3"
+          ry="3.8"
+          transform="rotate(-20 8 21)"
+          fill="currentColor"
+        />
+        <line x1="12.8" y1="20" x2="12.8" y2="3" />
+        <path d="M12.8 3c.5 4 6 5 4.6 11" />
+        <path d="M12.8 8.5c.5 4 6 5 4.6 11" />
+      </svg>
+    </button>
+    <button data-action="toggleDot" data-need="element" aria-label="Pointée" title="Pointée">
+      <svg class="line-icon" width="14" height="28" viewBox="0 0 14 28" aria-hidden="true">
+        <circle cx="7" cy="20" r="2.6" fill="currentColor" stroke="none" />
+      </svg>
+    </button>
+    <button data-action="toggleTriplet" data-need="element" aria-label="Triplet" title="Triplet">
+      <span class="glyph is-large">³</span>
+    </button>
+    <span class="separator"></span>
+    <button
+      data-action="addNote"
+      data-need="element"
+      aria-label="Ajouter une note après"
+      title="Ajouter une note après"
+    >
+      <svg class="line-icon" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <ellipse
+          cx="10"
+          cy="17"
+          rx="4.6"
+          ry="3.3"
+          transform="rotate(-20 10 17)"
+          fill="currentColor"
+        />
+        <line x1="14.2" y1="16" x2="14.2" y2="4" />
+        <path d="M20 7v8M16 11h8" />
+      </svg>
+    </button>
     <button
       data-action="addRest"
       data-need="element"
@@ -24,6 +110,7 @@
         <path d="M22 5l3 4-3 3 3 4c-2-1-4 0-2 3" />
       </svg>
     </button>
+    <span class="separator"></span>
     <button
       data-action="toggleTie"
       data-need="note"

@@ -161,9 +161,10 @@ function createWindow(tune, strings) {
   const { content, refs } = render("score-editor");
   const dock = render("editor-tools");
   Object.assign(refs, dock.refs);
-  const names = ["notes", "selection", "pitch", "ornaments", "bars", "piano"];
+  const names = ["notes", "selection", "bars", "piano"];
   if (strings) names.push("fretboard");
   else refs.fretboardTab.remove();
+  refs.panels.before(render("note-line").content);
   for (const name of names) {
     const panel = render(`panel-${name}`);
     Object.assign(refs, panel.refs);

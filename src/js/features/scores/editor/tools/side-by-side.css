@@ -27,6 +27,16 @@
   html.wide .tools-panels {
     max-height: none;
   }
+  /* La colonne a de la place en hauteur : tout est visible sans glisser. */
+  html.wide .tools-line {
+    flex-wrap: wrap;
+  }
+  html.wide .tools-line > * {
+    margin-inline: 0;
+  }
+  html.wide .tools-line .separator {
+    display: none;
+  }
   html.wide .score-editor.is-reduced .tools-panels,
   html.wide .score-editor.is-reduced .tools-tabs {
     display: revert;
@@ -74,6 +84,15 @@
   }
   .tools-panels {
     max-height: none;
+  }
+  .tools-line {
+    flex-wrap: wrap;
+  }
+  .tools-line > * {
+    margin-inline: 0;
+  }
+  .tools-line .separator {
+    display: none;
   }
   .editor-score .editor-message {
     display: none;

@@ -53,22 +53,20 @@ export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw,
     }
     score.selection = adjustSelection();
     onDraw();
+    // Après le contrôle des mesures, qui met en rouge : la note choisie reste bleue.
+    if (score.selection) listSelectedNotes(score).forEach(showSelected);
     refresh();
   }
 
-  /** Cale la sélection sur les notes dessinées, et la montre en bleu. */
+  /** Cale la sélection sur les notes dessinées. */
   function adjustSelection() {
     const { notes, selection } = score;
     if (!selection) return null;
     if (selection.isRange) {
-      const selected = listSelectedNotes(score);
-      selected.forEach(showSelected);
-      return selected.length ? selection : null;
+      return listSelectedNotes(score).length ? selection : null;
     }
     const note = notes[findNoteIndex(notes, selection.start)];
-    if (!note) return null;
-    showSelected(note);
-    return selectNote(note);
+    return note ? selectNote(note) : null;
   }
 
   /**

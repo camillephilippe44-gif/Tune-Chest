@@ -1,6 +1,6 @@
 /** Boutons de l'éditeur : lesquels sont actifs, et ce qu'ils montrent. */
 import { getUnit, simplify, toFraction } from "../abc/lengths.js";
-import { isPlainNote, isRest } from "../abc/notes.js";
+import { isPlainNote } from "../abc/notes.js";
 import { getBarNumber, getSelectedIndex, readSelectedNote } from "../abc/score.js";
 import { describeSelectedNote } from "./selected-note.js";
 
@@ -12,8 +12,6 @@ const NEEDS = {
   element: (note) => Boolean(note),
   /** Une seule note, ni silence ni accord. */
   note: (note) => isPlainNote(note),
-  /** Note ou accord : ce qui a une hauteur. */
-  pitch: (note) => Boolean(note) && !isRest(note),
 };
 
 /** `settings` : `{ length, isLooping, copied }`. */

@@ -63,7 +63,21 @@
   border-bottom: 1px solid var(--bd);
   background: var(--bg);
 }
+.transport-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.edit-buttons {
+  flex: none;
+  display: flex;
+  gap: 5px;
+  padding-left: 8px;
+  border-left: 1px solid var(--bd);
+}
 .transport-buttons {
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -73,7 +87,7 @@
 .transport-buttons::-webkit-scrollbar {
   display: none;
 }
-.transport-buttons button {
+:is(.transport-buttons, .edit-buttons) button {
   flex: none;
   display: flex;
   align-items: center;
@@ -84,7 +98,7 @@
   border-radius: 10px;
   font-size: var(--fs-l, 15px);
 }
-.transport-buttons button:disabled {
+:is(.transport-buttons, .edit-buttons) button:disabled {
   opacity: 0.35;
 }
 .transport-buttons .loop.on {
@@ -99,7 +113,7 @@
   margin: 0 2px;
   background: var(--bd);
 }
-.transport-buttons .step {
+:is(.transport-buttons, .edit-buttons) .step {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -107,11 +121,29 @@
   font-weight: 700;
   line-height: 1;
 }
-.transport-buttons .step small {
+:is(.transport-buttons, .edit-buttons) .step small {
   margin-top: 1px;
   color: var(--mut);
   font-size: 9px;
   font-weight: 600;
+}
+.edit-buttons .history-button {
+  min-width: 46px;
+  color: var(--act);
+}
+/* Téléphone : la flèche suivante dépasse, on voit que la barre glisse. */
+@media (max-width: 480px) {
+  .transport-row {
+    gap: 5px;
+  }
+  .edit-buttons {
+    gap: 4px;
+    padding-left: 5px;
+  }
+  .edit-buttons .history-button {
+    min-width: 38px;
+    padding: 0 2px;
+  }
 }
 .transport-tempo {
   display: flex;

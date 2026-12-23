@@ -1,6 +1,6 @@
 <!-- Panneaux « Sélection » et « Mesures ». -->
 <template id="panel-selection">
-  <div class="tool-grid is-text" data-panel="selection">
+  <div class="tool-grid" data-panel="selection">
     <button
       data-action="selectBar"
       title="Sélectionner toute la mesure"
@@ -36,151 +36,159 @@
   </div>
 </template>
 <template id="panel-bars">
-  <div class="tool-grid" data-panel="bars">
-    <button
-      data-action="putBarLine"
-      data-value="|"
-      data-need="element"
-      aria-label="Barre de mesure après la note"
-      title="Barre de mesure après la note"
-    >
-      <svg class="line-icon" width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">
-        <line x1="11" y1="4" x2="11" y2="20" />
-      </svg>
-    </button>
-    <button
-      data-action="putBarLine"
-      data-value="||"
-      data-need="element"
-      aria-label="Double barre après la note"
-      title="Double barre après la note"
-    >
-      <svg class="line-icon" width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">
-        <line x1="8" y1="4" x2="8" y2="20" />
-        <line x1="13" y1="4" x2="13" y2="20" />
-      </svg>
-    </button>
-    <button
-      data-action="putBarLine"
-      data-value="|]"
-      data-need="element"
-      aria-label="Barre finale après la note"
-      title="Barre finale après la note"
-    >
-      <svg class="line-icon" width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">
-        <line x1="7" y1="4" x2="7" y2="20" />
-        <line x1="13" y1="4" x2="13" y2="20" stroke-width="4" />
-      </svg>
-    </button>
-    <button
-      data-action="putBarLine"
-      data-value="|:"
-      data-need="element"
-      aria-label="Début de reprise après la note"
-      title="Début de reprise après la note"
-    >
-      <svg class="line-icon" width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">
-        <line x1="6" y1="4" x2="6" y2="20" stroke-width="4" />
-        <line x1="11" y1="4" x2="11" y2="20" />
-        <circle cx="16" cy="9.5" r="1.6" fill="currentColor" />
-        <circle cx="16" cy="14.5" r="1.6" fill="currentColor" />
-      </svg>
-    </button>
-    <button
-      data-action="putBarLine"
-      data-value=":|"
-      data-need="element"
-      aria-label="Fin de reprise après la note"
-      title="Fin de reprise après la note"
-    >
-      <svg class="line-icon" width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">
-        <circle cx="6" cy="9.5" r="1.6" fill="currentColor" />
-        <circle cx="6" cy="14.5" r="1.6" fill="currentColor" />
-        <line x1="11" y1="4" x2="11" y2="20" />
-        <line x1="16" y1="4" x2="16" y2="20" stroke-width="4" />
-      </svg>
-    </button>
-    <button
-      data-action="toggleEnding"
-      data-value="1"
-      data-need="element"
-      aria-label="1re fin à partir de cette note"
-      title="1re fin à partir de cette note"
-    >
-      <span class="glyph">1.</span>
-    </button>
-    <button
-      data-action="toggleEnding"
-      data-value="2"
-      data-need="element"
-      aria-label="2e fin à partir de cette note"
-      title="2e fin à partir de cette note"
-    >
-      <span class="glyph">2.</span>
-    </button>
-    <button
-      data-action="togglePart"
-      data-need="element"
-      aria-label="Partie (A, B, C…) : repère au début de cette mesure"
-      title="Partie (A, B, C…) : repère au début de cette mesure"
-    >
-      <span class="glyph is-small">A·B</span>
-    </button>
-    <button
-      data-action="deleteBar"
-      data-need="element"
-      aria-label="Supprimer la mesure de la note sélectionnée"
-      title="Supprimer la mesure de la note sélectionnée"
-    >
-      <svg class="line-icon" width="28" height="22" viewBox="0 0 28 22" aria-hidden="true">
-        <rect x="2" y="4" width="16" height="14" rx="2" stroke-dasharray="3 2.5" />
-        <path d="M20 7l6 8M26 7l-6 8" />
-      </svg>
-    </button>
-    <button data-action="checkBars" aria-label="Vérifier les mesures" title="Vérifier les mesures">
-      <svg class="line-icon" width="24" height="22" viewBox="0 0 24 22" aria-hidden="true">
-        <path d="M3 18h18M5 18v-4M9 18v-6M13 18v-4M17 18v-6M21 18v-4" />
-      </svg>
-    </button>
-    <label class="tool-choice">
-      Tonalité
-      <select data-ref="key" data-field="K">
-        <option>G</option>
-        <option>D</option>
-        <option>A</option>
-        <option>E</option>
-        <option>C</option>
-        <option>F</option>
-        <option>Bb</option>
-        <option>Em</option>
-        <option>Bm</option>
-        <option>F#m</option>
-        <option>Am</option>
-        <option>Dm</option>
-        <option>Gm</option>
-        <option>Ador</option>
-        <option>Edor</option>
-        <option>Bdor</option>
-        <option>Gdor</option>
-        <option>Ddor</option>
-        <option>Dmix</option>
-        <option>Amix</option>
-        <option>Gmix</option>
-        <option>Emix</option>
-      </select>
-    </label>
-    <label class="tool-choice">
-      Mesure
-      <select data-ref="meter" data-field="M">
-        <option>2/4</option>
-        <option>3/4</option>
-        <option>4/4</option>
-        <option>2/2</option>
-        <option>6/8</option>
-        <option>9/8</option>
-        <option>12/8</option>
-        <option>3/2</option>
-      </select>
-    </label>
+  <div data-panel="bars">
+    <div class="tools-line">
+      <button
+        data-action="putBarLine"
+        data-value="|"
+        data-need="element"
+        aria-label="Barre de mesure après la note"
+        title="Barre de mesure après la note"
+      >
+        <svg class="line-icon" width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">
+          <line x1="11" y1="4" x2="11" y2="20" />
+        </svg>
+      </button>
+      <button
+        data-action="putBarLine"
+        data-value="||"
+        data-need="element"
+        aria-label="Double barre après la note"
+        title="Double barre après la note"
+      >
+        <svg class="line-icon" width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">
+          <line x1="8" y1="4" x2="8" y2="20" />
+          <line x1="13" y1="4" x2="13" y2="20" />
+        </svg>
+      </button>
+      <button
+        data-action="putBarLine"
+        data-value="|]"
+        data-need="element"
+        aria-label="Barre finale après la note"
+        title="Barre finale après la note"
+      >
+        <svg class="line-icon" width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">
+          <line x1="7" y1="4" x2="7" y2="20" />
+          <line x1="13" y1="4" x2="13" y2="20" stroke-width="4" />
+        </svg>
+      </button>
+      <button
+        data-action="putBarLine"
+        data-value="|:"
+        data-need="element"
+        aria-label="Début de reprise après la note"
+        title="Début de reprise après la note"
+      >
+        <svg class="line-icon" width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">
+          <line x1="6" y1="4" x2="6" y2="20" stroke-width="4" />
+          <line x1="11" y1="4" x2="11" y2="20" />
+          <circle cx="16" cy="9.5" r="1.6" fill="currentColor" />
+          <circle cx="16" cy="14.5" r="1.6" fill="currentColor" />
+        </svg>
+      </button>
+      <button
+        data-action="putBarLine"
+        data-value=":|"
+        data-need="element"
+        aria-label="Fin de reprise après la note"
+        title="Fin de reprise après la note"
+      >
+        <svg class="line-icon" width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">
+          <circle cx="6" cy="9.5" r="1.6" fill="currentColor" />
+          <circle cx="6" cy="14.5" r="1.6" fill="currentColor" />
+          <line x1="11" y1="4" x2="11" y2="20" />
+          <line x1="16" y1="4" x2="16" y2="20" stroke-width="4" />
+        </svg>
+      </button>
+      <button
+        data-action="toggleEnding"
+        data-value="1"
+        data-need="element"
+        aria-label="1re fin à partir de cette note"
+        title="1re fin à partir de cette note"
+      >
+        <span class="glyph">1.</span>
+      </button>
+      <button
+        data-action="toggleEnding"
+        data-value="2"
+        data-need="element"
+        aria-label="2e fin à partir de cette note"
+        title="2e fin à partir de cette note"
+      >
+        <span class="glyph">2.</span>
+      </button>
+      <button
+        data-action="togglePart"
+        data-need="element"
+        aria-label="Partie (A, B, C…) : repère au début de cette mesure"
+        title="Partie (A, B, C…) : repère au début de cette mesure"
+      >
+        <span class="glyph is-small">A·B</span>
+      </button>
+      <button
+        data-action="deleteBar"
+        data-need="element"
+        aria-label="Supprimer la mesure de la note sélectionnée"
+        title="Supprimer la mesure de la note sélectionnée"
+      >
+        <svg class="line-icon" width="28" height="22" viewBox="0 0 28 22" aria-hidden="true">
+          <rect x="2" y="4" width="16" height="14" rx="2" stroke-dasharray="3 2.5" />
+          <path d="M20 7l6 8M26 7l-6 8" />
+        </svg>
+      </button>
+      <button
+        data-action="checkBars"
+        aria-label="Vérifier les mesures"
+        title="Vérifier les mesures"
+      >
+        <svg class="line-icon" width="24" height="22" viewBox="0 0 24 22" aria-hidden="true">
+          <path d="M3 18h18M5 18v-4M9 18v-6M13 18v-4M17 18v-6M21 18v-4" />
+        </svg>
+      </button>
+    </div>
+    <div class="tool-choices">
+      <label class="tool-choice">
+        Tonalité
+        <select data-ref="key" data-field="K">
+          <option>G</option>
+          <option>D</option>
+          <option>A</option>
+          <option>E</option>
+          <option>C</option>
+          <option>F</option>
+          <option>Bb</option>
+          <option>Em</option>
+          <option>Bm</option>
+          <option>F#m</option>
+          <option>Am</option>
+          <option>Dm</option>
+          <option>Gm</option>
+          <option>Ador</option>
+          <option>Edor</option>
+          <option>Bdor</option>
+          <option>Gdor</option>
+          <option>Ddor</option>
+          <option>Dmix</option>
+          <option>Amix</option>
+          <option>Gmix</option>
+          <option>Emix</option>
+        </select>
+      </label>
+      <label class="tool-choice">
+        Mesure
+        <select data-ref="meter" data-field="M">
+          <option>2/4</option>
+          <option>3/4</option>
+          <option>4/4</option>
+          <option>2/2</option>
+          <option>6/8</option>
+          <option>9/8</option>
+          <option>12/8</option>
+          <option>3/2</option>
+        </select>
+      </label>
+    </div>
   </div>
 </template>

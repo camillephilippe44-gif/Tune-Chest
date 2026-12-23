@@ -65,30 +65,55 @@
 .editor-tools .glyph.is-huge {
   font-size: 23px;
 }
-.tools-lengths {
+/* Ligne de boutons que l'on fait glisser de côté, comme dans une grille libre */
+.tools-line {
   display: flex;
-  gap: 4px;
-  margin: 4px 0 6px;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.tools-lengths button,
+.tools-line::-webkit-scrollbar {
+  display: none;
+}
+/* Centrée quand tout tient, sans rien cacher à gauche quand elle déborde. */
+.tools-line > :first-child {
+  margin-left: auto;
+}
+.tools-line > :last-child {
+  margin-right: auto;
+}
+.tools-line .separator {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  background: var(--bd);
+}
+.tools-line button,
 .tool-grid button {
-  flex: 1 1 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 0;
-  min-height: 44px;
-  padding: 2px;
+  min-height: 38px;
+  padding: 2px 6px;
   border-radius: 10px;
   font-size: 17px;
   line-height: 1;
 }
-.tools-lengths button.on {
+.tools-line button {
+  flex: none;
+  min-width: 40px;
+}
+.tools-line svg {
+  max-height: 24px;
+}
+.tools-line button.on {
   border-color: var(--ac);
   background: var(--ac);
   color: var(--on);
 }
-.tools-lengths button:disabled,
+.tools-line button:disabled,
 .tool-grid button:disabled {
   opacity: 0.35;
 }
@@ -100,33 +125,36 @@
 }
 .tool-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 5px;
 }
 .tools-panels > [hidden] {
   display: none;
 }
-.tool-grid.is-text {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.tool-grid.is-text button {
-  min-height: 40px;
+.tool-grid button {
+  min-width: 0;
   font-size: var(--fs-m, 13.5px);
 }
 .tool-grid .copied-notes {
-  grid-column: 2 / -1;
-  align-self: center;
+  grid-column: 1 / -1;
   font-size: var(--fs-s, 12.5px);
 }
-.tool-choice {
-  grid-column: span 3;
+.tool-choices {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  justify-content: center;
+  gap: 8px;
+}
+.tool-choice {
+  flex: 0 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   color: var(--mut);
   font-size: var(--fs-xs, 11.5px);
 }
 .tool-choice select {
+  flex: 1 1 0;
+  min-width: 0;
   padding: 6px;
   font-size: var(--fs-l, 15px);
 }

@@ -1,54 +1,6 @@
-<!-- Panneaux « Hauteur » et « Ornements ». -->
-<template id="panel-pitch">
-  <div class="tool-grid" data-panel="pitch">
-    <button
-      data-action="moveNote"
-      data-value="1"
-      data-need="pitch"
-      aria-label="Monter d’un degré"
-      title="Monter d’un degré"
-    >
-      <svg class="line-icon" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-        <path d="M11 18V4M5 10l6-6 6 6" />
-      </svg>
-    </button>
-    <button
-      data-action="moveNote"
-      data-value="-1"
-      data-need="pitch"
-      aria-label="Descendre d’un degré"
-      title="Descendre d’un degré"
-    >
-      <svg class="line-icon" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-        <path d="M11 4v14M5 12l6 6 6-6" />
-      </svg>
-    </button>
-    <button
-      data-action="moveNote"
-      data-value="7"
-      data-need="pitch"
-      aria-label="Monter d’une octave"
-      title="Monter d’une octave"
-    >
-      <span class="glyph is-small">
-        8
-        <sup>va</sup>
-        ↑
-      </span>
-    </button>
-    <button
-      data-action="moveNote"
-      data-value="-7"
-      data-need="pitch"
-      aria-label="Descendre d’une octave"
-      title="Descendre d’une octave"
-    >
-      <span class="glyph is-small">
-        8
-        <sup>vb</sup>
-        ↓
-      </span>
-    </button>
+<!-- Panneau « Notes » : altérations et ornements, sur une ligne qui glisse. -->
+<template id="panel-notes">
+  <div class="tools-line" data-panel="notes">
     <button
       data-action="setAccidental"
       data-value="^"
@@ -83,12 +35,12 @@
       aria-label="Revenir à l’armure (enlever l’altération)"
       title="Revenir à l’armure (enlever l’altération)"
     >
-      <span class="glyph is-large">♯̸</span>
+      <svg class="line-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10 5v15M14 4v15M7.5 10l9-2.5M7.5 16.5l9-2.5" opacity="0.55" />
+        <path d="M3.5 20.5l17-17" stroke-width="2.4" />
+      </svg>
     </button>
-  </div>
-</template>
-<template id="panel-ornaments">
-  <div class="tool-grid" data-panel="ornaments">
+    <span class="separator"></span>
     <button data-action="toggleRoll" data-need="note" aria-label="Roll" title="Roll">
       <span class="glyph is-huge">~</span>
     </button>
@@ -164,9 +116,6 @@
       title="Trille"
     >
       <span class="glyph is-medium"><i>tr</i></span>
-    </button>
-    <button data-action="toggleTriplet" data-need="element" aria-label="Triplet" title="Triplet">
-      <span class="glyph is-large">³</span>
     </button>
     <button
       data-action="toggleMark"

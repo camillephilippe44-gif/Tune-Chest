@@ -3,6 +3,7 @@ import { getPitch, isPlainNote } from "../abc/notes.js";
 import { DEGREE_COUNT, findNearest, LETTERS } from "../abc/pitches.js";
 import { getSelectedIndex, readNoteAt } from "../abc/score.js";
 import { extendSelection, selectAll, selectAt, selectNextNote } from "../operations/navigation.js";
+import { moveNote } from "../operations/pitch.js";
 import { isHelpOpen, showShortcuts } from "./help.js";
 
 const FIELDS = "input, textarea, select, [contenteditable]";
@@ -10,10 +11,10 @@ const ABC_TEXT = ".abc-text";
 /** Note de référence quand rien n'est écrit : sol. */
 const DEFAULT_PITCH = 4;
 
+/** Flèches : un degré, ou une octave avec Ctrl ou ⌘. */
+const DIRECTIONS = { ArrowUp: 1, ArrowDown: -1 };
 /** Touche → bouton : `[action, valeur]`. */
 const BUTTONS = {
-  ArrowUp: ["moveNote", 1],
-  ArrowDown: ["moveNote", -1],
   " ": ["playSelection"],
   "+": ["setAccidental", "^"],
   "#": ["setAccidental", "^"],
@@ -36,8 +37,6 @@ const BUTTONS = {
 const COMMANDS = {
   y: ["redo"],
   s: ["save"],
-  ArrowUp: ["moveNote", DEGREE_COUNT],
-  ArrowDown: ["moveNote", -DEGREE_COUNT],
 };
 const LENGTHS = ["1/1", "1/2", "1/4", "1/8", "1/16"];
 /** Signes qui demandent la touche Alt sur certains claviers. */
@@ -75,6 +74,7 @@ export function watchKeyboard(session, editor, { insertPitch }) {
       "?": showShortcuts,
     };
     if (name in actions) return actions[name];
+    if (name in DIRECTIONS) return () => moveSelected(DIRECTIONS[name]);
     if (name in BUTTONS) return () => press(...BUTTONS[name]);
     return digit ? () => press("setLength", LENGTHS[digit - 1]) : null;
   }
@@ -85,7 +85,12 @@ export function watchKeyboard(session, editor, { insertPitch }) {
       const message = "Tout est sélectionné : Suppr pour tout effacer.";
       return () => select(selectAll(session.score, message));
     }
+    if (name in DIRECTIONS) return () => moveSelected(DIRECTIONS[name] * DEGREE_COUNT);
     return name in COMMANDS ? () => press(...COMMANDS[name]) : null;
+  }
+
+  function moveSelected(steps) {
+    if (session.score.selection) session.apply(moveNote(session.score, steps));
   }
 
   /** Échap ferme l'aide, puis enlève la sélection, puis ferme l'éditeur. */

@@ -1,5 +1,5 @@
 /**
- * Ce que fait chaque bouton de l'éditeur : `<button data-action="moveNote" data-value="1">`.
+ * Ce que fait chaque bouton de l'éditeur : `<button data-action="setAccidental" data-value="^">`.
  * Les raccourcis du clavier « appuient » sur les mêmes boutons.
  */
 import { confirmAction } from "../../../bridges/common.js";
@@ -15,7 +15,7 @@ import { toggleBeam } from "./operations/grouping.js";
 import { setLength, toggleDot, toggleRest, toggleSplit } from "./operations/lengths.js";
 import { toggleMark, toggleRoll, toggleTie } from "./operations/marks.js";
 import { selectAll, selectBar, selectNextBar, selectNextNote } from "./operations/navigation.js";
-import { moveNote, setAccidental } from "./operations/pitch.js";
+import { setAccidental } from "./operations/pitch.js";
 import { toggleSlur } from "./operations/slur.js";
 import { toggleTriplet } from "./operations/triplets.js";
 import { showShortcuts } from "./shortcuts/help.js";
@@ -29,7 +29,6 @@ export const readCopiedNotes = () => readSetting(COPIED_KEY, null);
 
 /** Boutons qui appliquent simplement une opération : `(score, value) => résultat`. */
 const OPERATIONS = {
-  moveNote: (score, steps) => moveNote(score, Number(steps)),
   setAccidental,
   toggleDot,
   toggleRest,

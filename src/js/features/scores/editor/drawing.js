@@ -144,5 +144,9 @@ function colorNote({ shapes }, color) {
   }
 }
 export const showSelected = (note) => colorNote(note, SELECTION_COLOR);
-export const showWrong = (note) => colorNote(note, ERROR_COLOR);
-export const showNormal = (note) => colorNote(note, "#000");
+/** `note.isWrong` : note d'une mesure fausse, rouge tant qu'elle n'est pas choisie. */
+export function showWrong(note) {
+  note.isWrong = true;
+  colorNote(note, ERROR_COLOR);
+}
+export const showNormal = (note) => colorNote(note, note.isWrong ? ERROR_COLOR : "#000");

@@ -7,8 +7,6 @@ const REDUCED_KEY = "tc_fxmin";
 const STORED_NAMES = {
   notes: "n",
   selection: "s",
-  pitch: "h",
-  ornaments: "o",
   bars: "m",
   piano: "k",
   fretboard: "f",

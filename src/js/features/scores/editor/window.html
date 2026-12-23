@@ -36,100 +36,132 @@
       <button class="xb" data-action="close" aria-label="Fermer" title="Fermer (Échap)">✕</button>
     </header>
     <div class="editor-transport">
-      <div class="transport-buttons">
-        <button
-          class="p tg"
-          data-action="playSelection"
-          data-ref="playSelection"
-          data-l="▶"
-          title="Lire depuis la note sélectionnée (ou depuis le début)"
-          aria-label="Lire"
-        >
-          ▶
-        </button>
-        <button
-          class="tg"
-          data-action="playAll"
-          data-ref="playAll"
-          data-l="⏮︎"
-          title="Lire depuis le début"
-          aria-label="Lire depuis le début"
-        >
-          ⏮︎
-        </button>
-        <button
-          class="loop"
-          data-action="toggleLoop"
-          data-ref="loop"
-          title="Lecture en boucle (revient au début à la fin)"
-          aria-label="Lecture en boucle"
-        >
-          🔁
-        </button>
-        <span class="separator"></span>
-        <button
-          data-action="selectNextBar"
-          data-value="-1"
-          aria-label="Mesure précédente"
-          title="Mesure précédente"
-        >
-          <span class="step">
-            «
-            <small>mes.</small>
-          </span>
-        </button>
-        <button
-          data-action="selectNextNote"
-          data-value="-1"
-          aria-label="Note précédente"
-          title="Note précédente"
-        >
-          <span class="step">
-            ‹
-            <small>note</small>
-          </span>
-        </button>
-        <button
-          data-action="selectNextNote"
-          data-value="1"
-          aria-label="Note suivante"
-          title="Note suivante"
-        >
-          <span class="step">
-            ›
-            <small>note</small>
-          </span>
-        </button>
-        <button
-          data-action="selectNextBar"
-          data-value="1"
-          aria-label="Mesure suivante"
-          title="Mesure suivante"
-        >
-          <span class="step">
-            »
-            <small>mes.</small>
-          </span>
-        </button>
-        <span class="separator"></span>
-        <button
-          data-action="deleteSelection"
-          data-need="selection"
-          aria-label="Supprimer la sélection"
-          title="Supprimer la sélection"
-        >
-          <svg class="line-icon" width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
-            <path d="M8 4h15v14H8l-6-7z" />
-            <path d="M12 8l6 6M18 8l-6 6" />
-          </svg>
-        </button>
-        <button
-          data-ref="annotate"
-          title="Annoter au stylet (activer / désactiver)"
-          aria-label="Annoter"
-        >
-          ✍️
-        </button>
+      <div class="transport-row">
+        <div class="transport-buttons">
+          <button
+            class="p tg"
+            data-action="playSelection"
+            data-ref="playSelection"
+            data-l="▶"
+            title="Lire depuis la note sélectionnée (ou depuis le début)"
+            aria-label="Lire"
+          >
+            ▶
+          </button>
+          <button
+            class="tg"
+            data-action="playAll"
+            data-ref="playAll"
+            data-l="⏮︎"
+            title="Lire depuis le début"
+            aria-label="Lire depuis le début"
+          >
+            ⏮︎
+          </button>
+          <button
+            class="loop"
+            data-action="toggleLoop"
+            data-ref="loop"
+            title="Lecture en boucle (revient au début à la fin)"
+            aria-label="Lecture en boucle"
+          >
+            🔁
+          </button>
+          <span class="separator"></span>
+          <button
+            data-action="selectNextBar"
+            data-value="-1"
+            aria-label="Mesure précédente"
+            title="Mesure précédente"
+          >
+            <span class="step">
+              «
+              <small>mes.</small>
+            </span>
+          </button>
+          <button
+            data-action="selectNextNote"
+            data-value="-1"
+            aria-label="Note précédente"
+            title="Note précédente"
+          >
+            <span class="step">
+              ‹
+              <small>note</small>
+            </span>
+          </button>
+          <button
+            data-action="selectNextNote"
+            data-value="1"
+            aria-label="Note suivante"
+            title="Note suivante"
+          >
+            <span class="step">
+              ›
+              <small>note</small>
+            </span>
+          </button>
+          <button
+            data-action="selectNextBar"
+            data-value="1"
+            aria-label="Mesure suivante"
+            title="Mesure suivante"
+          >
+            <span class="step">
+              »
+              <small>mes.</small>
+            </span>
+          </button>
+          <span class="separator"></span>
+          <button
+            data-ref="annotate"
+            title="Annoter au stylet (activer / désactiver)"
+            aria-label="Annoter"
+          >
+            ✍️
+          </button>
+        </div>
+        <div class="edit-buttons">
+          <button
+            class="history-button"
+            data-ref="undo"
+            data-action="undo"
+            aria-label="Annuler la dernière modification"
+            title="Annuler la dernière modification"
+          >
+            <span class="step">
+              <svg class="line-icon" width="24" height="20" viewBox="0 0 24 20" aria-hidden="true">
+                <path d="M9 3L4 8l5 5M4 8h10a5 5 0 0 1 0 10h-3" />
+              </svg>
+              <small>annuler</small>
+            </span>
+          </button>
+          <button
+            class="history-button"
+            data-ref="redo"
+            data-action="redo"
+            aria-label="Rétablir"
+            title="Rétablir"
+          >
+            <span class="step">
+              <svg class="line-icon" width="24" height="20" viewBox="0 0 24 20" aria-hidden="true">
+                <path d="M15 3l5 5-5 5M20 8H10a5 5 0 0 0 0 10h3" />
+              </svg>
+              <small>rétablir</small>
+            </span>
+          </button>
+          <button
+            data-action="deleteSelection"
+            data-need="selection"
+            aria-label="Supprimer la sélection"
+            title="Supprimer la sélection"
+          >
+            <svg class="line-icon" width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
+              <path d="M8 4h15v14H8l-6-7z" />
+              <path d="M12 8l6 6M18 8l-6 6" />
+            </svg>
+          </button>
+        </div>
       </div>
       <div class="transport-tempo">
         <span class="mut play-start" data-ref="playStart"></span>
