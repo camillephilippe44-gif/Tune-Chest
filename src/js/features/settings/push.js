@@ -1,7 +1,8 @@
 /** Notifications de cet appareil : autorisation, abonnement, renvoi régulier au serveur. */
-import { checkInbox, describeError, isInstalledApp, requestServer } from "../../shared/legacy.js";
+import { checkInbox, describeError, requestServer } from "../../shared/legacy.js";
 import { getAccount, getDeviceKind, openMessages } from "../../shared/legacy-account.js";
 import { readText, writeText } from "./local-settings.js";
+import { isInstalledApp } from "../../shared/device.js";
 
 const PUBLIC_KEY =
   "BLQZH5ACsvT0V2Dr8c-ATrsOaXMv3PAqRjjJBzTHOI5LLYYSimCBCkRURx9LqK4ZYM1bIWB8vSnJ_uxlG8RktJ4";

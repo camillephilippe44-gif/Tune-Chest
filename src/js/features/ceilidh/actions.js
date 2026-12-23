@@ -1,0 +1,58 @@
+/** Boutons communs à un programme entier et à un seul set : remplir, écouter, montrer, exporter. */
+import { notify, playTunes, saveData } from "../../shared/legacy.js";
+import { togglePlayback } from "../../shared/legacy-tune.js";
+import { exportProgram } from "./export/export.js";
+import { openFullScreen } from "./full-screen.js";
+import { countCeilidhTunes, listFigures, listScores, refillFigures } from "./model/programs.js";
+import { shareProgram } from "./share.js";
+import { getOpenProgram, state } from "./state.js";
+import { render } from "./templates.js";
+
+/** `part` : le programme, ou `{ name, sets: [set] }` pour un seul set. */
+export function createActions(part, { filledMessage, redraw, onIncludeOthers = () => {} }) {
+  const { content, refs } = render("actions");
+  refs.includeOthers.checked = state.includesOthers;
+  refs.includeOthers.addEventListener("change", () => {
+    state.includesOthers = refs.includeOthers.checked;
+    onIncludeOthers();
+  });
+  refs.fill.addEventListener("click", () => refill(listFigures(part), filledMessage, redraw));
+  refs.play.addEventListener("click", () => playFigures(refs.play, listFigures(part)));
+  refs.fullScreen.addEventListener("click", () => openFullScreen(part));
+  refs.export.addEventListener("click", () => exportProgram(part));
+  refs.share.addEventListener("click", () => shareProgram(part));
+  return content;
+}
+
+export function refill(figures, filledMessage, redraw) {
+  const badCount = refillFigures(figures, getOpenProgram(), state.includesOthers);
+  saveData();
+  redraw();
+  const plural = badCount > 1 ? "s" : "";
+  notify(
+    badCount ? `${badCount} figure${plural} sans combinaison exacte (voir ⚠).` : filledMessage,
+  );
+}
+
+export function playFigures(button, figures) {
+  playScores(button, listScores(figures));
+}
+export function playScores(button, scores) {
+  if (scores.length) togglePlayback(button, "■ Stop", () => playTunes(scores));
+  else notify("Pas de partition à lire.");
+}
+
+/** « · aucun morceau tagué Céilí… », ou rien. */
+export const describeMissingTags = () =>
+  countCeilidhTunes()
+    ? ""
+    : " · aucun morceau tagué Céilí : tous tes morceaux du bon rythme sont utilisés";
+
+/** Champ du nom ; un nom vide est refusé. */
+export function bindName(input, named) {
+  input.value = named.name;
+  input.addEventListener("change", () => {
+    named.name = input.value.trim() || named.name;
+    saveData();
+  });
+}

@@ -9,7 +9,7 @@
 /* global RO, stats, srcOf, list, S, KEY, BPM, ctx, LANG, LV, HELP, HELP_EN, BDV, NMS,
    save, find, note, cfm, ask, norm, fixT, rk, first4, setName, pAbc, shAgo, trN,
    play, stopA, setBpm, RAbc, trRender, trClick, nav, navGo, show, topScroll,
-   BDS, KS, zNm, isStand,
+   BDS, KS, zNm,
    gAll, gK, gPut, Versions, autoCat, ctxSync,
    buildFull, restoreFull, saveFile, snapList, snapRestore, rEx, vAbo,
    sbF, cGet, cErr, meUid, isAdmin, avHtml, inboxCheck, openMine */
@@ -60,7 +60,6 @@ export function closeSettingsMenu() {
 export const getActiveTab = () => tab;
 /** Change d'onglet comme le fait la barre du bas. */
 export const goToTab = (name) => navGo(name);
-export const isInstalledApp = () => isStand();
 export function openTab(name) {
   tab = name;
   show();

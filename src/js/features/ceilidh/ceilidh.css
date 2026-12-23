@@ -1,0 +1,124 @@
+/* Programmes de céilí */
+
+.ceilidh-wide {
+  flex: 1 1 auto;
+}
+
+.ceilidh-half {
+  flex: 1 1 0;
+}
+
+.ceilidh-name {
+  width: 100%;
+  font-weight: 700;
+}
+
+.ceilidh-small {
+  font-size: var(--fs-s, 12.5px);
+}
+
+.ceilidh-figures {
+  font-size: var(--fs-m, 13.5px);
+}
+
+.ceilidh-option {
+  display: block;
+  margin: 6px 0;
+}
+
+/* Figure */
+.ceilidh-figure > .row:first-child {
+  align-items: center;
+  gap: 6px;
+}
+
+.ceilidh-figure > .row:first-child > :not(select) {
+  flex: none;
+}
+
+.ceilidh-figure input[type="number"] {
+  width: 72px;
+}
+
+.ceilidh-state {
+  margin: 4px 0;
+}
+
+.ceilidh-state .is-exact {
+  background: #2e7d32;
+  color: #fff;
+}
+
+.ceilidh-state .is-wrong {
+  background: #c62828;
+  color: #fff;
+}
+
+.ceilidh-tune {
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0;
+}
+
+.ceilidh-tune > * {
+  flex: none;
+}
+
+.ceilidh-tune button:not(.ceilidh-add) {
+  padding: 3px 9px;
+}
+
+.ceilidh-tune .ceilidh-tune-text {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: var(--fs-l, 15px);
+}
+
+/* Choix d'un morceau */
+.ceilidh-picker {
+  z-index: 90;
+}
+
+.ceilidh-search {
+  width: 100%;
+  margin: 6px 0;
+}
+
+/* Plein écran */
+.ceilidh-full {
+  z-index: 95;
+  box-sizing: border-box;
+  padding: calc(var(--st) + 56px) 18px 30px;
+  overflow: auto;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.ceilidh-full .xb {
+  position: fixed;
+  top: calc(var(--st) + 8px);
+  right: 12px;
+  z-index: 2;
+}
+
+.ceilidh-full h2 {
+  margin: 0 0 10px;
+}
+
+.ceilidh-full h3 {
+  margin: 22px 0 2px;
+  color: var(--ac);
+}
+
+.ceilidh-full h4 {
+  margin: 12px 0 4px;
+}
+
+.ceilidh-full-tune {
+  margin: 4px 0;
+  font-size: 20px;
+}
+
+.ceilidh-full-tune .mut {
+  font-size: var(--fs-l, 15px);
+}

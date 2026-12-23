@@ -2,12 +2,13 @@
  * Statistiques d'utilisation : un signal par jour et par appareil, avec le nombre d'ouvertures
  * de chaque écran. La personne peut les désactiver dans les réglages.
  */
-import { getLanguage, getSpace, getVersionCode, isInstalledApp } from "../../shared/legacy.js";
+import { getLanguage, getSpace, getVersionCode } from "../../shared/legacy.js";
 import { getDeviceId, getDeviceKind } from "../../shared/legacy-account.js";
 import { readSetting, writeSetting } from "../../shared/storage.js";
 import { IS_BETA } from "./beta.js";
 import { toDay } from "./days.js";
 import { isMissingFromServer, sendAnyway } from "./server.js";
+import { isInstalledApp } from "../../shared/device.js";
 
 const OPT_OUT_KEY = "tc_nostat";
 const COUNTERS_KEY = "tc_use";

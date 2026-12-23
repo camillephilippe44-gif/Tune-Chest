@@ -1,7 +1,7 @@
 /** Bandeau « Installe ReelMate », en bas de l'écran. */
-import { isInstalledApp } from "../../shared/legacy.js";
 import { createInstructions, isPhoneOrTablet, render } from "./instructions.js";
 import { canPromptInstall, promptInstall } from "./prompt.js";
+import { isInstalledApp } from "../../shared/device.js";
 
 const DISMISSED_KEY = "tc_instx";
 const DISMISSED_DAYS = 30;

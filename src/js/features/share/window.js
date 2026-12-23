@@ -3,7 +3,8 @@ import { openDialog } from "../../shared/dom.js";
 import { listPublicGrids } from "../../shared/legacy-grids.js";
 import { getSetCategory } from "../../shared/legacy-setlists.js";
 import { sendToMusician } from "../../shared/legacy-songs.js";
-import { isSignedIn, openAccount, notify } from "../../shared/legacy.js";
+import { isSignedIn, openAccount } from "../../shared/legacy.js";
+import { shareText } from "../../shared/share-text.js";
 import { createShareContent, describeContent, listLighterContents } from "./content.js";
 import { createShareLink, encodeShare } from "./link-code.js";
 import { exportMusicXml } from "./musicxml/export.js";
@@ -71,22 +72,5 @@ async function createLightQrCode(content, label) {
   return createTooBigMessage();
 }
 
-async function sendLink(link, label) {
-  const text = `ReelMate · ${label}\nTouche le lien pour l’ajouter à ton appli :\n${link}`;
-  if (navigator.share) {
-    try {
-      await navigator.share({ text });
-      return;
-    } catch (error) {
-      if (error.name === "AbortError") return;
-      console.warn("Partage refusé", error);
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(text);
-    notify("Lien copié.");
-  } catch (error) {
-    console.warn("Copie refusée", error);
-    notify("Copie impossible.");
-  }
-}
+const sendLink = (link, label) =>
+  shareText(`ReelMate · ${label}\nTouche le lien pour l’ajouter à ton appli :\n${link}`);

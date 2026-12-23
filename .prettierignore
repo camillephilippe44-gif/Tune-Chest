@@ -17,7 +17,9 @@
 !src/js/features/install/**
 !src/js/features/letter-index/**
 !src/js/features/link-player/**
+!src/js/features/ceilidh/**
 !src/js/features/comfort/**
+!src/js/features/exchange/**
 !src/js/features/drawn-icons/**
 !src/js/features/navigation/**
 !src/js/features/roles/**
@@ -54,9 +56,11 @@
 !tests/unit/catalog.test.mjs
 !tests/unit/diagrams.test.mjs
 !tests/unit/fresh-page.test.mjs
+!tests/unit/exchange.test.mjs
 !tests/unit/free-sheet.test.mjs
 !tests/unit/scores.test.mjs
 !tests/unit/friends.test.mjs
+!tests/unit/ceilidh.test.mjs
 !tests/unit/comfort.test.mjs
 !tests/unit/navigation.test.mjs
 !tests/unit/grids.test.mjs

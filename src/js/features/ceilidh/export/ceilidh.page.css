@@ -1,0 +1,109 @@
+/* Page exportée : un fichier à part, qui s'ouvre sans l'appli */
+body {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 14px;
+  color: #222;
+  font:
+    16px system-ui,
+    sans-serif;
+}
+
+h1 {
+  margin: 0 0 6px;
+}
+
+h2 {
+  margin: 26px 0 4px;
+  color: #8a6d00;
+  font-size: 22px;
+}
+
+h3 {
+  margin: 16px 0 6px;
+  border-bottom: 2px solid #c9a227;
+  font-size: 17px;
+}
+
+.help {
+  color: #666;
+}
+
+.tune {
+  margin: 6px 0;
+}
+
+.tune > button {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+  background: #f4f4f4;
+  font: inherit;
+  text-align: left;
+}
+
+/* Lecteur d'abcjs : bouton lecture / pause et barre d'avancement */
+.abcjs-inline-audio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+}
+
+.abcjs-midi-start {
+  width: 44px;
+  height: 36px;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+  background: #f4f4f4;
+}
+
+.abcjs-midi-start svg {
+  width: 18px;
+  height: 18px;
+}
+
+.abcjs-midi-start .abcjs-pause-svg,
+.abcjs-midi-start .abcjs-loading-svg,
+.abcjs-pushed .abcjs-play-svg,
+.abcjs-loading .abcjs-play-svg {
+  display: none;
+}
+
+.abcjs-pushed .abcjs-pause-svg {
+  display: inline;
+}
+
+.abcjs-midi-progress-background {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  padding: 0;
+  border: 1px solid #aaa;
+  border-radius: 5px;
+  background: #fff;
+}
+
+.abcjs-midi-progress-indicator {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: #8a6d00;
+}
+
+@media print {
+  .tune > button {
+    padding: 2px 0;
+    border: 0;
+    background: none;
+  }
+}
+
+/* « CSS required » : le style du lecteur est écrit ici */
+.abcjs-css-warning {
+  display: none !important;
+}

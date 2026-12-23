@@ -1,6 +1,6 @@
 /** Encodage MP3 (LAME, licence LGPL, https://lame.sourceforge.io : fichier séparé vendor/lame.min.js). */
 /* global lamejs */
-import { loadLibrary } from "../../../shared/legacy-recorder.js";
+import { loadLibrary } from "../../../shared/load-library.js";
 import workerSource from "./mp3.worker.js";
 import { pause } from "./pause.js";
 import { BYTES_PER_SAMPLE, readBlocks, readWavHeader } from "./wav.js";

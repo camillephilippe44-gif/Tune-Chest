@@ -9,6 +9,6 @@ exposeToLegacy({
   vRep: showRepertoires,
   // Onglet Suites, par js/shared/legacy-sets.js
   openRepertoireManager: openManager,
-  // Répertoire de groupe reçu par un lien (js/legacy/03-echanges-ceili.js)
+  // Répertoire de groupe reçu par un lien (js/features/exchange/)
   ctxList: listRepertoires,
 });

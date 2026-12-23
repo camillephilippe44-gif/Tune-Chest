@@ -1,6 +1,7 @@
 /** Fenêtre de l'éditeur de partition. */
 import { confirmAction, findTune, notify, saveData, stopPlayback } from "../../../shared/legacy.js";
-import { deleteDraft, redrawTunes, saveDraft } from "../../../shared/legacy-scores.js";
+import { redrawTunes } from "../../../shared/legacy-scores.js";
+import { deleteDraft, saveDraft } from "../draft/storage.js";
 import { isTablatureOnly, recomputeStats } from "../../../shared/legacy-tune.js";
 import { readSettingText } from "../../../shared/storage.js";
 import { hasNotes } from "./abc/lines.js";

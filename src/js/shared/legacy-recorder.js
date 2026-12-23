@@ -2,7 +2,7 @@
  * Pont du dictaphone (js/features/recorder/). Première partie : ce que les autres écrans lui
  * demandent. Deuxième partie : ce que lui-même demande à l'ancien code.
  */
-/* global Recorder, Recognition, dbAll, openFix, loadLib, undoBarFn, zPlOff */
+/* global Recorder, Recognition, dbAll, openFix, undoBarFn, zPlOff */
 import { toHtml } from "./dom.js";
 
 // Fichiers audio joints et leur lecteur
@@ -36,9 +36,6 @@ export const recognizeFrom = (bytes, time, message) =>
 /** Éditeur de partition, pour une version tirée d'un enregistrement. */
 export const openVersionEditor = (title, abc, onSave) =>
   openFix(null, { title, abc, dk: "rec", onSave });
-
-/** Charge une bibliothèque de vendor/ ; `isLoaded` dit si elle est déjà là. */
-export const loadLibrary = (path, isLoaded) => loadLib(path, isLoaded);
 
 /** Bandeau « Annuler » : `onExpire` quand il n'est plus possible d'annuler. */
 export function showUndoBar({ title, detail, duration, onUndo, onExpire }) {

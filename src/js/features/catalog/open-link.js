@@ -1,6 +1,6 @@
 /** Ouvre un lien d'écoute : dans l'appli du site sur iPhone, sinon dans un nouvel onglet. */
-import { isInstalledApp } from "../../shared/legacy.js";
 import { getAppUrl, widenChannelSearch } from "./platforms.js";
+import { isInstalledApp } from "../../shared/device.js";
 
 /** Si l'appli du site n'est pas installée, rien ne s'ouvre : on passe alors par Safari. */
 const APP_OPENING_DELAY = 1600;

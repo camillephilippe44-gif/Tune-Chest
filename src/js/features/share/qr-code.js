@@ -1,5 +1,5 @@
 /** QR code d'un lien de partage. */
-import { loadLibrary } from "../../shared/legacy-recorder.js";
+import { loadLibrary } from "../../shared/load-library.js";
 import { render } from "./templates.js";
 
 const LIBRARY = "vendor/qrcode.min.js";

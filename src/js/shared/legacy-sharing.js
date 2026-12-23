@@ -31,5 +31,7 @@ export function createSharingBar(shared, { onStart, onMembers }) {
 }
 
 /** Fenêtre « 📤 Partager » : `{ tunes, sets, label, setlist }` (js/features/share/). */
+/** Contenu d'un code « TCQ1:… » reçu ; échoue s'il est abîmé. */
+export const decodeShareCode = (code) => Share.decode(code);
 export const openShareWindow = (shared) => Share.openShareWindow(shared);
 export const shareTune = (tune) => openShareWindow({ tunes: [tune], label: tune.title });

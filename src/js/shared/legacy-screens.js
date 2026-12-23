@@ -1,7 +1,7 @@
 /** Pont vers les écrans : chacun a sa fonction, appelée quand on change d'onglet. */
 /* global vSets, vMet, vTun, vDic, vAgd, vSes, vOff, vMus, vMsg, vCat, vAdd, vDisco, vGrid, vSongs, vBand,
    vCrs, vCrl, vCrq, vRep, vRnd, vRec, vRev, vInst, vHelp, vCmp, vCéilí, vSetlist, vLive, vPbin */
-/* global Recorder, toolLeave, drGet, drCard, invHtml, inboxBanner, selBar */
+/* global Recorder, toolLeave, invHtml, inboxBanner, selBar */
 
 const SCREENS = {
   // Répertoire
@@ -59,9 +59,7 @@ export function leaveScreen(nextTab) {
 const addOnTop = (html) => document.getElementById("v").insertAdjacentHTML("afterbegin", html);
 
 /** Partition laissée en cours d'écriture. */
-export function showDraftCard() {
-  if (drGet()) addOnTop(drCard());
-}
+export const showDraftCard = () => window.showDraftCard();
 export const showInvitation = () => addOnTop(invHtml());
 export const showInboxBanner = () => inboxBanner();
 export const showLearningBanner = () => window.showReviewBanner();

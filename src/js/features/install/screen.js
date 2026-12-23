@@ -1,8 +1,9 @@
 /** Écran « Installer et partager » : QR code, lien, explications. */
-import { askText, isInstalledApp, notify, showScreen } from "../../shared/legacy.js";
+import { askText, notify, showScreen } from "../../shared/legacy.js";
 import { hideInstallBanner } from "./banner.js";
 import { createInstructions, render } from "./instructions.js";
 import { canPromptInstall, promptInstall } from "./prompt.js";
+import { isInstalledApp } from "../../shared/device.js";
 
 const APP_URL = "https://camillephilippe44-gif.github.io/Tune-Chest/";
 

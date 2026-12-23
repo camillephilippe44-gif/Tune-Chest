@@ -1,5 +1,5 @@
 /** Décrit l'appareil et le navigateur, pour comprendre un problème : « iPhone · Safari · … ». */
-import { isInstalledApp } from "../../shared/legacy.js";
+import { isInstalledApp } from "../../shared/device.js";
 
 const DEVICES = ["iPad", "iPhone", "Android", "Mac", "Windows", "Linux"];
 /** Dans cet ordre : Edge et Chrome se présentent aussi comme Safari. */

@@ -1,0 +1,25 @@
+/* Lien reçu, et répertoire de groupe */
+
+.received-link {
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 16px;
+  background: rgb(0 0 0 / 60%);
+}
+
+.received-link-box {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.group-repertoire p span {
+  word-break: break-all;
+}

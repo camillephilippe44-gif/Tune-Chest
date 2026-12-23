@@ -4,6 +4,6 @@ import { createShareLink, decodeShare, encodeShare } from "./link-code.js";
 import { openShareWindow } from "./window.js";
 
 exposeToLegacy({
-  // Autres écrans, par js/shared/legacy-sharing.js ; liens reçus (js/legacy/03-echanges-ceili.js)
+  // Autres écrans, par js/shared/legacy-sharing.js ; liens reçus (js/features/exchange/)
   Share: { createLink: createShareLink, decode: decodeShare, encode: encodeShare, openShareWindow },
 });

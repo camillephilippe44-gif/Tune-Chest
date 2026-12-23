@@ -33,3 +33,11 @@ export function writeSettingText(key, text) {
     console.warn("Stockage plein", error);
   }
 }
+
+export function removeSetting(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch (error) {
+    console.warn("Stockage inaccessible", error);
+  }
+}
