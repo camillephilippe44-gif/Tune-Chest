@@ -1188,6 +1188,8 @@ const EN2={
 "Défaire le dernier trait":"Undo the last stroke",
 "Tout effacer":"Clear all",
 "Bloc-notes manuscrit":"Handwritten notepad",
+"Boutons de la barre du bas, de gauche à droite":"Bottom bar buttons, from left to right",
+"🖱 Clic droit":"🖱 Right-click",
 "Ouvre un morceau pour l’afficher ici":"Open a tune to show it here",
 "Deux colonnes sur grand écran":"Two columns on large screens",
 "Liste à gauche, morceau ouvert à droite (ordinateur, iPad en paysage) · touche W":"List on the left, open tune on the right (computer, iPad in landscape) · W key",

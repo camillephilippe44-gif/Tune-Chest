@@ -1,16 +1,13 @@
 /** Stylet : couleur, épaisseur et gomme, avec la barre d'outils commune à tous les écrans. */
 import { loadTemplates, setCssVariables } from "../dom.js";
-import {
-  drawTraceOutline,
-  isPenKnown,
-  listInkColors,
-  readInkSettings,
-  rememberPen,
-  saveInkSettings,
-} from "../legacy-songs.js";
+import { readSetting, writeSetting } from "../storage.js";
+import { INK_COLORS, isPenKnown, rememberPen } from "./known-pen.js";
+import { drawTraceOutline } from "./trace-outline.js";
 import html from "./ink.html";
 
 const render = loadTemplates(html);
+/** Couleur et épaisseur, gardées pour les chansons et les grilles libres. */
+const KEY = "sessioncat_zink";
 const SVG = "http://www.w3.org/2000/svg";
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 /** Noir du papier : écrit avec la couleur du texte, pour rester lisible sur fond noir. */
@@ -19,7 +16,7 @@ const TEXT_COLOR = "t";
 
 /** `{ color, width, isErasing }` : les deux premiers sont gardés d'une fois sur l'autre. */
 export function createPen() {
-  const { c: color = listInkColors()[0], w: width = 2.4 } = readInkSettings();
+  const { c: color = INK_COLORS[0], w: width = 2.4 } = readSetting(KEY, {});
   return { color, width, isErasing: false };
 }
 
@@ -28,7 +25,7 @@ export function createPenTools(pen, onChange) {
   const { content, refs } = render("pen-tools");
   const choose = (change) => {
     Object.assign(pen, change, { isErasing: false });
-    saveInkSettings({ c: pen.color, w: pen.width });
+    writeSetting(KEY, { c: pen.color, w: pen.width });
     onChange();
   };
   refs.eraser.classList.toggle("p", pen.isErasing);
@@ -36,7 +33,7 @@ export function createPenTools(pen, onChange) {
     pen.isErasing = !pen.isErasing;
     onChange();
   });
-  refs.colors.replaceWith(...listInkColors().map(createColorButton));
+  refs.colors.replaceWith(...INK_COLORS.map(createColorButton));
   for (const button of content.querySelectorAll("[data-width]")) {
     const width = Number(button.dataset.width);
     button.classList.toggle("p", pen.width === width);
@@ -54,10 +51,10 @@ export function createPenTools(pen, onChange) {
   }
 }
 
-/** Un trait `{ id, c: couleur, w: épaisseur, p: points }`, en dessin SVG. */
+/** Un trait `{ id (facultatif), c: couleur, w: épaisseur, p: points }`, en dessin SVG. */
 export function createTracePath(trace) {
   const path = document.createElementNS(SVG, "path");
-  path.dataset.trace = trace.id;
+  if (trace.id) path.dataset.trace = trace.id;
   path.setAttribute("fill", HEX_COLOR.test(trace.c) ? trace.c : "currentColor");
   redrawTrace(path, trace);
   return path;

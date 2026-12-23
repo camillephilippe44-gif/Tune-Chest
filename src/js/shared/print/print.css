@@ -1,0 +1,97 @@
+/* Impression : fenêtre de réglages, aperçu et page imprimée */
+.print-dialog {
+  z-index: 93;
+  padding-top: calc(var(--st) + 8px);
+}
+
+.print-dialog .sheet {
+  max-width: 900px;
+}
+
+.print-dialog .seg {
+  margin: 3px 0 10px;
+}
+
+.sheet-header .print-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.print-label {
+  color: var(--mut);
+  font-size: var(--fs-s, 12.5px);
+  font-weight: 600;
+}
+
+.print-check {
+  display: block;
+  margin: 2px 0;
+}
+
+.print-help {
+  margin: 6px 2px 10px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.print-button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  font-size: 16px;
+}
+
+/* Aperçu : la vraie page, réduite */
+.print-preview {
+  position: relative;
+  width: var(--preview-width);
+  margin: 4px auto 0;
+  overflow: hidden;
+  border: 1px solid var(--bd);
+  border-radius: 4px;
+  background: #fff;
+  color: #000;
+  aspect-ratio: var(--preview-ratio);
+  box-shadow: 0 3px 14px rgb(0 0 0 / 18%);
+}
+
+@media (min-width: 760px) {
+  .print-columns {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    align-items: start;
+    gap: 16px;
+  }
+}
+
+/* Page imprimée : le reste de l'appli est caché */
+.print-output {
+  position: fixed;
+  top: 0;
+  left: -20000px;
+  width: var(--paper-width);
+  background: #fff;
+  color: #000;
+}
+
+@media print {
+  body.is-printing {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    color: #000;
+  }
+
+  body.is-printing > :not(.print-output) {
+    display: none !important;
+  }
+
+  body.is-printing .print-output {
+    position: static;
+    width: auto;
+  }
+}

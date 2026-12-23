@@ -14,7 +14,9 @@
 !src/js/features/grids/**
 !src/js/features/help/**
 !src/js/features/import/**
+!src/js/features/ink/**
 !src/js/features/install/**
+!src/js/features/keyboard/**
 !src/js/features/letter-index/**
 !src/js/features/link-player/**
 !src/js/features/ceilidh/**
@@ -57,6 +59,7 @@
 !tests/unit/diagrams.test.mjs
 !tests/unit/fresh-page.test.mjs
 !tests/unit/exchange.test.mjs
+!tests/unit/ink.test.mjs
 !tests/unit/free-sheet.test.mjs
 !tests/unit/scores.test.mjs
 !tests/unit/friends.test.mjs

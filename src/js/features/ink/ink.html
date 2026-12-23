@@ -1,0 +1,44 @@
+<template id="pad">
+  <div class="ink-pad" title="Bloc-notes manuscrit" data-ref="pad"></div>
+</template>
+
+<template id="toolbar">
+  <div class="ink-toolbar" data-ref="toolbar">
+    <div class="ink-tools">
+      <span data-ref="colors"></span>
+      <label class="ink-color ink-custom-color" title="Autre couleur" data-ref="customColor">
+        <input type="color" aria-label="Autre couleur" data-ref="color" />
+      </label>
+      <label class="ink-width" title="Épaisseur">
+        <svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true">
+          <path class="ink-sample" d="M3 15Q10 3 17 11T31 7" data-ref="sample" />
+        </svg>
+        <input type="range" min="1" max="16" step="1" aria-label="Épaisseur" data-ref="width" />
+      </label>
+    </div>
+    <div class="ink-tools">
+      <button title="Gomme : touche un trait pour l’effacer" data-ref="eraser">
+        <svg class="ink-eraser" width="20" height="18" viewBox="0 0 24 22" aria-hidden="true">
+          <path
+            fill="currentColor"
+            opacity=".25"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+            d="M14.5 2.5 21 9a2 2 0 0 1 0 2.8L13 19.8H7.5L3 15.3a2 2 0 0 1 0-2.8L11.7 3.8a2 2 0 0 1 2.8-1.3z"
+          />
+          <path stroke="currentColor" stroke-width="1.6" d="M8 8.5l8 8" />
+          <path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M7.5 19.8H21" />
+        </svg>
+        Gomme
+      </button>
+      <button title="Défaire le dernier trait" data-ref="undo">↶</button>
+      <button title="Tout effacer" data-ref="clear">🗑</button>
+      <button class="p ink-done" data-ref="done">✔ Terminé</button>
+    </div>
+  </div>
+</template>
+
+<template id="color">
+  <button class="ink-color" aria-label="Couleur" data-ref="button"></button>
+</template>

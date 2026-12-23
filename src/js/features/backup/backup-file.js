@@ -3,9 +3,9 @@ import {
   buildFullBackup,
   readStored,
   restoreFullBackup,
-  saveTextFile,
   writeStored,
 } from "../../shared/legacy.js";
+import { saveTextFile } from "../../shared/save-file.js";
 
 const FORMAT = "tune-chest-full";
 const STORAGE_NAME = "_bk";

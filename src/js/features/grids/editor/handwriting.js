@@ -3,7 +3,8 @@
  * Android transforme l'écriture en texte, où l'on reconnaît les accords.
  */
 import { formatTypedChord } from "../../../shared/chord-timing.js";
-import { listKeyChords, settleViewport, unifyChord } from "../../../shared/legacy-grids.js";
+import { listKeyChords, unifyChord } from "../../../shared/legacy-grids.js";
+import { settleViewport } from "../../../shared/viewport.js";
 import { formatBar } from "../model/bar-text.js";
 import { readHandwriting } from "../model/handwriting.js";
 import { selectBar } from "../model/selection.js";

@@ -267,3 +267,12 @@ test("se déplacer de note en note et de mesure en mesure", () => {
   const back = navigation.extendSelection({ ...score, selection: extended }, 1);
   assert.equal(back.selection.isRange, undefined);
 });
+
+test("impression : détails, accords et espace entre les lignes au choix", async () => {
+  const { preparePrintedAbc } = await load("print/paper");
+  const abc = 'X:1\nT:Kesh\nC:Trad\nR:jig\nK:G\n"G"GAB|';
+  const print = (options) =>
+    preparePrintedAbc(abc, "Moi", { hd: true, ch: true, sp: "n", ...options });
+  assert.equal(print({}), 'X:1\n%%staffsep 45\nT:Kesh\nC:Moi\nR:jig\nK:G\n"G"GAB|');
+  assert.equal(print({ hd: false, ch: false, sp: "a" }), "X:1\n%%staffsep 75\nT:Kesh\nK:G\nGAB|");
+});

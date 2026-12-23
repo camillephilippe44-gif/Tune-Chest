@@ -19,7 +19,7 @@ import {
   toTracePoint,
 } from "../../../shared/ink/trace-points.js";
 import { saveData } from "../../../shared/legacy.js";
-import { isPenKnown } from "../../../shared/legacy-songs.js";
+import { isPenKnown } from "../../../shared/ink/known-pen.js";
 import { readLyrics, storeChordsInText } from "../lyrics-model.js";
 import { getLineMark } from "../song-text.js";
 import { render } from "../templates.js";

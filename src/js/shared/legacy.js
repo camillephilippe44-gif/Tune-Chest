@@ -11,7 +11,7 @@
    play, stopA, setBpm, RAbc, trRender, trClick, nav, navGo, show, topScroll,
    BDS, KS, zNm,
    gAll, gK, gPut, Versions, autoCat, ctxSync,
-   buildFull, restoreFull, saveFile, snapList, snapRestore, rEx, vAbo,
+   buildFull, restoreFull, snapList, snapRestore, rEx, vAbo,
    sbF, cGet, cErr, meUid, isAdmin, avHtml, inboxCheck, openMine */
 /* global tab:writable, SPACE:writable */
 
@@ -234,7 +234,6 @@ export const openMusicianRequests = () => window.openMusicianRequests();
 // Sauvegarde et export
 export const buildFullBackup = () => buildFull();
 export const restoreFullBackup = (backup) => restoreFull(backup);
-export const saveTextFile = (name, text) => saveFile(name, text);
 export const listSnapshots = () => snapList();
 export const restoreSnapshot = (snapshot) => snapRestore(snapshot);
 export const drawExportCard = () => rEx();

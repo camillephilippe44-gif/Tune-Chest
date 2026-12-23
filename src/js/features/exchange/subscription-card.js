@@ -1,7 +1,8 @@
 /** Écran « 📡 Répertoire de groupe » : s'abonner, mettre à jour, publier le sien. */
 import { addOptions } from "../../shared/dom.js";
 import { getSetCategory } from "../../shared/legacy-setlists.js";
-import { confirmAction, getData, notify, saveTextFile } from "../../shared/legacy.js";
+import { confirmAction, getData, notify } from "../../shared/legacy.js";
+import { saveTextFile } from "../../shared/save-file.js";
 import { listRepertoires } from "../../shared/repertoires.js";
 import { shareText } from "../../shared/share-text.js";
 import { createPublication } from "./publication.js";

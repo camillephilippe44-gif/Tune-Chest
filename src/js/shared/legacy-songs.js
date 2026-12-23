@@ -1,10 +1,9 @@
 /** Pont vers l'ancien code : ce dont les chansons ont besoin (grilles, groupes, stylet, liens). */
 /* global BDS, bdTrash, shPoolC, shPoolS, hashStr,
-   INKCOL, INKPEN:writable, inkOutline, Grids,
+   Grids,
    Recorder, openSendTo, pubPush, cGet, isBdT, isCrT, vBand, vCrs, vLive, vSetlist, KEY */
 import { createRandomId } from "./ids.js";
 import { withSpelling } from "./legacy-chords.js";
-import { readSetting, writeSetting } from "./storage.js";
 
 // Chansons des autres : groupes et setlists partagées
 export const listBandsWithSongs = () => BDS();
@@ -28,19 +27,6 @@ export const openSongGrid = (songId, isEditing, onClose) =>
 export const createChordName = (chord) => Grids.createChordLabel(chord);
 /** Adapte la taille des accords à celle des cases. */
 export const fitGrids = (root) => Grids.fitGrids(root);
-
-// Stylet
-export const listInkColors = () => INKCOL;
-export const isPenKnown = () => INKPEN;
-/** Un stylet a été vu : le doigt sert maintenant à faire défiler. */
-export function rememberPen() {
-  INKPEN = true;
-  document.documentElement.classList.add("penseen");
-}
-/** Contour SVG d'un trait `{ p: points, w: épaisseur }`. */
-export const drawTraceOutline = (trace) => inkOutline(trace);
-export const readInkSettings = () => readSetting(`${KEY}_zink`, {});
-export const saveInkSettings = (settings) => writeSetting(`${KEY}_zink`, settings);
 
 // Écran
 export const keepScreenOn = () => window.updateWakeLock();

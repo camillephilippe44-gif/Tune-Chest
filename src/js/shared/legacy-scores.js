@@ -1,6 +1,6 @@
 /** Pont : dessin et lecture d'une partition (js/legacy/01, 03 et 10, js/features/tablature/). */
 /* global RAbc, Tablature, mkDur, prep, play, gAccEvs, scAbc, abcNoCh, Versions */
-/* global kbTyping, list */
+/* global list */
 import { getPlayableAbc } from "./legacy-tune.js";
 
 const FROM_START = 0;
@@ -43,4 +43,3 @@ export function playWithScore(tune, visual, time = FROM_START) {
 export const redrawTunes = () => list();
 /** À appeler quand une fenêtre pour jouer s'ouvre ou se ferme (js/features/wake-lock/). */
 export const updateWakeLock = () => window.updateWakeLock();
-export const isTyping = (event) => Boolean(kbTyping(event));

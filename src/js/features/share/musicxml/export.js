@@ -1,6 +1,7 @@
 /** Bouton « 🎼 Exporter en MusicXML ». */
 import { getShownAbc, readScore } from "../../../shared/legacy-scores.js";
-import { saveTextFile, notify } from "../../../shared/legacy.js";
+import { notify } from "../../../shared/legacy.js";
+import { saveTextFile } from "../../../shared/save-file.js";
 import { writeMusicXml } from "./score.js";
 
 const NOT_IN_FILE_NAMES = /[^\wÀ-ÿ -]/g;

@@ -1,6 +1,6 @@
 /** Panneau du stylet : annoter librement, ou écrire les accords dans les cases. */
 import { createPenTools } from "../../../shared/ink/pen.js";
-import { isPenKnown } from "../../../shared/legacy-songs.js";
+import { isPenKnown } from "../../../shared/ink/known-pen.js";
 import { ANNOTATE, NO_INK } from "../editor.js";
 import { render } from "../templates.js";
 

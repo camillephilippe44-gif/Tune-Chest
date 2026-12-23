@@ -1,0 +1,67 @@
+/** Partition telle qu'elle sera imprimée. */
+import { drawAbc } from "../../../shared/legacy-scores.js";
+import { setBarsPerLine } from "../bars-per-line.js";
+
+/** Espace entre les portées, en points. */
+const STAFF_SPACES = { s: 28, n: 45, a: 75 };
+const PORTRAIT_WIDTH = 700;
+const LANDSCAPE_WIDTH = 1000;
+const ALL_BARS = "auto";
+const DETAILS = /^[RCOZSN]:.*\n?/gm;
+const COMPOSER = /^C:.*\n?/gm;
+const CHORDS = /"[^"]*"/g;
+
+export const isLandscape = ({ or: orientation }) => orientation === "l";
+export const getPaperWidth = (options) => (isLandscape(options) ? LANDSCAPE_WIDTH : PORTRAIT_WIDTH);
+
+/** Partition avec ou sans ses détails et ses accords. `composer` : celui de la fiche du morceau. */
+export function preparePrintedAbc(abc, composer, { hd: hasDetails, ch: hasChords, sp: space }) {
+  let text = abc;
+  if (!hasDetails) text = text.replace(DETAILS, "");
+  else if (composer) {
+    const withoutComposer = text.replace(COMPOSER, "");
+    text = withoutComposer.replace(/^(T:.*)$/m, (title) => `${title}\nC:${composer}`);
+  }
+  if (!hasChords) text = text.replace(CHORDS, "");
+  const spacing = `%%staffsep ${STAFF_SPACES[space] || STAFF_SPACES.n}`;
+  if (!/^X:.*$/m.test(text)) return `${spacing}\n${text}`;
+  return text.replace(/^X:.*$/m, (number) => `${number}\n${spacing}`);
+}
+
+/** Dessine la partition, et l'ABC en dessous s'il est demandé. */
+export function createScorePaper(tune, abc, options) {
+  const score = document.createElement("div");
+  const nodes = [score];
+  if (options.abc) {
+    const text = document.createElement("pre");
+    text.textContent = abc;
+    nodes.push(text);
+  }
+  const draw = () => drawScore(score, preparePrintedAbc(abc, tune.comp, options), options);
+  return { nodes, draw };
+}
+
+function drawScore(element, abc, options) {
+  const { sz: size, mp: barsPerLine } = options;
+  const drawingOptions = {
+    responsive: "resize",
+    staffwidth: Math.round(getPaperWidth(options) / size),
+    oneSvgPerLine: true,
+    paddingtop: 4,
+    paddingbottom: 4,
+    paddingleft: 0,
+    paddingright: 0,
+  };
+  const wanted = barsPerLine === ALL_BARS ? abc : setBarsPerLine(abc, barsPerLine);
+  // Écriture trop particulière pour être recoupée : abcjs s'en approche.
+  if (!wanted) {
+    const wrap = { minSpacing: 1.5, maxSpacing: 3.2, preferredMeasuresPerLine: barsPerLine };
+    drawingOptions.wrap = wrap;
+  }
+  try {
+    drawAbc(element, wanted || abc, drawingOptions);
+  } catch (error) {
+    console.warn("Partition illisible", error);
+    element.textContent = "Impossible d’afficher la partition.";
+  }
+}

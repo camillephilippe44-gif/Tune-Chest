@@ -9,6 +9,7 @@ import {
   isTablatureOnly,
   openTuneGrid,
   printTune,
+  toggleAnnotation,
 } from "../../shared/legacy-tune.js";
 import { isSectionOpen, openSections, toggleSection } from "./card-state.js";
 import { toggleLearning } from "./learning.js";
@@ -36,7 +37,7 @@ function createAction({ icon, label, title, count, onClick, ...state }) {
   button.classList.toggle("on", Boolean(state.isOn));
   button.classList.toggle("ok", Boolean(state.isDone));
   button.classList.toggle("del", Boolean(state.isDanger));
-  if (state.annotates) button.dataset.ink = state.annotates;
+  button.toggleAttribute("data-annotates", Boolean(state.annotates));
   if (onClick) button.addEventListener("click", onClick);
   return button;
 }
@@ -105,14 +106,15 @@ function listActions(tune, card) {
   ];
 }
 
-/** `annotates` : le clic est traité par le stylet (js/legacy/09-stylet-accords.js). */
+/** `annotates` : le stylet marque lui-même le bouton (js/features/ink/). */
 const listScoreActions = (tune) => [
   {
     icon: "✍️",
     label: "Annoter",
     title: "Annoter la partition (stylet, souris)",
     isOn: isAnnotating(tune),
-    annotates: tune.id,
+    annotates: true,
+    onClick: () => toggleAnnotation(tune),
   },
   { icon: "🖨", label: "Imprimer", title: "Imprimer", onClick: () => printTune(tune) },
   { icon: "📤", label: "Partager", title: "Partager", onClick: () => shareTune(tune) },

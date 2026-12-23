@@ -1,5 +1,6 @@
 /** Carte « 📤 Exporter » de l'écran Sauvegarde. */
-import { getSets, notify, saveTextFile } from "../../shared/legacy.js";
+import { getSets, notify } from "../../shared/legacy.js";
+import { saveTextFile } from "../../shared/save-file.js";
 import { getCategory, getCategoryLabel } from "./category.js";
 import { buildExport } from "./export.js";
 import { createMessage, render } from "./templates.js";

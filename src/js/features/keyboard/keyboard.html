@@ -1,0 +1,24 @@
+<template id="help">
+  <div class="overlay keyboard-help" data-ref="dialog">
+    <div class="keyboard-help-box">
+      <div class="row keyboard-help-header">
+        <b>⌨️ Raccourcis clavier</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div data-ref="groups"></div>
+      <p class="mut">L’éditeur de partition a ses propres raccourcis : touche ? dans l’éditeur.</p>
+    </div>
+  </div>
+</template>
+
+<template id="group">
+  <div class="stg-l" data-ref="title"></div>
+  <div class="keyboard-shortcuts" data-ref="shortcuts"></div>
+</template>
+
+<template id="shortcut">
+  <div>
+    <kbd data-ref="key"></kbd>
+    <span data-ref="action"></span>
+  </div>
+</template>

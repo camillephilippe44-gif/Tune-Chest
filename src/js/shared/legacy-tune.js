@@ -1,6 +1,6 @@
 /** Pont vers l'ancien code : partition affichée, versions, grille et lecture d'un morceau. */
 /* global Versions, pAbc, scAbc, Tablature, first4, abcHasCh, abcNoCh, hasAcc, Grids, tzHas,
-   gAccEvs, vFav, vUpHtml, vUpAct, VUP, Training, ciBtn, INKM, BPM, prep, noteAt,
+   gAccEvs, vFav, vUpHtml, vUpAct, VUP, Training, ciBtn, Ink, BPM, prep, noteAt,
    play, stopA, setBpm, rhC, keyLbl, normKey, transposeAbc, T_TONICS, parse, tidSync, stats, delN, norm, fixT,
    openFix, openPrint, zGrid, gPick, scoreFull, openVers, commOpen,
    disco, pairsFill, Recorder, RAbc, tq, rk, setCat, catLbl, abcvMode, abcvDef,
@@ -113,7 +113,10 @@ export const getRhythmColor = (rhythm) => rhC(rhythm);
 export const getKeyLabel = (tune) => keyLbl(tune);
 export const rankRhythm = (rhythm) => rk(rhythm);
 export const matchesQuery = (text, query) => tq(text, query);
-export const isAnnotating = (tune) => INKM === String(tune.id);
+/** Annoter au stylet : la partition de la carte, ou celle de l'éditeur. */
+export const isAnnotating = (tune) => Ink.isAnnotating(tune.id);
+export const toggleAnnotation = (tune) => Ink.toggleCard(tune.id);
+export const toggleEditorAnnotation = (tuneId) => Ink.toggleEditor(tuneId);
 export const createAttachments = (tune) => Recorder.createAttachments(`t:${tune.id}`);
 /** Suites et enregistrements où l'on retrouve le morceau, cherchés après l'affichage. */
 export function fillTuneTraces(id) {

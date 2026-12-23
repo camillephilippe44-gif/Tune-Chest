@@ -1,0 +1,47 @@
+/**
+ * Imprimer une partition : réglages, aperçu, impression.
+ *
+ * Réglages gardés : sz (taille des notes), mp (mesures par ligne : auto ou un nombre), or (p ou l :
+ * portrait, paysage), sp (écart des portées), hd (détails), ch (accords), abc (texte ABC).
+ */
+import { loadTemplates, openDialog } from "../../../shared/dom.js";
+import { displayTitle, findTune, stopPlayback, translate } from "../../../shared/legacy.js";
+import { bindPrintOptions, printPage } from "../../../shared/print/print.js";
+import { readSetting, writeSetting } from "../../../shared/storage.js";
+import { createScorePaper, getPaperWidth, isLandscape } from "./paper.js";
+import html from "./print.html";
+
+const render = loadTemplates(html);
+const KEY = "tc_print";
+const DEFAULTS = { sz: 1, mp: "auto", or: "p", sp: "n", hd: true, ch: true, abc: false };
+
+export function openPrintDialog(tuneId, shownAbc) {
+  const tune = findTune(tuneId);
+  const source = String(shownAbc || tune?.abc || "").replace(/\r/g, "");
+  if (!tune || !source) return;
+  stopPlayback();
+  const options = { ...DEFAULTS, ...readSetting(KEY, {}) };
+  const { refs } = render("print-score");
+  const close = openDialog(refs.dialog);
+  refs.title.textContent = `🖨 ${translate("Imprimer")} · ${displayTitle(tune.title)}`;
+  refs.close.addEventListener("click", close);
+
+  const drawPreview = () => {
+    writeSetting(KEY, options);
+    refs.preview.classList.toggle("is-landscape", isLandscape(options));
+    const paper = createScorePaper(tune, source, options);
+    refs.preview.replaceChildren(...paper.nodes);
+    paper.draw();
+  };
+  bindPrintOptions(refs.dialog, options, drawPreview);
+  refs.print.addEventListener("click", () => {
+    const paper = createScorePaper(tune, source, options);
+    const page = document.createElement("div");
+    page.className = "printed-score";
+    page.dataset.abcv = "sc";
+    page.append(...paper.nodes);
+    printPage([page], { isLandscape: isLandscape(options), width: getPaperWidth(options) });
+    paper.draw();
+  });
+  requestAnimationFrame(drawPreview);
+}

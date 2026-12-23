@@ -1,5 +1,5 @@
 /** Raccourcis de l'onglet Dictaphone : espace, flèches, A et B. */
-import { isTyping } from "../../../shared/legacy-scores.js";
+import { isTyping } from "../../../shared/keyboard.js";
 import { getActiveTab } from "../../../shared/legacy.js";
 import { getCurrentPlayer } from "./current.js";
 

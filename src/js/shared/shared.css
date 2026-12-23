@@ -83,3 +83,8 @@
 .pinch-zoom-reset[hidden] {
   display: none;
 }
+
+/* Un instant, pour que l'iPhone recalcule la hauteur de la page (js/shared/viewport.js) */
+html.is-taller {
+  min-height: 100.1%;
+}

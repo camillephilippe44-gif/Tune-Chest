@@ -1,0 +1,69 @@
+<!-- Impression d'une partition : réglages et aperçu de la page -->
+<template id="print-score">
+  <div class="overlay sheet-backdrop print-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b class="print-title" translate="no" data-ref="title"></b>
+        <button
+          class="xb"
+          type="button"
+          aria-label="Fermer"
+          title="Fermer (Échap)"
+          data-ref="close"
+        >
+          ✕
+        </button>
+      </div>
+      <div class="print-columns">
+        <div>
+          <div class="print-label">Orientation</div>
+          <div class="seg">
+            <button type="button" data-option="or" data-value="p">Portrait</button>
+            <button type="button" data-option="or" data-value="l">Paysage</button>
+          </div>
+          <div class="print-label">Taille des notes</div>
+          <div class="seg">
+            <button type="button" data-option="sz" data-value="0.8">Petite</button>
+            <button type="button" data-option="sz" data-value="1">Normale</button>
+            <button type="button" data-option="sz" data-value="1.25">Grande</button>
+            <button type="button" data-option="sz" data-value="1.55">Très grande</button>
+          </div>
+          <div class="print-label">Mesures par ligne</div>
+          <div class="seg">
+            <button type="button" data-option="mp" data-value="auto">Original</button>
+            <button type="button" data-option="mp" data-value="2">2</button>
+            <button type="button" data-option="mp" data-value="4">4</button>
+            <button type="button" data-option="mp" data-value="6">6</button>
+            <button type="button" data-option="mp" data-value="8">8</button>
+          </div>
+          <div class="print-label">Espace entre les lignes</div>
+          <div class="seg">
+            <button type="button" data-option="sp" data-value="s">Serré</button>
+            <button type="button" data-option="sp" data-value="n">Normal</button>
+            <button type="button" data-option="sp" data-value="a">Aéré</button>
+          </div>
+          <label class="mut print-check">
+            <input type="checkbox" data-check="hd" />
+            Rythme, compositeur et origine
+          </label>
+          <label class="mut print-check">
+            <input type="checkbox" data-check="ch" />
+            Accords au-dessus de la portée
+          </label>
+          <label class="mut print-check">
+            <input type="checkbox" data-check="abc" />
+            Ajouter le texte ABC en bas
+          </label>
+          <button class="p print-button" type="button" data-ref="print">🖨 Imprimer</button>
+          <p class="mut print-help">
+            Tu peux aussi choisir « Enregistrer en PDF » dans la fenêtre d’impression.
+          </p>
+        </div>
+        <div>
+          <div class="print-label">Aperçu de la page</div>
+          <div class="score-preview" data-abcv="sc" data-ref="preview"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

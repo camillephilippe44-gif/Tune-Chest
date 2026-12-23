@@ -2,7 +2,11 @@
 import { confirmAction, findTune, notify, saveData, stopPlayback } from "../../../shared/legacy.js";
 import { redrawTunes } from "../../../shared/legacy-scores.js";
 import { deleteDraft, saveDraft } from "../draft/storage.js";
-import { isTablatureOnly, recomputeStats } from "../../../shared/legacy-tune.js";
+import {
+  isTablatureOnly,
+  recomputeStats,
+  toggleEditorAnnotation,
+} from "../../../shared/legacy-tune.js";
 import { readSettingText } from "../../../shared/storage.js";
 import { hasNotes } from "./abc/lines.js";
 import { findNoteIndex, selectNote } from "./abc/score.js";
@@ -164,9 +168,11 @@ function createWindow(tune, strings) {
     refs.panels.append(panel.content);
   }
   refs.title.textContent = tune.title;
-  // L'annotation au stylet (js/legacy/09-stylet-accords.js) est rangée avec le morceau.
-  if (tune.id != null) refs.editor.dataset.tid = tune.id;
-  else refs.annotate.remove();
+  // L'annotation au stylet (js/features/ink/) est rangée avec le morceau.
+  if (tune.id != null) {
+    refs.editor.dataset.tid = tune.id;
+    refs.annotate.addEventListener("click", () => toggleEditorAnnotation(tune.id));
+  } else refs.annotate.remove();
   fillPiano(refs.piano);
   if (strings) fillFretboard(refs.fretboard, strings);
   refs.editor.append(dock.content);

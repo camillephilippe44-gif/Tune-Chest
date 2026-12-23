@@ -1,0 +1,56 @@
+/* Impression d'une partition : aperçu et page */
+
+.score-preview {
+  box-sizing: border-box;
+  width: min(100%, 520px);
+  margin: 4px auto 0;
+  padding: 5.7%;
+  overflow: hidden;
+  border: 1px solid var(--bd);
+  border-radius: 4px;
+  background: #fff;
+  color: #000;
+  aspect-ratio: 210 / 297;
+  box-shadow: 0 3px 14px rgb(0 0 0 / 18%);
+}
+
+.score-preview.is-landscape {
+  width: 100%;
+  aspect-ratio: 297 / 210;
+}
+
+/* Bouton « ABC », inutile sur le papier */
+.score-preview .abcsw,
+.printed-score .abcsw {
+  display: none !important;
+}
+
+.score-preview pre {
+  margin: 10px 0 0;
+  color: #333;
+  font:
+    9px / 1.35 ui-monospace,
+    Menlo,
+    monospace;
+  white-space: pre-wrap;
+}
+
+.printed-score pre {
+  margin-top: 6mm;
+  font:
+    9.5pt / 1.35 ui-monospace,
+    Menlo,
+    monospace;
+  white-space: pre-wrap;
+}
+
+@media print {
+  .printed-score svg {
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  .printed-score > div > div {
+    break-inside: avoid;
+  }
+}
