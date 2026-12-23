@@ -1,6 +1,6 @@
 /** Pont vers l'ancien code : partition affichée, versions, grille et lecture d'un morceau. */
 /* global Versions, pAbc, Tablature, first4, hasAcc, Grids, tzHas,
-   gAccEvs, vFav, vUpHtml, vUpAct, VUP, Training, ciBtn, Ink, BPM, prep, noteAt,
+   gAccEvs, FriendUpdates, Training, ciBtn, Ink, BPM, prep, noteAt,
    play, stopA, setBpm, normKey, parse, stats, delN, norm, fixT,
    openFix, openPrint, zGrid, gPick, scoreFull, Databases, commOpen,
    Recorder, RAbc, tq, rk, setCat, catLbl, abcvMode, abcvDef,
@@ -99,14 +99,13 @@ export function followPlayback({ onLoop = () => {}, onStop }) {
   };
 }
 
-// Versions. Les boutons dessinés ici portent `data-a` ; voir catalog/versions.js.
-export const createVersionButtons = (tune) => toElement(vRow(tune));
-export const createVersionUpdates = (tune) => toElement(vUpHtml(tune));
-export const countVersionUpdates = (tune) => (VUP[String(tune.id)] || []).length;
-export const answerVersionUpdate = (action, id, button) => vUpAct(action, id, button);
+// Versions
+/** Cartes « un ami a modifié sa version » du morceau. */
+export const createVersionUpdates = (tune) => FriendUpdates.createCards(tune);
+export const countVersionUpdates = (tune) => FriendUpdates.count(tune);
 export const getShownVersion = (id) => Versions.getShownIndex(id);
 export const setShownVersion = (id, index) => Versions.showVersion(id, index);
-export const makeFavoriteVersion = (tune, index) => vFav(tune, index);
+export const makeFavoriteVersion = (tune, index) => Versions.makeFavorite(tune, index);
 
 // Présentation
 export { getRhythmColor } from "./music/rhythms.js";

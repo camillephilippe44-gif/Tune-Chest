@@ -88,3 +88,40 @@
 html.is-taller {
   min-height: 100.1%;
 }
+
+/* Bouton rond ✕ dans le coin d'une fenêtre plein écran */
+.corner-close {
+  position: fixed !important;
+  top: calc(var(--st) + 10px) !important;
+  right: calc(env(safe-area-inset-right, 0px) + 10px) !important;
+  z-index: 300 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 42px !important;
+  min-width: 0 !important;
+  height: 42px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1.5px solid var(--bd) !important;
+  border-radius: 50% !important;
+  background: var(--card) !important;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 25%) !important;
+  color: var(--fg) !important;
+  font-size: 19px !important;
+  line-height: 1 !important;
+}
+
+/* Laisse la place du bouton rond dans l'en-tête. */
+.has-corner-close {
+  padding-right: 50px !important;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .corner-close {
+    top: calc(var(--st) + 3px) !important;
+    width: 32px !important;
+    height: 32px !important;
+    font-size: var(--fs-l, 15px) !important;
+  }
+}

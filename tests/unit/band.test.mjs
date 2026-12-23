@@ -6,9 +6,8 @@ import test from "node:test";
 Object.assign(globalThis, {
   window: globalThis,
   localStorage: { getItem: () => null, setItem() {} },
-  LANG: "fr",
+  Translation: { language: "fr", translate: (text) => text },
   MEP: { p: "Alice" },
-  trN: (text) => text,
   norm: (text) => text.toLowerCase(),
   shTune: ({ title, rhythm, key }) => ({ id: "x", title, rhythm, key, grid: undefined }),
   Grids: { isFilled: (grid) => Boolean(grid?.m?.some((bar) => bar?.length)) },

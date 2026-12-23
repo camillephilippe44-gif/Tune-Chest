@@ -7,16 +7,13 @@ import {
   scrollToTop,
   getLanguage,
 } from "../../shared/legacy.js";
-import {
-  getAccount,
-  getDeviceName,
-  getKnownPseudo,
-  getRecordingQuality,
-  isAutoRecognitionOn,
-} from "../../shared/legacy-account.js";
+import { getAccount, getKnownPseudo } from "../../shared/legacy-account.js";
+import { openDatabases } from "../../shared/legacy-search.js";
 import { STORAGE } from "../../shared/legacy-profiles.js";
 import { openAccountDialog } from "./account-dialog.js";
+import { showChoices } from "./choices.js";
 import { openProfilesDialog } from "./profiles-dialog.js";
+import { showDeviceName } from "./recording-choices.js";
 import { readText, writeText } from "./local-settings.js";
 
 const OPEN_SECTION_KEY = "tc_stgo";
@@ -49,10 +46,8 @@ function closeMenu() {
 }
 
 function showCurrentValues() {
-  const deviceName = find("devnm");
-  if (document.activeElement !== deviceName) deviceName.value = getDeviceName();
-  find("scnsel").value = isAutoRecognitionOn() ? "1" : "0";
-  find("rqsel").value = getRecordingQuality();
+  showChoices();
+  showDeviceName();
   find("stgacc").textContent = describeAccount();
 }
 
@@ -127,6 +122,7 @@ function mountLinks() {
     acopen: openAccountDialog,
     prfopen: openProfilesDialog,
     instopen: () => goToTab("inst"),
+    dbopen: openDatabases,
     fbopen: openFeedback,
     hlpopen() {
       openHelp();

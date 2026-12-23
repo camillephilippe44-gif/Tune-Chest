@@ -17,7 +17,7 @@
 <template id="profiles">
   <div class="overlay sheet-backdrop profiles-dialog" data-ref="dialog">
     <div class="sheet profiles-sheet">
-      <div class="stg-h">
+      <div class="settings-header">
         <b>👥 Profils</b>
         <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
       </div>
@@ -25,11 +25,11 @@
         Chaque profil a son propre catalogue, ses suites et ses notes. Touche un profil pour passer
         dessus, ou sa photo pour la changer.
       </p>
-      <div class="stg-l">Sur cet appareil</div>
-      <div class="stg-g" data-ref="profiles"></div>
-      <div class="stg-l">Nouveau profil</div>
-      <div class="stg-g">
-        <div class="stg-r">
+      <div class="settings-title">Sur cet appareil</div>
+      <div class="settings-group" data-ref="profiles"></div>
+      <div class="settings-title">Nouveau profil</div>
+      <div class="settings-group">
+        <div class="settings-row">
           <i>＋</i>
           <input
             class="profiles-new-name"
@@ -44,7 +44,7 @@
 </template>
 
 <template id="profile">
-  <div class="stg-r profile">
+  <div class="settings-row profile">
     <button class="profile-change-photo" aria-label="Changer la photo" data-ref="changePhoto">
       <span class="profile-camera">📷</span>
     </button>

@@ -1,0 +1,21 @@
+<!-- Dans la fiche d'un morceau : un ami a modifié la version que l'on a importée -->
+<template id="update">
+  <div class="card friend-update">
+    <div class="friend-update-title">
+      🔄&#32;
+      <b class="notr" data-ref="friend"></b>
+      &#32;a modifié sa version depuis ton import&#32;
+      <span class="mut" data-ref="version"></span>
+    </div>
+    <div data-ref="preview">
+      <div class="score" data-ref="score"></div>
+      <div class="mut friend-update-details" data-ref="details"></div>
+    </div>
+    <div class="row">
+      <button data-ref="show">👁 Voir la nouvelle version</button>
+      <button data-ref="play">▶ Écouter</button>
+      <button class="p" data-ref="accept">🔄 Mettre à jour</button>
+      <button title="Garder ma version actuelle" data-ref="refuse">Garder l’ancienne</button>
+    </div>
+  </div>
+</template>

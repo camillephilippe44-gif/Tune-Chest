@@ -40,6 +40,7 @@ exposeToLegacy({
     openDiscs,
     openSessionVersions,
     openTuneDiscs,
+    openWindow: openDatabaseWindow,
     refreshSearch,
     search: async (query, accepts) => searchRecords(await loadAllTunes(), query, { accepts }),
     setSearchText,
@@ -48,8 +49,6 @@ exposeToLegacy({
   },
   // Onglet « disco », par js/shared/legacy-screens.js
   vDisco: showDiscScreen,
-  // Menu, js/legacy/11-beta-admin.js
-  openDb: openDatabaseWindow,
   // Sauvegardes automatiques, js/legacy/12-comptes-communaute.js
   dbOpen: openDatabase,
 });

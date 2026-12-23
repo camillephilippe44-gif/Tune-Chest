@@ -27,3 +27,5 @@ Environ 350 Ko du script sont des **données**, pas de la logique : traductions 
 ## Précision à la mise en œuvre (21/12/2026, étape 2)
 
 Les entrées de `EN2` sont **une par ligne, mais dans l'ordre d'origine, pas triées** : l'ordre départage les remplacements partiels de même longueur (`ESUB`), donc un tri aurait pu changer certaines traductions. Les nouvelles entrées s'ajoutent à la fin.
+
+**Depuis le 23/12/2026 (6.9 β51)** : `data/i18n-en.js` est un module (`export const EN2, EP`), lu seulement par `features/translation/` ; il n'a plus de noms globaux.

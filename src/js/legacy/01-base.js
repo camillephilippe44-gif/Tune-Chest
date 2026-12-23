@@ -32,7 +32,7 @@ const save=()=>{try{S.tunes.forEach(t=>{if(!t.added)t.added=typeof t.id==="numbe
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let tT=null;function toast(m,sub,ok){let e=document.getElementById("toast");if(!e){e=document.createElement("div");e.id="toast";e.setAttribute("role","status");document.body.appendChild(e)}
-try{if(LANG==="en")m=trNode(m)}catch(x){}
+try{m=Translation.translate(m)}catch(x){}
 e.innerHTML="";const i=document.createElement("span");i.className="ti";i.textContent=ok===false?"ℹ":"✓";const d=document.createElement("div"),b=document.createElement("b");b.textContent=m;d.appendChild(b);if(sub){const s=document.createElement("small");s.textContent=sub;d.appendChild(s)}
 e.appendChild(i);e.appendChild(d);e.className="show"+(ok===false?" warn":"");clearTimeout(tT);tT=setTimeout(()=>{e.className=""},2400)}
 let nid=0;const note=m=>{const id=++nid;$("msg").textContent=m;setTimeout(()=>{if(id===nid)$("msg").textContent=""},4000)};

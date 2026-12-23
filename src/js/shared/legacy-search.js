@@ -20,6 +20,8 @@ export const openNewScoreEditor = ({ title, abc, onSave }) =>
 export const openNewGrid = (title) => Grids.openNewGrid(title);
 
 /** Morceaux des bases de recherche : voir js/features/databases/tunes.js. */
+/** Réglages : bases de morceaux gardées sur l'appareil. */
+export const openDatabases = () => Databases.openWindow();
 export const loadTuneDatabases = () => Databases.loadTunes();
 /** Télécharge The Session ; `say(texte)` raconte l'avancement. Rend le nombre de morceaux. */
 export const downloadTheSession = (say) => Databases.updateTunes(say);

@@ -1,0 +1,22 @@
+/** Tournures avec un nombre ou un titre, traduites où qu'elles soient dans le texte. */
+export const WORDINGS = [
+  [/^(\d+) morceaux ajoutés à apprendre$/, "$1 tunes added to learn list"],
+  [/^(\d+) morceaux ajoutés$/, "$1 tunes added"],
+  [/^« (.*) » ajouté\.$/, "“$1” added."],
+  [/(\d+) suites?\b/g, "$1 sets"],
+  [/^(\d+) ajouté\(s\), (\d+) suite\(s\) importée\(s\)\.$/, "$1 added, $2 set(s) imported."],
+  [/Rythme non précisé/g, "Rhythm not specified"],
+  [/^Ajouté à « (.*) »\.$/, "Added to “$1”."],
+  [/(\d+) mes\./g, "$1 bars"],
+  [/(\d+) mesures/g, "$1 bars"],
+  [/(\d+) parties/g, "$1 parts"],
+  [/(\d+) morceaux/g, "$1 tunes"],
+  [/^Dans la suite/, "In the set"],
+  [/^Total : /, "Total: "],
+  [/^Seulement chez toi : /, "Only yours: "],
+  [/^Source : /, "Source: "],
+  [/^… (\d+) autres : précise la recherche\./, "… $1 more: refine your search."],
+  [/^« (.*) » ajouté à apprendre\.$/, "“$1” added to learn list."],
+  [/^(\d+) ajouté\(s\), (\d+) déjà présent\(s\)\.$/, "$1 added, $2 already present."],
+  [/^(\d+) ajouté\(s\)\.$/, "$1 added."],
+];

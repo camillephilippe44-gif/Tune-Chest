@@ -1,15 +1,16 @@
 /** Page à jour après une publication (src/js/features/fresh-page/page-version.js). */
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readLabel, readVersion } from "../../src/js/shared/app-version.js";
 import {
   canRetry,
-  readVersion,
   withoutReloadMark,
   withReloadMark,
 } from "../../src/js/features/fresh-page/page-version.js";
 
 test("lit la version annoncée par la page", () => {
   assert.equal(readVersion('APPV="tc-v612",APPL="6.9 β32"'), "tc-v612");
+  assert.equal(readLabel('APPV="tc-v612",APPL="6.9 β32"'), "6.9 β32");
   assert.equal(readVersion(""), "");
   assert.equal(readVersion(undefined), "");
 });

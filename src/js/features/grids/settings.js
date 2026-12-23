@@ -34,6 +34,22 @@ export function setDiagonal(isDiagonal) {
   writeSettingText("tc_galt", settings.isDiagonal ? "1" : "0");
 }
 
+/** Façon d'afficher les mesures : classique, ou sens de lecture des diagonales. */
+export const PLAIN = "plain";
+export const getBarStyle = () => (settings.isDiagonal ? settings.direction : PLAIN);
+export function setBarStyle(style) {
+  if (style !== PLAIN) {
+    settings.direction = style === COUNTERCLOCKWISE ? COUNTERCLOCKWISE : CLOCKWISE;
+    writeSettingText("tc_gdir", settings.direction);
+  }
+  setDiagonal(style !== PLAIN);
+}
+
+export function setWidening(widening) {
+  settings.widening = clamp(widening, 0, MAX_WIDENING);
+  writeSettingText("tc_gwid", String(settings.widening));
+}
+
 export function setChordLevel(level) {
   settings.chordLevel = level;
   writeSettingText("tc_chlv", level);

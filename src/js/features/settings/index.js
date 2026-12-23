@@ -4,10 +4,13 @@ import { openAccountDialog } from "./account-dialog.js";
 import { publishAutomatically, startAccountTasks } from "./after-sign-in.js";
 import { createInvitationHtml, mountInvitationButtons } from "./invitation.js";
 import { mountMenu, showLanguage } from "./menu.js";
+import { mountDisplayChoices } from "./display-choices.js";
 import { cropPhoto } from "./photo-crop.js";
 import { showProfileButton } from "./profile-button.js";
 import { startPushTasks } from "./push.js";
+import { mountRecordingChoices } from "./recording-choices.js";
 import { restoreFull } from "./restore.js";
+import { mountSoundChoices } from "./sound-choices.js";
 import { tidyCatalogue } from "./tidy-catalogue.js";
 import { openProfilesDialog } from "./profiles-dialog.js";
 
@@ -24,6 +27,9 @@ exposeToLegacy({
 });
 
 mountMenu();
+mountDisplayChoices();
+mountSoundChoices();
+mountRecordingChoices();
 tidyCatalogue();
 showProfileButton();
 document.getElementById("prof").addEventListener("click", openProfilesDialog);

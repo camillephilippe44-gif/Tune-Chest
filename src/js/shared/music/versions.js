@@ -2,6 +2,8 @@
 import { createRandomId } from "../ids.js";
 import { normalizeAbc } from "./abc-text.js";
 
+const OWN_VERSION = "Ma version";
+
 /**
  * Ajoute la partition de `other` à `tune`, à côté de la sienne, ou à sa place s'il n'en a pas.
  * `from` : le musicien dont elle vient. Rend `false` si le morceau l'a déjà.
@@ -20,6 +22,30 @@ export function addVersion(tune, other, from) {
   if ([tune, ...versions].some(({ abc }) => normalizeAbc(abc) === notes)) return false;
   tune.alts = [...versions, createVersion(other, from, notes)];
   return true;
+}
+
+/**
+ * La version numéro `index` devient la préférée ; celle qui l'était prend sa place.
+ * Les numéros commencent à 1 : le 0 est la préférée.
+ */
+export function makeFavorite(tune, index) {
+  const chosen = tune.alts?.[index - 1];
+  if (!chosen) return;
+  tune.alts.splice(index - 1, 1, {
+    id: createRandomId("v"),
+    abc: tune.abc,
+    key: tune.key || "",
+    parts: tune.parts || 0,
+    bars: tune.bars || 0,
+    lbl: tune.vlbl || OWN_VERSION,
+    at: Date.now(),
+  });
+  tune.abc = chosen.abc;
+  tune.key = chosen.key || tune.key;
+  tune.parts = chosen.parts || tune.parts;
+  tune.bars = chosen.bars || tune.bars;
+  if (chosen.lbl && chosen.lbl !== OWN_VERSION) tune.vlbl = chosen.lbl;
+  else delete tune.vlbl;
 }
 
 function createVersion({ abc, key, parts, bars }, from, notes) {

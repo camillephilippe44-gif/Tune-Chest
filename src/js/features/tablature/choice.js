@@ -1,4 +1,5 @@
 /** Tablature choisie dans les réglages. */
+import { readSettingText, writeSettingText } from "../../shared/storage.js";
 
 /** Instruments à cordes, dans les termes d'abcjs ; `tuning` va de la corde grave à l'aiguë. */
 const STRING_INSTRUMENTS = {
@@ -9,16 +10,12 @@ const STRING_INSTRUMENTS = {
   dad: { instrument: "guitar", tuning: ["D,", "A,", "D", "G", "A", "d"] },
 };
 
-function readSetting(key) {
-  try {
-    return localStorage.getItem(key) || "";
-  } catch {
-    return "";
-  }
-}
+const CHOICE_KEY = "tc_tab";
+const ONLY_KEY = "tc_tabo";
 
 /** Code de l'instrument, à cordes ou à boutons ; vide si aucun. */
-export const getChoice = () => readSetting("tc_tab");
+export const getChoice = () => readSettingText(CHOICE_KEY) || "";
+export const setChoice = (choice) => writeSettingText(CHOICE_KEY, choice);
 
 /** Code de l'instrument à cordes choisi, ou `null`. */
 export function getStringInstrument() {
@@ -32,6 +29,8 @@ export function getTablatureOptions() {
   return instrument ? { tablature: [{ ...instrument }] } : {};
 }
 
-/** Réglage « Tablature seule » : la portée est cachée. */
-export const isTablatureOnly = () =>
-  readSetting("tc_tabo") === "1" && Boolean(getStringInstrument());
+/** Réglage « Tablature seule », même s'il n'a pas d'effet avec l'instrument choisi. */
+export const wantsTablatureOnly = () => readSettingText(ONLY_KEY) === "1";
+export const setTablatureOnly = (isOn) => writeSettingText(ONLY_KEY, isOn ? "1" : "0");
+/** La portée est cachée. */
+export const isTablatureOnly = () => wantsTablatureOnly() && Boolean(getStringInstrument());

@@ -69,7 +69,4 @@ function pressBarButton(event, number) {
 exposeToLegacy({
   // Éditeur de grille, par js/shared/legacy-grids.js
   kbHelp: toggleHelp,
-  // js/legacy/11-beta-admin.js
-  kbTyping: isTyping,
-  kbTop: findTopWindow,
 });

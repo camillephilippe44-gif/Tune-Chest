@@ -1,6 +1,6 @@
 /** Pont vers l'ancien code : musiciens, amis, membres des groupes, grilles et chansons d'un catalogue. */
 /* global insList, MNOM, MPRE, Presence, FR, frLoad, frSt, frOk, frIn, frAct, frBtn,
-   CRS, crMine, BDM, bdMem, vlabel, NM, POPL, DIFL, FINB, pAbc, play, Grids,
+   CRS, crMine, BDM, bdMem, AppUpdate, NM, POPL, DIFL, FINB, pAbc, play, Grids,
    sgTmp, importCatalogue, msgOpen */
 import { toElement } from "./legacy.js";
 
@@ -30,7 +30,7 @@ export const reloadMembers = (shared) => bdMem(shared);
 
 // Morceaux d'un catalogue
 /** Version de l'appli en clair : « tc-v610 » → « 6.9 β30 ». */
-export const getVersionName = (code) => vlabel(code);
+export const getVersionName = (code) => AppUpdate.describeVersion(code);
 export const getLevelName = (level) => NM[level];
 export const getPopularityName = (popularity) => POPL[popularity];
 export const getDifficultyName = (difficulty) => DIFL[difficulty];

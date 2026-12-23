@@ -1,7 +1,7 @@
 /** Pont vers l'ancien code : ce dont les grilles d'accords ont besoin (partition, lecture, éditeur). */
 /* global stats, TON, MODES,
    play, BPM, ciBtn, melBtn, GLOOP, gLoopSet, tzHas, zGrid, openFix,
-   commOpen, undoBarFn, kbHelp, syOn, syncNow, useTick, vSongs, catalogFilters, S,
+   commOpen, Dialogs, kbHelp, syOn, syncNow, useTick, vSongs, catalogFilters, S,
    dgFavL, dgFavEff, dgFavRemove, dgFavAttach, dgStrip, dgPick, dgWasLong, dgSave,
    chPrevA, cpH, Grids */
 /* global DGKEY:writable, DGFO:writable, DGFE:writable, DGFK:writable */
@@ -101,9 +101,7 @@ export const openGridsOfOthers = (id, onClose) => commOpen(id, "g", onClose);
 export const showKeyboardHelp = () => kbHelp();
 /** Bandeau « Annuler », affiché quelques secondes. */
 export function offerUndo(text, onUndo, duration) {
-  const holder = document.createElement("i");
-  holder.textContent = text;
-  undoBarFn(holder.innerHTML, onUndo, null, duration);
+  Dialogs.showUndoBar({ detail: text, onUndo, duration });
 }
 /** Redessine l'écran qui était sous une grille. */
 export function redrawCurrentScreen() {

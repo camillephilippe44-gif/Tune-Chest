@@ -6,7 +6,6 @@ import { captureDeleted, forget } from "./store.js";
 exposeToLegacy({
   // Appelé par js/shared/legacy-screens.js quand on ouvre l'onglet « pbin ».
   vPbin: showTrashScreen,
-  // Appelés par le bandeau « Annuler » (js/legacy/11-beta-admin.js).
-  trashCapture: captureDeleted,
-  trashForget: forget,
+  // Pour le bandeau « Annuler », par le pont js/shared/legacy-trash.js.
+  Trash: { captureDeleted, forget },
 });

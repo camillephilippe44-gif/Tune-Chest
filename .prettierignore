@@ -93,3 +93,11 @@
 !tests/unit/trash.test.mjs
 !tests/unit/versions.test.mjs
 !tools/build.mjs
+!src/js/features/translation/**
+!tests/unit/translation.test.mjs
+!src/js/features/dialogs/**
+!tests/unit/dialogs.test.mjs
+!src/js/features/app-update/**
+!tests/unit/app-update.test.mjs
+!src/js/features/friend-updates/**
+!tests/unit/friend-updates.test.mjs

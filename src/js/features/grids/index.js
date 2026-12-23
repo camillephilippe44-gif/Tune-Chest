@@ -2,13 +2,7 @@
  * Grilles d'accords en mesures : onglet « Grilles », éditeur, plein écran, et dessin d'une grille
  * partout ailleurs (suites, chansons, grilles libres, catalogues des autres musiciens).
  */
-import {
-  exposeStateToLegacy,
-  exposeToLegacy,
-  getActiveTab,
-  getTunes,
-  saveData,
-} from "../../shared/legacy.js";
+import { exposeToLegacy, getActiveTab, getTunes, saveData } from "../../shared/legacy.js";
 import { clipboard } from "./editor/clipboard.js";
 import { openActionSheet } from "./action-sheet.js";
 import { linkGridToTune, writeScoreOnGrid } from "./create/complete-draft.js";
@@ -41,7 +35,7 @@ import { getDisplayedAbc } from "./score/displayed-abc.js";
 import { measureScore } from "./score/measure-score.js";
 import { readGridFromScore } from "./score/read-chords.js";
 import { showGridScreen } from "./screen/screen.js";
-import { setDiagonal, settings } from "./settings.js";
+import { getBarStyle, setBarStyle, settings, setWidening } from "./settings.js";
 
 const CLEANING_DELAY_MS = 2500;
 
@@ -66,8 +60,10 @@ exposeToLegacy({
     createRest,
     createSplitIcon,
     fitGrids,
+    getBarStyle,
     getDisplayedAbc,
     getUsualPosition,
+    getWidening: () => settings.widening,
     isByHand,
     isFilled,
     linkGridToTune,
@@ -82,15 +78,15 @@ exposeToLegacy({
     previewChord,
     readGridFromScore,
     readHandwriting,
+    setBarStyle,
+    setWidening,
     showCursor,
     splitBar,
     writeScoreOnGrid,
   },
 
-  // Catalogue et réglages (js/legacy/11-beta-admin.js)
   vGrid: showGridScreen,
   openGrid: openGridEditor,
-  galtSet: setDiagonal,
   // Versions des autres musiciens (js/legacy/12-comptes-communaute.js)
   openGridView: (subject, startsNow, version) => openGridViewer(subject, { startsNow, version }),
   gridHtml: (grid, _selection, _isEditable, textSize) =>
@@ -106,22 +102,6 @@ exposeToLegacy({
   gPubA: getOtherPublicGrids,
   // Au démarrage (js/features/startup/)
   gTsAll: () => getTunes().forEach(applyMeter),
-});
-
-exposeStateToLegacy({
-  GALT: { get: () => settings.isDiagonal },
-  GDIR: {
-    get: () => settings.direction,
-    set: (direction) => {
-      settings.direction = direction;
-    },
-  },
-  GWID: {
-    get: () => settings.widening,
-    set: (widening) => {
-      settings.widening = widening;
-    },
-  },
 });
 
 watchGrids();

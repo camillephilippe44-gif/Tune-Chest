@@ -286,7 +286,7 @@ def main():
         vieux.route(re.compile(r"/(\?[^/]*)?$"), accueil)
         page2.goto(url); page2.wait_for_url(url, timeout=8000); pret(page2)
         r = page2.evaluate("[document.getElementById('v').children.length>0,location.search,/APPV/.test(document.querySelector('meta[name=app-version]').content)]")
-        maj = page2.evaluate("(async()=>await latestV()===APPV)()")
+        maj = page2.evaluate("(async()=>await AppUpdate.fetchLatestVersion()===APPV)()")
         if r != [True, "", True] or len(vues) != 2 or not maj: err.append(f"[page pas à jour] attendu un seul rechargement puis l'appli ; obtenu {r}, {len(vues)} chargement(s), version trouvée : {maj}")
         else: print("  ✓ page pas à jour : rechargée une fois, dernière version trouvée")
         vieux.close()

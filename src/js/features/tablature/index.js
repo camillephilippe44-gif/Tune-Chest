@@ -4,7 +4,15 @@
  * - accordéon diatonique et concertina : numéro du bouton écrit sous chaque note.
  */
 import { exposeToLegacy } from "../../shared/legacy.js";
-import { getChoice, getStringInstrument, getTablatureOptions, isTablatureOnly } from "./choice.js";
+import {
+  getChoice,
+  getStringInstrument,
+  getTablatureOptions,
+  isTablatureOnly,
+  setChoice,
+  setTablatureOnly,
+  wantsTablatureOnly,
+} from "./choice.js";
 import { drawScore } from "./drawing/draw-score.js";
 import { createLegend } from "./legend.js";
 import { addButtonNumbers } from "./model/button-numbers.js";
@@ -19,5 +27,8 @@ exposeToLegacy({
     getOptions: getTablatureOptions,
     getStringInstrument,
     isTablatureOnly,
+    setChoice,
+    setTablatureOnly,
+    wantsTablatureOnly,
   },
 });

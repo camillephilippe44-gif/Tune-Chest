@@ -5,9 +5,9 @@
  * modernes qui ont le droit de lire les anciens noms globaux. Quand une fonction ancienne est
  * réécrite, seuls ces fichiers changent.
  */
-/* global APPV, vlabel, Navigation */
-/* global RO, stats, srcOf, list, S, KEY, BPM, ctx, LANG, LV, HELP, HELP_EN, BDV, NMS,
-   save, find, note, cfm, ask, norm, fixT, rk, first4, setName, pAbc, shAgo, trN,
+/* global APPV, APPL, VMAP, AppUpdate, Navigation */
+/* global RO, stats, srcOf, list, S, KEY, BPM, ctx,  LV, HELP, HELP_EN, BDV, NMS,
+   save, find, note, norm, fixT, rk, first4, setName, pAbc, shAgo, Translation, Dialogs,
    play, stopA, setBpm, RAbc, trRender, trClick, nav, navGo, show, topScroll,
    BDS, KS, zNm,
    gAll, gK, gPut, Versions, autoCat, ctxSync,
@@ -162,7 +162,7 @@ export function openBandAgenda(bandIndex) {
 // Aide
 /** Rubriques de l'aide, dans la langue de l'appli (data/help.js). */
 export function getHelpSections() {
-  const sections = LANG === "en" ? HELP_EN : HELP;
+  const sections = getLanguage() === "en" ? HELP_EN : HELP;
   return sections.map(([id, icon, name, articles]) => ({
     id,
     icon,
@@ -176,7 +176,9 @@ export const openHelp = (searchText) => window.openHelpScreen(searchText);
 /** Code de la version installée, comme « tc-v610 ». */
 export const getVersionCode = () => APPV;
 /** Version installée, comme « 6.9 β30 ». */
-export const getVersionLabel = () => vlabel(APPV);
+export const getVersionLabel = () => AppUpdate.describeVersion(APPV);
+/** Code → numéro affiché, pour les versions que cette appli connaît. */
+export const getInstalledLabels = () => ({ ...VMAP, [APPV]: APPL });
 /** Espace affiché : `s` (Session), `b` (Groupe) ou `e` (Enseignement). */
 export const getSpace = () => SPACE;
 /** Nom d'un onglet avec son symbole, ou rien s'il n'existe pas. */
@@ -192,14 +194,14 @@ export const toast = (message, detail) => window.toast(message, detail, true);
 /** Message d'attention : ce qui était demandé n'a pas été fait. */
 export const toastWarning = (message, detail) => window.toast(message, detail, false);
 /** Demande une confirmation. Rend une promesse : `true` si la personne accepte. */
-export const confirmAction = (question) => cfm(question);
+export const confirmAction = (question) => Dialogs.confirmAction(question);
 /** Demande un texte ; `initialText` est déjà écrit dans le champ. */
-export const askText = (question, initialText) => ask(question, initialText);
+export const askText = (question, initialText) => Dialogs.askText(question, initialText);
 /** `fr` ou `en`. */
-export const getLanguage = () => LANG;
+export const getLanguage = () => Translation.language;
 /** Façon d'écrire les dates. */
-export const getLocale = () => (LANG === "en" ? "en-GB" : "fr-FR");
-export const translate = (text) => trN(text);
+export const getLocale = () => (getLanguage() === "en" ? "en-GB" : "fr-FR");
+export const translate = (text) => Translation.translate(text);
 export const formatTimeAgo = (timestamp) => shAgo(new Date(timestamp).toISOString());
 /** Jour « 2026-12-25 » → « vendredi 25 décembre 2026 ». */
 export const formatLongDay = (day) =>

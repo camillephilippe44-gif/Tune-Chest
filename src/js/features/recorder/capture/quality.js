@@ -26,4 +26,5 @@ export function getQualityName() {
   const name = readSettingText(KEY);
   return QUALITIES[name] ? name : MEDIUM;
 }
+export const setQualityName = (name) => writeSettingText(KEY, name);
 export const getQuality = () => QUALITIES[getQualityName()];

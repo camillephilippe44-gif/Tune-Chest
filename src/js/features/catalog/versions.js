@@ -1,7 +1,6 @@
 /** Versions d'un morceau : choisir celle qui s'affiche, en importer d'autres. */
 import { confirmAction, saveData, stopPlayback, toast } from "../../shared/legacy.js";
 import {
-  answerVersionUpdate,
   createVersionUpdates,
   getShownVersion,
   makeFavoriteVersion,
@@ -14,7 +13,6 @@ import { redrawList } from "./redraw.js";
 import { render } from "./templates.js";
 
 const DEFAULT_NAME = "Ma version";
-const UPDATE_ACTION = /^vup(v|p|ok|no)$/;
 
 /** Boutons au-dessus de la partition. La version 0 est la préférée ; les autres sont dans `alts`. */
 export function createVersionButtons(tune) {
@@ -77,10 +75,6 @@ export function createVersionsSection(tune) {
   refs.hint.before(createVersionUpdates(tune));
   refs.hint.textContent = describeVersions(tune.alts?.length);
   refs.hint.after(createVersionButtons(tune));
-  refs.section.addEventListener("click", ({ target }) => {
-    const action = target.dataset.a;
-    if (UPDATE_ACTION.test(action)) answerVersionUpdate(action, id, target);
-  });
   refs.friendVersions.addEventListener("click", () => openFriendVersions(id));
   refs.sessionVersions.addEventListener("click", () => openSessionVersions(id));
   refs.friendGrids.addEventListener("click", () => openFriendGrids(id));

@@ -1,0 +1,90 @@
+/* Questions et bandeau « Annuler », par-dessus tous les écrans */
+.question-dialog {
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 20px;
+  background: rgb(0 0 0 / 45%);
+}
+.question-box {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  padding: 18px 16px 14px;
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 35%);
+}
+.question-text {
+  font-size: var(--fs-l, 16px);
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+.question-field {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 12px 0 0;
+}
+.question-buttons {
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.question-buttons button {
+  flex: none;
+}
+.question-buttons .question-accept {
+  min-width: 84px;
+}
+.question-accept.is-dangerous {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+
+.undo-bar {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 78px);
+  left: 50%;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: min(520px, calc(100vw - 24px));
+  padding: 8px 8px 8px 14px;
+  border-radius: 14px;
+  background: var(--fg);
+  color: var(--bg);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+  font-size: var(--fs-m, 13.5px);
+  transform: translateX(-50%);
+  animation: undo-bar-in 0.2s;
+}
+.undo-bar-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.undo-bar .p {
+  flex: none;
+}
+.undo-bar .xb {
+  width: 32px !important;
+  height: 32px !important;
+  min-height: 32px;
+  border-color: rgb(255 255 255 / 30%);
+  background: transparent;
+  color: inherit;
+}
+@keyframes undo-bar-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}

@@ -3,7 +3,7 @@
  * `{ st: état, p: part faite, segs, w: fenêtres, items: pistes, ok: vérifié, small: sans la base }`.
  */
 import { readStored, writeStored } from "../../../shared/legacy.js";
-import { readSettingText } from "../../../shared/storage.js";
+import { readSettingText, writeSettingText } from "../../../shared/storage.js";
 
 const STORAGE_NAME = "_scan";
 const AUTO_KEY = "tc_scan";
@@ -14,6 +14,7 @@ export const FAILED = "err";
 
 /** Reconnaître les morceaux dès la fin de l'enregistrement : oui, sauf réglage contraire. */
 export const isAutomaticScanOn = () => readSettingText(AUTO_KEY) !== "0";
+export const enableAutomaticScan = (isOn) => writeSettingText(AUTO_KEY, isOn ? "1" : "0");
 
 const readScans = () => readStored(STORAGE_NAME) || {};
 export const getScan = (id) => readScans()[id] || null;

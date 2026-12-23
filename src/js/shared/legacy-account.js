@@ -3,7 +3,7 @@
 /* global ACCT, AV, NMS, MINS, MSG, SB, cGet, cSet, cStore, cTok, sbF, syncEnable,
    syncKick, syOn, sySetBase, cloudUp, cloudKick, cloudList, cloudGet, hashStr, cDev, myPseudo,
    setPseudo, avLoad, avSet, pubSet, pubRow, blocksRow, Presence, inboxBanner,
-     topScroll, show, devName, scnAuto, recQ,    DEVID */
+     topScroll, show, */
 /* global tab:writable */
 import { toElement } from "./legacy.js";
 
@@ -122,9 +122,3 @@ export function openMessages() {
 // Appareil
 /** Famille d'appareil : iPhone, iPad, Mac, PC… */
 export const getDeviceKind = () => cDev();
-/** Identifiant au hasard de cet appareil, sans lien avec la personne. */
-export const getDeviceId = () => DEVID;
-/** Nom donné à cet appareil par la personne. */
-export const getDeviceName = () => devName();
-export const isAutoRecognitionOn = () => scnAuto();
-export const getRecordingQuality = () => recQ();

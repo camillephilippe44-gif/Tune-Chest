@@ -5,17 +5,17 @@
 import { exposeToLegacy, getActiveTab } from "../../shared/legacy.js";
 import { createAttachments } from "./attachments/attachments.js";
 import { isRecording } from "./capture/capture.js";
-import { isPlaceEnabled } from "./capture/place.js";
-import { convertFormerQuality, getQualityName } from "./capture/quality.js";
+import { enablePlace, isPlaceEnabled } from "./capture/place.js";
+import { convertFormerQuality, getQualityName, setQualityName } from "./capture/quality.js";
 import { startChannel } from "./devices/channel.js";
-import { deviceId, getDeviceName, registerDevice } from "./devices/identity.js";
+import { deviceId, getDeviceName, renameDevice } from "./devices/identity.js";
 import { answerTransferRequests } from "./devices/transfer.js";
 import { importAudioFile, AUDIO_FILE_TYPES } from "./import-file.js";
 import { openBottomPlayer } from "./player/bottom-player.js";
 import { pauseCurrentPlayer } from "./player/current.js";
 import { mountPlayerShortcuts } from "./player/keyboard.js";
 import { preparePlaybackSession } from "./player/sound/audio-session.js";
-import { isAutomaticScanOn } from "./recognition/scan-store.js";
+import { enableAutomaticScan, isAutomaticScanOn } from "./recognition/scan-store.js";
 import { watchScans } from "./screen/recognition-row.js";
 import { redrawRecorder, showRecorder } from "./screen/screen.js";
 import { selectRecording } from "./screen/selection.js";
@@ -51,13 +51,18 @@ exposeToLegacy({
   },
   // Session audio de l'iPhone (js/shared/legacy-audio.js).
   audioPlayback: preparePlaybackSession,
-  // Réglages (js/legacy/11-beta-admin.js) et compte (js/shared/legacy-account.js).
-  DEVID: deviceId,
-  devName: getDeviceName,
-  dmDevUp: registerDevice,
-  dicGeoOn: isPlaceEnabled,
-  recQ: getQualityName,
-  scnAuto: isAutomaticScanOn,
+  // Réglages et statistiques, par js/shared/legacy-settings.js.
+  RecorderSettings: {
+    deviceId,
+    enableAutomaticScan,
+    enablePlace,
+    getDeviceName,
+    getQualityName,
+    isAutomaticScanOn,
+    isPlaceEnabled,
+    renameDevice,
+    setQualityName,
+  },
 });
 
 convertFormerQuality();

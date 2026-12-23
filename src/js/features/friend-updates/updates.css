@@ -1,0 +1,20 @@
+/* Dans la fiche d'un morceau : un ami a modifié la version que l'on a importée */
+.friend-update {
+  margin: 4px 0 8px;
+  padding: 8px 10px;
+  border: 2px solid var(--ac);
+}
+.friend-update-title {
+  font-size: var(--fs-l, 15px);
+}
+.friend-update-title .mut,
+.friend-update-details {
+  font-size: var(--fs-s, 12.5px);
+}
+.friend-update .score,
+.friend-update .row {
+  margin-top: 6px;
+}
+.friend-update .row button:last-child {
+  flex: none;
+}

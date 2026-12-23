@@ -1,0 +1,188 @@
+/* Menu ⚙ : une feuille qui monte du bas, avec des rubriques repliables */
+#menu {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 96;
+  box-sizing: border-box;
+  max-width: 560px;
+  max-height: calc(100% - var(--st) - 24px);
+  margin: 0 auto;
+  padding: 0 14px calc(18px + env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+  border-radius: 20px 20px 0 0;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 -8px 30px rgb(0 0 0 / 30%);
+}
+/* Fond assombri */
+#stgbd {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: none;
+  background: rgb(0 0 0 / 45%);
+}
+#menu:not([hidden]) + #stgbd {
+  display: block;
+}
+
+/* Titres (aussi : profils, aide, raccourcis du clavier) */
+.settings-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 14px 2px 6px;
+  background: var(--bg);
+}
+.settings-header b {
+  flex: 1;
+  font-size: 19px;
+}
+#menu .settings-header button,
+.profiles-dialog .settings-header button {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+}
+.settings-title {
+  margin: 16px 8px 6px;
+  color: var(--mut);
+  font-size: var(--fs-s, 12.5px);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Rubriques */
+.settings-group {
+  overflow: hidden;
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  background: var(--card);
+}
+.settings-section + .settings-section,
+#admbox + .settings-section {
+  margin-top: 8px;
+}
+.settings-section-body {
+  border-top: 1px solid var(--bd);
+}
+.settings-section-title {
+  font-weight: 600;
+}
+.settings-chevron {
+  transition: transform 0.15s;
+}
+.settings-section-title[aria-expanded="true"] .settings-chevron {
+  transform: rotate(90deg);
+}
+
+/* Une ligne : symbole, texte avec une explication, puis un choix ou une flèche */
+#menu .settings-row,
+.profiles-dialog .settings-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--fg);
+  font-size: var(--fs-l, 15px);
+  font-weight: 500;
+  text-align: left;
+}
+#menu .settings-row[hidden] {
+  display: none;
+}
+#menu .settings-row + .settings-row,
+.profiles-dialog .settings-group > * + * {
+  border-top: 1px solid var(--bd);
+}
+#menu button.settings-row:active {
+  background: rgb(128 128 128 / 12%);
+}
+.settings-row > i {
+  flex: none;
+  width: 26px;
+  font-size: 20px;
+  font-style: normal;
+  text-align: center;
+}
+.settings-row > span {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.settings-row small {
+  margin-top: 2px;
+  color: var(--mut);
+  font-size: var(--fs-s, 12.5px);
+  font-weight: 400;
+}
+.settings-row > em {
+  flex: none;
+  color: var(--mut);
+  font-size: 24px;
+  font-style: normal;
+  line-height: 1;
+}
+#menu .settings-row select,
+.profiles-dialog .settings-row select {
+  flex: none;
+  width: auto;
+  max-width: 46%;
+  margin: 0;
+  padding: 6px 8px;
+  font-size: var(--fs-l, 15px);
+}
+.profiles-dialog .settings-row > input {
+  font-size: var(--fs-l, 15px);
+}
+#menu #devnm {
+  width: 150px;
+}
+
+/* Choix entre deux boutons : la langue */
+.settings-switch {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+#menu .settings-switch button {
+  min-height: 0;
+  margin: 0;
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+  color: var(--mut);
+  font-size: var(--fs-l, 15px);
+}
+#menu .settings-switch button.on {
+  background: var(--card);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+  color: var(--ac);
+  font-weight: 700;
+}
+.settings-end {
+  margin: 14px 0 4px;
+  font-size: var(--fs-s, 12.5px);
+  text-align: center;
+}

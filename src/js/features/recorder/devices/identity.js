@@ -1,7 +1,7 @@
 /** Cet appareil : un identifiant au hasard, et un nom que la personne peut changer. */
 import { getDeviceKind } from "../../../shared/legacy-account.js";
-import { getCollection } from "../../../shared/legacy.js";
-import { readSettingText, writeSettingText } from "../../../shared/storage.js";
+import { getCollection, saveData } from "../../../shared/legacy.js";
+import { readSettingText, removeSetting, writeSettingText } from "../../../shared/storage.js";
 
 const ID_KEY = "tc_devid";
 const NAME_KEY = "tc_devname";
@@ -16,6 +16,13 @@ function createDeviceId() {
 }
 
 export const getDeviceName = () => readSettingText(NAME_KEY) || getDeviceKind();
+
+/** Un nom vide redonne le nom habituel : « iPhone », « Mac »… */
+export function renameDevice(name) {
+  if (name) writeSettingText(NAME_KEY, name);
+  else removeSetting(NAME_KEY);
+  if (registerDevice()) saveData();
+}
 
 /** Appareils du compte : `{ id, n: nom }`. */
 const getDevices = () => getCollection("devs");

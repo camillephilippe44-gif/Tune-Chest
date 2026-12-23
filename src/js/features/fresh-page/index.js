@@ -3,8 +3,9 @@
  * l'ancienne page d'accueil, qui réclame des fichiers disparus ou changés. On recharge alors une
  * fois, à une adresse qui n'a pas de copie gardée. Chargé en premier, avant tous les autres fichiers.
  */
+import { readVersion } from "../../shared/app-version.js";
 import { getVersionCode } from "../../shared/legacy.js";
-import { canRetry, readVersion, withoutReloadMark, withReloadMark } from "./page-version.js";
+import { canRetry, withoutReloadMark, withReloadMark } from "./page-version.js";
 
 const STORAGE_KEY = "tc_fresh";
 

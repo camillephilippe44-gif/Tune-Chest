@@ -3,9 +3,10 @@
  * de chaque écran. La personne peut les désactiver dans les réglages.
  */
 import { getLanguage, getSpace, getVersionCode } from "../../shared/legacy.js";
-import { getDeviceId, getDeviceKind } from "../../shared/legacy-account.js";
+import { isTestVersion } from "../../shared/app-version.js";
+import { getDeviceKind } from "../../shared/legacy-account.js";
+import { getDeviceId } from "../../shared/legacy-settings.js";
 import { readSetting, writeSetting } from "../../shared/storage.js";
-import { IS_BETA } from "./beta.js";
 import { toDay } from "./days.js";
 import { isMissingFromServer, sendAnyway } from "./server.js";
 import { isInstalledApp } from "../../shared/device.js";
@@ -54,7 +55,7 @@ export async function sendUsage() {
     p_space: getSpace(),
     p_lang: getLanguage(),
     p_inst: isInstalledApp(),
-    p_beta: IS_BETA,
+    p_beta: isTestVersion(),
     p_uses: counters,
   };
   const content = JSON.stringify(signal);

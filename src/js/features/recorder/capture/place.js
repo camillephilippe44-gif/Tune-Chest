@@ -1,5 +1,5 @@
 /** Lieu d'un enregistrement, si la personne l'a demandé dans Réglages : adresse courte et ville. */
-import { readSettingText } from "../../../shared/storage.js";
+import { readSettingText, writeSettingText } from "../../../shared/storage.js";
 import { NAME_SEPARATOR, splitName } from "../recognition/names.js";
 import { saveRecording } from "../storage/recordings.js";
 
@@ -14,6 +14,7 @@ const DEFAULT_NAME = /^Enregistrement du [^·—]*$/;
 const DECIMALS = 5;
 
 export const isPlaceEnabled = () => readSettingText(KEY) === "1";
+export const enablePlace = (isOn) => writeSettingText(KEY, isOn ? "1" : "0");
 
 /** Cherche la position sans attendre. Rend une fonction qui la donne, ou `null` si elle manque. */
 export function locate() {

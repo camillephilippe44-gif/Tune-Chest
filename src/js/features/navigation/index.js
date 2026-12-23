@@ -53,6 +53,7 @@ mountBottomBar(useBar);
 mountMenu({ onToggle: openMenu, onTab: goTo, onSpace: goToSpace });
 mountHeader({
   onAppName: () => openMenu(true),
+  onMessages: () => goTo("inb"),
   onSubTab(tab) {
     if (tab !== state.tab) goTo(tab);
   },

@@ -1,0 +1,33 @@
+/* Bandeau en bas de l'écran : une version plus récente est publiée */
+.update-banner {
+  position: fixed;
+  right: 12px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: 12px;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--ac);
+  color: #fff;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 40%);
+  font-weight: 600;
+}
+.update-banner span {
+  flex: 1;
+}
+.update-banner button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: #000;
+  font-weight: 700;
+}
+.update-banner .update-banner-close {
+  background: transparent;
+  color: #fff;
+  font-size: 18px;
+}

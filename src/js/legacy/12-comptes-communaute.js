@@ -1,3 +1,6 @@
+/* croix des anciennes fenêtres de ce fichier : bouton rond dans le coin */
+new MutationObserver(()=>{clearTimeout(fxClose.t);fxClose.t=setTimeout(fxClose,0)}).observe(document.body,{childList:true,subtree:true});
+function fxClose(){document.querySelectorAll("#cmx,#inbx,#sdx,#smx").forEach(b=>{if(b.dataset.fxc||/Annuler/.test(b.textContent))return;b.dataset.fxc="1";b.classList.add("corner-close");b.textContent="✕";b.title=b.title||"Fermer";b.setAttribute("aria-label","Fermer");if(b.parentElement)b.parentElement.classList.add("has-corner-close")})}
 /* ===== sauvegardes automatiques internes (IndexedDB) ===== */
 async function snapList(){try{const d=await dbOpen();return await new Promise((res,rej)=>{const q=d.transaction("snap").objectStore("snap").getAll();q.onsuccess=()=>res(q.result.filter(x=>(x.p||"main")===PR.cur).sort((a,b)=>b.k-a.k));q.onerror=()=>rej(q.error)})}catch(e){return[]}}
 async function snapAuto(){try{if(!S.tunes.length)return;const l=await snapList(),txt=JSON.stringify({tunes:S.tunes,sets:S.sets,ctx:S.ctx||[],sty:S.sty||[]});

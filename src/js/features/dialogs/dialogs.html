@@ -1,0 +1,22 @@
+<!-- Question posée à la personne : oui ou non, ou un texte à écrire -->
+<template id="question">
+  <div class="overlay question-dialog" data-ref="dialog">
+    <div class="question-box" role="dialog" aria-modal="true">
+      <div class="question-text notr" data-ref="text"></div>
+      <input class="question-field" autocomplete="off" data-ref="field" />
+      <div class="row question-buttons">
+        <button type="button" data-ref="cancel">Annuler</button>
+        <button class="p question-accept" type="button" data-ref="accept">OK</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Bandeau « Annuler », en bas de l'écran pendant quelques secondes -->
+<template id="undo-bar">
+  <div class="undo-bar" role="status" data-ref="bar">
+    <span class="undo-bar-text"><b data-ref="title"></b></span>
+    <button class="p" data-ref="undo">↩️ Annuler</button>
+    <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+  </div>
+</template>

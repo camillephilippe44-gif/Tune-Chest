@@ -19,6 +19,10 @@
   padding: 6px 12px;
   border-bottom: 1px solid var(--bd);
 }
+/* La place du bouton rond ✕ */
+.grid-viewer .svh {
+  padding-right: 50px;
+}
 .grid-viewer .svh > b {
   flex: 1 1 auto;
   min-width: 0;

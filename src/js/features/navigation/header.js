@@ -8,7 +8,7 @@ import { addCount, render } from "./templates.js";
 const getSubTabs = () => document.getElementById("vseg");
 const getSpaceName = () => document.getElementById("spl");
 
-export function mountHeader({ onSubTab, onAppName }) {
+export function mountHeader({ onSubTab, onAppName, onMessages }) {
   getSubTabs().addEventListener("click", ({ target }) => {
     const button = target.closest("[data-sg]");
     if (button) onSubTab(button.dataset.sg);
@@ -16,6 +16,7 @@ export function mountHeader({ onSubTab, onAppName }) {
   getSpaceName().parentElement.addEventListener("click", ({ target }) => {
     if (!target.closest("button")) onAppName();
   });
+  document.getElementById("imb").addEventListener("click", onMessages);
 }
 
 export function drawHeader(counts) {
