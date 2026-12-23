@@ -1,6 +1,6 @@
 /** Catalogue d'un musicien : en-tête, puis ses morceaux, suites, grilles ou chansons. */
+import { createAvatar } from "../../../shared/avatar/avatar.js";
 import {
-  createAvatar,
   describeError,
   getActiveTab,
   getLocale,

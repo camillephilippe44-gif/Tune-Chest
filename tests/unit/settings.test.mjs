@@ -1,6 +1,7 @@
 /** Réglages : test de notification, recadrage de photo (src/js/features/settings/). */
 import assert from "node:assert/strict";
 import test from "node:test";
+import { describeTuneCounts } from "../../src/js/features/settings/public-counts.js";
 import { CropFrame } from "../../src/js/features/settings/crop-frame.js";
 import {
   describeTestFailure,
@@ -55,4 +56,13 @@ test("le zoom garde le centre et reste entre 1 et 4", () => {
   assert.equal(frame.zoom, 4);
   frame.zoomTo(0);
   assert.deepEqual([frame.zoom, frame.x, frame.y], [1, 0, 0]);
+});
+
+test("catalogue visible : ce que les autres voient ou non", () => {
+  const tunes = [{}, {}, { draft: 1 }, { learn: 1, priv: 1 }, { priv: 1 }];
+  assert.equal(
+    describeTuneCounts(tunes).join(""),
+    " · 2 morceaux visibles · non visibles : 1 brouillon, 1 à apprendre, 1 privé",
+  );
+  assert.deepEqual(describeTuneCounts([{}]), [" · 1 morceau visible"]);
 });

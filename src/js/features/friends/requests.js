@@ -1,5 +1,6 @@
 /** Bloc « Demandes d'amis », en haut de l'onglet Messages. */
-import { createAvatar, getFullName } from "../../shared/legacy.js";
+import { createAvatar } from "../../shared/avatar/avatar.js";
+import { getFullName } from "../../shared/legacy.js";
 import { actOnFriend, getReceivedRequests, loadFriends } from "./store.js";
 import { render } from "./templates.js";
 

@@ -10,9 +10,10 @@ import {
   toast,
   toastWarning,
 } from "../../shared/legacy.js";
-import { parseAbc, readScoreFile, refreshSearch } from "../../shared/legacy-search.js";
-import { mountLinkImport } from "./link-import.js";
+import { parseAbc, refreshSearch } from "../../shared/legacy-search.js";
 import { addOrComplete, findByTitle, getSignature } from "../../shared/catalog-tunes.js";
+import { mountLinkImport } from "./link-import.js";
+import { readScoreFile } from "./score-files/read.js";
 
 const EXAMPLE = `X:1
 T:Exemple (jig inventée)

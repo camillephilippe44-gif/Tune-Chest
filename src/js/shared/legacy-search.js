@@ -1,16 +1,14 @@
 /** Pont vers l'ancien code : bases de morceaux (The Session…), recherche, partitions. */
-/* global Databases, Recognition, Grids, parse, fileToAbc, openFix, qWords, vNorm, cGet, commCats, vWho */
+/* global Databases, Recognition, Grids, parse, openFix, qWords, cGet, commCats, vWho */
 
 /** Lit un texte ABC. Rend un morceau par partition valide (au moins X: et K:). */
 export const parseAbc = (text) => parse(text);
 /** Rythmes proposés pour une partition vierge. */
 export { createBlankAbc, listMeteredRhythms as listBlankRhythms } from "./music/rhythms.js";
-/** Texte ABC d'un fichier .abc ou MusicXML. */
-export const readScoreFile = (file) => fileToAbc(file);
 /** Hauteurs (numéros MIDI) des notes d'une partition. */
 export const getPitches = (abc) => Recognition.readMelody(abc).pitches;
 /** Notes d'une partition, sans ce qui ne change pas la musique : pour comparer deux versions. */
-export const fingerprintAbc = (abc) => vNorm(abc);
+export { normalizeAbc as fingerprintAbc } from "./music/abc-text.js";
 /** Mots d'une recherche, sans accents ni petits mots (« the », « of »…). */
 export const splitWords = (text) => qWords(text);
 

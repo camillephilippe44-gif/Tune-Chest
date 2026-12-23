@@ -1,0 +1,51 @@
+/* Versions et grilles d'un morceau chez les autres musiciens */
+.other-versions {
+  z-index: 79;
+}
+
+.other-versions > .sheet {
+  max-width: 760px;
+}
+
+.other-versions-count {
+  margin: 2px 0 6px;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.card.other-version {
+  margin: 5px 0;
+  padding: 8px 10px;
+}
+
+.card.other-version.is-open {
+  border: 2px solid var(--ac);
+}
+
+.other-version-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.other-version-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.other-version-name > div {
+  font-size: var(--fs-s, 12.5px);
+}
+
+.other-version-owned {
+  border-color: #2e9e5b;
+  color: #2e9e5b;
+}
+
+.other-version-grid {
+  margin-top: 6px;
+}
+
+.other-version-grid + .row > button {
+  flex: none;
+}

@@ -1,12 +1,10 @@
 /** Pont vers l'ancien code : ce dont l'espace Groupe a besoin. */
-/* global cropPhoto, avShrink, sgInfo, Recorder, Grids, musImport,
+/* global cropPhoto, sgInfo, Recorder, Grids, musImport,
    tKey */
 
 // Photo du groupe
 /** Recadrage au doigt. Rend l'image (texte data:), ou rien si la personne annule. */
 export const cropImage = (file) => cropPhoto(file);
-/** Réduit une image, pour qu'elle voyage avec le groupe. */
-export const shrinkImage = (image) => avShrink(image);
 
 export const editNewSong = (song) => sgInfo(song, { isNew: true });
 

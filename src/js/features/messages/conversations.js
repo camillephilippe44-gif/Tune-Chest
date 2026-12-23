@@ -1,7 +1,7 @@
 /** Liste des conversations, avec les demandes d'amis et les partages reçus. */
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
+import { createAvatar } from "../../shared/avatar/avatar.js";
 import {
-  createAvatar,
   describeError,
   formatTimeAgo,
   getActiveTab,

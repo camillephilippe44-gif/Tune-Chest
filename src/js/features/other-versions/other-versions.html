@@ -1,0 +1,56 @@
+<!-- Versions et grilles d'un morceau chez les autres musiciens. notr : texte jamais traduit. -->
+<template id="dialog">
+  <div class="overlay sheet-backdrop other-versions" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div data-ref="content">
+        <p class="mut">Recherche chez les autres musiciens…</p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="message">
+  <p class="mut" data-ref="text"></p>
+</template>
+
+<template id="count">
+  <p class="mut other-versions-count" data-ref="text"></p>
+</template>
+
+<template id="item">
+  <div class="card other-version" data-ref="item">
+    <div class="other-version-head" data-ref="head">
+      <span data-ref="photo"></span>
+      <div class="other-version-name">
+        <b class="notr" data-ref="name"></b>
+        <div class="mut" data-ref="details"></div>
+      </div>
+      <span class="tag other-version-owned" data-ref="owned">✓ déjà chez toi</span>
+      <span class="mut" data-ref="arrow">▸</span>
+    </div>
+  </div>
+</template>
+
+<template id="version">
+  <div class="score" data-ref="score"></div>
+  <div class="row">
+    <button class="p tg" data-l="▶ Écouter" data-ref="play">▶ Écouter</button>
+  </div>
+</template>
+
+<template id="grid">
+  <div class="other-version-grid" data-ref="grid"></div>
+  <div class="row">
+    <button data-ref="open">🎸 Plein écran / ▶ écouter</button>
+  </div>
+</template>
+
+<template id="add">
+  <div class="row">
+    <button class="p" data-ref="add"></button>
+  </div>
+</template>

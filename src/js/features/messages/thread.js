@@ -1,7 +1,7 @@
 /** Conversation avec un musicien : messages, partages, envoi. */
+import { createAvatar } from "../../shared/avatar/avatar.js";
 import {
   confirmAction,
-  createAvatar,
   describeError,
   getActiveTab,
   getFullName,

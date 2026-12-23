@@ -1,6 +1,7 @@
 /** Photo du groupe : petite image carrée, synchronisée avec le groupe. */
 import { notify, saveData, toast } from "../../shared/legacy.js";
-import { cropImage, shrinkImage } from "../../shared/legacy-band.js";
+import { cropImage } from "../../shared/legacy-band.js";
+import { shrinkImage } from "../../shared/shrink-image.js";
 import { render } from "./templates.js";
 
 /** `size` : `small` ou `large`. */

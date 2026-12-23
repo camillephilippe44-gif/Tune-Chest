@@ -1,0 +1,48 @@
+/* Photo ronde d'un musicien ; --size, --letter-size et --hue viennent de avatar.js */
+.avatar {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  font-size: var(--letter-size);
+  vertical-align: middle;
+}
+
+.avatar > img,
+.avatar > span:first-child {
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+}
+
+.avatar > img {
+  border: 1px solid var(--bd);
+  object-fit: cover;
+}
+
+.avatar > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: hsl(var(--hue) 45% 42%);
+  color: #fff;
+  font-weight: 700;
+}
+
+.avatar-signs {
+  position: absolute;
+  bottom: calc(var(--size) * -0.12);
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 0 max(2px, calc(var(--size) * 0.06));
+  border: 1px solid var(--bd);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
+  font-size: max(9px, calc(var(--size) * 0.3));
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}

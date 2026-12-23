@@ -18,6 +18,13 @@ export function countTunes(id) {
   return readJson(STORAGE.catalogueOf(id))?.tunes?.length || 0;
 }
 
+/** Identifiant du compte d'un profil, s'il est connecté ; sinon `null`. */
+export function getProfileUserId({ id, acct: hasOwnAccount }) {
+  if (!hasOwnAccount && id !== MAIN_PROFILE_ID) return null;
+  const account = readJson(hasOwnAccount ? STORAGE.accountOf(id) : STORAGE.mainAccount);
+  return account && !account.dead ? account.uid : null;
+}
+
 /** Email du compte propre à ce profil ; vide s'il n'est pas connecté. */
 export function getAccountEmail(id) {
   const account = readJson(STORAGE.accountOf(id));

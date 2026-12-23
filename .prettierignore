@@ -100,4 +100,7 @@
 !src/js/features/app-update/**
 !tests/unit/app-update.test.mjs
 !src/js/features/friend-updates/**
+!src/js/features/other-versions/**
 !tests/unit/friend-updates.test.mjs
+!tests/unit/other-versions.test.mjs
+!tests/unit/score-files.test.mjs

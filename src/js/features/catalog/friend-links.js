@@ -1,5 +1,6 @@
 /** Liens que les amis ont gardés pour le même morceau. */
-import { createAvatar, saveData, toast } from "../../shared/legacy.js";
+import { createAvatar } from "../../shared/avatar/avatar.js";
+import { saveData, toast } from "../../shared/legacy.js";
 import { fetchFriendCatalogs, isSameTune } from "../../shared/legacy-tune.js";
 import { createLinkLabel } from "./link-label.js";
 import { openLink } from "./open-link.js";

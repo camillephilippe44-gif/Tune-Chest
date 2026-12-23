@@ -1,0 +1,38 @@
+<!-- Dans le compte : montrer son catalogue aux autres musiciens. notr : texte jamais traduit. -->
+<template id="public-catalogue">
+  <div class="public-catalogue">
+    <label class="mut public-catalogue-switch">
+      <input type="checkbox" class="sw" data-ref="isVisible" />
+      🌍 Rendre mon catalogue visible par les autres musiciens
+    </label>
+    <div class="row public-catalogue-line" data-ref="profileRow">
+      <span class="mut public-catalogue-label">Profil montré</span>
+      <select data-ref="profile"></select>
+    </div>
+    <p class="mut public-catalogue-line public-catalogue-hint">
+      Visibles : tes morceaux (partitions, grilles), tes suites et ton niveau de connaissance de
+      chaque morceau. Visible aussi : l’histoire de chaque morceau. Restent privés : notes perso,
+      étoiles, liste « à apprendre ». Activé par défaut, mis à jour automatiquement ; décoche pour
+      masquer ton catalogue.
+    </p>
+    <div data-ref="state"></div>
+  </div>
+</template>
+
+<template id="public-catalogue-state">
+  <div class="mut public-catalogue-line public-catalogue-hint">
+    Profil visible :&#32;
+    <b class="notr" data-ref="profile"></b>
+    <span data-ref="counts"></span>
+  </div>
+  <div class="card public-catalogue-line public-catalogue-warning" data-ref="warning">
+    <div data-ref="warningText"></div>
+    <div class="row">
+      <button class="p" data-ref="showCurrent"></button>
+    </div>
+  </div>
+  <div class="row public-catalogue-line">
+    <span class="mut public-catalogue-date" data-ref="date"></span>
+    <button data-ref="publish">🌍 Mettre à jour maintenant</button>
+  </div>
+</template>

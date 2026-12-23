@@ -4,6 +4,7 @@ import { exposeToLegacy, getVersionCode } from "../../shared/legacy.js";
 import { watchNewVersions } from "./banner.js";
 import { describeVersion, fetchLatestVersion } from "./latest.js";
 import { refreshApp } from "./refresh.js";
+import { registerServiceWorker } from "./service-worker.js";
 
 exposeToLegacy({
   // Pour les autres écrans, par js/shared/legacy.js et legacy-musicians.js ; tests/smoke.py
@@ -28,3 +29,4 @@ async function showVersion() {
 document.getElementById("gear").addEventListener("click", showVersion);
 document.getElementById("refapp").addEventListener("click", refreshApp);
 watchNewVersions();
+registerServiceWorker();

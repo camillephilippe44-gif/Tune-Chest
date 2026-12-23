@@ -1,0 +1,59 @@
+/* Dans le compte : montrer son catalogue aux autres musiciens */
+.public-catalogue {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bd);
+}
+
+.public-catalogue-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.public-catalogue-switch > input {
+  flex: none;
+  margin: 0;
+}
+
+.public-catalogue-line {
+  align-items: center;
+  margin: 6px 0 0 28px;
+}
+
+p.public-catalogue-line {
+  margin-top: 4px;
+}
+
+.public-catalogue-hint {
+  font-size: var(--fs-s, 12.5px);
+}
+
+.public-catalogue-label {
+  font-size: var(--fs-m, 13.5px);
+}
+
+.public-catalogue-line > select {
+  flex: 0 1 auto;
+}
+
+.card.public-catalogue-warning {
+  padding: 8px 10px;
+  border: 2px solid var(--ac);
+  font-size: var(--fs-m, 13.5px);
+}
+
+.public-catalogue-line > .public-catalogue-date {
+  flex: 1 1 auto;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.public-catalogue-line button {
+  flex: none;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.public-catalogue-date + button {
+  padding: 4px 10px;
+}

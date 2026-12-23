@@ -67,7 +67,7 @@ def main():
 
         etape[0] = "grille et diagramme"
         r = page.evaluate("""id=>{try{openGrid(id);const ok1=!!document.getElementById('gmod');document.getElementById('gmod')?.remove();
-            openGridView(id);const ok2=!!document.getElementById('svmod');document.getElementById('svmod')?.remove();
+            Grids.openGridViewer(id);const ok2=!!document.getElementById('svmod');document.getElementById('svmod')?.remove();
             dgEditor({});const ok3=!!document.getElementById('dgmod');document.getElementById('dgmod')?.remove();
             return [ok1,ok2,ok3].join(',')}catch(e){return 'ERR '+(e&&e.stack||e)}}""", tid)
         if r != "true,true,true": err.append(f"[grille et diagramme] {r.splitlines()[0]} (éditeur de grille, plein écran, diagramme)")

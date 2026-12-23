@@ -1,5 +1,5 @@
 /** Pont vers l'ancien code : profils de l'appareil (plusieurs répertoires) et leur stockage. */
-/* global KEY, S, PR, PK, CK0, pkOf, rawS, savePR, pUid */
+/* global KEY, S, PR, PK, CK0, pkOf, rawS, savePR */
 
 /** Profils `{ id, name, photo, acct }` ; `acct` : le profil a son propre compte. */
 export const getProfiles = () => PR.list;
@@ -18,8 +18,6 @@ export function selectProfile(id) {
 
 /** Catalogue d'un profil : `{ tunes, sets… }`. */
 export const getProfileCatalogue = (id) => (id === PR.cur ? S : rawS(id));
-/** Identifiant du compte d'un profil, s'il est connecté. */
-export const getProfileUserId = (profile) => pUid(profile);
 
 /** Clés de stockage. Voir js/core/storage.js. */
 export const STORAGE = {
@@ -31,6 +29,7 @@ export const STORAGE = {
   invitation: `${KEY}_inv`,
   currentCatalogue: PK,
   catalogueOf: (id) => pkOf(id),
+  mainAccount: CK0,
   accountOf: (id) => `${CK0}_p_${id}`,
   syncOf: (id) => `${KEY}_syncbase_p_${id}`,
 };

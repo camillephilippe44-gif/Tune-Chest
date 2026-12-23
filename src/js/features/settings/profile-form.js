@@ -1,16 +1,17 @@
 /** Profil public, dans la fenêtre du compte : photo, nom, instruments, pseudo. */
-import { createAvatar, describeError, notify, toast } from "../../shared/legacy.js";
+import { createAvatar } from "../../shared/avatar/avatar.js";
+import { describeError, notify, toast } from "../../shared/legacy.js";
 import {
   countMessages,
   getAccount,
   loadPseudo,
   openMessages,
-  reloadPhoto,
-  savePhoto,
+  reloadPhotos,
   savePseudo,
 } from "../../shared/legacy-account.js";
 import { publishAutomatically } from "./after-sign-in.js";
 import { cleanInstruments, loadIdentity, saveInstruments, saveName } from "./members.js";
+import { savePhoto } from "./photo.js";
 import { choosePhoto } from "./photo-file.js";
 import { render } from "./templates.js";
 
@@ -47,7 +48,7 @@ function mountPhoto(refs, pseudo) {
     showPhoto();
   };
   showPhoto();
-  reloadPhoto(userId).then(showPhoto);
+  reloadPhotos([userId]).then(showPhoto);
   (pseudo ? refs.photoNeedsPseudo : refs.photoButtons).remove();
   refs.choosePhoto.addEventListener("click", () =>
     tryTo(async () => {

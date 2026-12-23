@@ -11,8 +11,8 @@
    play, stopA, setBpm, RAbc, trRender, trClick, nav, navGo, show, topScroll,
    BDS, KS, zNm,
    gAll, gK, gPut, Versions, autoCat, ctxSync,
-   buildFull, restoreFull, snapList, snapRestore, rEx, vAbo,
-   sbF, cGet, cErr, meUid, isAdmin, avHtml, inboxCheck */
+   buildFull, restoreFull, rEx, vAbo,
+   sbF, cGet, cErr, meUid, isAdmin, inboxCheck */
 /* global tab:writable, SPACE:writable */
 
 const SCORE_OPTIONS = {
@@ -228,15 +228,12 @@ export const describeError = (error) => cErr(error);
 export const checkInbox = () => inboxCheck();
 export const openAccount = () => window.openAccount();
 export const getFullName = (userId) => NMS[userId] || "";
-export const createAvatar = (userId, pseudo, size) => toElement(avHtml(userId, pseudo, size));
 /** Onglet Musiciens, sur les demandes d'amis reçues. */
 export const openMusicianRequests = () => window.openMusicianRequests();
 
 // Sauvegarde et export
 export const buildFullBackup = () => buildFull();
 export const restoreFullBackup = (backup) => restoreFull(backup);
-export const listSnapshots = () => snapList();
-export const restoreSnapshot = (snapshot) => snapRestore(snapshot);
 export const drawExportCard = () => rEx();
 export const drawSubscriptionCard = () => vAbo();
 

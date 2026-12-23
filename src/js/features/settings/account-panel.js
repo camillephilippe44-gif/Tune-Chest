@@ -4,7 +4,6 @@ import { confirmAction, notify } from "../../shared/legacy.js";
 import {
   disableSync,
   drawBlockedMusicians,
-  drawPublicCatalogue,
   enableSync,
   forgetAccount,
   getAccount,
@@ -19,6 +18,7 @@ import { showOnlineBackups } from "./online-backups.js";
 import { drawProfileForm } from "./profile-form.js";
 import { disablePush } from "./push.js";
 import { drawPushPanel } from "./push-panel.js";
+import { drawPublicCatalogue } from "./public-catalogue.js";
 import { showOwnProfile } from "./own-profile.js";
 import { render } from "./templates.js";
 
@@ -35,11 +35,11 @@ export function drawAccountPanel(panel, account, message = "") {
   panel.container.replaceChildren(content);
 
   drawProfileForm(refs.profileForm, {
-    onPseudoSaved: () => drawPublicCatalogue(panel.container),
+    onPseudoSaved: () => drawPublicCatalogue(refs.publicCatalogue),
     onLeave: panel.close,
   });
   drawPushPanel(refs.push);
-  drawPublicCatalogue(panel.container);
+  drawPublicCatalogue(refs.publicCatalogue);
   drawBlockedMusicians(panel.container);
 }
 

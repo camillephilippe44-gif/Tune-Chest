@@ -2,7 +2,7 @@
 /* global Versions, pAbc, Tablature, first4, hasAcc, Grids, tzHas,
    gAccEvs, FriendUpdates, Training, ciBtn, Ink, BPM, prep, noteAt,
    play, stopA, setBpm, normKey, parse, stats, delN, norm, fixT,
-   openFix, openPrint, zGrid, gPick, scoreFull, Databases, commOpen,
+   openFix, openPrint, zGrid, gPick, scoreFull, Databases, OtherVersions,
    Recorder, RAbc, tq, rk, setCat, catLbl, abcvMode, abcvDef,
    tKey, commCats, vWho, hasSty, styList */
 /* global CUR:writable */
@@ -156,8 +156,8 @@ export function openTuneGrid(tune, onChange) {
 export const writeScoreOnGrid = (id) => Grids.writeScoreOnGrid(id);
 export const linkGridToTune = (id) => Grids.linkGridToTune(id);
 export const openSessionVersions = (id) => Databases.openSessionVersions(id);
-export const openFriendVersions = (id) => commOpen(id, "v");
-export const openFriendGrids = (id) => commOpen(id, "g");
+export const openFriendVersions = (id) => OtherVersions.openVersions(id);
+export const openFriendGrids = (id) => OtherVersions.openGrids(id);
 export const openDiscography = (id) => Databases.openTuneDiscs(id);
 
 // Catalogues des amis

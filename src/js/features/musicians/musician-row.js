@@ -1,13 +1,7 @@
 /** Une ligne de la liste : photo, pseudo, instruments, taille du catalogue et boutons. */
 import { setTextOrRemove } from "../../shared/dom.js";
-import {
-  createAvatar,
-  getFullName,
-  getLocale,
-  getMyId,
-  getSpace,
-  isAdministrator,
-} from "../../shared/legacy.js";
+import { createAvatar } from "../../shared/avatar/avatar.js";
+import { getFullName, getLocale, getMyId, getSpace, isAdministrator } from "../../shared/legacy.js";
 import {
   canSeeCatalogue,
   createFriendButtons,

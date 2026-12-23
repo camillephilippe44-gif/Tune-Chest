@@ -2,8 +2,8 @@
 /* global MEP:writable, INBOX:writable */
 /* global ACCT, AV, NMS, MINS, MSG, SB, cGet, cSet, cStore, cTok, sbF, syncEnable,
    syncKick, syOn, sySetBase, cloudUp, cloudKick, cloudList, cloudGet, hashStr, cDev, myPseudo,
-   setPseudo, avLoad, avSet, pubSet, pubRow, blocksRow, Presence, inboxBanner,
-     topScroll, show, */
+   setPseudo, avLoad, pubSet, pubPush, pubCheck, pubKick, PUBT, CT, acctList, blocksRow,
+   Presence, inboxBanner, topScroll, show */
 /* global tab:writable */
 import { toElement } from "./legacy.js";
 
@@ -62,6 +62,9 @@ export const scheduleSync = () => syncKick();
 /** Envoie une sauvegarde tout de suite. Rend `true` si elle est partie. */
 export const uploadBackup = () => cloudUp(true);
 export const scheduleBackup = () => cloudKick();
+/** Envoie une sauvegarde si elle est activée et si quelque chose a changé. */
+export const uploadChanges = () => cloudUp(false);
+export const isBackupPlanned = () => Boolean(CT);
 /** Sauvegardes en ligne, de la plus récente à la plus ancienne : `{ id, created_at, nt, ns, dev }`. */
 export const listOnlineBackups = () => cloudList();
 export const fetchOnlineBackup = (id) => cloudGet(id);
@@ -92,12 +95,15 @@ export const loadPseudo = () => myPseudo();
 export const getKnownPseudo = () => MEP?.p;
 /** Enregistre le pseudo et le rend ; échoue s'il est pris ou trop court. */
 export const savePseudo = (pseudo) => setPseudo(pseudo);
-export async function reloadPhoto(userId) {
-  delete AV[userId];
-  await avLoad([userId]);
+/** Photo d'un musicien ; vide s'il n'en a pas, ou si elle n'est pas encore chargée. */
+export const getPhoto = (userId) => AV[userId] || "";
+export function rememberPhoto(userId, photo) {
+  AV[userId] = photo;
 }
-/** `photo` : image en texte (data:), ou `null` pour la retirer. */
-export const savePhoto = (photo) => avSet(photo);
+export async function reloadPhotos(userIds) {
+  for (const userId of userIds) delete AV[userId];
+  await avLoad(userIds);
+}
 export function rememberName(userId, fullName) {
   NMS[userId] = fullName;
 }
@@ -106,8 +112,16 @@ export function rememberInstruments(userId, instruments) {
 }
 /** Rend visible par les autres musiciens le catalogue du profil utilisé. */
 export const publishCatalogue = () => pubSet(true);
-/** Dessine le bloc « Rendre mon catalogue visible » dans l'élément `#cpub` du panneau. */
-export const drawPublicCatalogue = (panel) => pubRow(panel);
+/** Profil publié `{ pid }`, `null` si le catalogue est masqué, `undefined` sans réponse. */
+export const checkPublication = () => pubCheck();
+export const setPublication = (isPublic, profileId) => pubSet(isPublic, profileId);
+/** Envoie le catalogue visible tout de suite, même s'il n'a pas changé. */
+export const sendPublication = () => pubPush(true);
+export const sendChangedPublication = () => pubPush();
+export const schedulePublication = () => pubKick();
+export const isPublicationPlanned = () => Boolean(PUBT);
+/** Profils rattachés au compte utilisé. */
+export const listAccountProfiles = () => acctList();
 /** Dessine la liste des musiciens bloqués dans l'élément `#cblk` du panneau. */
 export const drawBlockedMusicians = (panel) => blocksRow(panel);
 /** Entrées du menu Réglages réservées à l'administrateur (js/features/admin/). */

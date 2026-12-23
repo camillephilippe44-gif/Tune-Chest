@@ -4,13 +4,12 @@ import {
   confirmAction,
   getSets,
   getTunes,
-  listSnapshots,
   notify,
   openAccount,
-  restoreSnapshot,
   toast,
 } from "../../shared/legacy.js";
 import { getLastBackupDate, parseBackup, restoreBackup, saveBackupFile } from "./backup-file.js";
+import { listSnapshots, restoreSnapshot } from "./snapshots.js";
 import html from "./backup.html";
 
 const render = loadTemplates(html);

@@ -1,7 +1,7 @@
 /** Pont vers l'ancien code : ce dont les grilles d'accords ont besoin (partition, lecture, éditeur). */
 /* global stats, TON, MODES,
    play, BPM, ciBtn, melBtn, GLOOP, gLoopSet, tzHas, zGrid, openFix,
-   commOpen, Dialogs, kbHelp, syOn, syncNow, useTick, vSongs, catalogFilters, S,
+   OtherVersions, Dialogs, kbHelp, syOn, syncNow, useTick, vSongs, catalogFilters, S,
    dgFavL, dgFavEff, dgFavRemove, dgFavAttach, dgStrip, dgPick, dgWasLong, dgSave,
    chPrevA, cpH, Grids */
 /* global DGKEY:writable, DGFO:writable, DGFE:writable, DGFK:writable */
@@ -97,7 +97,7 @@ export const createComposer = (tune) => toElement(cpH(tune));
 export { getRhythmColor } from "./music/rhythms.js";
 export const hasFreeSheet = (tune) => tzHas(tune);
 export const openFreeSheet = (id, { isEditing, onClose }) => zGrid(String(id), isEditing, onClose);
-export const openGridsOfOthers = (id, onClose) => commOpen(id, "g", onClose);
+export const openGridsOfOthers = (id, onAdded) => OtherVersions.openGrids(id, onAdded);
 export const showKeyboardHelp = () => kbHelp();
 /** Bandeau « Annuler », affiché quelques secondes. */
 export function offerUndo(text, onUndo, duration) {

@@ -39,3 +39,5 @@ exposeStateToLegacy({
     },
   },
 });
+
+if (getMyId()) loadRoles();

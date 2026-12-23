@@ -62,6 +62,7 @@ exposeToLegacy({
     fitGrids,
     getBarStyle,
     getDisplayedAbc,
+    getOrigin,
     getUsualPosition,
     getWidening: () => settings.widening,
     isByHand,
@@ -87,12 +88,6 @@ exposeToLegacy({
 
   vGrid: showGridScreen,
   openGrid: openGridEditor,
-  // Versions des autres musiciens (js/legacy/12-comptes-communaute.js)
-  openGridView: (subject, startsNow, version) => openGridViewer(subject, { startsNow, version }),
-  gridHtml: (grid, _selection, _isEditable, textSize) =>
-    createBarGrid(grid, { textSize }).outerHTML,
-  gBadge: (grid) => createOriginBadge(grid).outerHTML,
-  gSt: getOrigin,
   gK: getGridKey,
   // Partage des grilles (js/services/, js/legacy/12-comptes-communaute.js)
   gAll: listGrids,

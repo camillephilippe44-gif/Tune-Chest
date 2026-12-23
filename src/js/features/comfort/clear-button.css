@@ -1,0 +1,29 @@
+/* Bouton ✕ dans un champ de recherche */
+.has-clear-button {
+  position: relative;
+}
+
+input.is-clearable {
+  padding-right: 36px;
+}
+
+.has-clear-button > .clear-button {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--bd);
+  color: var(--fg);
+  font-size: var(--fs-l, 15px);
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+.has-clear-button > .clear-button[hidden] {
+  display: none;
+}
