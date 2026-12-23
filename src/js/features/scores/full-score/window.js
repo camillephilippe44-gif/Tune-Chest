@@ -5,6 +5,7 @@ import { playWithScore, preparePlayback, updateWakeLock } from "../../../shared/
 import { isTyping } from "../../../shared/keyboard.js";
 import { togglePlayback } from "../../../shared/legacy-tune.js";
 import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
+import { rememberDrawnScore } from "../../../shared/score-view/drawn-scores.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { drawFullScore, prepareAbc } from "./drawing.js";
 import {
@@ -42,8 +43,10 @@ export function openFullScore(tuneId) {
       visual = drawn.visual;
       refs.reduced.hidden = !drawn.isReduced;
       preparePlayback(visual);
-      // Toucher une note joue à partir d'elle (js/legacy/01-base.js).
-      refs.paper._ply = (time) => playWithScore(tune, visual, time);
+      // Toucher une note joue à partir d'elle (js/features/playback/).
+      rememberDrawnScore(refs.paper, {
+        playFrom: (time) => playWithScore(tune, visual, time),
+      });
     } catch (error) {
       console.warn("Partition illisible", error);
       refs.paper.textContent = "Impossible d’afficher la partition.";
@@ -96,7 +99,7 @@ export function openFullScore(tuneId) {
   function readKey(event) {
     const { key } = event;
     if (key === "Escape") {
-      // Prévient les raccourcis généraux (js/legacy/08-abc-recherche.js) que c'est fait.
+      // Prévient les raccourcis généraux (js/features/keyboard/) que c'est fait.
       event.preventDefault();
       if (refs.options.hidden) close();
       else showOptions(false);

@@ -1,21 +1,32 @@
 /** Pont vers l'ancien code : ce dont les grilles d'accords ont besoin (partition, lecture, éditeur). */
-/* global gPubG, stats, TON, MODES,
-   play, BPM, ciBtn, melBtn, GLOOP, gLoopSet, tzHas, zGrid, openFix,
-   OtherVersions, Dialogs, kbHelp, DeviceSync, useTick, vSongs, catalogFilters, S,
+/* global gPubG, gPubA, TON, MODES, tzHas, openFix,
+   OtherVersions, Dialogs, kbHelp, DeviceSync, useTick, vSongs, catalogFilters,
    dgFavL, dgFavEff, dgFavRemove, dgFavAttach, dgStrip, dgPick, dgWasLong, dgSave,
-   chPrevA, cpH, Grids */
-/* global gPubG, DGKEY:writable, DGFO:writable, DGFE:writable, DGFK:writable */
+   chPrevA, Grids */
+/* global DGKEY:writable, DGFO:writable, DGFE:writable, DGFK:writable */
 import { openTuneCard } from "./legacy-catalog.js";
 import { findMeter } from "./music/rhythms.js";
 import { removeWrittenChords } from "./music/written-chords.js";
-import { getActiveTab, isAdministrator, redrawTuneList, saveData, toElement } from "./legacy.js";
+import {
+  getActiveTab,
+  getTunes,
+  isAdministrator,
+  redrawTuneList,
+  saveData,
+  toElement,
+} from "./legacy.js";
+import { ENDLESS } from "./playback/events.js";
+import { followPlayback, play } from "./playback/player.js";
+import { isLooping } from "./playback/settings.js";
+export { countPartsAndBars as countScore } from "../core/tunes/measure-tune.js";
+export { createCountInButton, createMelodyButton } from "./playback/buttons.js";
+export { getTempo as getPlaybackTempo, isLooping, setLooping } from "./playback/settings.js";
 import { redrawSongScreens } from "./legacy-songs.js";
 
 /** Compte l'usage de l'appli (statistiques anonymes de js/features/admin/). */
 export const countUse = (name) => useTick(name);
 
 // Partition
-export const countScore = (abc) => stats(abc);
 export {
   createBlankAbc as createBlankScore,
   listMeteredRhythms as listScoreRhythms,
@@ -43,18 +54,16 @@ export function canTryNewColors() {
 }
 
 // Lecture
-export const isLooping = () => GLOOP;
-export const setLooping = (isOn) => gLoopSet(isOn);
 /** `events` : accords à jouer (playback/chord-events.js) ; `start` : moment de départ, en rondes. */
 export const playWithChords = (abc, events, start = 0) =>
-  play([removeWrittenChords(abc)], null, start, events, GLOOP ? -1 : 0);
-export const getPlaybackTempo = () => BPM;
-export const createCountInButton = () => toElement(ciBtn());
-export const createMelodyButton = () => toElement(melBtn());
+  play({
+    scores: [removeWrittenChords(abc)],
+    start,
+    chords: events,
+    repeats: isLooping() ? ENDLESS : 1,
+  });
 /** `follow` reçoit le temps écoulé, en rondes ; un nombre négatif à l'arrêt. */
-export function followTime(follow) {
-  window.GHK = follow;
-}
+export const followTime = (follow) => followPlayback(follow);
 
 // Diagrammes
 /** `keyChords` : accords de la tonalité ; `usualChords` : accords habituels de la personne. */
@@ -92,11 +101,10 @@ export function setFavoritesFollowKey(follows) {
 }
 
 // Autres écrans
-/** Compositeur, écrit après le titre. */
-export const createComposer = (tune) => toElement(cpH(tune));
 export { getRhythmColor } from "./music/rhythms.js";
 export const hasFreeSheet = (tune) => tzHas(tune);
-export const openFreeSheet = (id, { isEditing, onClose }) => zGrid(String(id), isEditing, onClose);
+export const openFreeSheet = (id, { isEditing, onClose }) =>
+  window.openFreeSheet(String(id), { isEditing, onClose });
 export const openGridsOfOthers = (id, onAdded) => OtherVersions.openGrids(id, onAdded);
 export const showKeyboardHelp = () => kbHelp();
 /** Bandeau « Annuler », affiché quelques secondes. */
@@ -114,7 +122,7 @@ export function redrawCurrentScreen() {
 /** Montre un morceau dans son onglet, sans filtre qui le cacherait. */
 export function revealTune(tune) {
   catalogFilters.q = "";
-  if (!S.tunes.some((other) => other.draft)) catalogFilters.dr = "";
+  if (!getTunes().some((other) => other.draft)) catalogFilters.dr = "";
   openTuneCard(tune);
 }
 /** Enregistre, puis synchronise. Rend `true` ou `false` ; `null` sans compte. */
@@ -131,3 +139,4 @@ export const listPublicGrids = (tune) => Grids.listPublicGrids(tune);
 
 /** Grille à montrer aux autres musiciens. */
 export const getPublicGrid = (tune) => gPubG(tune);
+export const getOtherPublicGrids = (tune) => gPubA(tune);

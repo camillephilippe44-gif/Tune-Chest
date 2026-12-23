@@ -33,8 +33,8 @@ Objectif : lisible par un humain, modulaire, simple. Tout code **réécrit ou no
 ## Façon de travailler
 
 1. Tout le travail se fait sur la **branche `beta`**, dans `src/` ; commit + push sur `beta` met à jour la version de test (après les vérifications). Jamais de travail direct sur `main`.
-2. À chaque publication de test : augmenter `APPV` (ex. `tc-v508` → `tc-v509`) dans `src/js/legacy/00-version.js` **et** le même code dans `src/sw.js`, et `APPL` en « 5.4 β1 », « 5.4 β2 »…
-3. « Déploiement pour tout le monde » seulement quand Camille le demande : `APPL` devient « 5.4 » (sans β), ajouter (dans `00-version.js`) `"tc-vXXX":"5.4"` dans `VMAP`, commit et push sur `beta`, attendre les vérifications vertes, puis fusionner `beta` dans `main` et pousser.
+2. À chaque publication de test : augmenter `VERSION_CODE` (ex. `tc-v508` → `tc-v509`) dans `src/js/version.js` **et** le même code dans `src/sw.js`, et `VERSION_LABEL` en « 5.4 β1 », « 5.4 β2 »…
+3. « Déploiement pour tout le monde » seulement quand Camille le demande : `VERSION_LABEL` devient « 5.4 » (sans β), ajouter `"tc-vXXX": "5.4"` dans `PUBLIC_VERSIONS` (même fichier), commit et push sur `beta`, attendre les vérifications vertes, puis fusionner `beta` dans `main` et pousser.
 4. Textes : l'appli est en français ; chaque nouveau texte visible a sa traduction anglaise dans `EN2` (texte exact, une entrée par ligne) ou `EP` (motif regex), dans `src/data/i18n-en.js`. `python3 tools/i18n_check.py` doit finir à 0 texte à traduire.
 5. Aide (`src/data/help.js`, `HELP` et `HELP_EN`) : les rubriques existent en français et en anglais ; mettre les deux à jour pour une nouvelle fonction.
 6. Lancer `python3 tools/check.py` (syntaxe des scripts, APPV = cache de `sw.js`, VMAP, traductions, tests unitaires ; GitHub le relance à chaque envoi, onglet Actions) et tester dans un navigateur (`node tools/build.mjs && python3 -m http.server -d dist`, puis http://localhost:8000) avant de pousser.

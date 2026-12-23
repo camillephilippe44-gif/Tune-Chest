@@ -1,5 +1,5 @@
 /** Rythmes de la musique irlandaise, dans l'ordre d'affichage de toute l'appli. */
-const RHYTHM_ORDER = [
+export const RHYTHM_ORDER = [
   "reel",
   "single reel",
   "jig",
@@ -19,13 +19,12 @@ const RHYTHM_ORDER = [
   "fling",
 ];
 
-/** Rang d'un rythme pour le tri : les rythmes connus, puis les autres, puis « ? » (inconnu). */
-function rhythmRank(rhythm) {
-  if (rhythm === "?") return 99;
-  const index = RHYTHM_ORDER.indexOf(rhythm);
-  return index < 0 ? 50 : index;
-}
+const UNLISTED_RANK = 50;
+const UNKNOWN_RANK = 99;
 
-// Anciens noms, encore utilisés par les écrans pas encore réécrits.
-const RO = RHYTHM_ORDER;
-const rk = rhythmRank;
+/** Rang d'un rythme pour le tri : les rythmes connus, puis les autres, puis « ? » (inconnu). */
+export function rankRhythm(rhythm) {
+  if (rhythm === "?") return UNKNOWN_RANK;
+  const index = RHYTHM_ORDER.indexOf(rhythm);
+  return index < 0 ? UNLISTED_RANK : index;
+}

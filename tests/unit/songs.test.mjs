@@ -2,9 +2,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-// Ce que les ponts lisent dans l'ancien code.
-Object.assign(globalThis, { DGQ: [], DGQG: [], DGQS: {} });
-
 const { isChord, isChordLine, getPartTitle } =
   await import("../../src/js/features/songs/song-text.js");
 const { hashText, readLyrics, storeChordsInText, writeLyrics } =

@@ -4,7 +4,7 @@ Usage : python3 tools/check.py   → finit en erreur (code 1) si un contrôle é
 Contrôles : syntaxe des scripts (node --check), intégrés et en fichiers séparés (css/, data/, js/, vendor/),
 données JSON intégrées, APPV = cache du service worker, version publique déclarée dans VMAP,
 fichiers chargés au démarrage présents dans la liste CORE de sw.js (hors ligne), traductions anglaises complètes,
-js/core/ et js/services/ sans accès à l’écran ; tests unitaires (node --test tests/unit/, sur src/js/core/ et src/js/services/)."""
+js/core/ et js/services/ sans accès à l’écran ; code lisible (ADR 0007) ; tests unitaires (tests/unit/)."""
 import re, json, os, sys, subprocess, tempfile, glob
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 err = []
@@ -68,7 +68,7 @@ def fichiers(dossier, nom):
     else: ok(f"{nom} : {len(refs)} fichier(s) local(aux) chargé(s) au démarrage, tous dans la liste CORE de sw.js")
 
 def code(base):
-    "index.html + tous les scripts de js/ (depuis l'étape 4, le code est dans js/legacy/*.js)."
+    "index.html + tous les scripts de js/ (tout le code est dans js/)."
     t = open(os.path.join(base, "index.html"), encoding="utf-8").read()
     for racine, _, fs in sorted(os.walk(os.path.join(base, "js"))):
         for f in sorted(fs):
@@ -76,18 +76,18 @@ def code(base):
     return t
 
 def version(dossier, nom):
-    "APPV (js/legacy/00-version.js) doit être le nom de cache V de sw.js ; une version publique (sans β) doit être dans VMAP."
+    "VERSION_CODE (js/version.js) doit être le nom de cache V de sw.js ; une version publique (sans β) doit être dans PUBLIC_VERSIONS."
     html = open(os.path.join(R, dossier, "index.html"), encoding="utf-8").read()
     tout = code(os.path.join(R, dossier))
     sw = open(os.path.join(R, dossier, "sw.js"), encoding="utf-8").read()
-    appv = re.search(r'APPV="(tc-v\d+)"', tout); appl = re.search(r'APPL="([^"]+)"', tout)
+    appv = re.search(r'VERSION_CODE = "(tc-v\d+)"', tout); appl = re.search(r'VERSION_LABEL = "([^"]+)"', tout)
     cache = re.search(r'\+"(tc-v\d+)"', sw)
-    if not (appv and appl and cache): ko(f"{nom} : APPV, APPL ou le cache de sw.js introuvable"); return html
-    if appv.group(1) == cache.group(1): ok(f"{nom} : APPV {appv.group(1)} = cache de sw.js")
-    else: ko(f"{nom} : APPV {appv.group(1)} ≠ cache de sw.js {cache.group(1)} (augmenter les deux ensemble)")
+    if not (appv and appl and cache): ko(f"{nom} : VERSION_CODE, VERSION_LABEL ou le cache de sw.js introuvable"); return html
+    if appv.group(1) == cache.group(1): ok(f"{nom} : VERSION_CODE {appv.group(1)} = cache de sw.js")
+    else: ko(f"{nom} : VERSION_CODE {appv.group(1)} ≠ cache de sw.js {cache.group(1)} (augmenter les deux ensemble)")
     if "β" not in appl.group(1):
-        if f'"{appv.group(1)}":"{appl.group(1)}"' in tout: ok(f"{nom} : version {appl.group(1)} déclarée dans VMAP")
-        else: ko(f'{nom} : version {appl.group(1)} sans β mais "{appv.group(1)}":"{appl.group(1)}" absent de VMAP')
+        if f'"{appv.group(1)}": "{appl.group(1)}"' in tout: ok(f"{nom} : version {appl.group(1)} déclarée dans PUBLIC_VERSIONS")
+        else: ko(f'{nom} : version {appl.group(1)} sans β mais "{appv.group(1)}": "{appl.group(1)}" absent de PUBLIC_VERSIONS')
     return html
 
 nom = "appli"
@@ -95,7 +95,7 @@ print("— appli (src/index.html)")
 scripts(version("src", nom), nom)
 fichiers("src", nom)
 # Branche main = version de tout le monde : jamais de numéro β (option --public, utilisée par GitHub).
-if "--public" in sys.argv and re.search(r'APPL="[^"]*β', code(os.path.join(R, "src"))): ko("version β sur la branche main : retirer le β de APPL avant de publier pour tout le monde")
+if "--public" in sys.argv and re.search(r'VERSION_LABEL = "[^"]*β', code(os.path.join(R, "src"))): ko("version β sur la branche main : retirer le β de VERSION_LABEL avant de publier pour tout le monde")
 
 print("— traductions anglaises")
 r = subprocess.run([sys.executable, os.path.join(R, "tools", "i18n_check.py")], capture_output=True, text=True)
@@ -107,18 +107,18 @@ print("— logique pure et données sans écran (src/js/core/, src/js/services/)
 ECRAN = re.compile(r"document\.|window\.|\$\(|innerHTML|querySelector|\b(?:toast|cfm|note|idForm|show|nav|alert|confirm)\(")
 nb = 0
 for d in ("core", "services"):
-    for f in sorted(glob.glob(os.path.join(R, "src", "js", d, "*.js"))):
+    for f in sorted(glob.glob(os.path.join(R, "src", "js", d, "**", "*.js"), recursive=True)):
         nb += 1
         for i, l in enumerate(open(f, encoding="utf-8"), 1):
             m = ECRAN.search(l)
-            if m: ko(f"js/{d}/{os.path.basename(f)}:{i} touche l’écran ({m.group(0)}) : ce code va dans js/legacy/ ou dans un écran")
+            if m: ko(f"{os.path.relpath(f, R)}:{i} touche l’écran ({m.group(0)}) : ce code va dans un écran (js/features/)")
 if not any("touche l’écran" in e for e in err): ok(f"{nb} fichiers sans accès à l’écran")
 
-print("— lisibilité des écrans réécrits (ADR 0007)")
-# Un écran est « réécrit » quand son dossier a un index.js ; js/shared/ suit les mêmes règles.
+print("— lisibilité (ADR 0007)")
+# Écrans (un dossier avec son index.js), logique pure, accès aux données et outils communs.
 JS = os.path.join(R, "src", "js")
 REECRITS = sorted(os.path.dirname(f) for f in glob.glob(os.path.join(JS, "features", "*", "index.js")))
-if os.path.isdir(os.path.join(JS, "shared")): REECRITS.append(os.path.join(JS, "shared"))
+REECRITS += [os.path.join(JS, d) for d in ("core", "services", "shared")]
 REGLES = {
     ".js": [(r"</?[a-z][a-z0-9]*[\s>]", "HTML dans le JavaScript"), (r"\.style\b|cssText", "style dans le JavaScript"),
             (r"\.at\(|structuredClone|\.toSorted\(|\.findLast", "inconnu des anciens iPhone (voir js/shared/lists.js)")],
@@ -138,15 +138,13 @@ for dossier in REECRITS:
             if re.match(r"\s*(//|/?\*)", l): continue  # commentaires
             for motif, probleme in REGLES.get(os.path.splitext(f)[1], []):
                 if re.search(motif, l): defauts += 1; ko(f"{rel}:{i} : {probleme}")
-if not defauts: ok(f"{len(REECRITS)} dossier(s) réécrit(s) : HTML, CSS et JavaScript séparés, fichiers courts")
+if not defauts: ok(f"{len(REECRITS)} dossiers : HTML, CSS et JavaScript séparés, fichiers courts")
 
 print("— tests unitaires (synchro, accords, grilles, stockage, Supabase simulé)")
 T = sorted(glob.glob(os.path.join(R, "tests", "unit", "*.test.mjs")))
-if not os.path.isdir(os.path.join(R, "src", "js", "core")): T = []  # version publique d'avant la 6.9 : pas encore de js/core/
-r = subprocess.run(["node", "--test", "--test-reporter=spec", *T], capture_output=True, text=True, cwd=R) if T else None
-m = r and re.search(r"^[ℹ#] pass (\d+)", r.stdout, re.M)  # spec (ℹ) ou tap (#) selon la version de Node
-if not T: ok("pas de js/core/ dans cette version : aucun test unitaire")
-elif r.returncode == 0 and m: ok(f"{m.group(1)} tests réussis ({len(T)} fichiers)")
+r = subprocess.run(["node", "--import", "./tests/unit/setup.mjs", "--test", "--test-reporter=spec", *T], capture_output=True, text=True, cwd=R)
+m = re.search(r"^[ℹ#] pass (\d+)", r.stdout, re.M)  # spec (ℹ) ou tap (#) selon la version de Node
+if r.returncode == 0 and m: ok(f"{m.group(1)} tests réussis ({len(T)} fichiers)")
 else: ko("tests unitaires en échec :\n" + "\n".join(l for l in r.stdout.splitlines() if l.startswith(("not ok", "✖")) or "expected" in l or "actual" in l)[:3000])
 
 print()

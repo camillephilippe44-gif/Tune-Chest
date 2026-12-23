@@ -1,4 +1,4 @@
-/** Envoie les plantages notés sur l'appareil (js/legacy/01-base.js les ajoute à la liste). */
+/** Envoie les plantages notés sur l'appareil (js/services/error-log.js les ajoute à la liste). */
 import { getVersionCode } from "../../shared/legacy.js";
 import { getDeviceKind } from "../../shared/legacy-account.js";
 import { isMissingFromServer, sendAnyway } from "./server.js";

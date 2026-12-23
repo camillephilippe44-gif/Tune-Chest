@@ -1,4 +1,5 @@
 /** Travail à plusieurs : setlists, programmes de céilí, groupes et cours partagés entre musiciens. */
+import { onCatalogueSaved } from "../../services/catalogue.js";
 import { exposeToLegacy, getMyId, isSignedIn } from "../../shared/legacy.js";
 import { listShared, listSharedSetlists } from "../../shared/legacy-sharing.js";
 import { copyTune } from "./content.js";
@@ -11,6 +12,8 @@ import { createSharingBar } from "./sharing-bar.js";
 import { startSharing } from "./start-sharing.js";
 import { scheduleSharedSync, startSharedSync, syncAll } from "./sync.js";
 
+onCatalogueSaved(scheduleSharedSync);
+
 exposeToLegacy({
   // Autres écrans, par js/shared/legacy-sharing.js, legacy-songs.js et legacy-catalog.js
   SharedDocuments: {
@@ -20,7 +23,6 @@ exposeToLegacy({
     findSong: (id) => findInPools(listSharedSetlists(), "c", id),
     findTune: (id) => findInPools(listShared(), "t", id),
     openMembers,
-    scheduleSync: scheduleSharedSync,
     startSharing,
     syncAll,
   },

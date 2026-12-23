@@ -2,16 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { deflateRawSync } from "node:zlib";
-
-// Fonctions de l'ancien code, lues par les ponts shared/legacy*.js.
-globalThis.norm = (text) =>
-  text
-    .toLowerCase()
-    .replace(/^the |, the$/g, "")
-    .replace(/[^a-z ]/g, "");
-globalThis.qWords = (text) => text.toLowerCase().split(/\s+/).filter(Boolean);
-globalThis.fixT = (title) => title;
-globalThis.normKey = (key) => key;
+import { normalizeTitle } from "../../src/js/core/tunes/titles.js";
 
 const load = (path) => import(`../../src/js/features/databases/${path}`);
 const records = await load("the-session/records.js");
@@ -47,7 +38,7 @@ test("autres noms et popularité rejoignent la bonne fiche, sans doublon", () =>
   records.addAliases(list, ["Howling Wind", "Howling Wind", "Tam Lin"].map(alias));
   records.addPopularity(list, [{ tune_id: "2", tunebooks: "300" }]);
   assert.deepEqual(list[0].al, ["Howling Wind"]);
-  assert.deepEqual(list[0].an, ["howling wind"]);
+  assert.deepEqual(list[0].an, ["howlingwind"]);
   assert.equal(list[1].tb, 300);
 });
 
@@ -55,7 +46,7 @@ const record = (title, extra = {}) => ({
   k: title,
   src: "thesession.org",
   title,
-  n: globalThis.norm(title),
+  n: normalizeTitle(title),
   rhythm: "reel",
   key: "D maj",
   abc: `K:D\n${title}`,

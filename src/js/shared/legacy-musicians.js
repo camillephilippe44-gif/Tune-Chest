@@ -1,19 +1,19 @@
 /** Pont vers l'ancien code : musiciens, amis, membres des groupes, grilles et chansons d'un catalogue. */
-/* global MINS, MNOM, MPRE, Presence, FR, frLoad, frSt, frOk, frIn, frAct, frBtn,
-   CRS, crMine, crClose, BDM, bdMem, AppUpdate, NM, POPL, DIFL, FINB, pAbc, play, Grids,
+/* global Presence, FR, frLoad, frSt, frOk, frIn, frAct, frBtn,
+   CRS, crMine, crClose, BDM, bdMem, AppUpdate, NM, POPL, DIFL, FINB, pAbc, Grids,
    sgTmp, importCatalogue, msgOpen */
-import { toElement } from "./legacy.js";
+import { getInstrumentsText } from "../services/members.js";
+import { playTunes, toElement } from "./legacy.js";
+export { getFirstName, getLastName } from "../services/members.js";
 
 // Musiciens
 /** « violon ; flûte » → `["Violon", "Flûte"]`. */
 export const getInstruments = (userId) =>
-  String(MINS[userId] || "")
+  getInstrumentsText(userId)
     .split(/[,;/]/)
     .map((name) => name.trim())
     .filter(Boolean)
     .map((name) => name[0].toUpperCase() + name.slice(1));
-export const getLastName = (userId) => (MNOM[userId] || "").trim();
-export const getFirstName = (userId) => (MPRE[userId] || "").trim();
 export const isOnline = (userId) => Presence.isOnline(userId);
 export const openConversation = (userId, pseudo) => msgOpen(userId, pseudo);
 
@@ -47,7 +47,7 @@ export const getDifficultyName = (difficulty) => DIFL[difficulty];
 export const createValidatedBadge = () => toElement(FINB);
 /** Partition telle que son propriétaire l'a écrite, avec les accords de sa grille. */
 export const getWrittenAbc = (tune) => pAbc(tune, tune.abc);
-export const playWrittenScore = (abc) => play([abc]);
+export const playWrittenScore = (abc) => playTunes([abc]);
 
 export const isFilledGrid = (grid) => Grids.isFilled(grid);
 export const createOriginBadge = (grid) => Grids.createOriginBadge(grid);

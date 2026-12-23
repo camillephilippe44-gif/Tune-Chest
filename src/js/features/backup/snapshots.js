@@ -4,7 +4,7 @@
  */
 import { readAll, replaceRecords, SNAPSHOTS } from "../../shared/database.js";
 import { confirmAction, getData, notify } from "../../shared/legacy.js";
-import { getCurrentProfileId, STORAGE } from "../../shared/legacy-profiles.js";
+import { getCatalogueKey, getCurrentProfileId, STORAGE } from "../../shared/legacy-profiles.js";
 
 const MIN_AGE_MS = 60 * 60 * 1000;
 const MAX_SNAPSHOTS = 10;
@@ -67,7 +67,7 @@ export async function restoreSnapshot({ k: date, nt: tuneCount, ns: setCount, d:
   if (!(await confirmAction(question))) return;
   try {
     localStorage.setItem(STORAGE.previous, JSON.stringify(getData()));
-    localStorage.setItem(STORAGE.currentCatalogue, catalogue);
+    localStorage.setItem(getCatalogueKey(), catalogue);
   } catch {
     notify("Restauration impossible.");
     return;

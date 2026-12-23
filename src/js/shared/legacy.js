@@ -5,15 +5,30 @@
  * modernes qui ont le droit de lire les anciens noms globaux. Quand une fonction ancienne est
  * réécrite, seuls ces fichiers changent.
  */
-/* global APPV, APPL, VMAP, AppUpdate, Navigation */
-/* global RO, stats, srcOf, list, S, KEY, BPM, ctx,  LV, HELP, HELP_EN, BDV, NMS,
-   save, find, note, norm, fixT, rk, first4, setName, pAbc, Translation, Dialogs,
-   play, stopA, setBpm, RAbc, trRender, trClick, nav, navGo, show, topScroll,
-   BDS, KS, zNm,
-   gAll, gK, gPut, Versions, autoCat, ctxSync,
-   buildFull, restoreFull, rEx, vAbo,
-   sbF, cGet, cErr, meUid, isAdmin */
+/* global AppUpdate, Navigation */
+/* global list, LV, BDV, find, first4, setName, pAbc, Translation, Dialogs,
+   RAbc, trRender, trClick, nav, navGo, show, topScroll,
+   BDS, KS, zNm, gAll, gK, gPut, Versions, autoCat, ctxSync,
+   restoreFull, rEx, vAbo, meUid, isAdmin */
 /* global tab:writable, SPACE:writable */
+import { HELP, HELP_EN } from "../../data/help.js";
+import { rankRhythm, RHYTHM_ORDER } from "../core/rhythms.js";
+import { getOpenAccount } from "../services/account.js";
+import { getCatalogue, saveCatalogue } from "../services/catalogue.js";
+import { PUBLIC_VERSIONS, VERSION_CODE, VERSION_LABEL } from "../version.js";
+import { getTempo, setTempo } from "./playback/settings.js";
+import { play, stopPlayback } from "./playback/player.js";
+import { showSuccess, showWarning } from "./toast/toast.js";
+
+export { countPartsAndBars } from "../core/tunes/measure-tune.js";
+export { readSource as readAbcSource } from "../core/tunes/read-tunes.js";
+export { cleanTitle as displayTitle, normalizeTitle } from "../core/tunes/titles.js";
+export { buildFullBackup } from "../services/backups.js";
+export { readStored, writeStored } from "../services/catalogue.js";
+export { getFullName } from "../services/members.js";
+export { describeError, requestServer } from "../services/server.js";
+export { isPlaying } from "./playback/player.js";
+export { getTempo, setTempo, stopPlayback };
 
 const SCORE_OPTIONS = {
   responsive: "resize",
@@ -69,51 +84,29 @@ export function openTab(name) {
 
 // Données enregistrées
 /** Tout le catalogue du profil, tel qu'il est enregistré et synchronisé. */
-export const getData = () => S;
-export const saveData = () => save();
-export const getCollection = (name) => (S[name] ??= []);
-
-/** Lit une donnée gardée à part du catalogue, sur cet appareil. `null` si absente ou illisible. */
-export function readStored(name) {
-  try {
-    return JSON.parse(localStorage.getItem(KEY + name));
-  } catch {
-    return null;
-  }
-}
-export function writeStored(name, value) {
-  try {
-    localStorage.setItem(KEY + name, JSON.stringify(value));
-  } catch (error) {
-    console.warn("Stockage plein", error);
-  }
-}
+export const getData = () => getCatalogue();
+export const saveData = () => saveCatalogue();
+export const getCollection = (name) => (getData()[name] ??= []);
 
 // Catalogue et suites
-export const getTunes = () => S.tunes;
+export const getTunes = () => getData().tunes;
 export const findTune = (id) => find(id);
-export const normalizeTitle = (title) => norm(title);
-export const displayTitle = (title) => fixT(title);
-export const compareRhythms = (a, b) => rk(a) - rk(b) || a.localeCompare(b);
+export const compareRhythms = (a, b) => rankRhythm(a) - rankRhythm(b) || a.localeCompare(b);
 export const suggestSetName = (tuneIds) => setName(tuneIds);
 /** Rythmes connus, dans l'ordre où ils sont proposés (core/rhythms.js). */
-export const listRhythms = () => RO;
-/** Rend `{ parts, bars }`. */
-export const countPartsAndBars = (abc) => stats(abc);
-/** Recueil d'où vient une partition, s'il y est écrit. */
-export const readAbcSource = (abc) => srcOf(abc, "");
+export const listRhythms = () => RHYTHM_ORDER;
 /** Redessine Mes morceaux ou À apprendre, si l'un des deux est affiché. */
 export function redrawTuneList() {
   if (document.getElementById("list")) list();
 }
 export const levelSymbol = (level) => LV[level];
-export const getSets = () => S.sets;
-export const countSets = () => S.sets.length;
+export const getSets = () => getData().sets;
+export const countSets = () => getSets().length;
 /** Ouvre une suite en plein écran. */
 export const openSet = (index) => window.openSetViewer(index);
 export function addSet(set) {
-  S.sets.push(set);
-  save();
+  getSets().push(set);
+  saveData();
 }
 
 /** Revient à l'espace Session, où sont Mes morceaux et À apprendre. */
@@ -122,9 +115,9 @@ export function goToSessionSpace() {
 }
 
 // Chansons et setlists
-export const getSongs = () => (S.songs ??= []);
+export const getSongs = () => getCollection("songs");
 export const openSong = (song) => window.sgView(song);
-export const getSetlists = () => (S.setlists ??= []);
+export const getSetlists = () => getCollection("setlists");
 export const openSetlist = (index) => window.openSetlist(index);
 
 /** Ajoute une chanson, ou complète celle qui a le même titre. */
@@ -176,11 +169,11 @@ export const openHelp = (searchText) => window.openHelpScreen(searchText);
 
 // Version et écrans de l'appli
 /** Code de la version installée, comme « tc-v610 ». */
-export const getVersionCode = () => APPV;
+export const getVersionCode = () => VERSION_CODE;
 /** Version installée, comme « 6.9 β30 ». */
-export const getVersionLabel = () => AppUpdate.describeVersion(APPV);
+export const getVersionLabel = () => AppUpdate.describeVersion(VERSION_CODE);
 /** Code → numéro affiché, pour les versions que cette appli connaît. */
-export const getInstalledLabels = () => ({ ...VMAP, [APPV]: APPL });
+export const getInstalledLabels = () => ({ ...PUBLIC_VERSIONS, [VERSION_CODE]: VERSION_LABEL });
 /** Espace affiché : `s` (Session), `b` (Groupe) ou `e` (Enseignement). */
 export const getSpace = () => SPACE;
 /** Nom d'un onglet avec son symbole, ou rien s'il n'existe pas. */
@@ -190,11 +183,11 @@ export const findTabName = (id) => Navigation.findTabName(id);
 export const openFeedback = () => window.fbOpen();
 
 // Messages, dates et langue
-export const notify = (message) => note(message);
+export { showNotice as notify } from "./toast/toast.js";
 /** Message de réussite, avec un détail en dessous. */
-export const toast = (message, detail) => window.toast(message, detail, true);
+export const toast = (message, detail) => showSuccess(translate(message), detail);
 /** Message d'attention : ce qui était demandé n'a pas été fait. */
-export const toastWarning = (message, detail) => window.toast(message, detail, false);
+export const toastWarning = (message, detail) => showWarning(translate(message), detail);
 /** Demande une confirmation. Rend une promesse : `true` si la personne accepte. */
 export const confirmAction = (question) => Dialogs.confirmAction(question);
 /** Demande un texte ; `initialText` est déjà écrit dans le champ. */
@@ -217,38 +210,26 @@ function formatDay(day, options) {
 }
 
 // Compte, serveur et musiciens
-export function isSignedIn() {
-  const account = cGet();
-  return Boolean(account && !account.dead);
-}
+export const isSignedIn = () => Boolean(getOpenAccount());
 export const getMyId = () => meUid();
 export const isAdministrator = () => isAdmin();
-/** Appelle le serveur avec le compte de la personne. Rend la réponse, ou échoue avec une erreur. */
-export const requestServer = (path, options = {}) => sbF(path, options, true);
-export const describeError = (error) => cErr(error);
 export const checkInbox = () => window.Inbox.check();
 export const openAccount = () => window.openAccount();
-export const getFullName = (userId) => NMS[userId] || "";
 /** Onglet Musiciens, sur les demandes d'amis reçues. */
 export const openMusicianRequests = () => window.openMusicianRequests();
 
 // Sauvegarde et export
-export const buildFullBackup = () => buildFull();
 export const restoreFullBackup = (backup) => restoreFull(backup);
 export const drawExportCard = () => rEx();
 export const drawSubscriptionCard = () => vAbo();
 
 // Lecture audio
-export const getTempo = () => BPM;
-export const setTempo = (beatsPerMinute) => setBpm(beatsPerMinute);
-export const isPlaying = () => Boolean(ctx);
-export const playTunes = (abcList) => play(abcList);
-export const stopPlayback = () => stopA();
+export const playTunes = (abcList) => play({ scores: abcList });
 /** Joue une seule partition, reprises comprises. */
-export const playAbc = (abc) => play([abc], null, 0, null, 1);
+export const playAbc = (abc) => play({ scores: [abc] });
 /** Joue la version affichée du morceau, avec ses accords s'ils sont activés. */
 export const playShownVersion = (tune) =>
-  play([pAbc(tune, Versions.getShownAbc(tune))], null, 0, null, 1);
+  play({ scores: [pAbc(tune, Versions.getShownAbc(tune))] });
 export const openingBars = (tune) => pAbc(tune, first4(tune.abc));
 
 /** Dessine une partition ; une partition illisible laisse la zone vide. */

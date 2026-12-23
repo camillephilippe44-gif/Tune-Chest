@@ -1,9 +1,14 @@
 /** Pont vers l'ancien code : brouillon de suite, bases de morceaux, lecture et grilles d'une suite. */
-/* global S, Databases */
-/* global openFix, importCatalogue, melBtn, abcvDef, abcvAll,
-   play, RAbc, Recorder, KS, Grids */
-import { getSetlists, getSongs, openTab, scrollToTop, stopPlayback, toElement } from "./legacy.js";
+/* global Databases, openFix, importCatalogue, RAbc, Recorder, KS, Grids */
+import { getData, getSetlists, getSongs, openTab, scrollToTop, stopPlayback } from "./legacy.js";
 import { removeWrittenChords } from "./music/written-chords.js";
+import { followPlayback as follow, getScoreStarts, play } from "./playback/player.js";
+import { rememberDrawnScore } from "./score-view/drawn-scores.js";
+export { createMelodyButton } from "./playback/buttons.js";
+export {
+  applyScoreViews as applyScoreView,
+  getDefaultView as getDefaultScoreView,
+} from "./score-view/view-mode.js";
 
 // Bases de morceaux et de disques
 export async function hasTuneDatabase() {
@@ -70,37 +75,33 @@ export const shareSet = (index) => window.shareSet(index);
 // Lecture
 /** Joue les partitions à la suite. `accompaniment` : accords de chacune, à la place des siens. */
 export const playAccompanied = (scores, accompaniment) =>
-  play(scores, null, 0, accompaniment && { per: accompaniment });
+  play({ scores, chordsByScore: accompaniment || null });
 /** Partition où l'on peut toucher une note pour jouer à partir d'elle. */
 export function drawClickableScore(element, abc, { playedAbc = abc, padding = 0, wrap } = {}) {
   element.classList.add("clickable-score");
-  element._pa = playedAbc;
+  rememberDrawnScore(element, { playedAbc });
   drawScore(element, abc, { padding, wrap, add_classes: true });
 }
-/** Suit la lecture : `follow` reçoit le numéro du morceau et le temps écoulé dedans, ou rien à l'arrêt. */
-export function followPlayback(follow) {
-  window.GHK = (position) => {
+/** Suit la lecture : `onMove` reçoit le numéro du morceau et le temps écoulé dedans, ou rien à l'arrêt. */
+export function followPlayback(onMove) {
+  follow((position) => {
     if (position < 0) {
-      follow(null);
+      onMove(null);
       return;
     }
-    const starts = window.PLO || [];
+    const starts = getScoreStarts();
     const index = Math.max(
       0,
       starts.reduce((found, start, candidate) => (start <= position ? candidate : found), 0),
     );
-    follow({ index, time: position - (starts[index] || 0) });
-  };
+    onMove({ index, time: position - (starts[index] || 0) });
+  });
 }
 export function stopFollowing() {
-  window.GHK = null;
+  follow(null);
 }
 
 // Plein écran
-export const createMelodyButton = () => toElement(melBtn());
-/** `abc` ou `sc` (partition) : l'affichage choisi dans les réglages. */
-export const getDefaultScoreView = () => abcvDef();
-export const applyScoreView = (root) => abcvAll(root);
 /** Dessine une partition ; illisible, elle laisse la zone vide. */
 export function drawScore(element, abc, { padding = 0, sidePadding = padding, ...options } = {}) {
   const paddings = {
@@ -145,7 +146,7 @@ function packCeilidh(program) {
 }
 export const getSetId = (set) => window.slUid(set);
 /** Reprise des répertoires des suites dans leurs morceaux : faite une seule fois par profil. */
-export const needsContextMigration = () => !S.ctxmig;
+export const needsContextMigration = () => !getData().ctxmig;
 export function markContextMigrationDone() {
-  S.ctxmig = 1;
+  getData().ctxmig = 1;
 }

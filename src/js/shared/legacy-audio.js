@@ -1,15 +1,17 @@
-/** Pont vers l'ancien code : son et micro (js/legacy/01-base.js, js/features/tools/). */
-/* global unlockAudio, audioPlayback, play, Microphone */
-/* global CIN:writable */
+/** Pont vers l'ancien code : son et micro (js/shared/playback/, js/features/tools/). */
+/* global audioPlayback, Microphone */
+import { followPlayback, getFollower, play } from "./playback/player.js";
+import { getCountIn, setCountIn } from "./playback/settings.js";
+import { unlockSound } from "./playback/unlock-sound.js";
 
 /** Prépare l'iPhone à jouer du son ; à appeler directement dans le geste de la personne. */
 export function preparePlayback() {
-  unlockAudio();
+  unlockSound();
   audioPlayback();
 }
 
 /** Autorise le son sur iPhone, sans changer la sortie audio. */
-export const unlockSound = () => unlockAudio();
+export { unlockSound };
 
 // Micro et échantillons, communs à toute l'appli (js/features/tools/)
 export const openMicrophone = () => Microphone.open();
@@ -39,22 +41,22 @@ export const isGridPlaying = () => Boolean(document.querySelector('[data-pl="1"]
 /** Retire le curseur de lecture posé sur la grille. */
 export function releaseGridCursor() {
   try {
-    window.GHK?.(-1);
+    getFollower()?.(-1);
   } catch (error) {
     console.warn("Curseur de la grille", error);
   }
-  window.GHK = null;
+  followPlayback(null);
 }
 
 /** Joue des notes ensemble, sans décompte. `notes` : liste de `[numéro MIDI, volume]`. */
 export function playChord(notes, duration) {
-  const countIn = CIN;
-  CIN = 0;
+  const countIn = getCountIn();
+  setCountIn(0);
   try {
-    play([SILENT_BAR], null, 0, [{ s: 0, d: duration, c: notes }], 1);
+    play({ scores: [SILENT_BAR], chords: [{ s: 0, d: duration, c: notes }] });
   } catch (error) {
     console.warn("Accord impossible à jouer", error);
   } finally {
-    CIN = countIn;
+    setCountIn(countIn);
   }
 }

@@ -1,7 +1,7 @@
 /* Rubriques d'aide FR (HELP) et EN (HELP_EN), sorties de index.html à l'étape 2 de la migration.
  Une nouvelle fonction = une entrée dans les deux langues. */
 /* --- Aide : mode d’emploi avec recherche --- */
-const HELP=[
+export const HELP=[
 ["start","🚀","Premiers pas",[
 ["Qu’est-ce que ReelMate ?","présentation but appli catalogue répertoire tunepal","<p>ReelMate est ton carnet de morceaux de musique irlandaise : tu y ranges les airs que tu connais ou que tu apprends, avec leur partition, tu les écoutes, tu montes des suites pour la session et tu partages ton répertoire avec d’autres musiciens.</p><p>L’appli est gratuite et sans pub. Elle marche aussi sans connexion une fois installée.</p>"],
 ["Installer l’appli sur l’écran d’accueil","installer iphone android safari chrome icône écran accueil pwa","<ul><li><b>iPhone / iPad</b> : ouvre le lien dans <b>Safari</b>, touche le bouton Partager (carré avec une flèche), puis « Sur l’écran d’accueil ».</li><li><b>Android</b> : dans Chrome, touche « Installer » dans le bandeau ou dans le menu ⋮ → « Installer l’application ».</li></ul><p>Pour l’installer chez quelqu’un d’autre : ⚙️ Réglages → 📲 Installer et partager ReelMate, et fais-lui scanner le QR code.</p>"],
@@ -84,7 +84,7 @@ const HELP=[
 ["Signalement automatique des erreurs","erreur plantage bug bogue journal signalement automatique données confidentialité","<p>Quand l’appli rencontre une erreur, elle l’envoie automatiquement aux responsables de ReelMate pour qu’ils puissent la corriger : le message technique, l’écran, la version de l’appli et le type d’appareil (iPhone, Android…), et ton compte si tu es connecté.</p><p>Tes morceaux, tes notes et tes messages ne sont jamais envoyés. Ces signalements sont effacés au bout de 30 jours.</p>"],
 ["Statistiques d’utilisation","statistiques usage mesure audience suivi données confidentialité désactiver","<p>Une fois par jour, l’appli envoie un petit signal aux responsables de ReelMate : la version de l’appli, le type d’appareil, la langue, l’espace utilisé, si l’appli est installée sur l’écran d’accueil, le nombre de fois où chaque écran a été ouvert, et ton compte si tu es connecté. Ça leur permet de savoir ce qui sert vraiment et ce qu’il faut améliorer.</p><p>Tes morceaux, tes notes et tes messages ne sont jamais envoyés. Pour couper l’envoi : ⚙️ Réglages → Données et partage → 📊 Statistiques d’utilisation.</p>"]]]
 ];
-const HELP_EN=[
+export const HELP_EN=[
 ["start","🚀","Getting started",[
 ["What is ReelMate?","about purpose app catalogue repertoire tunepal","<p>ReelMate is your notebook of Irish tunes: you keep the tunes you know or are learning, with their scores, listen to them, build sets for the session and share your repertoire with other musicians.</p><p>The app is free and has no ads. Once installed, it also works offline.</p>"],
 ["Install the app on the home screen","install iphone android safari chrome icon home screen pwa","<ul><li><b>iPhone / iPad</b>: open the link in <b>Safari</b>, tap the Share button (square with an arrow), then “Add to Home Screen”.</li><li><b>Android</b>: in Chrome, tap “Install” in the banner or in the ⋮ menu → “Install app”.</li></ul><p>To install it for someone else: ⚙️ Settings → 📲 Install and share ReelMate, and let them scan the QR code.</p>"],

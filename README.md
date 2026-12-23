@@ -11,7 +11,7 @@ Appli web installable pour les musiciens de musique irlandaise.
 
 Les deux branches ont la même structure : `src/` (le code, une seule fois), `channels/beta/` et `channels/public/` (nom et icônes de chaque version). `tools/build.mjs` assemble l'appli dans `dist/` (jamais versionné). GitHub vérifie chaque envoi, puis `publication.yml` publie le dernier commit vérifié de chaque branche. Voir l'[ADR 0006](docs/adr/0006-branches-et-publication.md).
 
-Numérotation : le numéro affiché est `APPL` (`src/js/legacy/00-version.js`) : « 6.9 β1 », « 6.9 β2 »… en test, « 6.9 » pour tout le monde.
+Numérotation : le numéro affiché est `VERSION_LABEL` (`src/js/version.js`) : « 6.9 β1 », « 6.9 β2 »… en test, « 6.9 » pour tout le monde.
 
 ## Contribuer
 

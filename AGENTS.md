@@ -11,7 +11,7 @@ Ce fichier s'applique à **tout** agent qui modifie ce dépôt. `CLAUDE.md` en r
 
 - Travailler sur la branche `beta`, dans `src/`. `main` = version de tout le monde, seulement sur demande de Camille.
 - Code réécrit ou nouveau : règles de `docs/adr/0007-code-lisible-et-compilation.md` (HTML, CSS et JS séparés, noms explicites, fonctions courtes).
-- Chaque version de test : `APPV` (`js/legacy/00-version.js` **et** `sw.js`) et `APPL` « x.y βN ».
+- Chaque version de test : `VERSION_CODE` (`js/version.js`, et le même code dans `sw.js`) et `VERSION_LABEL` « x.y βN ».
 - Chaque texte visible : sa traduction anglaise ; chaque nouvelle fonction : l'aide FR et EN.
 - Tout nouveau fichier chargé au démarrage : dans la liste `CORE` de `src/sw.js`.
 - Toute nouvelle clé de stockage : déclarée dans `src/js/core/storage.js` (`TC_KEYS`). Rien qui touche l'écran dans `js/core/` ni `js/services/`.

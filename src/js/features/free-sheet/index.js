@@ -13,5 +13,4 @@ exposeToLegacy({
   // Morceaux et grilles en mesures (js/features/grids/)
   tzHas: hasFreeSheet,
   gPick: chooseGridKind,
-  zGrid: (id, isEditing, onClose) => openFreeSheet(id, { isEditing, onClose }),
 });

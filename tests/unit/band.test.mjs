@@ -1,20 +1,22 @@
 /** Espace Groupe : agenda, sondages, sets, morceaux en commun (src/js/features/band/). */
 import assert from "node:assert/strict";
 import test from "node:test";
+import { setAccount } from "../../src/js/services/account.js";
+import { savePseudo } from "../../src/js/services/members.js";
 
 // Ce que les ponts lisent dans l'ancien code.
 Object.assign(globalThis, {
   window: globalThis,
-  localStorage: { getItem: () => null, setItem() {} },
   Translation: { language: "fr", translate: (text) => text },
-  MEP: { p: "Alice" },
-  norm: (text) => text.toLowerCase(),
   SharedDocuments: {
     copyTune: ({ title, rhythm, key }) => ({ id: "x", title, rhythm, key, grid: undefined }),
   },
   Grids: { isFilled: (grid) => Boolean(grid?.m?.some((bar) => bar?.length)) },
-  ...Object.fromEntries(["DGT", "DGQ", "DGQG", "DGQS", "DGDB"].map((name) => [name, []])),
 });
+globalThis.fetch = async () => ({ ok: true, status: 201, text: async () => "" });
+setAccount({ at: "jeton", uid: "u1", exp: Date.now() + 3600e3 });
+await savePseudo("Alice");
+
 const band = "../../src/js/features/band";
 const { answerEvent, listAnswers, listEvents } = await import(`${band}/agenda/events.js`);
 const { cleanDates, countVotes, suggestNextDate, vote } = await import(`${band}/agenda/polls.js`);

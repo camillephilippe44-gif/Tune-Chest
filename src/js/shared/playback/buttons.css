@@ -1,0 +1,29 @@
+/* Boutons 🥁 (décompte) et 🎻 (mélodie), à la même taille sur tous les écrans. */
+.count-in-button,
+.melb {
+  flex: none !important;
+  padding: 3px 9px !important;
+}
+.count-in-button {
+  font-size: var(--fs-m, 13.5px) !important;
+}
+.melb {
+  position: relative;
+  font-size: var(--fs-l, 15px) !important;
+}
+
+/* Mélodie coupée : barrée de rouge. */
+.melb[aria-pressed="false"] {
+  opacity: 0.55;
+}
+.melb[aria-pressed="false"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70%;
+  height: 2px;
+  background: #c0392b;
+  transform: translate(-50%, -50%) rotate(-35deg);
+  border-radius: 2px;
+}

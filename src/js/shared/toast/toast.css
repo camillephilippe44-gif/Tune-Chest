@@ -1,0 +1,68 @@
+/* Message au milieu de l'écran, et ligne d'information en haut (#msg). */
+#toast {
+  position: fixed;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%) scale(0.85);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 86vw;
+  padding: 14px 20px;
+  border-radius: 18px;
+  background: var(--ac);
+  color: var(--on);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+#toast.warn {
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--bd);
+}
+#toast .ti {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+}
+#toast.warn .ti {
+  background: var(--bd);
+}
+#toast b {
+  display: block;
+  font-size: 17px;
+}
+#toast small {
+  display: block;
+  opacity: 0.85;
+  font-size: var(--fs-m, 13.5px);
+  margin-top: 2px;
+  word-break: break-word;
+}
+
+#msg {
+  position: sticky;
+  top: 0;
+  color: var(--ac);
+  min-height: 20px;
+  font-size: var(--fs-l, 15px);
+}
+#msg:empty {
+  min-height: 0;
+}

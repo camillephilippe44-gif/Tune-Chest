@@ -1,8 +1,9 @@
 /** Pont vers le catalogue : filtres et morceau déplié (js/features/catalog/state.js), suites. */
-/* global S, Databases, SharedDocuments, bdSong */
+/* global Databases, SharedDocuments, bdSong */
 /* global catalogFilters, openTuneId:writable */
 import {
   getActiveTab,
+  getData,
   getSongs,
   goToSessionSpace,
   goToTab,
@@ -60,7 +61,8 @@ export function startSet(tuneIds) {
 
 /** Morceau d'une setlist partagée, ou chanson : ce qui n'est pas dans Mes morceaux. */
 export function findOutsideCatalog(id) {
-  const hasShared = [S.setlists, S.kelly, S.studs].some((items) => items?.length);
+  const { setlists, kelly, studs } = getData();
+  const hasShared = [setlists, kelly, studs].some((items) => items?.length);
   const shared = hasShared && SharedDocuments.findTune(id);
   if (shared) return shared;
   if (!id.startsWith("g")) return undefined;

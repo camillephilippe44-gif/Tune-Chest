@@ -1,6 +1,5 @@
 /** Pont vers l'ancien code : ce dont l'espace Groupe a besoin. */
-/* global cropPhoto, sgInfo, Recorder, Grids, musImport,
-   tKey */
+/* global cropPhoto, sgInfo, Recorder, Grids, musImport */
 
 // Photo du groupe
 /** Recadrage au doigt. Rend l'image (texte data:), ou rien si la personne annule. */
@@ -21,8 +20,7 @@ export function copyToOwnTunes(tune, bandName) {
   const { by, ...copy } = JSON.parse(JSON.stringify(tune));
   musImport([{ ...copy, id: String(Date.now()) }], [], bandName);
 }
-/** Clé d'un morceau : la même pour toutes les versions d'un même titre. */
-export const getTuneKey = (tune) => tKey(tune);
+export { getTuneKey } from "../core/tunes/titles.js";
 
 // Pour la grille libre d'un set
 /** Réglages d'affichage de l'espace Groupe ; `fs` : taille des grilles libres. */

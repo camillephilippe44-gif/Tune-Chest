@@ -16,7 +16,7 @@ import { mountSoundChoices } from "./sound-choices.js";
 import { tidyCatalogue } from "./tidy-catalogue.js";
 import { openProfilesDialog } from "./profiles-dialog.js";
 
-// Anciens noms, utilisés par js/legacy/, js/features/community/ et js/features/band/.
+// Anciens noms, utilisés par js/features/community/ et js/features/band/.
 exposeToLegacy({
   openAccount: openAccountDialog,
   openProf: openProfilesDialog,

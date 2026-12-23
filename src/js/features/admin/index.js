@@ -8,7 +8,7 @@ import { startSendingFeedback } from "./feedback-queue.js";
 import { mountUsageSetting } from "./usage-setting.js";
 import { countScreen, startSendingUsage } from "./usage.js";
 
-// Anciens noms, utilisés par js/legacy/, js/features/grids/ et js/features/diagrams/.
+// Anciens noms, utilisés par js/features/grids/ et js/features/diagrams/.
 exposeToLegacy({
   admBox: drawAdminMenu,
   errFlush: sendErrors,

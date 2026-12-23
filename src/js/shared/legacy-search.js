@@ -1,9 +1,13 @@
 /** Pont vers l'ancien code : bases de morceaux (The Session…), recherche, partitions. */
-/* global Databases, Recognition, Grids, parse, openFix, qWords, cGet, commCats */
+/* global Databases, Recognition, Grids, openFix */
+import { readTunes } from "../core/tunes/read-tunes.js";
+import { getOpenAccount } from "../services/account.js";
 import { getFullName } from "./legacy.js";
+export { splitWords } from "../core/tunes/titles.js";
+export { fetchSharedCatalogues as fetchSharedCatalogs } from "../services/shared-catalogues.js";
 
 /** Lit un texte ABC. Rend un morceau par partition valide (au moins X: et K:). */
-export const parseAbc = (text) => parse(text);
+export const parseAbc = (text) => readTunes(text, Grids.readGridFromScore);
 /** Rythmes proposés pour une partition vierge. */
 export { createBlankAbc, listMeteredRhythms as listBlankRhythms } from "./music/rhythms.js";
 /** Hauteurs (numéros MIDI) des notes d'une partition. */
@@ -11,7 +15,6 @@ export const getPitches = (abc) => Recognition.readMelody(abc).pitches;
 /** Notes d'une partition, sans ce qui ne change pas la musique : pour comparer deux versions. */
 export { normalizeAbc as fingerprintAbc } from "./music/abc-text.js";
 /** Mots d'une recherche, sans accents ni petits mots (« the », « of »…). */
-export const splitWords = (text) => qWords(text);
 
 /** Éditeur de partition, pour un morceau pas encore enregistré. */
 export const openNewScoreEditor = ({ title, abc, onSave }) =>
@@ -54,10 +57,6 @@ export const startTranscription = () => Recognition.startTranscription();
 export const stopTranscription = () => Recognition.stopTranscription();
 
 // Autres musiciens
-export function isConnected() {
-  const account = cGet();
-  return Boolean(account && !account.dead && navigator.onLine);
-}
+export const isConnected = () => Boolean(getOpenAccount() && navigator.onLine);
 /** Catalogues partagés : `[{ user_id, pseudo, data }]`. */
-export const fetchSharedCatalogs = () => commCats();
 export const getMusicianLabel = (userId, pseudo) => getFullName(userId) || pseudo || "?";

@@ -1,14 +1,15 @@
 /** Pont vers l'ancien code : pseudo, travail à plusieurs (élèves, setlists partagées). */
-/* global MEP, myPseudo, SharedDocuments, scoreFull, Share */
+/* global SharedDocuments, scoreFull, Share */
+import { getKnownPseudo, loadPseudo } from "../services/members.js";
 import { createRandomId } from "./ids.js";
+
+export { getKnownPseudo as getMyPseudo };
 import { scheduleBackup, scheduleSync } from "./legacy-account.js";
 import { getCurrentProfileId, storeCatalogue } from "./legacy-profiles.js";
 import { getData } from "./legacy.js";
 
-/** Pseudo déjà connu, sans interroger le serveur. */
-export const getMyPseudo = () => MEP?.p;
 /** Pseudo demandé au serveur si besoin ; vide sans compte ou sans connexion. */
-export const fetchMyPseudo = async () => MEP?.p || (await myPseudo()) || "";
+export const fetchMyPseudo = async () => getKnownPseudo() || (await loadPseudo()) || "";
 
 export const createId = () => createRandomId("b");
 /** Copie d'un morceau à joindre à une fiche partagée. */

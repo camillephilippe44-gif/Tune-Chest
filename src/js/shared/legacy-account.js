@@ -1,38 +1,48 @@
 /** Pont vers l'ancien code : compte, synchro, sauvegarde en ligne, membres (js/services/). */
-/* global MEP:writable */
-/* global ACCT, AV, NMS, MINS, SB, cGet, cSet, cStore, cTok, sbF,
-   DeviceSync, cloudUp, cloudKick, cloudList, cloudGet, hashStr, cDev, myPseudo,
-   setPseudo, avLoad, pubSet, pubPush, pubCheck, pubKick, PUBT, CT, acctList, blocksRow,
-   Presence, Inbox, topScroll, show */
+/* global DeviceSync, PublicCatalogue, blocksRow, Presence, Inbox, topScroll, show */
 /* global tab:writable */
-import { toElement } from "./legacy.js";
+import { getToken, setAccount, updateAccount } from "../services/account.js";
+import { forgetPseudo } from "../services/members.js";
+import { REALTIME_URL, SERVER_KEY, SERVER_URL } from "../services/server-address.js";
+
+export { getAccount, rememberSession } from "../services/account.js";
+export {
+  fetchOnlineBackup,
+  getBackupHash,
+  isBackupPlanned,
+  listOnlineBackups,
+  scheduleBackup,
+  uploadBackup,
+  uploadChanges,
+} from "../services/backups.js";
+export { getDeviceKind } from "../services/device.js";
+export {
+  getKnownPseudo,
+  getPhoto,
+  loadPseudo,
+  reloadMembers as reloadPhotos,
+  rememberInstruments,
+  rememberName,
+  rememberPhoto,
+  savePseudo,
+} from "../services/members.js";
+export { hasOwnAccount, listAccountProfiles } from "../services/profiles.js";
+export { requestAnonymously } from "../services/server.js";
+export { updateAccount };
 
 // Compte de la personne sur cet appareil
-/** `{ email, uid, sync, auto, last, dead… }`, ou `null`. `dead` : la connexion a expiré. */
-export const getAccount = () => cGet();
-/** Change des réglages du compte : `updateAccount({ auto: true })`. Rien sans compte. */
-export function updateAccount(changes) {
-  const account = cGet();
-  if (account) cSet({ ...account, ...changes });
-}
-/** Vrai si le profil utilisé a son propre compte, à part de celui de l'appareil. */
-export const hasOwnAccount = () => ACCT;
-export const rememberSession = (session, previous) => cStore(session, previous);
-/** Appelle le serveur sans compte. */
-export const requestAnonymously = (path, options = {}) => sbF(path, options);
-
 /** Ferme la connexion au serveur, puis oublie le compte et ce qu'il avait chargé. */
 export async function forgetAccount() {
   try {
-    const token = await cTok();
-    const headers = { apikey: SB.k, Authorization: `Bearer ${token}` };
-    if (token) await fetch(`${SB.u}/auth/v1/logout`, { method: "POST", headers });
+    const token = await getToken();
+    const headers = { apikey: SERVER_KEY, Authorization: `Bearer ${token}` };
+    if (token) await fetch(`${SERVER_URL}/auth/v1/logout`, { method: "POST", headers });
   } catch (error) {
     console.warn("Déconnexion du serveur impossible", error);
   }
-  cSet(null);
+  setAccount(null);
   DeviceSync.forgetBase();
-  MEP = null;
+  forgetPseudo();
   window.forgetMusicians();
   window.forgetSessions();
   Inbox.forget();
@@ -41,14 +51,10 @@ export async function forgetAccount() {
 // Synchro et sauvegarde en ligne
 export const isSyncOn = () => DeviceSync.isOn();
 /** Adresse du temps réel de Supabase. */
-export function getRealtimeUrl() {
-  const server = SB.u.replace(/^http/, "ws");
-  const key = encodeURIComponent(SB.k);
-  return `${server}/realtime/v1/websocket?apikey=${key}&vsn=1.0.0`;
-}
+export const getRealtimeUrl = () => REALTIME_URL;
 /** Adresse du temps réel, et jeton du compte. */
 export async function getRealtimeAccess() {
-  return { url: getRealtimeUrl(), token: await cTok().catch(() => null) };
+  return { url: getRealtimeUrl(), token: await getToken() };
 }
 /** Rend `true` si la synchro est en marche. */
 export const enableSync = () => DeviceSync.enable();
@@ -57,17 +63,6 @@ export function disableSync() {
   DeviceSync.forgetBase();
 }
 export const scheduleSync = () => DeviceSync.schedule();
-/** Envoie une sauvegarde tout de suite. Rend `true` si elle est partie. */
-export const uploadBackup = () => cloudUp(true);
-export const scheduleBackup = () => cloudKick();
-/** Envoie une sauvegarde si elle est activée et si quelque chose a changé. */
-export const uploadChanges = () => cloudUp(false);
-export const isBackupPlanned = () => Boolean(CT);
-/** Sauvegardes en ligne, de la plus récente à la plus ancienne : `{ id, created_at, nt, ns, dev }`. */
-export const listOnlineBackups = () => cloudList();
-export const fetchOnlineBackup = (id) => cloudGet(id);
-/** Empreinte d'une sauvegarde, sans sa date : évite de renvoyer deux fois la même. */
-export const getBackupHash = (backup) => hashStr(JSON.stringify({ ...backup, date: 0 }));
 
 // Présence en ligne (js/features/presence/)
 /** La personne accepte de montrer qu'elle est connectée. */
@@ -87,39 +82,17 @@ export function sharePresence(isShared) {
   Presence.reconnect();
 }
 
-// Pseudo, photo et catalogue publics
-/** Pseudo de la personne ; vide si pas encore choisi, `null` si on ne peut pas le savoir. */
-export const loadPseudo = () => myPseudo();
-export const getKnownPseudo = () => MEP?.p;
-/** Enregistre le pseudo et le rend ; échoue s'il est pris ou trop court. */
-export const savePseudo = (pseudo) => setPseudo(pseudo);
-/** Photo d'un musicien ; vide s'il n'en a pas, ou si elle n'est pas encore chargée. */
-export const getPhoto = (userId) => AV[userId] || "";
-export function rememberPhoto(userId, photo) {
-  AV[userId] = photo;
-}
-export async function reloadPhotos(userIds) {
-  for (const userId of userIds) delete AV[userId];
-  await avLoad(userIds);
-}
-export function rememberName(userId, fullName) {
-  NMS[userId] = fullName;
-}
-export function rememberInstruments(userId, instruments) {
-  MINS[userId] = instruments;
-}
+// Catalogue visible par les autres (js/features/public-catalogue/)
 /** Rend visible par les autres musiciens le catalogue du profil utilisé. */
-export const publishCatalogue = () => pubSet(true);
+export const publishCatalogue = () => PublicCatalogue.set(true);
 /** Profil publié `{ pid }`, `null` si le catalogue est masqué, `undefined` sans réponse. */
-export const checkPublication = () => pubCheck();
-export const setPublication = (isPublic, profileId) => pubSet(isPublic, profileId);
+export const checkPublication = () => PublicCatalogue.check();
+export const setPublication = (isPublic, profileId) => PublicCatalogue.set(isPublic, profileId);
 /** Envoie le catalogue visible tout de suite, même s'il n'a pas changé. */
-export const sendPublication = () => pubPush(true);
-export const sendChangedPublication = () => pubPush();
-export const schedulePublication = () => pubKick();
-export const isPublicationPlanned = () => Boolean(PUBT);
-/** Profils rattachés au compte utilisé. */
-export const listAccountProfiles = () => acctList();
+export const sendPublication = () => PublicCatalogue.publishNow();
+export const sendChangedPublication = () => PublicCatalogue.publishChanges();
+export const schedulePublication = () => PublicCatalogue.schedule();
+export const isPublicationPlanned = () => PublicCatalogue.isPlanned();
 /** Dessine la liste des musiciens bloqués dans l'élément `#cblk` du panneau. */
 export const drawBlockedMusicians = (panel) => blocksRow(panel);
 /** Entrées du menu Réglages réservées à l'administrateur (js/features/admin/). */
@@ -130,7 +103,3 @@ export function openMessages() {
   show();
   topScroll();
 }
-
-// Appareil
-/** Famille d'appareil : iPhone, iPad, Mac, PC… */
-export const getDeviceKind = () => cDev();

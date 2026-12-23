@@ -2,8 +2,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildAgenda } from "../../src/js/features/sessions/agenda/agenda-items.js";
-import { listTiles, project, zoomAround } from "../../src/js/features/sessions/agenda/projection.js";
-import { filterTunes, groupTunes, mergeCatalogues } from "../../src/js/features/sessions/common/merge.js";
+import {
+  listTiles,
+  project,
+  zoomAround,
+} from "../../src/js/features/sessions/agenda/projection.js";
+import {
+  filterTunes,
+  groupTunes,
+  mergeCatalogues,
+} from "../../src/js/features/sessions/common/merge.js";
 import {
   readFrenchAddresses,
   readWorldAddresses,
@@ -15,7 +23,11 @@ import {
   describeRegion,
   getCountry,
 } from "../../src/js/features/sessions/places.js";
-import { addTune, groupByRhythm, removeTune } from "../../src/js/features/sessions/repertoire/contents.js";
+import {
+  addTune,
+  groupByRhythm,
+  removeTune,
+} from "../../src/js/features/sessions/repertoire/contents.js";
 import {
   describeSchedule,
   findNextDate,
@@ -208,7 +220,10 @@ const CATALOGUES = [
 test("répertoire commun : les versions d'un même titre sont réunies", () => {
   const { tunes, sets, catalogueCount } = mergeCatalogues(CATALOGUES, lower);
   assert.equal(catalogueCount, 3);
-  assert.deepEqual(sets[0].tunes.map(({ id }) => id), ["1", "2"]);
+  assert.deepEqual(
+    sets[0].tunes.map(({ id }) => id),
+    ["1", "2"],
+  );
   const [cooleys] = tunes;
   assert.equal(cooleys.playerCount, 2);
   assert.equal(cooleys.rhythm, "reel");
@@ -230,9 +245,15 @@ test("répertoire commun : filtres et groupes", () => {
   assert.deepEqual(list({ key: "G" }), ["banshee"]);
   const compare = (a, b) => a.localeCompare(b);
   const byPlayers = groupTunes(tunes, { groupBy: "players", sortBy: "players" }, compare);
-  assert.deepEqual(byPlayers.map(({ value }) => value), [2, 1]);
+  assert.deepEqual(
+    byPlayers.map(({ value }) => value),
+    [2, 1],
+  );
   const [reels] = groupTunes(tunes, { groupBy: "rhythm", sortBy: "title" }, compare);
-  assert.deepEqual(reels.tunes.map(({ key }) => key), ["banshee", "cooley's"]);
+  assert.deepEqual(
+    reels.tunes.map(({ key }) => key),
+    ["banshee", "cooley's"],
+  );
 });
 
 test("répertoire choisi : ajouter sans doublon, retirer avec ses suites", () => {
@@ -244,7 +265,10 @@ test("répertoire choisi : ajouter sans doublon, retirer avec ses suites", () =>
     compareRhythms: (a, b) => a.localeCompare(b),
     normalizeTitle: lower,
   });
-  assert.deepEqual(groups.map(({ rhythm }) => rhythm), ["?", "jig"]);
+  assert.deepEqual(
+    groups.map(({ rhythm }) => rhythm),
+    ["?", "jig"],
+  );
   removeTune(repertoire, "1");
   assert.deepEqual(repertoire, {
     tunes: [{ id: "8", title: "Kesh", rhythm: "jig" }],

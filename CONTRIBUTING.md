@@ -78,7 +78,7 @@ Puis ouvrir http://localhost:8000. Pour tester sur iPhone : même réseau Wi-Fi,
 ### Numéro de version
 
 À chaque publication de test :
-- augmenter `APPV` dans `src/js/legacy/00-version.js` (ex. `tc-v573` → `tc-v574`) **et** le même code dans `src/sw.js` ;
+- augmenter `VERSION_CODE` dans `src/js/version.js` (ex. `tc-v573` → `tc-v574`) **et** le même code dans `src/sw.js` ;
 - `APPL` suit la forme « 6.7 β1 », « 6.7 β2 »…
 
 Si deux demandes de fusion sont ouvertes en même temps, la seconde à fusionner reprend le numéro suivant.

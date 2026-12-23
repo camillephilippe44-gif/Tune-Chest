@@ -1,19 +1,51 @@
-/* Registre des clés de stockage (js/core/storage.js) : chaque clé utilisée par le code y est déclarée, et chaque clé déclarée est utilisée */
-import test from "node:test";import assert from "node:assert/strict";import fs from "node:fs";import path from "node:path";import {charge,SRC} from "./charge.mjs";
-const K=charge("js/core/storage.js").json("TC_KEYS"),noms=Object.keys(K);
-/* tout le code de js/ (legacy, core, services, features…) */
-const js=d=>fs.readdirSync(path.join(SRC,d),{withFileTypes:true}).flatMap(e=>e.isDirectory()?js(path.join(d,e.name)):e.name.endsWith(".js")?[fs.readFileSync(path.join(SRC,d,e.name),"utf8")]:[]);
-const code=js("js").join("\n").replace(/^const TC_KEYS=\{[\s\S]*?\n\};/m,"");
-/* clés écrites en dur ("tc_…"), hors tables et fonctions Supabase (/rest/v1/…), et clés construites avec KEY (KEY+"_…") */
-const serveur=new Set([...code.matchAll(/\/rest\/v1\/(?:rpc\/)?(tc_\w+)/g)].map(m=>m[1]));/* noms de tables et de fonctions du serveur, pas des clés */
-const vues=new Set();for(const m of code.matchAll(/(\/rest\/v1\/(?:rpc\/)?)?"(tc_\w+)"/g))if(!m[1]&&!serveur.has(m[2]))vues.add(m[2]);
-for(const m of code.matchAll(/\$\{KEY\}(_\w+?)(_p_\$\{id\})?`/g))vues.add("sessioncat"+m[1]+(m[2]?"_p_*":""));/* shared/legacy-profiles.js */
-for(const m of code.matchAll(/KEY\+"(_\w+)"(\+)?/g))vues.add("sessioncat"+m[1]+(m[2]?"*":""));
-for(const m of code.matchAll(/KEY = "(sessioncat_\w+)"/g))vues.add(m[1]);/* écrans réécrits : shared/storage.js */
-for(const m of code.matchAll(/STORAGE_NAME = "(_\w+)"/g))vues.add("sessioncat"+m[1]);/* écrans réécrits : readStored / writeStored */
-for(const m of code.matchAll(/CK0\+"(_\w+)"\+/g))vues.add("sessioncat_cloud"+m[1]+"*");
-const declare=k=>noms.includes(k);
-test("chaque clé utilisée est déclarée",()=>{assert.deepEqual([...vues].filter(k=>!declare(k)).sort(),[])});
-test("chaque clé déclarée est utilisée",()=>{const extra=new Set(["sessioncat","sessioncat_cloud","sessioncat_syncbase","sessioncat_pr"]);/* via KEY, CK0, SYK, PRK */
-  assert.deepEqual(noms.filter(k=>!vues.has(k)&&!extra.has(k)).sort(),[])});
-test("chaque clé a une description",()=>{for(const k of noms)assert.ok(String(K[k]).length>5,k)});
+/** Registre des clés de stockage (src/js/core/storage.js) : il cite toutes les clés, et elles seules. */
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { KEY, STORAGE, TC_KEYS } from "../../src/js/core/storage.js";
+
+const JS = fileURLToPath(new URL("../../src/js", import.meta.url));
+const REGISTRY = path.join(JS, "core", "storage.js");
+const readCode = () =>
+  fs
+    .readdirSync(JS, { recursive: true })
+    .filter((name) => name.endsWith(".js") && path.join(JS, name) !== REGISTRY)
+    .map((name) => fs.readFileSync(path.join(JS, name), "utf8"))
+    .join("\n");
+
+/** Clés écrites dans le code, `*` à la place de l'identifiant d'un profil. */
+function findUsedKeys() {
+  const code = readCode();
+  const find = (pattern) => [...code.matchAll(pattern)].map((match) => match[1]);
+  // Tables et fonctions du serveur : elles commencent aussi par « tc_ ».
+  const serverNames = new Set(find(/\/rest\/v1\/(?:rpc\/)?(tc_\w+)/g));
+  return new Set([
+    ...find(/"(tc_\w+)"/g).filter((name) => !serverNames.has(name)),
+    ...find(/KEY = "(sessioncat_\w+)"/g),
+    ...find(/STORAGE_NAME = "(_\w+)"/g).map((name) => KEY + name),
+    ...Object.values(STORAGE).map((key) => (typeof key === "function" ? key("*") : key)),
+  ]);
+}
+
+const usedKeys = [...findUsedKeys()];
+const declaredKeys = Object.keys(TC_KEYS);
+
+test("chaque clé utilisée est déclarée", () => {
+  assert.deepEqual(
+    usedKeys.filter((key) => !declaredKeys.includes(key)),
+    [],
+  );
+});
+
+test("chaque clé déclarée est utilisée", () => {
+  assert.deepEqual(
+    declaredKeys.filter((key) => key !== KEY && !usedKeys.includes(key)),
+    [],
+  );
+});
+
+test("chaque clé a une description", () => {
+  for (const [key, description] of Object.entries(TC_KEYS)) assert.ok(description.length > 5, key);
+});

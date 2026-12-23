@@ -44,7 +44,7 @@
 .sect.inf .row.tune-chips {
   gap: 6px;
 }
-/* Les répertoires, dessinés par js/legacy/10, portent leur propre taille. */
+/* Les répertoires, (js/features/repertoires/) portent leur propre taille. */
 .sect.inf .tune-chips button {
   flex: none;
   min-height: 30px;

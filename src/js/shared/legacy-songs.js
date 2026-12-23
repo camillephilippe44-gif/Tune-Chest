@@ -1,8 +1,12 @@
 /** Pont vers l'ancien code : ce dont les chansons ont besoin (grilles, groupes, stylet, liens). */
-/* global BDS, bdTrash, SharedDocuments, hashStr,
+/* global BDS, bdTrash, SharedDocuments,
    Grids,
-   Recorder, Inbox, pubPush, cGet, isBdT, isCrT, vBand, vCrs, vLive, vSetlist, KEY */
+   Recorder, Inbox, PublicCatalogue, isBdT, isCrT, vBand, vCrs, vLive, vSetlist */
+import { getAccount } from "../services/account.js";
 import { createRandomId } from "./ids.js";
+
+export { hashText as hashContent } from "../services/hash.js";
+export { isSignedIn as isSignedInToShare } from "./legacy.js";
 
 // Chansons des autres : groupes et setlists partagées
 export const listBandsWithSongs = () => BDS();
@@ -47,14 +51,9 @@ export const openLink = (url, name) => window.openLink(url, name);
 export const createSongAttachments = (song) => Recorder.createAttachments(`g:${song.id}`);
 
 // Partage
-export const hashContent = (text) => hashStr(text);
-export const isSignedInToShare = () => {
-  const account = cGet();
-  return Boolean(account && !account.dead);
-};
-export const isCataloguePublic = () => Boolean(cGet()?.pub);
+export const isCataloguePublic = () => Boolean(getAccount()?.pub);
 export const sendToMusician = (content, label, onSent) =>
   Inbox.openSendDialog(content, label, onSent);
 export function publishSoon() {
-  pubPush().catch?.(() => {});
+  PublicCatalogue.publishChanges().catch(() => {});
 }

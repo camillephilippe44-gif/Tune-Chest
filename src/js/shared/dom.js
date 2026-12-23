@@ -7,10 +7,10 @@
  * Les retours à la ligne entre deux balises ne servent qu'à la lisibilité : ils sont retirés.
  */
 export function loadTemplates(html) {
-  const source = document.createElement("template");
-  source.innerHTML = html.replace(/>\s*\n\s*</g, "><");
+  let source = null;
 
   return function render(name) {
+    source ??= parseTemplates(html);
     const template = source.content.getElementById(name);
     if (!template) throw new Error(`Gabarit introuvable : ${name}`);
     const content = template.content.cloneNode(true);
@@ -20,6 +20,12 @@ export function loadTemplates(html) {
     }
     return { content, refs };
   };
+}
+
+function parseTemplates(html) {
+  const source = document.createElement("template");
+  source.innerHTML = html.replace(/>\s*\n\s*</g, "><");
+  return source;
 }
 
 /** Ajoute des choix `{ value, label }` à une liste déroulante. */

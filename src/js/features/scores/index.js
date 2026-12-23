@@ -3,7 +3,6 @@ import { exposeToLegacy } from "../../shared/legacy.js";
 import { showDraftCard } from "./draft/card.js";
 import { openScoreEditor } from "./editor/window.js";
 import { openFullScore } from "./full-score/window.js";
-import { fixGraceSlurs } from "./grace-slurs.js";
 import { openPrintDialog } from "./print/print-dialog.js";
 
 exposeToLegacy({
@@ -16,5 +15,3 @@ exposeToLegacy({
   // Bouton « 🖨 Imprimer », par js/shared/legacy-tune.js
   openPrint: openPrintDialog,
 });
-
-fixGraceSlurs();

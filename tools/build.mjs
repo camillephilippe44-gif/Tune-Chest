@@ -1,13 +1,13 @@
 /**
  * Assemble l'application prête à publier : src/ (le code) + channels/<canal>/ (nom et icônes du canal).
  *
- * - Écran converti (dossier avec un index.js) : ses modules et ses gabarits HTML deviennent un seul fichier.
- *   Un script `.worker.js` ou `.worklet.js`, qui tourne dans un fil à part, y est joint comme du texte ;
- *   de même le script et le style d'une page que l'appli exporte (`.page.js`, `.page.css`).
- * - Ancien code (scripts classiques) : compressé fichier par fichier, sans changer les noms partagés.
+ * - Écrans (js/main.js) et styles (css/main.css) : tous les modules, gabarits HTML et feuilles de style
+ *   deviennent un seul programme et une seule feuille.
+ * - Un script `.worker.js` ou `.worklet.js`, qui tourne dans un fil à part, y est joint comme du
+ *   texte ; de même le script et le style d'une page que l'appli exporte (`.page.js`, `.page.css`).
  * - index.html : annonce sa version, et l'ajoute aux adresses de ses fichiers (`?v=tc-v612`), pour ne
  *   jamais mélanger deux versions quand GitHub Pages garde d'anciennes copies (ADR 0006).
- * - vendor/ (bibliothèques tierces) et data/ : copiés tels quels.
+ * - vendor/ (bibliothèques tierces) : copié tel quel.
  *
  * Usage : node tools/build.mjs [public|beta] [dossier de sortie]
  * Par défaut : canal beta, dossier dist/ (jamais versionné).
@@ -20,7 +20,8 @@ import * as esbuild from "esbuild";
 const CHANNELS = ["public", "beta"];
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = path.join(ROOT, "src");
-const ENTRY_NAME = "index.js";
+/** Programme, style, et petit script à part qui recharge une page pas à jour avant tout le reste. */
+const ENTRY_POINTS = ["js/main.js", "css/main.css", "js/features/fresh-page/index.js"];
 
 /** Le plus ancien Safari visé : esbuild n'écrit rien que cette version ne comprendrait pas. */
 const COMMON_OPTIONS = { target: "safari15", charset: "utf8", minify: true, sourcemap: true };
@@ -46,53 +47,28 @@ function prepareOutput(outputDir) {
   }
 }
 
-function listFiles(directory) {
-  return fs
-    .readdirSync(directory, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => path.join(entry.parentPath, entry.name));
-}
-
-/** Range les fichiers de src/js : points d'entrée, scripts classiques, et modules (déjà dans un point d'entrée). */
-function classifyScripts() {
-  const scripts = listFiles(path.join(SRC, "js"));
-  const entries = scripts.filter((file) => path.basename(file) === ENTRY_NAME);
-  const moduleDirs = [path.join(SRC, "js", "shared"), ...entries.map((file) => path.dirname(file))];
-  const isModule = (file) => moduleDirs.some((directory) => file.startsWith(directory + path.sep));
-  return {
-    entries,
-    classic: scripts.filter((file) => file.endsWith(".js") && !isModule(file)),
-    styles: scripts.filter((file) => file.endsWith(".css") && !file.endsWith(".page.css")),
-  };
-}
-
 async function buildScripts(outputDir) {
-  const { entries, classic, styles } = classifyScripts();
-  const output = { outbase: SRC, outdir: outputDir };
-  await Promise.all([
-    esbuild.build({
-      ...COMMON_OPTIONS,
-      ...output,
-      entryPoints: entries,
-      bundle: true,
-      format: "iife",
-      loader: {
-        ".html": "text",
-        ".worker.js": "text",
-        ".worklet.js": "text",
-        ".page.js": "text",
-        ".page.css": "text",
-      },
-    }),
-    esbuild.build({ ...COMMON_OPTIONS, ...output, entryPoints: classic }),
-    esbuild.build({ ...COMMON_OPTIONS, ...output, entryPoints: styles }),
-  ]);
+  await esbuild.build({
+    ...COMMON_OPTIONS,
+    outbase: SRC,
+    outdir: outputDir,
+    entryPoints: ENTRY_POINTS.map((name) => path.join(SRC, name)),
+    bundle: true,
+    format: "iife",
+    loader: {
+      ".html": "text",
+      ".worker.js": "text",
+      ".worklet.js": "text",
+      ".page.js": "text",
+      ".page.css": "text",
+    },
+  });
 }
 
 function readVersion() {
-  const source = fs.readFileSync(path.join(SRC, "js", "legacy", "00-version.js"), "utf8");
-  const match = /APPV="(tc-v\d+)",APPL="([^"]+)"/.exec(source);
-  if (!match) throw new Error("Version introuvable dans 00-version.js");
+  const source = fs.readFileSync(path.join(SRC, "js", "version.js"), "utf8");
+  const match = /VERSION_CODE = "(tc-v\d+)";[^"]*VERSION_LABEL = "([^"]+)"/.exec(source);
+  if (!match) throw new Error("Version introuvable dans version.js");
   return { code: match[1], label: match[2] };
 }
 
@@ -112,8 +88,8 @@ function stampPage(outputDir) {
 async function main() {
   const { channel, outputDir } = parseArguments();
   prepareOutput(outputDir);
-  const scriptsDir = path.join(SRC, "js");
-  fs.cpSync(SRC, outputDir, { recursive: true, filter: (file) => file !== scriptsDir });
+  const built = ["js", "css", "data"].map((name) => path.join(SRC, name));
+  fs.cpSync(SRC, outputDir, { recursive: true, filter: (file) => !built.includes(file) });
   fs.cpSync(path.join(ROOT, "channels", channel), outputDir, { recursive: true });
   await buildScripts(outputDir);
   stampPage(outputDir);

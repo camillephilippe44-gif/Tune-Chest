@@ -1,5 +1,6 @@
 /** Mesures d'une partition, pour suivre la grille pendant la lecture. Durées en rondes. */
 import { getMeter, getPickup, markBars, orderBars } from "../../../shared/music/score-bars.js";
+import { getWholeDuration } from "../../../shared/score-view/abcjs-timing.js";
 import { readScore } from "./hidden-score.js";
 
 /**
@@ -23,7 +24,8 @@ function measureBars(visual) {
 }
 
 function readTimes(visual) {
-  const { noteTimings: timings, _mpw: millisecondsPerWhole } = visual;
+  const { noteTimings: timings } = visual;
+  const millisecondsPerWhole = getWholeDuration(visual);
   if (!millisecondsPerWhole || !timings?.length) return { marks: [], times: [], playedBars: null };
   const marks = markBars(visual);
   const { orders, playedBars } = orderBars(timings, marks);

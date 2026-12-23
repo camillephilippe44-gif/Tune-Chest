@@ -1,0 +1,108 @@
+/** Morceaux : titres, lecture d'un texte ABC, parties et mesures, mise à niveau, partage. */
+import assert from "node:assert/strict";
+import test from "node:test";
+import { countPartsAndBars } from "../../src/js/core/tunes/measure-tune.js";
+import { normalizeKey, readTunes } from "../../src/js/core/tunes/read-tunes.js";
+import { cleanTitle, matchesQuery, normalizeTitle } from "../../src/js/core/tunes/titles.js";
+import { buildPublicCatalogue } from "../../src/js/features/public-catalogue/content.js";
+import { upgradeCatalogue } from "../../src/js/services/upgrade-catalogue.js";
+
+const BAR = "ABcd efge|";
+const HEADER = "X:1\nT:The Kesh (jig)\nM:4/4\nL:1/8\n";
+const noGrid = () => null;
+
+test("un titre perd son article et son rythme entre parenthèses", () => {
+  for (const title of ["The Kesh (jig)", "Kesh, The", " Kesh "]) {
+    assert.equal(cleanTitle(title), "Kesh", title);
+  }
+  assert.equal(normalizeTitle("L’Été à Dún"), "leteadun");
+});
+
+test("la recherche accepte les mots dans n'importe quel ordre, sans accents", () => {
+  assert.ok(matchesQuery("Out on the Ocean", "ocean out"));
+  assert.ok(matchesQuery("Tà mo Chleamhnas", "ta mo"));
+  assert.ok(!matchesQuery("Out on the Ocean", "ocean river"));
+  assert.ok(!matchesQuery("Kesh", "the"));
+});
+
+test("parties et mesures : reprises déroulées, première et deuxième fins", () => {
+  const count = (music) => countPartsAndBars(`${HEADER}K:D\n${music}`);
+  assert.deepEqual(count(`|:${BAR.repeat(8)}:|\n${BAR.repeat(8)}|`), { parts: 2, bars: 24 });
+  assert.deepEqual(count(`|:${BAR.repeat(3)}1 ${BAR.slice(0, -1)}:|2 ${BAR}|`), {
+    parts: 1,
+    bars: 8,
+  });
+});
+
+test("un texte ABC donne une fiche par morceau", () => {
+  const second = "X:2\nT:Banshee\nR:double jig\nC:James McMahon\nM:6/8\nK:G\nGAB|";
+  const tunes = readTunes(`${HEADER}K:Edor\n${BAR}\n\n${second}`, () => ({ m: [["G"]] }));
+  const [kesh, banshee] = tunes;
+  assert.deepEqual([kesh.title, kesh.key, kesh.rhythm], ["Kesh", "E dor", "?"]);
+  assert.deepEqual([banshee.rhythm, banshee.comp], ["jig", "James McMahon"]);
+  assert.deepEqual(banshee.grid, { m: [["G"]] });
+  assert.notEqual(kesh.id, banshee.id);
+});
+
+test("un reel de 16 mesures est un single reel ; sans R:, la mesure donne le rythme", () => {
+  const read = (fields) => readTunes(`X:1\nT:A\n${fields}\nK:D\n${BAR.repeat(16)}`, noGrid)[0];
+  assert.equal(read("R:reel").rhythm, "single reel");
+  assert.equal(read("M:6/8").rhythm, "jig");
+});
+
+test("tonalités : toutes les écritures deviennent la même", () => {
+  const cases = {
+    Edor: "E dor",
+    "E dorian": "E dor",
+    Am: "A min",
+    "Bb major": "Bb maj",
+    D: "D maj",
+  };
+  for (const [written, expected] of Object.entries(cases)) {
+    assert.equal(normalizeKey(written), expected, written);
+  }
+  assert.equal(normalizeKey("none"), "?");
+});
+
+test("ancien catalogue : mis à niveau une seule fois", () => {
+  const catalogue = {
+    tunes: [
+      { title: "The Kesh", rhythm: "reel", bars: 16, abc: "X:1\nC:Ed Reavy\nK:D" },
+      { title: "Gavotte", rhythm: "air", sty: "Kelly, Breton" },
+    ],
+    sty: ["Kelly", "Breton"],
+  };
+  assert.deepEqual(upgradeCatalogue(catalogue), { mustSave: true, renamedReels: 1 });
+  const [kesh, gavotte] = catalogue.tunes;
+  assert.deepEqual([kesh.title, kesh.rhythm, kesh.comp], ["Kesh", "single reel", "Ed Reavy"]);
+  assert.deepEqual([gavotte.rhythm, gavotte.sty, gavotte.kl], ["slow air", "Breton", true]);
+  assert.deepEqual(catalogue.sty, ["Breton"]);
+  kesh.title = "The Kesh";
+  assert.deepEqual(upgradeCatalogue(catalogue), { mustSave: false, renamedReels: 0 });
+  assert.equal(kesh.title, "The Kesh");
+});
+
+test("catalogue visible : ni privé, ni brouillon, ni morceau à apprendre", () => {
+  const tune = (id, extra) => ({ id, title: `Air ${id}`, ...extra });
+  const catalogue = {
+    tunes: [tune(1), tune(2, { priv: 1 }), tune(3, { draft: 1 }), tune(4, { learn: 1 })],
+    sets: [
+      { name: "Montrée", ids: [1, 2] },
+      { name: "Vide", ids: [2] },
+      { name: "Privée", ids: [1], priv: 1 },
+    ],
+    songs: [{ title: "Montrée", pub: 1 }, { title: "Cachée" }],
+  };
+  const shown = buildPublicCatalogue(catalogue, {
+    getGrid: () => "grille",
+    getOtherGrids: () => undefined,
+    getCategory: () => "reel",
+    packSong: ({ title }) => title,
+  });
+  assert.deepEqual(
+    shown.tunes.map(({ id, grid }) => [id, grid]),
+    [["1", "grille"]],
+  );
+  assert.deepEqual(shown.sets, [{ name: "Montrée", ids: ["1"], cat: "reel", tr: undefined }]);
+  assert.deepEqual(shown.songs, ["Montrée"]);
+});

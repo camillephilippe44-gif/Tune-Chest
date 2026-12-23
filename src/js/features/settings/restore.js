@@ -1,7 +1,12 @@
 /** Remet une sauvegarde complète à la place du contenu de l'appareil. */
 import { getData, notify } from "../../shared/legacy.js";
 import { hasOwnAccount } from "../../shared/legacy-account.js";
-import { getCurrentProfileId, getProfiles, STORAGE } from "../../shared/legacy-profiles.js";
+import {
+  getCatalogueKey,
+  getCurrentProfileId,
+  getProfiles,
+  STORAGE,
+} from "../../shared/legacy-profiles.js";
 
 /** Rend `true` si tout est écrit : il faut ensuite recharger l'appli. */
 export function restoreFull(backup) {
@@ -9,7 +14,7 @@ export function restoreFull(backup) {
     store(STORAGE.previous, getData());
     if (hasOwnAccount()) restoreOwnProfile(backup);
     else if (backup.profiles?.length > 1) restoreProfiles(backup);
-    else storeCatalogue(STORAGE.currentCatalogue, backup.S);
+    else storeCatalogue(getCatalogueKey(), backup.S);
     if (backup.lang) localStorage.setItem(STORAGE.language, backup.lang);
     if (backup.fv) localStorage.setItem(STORAGE.favorites, backup.fv);
     return true;
@@ -23,7 +28,7 @@ export function restoreFull(backup) {
 function restoreOwnProfile({ profiles = [], S: catalogue }) {
   const find = (id) => profiles.find((profile) => profile.id === id);
   const own = find(getCurrentProfileId()) || find("main") || profiles[0];
-  storeCatalogue(STORAGE.currentCatalogue, own ? own.S : catalogue);
+  storeCatalogue(getCatalogueKey(), own ? own.S : catalogue);
 }
 
 function restoreProfiles({ profiles, cur: savedCurrent }) {

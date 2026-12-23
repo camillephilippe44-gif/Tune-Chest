@@ -1,12 +1,24 @@
 /** Pont vers l'ancien code : partition affichée, versions, grille et lecture d'un morceau. */
 /* global Versions, pAbc, Tablature, first4, hasAcc, Grids, tzHas,
-   gAccEvs, FriendUpdates, Training, ciBtn, Ink, BPM, prep, noteAt,
-   play, stopA, setBpm, normKey, parse, stats, norm, fixT,
-   openFix, openPrint, zGrid, gPick, scoreFull, Databases, OtherVersions,
-   Recorder, RAbc, tq, rk, setCat, catLbl, abcvMode, abcvDef,
-   tKey, commCats, hasSty, styList */
-/* global CUR:writable */
-import { findTune, getFullName, toElement } from "./legacy.js";
+   gAccEvs, FriendUpdates, Training, Ink, DeviceSync,
+   openFix, openPrint, gPick, scoreFull, Databases, OtherVersions,
+   Recorder, RAbc, setCat, catLbl, hasSty, styList */
+import { countPartsAndBars } from "../core/tunes/measure-tune.js";
+import { readTunes } from "../core/tunes/read-tunes.js";
+import { getTuneKey, normalizeTitle } from "../core/tunes/titles.js";
+import { fetchSharedCatalogues } from "../services/shared-catalogues.js";
+import { findTune, getFullName } from "./legacy.js";
+import { isPlayingButton } from "./playback/play-button.js";
+import { followPlayback as follow, getFollower, play, stopPlayback } from "./playback/player.js";
+import { prepareTiming } from "./score-view/abcjs-timing.js";
+import { ABC, getDefaultView, getScoreView } from "./score-view/view-mode.js";
+
+export { rankRhythm } from "../core/rhythms.js";
+export { normalizeKey } from "../core/tunes/read-tunes.js";
+export { matchesQuery } from "../core/tunes/titles.js";
+export { createCountInButton as getCountInButton } from "./playback/buttons.js";
+export { getTempo as getBeatsPerMinute, setTempo as applyTempo } from "./playback/settings.js";
+export { findTouchedTime } from "./playback/touched-note.js";
 
 // Partition
 export const getShownAbc = (tune) => Versions.getShownAbc(tune);
@@ -26,17 +38,19 @@ export const hasFreeSheet = (tune) => tzHas(tune);
 /** Dessine une partition et rend l'objet d'abcjs, prêt à être suivi pendant la lecture. */
 export function renderPlayableScore(element, abc, options = {}) {
   const [visual] = RAbc(element, abc, { responsive: "resize", add_classes: true, ...options });
-  prep(visual);
+  prepareTiming(visual);
   return visual;
 }
+/** Dessin de la partition de la carte ouverte, pour y suivre la lecture. */
+let openScore = null;
 /** Partition de la carte ouverte : accords de la grille et tablature choisie compris. */
 export function renderOpenScore(element, tune) {
   const abc = Tablature.addButtonNumbers(Grids.getDisplayedAbc(tune));
-  CUR = renderPlayableScore(element, abc, Tablature.getOptions());
-  return CUR;
+  openScore = renderPlayableScore(element, abc, Tablature.getOptions());
+  return openScore;
 }
 export function forgetOpenScore() {
-  CUR = null;
+  openScore = null;
 }
 /** Aperçu des premières mesures. */
 export function renderPreview(element, abc) {
@@ -44,36 +58,29 @@ export function renderPreview(element, abc) {
   const padding = { paddingtop: 2, paddingbottom: 2, paddingleft: 2, paddingright: 2 };
   RAbc(element, abc, { responsive: "resize", ...padding, wrap });
 }
-/** Moment de la note touchée sur la partition, ou un nombre négatif. */
-export const findTouchedTime = (element, visual, event) => noteAt(element, visual, event);
 
-// Lecture. Un bouton marqué `data-pl="1"` est remis à son texte `data-l` par stopA().
+// Lecture. Un bouton marqué `data-pl="1"` est remis à son texte `data-l` par `stopPlayback`.
 export function togglePlayback(button, playingLabel, start) {
-  if (button.dataset.pl === "1") {
-    stopA();
-    return;
-  }
-  stopA();
+  const wasPlaying = isPlayingButton(button);
+  stopPlayback();
+  if (wasPlaying) return;
   start();
   button.textContent = playingLabel;
   button.dataset.pl = "1";
 }
 export const playPreview = (tune) => {
   const abc = getPlayableAbc(tune);
-  play([abc], null, 0, gAccEvs(tune, abc));
+  play({ scores: [abc], chords: gAccEvs(tune, abc) });
 };
 export const playOpenTune = (tune) => {
   const abc = getPlayableAbc(tune);
-  play([abc], CUR, 0, gAccEvs(tune, abc), 3);
+  play({ scores: [abc], visual: openScore, chords: gAccEvs(tune, abc), repeats: 3 });
 };
 export const playFromTime = (tune, visual, time) =>
-  play([getPlayableAbc(tune)], visual, time, null, 3);
-export const playScore = (tune, visual) => play([getPlayableAbc(tune)], visual);
+  play({ scores: [getPlayableAbc(tune)], visual, start: time, repeats: 3 });
+export const playScore = (tune, visual) => play({ scores: [getPlayableAbc(tune)], visual });
 /** Joue une partition en suivant les notes sur `visual`, son dessin. */
-export const playWithCursor = (abc, visual) => play([abc], visual);
-export const getCountInButton = () => toElement(ciBtn());
-export const applyTempo = (beatsPerMinute) => setBpm(beatsPerMinute);
-export const getBeatsPerMinute = () => BPM;
+export const playWithCursor = (abc, visual) => play({ scores: [abc], visual });
 
 // Entraînement
 export const isTraining = (tune) => Training.isOpen(tune);
@@ -82,21 +89,21 @@ export const toggleTraining = (tune) => Training.toggle(tune);
 export const createTrainingPanel = (tune, getTempo) => Training.createPanel(tune, getTempo);
 /** Joue `loops` fois ; `hasCursor` : montre la note jouée sur la partition ouverte. */
 export const playLoops = (abc, loops, { hasCursor = false } = {}) =>
-  play([abc], hasCursor ? CUR : null, 0, null, loops);
+  play({ scores: [abc], visual: hasCursor ? openScore : null, repeats: loops });
 /** `onLoop(tour)` au début de chaque tour après le premier ; `onStop()` quand la lecture s'arrête. */
 export function followPlayback({ onLoop = () => {}, onStop }) {
-  const previousListener = window.GHK;
+  const previousListener = getFollower();
   let loop = 0;
   let lastPosition = 0;
-  window.GHK = (position) => {
+  follow((position) => {
     if (position < 0) {
-      window.GHK = previousListener;
+      follow(previousListener);
       onStop();
       return;
     }
     if (position < lastPosition) onLoop(++loop);
     lastPosition = position;
-  };
+  });
 }
 
 // Versions
@@ -109,8 +116,6 @@ export const makeFavoriteVersion = (tune, index) => Versions.makeFavorite(tune, 
 
 // Présentation
 export { getRhythmColor } from "./music/rhythms.js";
-export const rankRhythm = (rhythm) => rk(rhythm);
-export const matchesQuery = (text, query) => tq(text, query);
 /** Annoter au stylet : la partition de la carte, ou celle de l'éditeur. */
 export const isAnnotating = (tune) => Ink.isAnnotating(tune.id);
 export const toggleAnnotation = (tune) => Ink.toggleCard(tune.id);
@@ -128,13 +133,11 @@ export const hasStyle = (tune, style) => hasSty(tune, style);
 export const getSetCategoryLabel = (set) => catLbl(setCat(set));
 
 // Modifier
-export const parseTune = (abc) => parse(abc)[0];
+export const parseTune = (abc) => readTunes(abc, Grids.readGridFromScore)[0];
 export const rememberSessionId = (tune) => {
   if (!tune.tsid) tune.tsid = Databases.findSessionId(tune) || tune.tsid;
 };
-/** « Edor », « E dorian » → « E dor ». */
-export const normalizeKey = (key) => normKey(key);
-export const recomputeStats = (tune) => Object.assign(tune, stats(tune.abc));
+export const recomputeStats = (tune) => Object.assign(tune, countPartsAndBars(tune.abc));
 /** Compte les suppressions voulues, pour que la synchro ne les prenne pas pour une perte. */
 export const declareDeletions = (count) => DeviceSync.declareDeletions(count);
 
@@ -142,7 +145,7 @@ export const declareDeletions = (count) => DeviceSync.declareDeletions(count);
 /** Ouvre l'éditeur ; `card` : si elle affiche l'ABC, l'éditeur s'ouvre sur l'ABC. */
 export function editScore(id, card) {
   const editor = card.querySelector(".abcvE");
-  const showsAbc = (editor ? abcvMode(editor) : abcvDef()) === "abc";
+  const showsAbc = (editor ? getScoreView(editor) : getDefaultView()) === ABC;
   openFix(id);
   if (showsAbc) document.querySelector('.score-editor [data-action="editText"]')?.click();
 }
@@ -150,7 +153,7 @@ export const printTune = (tune) => openPrint(String(tune.id), Versions.getShownA
 export const openFullScore = (id) => scoreFull(id);
 export function openTuneGrid(tune, onChange) {
   if (hasGrid(tune)) Grids.openGridViewer(String(tune.id));
-  else if (tzHas(tune)) zGrid(String(tune.id), false, onChange);
+  else if (tzHas(tune)) window.openFreeSheet(String(tune.id), { onClose: onChange });
   else gPick(tune, onChange);
 }
 export const writeScoreOnGrid = (id) => Grids.writeScoreOnGrid(id);
@@ -163,7 +166,7 @@ export const openDiscography = (id) => Databases.openTuneDiscs(id);
 // Catalogues des amis
 /** Catalogues partagés : `[{ userId, name, pseudo, tunes }]`. */
 export async function fetchFriendCatalogs() {
-  const catalogs = await commCats();
+  const catalogs = await fetchSharedCatalogues();
   return catalogs.map(({ user_id: userId, pseudo, data }) => ({
     userId,
     pseudo,
@@ -172,4 +175,5 @@ export async function fetchFriendCatalogs() {
   }));
 }
 export const isSameTune = (tune, other) =>
-  tKey(tune) === tKey(other) || norm(tune.title) === norm(other.title);
+  getTuneKey(tune) === getTuneKey(other) ||
+  normalizeTitle(tune.title) === normalizeTitle(other.title);

@@ -1,0 +1,23 @@
+.save-alert {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  top: calc(8px + var(--st, 0px));
+  z-index: 400;
+  background: #b3261e;
+  color: #fff;
+  border-radius: 12px;
+  padding: 10px 40px 10px 12px;
+  font-size: 14px;
+  line-height: 1.35;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+}
+.save-alert > button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: 18px;
+}

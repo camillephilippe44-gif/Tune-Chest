@@ -1,0 +1,61 @@
+/** Ce que les autres musiciens voient d'un catalogue : ni brouillons, ni éléments privés. Calcul pur. */
+const FORMAT_VERSION = 1;
+const MAX_HISTORY_LENGTH = 3000;
+const MAX_LINKS = 10;
+
+/**
+ * `tools` : ce que les autres écrans savent faire — `getGrid(morceau)`, `getOtherGrids(morceau)`,
+ * `getCategory(suite)`, `packSong(chanson)`.
+ */
+export function buildPublicCatalogue(catalogue, tools) {
+  const { tunes = [], sets = [], songs = [], ctx = [] } = catalogue;
+  const shown = tunes.filter((tune) => !tune.learn && !tune.priv && !tune.draft);
+  const ids = new Set(shown.map(({ id }) => String(id)));
+  return {
+    v: FORMAT_VERSION,
+    tunes: shown.map((tune) => describeTune(tune, tools)),
+    sets: sets
+      .filter((set) => !set.priv && set.ids.some((id) => ids.has(String(id))))
+      .map((set) => ({
+        name: set.name,
+        ids: set.ids.map(String).filter((id) => ids.has(id)),
+        cat: tools.getCategory(set),
+        tr: set.tr || undefined,
+      })),
+    ctx,
+    songs: songs.filter((song) => song.pub).map(tools.packSong),
+  };
+}
+
+function describeTune(tune, { getGrid, getOtherGrids }) {
+  return {
+    id: String(tune.id),
+    fin: tune.fin ? 1 : undefined,
+    title: tune.title,
+    ot: tune.ot || undefined,
+    rhythm: tune.rhythm,
+    key: tune.key,
+    parts: tune.parts || 0,
+    bars: tune.bars || 0,
+    comp: tune.comp || "",
+    sty: tune.sty || "",
+    kl: tune.kl ? 1 : 0,
+    abc: tune.abc || "",
+    grid: getGrid(tune),
+    galt: getOtherGrids(tune),
+    lvl: tune.lvl || 0,
+    pop: tune.pop || 0,
+    diff: tune.diff || 0,
+    src: tune.src || "",
+    added: tune.added || 0,
+    hist: tune.hist ? String(tune.hist).slice(0, MAX_HISTORY_LENGTH) : undefined,
+    links: tune.links?.length ? tune.links.slice(0, MAX_LINKS).map(describeLink) : undefined,
+  };
+}
+
+const describeLink = ({ u, n, fav, c }) => ({
+  u,
+  n: n || undefined,
+  fav: fav || undefined,
+  c: c || undefined,
+});

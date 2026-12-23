@@ -1,4 +1,5 @@
 /** Grille en plein écran, « pour jouer » : aussi grande que l'écran le permet, suivie pendant la lecture. */
+import { setTextOrRemove } from "../../../shared/dom.js";
 import {
   displayTitle,
   findTune,
@@ -18,7 +19,6 @@ import {
 } from "../../../shared/legacy-diagrams.js";
 import {
   countUse,
-  createComposer,
   createCountInButton,
   createMelodyButton,
   createViewerStrip,
@@ -126,7 +126,7 @@ export function openGridViewer(subject, { version = 0, startsNow = false } = {})
     draw();
   });
   refs.title.textContent = displayTitle(tune.title);
-  refs.composer.replaceWith(createComposer(tune));
+  setTextOrRemove(refs.composer, tune.comp && ` (${tune.comp})`);
   refs.level.replaceWith(createLevelSelect(draw));
   refs.soundButtons.replaceWith(createCountInButton(), createMelodyButton());
   refs.tempoValue.textContent = getTempo();

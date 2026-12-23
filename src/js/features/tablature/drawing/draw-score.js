@@ -1,4 +1,5 @@
 /** Dessine une partition avec abcjs, puis la complète si une tablature est affichée. */
+import { renderAbc } from "../../../shared/score-view/draw.js";
 import { getTablatureOptions, isTablatureOnly } from "../choice.js";
 import { linkTabNumbers } from "./tab-numbers.js";
 import { hideStaves } from "./tablature-only.js";
@@ -9,7 +10,7 @@ export function drawScore(target, abc, options) {
   if (element && isTablatureOnly() && !isMeasuring(element)) {
     return drawTablatureOnly(element, abc, options);
   }
-  const tunes = ABCJS.renderAbc(target, abc, options);
+  const tunes = renderAbc(target, abc, options);
   if (element && options?.tablature) improve(element, linkTabNumbers);
   return tunes;
 }
@@ -19,7 +20,7 @@ const isMeasuring = (element) => getComputedStyle(element).visibility === "hidde
 
 function drawTablatureOnly(element, abc, options) {
   const allOptions = { ...options, add_classes: true, ...getTablatureOptions() };
-  const tunes = ABCJS.renderAbc(element, abc, allOptions);
+  const tunes = renderAbc(element, abc, allOptions);
   if (improve(element, hideStaves)) return tunes;
   // La zone n'est pas encore affichée : rien ne peut être mesuré. On attend qu'elle le soit.
   const observer = new ResizeObserver(() => {

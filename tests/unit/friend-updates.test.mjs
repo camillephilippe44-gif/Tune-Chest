@@ -5,8 +5,6 @@ import { FAVORITE, findUpdates } from "../../src/js/features/friend-updates/find
 import { normalizeAbc } from "../../src/js/shared/music/abc-text.js";
 import { makeFavorite } from "../../src/js/shared/music/versions.js";
 
-globalThis.norm = (title) => String(title).toLowerCase();
-
 const score = (notes) => `X:1\nT:Kesh\nK:G\n${notes}|`;
 const byAna = (...notes) =>
   new Map([["Ana", notes.map((text) => ({ title: "KESH", abc: score(text), key: "G" }))]]);

@@ -17,7 +17,7 @@ import {
   setSearchText,
 } from "./search/panel.js";
 import { keepUpToDate } from "./the-session/auto-update.js";
-import { describeDownloadError } from "./the-session/files.js";
+import { describeDownloadError, downloadJson } from "./the-session/files.js";
 import { getTunesUpdate, updateTunes } from "./the-session/update.js";
 import { findSessionId, loadTunes } from "./tunes.js";
 import { openSessionVersions } from "./versions/session-versions.js";
@@ -29,6 +29,7 @@ exposeToLegacy({
     addRecord,
     createTuneList,
     describeDownloadError,
+    downloadJson,
     findSessionId,
     forgetOrigin,
     getSearchText,

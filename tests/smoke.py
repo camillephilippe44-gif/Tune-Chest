@@ -239,10 +239,10 @@ def main():
         try:
             r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));document.getElementById('gear').click();await w(200);const mo=!document.getElementById('menu').hidden;
               document.querySelector('[data-stg="cpt"]')?.click();await w(150);document.getElementById('stgx')?.click();
-              const n0=PR.list.length;openProf();await w(200);document.querySelector('.profiles-new-name').value='Profil du test';document.querySelector('.profiles-create').click();await w(300);
-              const p=PR.list.find(x=>x.name==='Profil du test');document.querySelector('.profiles-dialog [aria-label="Fermer"]').click();
-              if(p){PR.list=PR.list.filter(x=>x!==p);savePR();try{localStorage.removeItem(pkOf(p.id))}catch(e){}}
-              openAccount();await w(300);const a=document.querySelector('.account-dialog'),ac=!!a?.querySelector('input[type=email]');a?.querySelector('[aria-label="Fermer"]').click();tab='cat';show();return JSON.stringify([mo,!!p,PR.list.length===n0,ac])}""")
+              const lus=()=>JSON.parse(localStorage.sessioncat_pr||'{"list":[]}').list,avant=localStorage.sessioncat_pr;document.getElementById('prof').click();await w(200);document.querySelector('.profiles-new-name').value='Profil du test';document.querySelector('.profiles-create').click();await w(300);
+              const p=lus().find(x=>x.name==='Profil du test');document.querySelector('.profiles-dialog [aria-label="Fermer"]').click();
+              if(avant==null)delete localStorage.sessioncat_pr;else localStorage.sessioncat_pr=avant;
+              openAccount();await w(300);const a=document.querySelector('.account-dialog'),ac=!!a?.querySelector('input[type=email]');a?.querySelector('[aria-label="Fermer"]').click();tab='cat';show();return JSON.stringify([mo,!!p,!lus().some(x=>x.name==='Profil du test'),ac])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true,true,true]': err.append(f"[réglages] attendu le menu ouvert, un profil créé puis retiré, la fenêtre du compte ; obtenu {r}")
         else: print("  ✓ réglages : menu, profil créé puis retiré, fenêtre du compte")
@@ -278,7 +278,7 @@ def main():
         vieux = nav.new_context(service_workers="block"); vieux.route("**/*.supabase.co/**", lambda r: r.abort())
         page2 = vieux.new_page(); vues = []
         with open(os.path.join(DOSSIER, "index.html"), encoding="utf-8") as f:
-            ancienne = f.read().replace("js/features/startup/index.js", "js/features/disparu/index.js")
+            ancienne = f.read().replace("js/main.js", "js/disparu.js")
         def accueil(r):
             vues.append(r.request.url)
             if "maj=" in r.request.url: r.continue_()

@@ -135,5 +135,8 @@ test("infos d'un autre musicien : seulement ce qui est nouveau, sans rien efface
     hist: "Mon histoire\n\n— Bob : La sienne",
     pop: 2,
   });
-  assert.deepEqual(listInfoChanges(theirs, mine).map(({ id }) => id), ["diff"]);
+  assert.deepEqual(
+    listInfoChanges(theirs, mine).map(({ id }) => id),
+    ["diff"],
+  );
 });

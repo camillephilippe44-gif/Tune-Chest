@@ -1,11 +1,8 @@
 /** Pont vers l'ancien code : ce dont les sessions et les concerts ont besoin. */
-/* global tsFetch, TSD, musImport, musMine */
+/* global Databases, musImport, musMine */
 
 /** Sessions recensées par thesession.org, telles que le site les publie. */
-export async function fetchTheSessionPlaces() {
-  const response = await tsFetch(`${TSD}sessions.json`, { cache: "force-cache" });
-  return response.json();
-}
+export const fetchTheSessionPlaces = () => Databases.downloadJson("sessions.json");
 
 // Morceaux d'un autre musicien (js/features/musicians/)
 /** Ouvre la fenêtre d'import ; `from` : de qui viennent les morceaux. */

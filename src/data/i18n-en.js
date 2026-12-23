@@ -3706,6 +3706,8 @@ export const EN2={
 "(toi)":"(you)",
 "La setlist":"The setlist"
 },EP=[
+["^🥁 Décompte de (\\d+) temps$","🥁 $1-beat count-in"],
+["^(\\d+) reels? en 16 mesures renommés? « single reel »$","$1 reel(s) in 16 bars renamed “single reel”"],
 ["^Les morceaux sont ajoutés au profil actuel \\((.*)\\)\\. Ceux que tu as déjà ne sont pas dupliqués\\.$","The tunes are added to the current profile ($1). Those you already have aren’t duplicated."],
 ["^(\\d+) morceaux? absents? de cet appareil récupérés? depuis ton compte$", "$1 tune(s) missing from this device recovered from your account"],
 ["^Ignorer « (.*) » de (.*) \\? Il sera supprimé\\.$", "Ignore “$1” from $2? It will be deleted."],

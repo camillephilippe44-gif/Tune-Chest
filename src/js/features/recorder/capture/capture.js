@@ -51,7 +51,7 @@ const createMp3EncoderSafely = (sampleRate, bitRate) =>
     return null;
   });
 
-/** L'écran reste allumé pendant l'enregistrement (js/legacy/10-grilles-partitions.js). */
+/** L'écran reste allumé pendant l'enregistrement. */
 const refreshWakeLock = () => setTimeout(updateWakeLock, WAKE_LOCK_DELAY_MS);
 
 /** Convertit le son du micro en entiers 16 bits, et le donne par blocs à `onBlock`. */

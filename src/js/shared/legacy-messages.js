@@ -1,17 +1,16 @@
 /** Pont vers l'ancien code : boîte de réception, conversation ouverte, membres des groupes. */
-/* global MSG, BDS, CRS, BDM, bdMem, avLoad, NMS, pickMusician, importCatalogue,
+/* global BDS, CRS, BDM, bdMem, pickMusician, importCatalogue,
    mountFriendRequests, impAny, Invitations */
 import { getFullName } from "./legacy.js";
 
+let conversation = null;
 /** Conversation ouverte : `{ id, p: pseudo }`, ou `null` pour la liste. */
-export const getConversation = () => MSG.conv;
-export function setConversation(conversation) {
-  MSG.conv = conversation;
+export const getConversation = () => conversation;
+export function setConversation(opened) {
+  conversation = opened;
 }
 
-/** Charge les photos et les noms des musiciens qui manquent encore. */
-export const loadProfiles = (userIds) => avLoad(userIds);
-export const isNameLoaded = (userId) => userId in NMS;
+export { isNameLoaded, loadMembers as loadProfiles } from "../services/members.js";
 /** « Prénom (pseudo) », pour dire de qui vient un partage. */
 export const describeMusician = (userId, pseudo) => getFullName(userId) || pseudo || "?";
 /** Fenêtre de choix d'un ami ; `onChoice({ user_id, pseudo })`. */
