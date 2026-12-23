@@ -4,7 +4,7 @@
    play, stopA, setBpm, rhC, keyLbl, normKey, transposeAbc, T_TONICS, parse, tidSync, stats, delN, norm, fixT,
    openFix, openPrint, shareTunes, openGridView, zGrid, gPick, gWrite, gLink, scoreFull, openVers, commOpen,
    disco, pairsFill, trxFill, attHtml, RAbc, ctxList, ctxChips, tq, rk, setCat, catLbl, abcvMode, abcvDef,
-   tKey, commCats, vWho */
+   tKey, commCats, vWho, hasSty, styList */
 /* global CUR:writable */
 import { toElement } from "./legacy.js";
 
@@ -101,6 +101,9 @@ export function fillTuneTraces(id) {
   pairsFill(id);
   trxFill(id);
 }
+/** Styles et origines (Donegal, Clare…) proposés, et présence de l'un d'eux dans un morceau. */
+export const listStyles = () => styList();
+export const hasStyle = (tune, style) => hasSty(tune, style);
 export const listContexts = () => ctxList();
 /** Boutons des répertoires, repérés par `data-k` ; « ＋ Nouveau répertoire » en fait partie. */
 export const createContextChips = (selected) => toElement(ctxChips(selected, "data-k"));

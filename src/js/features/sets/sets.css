@@ -1,0 +1,174 @@
+/* Onglet Suites : éditeur, résultats de recherche, import, sélection et export */
+.sets-new {
+  width: 100%;
+  margin: 4px 0 6px;
+  padding: 12px;
+  border-radius: 14px;
+  font-size: 16px;
+}
+.sets-search {
+  margin-top: 12px;
+}
+.sets-fixed,
+.sets-import button {
+  flex: none;
+}
+.sets-count,
+.results-message {
+  font-size: var(--fs-m, 13.5px);
+}
+.results-message {
+  margin-top: 8px;
+}
+.sets-import {
+  margin-top: 10px;
+}
+.row.sets-contexts {
+  gap: 6px;
+}
+
+/* Éditeur */
+.set-editor-details {
+  align-items: center;
+}
+.set-number-field {
+  width: 70px;
+}
+.set-editor-visible {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 0 auto;
+  font-size: var(--fs-m, 13.5px);
+}
+.set-editor-visible input {
+  margin: 0;
+}
+
+/* Morceaux et disques trouvés */
+.results-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 4px;
+}
+.results-title:first-child {
+  margin-top: 10px;
+}
+.results-hint {
+  font-size: var(--fs-s, 12.5px);
+  font-weight: 400;
+}
+.found-tune {
+  margin: 4px 0;
+  padding: 7px 9px;
+}
+.found-tune-main {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.found-tune-main button {
+  flex: none;
+}
+.found-tune-main .found-tune-play {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: var(--fs-m, 13.5px);
+}
+.found-tune-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.found-tune-sets {
+  font-size: var(--fs-m, 13.5px);
+  white-space: nowrap;
+}
+.found-tune-sets {
+  margin-left: 4px;
+}
+.found-tune-sets sup {
+  font-size: 0.7em;
+}
+.found-tune-meta,
+.disc-result .mut {
+  font-size: var(--fs-s, 12.5px);
+}
+.found-tune-main .found-tune-preview {
+  padding: 4px 9px;
+}
+.found-tune-main .found-tune-add {
+  padding: 4px 10px;
+}
+.found-tune-versions {
+  margin: 6px 0 0;
+}
+.found-tune-versions select {
+  padding: 3px 6px;
+  font-size: var(--fs-m, 13.5px);
+}
+.found-tune-score {
+  margin-top: 6px;
+}
+.disc-result {
+  width: 100%;
+  margin: 3px 0;
+  padding: 6px 8px;
+  text-align: left;
+}
+
+/* Barre de sélection */
+#ssbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--bd);
+  background: var(--card);
+  box-shadow: 0 -4px 14px rgb(0 0 0 / 15%);
+}
+#ssbar > * {
+  flex: none;
+}
+/* La barre ne doit pas cacher la fin de la liste. */
+body:has(#ssbar) {
+  padding-bottom: 110px;
+}
+
+/* Copie depuis un autre profil */
+.sets-dialog {
+  z-index: 60;
+}
+.profile-set {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+}
+.profile-set-body {
+  flex: 1 1 auto;
+}
+.profile-set button {
+  flex: none;
+}
+
+/* Export */
+.export-choice {
+  display: block;
+  margin: 4px 0;
+}
+
+/* Onglet « Ajouter › Suite » : l'éditeur seul, sans la liste des suites. */
+#v.onlyed .set-editor ~ * {
+  display: none !important;
+}

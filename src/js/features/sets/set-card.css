@@ -1,0 +1,192 @@
+/* Carte d'une suite, repliée ou dépliée */
+.sc2 .sbx {
+  min-height: 0;
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+}
+.snum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 19px;
+  margin-right: 6px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--act);
+  font-size: var(--fs-xs, 11.5px);
+  font-weight: 800;
+  vertical-align: 1px;
+}
+.set-private {
+  font-size: var(--fs-s, 12.5px);
+}
+.set-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.sexp .set-danger {
+  border-color: var(--bd);
+}
+.set-check {
+  flex: none;
+  width: 26px;
+  font-size: 20px;
+  text-align: center;
+}
+.sc2.is-selectable {
+  cursor: pointer;
+}
+.card.tc.sc2.is-selected {
+  border-color: var(--ac);
+  background: rgb(200 90 15 / 12%);
+}
+
+/* Morceaux de la suite, sous son nom */
+.stun {
+  min-width: 0;
+  margin: 4px 0 0 43px;
+  font-size: var(--fs-m, 13.5px);
+  line-height: 1.45;
+}
+.stun .stu {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.stun .sn {
+  flex: none;
+  width: 12px;
+  color: var(--ac);
+  font-size: var(--fs-xs, 11.5px);
+  font-weight: 700;
+}
+.stun .stx {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stun .k {
+  flex: none;
+  color: var(--mut);
+  font-size: var(--fs-xs, 11.5px);
+  font-weight: 600;
+}
+.sctx {
+  margin: 4px 0 0 43px;
+}
+.sctx .tag {
+  padding: 0 6px;
+  font-size: var(--fs-xs, 11.5px);
+}
+
+/* Suite dépliée */
+.sexp {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--bd);
+}
+.row.tctl.tplay .set-chords {
+  padding: 4px 9px;
+  border-color: #2e9e5b;
+}
+.row.tctl.tplay .set-chords.is-muted {
+  border-color: var(--bd);
+  opacity: 0.55;
+}
+.strow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 0;
+  border-top: 1px dashed var(--bd);
+}
+.ssl + .strow {
+  border-top: 0;
+}
+.stn {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--bd);
+  border-radius: 50%;
+  background: var(--bg);
+  font-size: var(--fs-xs, 11.5px);
+  font-weight: 700;
+}
+.stt {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-l, 15px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.set-tune-arrow {
+  font-size: var(--fs-xs, 11.5px);
+}
+.sprv {
+  display: block !important;
+  box-sizing: border-box;
+  width: calc(100% - 28px) !important;
+  max-width: calc(100% - 28px);
+  margin: 2px 0 6px 28px !important;
+  overflow: hidden;
+  cursor: pointer;
+}
+.stra {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+.strow button,
+.stra button,
+.stra select {
+  flex: none;
+  width: auto;
+  min-height: 30px;
+  margin: 0;
+  padding: 4px 9px;
+  border-radius: 15px;
+  font-size: var(--fs-s, 12.5px);
+}
+.sfoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bd);
+  color: var(--mut);
+  font-size: var(--fs-m, 13.5px);
+}
+.sfoot label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.sfoot input[type="number"] {
+  width: 58px;
+  margin: 0;
+  padding: 4px 6px;
+}
+.sfoot input[type="checkbox"] {
+  margin: 0;
+}

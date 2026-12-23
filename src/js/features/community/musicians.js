@@ -1,4 +1,5 @@
 /* Communauté, onglet Musiciens (vMus) : index alphabétique (azMount), ajouter un musicien à un groupe ou un élève (mbAdd), catalogue d’un musicien (musOne), import de morceaux, d’infos et de grilles (musImport, infoImport, musGridImport). Étape 7 : code déplacé tel quel depuis js/legacy/12-comptes-communaute.js ; chargé juste après lui. */
+var MFO=false;
 /* index alphabétique à glisser (listes longues : musiciens…) */
 const azL=x=>{const c=String(x||"").trim().normalize("NFD").replace(/[̀-ͯ]/g,"").charAt(0).toUpperCase();return/[A-Z]/.test(c)?c:"#"};
 const azH=(c,extra)=>`<div class="mut azh" data-az="${c}" style="margin:12px 2px 2px;font-weight:700">${esc(c)}${extra||""}</div>`;

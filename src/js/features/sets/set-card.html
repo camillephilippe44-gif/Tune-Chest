@@ -1,0 +1,135 @@
+<!-- Une suite dans la liste, repliée ou dépliée. notr : texte jamais traduit. -->
+<template id="set">
+  <div class="card tc sc2" data-ref="card">
+    <div class="tcr" data-ref="main">
+      <span class="set-check" data-ref="check"></span>
+      <button
+        class="p tcp"
+        aria-label="Écouter les débuts"
+        title="Écouter les débuts (2 mesures de chaque morceau)"
+        data-ref="reminder"
+      >
+        ▶
+      </button>
+      <button class="tcx sbx" data-ref="unfold">
+        <div class="tct">
+          <span class="snum" title="Numéro de la suite" data-ref="number"></span>
+          <span class="notr" data-ref="name"></span>
+          <span
+            class="set-private"
+            title="Privée : non visible par les autres musiciens"
+            data-ref="lock"
+          >
+            &#32;🔒
+          </span>
+        </div>
+        <div class="tcm" data-ref="meta"></div>
+      </button>
+      <button class="tcb" title="Aperçu plein écran" aria-label="Aperçu" data-ref="open">👁</button>
+      <button class="tcb" data-ref="toggle"></button>
+    </div>
+    <div class="stun" data-ref="tunes"></div>
+    <div class="sctx" data-ref="contexts"></div>
+  </div>
+</template>
+
+<template id="set-tune-name">
+  <div class="stu" data-ref="row">
+    <span class="sn" data-ref="position"></span>
+    <span class="stx notr" data-ref="title"></span>
+    <span class="k" data-ref="key"></span>
+  </div>
+</template>
+
+<template id="set-context"><span class="tag" data-ref="tag"></span></template>
+
+<template id="set-details">
+  <div class="sexp" data-ref="details">
+    <div class="row tctl tplay" data-ref="playback">
+      <button class="p" data-ref="play">▶ Écouter la suite</button>
+      <button class="set-chords" data-ref="chords"></button>
+      <label>
+        ♩
+        <b class="bv" data-ref="tempo"></b>
+        <input type="range" min="60" max="300" data-tempo data-ref="tempoRange" />
+      </label>
+    </div>
+    <div class="row tctl">
+      <button data-ref="grids">🎸 Grilles</button>
+      <button data-ref="edit">✏️ Modifier</button>
+      <button data-ref="showContexts">🗂 Répertoires</button>
+      <button title="Partager" aria-label="Partager" data-ref="share">📤</button>
+      <button
+        class="set-danger"
+        title="Supprimer la suite"
+        aria-label="Supprimer"
+        data-ref="remove"
+      >
+        🗑
+      </button>
+    </div>
+    <div class="row sets-contexts" data-ref="contexts"></div>
+    <div class="ssl">Morceaux et transitions</div>
+    <div data-ref="tunes"></div>
+    <div data-ref="attachments"></div>
+    <div class="sfoot">
+      <label>
+        N°
+        <input
+          type="number"
+          inputmode="numeric"
+          min="1"
+          max="999"
+          placeholder="–"
+          data-ref="number"
+        />
+      </label>
+      <label title="Décoché : n’apparaît pas pour les autres musiciens">
+        <input type="checkbox" class="sw" data-ref="isVisible" />
+        &#32;🌍 Visible par les autres
+      </label>
+    </div>
+  </div>
+</template>
+
+<template id="set-tune">
+  <div class="strow" data-ref="row">
+    <span class="stn" data-ref="position"></span>
+    <button
+      class="p stpl"
+      aria-label="Écouter ce morceau en entier"
+      title="Écouter ce morceau en entier"
+      data-ref="play"
+    >
+      ▶
+    </button>
+    <span class="stt" title="Voir la partition entière" data-ref="toggle">
+      <span class="notr" data-ref="title"></span>
+      &#32;
+      <span class="mut set-tune-arrow" data-ref="arrow"></span>
+    </span>
+  </div>
+  <div class="score sprv" data-ref="score"></div>
+  <div class="stra" data-ref="ending">
+    <button data-ref="edit"></button>
+    <select title="Mesures jouées en plus après la fin" data-ref="extraBars">
+      <option value="0">+0 mes.</option>
+      <option value="1">+1 mes.</option>
+      <option value="2">+2 mes.</option>
+      <option value="3">+3 mes.</option>
+      <option value="4">+4 mes.</option>
+    </select>
+    <button title="Rétablir la fin d’origine" aria-label="Rétablir" data-ref="reset">↺</button>
+  </div>
+</template>
+
+<template id="selection-bar">
+  <div id="ssbar" data-ref="bar">
+    <b data-ref="count"></b>
+    <button data-ref="all"></button>
+    <button data-ref="none">Aucune</button>
+    <button data-ref="share">📤 Partager</button>
+    <button class="set-danger" data-ref="remove">🗑 Supprimer</button>
+    <button data-ref="quit">✕ Quitter</button>
+  </div>
+</template>

@@ -29,9 +29,9 @@ ${L.map((c,k)=>`<div class="row" style="align-items:center"><span style="flex:1 
 m.querySelector("#cx0").onclick=close;
 m.querySelector("#cxa").onclick=()=>{const n=m.querySelector("#cxn").value.trim();if(!n)return;if(ctxList().some(c=>norm(c)===norm(n))){note("Ce répertoire existe déjà.");return}S.ctx.push(n);save();draw()};
 m.querySelectorAll("[data-rn]").forEach(b=>b.onclick=async ()=>{const old=L[+b.dataset.rn],n=(await ask("Nouveau nom ?",old)||"").trim();if(!n||n===old)return;if(L.some(c=>c!==old&&norm(c)===norm(n))){note("Ce nom existe déjà.");return}
-S.ctx=ctxList().map(c=>c===old?n:c);S.sets.forEach(s=>{if(s.ctx)s.ctx=s.ctx.map(c=>c===old?n:c)});S.tunes.forEach(t=>{if(t.ctx)t.ctx=t.ctx.map(c=>c===old?n:c)});if(SF.c===old)SF.c=n;save();draw()});
+S.ctx=ctxList().map(c=>c===old?n:c);S.sets.forEach(s=>{if(s.ctx)s.ctx=s.ctx.map(c=>c===old?n:c)});S.tunes.forEach(t=>{if(t.ctx)t.ctx=t.ctx.map(c=>c===old?n:c)});renameFilteredContext(old,n);save();draw()});
 m.querySelectorAll("[data-dl]").forEach(b=>b.onclick=async ()=>{const old=L[+b.dataset.dl];if(!await cfm("Supprimer le répertoire « "+old+" » ? Les suites et morceaux ne sont pas supprimés, ils perdent seulement cette étiquette."))return;
-S.ctx=ctxList().filter(c=>c!==old);S.sets.forEach(s=>{if(s.ctx)s.ctx=s.ctx.filter(c=>c!==old)});S.tunes.forEach(t=>{if(t.ctx)t.ctx=t.ctx.filter(c=>c!==old)});if(SF.c===old)SF.c="";save();draw()})};draw()}
+S.ctx=ctxList().filter(c=>c!==old);S.sets.forEach(s=>{if(s.ctx)s.ctx=s.ctx.filter(c=>c!==old)});S.tunes.forEach(t=>{if(t.ctx)t.ctx=t.ctx.filter(c=>c!==old)});renameFilteredContext(old,"");save();draw()})};draw()}
 /* ===== export MusicXML (MuseScore…) à partir de l’ABC analysé par abcjs ===== */
 const MXK={"":"major",m:"minor","7":"dominant",maj7:"major-seventh",m7:"minor-seventh",dim:"diminished",dim7:"diminished-seventh",m7b5:"half-diminished",aug:"augmented",sus4:"suspended-fourth",sus2:"suspended-second","6":"major-sixth",m6:"minor-sixth","9":"dominant-ninth",maj9:"major-ninth",m9:"minor-ninth"};
 const xe=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -85,7 +85,7 @@ $("rsel").onchange=e=>{RF.c=e.target.value;stopA();vRep()};$("rmod").onchange=e=
 $("rbpm").oninput=e=>setBpm(e.target.value);$("rstp").onclick=stopA;
 trRender($("v"));$("v").onclick=e=>{if(trClick(e,vRep))return;const b=e.target.closest("button");if(!b)return;const d=b.dataset;
 if(d.rp!==undefined||d.rt!==undefined){if(b.dataset.pl==="1"){stopA();return}const l=d.rp!==undefined?setAbcs(S.sets[+d.rp]):[find(d.rt)].filter(t=>t&&t.abc).map(t=>t.abc);if(!l.length)return;b.dataset.l=b.textContent;play(l);b.textContent="■ Stop";b.dataset.pl="1"}
-else if(d.re!==undefined){const z=S.sets[+d.re];draft={name:z.name,num:z.num||0,ids:[...z.ids],ctx:[...(z.ctx||[])],q:"",fr:"",fk:"",edit:+d.re,priv:z.priv?1:0};tab="sets";stopA();show();topScroll()}
+else if(d.re!==undefined)editSet(+d.re);
 else if(d.rs!==undefined)shareSet(+d.rs)}}
 /* (suites : déplacé dans js/features/sets/screen.js) */
 setTimeout(()=>{try{if(document.getElementById("gmod"))return;let n=0;(S.tunes||[]).forEach(t=>{if(gPrune(t))n++});if(n){save();if(tab==="grid")vGrid()}}catch(e){}},2500);

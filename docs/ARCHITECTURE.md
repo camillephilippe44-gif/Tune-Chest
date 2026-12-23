@@ -95,16 +95,14 @@ Le script principal est découpé **tel quel** en scripts classiques, chargés d
 | `../features/grids/editor.js` | Grilles : éditeur plein écran | `openGrid`, `chordMidi`, `hwParse` |
 | `../features/grids/screen.js` | Grilles : onglet 🎸 Grilles | `vGrid` |
 | `../features/grids/manage.js` | Grilles : création, lecture suivie, versions, plein écran « pour jouer » | `openGridNew`, `chordEvsG`, `gAll`, `gDelete`, `openGridView` |
-| `../features/sets/helpers.js` | Suites : outils partagés (catégorie, nom, début d'un morceau, transitions, accompagnement) | `autoCat`, `setName`, `first4`, `withEnd`, `setPrev` |
-| `../features/sets/view.js` | Suites : plein écran « pour jouer », aperçus | `openSetView`, `rend4` |
-| `../features/sets/screen.js` | Suites : onglet, recherche, liste, export, partage | `vSets`, `shareSet`, `openFromProf` |
+| `../features/sets/` | Suites (dossier réécrit) : onglet, filtres, carte d'une suite, éditeur, transitions, partage, import et export, plein écran « pour jouer » | `vSets`, `editSet`, `revealSet`, `shareSet`, `openSetViewer`, `autoCat`, `setName`, `setAbcs`, `pAbc` |
 | `../features/scores/full.js` | Partitions : plein écran d'un morceau, n mesures par ligne | `scoreFull`, `abcBreak` |
 | `../features/scores/editor.js` | Partitions : éditeur de partition | `openFix`, `fx4`, `fxMap` |
 | `11-beta-admin.js` | Versions d'amis, traductions (moteur), fenêtres de confirmation, bandeau « Annuler », base The Session, réglages d'affichage, actualisation (le nom est resté) | `trNode`, `cfm`, `undoBar`, `refreshApp` |
 | `../features/import/` | Import de tout ce qu'on reçoit (fichier, lien, message, ami, élève), avec choix si le morceau existe déjà (chargé juste après `11`). **Réécrit**, testé | `importCatalogue`, `tunes.js` |
 | `../features/backup/` | Sauvegarde dans un fichier et restauration ; écrans Exporter et Répertoire de groupe. **Réécrit** | `backup-panel.js`, `backup-file.js` |
 | `../features/random/` | Aléatoire : suite, tonalité, blind test. **Écran modèle, réécrit** (ADR 0007) : modules, gabarits HTML et style séparés, regroupés en un fichier par `tools/build.mjs` | `index.js`, `screen.js`, `draw.js` |
-| `../shared/` | Code commun aux écrans réécrits ; `legacy.js`, `legacy-sharing.js`, `legacy-setlists.js`, `legacy-audio.js`, `legacy-search.js`, `legacy-account.js`, `legacy-profiles.js`, `legacy-chords.js`, `legacy-usage.js`, `legacy-tune.js` et `legacy-catalog.js` sont les seuls ponts vers les anciens noms globaux | `loadTemplates`, `exposeToLegacy` |
+| `../shared/` | Code commun aux écrans réécrits ; `legacy.js`, `legacy-sharing.js`, `legacy-setlists.js`, `legacy-audio.js`, `legacy-search.js`, `legacy-account.js`, `legacy-profiles.js`, `legacy-chords.js`, `legacy-usage.js`, `legacy-tune.js`, `legacy-sets.js` et `legacy-catalog.js` sont les seuls ponts vers les anciens noms globaux | `loadTemplates`, `exposeToLegacy` |
 | `../features/fresh-page/` | Page à jour : juste après une publication, recharge une fois si GitHub Pages donne encore l'ancienne page. Chargé en premier (`<head>`). **Écrit** selon l'ADR 0007 : `page-version.js` = calcul pur, testé | `index.js` |
 | `../features/trash/` | Corbeille personnelle (30 jours). **Réécrit** : `entries.js` = calcul pur, testé | `trashCapture`, `trashForget` |
 | `../features/search/` | Recherche globale 🔍. **Réécrit** : `sources.js` = où chercher ; ajouter une source = une ligne | `index.js`, `sources.js` |

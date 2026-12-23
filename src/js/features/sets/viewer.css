@@ -1,0 +1,180 @@
+/* Suite en plein écran. L'identifiant #svmod est aussi celui du plein écran des grilles : ce qui est
+   commun (en-tête à l'horizontale…) est dans css/app.css. */
+.set-viewer {
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding-top: calc(var(--st) + 50px);
+  background: var(--bg);
+  color: var(--fg);
+}
+.set-viewer .svh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--bd);
+}
+.set-viewer .svh > b {
+  flex: 1 1 auto;
+  font-size: 16px;
+}
+.set-viewer .svh button {
+  flex: none;
+}
+.viewer-number {
+  display: inline-block;
+  margin-right: 5px;
+  padding: 0 7px;
+  border-radius: 7px;
+  background: var(--ac);
+  color: #fff;
+  font-size: 0.95em;
+}
+.viewer-play {
+  padding: 6px 12px;
+  font-size: 16px;
+}
+.viewer-openings {
+  padding: 6px 12px;
+  font-size: var(--fs-l, 15px);
+}
+.viewer-score-view {
+  padding: 6px 9px;
+  font-size: var(--fs-s, 12.5px);
+  font-weight: 700;
+}
+.viewer-close {
+  padding: 6px 14px;
+  font-size: 18px;
+}
+.set-viewer #svb {
+  flex: 1 1 auto;
+  padding: 6px 10px calc(16px + env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+}
+
+/* Un morceau */
+.viewer-tune {
+  min-width: 0;
+  padding: 5px 8px;
+  border: 2px solid var(--bd);
+  border-radius: 10px;
+}
+.viewer-tune .svbt {
+  margin-bottom: 2px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.viewer-tune .viewer-break {
+  display: none;
+}
+.svkey {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 7px;
+  border: 1.5px solid rgb(208 28 28 / 45%);
+  border-radius: 8px;
+  background: rgb(208 28 28 / 10%);
+  color: #d01c1c;
+  font-size: var(--fs-l, 15px);
+  font-weight: 800;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+.viewer-capo {
+  font-size: var(--fs-m, 13.5px);
+  font-weight: 400;
+}
+.viewer-listen,
+.viewer-edit {
+  margin-left: 6px;
+  padding: 2px 9px;
+  font-size: var(--fs-l, 15px);
+  vertical-align: middle;
+}
+.svpl {
+  border-color: var(--play) !important;
+  box-shadow: 0 0 0 2px var(--play);
+}
+
+/* Partitions en colonnes */
+.viewer-columns {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 8px;
+}
+.viewer-columns .score {
+  width: var(--scale);
+  margin: 0 auto;
+}
+
+/* À l'horizontale : le titre à gauche, la partition à droite */
+.viewer-rows .viewer-tune {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+}
+.viewer-rows .svbt {
+  flex: 0 0 120px;
+  overflow: hidden;
+  font-size: var(--fs-s, 12.5px);
+  line-height: 1.25;
+  white-space: normal;
+}
+.viewer-rows .viewer-break {
+  display: inline;
+}
+.viewer-rows .svkey {
+  margin: 1px 0 0;
+  font-size: var(--fs-xs, 11.5px);
+}
+.viewer-rows .viewer-listen {
+  margin-left: 2px;
+  padding: 0 5px;
+  font-size: var(--fs-xs, 11.5px);
+}
+.viewer-rows .score {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 1px 4px;
+}
+.viewer-side-fit {
+  width: var(--scale);
+  margin: 0 auto;
+}
+
+/* Partition entière */
+.viewer-tune.is-full {
+  display: block;
+  border-color: var(--ac);
+}
+/* « !important » : la bibliothèque de partitions écrit son propre affichage sur la zone. */
+.is-full > .score {
+  display: none !important;
+}
+.svfull {
+  margin-top: 2px;
+}
+.svfull > button {
+  display: block;
+  margin: 4px auto 2px;
+  padding: 2px 12px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+/* Fin particulière à la suite */
+.ending-background {
+  fill: rgb(30 111 224 / 16%);
+}
+.dbo,
+.dbo * {
+  fill: #f08c00 !important;
+  stroke: #f08c00 !important;
+}
+.dbo path {
+  stroke-width: 2.2px !important;
+}

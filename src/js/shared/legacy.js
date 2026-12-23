@@ -9,7 +9,7 @@
 /* global RO, stats, srcOf, list, S, KEY, BPM, ctx, F, LANG, LV, HELP, HELP_EN, BDV, NMS, MUS,
    save, find, note, cfm, ask, norm, fixT, rk, first4, setName, pAbc, vAbc, shAgo, trN,
    play, stopA, setBpm, RAbc, trRender, trClick, nav, navGo, show, topScroll,
-   SGS, SLS, BDS, KS, spOk, zNm, bdDay, bdDs, sgView, openSetView, isStand,
+   SGS, SLS, BDS, KS, spOk, zNm, bdDay, bdDs, sgView, isStand,
    gAll, gK, gPut, vNorm, vAddTo, autoCat, slUid, ctxSync, slSongAdd, lyP, sgImp,
    buildFull, restoreFull, saveFile, snapList, snapRestore, rEx, vAbo,
    sbF, cGet, cErr, meUid, isAdmin, avHtml, inboxCheck, openMine */
@@ -108,9 +108,8 @@ export function redrawTuneList() {
 export const levelSymbol = (level) => LV[level];
 export const getSets = () => S.sets;
 export const countSets = () => S.sets.length;
-export const openSet = (index) => openSetView(index);
-/** Suite ouverte sur son aperçu, sans passer en plein écran. */
-export const openSetPreview = (index) => openSetView(index, "ap");
+/** Ouvre une suite en plein écran. */
+export const openSet = (index) => window.openSetViewer(index);
 export function addSet(set) {
   S.sets.push(set);
   save();

@@ -1,0 +1,84 @@
+<!-- Onglet Suites : nouvelle suite, filtres, liste, import -->
+<template id="screen">
+  <button class="p sets-new" data-ref="create">＋ Nouvelle suite</button>
+  <div data-ref="editor"></div>
+  <div class="srow sets-search">
+    <span class="sq">
+      <input
+        id="fq"
+        aria-label="Chercher une suite ou un morceau"
+        placeholder="Suite ou morceau…"
+        autocomplete="off"
+        data-ref="search"
+      />
+    </span>
+    <button class="fbtn" data-ref="showFilters">
+      <span>⚙ Filtres</span>
+      &#32;
+      <span data-ref="filterArrow"></span>
+    </button>
+  </div>
+  <div class="fpan" data-ref="filterPanel">
+    <div class="row">
+      <select aria-label="Répertoire" data-ref="context"></select>
+      <button class="sets-fixed" data-ref="manageContexts">⚙ Répertoires</button>
+    </div>
+    <div class="row" data-ref="originRow">
+      <select aria-label="Origine" data-ref="origin"></select>
+    </div>
+    <div class="row">
+      <select aria-label="Regroupement" data-ref="grouping">
+        <option value="category">Grouper : catégorie</option>
+        <option value="">Sans groupe</option>
+      </select>
+      <select aria-label="Tri" data-ref="sort">
+        <option value="name">Tri : nom</option>
+        <option value="recent">Tri : récentes</option>
+        <option value="bars">Tri : mesures</option>
+        <option value="n">Tri : nb de morceaux</option>
+        <option value="num">Tri : numéro</option>
+      </select>
+    </div>
+  </div>
+  <div class="lbar">
+    <span class="mut sets-count" data-ref="count"></span>
+    <button class="lnk" data-ref="select"></button>
+  </div>
+  <div id="slist" data-ref="list"></div>
+  <div class="row sets-import">
+    <button class="lnk" data-ref="showImport"></button>
+  </div>
+  <div data-ref="importPanel">
+    <div class="row">
+      <label class="mut">
+        Depuis un fichier reçu
+        <br />
+        <input type="file" data-ref="file" />
+      </label>
+    </div>
+    <div class="row">
+      <button data-ref="copyFromProfile">👥 Copier une suite d’un autre profil</button>
+    </div>
+  </div>
+  <div class="row">
+    <button data-ref="stop">■ Stop</button>
+    <label class="mut">
+      Tempo
+      <b class="bv" data-ref="tempo"></b>
+      &#32;
+      <input type="range" min="60" max="300" data-tempo data-ref="tempoRange" />
+    </label>
+  </div>
+</template>
+
+<template id="message">
+  <p class="mut" data-ref="message"></p>
+</template>
+
+<template id="group">
+  <div class="gh t" data-ref="header">
+    <span class="ch">▸</span>
+    <span data-ref="label"></span>
+    <span class="cnt" data-ref="count"></span>
+  </div>
+</template>

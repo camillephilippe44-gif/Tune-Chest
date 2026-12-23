@@ -104,9 +104,9 @@ def main():
         try:
             n0 = page.evaluate("()=>{document.querySelectorAll('#dgmod,#gmod,#svmod').forEach(x=>x.remove());const t=S.tunes.find(x=>x.abc);window.__st=t&&t.title;tab='newset';show();return S.sets.length}")
             page.fill("#sq", page.evaluate("()=>window.__st||''")); page.wait_for_timeout(500)
-            page.click("#sres [data-add]"); page.wait_for_timeout(200)
-            page.fill("#sn", "Suite du test"); page.click("#ss"); page.wait_for_timeout(400)
-            r = page.evaluate(f"()=>JSON.stringify([S.sets.length-{n0},(S.sets.find(x=>x.name==='Suite du test')||{{}}).ids?.length||0,!!document.querySelector('#slist [data-o]')])")
+            page.click(".found-tune-add"); page.wait_for_timeout(200)
+            page.fill(".set-editor [data-ref=name]", "Suite du test"); page.click(".set-editor [data-ref=save]"); page.wait_for_timeout(400)
+            r = page.evaluate(f"()=>JSON.stringify([S.sets.length-{n0},(S.sets.find(x=>x.name==='Suite du test')||{{}}).ids?.length||0,!!document.querySelector('#slist [data-set-index]')])")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[1,1,true]': err.append(f"[gestes suites] attendu une suite créée avec un morceau et visible dans la liste ; obtenu {r}")
         else: print("  ✓ suites : recherche d'un morceau, ajout, nom, enregistrement, liste")

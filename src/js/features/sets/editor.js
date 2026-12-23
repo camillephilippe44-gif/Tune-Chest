@@ -1,0 +1,117 @@
+/** Formulaire d'une suite : répertoires, morceaux, recherche, nom et numéro. */
+import { addOptions, selectValue } from "../../shared/dom.js";
+import { compareRhythms, getActiveTab, getTunes, notify, toast } from "../../shared/legacy.js";
+import { hasStyle, listStyles } from "../../shared/legacy-tune.js";
+import { fillContexts } from "./contexts.js";
+import { fillDraftTunes } from "./draft-tunes.js";
+import { getDraft, isEditingSet, resetDraft, saveDraft } from "./draft.js";
+import { drawDiscResults } from "./search-discs.js";
+import { drawOwnResults } from "./search-own.js";
+import { drawSessionResults } from "./search-session.js";
+import { render } from "./templates.js";
+
+export function createEditor({ onClose }) {
+  const { content, refs } = render("editor");
+  const isEditing = isEditingSet();
+  refs.title.textContent = isEditing ? "✏️ Modifier la suite" : "📑 Nouvelle suite";
+  fillFields(refs);
+  fillChosenContexts(refs.contexts);
+  fillSearch(refs);
+
+  const cancel = () => {
+    resetDraft();
+    onClose();
+  };
+  if (isEditing) refs.cancel.addEventListener("click", cancel);
+  else refs.cancel.remove();
+  if (isEditing || getActiveTab() === "newset") refs.close.remove();
+  else refs.close.addEventListener("click", cancel);
+  refs.save.addEventListener("click", () => save(onClose));
+  return content;
+}
+
+function save(onClose) {
+  if (!getDraft().ids.length) {
+    notify("Ajoute au moins un morceau.");
+    return;
+  }
+  saveDraft();
+  notify("Suite enregistrée.");
+  if (getActiveTab() === "newset") {
+    toast("📑 Suite enregistrée", "Retrouve-la dans l’onglet Suites");
+  }
+  onClose();
+}
+
+function fillFields({ name, number, isVisible }) {
+  const draft = getDraft();
+  name.value = draft.name;
+  name.addEventListener("input", () => {
+    draft.name = name.value;
+  });
+  number.value = draft.num || "";
+  number.addEventListener("input", () => {
+    draft.num = Number(number.value) || 0;
+  });
+  isVisible.checked = !draft.isPrivate;
+  isVisible.addEventListener("change", () => {
+    draft.isPrivate = !isVisible.checked;
+  });
+}
+
+function fillChosenContexts(container) {
+  fillContexts(container, getDraft().ctx, (contexts) => {
+    getDraft().ctx = contexts;
+    fillChosenContexts(container);
+  });
+}
+
+function fillSearch(refs) {
+  const { search } = getDraft();
+  const drawResults = () => {
+    drawOwnResults(refs.ownResults, redraw);
+    drawSessionResults(refs.sessionResults, redraw);
+    drawDiscResults(refs.discResults);
+  };
+  /** Après un ajout ou un retrait : la recherche et les listes suivent la suite. */
+  const redraw = () => {
+    refs.search.value = search.text;
+    refs.rhythm.value = search.rhythm;
+    fillDraftTunes(refs.tunes, redraw);
+    drawResults();
+  };
+
+  fillSearchChoices(refs);
+  refs.search.addEventListener("input", () => {
+    search.text = refs.search.value;
+    drawResults();
+  });
+  for (const name of ["rhythm", "key", "region"]) {
+    refs[name].addEventListener("change", () => {
+      search[name] = refs[name].value;
+      search.isAutomatic = false;
+      drawResults();
+    });
+  }
+  redraw();
+}
+
+function fillSearchChoices({ rhythm, key, region, regionRow }) {
+  const { search } = getDraft();
+  const tunes = getTunes().filter(({ abc }) => abc);
+  const listValues = (name) =>
+    [...new Set(tunes.map((tune) => tune[name]))].filter((value) => value !== "?");
+  const toOption = (value) => ({ value, label: value });
+  addOptions(rhythm, listValues("rhythm").sort(compareRhythms).map(toOption));
+  addOptions(key, listValues("key").sort().map(toOption));
+  selectValue(rhythm, search.rhythm);
+  selectValue(key, search.key);
+
+  const styles = listStyles().filter((name) => tunes.some((tune) => hasStyle(tune, name)));
+  if (!styles.length) regionRow.remove();
+  addOptions(
+    region,
+    styles.map((name) => ({ value: name, label: `🗺 ${name}` })),
+  );
+  selectValue(region, search.region);
+}

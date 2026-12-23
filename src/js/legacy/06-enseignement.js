@@ -1,7 +1,7 @@
 /* (Enseignement : déplacé dans js/features/teach/) */
 /* (Live et setlists : déplacé dans js/features/setlists/) */
 /* vues */
-let tab="cat",open=null,F={q:"",r:"",k:"",g:"rhythm",s:"",o:"title",n:"",p:"",src:"",lv:"",d:"",pop:"",diff:"",wip:"",fin:"",sty:"",comp:""},draft={name:"",ids:[]};
+let tab="cat",open=null,F={q:"",r:"",k:"",g:"rhythm",s:"",o:"title",n:"",p:"",src:"",lv:"",d:"",pop:"",diff:"",wip:"",fin:"",sty:"",comp:""};
 let TOOLT="rnd",COMT="mus";try{TOOLT=localStorage.getItem("tc_toolt")||"rnd";if(TOOLT==="rec")TOOLT="rnd";COMT=localStorage.getItem("tc_comt")||"mus"}catch(e){}
 const TOOLS=[["rnd","🎲 Aléatoire"],["met","⏱️ Métronome"],["tun","🎚️ Accordeur"],["dic","🔴 Dictaphone"]],ADDG=[["add","🔍 Morceau"],["rec","🎙 Reconnaître"],["newset","📑 Suite"]];
 /* Groupe et Enseignement : pas d’Aléatoire ni de Sessions / concerts */
@@ -63,7 +63,7 @@ document.body.appendChild(m);const done=v=>{try{localStorage.setItem("tc_welcome
 m.querySelector("#welnew").onclick=()=>{done("new");openAccount()};m.querySelector("#wellog").onclick=()=>{done("log");openAccount()};m.querySelector("#welno").onclick=()=>{done("no");try{localStorage.setItem(KEY+"_inv",String(Date.now()))}catch(e){}const x=document.getElementById("invban");if(x)x.remove()};}
 setTimeout(()=>{try{welcomeOnce()}catch(e){}},900);
 function topScroll(){const y=window.scrollY||0;window.scrollTo(0,0);if(y>0){requestAnimationFrame(()=>{try{window.scrollBy(0,1);requestAnimationFrame(()=>window.scrollBy(0,-1))}catch(e){}})}}
-function navGo(t){if(t==="mus"&&tab!=="mus")try{MUS.fv=window.MUSNEXT||"all";window.MUSNEXT=null}catch(e){}tab=t;DS.back=0;DS.ar=null;if(MUS.selm){MUS.selm=false;MUS.sel&&MUS.sel.clear()}if(SSM){SSM=false;SSS.clear()}{const b=document.getElementById("musbar")||document.getElementById("ssbar");if(b){b.remove();document.body.style.paddingBottom=""}}{const b=document.getElementById("ssbar");if(b)b.remove()}document.body.classList.remove("navo");stopA();show();try{topScroll()}catch(e){}}
+function navGo(t){if(t==="mus"&&tab!=="mus")try{MUS.fv=window.MUSNEXT||"all";window.MUSNEXT=null}catch(e){}tab=t;DS.back=0;DS.ar=null;if(MUS.selm){MUS.selm=false;MUS.sel&&MUS.sel.clear()}quitSetSelection();{const b=document.getElementById("musbar");if(b){b.remove();document.body.style.paddingBottom=""}}document.body.classList.remove("navo");stopA();show();try{topScroll()}catch(e){}}
 /* (installation et aide : déplacées dans js/features/help/install.js et help.js) */
 function navSheet(o){document.body.classList.toggle("navo",o);nav()}
 (function(){const tb=document.createElement("div");tb.id="tbar";document.body.appendChild(tb);const bd=document.createElement("div");bd.id="navbd";document.body.appendChild(bd);bd.onclick=()=>navSheet(false);

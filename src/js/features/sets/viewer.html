@@ -1,0 +1,76 @@
+<!-- Suite en plein écran : débuts des partitions, ou grilles d'accords -->
+<template id="viewer">
+  <div id="svmod" class="overlay set-viewer" data-ref="dialog">
+    <div class="svh" data-ref="header">
+      <b>
+        <span data-ref="kind"></span>
+        &#32;·&#32;
+        <span class="viewer-number" title="Numéro de la suite" data-ref="number"></span>
+        <span class="notr" data-ref="name"></span>
+      </b>
+      <button
+        class="p tg viewer-play"
+        data-l="▶"
+        title="Écouter toute la suite"
+        aria-label="Écouter toute la suite"
+        data-ref="play"
+      >
+        ▶
+      </button>
+      <button
+        class="p tg viewer-openings"
+        data-l="👂 Débuts"
+        title="Écouter le début de chaque morceau"
+        data-ref="playOpenings"
+      >
+        👂 Débuts
+      </button>
+      <button class="viewer-score-view" data-ref="scoreView"></button>
+      <button id="svx" class="viewer-close" data-ref="close">✕ Fermer</button>
+    </div>
+    <div id="svb" data-ref="body"></div>
+  </div>
+</template>
+
+<template id="viewer-tune">
+  <div class="svbk viewer-tune" data-ref="block">
+    <div class="svbt">
+      <span class="notr" data-ref="title"></span>
+      <br class="viewer-break" />
+      &#32;
+      <span class="svkey" title="Tonalité" data-ref="key"></span>
+      <span class="mut viewer-capo" data-ref="capo"></span>
+      <button
+        class="tg viewer-listen"
+        data-l="👂"
+        title="Écouter le début"
+        aria-label="Écouter"
+        data-ref="listen"
+      >
+        👂
+      </button>
+      <button
+        class="viewer-edit"
+        title="Modifier la grille"
+        aria-label="Modifier la grille"
+        data-ref="edit"
+      >
+        ✏️
+      </button>
+    </div>
+    <div class="score" data-ref="score"></div>
+    <div data-ref="grid"></div>
+    <p class="mut" data-ref="missing"></p>
+  </div>
+</template>
+
+<template id="viewer-side-score">
+  <div class="viewer-side-fit"><div data-ref="paper"></div></div>
+</template>
+
+<template id="viewer-full-score">
+  <div class="svfull" data-ref="holder">
+    <div data-ref="paper"></div>
+    <button data-ref="reduce">▴ Réduire</button>
+  </div>
+</template>

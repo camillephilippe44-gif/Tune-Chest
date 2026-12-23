@@ -1,0 +1,101 @@
+/** Suite dépliée : écouter, modifier, ranger, partager, et ses morceaux avec leurs transitions. */
+import { confirmAction, getSets, notify, toast } from "../../shared/legacy.js";
+import { createSetAttachments } from "../../shared/legacy-sets.js";
+import { getCountInButton } from "../../shared/legacy-tune.js";
+import { contextPanel, foldAll } from "./card-state.js";
+import { shareContexts } from "./category.js";
+import { fillContexts } from "./contexts.js";
+import { editSet } from "./draft.js";
+import { canBeAccompanied, playSet } from "./playback.js";
+import { redrawList, saveAndRedraw } from "./redraw.js";
+import { createSetTune } from "./set-tune.js";
+import { shareSet } from "./share.js";
+import { render } from "./templates.js";
+import { bindTempo } from "./tempo.js";
+import { openViewer } from "./viewer.js";
+
+export function createDetails(set, index, scoreDrawings) {
+  const { details, ...refs } = render("set-details").refs;
+  refs.play.addEventListener("click", () => playSet(set));
+  refs.play.after(getCountInButton());
+  fillAccompaniment(refs.chords, set);
+  bindTempo(refs.tempoRange, refs.tempo);
+  refs.grids.addEventListener("click", () => openViewer(index, "grids"));
+  refs.edit.addEventListener("click", () => editSet(index));
+  refs.share.addEventListener("click", () => shareSet(index));
+  refs.remove.addEventListener("click", () => removeSet(index));
+  fillContextPanel(refs, set, index);
+  refs.tunes.replaceWith(
+    ...set.ids.map((_, position) => createSetTune(set, index, position, scoreDrawings)),
+  );
+  refs.attachments.replaceWith(createSetAttachments(set));
+  fillFooter(refs, set);
+  return details;
+}
+
+function fillAccompaniment(button, set) {
+  if (!canBeAccompanied(set)) {
+    button.remove();
+    return;
+  }
+  button.textContent = `🎸${set.accOff ? "🔇" : "🔊"}`;
+  button.title = set.accOff
+    ? "Accompagnement coupé : touche pour l’entendre"
+    : "Accompagnement (grilles et accords) : touche pour le couper";
+  button.classList.toggle("is-muted", Boolean(set.accOff));
+  button.addEventListener("click", () => {
+    set.accOff = !set.accOff;
+    saveAndRedraw();
+    notify(
+      set.accOff
+        ? "🎸 Accompagnement coupé pour cette suite"
+        : "🎸 Accompagnement activé pour cette suite",
+    );
+  });
+}
+
+function fillContextPanel({ showContexts, contexts }, set, index) {
+  const isOpen = contextPanel.index === index;
+  showContexts.classList.toggle("p", isOpen);
+  showContexts.addEventListener("click", () => {
+    contextPanel.index = isOpen ? null : index;
+    redrawList();
+  });
+  if (!isOpen) {
+    contexts.remove();
+    return;
+  }
+  fillContexts(contexts, set.ctx || [], (chosen, isAdded) => {
+    set.ctx = chosen;
+    if (isAdded) shareContexts(set);
+    saveAndRedraw();
+  });
+}
+
+async function removeSet(index) {
+  const { name } = getSets()[index];
+  const isConfirmed = await confirmAction(
+    `Supprimer la suite « ${name} » ? Les morceaux ne sont pas supprimés.`,
+  );
+  if (!isConfirmed) return;
+  getSets().splice(index, 1);
+  foldAll();
+  saveAndRedraw();
+}
+
+function fillFooter({ number, isVisible }, set) {
+  number.value = set.num || "";
+  number.addEventListener("change", () => {
+    const value = Math.floor(Number(number.value));
+    if (value > 0) set.num = value;
+    else delete set.num;
+    saveAndRedraw();
+  });
+  isVisible.checked = !set.priv;
+  isVisible.addEventListener("change", () => {
+    if (isVisible.checked) delete set.priv;
+    else set.priv = 1;
+    saveAndRedraw();
+    toast(set.priv ? "🔒 Suite privée" : "🌍 Visible", set.name || "");
+  });
+}

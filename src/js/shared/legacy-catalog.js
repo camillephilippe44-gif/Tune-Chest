@@ -1,6 +1,6 @@
 /** Pont vers l'ancien code : filtres et carte ouverte du catalogue (js/legacy/06-enseignement.js). */
 /* global S, doSearch, shPoolT, shPoolC, SGS, bdSong */
-/* global F:writable, open:writable, tab:writable, sq:writable, draft:writable */
+/* global F:writable, open:writable, tab:writable, sq:writable */
 import { goToTab, openTab } from "./legacy.js";
 
 const WIDE_LAYOUT_WIDTH = 1100;
@@ -35,8 +35,7 @@ export function searchToAdd(title) {
 
 /** Commence une suite avec ces morceaux. */
 export function startSet(tuneIds) {
-  draft = { name: "", ids: tuneIds, ctx: [], q: "", fr: "", fk: "" };
-  openTab("sets");
+  window.startSet(tuneIds);
 }
 
 /** Morceau d'une setlist partagée, ou chanson : ce qui n'est pas dans Mes morceaux. */

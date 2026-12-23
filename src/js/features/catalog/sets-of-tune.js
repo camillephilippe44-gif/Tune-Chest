@@ -1,5 +1,5 @@
 /** Suites où se trouve le morceau, et ajout du morceau à une suite. */
-import { addTuneContexts, getSets, notify, openSetPreview, saveData } from "../../shared/legacy.js";
+import { addTuneContexts, getSets, notify, openSet, saveData } from "../../shared/legacy.js";
 import { getSetCategoryLabel } from "../../shared/legacy-tune.js";
 import { addOptions } from "../../shared/dom.js";
 import { closePanel } from "./card-state.js";
@@ -39,7 +39,7 @@ function createSetButton(set, index) {
     number.remove();
   }
   name.textContent = set.name;
-  button.addEventListener("click", () => openSetPreview(index));
+  button.addEventListener("click", () => openSet(index));
   return button;
 }
 

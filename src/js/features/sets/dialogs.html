@@ -1,0 +1,63 @@
+<!-- Suites d'un autre profil, export. notr : texte jamais traduit. -->
+<template id="profile-copy">
+  <div class="overlay sheet-backdrop sets-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>👥 Suites d’un autre profil</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut" data-ref="help"></p>
+      <div class="row"><select aria-label="Profil" data-ref="profiles"></select></div>
+      <div data-ref="sets"></div>
+    </div>
+  </div>
+</template>
+
+<template id="profile-set">
+  <div class="card profile-set" data-ref="card">
+    <div class="profile-set-body">
+      <b class="notr" data-ref="name"></b>
+      <div class="mut notr" data-ref="titles"></div>
+    </div>
+    <button class="p" data-ref="copy">Copier</button>
+  </div>
+</template>
+
+<template id="export">
+  <div class="card">
+    <b>📤 Exporter</b>
+    <div class="row">
+      <select aria-label="Contenu" data-ref="scope">
+        <option value="all">Tout le catalogue</option>
+        <option value="sets">Toutes les suites</option>
+        <option value="some">Certaines suites…</option>
+      </select>
+      <select aria-label="Format" data-ref="format">
+        <option value="json">Sauvegarde (.json)</option>
+        <option value="abc">Fichier ABC (.txt)</option>
+        <option value="list">Liste lisible (.txt)</option>
+      </select>
+    </div>
+    <div data-ref="sets"></div>
+    <label class="mut export-choice" data-ref="keysRow">
+      <input type="checkbox" data-ref="correctsKeys" />
+      &#32;Écrire ma tonalité corrigée dans l’ABC (change l’armure)
+    </label>
+    <p class="mut" data-ref="summary"></p>
+    <div class="row">
+      <button class="p" data-ref="save">💾 Enregistrer le fichier</button>
+      <button data-ref="copy">📋 Copier</button>
+    </div>
+    <textarea readonly rows="5" data-ref="text"></textarea>
+  </div>
+</template>
+
+<template id="export-set">
+  <label class="mut export-choice" data-ref="row">
+    <input type="checkbox" data-ref="check" />
+    &#32;
+    <span class="notr" data-ref="name"></span>
+    &#32;
+    <span class="tag" data-ref="category"></span>
+  </label>
+</template>

@@ -1,0 +1,113 @@
+<!-- Nouvelle suite ou modification : morceaux choisis, recherche, nom. notr : texte jamais traduit. -->
+<template id="editor">
+  <div class="card set-editor" data-ref="editor">
+    <b data-ref="title"></b>
+    <div class="mut">Répertoire (où tu la joues)</div>
+    <div class="row sets-contexts" data-ref="contexts"></div>
+    <div data-ref="tunes"></div>
+    <div class="row">
+      <input id="sq" placeholder="Chercher dans mes morceaux et The Session" data-ref="search" />
+    </div>
+    <div class="row">
+      <select aria-label="Rythme" data-ref="rhythm">
+        <option value="">Tous rythmes</option>
+      </select>
+      <select aria-label="Tonalité" data-ref="key">
+        <option value="">Toutes tonalités</option>
+      </select>
+    </div>
+    <div class="row" data-ref="regionRow">
+      <select aria-label="Style" data-ref="region">
+        <option value="">Tous styles</option>
+      </select>
+    </div>
+    <div data-ref="results">
+      <div data-ref="ownResults"></div>
+      <div data-ref="sessionResults"></div>
+      <div data-ref="discResults"></div>
+    </div>
+    <div class="row">
+      <input placeholder="Nom (facultatif : sinon titres séparés par /)" data-ref="name" />
+    </div>
+    <div class="row set-editor-details">
+      <label class="mut">
+        N° de la suite
+        <input
+          class="set-number-field"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          max="999"
+          data-ref="number"
+        />
+      </label>
+      <label
+        class="mut set-editor-visible"
+        title="Décoché : n’apparaît pas pour les autres musiciens"
+      >
+        <input type="checkbox" class="sw" data-ref="isVisible" />
+        🌍 Visible
+      </label>
+    </div>
+    <div class="row">
+      <button class="p" data-ref="save">Enregistrer la suite</button>
+      <button data-ref="cancel">Annuler</button>
+      <button data-ref="close">Fermer</button>
+    </div>
+  </div>
+</template>
+
+<template id="draft-title"><h3 data-ref="title"></h3></template>
+
+<template id="draft-tune">
+  <div class="mut" data-ref="row">
+    <span class="notr" data-ref="title"></span>
+    &#32;
+    <button aria-label="Monter" data-ref="up">↑</button>
+    <button aria-label="Descendre" data-ref="down">↓</button>
+    <button aria-label="Retirer" data-ref="remove">✕</button>
+  </div>
+</template>
+
+<template id="results-title">
+  <div class="sh results-title" data-ref="header">
+    <span data-ref="label"></span>
+    <span class="cnt" data-ref="count"></span>
+    <span class="mut results-hint" data-ref="hint"></span>
+  </div>
+</template>
+
+<template id="found-tune">
+  <div class="card found-tune" data-ref="card">
+    <div class="found-tune-main">
+      <button class="p tg found-tune-play" data-l="▶" aria-label="Écouter" data-ref="play">
+        ▶
+      </button>
+      <div class="found-tune-body">
+        <b class="notr" data-ref="title"></b>
+        <span class="found-tune-sets" data-ref="sets">
+          <span>📑</span>
+          <sup data-ref="setCount"></sup>
+        </span>
+        <br />
+        <span class="mut found-tune-meta" data-ref="meta"></span>
+      </div>
+      <button class="found-tune-preview" title="Voir la partition" data-ref="preview"></button>
+      <button class="p found-tune-add" data-ref="add">＋ Ajouter</button>
+    </div>
+    <div class="row found-tune-versions" data-ref="versionRow">
+      <select aria-label="Version" data-ref="version"></select>
+    </div>
+    <div class="score found-tune-score" data-ref="score"></div>
+  </div>
+</template>
+
+<template id="disc">
+  <button class="disc-result" data-ref="button">
+    <span data-ref="icon"></span>
+    &#32;
+    <b class="notr" data-ref="name"></b>
+    &#32;
+    <span class="mut" data-ref="detail"></span>
+  </button>
+</template>
