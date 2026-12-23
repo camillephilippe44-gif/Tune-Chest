@@ -1,5 +1,5 @@
 /** Messages et blocages : lecture et changements sur le serveur. */
-import { getMyId, requestServer } from "../../shared/legacy.js";
+import { getMyId, requestServer } from "../../bridges/common.js";
 
 const MESSAGES = "/rest/v1/messages";
 const SHARES = "/rest/v1/shares";

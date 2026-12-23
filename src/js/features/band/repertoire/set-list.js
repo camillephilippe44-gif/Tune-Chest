@@ -1,8 +1,8 @@
 /** Liste des sets du groupe. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
-import { saveData, scrollToTop } from "../../../shared/legacy.js";
-import { openFreeSheet } from "../../../shared/legacy-band.js";
-import { categoryLabel, rhythmColor } from "../../../shared/legacy-setlists.js";
+import { saveData, scrollToTop } from "../../../bridges/common.js";
+import { openFreeSheet } from "../../../bridges/band.js";
+import { categoryLabel, rhythmColor } from "../../../bridges/setlists.js";
 import { moveToBin, SET } from "../bin.js";
 import { updateView } from "../store.js";
 import { createMessage, render } from "../templates.js";

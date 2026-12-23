@@ -1,6 +1,6 @@
 /** Suites où se trouve le morceau, et ajout du morceau à une suite. */
-import { addTuneContexts, getSets, notify, openSet, saveData } from "../../shared/legacy.js";
-import { getSetCategoryLabel } from "../../shared/legacy-tune.js";
+import { addTuneContexts, getSets, notify, openSet, saveData } from "../../bridges/common.js";
+import { getSetCategoryLabel } from "../../bridges/tune.js";
 import { addOptions } from "../../shared/dom.js";
 import { closePanel } from "./card-state.js";
 import { redrawList } from "./redraw.js";

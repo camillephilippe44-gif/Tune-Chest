@@ -1,5 +1,5 @@
 /** Dessine la partition en cours d'écriture et relit ses notes. */
-import { drawAbc, getTabInstrument, getTablatureOptions } from "../../../shared/legacy-scores.js";
+import { drawAbc, getTabInstrument, getTablatureOptions } from "../../../bridges/scores.js";
 import { last } from "../../../shared/lists.js";
 import { createLengthReader } from "../../../shared/music/score-bars.js";
 import { hasWrittenChords } from "../../../shared/music/written-chords.js";

@@ -1,10 +1,10 @@
 /** Morceaux du répertoire du groupe. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
-import { normalizeTitle, playTunes } from "../../../shared/legacy.js";
-import { copyToOwnTunes, editTuneGrid, viewTuneGrid } from "../../../shared/legacy-band.js";
-import { openFullScore } from "../../../shared/legacy-sharing.js";
-import { isGridFilled } from "../../../shared/legacy-songs.js";
-import { getRhythmColor, togglePlayback } from "../../../shared/legacy-tune.js";
+import { normalizeTitle, playTunes } from "../../../bridges/common.js";
+import { copyToOwnTunes, editTuneGrid, viewTuneGrid } from "../../../bridges/band.js";
+import { openFullScore } from "../../../bridges/sharing.js";
+import { isGridFilled } from "../../../bridges/songs.js";
+import { getRhythmColor, togglePlayback } from "../../../bridges/tune.js";
 import { removeWrittenChords } from "../../../shared/music/written-chords.js";
 import { moveToBin, TUNE } from "../bin.js";
 import { createMessage, render } from "../templates.js";

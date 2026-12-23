@@ -1,6 +1,6 @@
 /** Membres d'un groupe partagé, gardés sur l'appareil pour s'afficher aussi hors ligne. */
-import { requestServer } from "../../shared/legacy.js";
-import { getMyPseudo } from "../../shared/legacy-sharing.js";
+import { requestServer } from "../../bridges/common.js";
+import { getMyPseudo } from "../../bridges/sharing.js";
 import { readSetting, writeSetting } from "../../shared/storage.js";
 
 const MEMBERS_KEY = "tc_bdm";

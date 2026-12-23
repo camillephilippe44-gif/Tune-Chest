@@ -1,5 +1,5 @@
 /** Boutons d'action du morceau ouvert : Versions, Éditeur, Modifier, Grille… */
-import { displayTitle, stopPlayback, toast } from "../../shared/legacy.js";
+import { displayTitle, stopPlayback, toast } from "../../bridges/common.js";
 import {
   countVersionUpdates,
   editScore,
@@ -10,13 +10,13 @@ import {
   openTuneGrid,
   printTune,
   toggleAnnotation,
-} from "../../shared/legacy-tune.js";
+} from "../../bridges/tune.js";
 import { isSectionOpen, openSections, toggleSection } from "./card-state.js";
 import { toggleLearning } from "./learning.js";
 import { askToRemove } from "./remove-tune.js";
 import { redrawList } from "./redraw.js";
 import { render } from "./templates.js";
-import { shareTune } from "../../shared/legacy-sharing.js";
+import { shareTune } from "../../bridges/sharing.js";
 
 const SCROLL_DELAY = 60;
 

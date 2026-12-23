@@ -4,7 +4,7 @@
  * `received` : `{ tunes, sets, sl | setlists, songs, kelly, from, onImported }`.
  * `from` : pseudo de l'expéditeur. `onImported` : appelé à la fin, à la place du message habituel.
  */
-import { refreshNavigation, saveData } from "../../shared/legacy.js";
+import { refreshNavigation, saveData } from "../../bridges/common.js";
 import { askConflicts } from "./conflict-dialog.js";
 import { importSets } from "./sets.js";
 import { importCeilidhPrograms, importSetlists, importSongs } from "./setlists.js";

@@ -22,10 +22,7 @@ export function findTopWindow() {
   );
 }
 
-/** Une fenêtre couvre tout l'écran. Celles de l'ancien code l'écrivent dans leur style. */
+/** Une fenêtre couvre tout l'écran. */
 function isOpenWindow(element) {
-  const style = element.getAttribute("style") || "";
-  const isOldWindow = /position:\s*fixed/.test(style) && /inset:\s*0/.test(style);
-  const isWindow = element.classList.contains("overlay") || isOldWindow;
-  return isWindow && element.getClientRects().length > 0;
+  return element.classList.contains("overlay") && element.getClientRects().length > 0;
 }

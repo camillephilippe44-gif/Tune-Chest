@@ -1,5 +1,5 @@
 /** Programme en grand, pour le suivre pendant la soirée. */
-import { displayTitle, findTune } from "../../shared/legacy.js";
+import { displayTitle, findTune } from "../../bridges/common.js";
 import { render } from "./templates.js";
 
 export function openFullScreen({ name, sets }) {

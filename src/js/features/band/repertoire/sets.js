@@ -5,8 +5,8 @@
  * Un morceau d'un set : `{ id, tid: morceau du répertoire, ti: titre, key, rh }`.
  */
 import { createRandomId } from "../../../shared/ids.js";
-import { copyTuneForSharing, getMyPseudo } from "../../../shared/legacy-sharing.js";
-import { normalizeTitle, translate } from "../../../shared/legacy.js";
+import { copyTuneForSharing, getMyPseudo } from "../../../bridges/sharing.js";
+import { normalizeTitle, translate } from "../../../bridges/common.js";
 import { joinKeys, shortenKeys } from "./keys.js";
 
 export const UNKNOWN = "?";

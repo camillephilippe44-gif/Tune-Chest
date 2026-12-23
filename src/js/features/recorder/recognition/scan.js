@@ -2,9 +2,9 @@
  * Reconnaissance des morceaux d'une session, en tâche de fond et un enregistrement à la fois.
  * L'avancement est gardé : elle reprend où elle en était après une fermeture de l'appli.
  */
-import { findTunesInAudio, isDatabaseEmpty } from "../../../shared/legacy-recorder.js";
-import { loadMelodyPool } from "../../../shared/legacy-search.js";
-import { toast } from "../../../shared/legacy.js";
+import { findTunesInAudio, isDatabaseEmpty } from "../../../bridges/recorder.js";
+import { loadMelodyPool } from "../../../bridges/search.js";
+import { toast } from "../../../bridges/common.js";
 import { pause } from "../audio/pause.js";
 import { forgetDecodedAudio, readSamples, toAnalysisRate } from "../audio/samples.js";
 import { findRecording } from "../storage/recordings.js";

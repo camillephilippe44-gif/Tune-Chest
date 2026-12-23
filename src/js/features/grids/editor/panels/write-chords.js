@@ -1,5 +1,5 @@
 /** Écrire les accords de la grille au-dessus des notes : tout le morceau, une partie, ou la sélection. */
-import { confirmAction } from "../../../../shared/legacy.js";
+import { confirmAction } from "../../../../bridges/common.js";
 import { listIndexes } from "../../model/blocks.js";
 import { listParts } from "../../model/parts.js";
 import { render } from "../../templates.js";

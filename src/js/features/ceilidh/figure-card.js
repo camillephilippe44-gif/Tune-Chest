@@ -1,7 +1,7 @@
 /** Carte d'une figure : rythme, nombre de mesures, et morceaux qui la remplissent. */
 import { addOptions, setCssVariables } from "../../shared/dom.js";
-import { confirmAction, displayTitle, findTune, notify } from "../../shared/legacy.js";
-import { getRhythmColor } from "../../shared/legacy-tune.js";
+import { confirmAction, displayTitle, findTune, notify } from "../../bridges/common.js";
+import { getRhythmColor } from "../../bridges/tune.js";
 import { playFigures, playScores } from "./actions.js";
 import { RHYTHMS } from "./model/known-sets.js";
 import { countFilledBars, fillFigure, isCeilidhTune } from "./model/programs.js";

@@ -1,6 +1,6 @@
 /** Bases de morceaux : The Session, disques, fichiers ABC, recherche et ajout au catalogue. */
+import { provide } from "../../bridges/registry.js";
 import { openDatabase } from "../../shared/database.js";
-import { exposeToLegacy } from "../../shared/legacy.js";
 import { loadAlbums } from "./discs/albums.js";
 import { showDiscScreen } from "./discs/screen.js";
 import { forgetOrigin, openDiscs } from "./discs/state.js";
@@ -23,9 +23,9 @@ import { findSessionId, loadTunes } from "./tunes.js";
 import { openSessionVersions } from "./versions/session-versions.js";
 import { openDatabaseWindow } from "./window.js";
 
-exposeToLegacy({
-  // Pour les autres écrans, par les ponts js/shared/legacy-*.js.
-  Databases: {
+provide({
+  // Pour les autres écrans, par les ponts js/bridges/.
+  databases: {
     addRecord,
     createTuneList,
     describeDownloadError,
@@ -48,10 +48,9 @@ exposeToLegacy({
     showNeighbours,
     updateTunes,
   },
-  // Onglet « disco », par js/shared/legacy-screens.js
-  vDisco: showDiscScreen,
+  // Onglet « disco », par js/bridges/screens.js
+  showDiscScreen,
   // Sauvegardes automatiques, js/features/backup/
-  dbOpen: openDatabase,
 });
 
 // Toute l'appli est chargée : lire les bases, puis les mettre à jour si besoin.

@@ -1,6 +1,6 @@
 /** Un disque ouvert : ses pistes, leurs morceaux, et l'import. */
 import { setTextOrRemove } from "../../../shared/dom.js";
-import { displayTitle, notify, openTab, toast, toastWarning } from "../../../shared/legacy.js";
+import { displayTitle, notify, openTab, toast, toastWarning } from "../../../bridges/common.js";
 import { plural } from "../messages.js";
 import { createCardDrawer, drawScores } from "../results/list.js";
 import { render } from "../templates.js";

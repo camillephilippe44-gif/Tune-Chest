@@ -1,7 +1,7 @@
 /** Espace 👥 Groupe : choix du groupe, dernières nouvelles, et l'écran de l'onglet ouvert. */
 import { addOptions } from "../../shared/dom.js";
-import { getActiveTab, notify, saveData, showScreen } from "../../shared/legacy.js";
-import { fetchMyPseudo, getMyPseudo, syncSharedDocuments } from "../../shared/legacy-sharing.js";
+import { getActiveTab, notify, saveData, showScreen } from "../../bridges/common.js";
+import { fetchMyPseudo, getMyPseudo, syncSharedDocuments } from "../../bridges/sharing.js";
 import { createActivityLine, findLatestActivity } from "./activity.js";
 import { createAgenda } from "./agenda/agenda.js";
 import { emptyOldBin, restoreFromBin } from "./bin.js";

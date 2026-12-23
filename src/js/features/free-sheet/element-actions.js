@@ -1,6 +1,6 @@
 /** Ce qu'on fait à un élément de la feuille : ajouter, déplacer, dupliquer, supprimer. */
-import { toast } from "../../shared/legacy.js";
-import { findPosition, getInstrument, openChordEditor } from "../../shared/legacy-diagrams.js";
+import { toast } from "../../bridges/common.js";
+import { findPosition, getInstrument, openChordEditor } from "../../bridges/diagrams.js";
 import { createRandomId } from "../../shared/ids.js";
 import { last } from "../../shared/lists.js";
 import { BARS, copyElement, createElement, DIAGRAMS } from "./elements.js";

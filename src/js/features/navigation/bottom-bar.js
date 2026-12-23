@@ -1,6 +1,6 @@
 /** Barre du bas. */
 import { createIcon } from "../../shared/icons/icons.js";
-import { isTester } from "../../shared/legacy-roles.js";
+import { isTester } from "../../bridges/roles.js";
 import { getShownSpace, state } from "./state.js";
 import { listBar } from "./tabs.js";
 import { addCount, render } from "./templates.js";

@@ -1,7 +1,7 @@
 /** Fenêtre « ℹ️ Importer ses infos » : choisir ce qu'on reprend. */
 import { openDialog } from "../../../shared/dom.js";
-import { displayTitle, saveData, toast } from "../../../shared/legacy.js";
-import { getDifficultyName, getPopularityName } from "../../../shared/legacy-musicians.js";
+import { displayTitle, saveData, toast } from "../../../bridges/common.js";
+import { getDifficultyName, getPopularityName } from "../../../bridges/musicians.js";
 import { render } from "../templates.js";
 import { applyInfoChanges, listInfoChanges } from "./info-changes.js";
 

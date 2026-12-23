@@ -5,7 +5,7 @@ import { openEventEditor } from "./event-editor.js";
 import { describeNotes, findLatestNotes, TO_REVIEW } from "./notes.js";
 import { createPollCard } from "./poll-card.js";
 import { openPollEditor } from "./poll-editor.js";
-import { formatShortDay } from "../../../shared/legacy.js";
+import { formatShortDay } from "../../../bridges/common.js";
 import { updateView, view } from "../store.js";
 import { createMessage, render } from "../templates.js";
 

@@ -12,9 +12,9 @@ import {
   refreshNavigation,
   saveData,
   toast,
-} from "../../../shared/legacy.js";
-import { stopTranscription } from "../../../shared/legacy-search.js";
-import { parseTune, recomputeStats } from "../../../shared/legacy-tune.js";
+} from "../../../bridges/common.js";
+import { stopTranscription } from "../../../bridges/search.js";
+import { parseTune, recomputeStats } from "../../../bridges/tune.js";
 import { openScoreEditor } from "../editor/window.js";
 import html from "./draft.html";
 import { deleteDraft, readDraft } from "./storage.js";

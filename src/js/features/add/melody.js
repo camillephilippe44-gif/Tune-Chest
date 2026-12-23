@@ -1,5 +1,5 @@
 /** Notes tapées pour chercher un morceau : « D F# A d » (minuscules : octave du haut). */
-import { getPitches } from "../../shared/legacy-search.js";
+import { getPitches } from "../../bridges/search.js";
 
 export const SHARP = "#";
 export const ERASE = "⌫";

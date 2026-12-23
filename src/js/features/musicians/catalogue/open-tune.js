@@ -1,9 +1,9 @@
 /** Morceau déplié : partition entière, lecture, import, grilles, histoire. */
 import { setTextOrRemove } from "../../../shared/dom.js";
-import { getGrids } from "../../../shared/legacy.js";
-import { describeMusician } from "../../../shared/legacy-messages.js";
-import { isFilledGrid, openGridOf, playWrittenScore } from "../../../shared/legacy-musicians.js";
-import { hasGrid, renderPlayableScore, togglePlayback } from "../../../shared/legacy-tune.js";
+import { getGrids } from "../../../bridges/common.js";
+import { describeMusician } from "../../../bridges/messages.js";
+import { isFilledGrid, openGridOf, playWrittenScore } from "../../../bridges/musicians.js";
+import { hasGrid, renderPlayableScore, togglePlayback } from "../../../bridges/tune.js";
 import { importGrids } from "../importing/import-grids.js";
 import { importTunes } from "../importing/import-tunes.js";
 import { listInfoChanges } from "../importing/info-changes.js";

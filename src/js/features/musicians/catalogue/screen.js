@@ -7,14 +7,10 @@ import {
   getMyId,
   showScreen,
   stopPlayback,
-} from "../../../shared/legacy.js";
-import { loadProfiles } from "../../../shared/legacy-messages.js";
-import {
-  getInstruments,
-  getVersionName,
-  openConversation,
-} from "../../../shared/legacy-musicians.js";
-import { hasGrid } from "../../../shared/legacy-tune.js";
+} from "../../../bridges/common.js";
+import { loadProfiles } from "../../../bridges/messages.js";
+import { getInstruments, getVersionName, openConversation } from "../../../bridges/musicians.js";
+import { hasGrid } from "../../../bridges/tune.js";
 import { setTextOrRemove } from "../../../shared/dom.js";
 import { endVisit, startVisit, visit } from "../state.js";
 import { fetchCatalogue } from "../store.js";

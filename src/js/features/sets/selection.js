@@ -1,5 +1,5 @@
 /** « ☑ Sélectionner » : cocher plusieurs suites pour les partager ou les supprimer. */
-import { confirmAction, getActiveTab, getSets, saveData, toast } from "../../shared/legacy.js";
+import { confirmAction, getActiveTab, getSets, saveData, toast } from "../../bridges/common.js";
 import { foldAll, toggle } from "./card-state.js";
 import { redrawList, redrawScreen } from "./redraw.js";
 import { shareSets } from "./share.js";

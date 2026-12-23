@@ -1,5 +1,6 @@
 /** Chansons : paroles et accords, contenu des setlists, impression et mode Live. */
-import { exposeToLegacy, getSetlists, getSongs } from "../../shared/legacy.js";
+import { provide } from "../../bridges/registry.js";
+import { getSetlists, getSongs } from "../../bridges/common.js";
 import { createCapoControls } from "./chord-controls.js";
 import { openLyricsEditor } from "./editor/lyrics-editor.js";
 import { addSong, copyDetails, findSong, importSong, packSong, visitSong } from "./library.js";
@@ -23,42 +24,40 @@ import { openSongPicker } from "./song-picker.js";
 import { getShift } from "./transposition.js";
 import { openSongView } from "./view/song-view.js";
 
-exposeToLegacy({
-  // Onglet (js/shared/legacy-screens.js)
-  vSongs: showSongs,
+provide({
+  // Onglet (js/bridges/screens.js)
+  showSongsScreen: showSongs,
 
   // Chansons : Groupe, communauté, sauvegardes, synchro
-  SGS: getSongs,
-  sgBy: findSong,
-  sgView: openSongView,
-  sgInfo: openSongInfo,
-  sgPack: packSong,
-  sgImp: importSong,
-  sgTmp: visitSong,
-  slSongAdd: addSong,
-  lyP: copyDetails,
+  findSong,
+  openSongView,
+  openSongInfo,
+  packSong,
+  importSong,
+  visitSong,
+  addSong,
+  copySongDetails: copyDetails,
   createSongCard,
 
   // Grille d'une chanson (js/features/free-sheet/)
   createCapoControls,
   getSongShift: getShift,
-  sgOg: hasCellGrid,
-  zFrom: convertCellGrid,
+  hasCellGrid,
+  convertCellGrid,
 
-  // Contenu des setlists (js/shared/legacy-setlists.js)
-  SLS: getSetlists,
-  slLines: describeItems,
-  slCnt: countItems,
-  slInfo: describeEvent,
-  slText: writeAsText,
-  slCol: getItemColor,
-  slSet: findItemSet,
-  slSong: findItemSong,
-  slPack: packSetlist,
-  slUid: ensureUid,
-  slSongPick: openSongPicker,
-  lvEdit: openLyricsEditor,
+  // Contenu des setlists (js/bridges/setlists.js)
+  describeSetlistItems: describeItems,
+  countSetlistItems: countItems,
+  describeSetlistEvent: describeEvent,
+  writeSetlistAsText: writeAsText,
+  getSetlistItemColor: getItemColor,
+  findSetlistItemSet: findItemSet,
+  findSetlistItemSong: findItemSong,
+  packSetlist,
+  ensureUid,
+  openSongPicker,
+  openLyricsEditor,
   createSongButtons,
-  lvOpen: openLive,
+  openLive,
   rewindLive,
 });

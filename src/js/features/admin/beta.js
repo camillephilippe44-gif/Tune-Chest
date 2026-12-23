@@ -1,6 +1,6 @@
 /** Version de test (adresse en /beta/) : repère à l'écran, et passage d'une version à l'autre. */
 import { isTestVersion } from "../../shared/app-version.js";
-import { getVersionLabel, isAdministrator } from "../../shared/legacy.js";
+import { getVersionLabel, isAdministrator } from "../../bridges/common.js";
 import { render } from "./templates.js";
 
 const BETA_THEME_COLOR = "#4a2a73";

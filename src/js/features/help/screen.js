@@ -1,6 +1,6 @@
 /** Écran Aide : champ de recherche, thèmes, articles qui s'ouvrent et se referment. */
 import { loadTemplates } from "../../shared/dom.js";
-import { getScreenRoot, showScreen } from "../../shared/legacy.js";
+import { getScreenRoot, showScreen } from "../../bridges/common.js";
 import html from "./help.html";
 import { extractWords, rankArticles, splitMatches } from "./ranking.js";
 import { getVisibleSections } from "./topics.js";

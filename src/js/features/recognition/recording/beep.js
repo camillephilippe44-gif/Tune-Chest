@@ -1,5 +1,5 @@
 /** Bips du décompte. */
-import { getAudioContext } from "../../../shared/legacy-audio.js";
+import { getAudioContext } from "../../../bridges/audio.js";
 
 const LEVEL = 0.25;
 const SILENCE = 0.001;

@@ -10,8 +10,8 @@ import {
   normalizeTitle,
   showScreen,
   toast,
-} from "../../shared/legacy.js";
-import { loadProfiles } from "../../shared/legacy-messages.js";
+} from "../../bridges/common.js";
+import { loadProfiles } from "../../bridges/messages.js";
 import {
   areFriendsLoaded,
   canSeeCatalogue,
@@ -22,8 +22,8 @@ import {
   getInstruments,
   getLastName,
   loadFriends,
-} from "../../shared/legacy-musicians.js";
-import { isBannedByAdmin } from "../../shared/legacy-roles.js";
+} from "../../bridges/musicians.js";
+import { isBannedByAdmin } from "../../bridges/roles.js";
 import { mountLetterBar } from "./letter-bar.js";
 import { createMusicianRow } from "./musician-row.js";
 import { buildSections, sortByPseudo } from "./sections.js";

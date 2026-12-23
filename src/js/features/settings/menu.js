@@ -6,10 +6,10 @@ import {
   redrawTuneList,
   scrollToTop,
   getLanguage,
-} from "../../shared/legacy.js";
-import { getAccount, getKnownPseudo } from "../../shared/legacy-account.js";
-import { openDatabases } from "../../shared/legacy-search.js";
-import { STORAGE } from "../../shared/legacy-profiles.js";
+} from "../../bridges/common.js";
+import { getAccount, getKnownPseudo } from "../../bridges/account.js";
+import { openDatabases } from "../../bridges/search.js";
+import { STORAGE } from "../../bridges/profiles.js";
 import { openAccountDialog } from "./account-dialog.js";
 import { showChoices } from "./choices.js";
 import { openProfilesDialog } from "./profiles-dialog.js";
@@ -24,8 +24,6 @@ const find = (id) => document.getElementById(id);
 const menu = find("menu");
 
 export function mountMenu() {
-  // Dans <body>, le menu passe au-dessus de tous les écrans.
-  document.body.append(menu, find("stgbd"));
   find("gear").addEventListener("click", (event) => {
     event.stopPropagation();
     menu.hidden = !menu.hidden;

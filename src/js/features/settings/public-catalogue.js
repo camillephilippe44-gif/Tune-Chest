@@ -1,6 +1,6 @@
 /** Dans le compte : rendre son catalogue visible par les autres musiciens, ou le masquer. */
 import { addOptions } from "../../shared/dom.js";
-import { describeError, notify, toast } from "../../shared/legacy.js";
+import { describeError, notify, toast } from "../../bridges/common.js";
 import {
   checkPublication,
   getAccount,
@@ -9,13 +9,13 @@ import {
   sendPublication,
   setPublication,
   updateAccount,
-} from "../../shared/legacy-account.js";
+} from "../../bridges/account.js";
 import {
   findProfile,
   getCurrentProfileId,
   getProfileCatalogue,
   getProfiles,
-} from "../../shared/legacy-profiles.js";
+} from "../../bridges/profiles.js";
 import { describeTuneCounts } from "./public-counts.js";
 import { render } from "./templates.js";
 

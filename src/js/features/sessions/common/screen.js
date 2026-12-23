@@ -9,8 +9,8 @@ import {
   scrollToTop,
   showScreen,
   stopPlayback,
-} from "../../../shared/legacy.js";
-import { openConversation } from "../../../shared/legacy-musicians.js";
+} from "../../../bridges/common.js";
+import { openConversation } from "../../../bridges/musicians.js";
 import { setTextOrRemove } from "../../../shared/dom.js";
 import { joinSession, leaveSession } from "../join.js";
 import { createOwnTuneFinder } from "../owned-tunes.js";

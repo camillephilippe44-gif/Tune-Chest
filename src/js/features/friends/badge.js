@@ -1,5 +1,5 @@
 /** Bouton 👥 du haut : visible seulement s'il y a des demandes d'amis en attente. */
-import { isSignedIn } from "../../shared/legacy.js";
+import { isSignedIn } from "../../bridges/common.js";
 import { getReceivedRequests } from "./store.js";
 import { render } from "./templates.js";
 

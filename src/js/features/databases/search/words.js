@@ -1,6 +1,6 @@
 /** Comparaison des titres, avec les règles de tout le reste de l'appli. */
-import { splitWords } from "../../../shared/legacy-search.js";
-import { normalizeTitle } from "../../../shared/legacy.js";
+import { splitWords } from "../../../bridges/search.js";
+import { normalizeTitle } from "../../../bridges/common.js";
 
 export { normalizeTitle, splitWords };
 

@@ -1,5 +1,5 @@
 /** « Je l'ai appris » : le morceau passe dans Mes morceaux, avec son nouveau niveau. */
-import { notify } from "../../shared/legacy.js";
+import { notify } from "../../bridges/common.js";
 import { closePanel, isPanelOpen, togglePanel } from "./card-state.js";
 import { getLevelLabel } from "./labels.js";
 import { redrawList, saveAndRedraw } from "./redraw.js";

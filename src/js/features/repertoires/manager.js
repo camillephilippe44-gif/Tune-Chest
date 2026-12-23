@@ -8,8 +8,8 @@ import {
   normalizeTitle,
   saveData,
   notify,
-} from "../../shared/legacy.js";
-import { renameFilteredContext, showSets } from "../../shared/legacy-sets.js";
+} from "../../bridges/common.js";
+import { renameFilteredContext, showSets } from "../../bridges/sets.js";
 import { addRepertoire, isKnownRepertoire, listRepertoires } from "../../shared/repertoires.js";
 import { countContent, replaceName } from "./model.js";
 import { showRepertoires } from "./screen.js";

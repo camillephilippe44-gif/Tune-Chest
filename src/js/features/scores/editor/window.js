@@ -1,12 +1,14 @@
 /** Fenêtre de l'éditeur de partition. */
-import { confirmAction, findTune, notify, saveData, stopPlayback } from "../../../shared/legacy.js";
-import { redrawTunes } from "../../../shared/legacy-scores.js";
-import { deleteDraft, saveDraft } from "../draft/storage.js";
 import {
-  isTablatureOnly,
-  recomputeStats,
-  toggleEditorAnnotation,
-} from "../../../shared/legacy-tune.js";
+  confirmAction,
+  findTune,
+  notify,
+  saveData,
+  stopPlayback,
+} from "../../../bridges/common.js";
+import { redrawTunes } from "../../../bridges/scores.js";
+import { deleteDraft, saveDraft } from "../draft/storage.js";
+import { isTablatureOnly, recomputeStats, toggleEditorAnnotation } from "../../../bridges/tune.js";
 import { readSettingText } from "../../../shared/storage.js";
 import { hasNotes } from "./abc/lines.js";
 import { findNoteIndex, selectNote } from "./abc/score.js";

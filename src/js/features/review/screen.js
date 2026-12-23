@@ -1,5 +1,5 @@
 /** Écran « Séance du jour ». */
-import { openTuneCard } from "../../shared/legacy-catalog.js";
+import { openTuneCard } from "../../bridges/catalog.js";
 import {
   displayTitle,
   levelSymbol,
@@ -7,7 +7,7 @@ import {
   showScreen,
   stopPlayback,
   toast,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 import { DAY_MS, explainReview } from "./schedule.js";
 import {
   getDoneIds,

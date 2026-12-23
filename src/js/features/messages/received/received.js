@@ -6,8 +6,8 @@ import {
   isSignedIn,
   notify,
   openAccount,
-} from "../../../shared/legacy.js";
-import { getKnownPseudo } from "../../../shared/legacy-account.js";
+} from "../../../bridges/common.js";
+import { getKnownPseudo } from "../../../bridges/account.js";
 import {
   describeInvitation,
   describeMusician,
@@ -16,8 +16,8 @@ import {
   joinSharing,
   listInvitations,
   refuseInvitation,
-} from "../../../shared/legacy-messages.js";
-import { getCurrentProfile } from "../../../shared/legacy-profiles.js";
+} from "../../../bridges/messages.js";
+import { getCurrentProfile } from "../../../bridges/profiles.js";
 import { checkInbox, getReceivedShares } from "../inbox.js";
 import { deleteShare, fetchSharePayload } from "../store.js";
 import { render } from "../templates.js";

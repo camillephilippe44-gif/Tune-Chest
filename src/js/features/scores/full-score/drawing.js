@@ -1,11 +1,11 @@
 /** Dessine la partition en plein écran, selon les réglages. */
-import { displayTitle } from "../../../shared/legacy.js";
+import { displayTitle } from "../../../bridges/common.js";
 import {
   addButtonNumbers,
   drawAbc,
   getShownAbc,
   getTablatureOptions,
-} from "../../../shared/legacy-scores.js";
+} from "../../../bridges/scores.js";
 import { setBarsPerLine } from "../bars-per-line.js";
 
 const LINE_SPACES = { s: 28, n: 45, a: 75 };

@@ -1,6 +1,6 @@
 /** Fenêtre « Qui es-tu ? » : nom, prénom et pseudo, demandés après la première connexion. */
-import { describeError, toast } from "../../shared/legacy.js";
-import { getAccount, loadPseudo, savePseudo, updateAccount } from "../../shared/legacy-account.js";
+import { describeError, toast } from "../../bridges/common.js";
+import { getAccount, loadPseudo, savePseudo, updateAccount } from "../../bridges/account.js";
 import { cleanName, joinName, loadIdentity, saveAutomaticPseudo, saveName } from "./members.js";
 import { render } from "./templates.js";
 

@@ -1,6 +1,6 @@
 /** Commence à partager une setlist, un programme, un groupe ou un cours. */
-import { isSignedIn, notify, openAccount, saveData } from "../../shared/legacy.js";
-import { loadPseudo } from "../../shared/legacy-account.js";
+import { isSignedIn, notify, openAccount, saveData } from "../../bridges/common.js";
+import { loadPseudo } from "../../bridges/account.js";
 import { copyData } from "../../shared/lists.js";
 import { readContent } from "./content.js";
 import { BAND, CEILIDH, COURSE, getKind, getServerTitle } from "./kinds.js";

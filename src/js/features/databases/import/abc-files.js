@@ -1,6 +1,6 @@
 /** Ajoute une base de morceaux depuis des fichiers ABC, ou l'archive .zip de Norbeck. */
-import { parseAbc } from "../../../shared/legacy-search.js";
-import { normalizeTitle } from "../../../shared/legacy.js";
+import { parseAbc } from "../../../bridges/search.js";
+import { normalizeTitle } from "../../../bridges/common.js";
 import { replaceTunes } from "../tunes.js";
 import { unzipTexts } from "./unzip.js";
 

@@ -1,6 +1,6 @@
 /** Remplacement des émojis dans la page, sans toucher aux textes écrits par les musiciens. */
 import { createIcon } from "../../shared/icons/icons.js";
-import { translate } from "../../shared/legacy.js";
+import { translate } from "../../bridges/common.js";
 import { EMOJIS, ICONS } from "./emojis.js";
 
 /** Dessins, champs, partitions, paroles et messages gardent leurs émojis. */

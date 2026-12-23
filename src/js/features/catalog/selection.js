@@ -7,9 +7,9 @@ import {
   levelSymbol,
   notify,
   stopPlayback,
-} from "../../shared/legacy.js";
-import { startSet } from "../../shared/legacy-catalog.js";
-import { getRhythmColor } from "../../shared/legacy-tune.js";
+} from "../../bridges/common.js";
+import { startSet } from "../../bridges/catalog.js";
+import { getRhythmColor } from "../../bridges/tune.js";
 import { toggle } from "./card-state.js";
 import { redrawList } from "./redraw.js";
 import { openSelectionDialog } from "./selection-dialog.js";

@@ -1,8 +1,8 @@
 /** Onglet « Ajouter un morceau » : recherche dans les bases, création, imports. */
-import { exposeToLegacy } from "../../shared/legacy.js";
+import { provide } from "../../bridges/registry.js";
 import { showAddScreen } from "./screen.js";
 
-exposeToLegacy({
-  // Appelé par js/shared/legacy-screens.js : onglet « add ».
-  vAdd: showAddScreen,
+provide({
+  // Appelé par js/bridges/screens.js : onglet « add ».
+  showAddScreen,
 });

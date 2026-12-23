@@ -1,12 +1,12 @@
 /** Partager une chanson : l'envoyer à un musicien, ou la montrer sur sa page de musicien. */
 import { openDialog } from "../../shared/dom.js";
-import { getActiveTab, openAccount, saveData, toast } from "../../shared/legacy.js";
+import { getActiveTab, openAccount, saveData, toast } from "../../bridges/common.js";
 import {
   isCataloguePublic,
   isSignedInToShare,
   publishSoon,
   sendToMusician,
-} from "../../shared/legacy-songs.js";
+} from "../../bridges/songs.js";
 import { isOwnSong, packSong } from "./library.js";
 import { showSongs } from "./screen.js";
 import { render } from "./templates.js";

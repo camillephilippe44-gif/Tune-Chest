@@ -1,9 +1,9 @@
 /** Fenêtre « 📤 Partager ». */
 import { openDialog } from "../../shared/dom.js";
-import { listPublicGrids } from "../../shared/legacy-grids.js";
-import { getSetCategory } from "../../shared/legacy-setlists.js";
-import { sendToMusician } from "../../shared/legacy-songs.js";
-import { isSignedIn, openAccount } from "../../shared/legacy.js";
+import { listPublicGrids } from "../../bridges/grids.js";
+import { getSetCategory } from "../../bridges/setlists.js";
+import { sendToMusician } from "../../bridges/songs.js";
+import { isSignedIn, openAccount } from "../../bridges/common.js";
 import { shareText } from "../../shared/share-text.js";
 import { createShareContent, describeContent, listLighterContents } from "./content.js";
 import { createShareLink, encodeShare } from "./link-code.js";

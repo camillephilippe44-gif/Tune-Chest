@@ -1,13 +1,13 @@
 /** Réglages « Affichage », « Grilles et accords » et tablature. */
 import { areSymbolsShown, showSymbols } from "../../shared/chord-notation.js";
-import { toast } from "../../shared/legacy.js";
+import { toast } from "../../bridges/common.js";
 import {
   getGridSettings,
   getTablatureSettings,
   getTuneView,
   redrawScreen,
   setTuneView,
-} from "../../shared/legacy-settings.js";
+} from "../../bridges/settings.js";
 import { mountChoice } from "./choices.js";
 
 const YES = "1";

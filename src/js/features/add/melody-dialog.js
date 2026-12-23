@@ -1,8 +1,8 @@
 /** Fenêtre « Chercher par la mélodie » : retrouve un morceau à partir de quelques notes. */
-import { openTuneInCatalog } from "../../shared/legacy-catalog.js";
+import { openTuneInCatalog } from "../../bridges/catalog.js";
 import { addOptions, openDialog } from "../../shared/dom.js";
-import { displayTitle, findTune, playAbc, stopPlayback } from "../../shared/legacy.js";
-import { addDatabaseTune, compareMelody, loadMelodyPool } from "../../shared/legacy-search.js";
+import { displayTitle, findTune, playAbc, stopPlayback } from "../../bridges/common.js";
+import { addDatabaseTune, compareMelody, loadMelodyPool } from "../../bridges/search.js";
 import { ERASE, KEYBOARD_NOTES, readPitches, SHARP, typeNote } from "./melody.js";
 import { playNote } from "./note-sound.js";
 import { render } from "./templates.js";

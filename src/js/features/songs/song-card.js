@@ -1,7 +1,7 @@
 /** Carte d'une chanson et ses boutons : les mêmes dans Chansons, Live, setlists et Groupe. */
 import { setCssVariables } from "../../shared/dom.js";
-import { confirmAction, notify } from "../../shared/legacy.js";
-import { moveToBandTrash, openActionSheet, openSongGrid } from "../../shared/legacy-songs.js";
+import { confirmAction, notify } from "../../bridges/common.js";
+import { moveToBandTrash, openActionSheet, openSongGrid } from "../../bridges/songs.js";
 import { openLyricsEditor } from "./editor/lyrics-editor.js";
 import { copyToOwnSongs, deleteSong, describeSong, findBand, isOwnSong } from "./library.js";
 import { openPrintDialog } from "./print/print-dialog.js";

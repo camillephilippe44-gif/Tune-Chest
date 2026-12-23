@@ -1,5 +1,5 @@
 /** Fait entendre un accord, sauf pendant la lecture d'une grille. */
-import { isGridPlaying, playChord, releaseGridCursor } from "../../../shared/legacy-audio.js";
+import { isGridPlaying, playChord, releaseGridCursor } from "../../../bridges/audio.js";
 import { listChordNotes } from "../model/chord-notes.js";
 
 const DURATION = 0.45;

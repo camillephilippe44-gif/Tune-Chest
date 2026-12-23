@@ -2,8 +2,8 @@
  * Transforme les données de The Session en fiches (voir ../tunes.js). Calcul pur.
  * Les noms des champs ont changé plusieurs fois sur le site : tous sont acceptés.
  */
-import { displayTitle, normalizeTitle } from "../../../shared/legacy.js";
-import { normalizeKey } from "../../../shared/legacy-tune.js";
+import { displayTitle, normalizeTitle } from "../../../bridges/common.js";
+import { normalizeKey } from "../../../bridges/tune.js";
 import { THE_SESSION } from "../tunes.js";
 
 const MAX_OTHER_VERSIONS = 8;

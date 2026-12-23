@@ -6,8 +6,8 @@ import {
   openSong,
   saveData,
   toast,
-} from "../../../shared/legacy.js";
-import { prepareVisitedSong } from "../../../shared/legacy-musicians.js";
+} from "../../../bridges/common.js";
+import { prepareVisitedSong } from "../../../bridges/musicians.js";
 import { createNote, render } from "../templates.js";
 
 export function showSongs(container, { catalogue }) {

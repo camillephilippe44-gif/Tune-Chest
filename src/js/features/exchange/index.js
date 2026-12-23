@@ -1,16 +1,16 @@
 /** Échanges hors de l'appli : lien reçu, presse-papier, répertoire de groupe publié sur le web. */
-import { exposeToLegacy } from "../../shared/legacy.js";
+import { provide } from "../../bridges/registry.js";
 import { importFromText, openAddressLink } from "./links.js";
 import { drawSubscriptionCard } from "./subscription-card.js";
 import { checkForUpdate } from "./subscription.js";
 
 const STARTUP_DELAY_MS = 700;
 
-exposeToLegacy({
+provide({
   // Bouton 📥 (js/features/messages/)
-  impAny: importFromText,
+  importFromText,
   // Écran Répertoire de groupe (js/features/backup/)
-  vAbo: drawSubscriptionCard,
+  drawSubscriptionCard,
 });
 
 window.addEventListener("hashchange", openAddressLink);

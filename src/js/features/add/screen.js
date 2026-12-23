@@ -1,12 +1,12 @@
 /** Onglet Ajouter : recherche dans les bases, puis les autres façons d'ajouter. */
-import { refreshNavigation, showScreen } from "../../shared/legacy.js";
+import { refreshNavigation, showScreen } from "../../bridges/common.js";
 import {
   getSearchText,
   mountSearch,
   openNewGrid,
   setSearchText,
   startTranscription,
-} from "../../shared/legacy-search.js";
+} from "../../bridges/search.js";
 import { openMelodyDialog } from "./melody-dialog.js";
 import { openNewTuneDialog } from "./new-tune-dialog.js";
 import { mountPasteForm } from "./paste-form.js";

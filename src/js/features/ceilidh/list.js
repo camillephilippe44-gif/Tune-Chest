@@ -1,6 +1,6 @@
 /** Liste des programmes. */
 import { formatTimeAgo } from "../../shared/dates.js";
-import { confirmAction, notify, saveData, showScreen } from "../../shared/legacy.js";
+import { confirmAction, notify, saveData, showScreen } from "../../bridges/common.js";
 import {
   countCeilidhTunes,
   createProgram,

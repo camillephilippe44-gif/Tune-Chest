@@ -20,8 +20,26 @@ import * as esbuild from "esbuild";
 const CHANNELS = ["public", "beta"];
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = path.join(ROOT, "src");
-/** Programme, style, et petit script à part qui recharge une page pas à jour avant tout le reste. */
-const ENTRY_POINTS = ["js/main.js", "css/main.css", "js/features/fresh-page/index.js"];
+/**
+ * Programme, style, service worker, et deux petits scripts à part, exécutés avant tout le reste :
+ * page pas à jour à recharger, bords de l'écran.
+ */
+const ENTRY_POINTS = [
+  "js/main.js",
+  "css/main.css",
+  "js/features/fresh-page/index.js",
+  "js/features/screen-edges/index.js",
+  "sw.js",
+];
+
+/** Icônes propres à un canal : iOS garde l'ancienne en mémoire si le nom du fichier ne change pas. */
+const CHANNEL_ICONS = {
+  public: {},
+  beta: {
+    '<link rel="icon" href="icon-192-3.png"': '<link rel="icon" href="icon-b1-192.png"',
+    '"apple-touch-icon-3.png"': '"apple-touch-icon-b1.png"',
+  },
+};
 
 /** Le plus ancien Safari visé : esbuild n'écrit rien que cette version ne comprendrait pas. */
 const COMMON_OPTIONS = { target: "safari15", charset: "utf8", minify: true, sourcemap: true };
@@ -57,6 +75,7 @@ async function buildScripts(outputDir) {
     format: "iife",
     loader: {
       ".html": "text",
+      ".svg": "dataurl",
       ".worker.js": "text",
       ".worklet.js": "text",
       ".page.js": "text",
@@ -73,26 +92,33 @@ function readVersion() {
 }
 
 /** `APPV="…"` est aussi ce que lisent les applis déjà installées pour annoncer une nouvelle version. */
-function stampPage(outputDir) {
+function writePage(outputDir, channel) {
   const { code, label } = readVersion();
   const file = path.join(outputDir, "index.html");
-  const emptyMeta = '<meta name="app-version" content="">';
-  const page = fs.readFileSync(file, "utf8");
+  const emptyMeta = '<meta name="app-version" content="" />';
+  const page = compactPage(fs.readFileSync(file, "utf8"));
   if (!page.includes(emptyMeta)) throw new Error("Balise app-version introuvable dans index.html");
   const stamped = page
-    .replace(emptyMeta, `<meta name="app-version" content='APPV="${code}",APPL="${label}"'>`)
+    .replace(emptyMeta, `<meta name="app-version" content='APPV="${code}",APPL="${label}"' />`)
     .replace(/(<(?:script src|link rel="stylesheet" href)="(?!https?:)[^"?]+)"/g, `$1?v=${code}"`);
-  fs.writeFileSync(file, stamped);
+  const entries = Object.entries(CHANNEL_ICONS[channel]);
+  fs.writeFileSync(
+    file,
+    entries.reduce((text, [icon, ownIcon]) => text.replace(icon, ownIcon), stamped),
+  );
 }
+
+/** Les commentaires et les retours à la ligne entre deux balises ne servent qu'à la lisibilité. */
+const compactPage = (page) => page.replace(/<!-- [\s\S]*? -->/g, "").replace(/>\s*\n\s*</g, "><");
 
 async function main() {
   const { channel, outputDir } = parseArguments();
   prepareOutput(outputDir);
-  const built = ["js", "css", "data"].map((name) => path.join(SRC, name));
+  const built = ["js", "css", "data", "sw.js"].map((name) => path.join(SRC, name));
   fs.cpSync(SRC, outputDir, { recursive: true, filter: (file) => !built.includes(file) });
   fs.cpSync(path.join(ROOT, "channels", channel), outputDir, { recursive: true });
   await buildScripts(outputDir);
-  stampPage(outputDir);
+  writePage(outputDir, channel);
   console.log(`Canal ${channel} assemblé dans ${outputDir}`);
 }
 

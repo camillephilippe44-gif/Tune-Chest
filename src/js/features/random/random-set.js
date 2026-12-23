@@ -16,7 +16,7 @@ import {
   setTempo,
   stopPlayback,
   suggestSetName,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 import { drawReplacement, drawSet } from "./draw.js";
 import { render } from "./templates.js";
 

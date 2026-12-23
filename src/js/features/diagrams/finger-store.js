@@ -1,6 +1,6 @@
 /** Doigté à afficher : celui choisi par la personne, sinon celui du dictionnaire, sinon le plus naturel. */
-import { getData, getLanguage, saveData } from "../../shared/legacy.js";
-import { getKnownFingerings, writeFrets } from "../../shared/legacy-chords.js";
+import { getData, getLanguage, saveData } from "../../bridges/common.js";
+import { getKnownFingerings, writeFrets } from "../../bridges/chords.js";
 import { THUMB, guessFingering, parseFingering, reassignFinger } from "./fingering.js";
 
 const GUITAR_STRINGS = 6;

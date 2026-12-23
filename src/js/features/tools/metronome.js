@@ -1,5 +1,5 @@
 /** Moteur du métronome : programme les clics un peu à l'avance, pour un tempo exact. */
-import { preparePlayback } from "../../shared/legacy-audio.js";
+import { preparePlayback } from "../../bridges/audio.js";
 import { settings } from "./metronome-settings.js";
 import { createClicker } from "./metronome-sound.js";
 import { MUTED, STRONG } from "./tempo.js";

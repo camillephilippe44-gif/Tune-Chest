@@ -1,6 +1,7 @@
 /** Import de morceaux et de suites reçus (src/js/features/import/). */
 import assert from "node:assert/strict";
 import test, { beforeEach } from "node:test";
+import { provide } from "../../src/js/bridges/registry.js";
 import { describeImport } from "../../src/js/features/import/report.js";
 import { importSets } from "../../src/js/features/import/sets.js";
 import { findConflicts, importTunes } from "../../src/js/features/import/tunes.js";
@@ -8,15 +9,14 @@ import { getCatalogue, replaceCatalogue } from "../../src/js/services/catalogue.
 
 const catalogue = getCatalogue();
 
-// Ce que l'ancien code fournit d'habitude, en version simple.
-globalThis.window = globalThis;
-Object.assign(globalThis, {
-  gAll: (tune) => [tune.grid, ...(tune.galt || [])].filter((grid) => grid?.m),
-  gK: (grid) => JSON.stringify(grid.m),
-  gPut: (tune, [grid, ...others]) => Object.assign(tune, { grid, galt: others }),
-  autoCat: () => "reel",
-  slUid: (set) => (set.uid ||= "u-moi"),
-  ctxSync: () => {},
+// Ce que les autres écrans prêtent, en version simple.
+provide({
+  listGrids: (tune) => [tune.grid, ...(tune.galt || [])].filter((grid) => grid?.m),
+  getGridKey: (grid) => JSON.stringify(grid.m),
+  setGrids: (tune, [grid, ...others]) => Object.assign(tune, { grid, galt: others }),
+  guessSetCategory: () => "reel",
+  ensureUid: (set) => (set.uid ||= "u-moi"),
+  addTuneContexts: () => {},
 });
 
 const tune = (id, title, abc, extra = {}) => ({ id, title, key: "D", abc, ...extra });

@@ -8,7 +8,7 @@ import {
   renderPlayableScore,
   renderPreview,
   togglePlayback,
-} from "../../../shared/legacy-tune.js";
+} from "../../../bridges/tune.js";
 import {
   confirmAction,
   displayTitle,
@@ -21,7 +21,7 @@ import {
   saveData,
   stopPlayback,
   toast,
-} from "../../../shared/legacy.js";
+} from "../../../bridges/common.js";
 import { createMessage, plural } from "../messages.js";
 import { render } from "../templates.js";
 import { isOldFormat } from "../the-session/update.js";

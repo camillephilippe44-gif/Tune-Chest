@@ -2,7 +2,7 @@
  * Séance du jour, réglages et journal, enregistrés avec le catalogue (donc synchronisés) :
  * `rvs` séance `{ d: jour, ids, done }`, `rvc` réglages, `rvlog` journal, `rvt0` premier jour.
  */
-import { findTune, getData, getTunes, saveData } from "../../shared/legacy.js";
+import { findTune, getData, getTunes, saveData } from "../../bridges/common.js";
 import {
   answerReview,
   countDue,

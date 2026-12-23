@@ -1,5 +1,5 @@
 /** Administration, boîte à retours, journal d'erreurs, statistiques et version de test. */
-import { exposeToLegacy } from "../../shared/legacy.js";
+import { provide } from "../../bridges/registry.js";
 import { drawAdminMenu } from "./admin-menu.js";
 import { markBeta } from "./beta.js";
 import { sendErrors, startSendingErrors } from "./errors-queue.js";
@@ -8,12 +8,11 @@ import { startSendingFeedback } from "./feedback-queue.js";
 import { mountUsageSetting } from "./usage-setting.js";
 import { countScreen, startSendingUsage } from "./usage.js";
 
-// Anciens noms, utilisés par js/features/grids/ et js/features/diagrams/.
-exposeToLegacy({
-  admBox: drawAdminMenu,
-  errFlush: sendErrors,
-  fbOpen: openFeedbackForm,
-  useTick: countScreen,
+provide({
+  drawAdminMenu,
+  sendErrors,
+  openFeedbackForm,
+  countUse: countScreen,
 });
 
 markBeta();

@@ -1,7 +1,7 @@
 /** Choix d'un morceau par son nom : ceux du catalogue d'abord, puis ceux de The Session. */
 import { loadTemplates, openDialog } from "../../../shared/dom.js";
-import { loadMelodyPool } from "../../../shared/legacy-search.js";
-import { normalizeTitle } from "../../../shared/legacy.js";
+import { loadMelodyPool } from "../../../bridges/search.js";
+import { normalizeTitle } from "../../../bridges/common.js";
 import html from "./tune-picker.html";
 
 const render = loadTemplates(html);

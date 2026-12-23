@@ -9,8 +9,8 @@ import {
   saveData,
   toast,
   toastWarning,
-} from "../../shared/legacy.js";
-import { parseAbc, refreshSearch } from "../../shared/legacy-search.js";
+} from "../../bridges/common.js";
+import { parseAbc, refreshSearch } from "../../bridges/search.js";
 import { addOrComplete, findByTitle, getSignature } from "../../shared/catalog-tunes.js";
 import { mountLinkImport } from "./link-import.js";
 import { readScoreFile } from "./score-files/read.js";

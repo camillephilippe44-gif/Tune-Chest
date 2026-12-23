@@ -1,5 +1,5 @@
 /** Comparaison avec mes morceaux, par titre. */
-import { getTunes, normalizeTitle } from "../../../shared/legacy.js";
+import { getTunes, normalizeTitle } from "../../../bridges/common.js";
 
 /** Mes morceaux par titre simplifié ; un morceau connu passe avant le même « à apprendre ». */
 export function indexOwnTunes() {

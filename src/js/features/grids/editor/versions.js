@@ -1,6 +1,6 @@
 /** Versions de la grille : choisir, ranger, créer, supprimer. */
 import { copyData } from "../../../shared/lists.js";
-import { saveData } from "../../../shared/legacy.js";
+import { saveData } from "../../../bridges/common.js";
 import { openActionSheet } from "../action-sheet.js";
 import { deleteGrid } from "../delete-grid.js";
 import { createBlankGrid, readStructure } from "../model/structure.js";

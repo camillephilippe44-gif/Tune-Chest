@@ -1,6 +1,6 @@
 /** Envoi d'un programme : une suite par figure remplie. */
-import { notify } from "../../shared/legacy.js";
-import { openShareWindow } from "../../shared/legacy-sharing.js";
+import { notify } from "../../bridges/common.js";
+import { openShareWindow } from "../../bridges/sharing.js";
 import { listFigureTunes } from "./model/programs.js";
 
 export function shareProgram(program) {

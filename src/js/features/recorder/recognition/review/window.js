@@ -1,6 +1,6 @@
 /** Fenêtre de vérification des morceaux reconnus dans un enregistrement. */
 import { openDialog } from "../../../../shared/dom.js";
-import { parseAbc } from "../../../../shared/legacy-search.js";
+import { parseAbc } from "../../../../bridges/search.js";
 import {
   confirmAction,
   displayTitle,
@@ -8,7 +8,7 @@ import {
   notify,
   stopPlayback,
   toast,
-} from "../../../../shared/legacy.js";
+} from "../../../../bridges/common.js";
 import { createDetailsForm } from "../../details/details-form.js";
 import { nameWithTitles } from "../names.js";
 import { forgetScan, getScan } from "../scan-store.js";

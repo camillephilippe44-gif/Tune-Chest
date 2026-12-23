@@ -1,6 +1,6 @@
 /** Ce que les enregistrements ont appris d'un morceau, sur sa carte ouverte. */
 import { loadTemplates, setTextOrRemove } from "../../../shared/dom.js";
-import { openVersionEditor } from "../../../shared/legacy-recorder.js";
+import { openVersionEditor } from "../../../bridges/recorder.js";
 import {
   confirmAction,
   findTune,
@@ -8,7 +8,7 @@ import {
   redrawTuneList,
   renderScore,
   saveData,
-} from "../../../shared/legacy.js";
+} from "../../../bridges/common.js";
 import { removeWrittenChords } from "../../../shared/music/written-chords.js";
 import { describeDetails } from "../details/details-form.js";
 import { formatDuration } from "../format.js";

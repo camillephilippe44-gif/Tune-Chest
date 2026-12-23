@@ -1,7 +1,7 @@
 /** Recherche dans Mes morceaux, pour l'éditeur de suites. */
-import { getSets, getTunes, saveData, toast } from "../../shared/legacy.js";
-import { drawClickableScore } from "../../shared/legacy-sets.js";
-import { hasStyle, makeFavoriteVersion, matchesQuery } from "../../shared/legacy-tune.js";
+import { getSets, getTunes, saveData, toast } from "../../bridges/common.js";
+import { drawClickableScore } from "../../bridges/sets.js";
+import { hasStyle, makeFavoriteVersion, matchesQuery } from "../../bridges/tune.js";
 import { addTune, getDraft, hasTune } from "./draft.js";
 import { createFoundTune, createResultsTitle } from "./found-tune.js";
 import { muteChords } from "./playback.js";

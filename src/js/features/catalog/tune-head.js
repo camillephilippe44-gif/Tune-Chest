@@ -1,6 +1,6 @@
 /** En-tête d'une carte de morceau : lecture, titre, compositeur et détails. */
-import { displayTitle } from "../../shared/legacy.js";
-import { countFullGrids } from "../../shared/legacy-tune.js";
+import { displayTitle } from "../../bridges/common.js";
+import { countFullGrids } from "../../bridges/tune.js";
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
 import { LEVEL_SYMBOLS } from "./labels.js";
 import { render } from "./templates.js";

@@ -1,7 +1,7 @@
 /** Créer une suite avec des morceaux en commun, touchés dans l'ordre. */
-import { displayTitle } from "../../../shared/legacy.js";
-import { importTunes } from "../../../shared/legacy-sessions.js";
-import { copyTuneForSharing } from "../../../shared/legacy-sharing.js";
+import { displayTitle } from "../../../bridges/common.js";
+import { importTunes } from "../../../bridges/sessions.js";
+import { copyTuneForSharing } from "../../../bridges/sharing.js";
 import { common } from "../state.js";
 import { render } from "../templates.js";
 

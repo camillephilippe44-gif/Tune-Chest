@@ -1,6 +1,6 @@
 /** Synchro : échange les changements du catalogue avec les autres appareils du compte. */
-import { describeError, toast } from "../../shared/legacy.js";
-import { getAccount, updateAccount } from "../../shared/legacy-account.js";
+import { describeError, toast } from "../../bridges/common.js";
+import { getAccount, updateAccount } from "../../bridges/account.js";
 import { isSameData, mergeChanges } from "../../shared/merge.js";
 import { forgetDeletions, readBase, readDeletions, writeBase } from "./base.js";
 import { normalizeVersion, readContent, writeContent } from "./content.js";

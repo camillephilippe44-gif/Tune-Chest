@@ -2,10 +2,10 @@
  * Statistiques d'utilisation : un signal par jour et par appareil, avec le nombre d'ouvertures
  * de chaque écran. La personne peut les désactiver dans les réglages.
  */
-import { getLanguage, getSpace, getVersionCode } from "../../shared/legacy.js";
+import { getLanguage, getSpace, getVersionCode } from "../../bridges/common.js";
 import { isTestVersion } from "../../shared/app-version.js";
-import { getDeviceKind } from "../../shared/legacy-account.js";
-import { getDeviceId } from "../../shared/legacy-settings.js";
+import { getDeviceKind } from "../../bridges/account.js";
+import { getDeviceId } from "../../bridges/settings.js";
 import { readSetting, writeSetting } from "../../shared/storage.js";
 import { toDay } from "./days.js";
 import { isMissingFromServer, sendAnyway } from "./server.js";

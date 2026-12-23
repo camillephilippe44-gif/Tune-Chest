@@ -1,7 +1,7 @@
 /** Lecture de la partition dans l'éditeur ; sur une seule ligne, la partition suit la musique. */
-import { getTempo, setTempo } from "../../../shared/legacy.js";
-import { playFrom, preparePlayback, toPlaybackTime } from "../../../shared/legacy-scores.js";
-import { togglePlayback } from "../../../shared/legacy-tune.js";
+import { getTempo, setTempo } from "../../../bridges/common.js";
+import { playFrom, preparePlayback, toPlaybackTime } from "../../../bridges/scores.js";
+import { togglePlayback } from "../../../bridges/tune.js";
 
 const PLAYING = "■";
 /** Part du chemin parcourue à chaque image, pour un défilement doux. */

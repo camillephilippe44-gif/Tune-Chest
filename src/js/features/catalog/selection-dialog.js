@@ -1,6 +1,6 @@
 /** Fenêtre « Modifier … morceaux » : un même changement pour tous les morceaux choisis. */
 import { addOptions, openDialog } from "../../shared/dom.js";
-import { confirmAction, getData, listRhythms, notify, toast } from "../../shared/legacy.js";
+import { confirmAction, getData, listRhythms, notify, toast } from "../../bridges/common.js";
 import {
   DIFFICULTIES,
   LEVEL_NAMES,

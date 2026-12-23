@@ -1,14 +1,14 @@
 /** Carte d'un morceau dans le catalogue d'un musicien. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
-import { displayTitle, levelSymbol, playTunes, stopPlayback } from "../../../shared/legacy.js";
-import { describeMusician } from "../../../shared/legacy-messages.js";
+import { displayTitle, levelSymbol, playTunes, stopPlayback } from "../../../bridges/common.js";
+import { describeMusician } from "../../../bridges/messages.js";
 import {
   createValidatedBadge,
   getLevelName,
   getWrittenAbc,
   openGridOf,
-} from "../../../shared/legacy-musicians.js";
-import { getRhythmColor, hasGrid, togglePlayback } from "../../../shared/legacy-tune.js";
+} from "../../../bridges/musicians.js";
+import { getRhythmColor, hasGrid, togglePlayback } from "../../../bridges/tune.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { importTunes } from "../importing/import-tunes.js";
 import { visit } from "../state.js";

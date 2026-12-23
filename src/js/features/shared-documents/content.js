@@ -1,7 +1,7 @@
 /** Contenu d'un partage : ce qui part vers les autres membres, et ce qui en revient. */
-import { getSets, getSongs, getTunes, copySongDetails } from "../../shared/legacy.js";
-import { getPublicGrid } from "../../shared/legacy-grids.js";
-import { getSetCategory } from "../../shared/legacy-setlists.js";
+import { getSets, getSongs, getTunes, copySongDetails } from "../../bridges/common.js";
+import { getPublicGrid } from "../../bridges/grids.js";
+import { getSetCategory } from "../../bridges/setlists.js";
 import { copyData } from "../../shared/lists.js";
 import { getKind, SETLIST } from "./kinds.js";
 import { fillPool } from "./pool.js";

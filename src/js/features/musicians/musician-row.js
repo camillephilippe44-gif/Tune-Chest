@@ -1,14 +1,20 @@
 /** Une ligne de la liste : photo, pseudo, instruments, taille du catalogue et boutons. */
 import { setTextOrRemove } from "../../shared/dom.js";
 import { createAvatar } from "../../shared/avatar/avatar.js";
-import { getFullName, getLocale, getMyId, getSpace, isAdministrator } from "../../shared/legacy.js";
+import {
+  getFullName,
+  getLocale,
+  getMyId,
+  getSpace,
+  isAdministrator,
+} from "../../bridges/common.js";
 import {
   canSeeCatalogue,
   createFriendButtons,
   getInstruments,
   isOnline,
-} from "../../shared/legacy-musicians.js";
-import { isBannedByAdmin } from "../../shared/legacy-roles.js";
+} from "../../bridges/musicians.js";
+import { isBannedByAdmin } from "../../bridges/roles.js";
 import { createMemberButton } from "./space-member.js";
 import { render } from "./templates.js";
 

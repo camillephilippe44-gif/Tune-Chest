@@ -1,7 +1,7 @@
 /** Photo ronde d'un musicien ; à défaut, son initiale sur une couleur tirée de son pseudo. */
 import { loadTemplates, setCssVariables } from "../dom.js";
-import { getPhoto } from "../legacy-account.js";
-import { getRole } from "../legacy-roles.js";
+import { getPhoto } from "../../bridges/account.js";
+import { getRole } from "../../bridges/roles.js";
 import html from "./avatar.html";
 
 /** Taille de l'initiale par rapport à la photo. */

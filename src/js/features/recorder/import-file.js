@@ -2,7 +2,7 @@
  * Import d'un fichier audio (Fichiers, Google Drive, pièce jointe…) : il est rangé avec les
  * enregistrements et s'ouvre dans le même lecteur.
  */
-import { confirmAction, notify, toast } from "../../shared/legacy.js";
+import { confirmAction, notify, toast } from "../../bridges/common.js";
 import { decodeAudio } from "./audio/decode.js";
 import { formatDuration } from "./format.js";
 import { saveRecording } from "./storage/recordings.js";

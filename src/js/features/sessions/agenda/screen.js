@@ -1,6 +1,6 @@
 /** Agenda : sessions, concerts ou carte. */
 import { addOptions, selectValue } from "../../../shared/dom.js";
-import { describeError, isSignedIn, showScreen } from "../../../shared/legacy.js";
+import { describeError, isSignedIn, showScreen } from "../../../bridges/common.js";
 import { openSessionEditor } from "../page/editor.js";
 import { COUNTRIES, getDivision } from "../places.js";
 import { isActiveAnnouncement } from "../schedule.js";

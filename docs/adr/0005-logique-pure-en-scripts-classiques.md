@@ -1,6 +1,6 @@
 # ADR 0005 : Logique pure en scripts classiques testés, en attendant les modules ES
 
-- **Statut** : Proposée (21/12/2026, à valider par Camille et le développeur)
+- **Statut** : Terminée le 23/12/2026 (6.9 β54) : `core/` est en modules ES, remplacée par l'[ADR 0007](0007-code-lisible-et-compilation.md).
 - **Précise** : [ADR 0002](0002-modules-es-sans-build.md), point 3 (le « pont » `window`)
 - **Voir** : [MIGRATION-ARCHITECTURE.md](../MIGRATION-ARCHITECTURE.md) §3 (étape 5) et §4.3
 

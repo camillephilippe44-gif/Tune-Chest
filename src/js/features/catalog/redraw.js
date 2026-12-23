@@ -1,5 +1,5 @@
 /** Permet à chaque partie d'une carte de faire redessiner la liste, sans connaître celle-ci. */
-import { refreshNavigation, saveData } from "../../shared/legacy.js";
+import { refreshNavigation, saveData } from "../../bridges/common.js";
 
 const drawings = { list: () => {}, screen: () => {} };
 

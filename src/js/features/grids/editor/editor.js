@@ -2,7 +2,7 @@
  * Version de grille en cours d'écriture : ce qui est choisi, les changements et leur enregistrement.
  * Les parties de la fenêtre lisent l'éditeur et l'appellent ; `redraw` les redessine toutes.
  */
-import { notify, saveData, toast } from "../../../shared/legacy.js";
+import { notify, saveData, toast } from "../../../bridges/common.js";
 import { transposeChord } from "../../../shared/music/chord-names.js";
 import { MAX_CHORDS } from "../model/bar-text.js";
 import { createSelection, keepInside, listSelected, selectBar } from "../model/selection.js";

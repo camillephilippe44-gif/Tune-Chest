@@ -6,8 +6,8 @@ import {
   refreshNavigation,
   saveData,
   toast,
-} from "../../shared/legacy.js";
-import { downloadTheSession, loadTuneDatabases, parseAbc } from "../../shared/legacy-search.js";
+} from "../../bridges/common.js";
+import { downloadTheSession, loadTuneDatabases, parseAbc } from "../../bridges/search.js";
 import { getSheetCsvUrl, parseTuneLinks } from "./links.js";
 import { render } from "./templates.js";
 import { THE_SESSION } from "./thesession-tunes.js";

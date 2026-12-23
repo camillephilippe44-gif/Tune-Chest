@@ -1,7 +1,7 @@
 /** Ce qui attend la personne : messages non lus, morceaux reçus, invitations, demandes d'amis. */
-import { getActiveTab, getMyId, isSignedIn, refreshNavigation } from "../../shared/legacy.js";
-import { listInvitations } from "../../shared/legacy-messages.js";
-import { countReceivedRequests, loadFriends } from "../../shared/legacy-musicians.js";
+import { getActiveTab, getMyId, isSignedIn, refreshNavigation } from "../../bridges/common.js";
+import { listInvitations } from "../../bridges/messages.js";
+import { countReceivedRequests, loadFriends } from "../../bridges/musicians.js";
 import { fetchReceivedShares, fetchUnreadIds } from "./store.js";
 import { render } from "./templates.js";
 

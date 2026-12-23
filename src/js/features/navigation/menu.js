@@ -1,6 +1,6 @@
 /** Menu complet, qui monte du bas : espaces, puis tous les onglets de l'espace affiché. */
 import { createIcon } from "../../shared/icons/icons.js";
-import { isTester } from "../../shared/legacy-roles.js";
+import { isTester } from "../../bridges/roles.js";
 import { hasSeveralSpaces, listSpaces } from "./access.js";
 import { getShownSpace, state } from "./state.js";
 import { listMenu } from "./tabs.js";

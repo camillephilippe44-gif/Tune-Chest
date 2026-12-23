@@ -5,7 +5,7 @@ import {
   getTunes,
   showScreen,
   stopPlayback,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 import { mountBlindTest } from "./blind-test.js";
 import { mountKeyDie } from "./key-die.js";
 import { mountRandomSet } from "./random-set.js";

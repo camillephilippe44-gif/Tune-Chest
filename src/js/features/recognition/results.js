@@ -1,6 +1,6 @@
 /** Résultats de l'analyse : morceaux trouvés, puis partition écrite d'après les notes. */
-import { drawFoundTunes } from "../../shared/legacy-search.js";
-import { findTune, getTunes } from "../../shared/legacy.js";
+import { drawFoundTunes } from "../../bridges/search.js";
+import { findTune, getTunes } from "../../bridges/common.js";
 import { FEWEST_NOTES } from "./analysis.js";
 import { describeKey } from "./audio/key-estimate.js";
 import { describeShift } from "./shift.js";

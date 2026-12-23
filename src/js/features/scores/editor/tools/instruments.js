@@ -1,7 +1,7 @@
 /** Clavier de piano et manche : une touche ou une case par note. */
 import { setCssVariables } from "../../../../shared/dom.js";
-import { getLanguage } from "../../../../shared/legacy.js";
-import { getTabInstrument } from "../../../../shared/legacy-scores.js";
+import { getLanguage } from "../../../../bridges/common.js";
+import { getTabInstrument } from "../../../../bridges/scores.js";
 import { render } from "../templates.js";
 
 const OCTAVE = 12;

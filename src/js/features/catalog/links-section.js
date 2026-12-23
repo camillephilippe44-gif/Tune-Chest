@@ -6,8 +6,8 @@ import {
   notify,
   saveData,
   toast,
-} from "../../shared/legacy.js";
-import { createAttachments } from "../../shared/legacy-tune.js";
+} from "../../bridges/common.js";
+import { createAttachments } from "../../bridges/tune.js";
 import { readSettingText } from "../../shared/storage.js";
 import { fillFriendLinks } from "./friend-links.js";
 import { findLinkAuthors } from "./link-authors.js";

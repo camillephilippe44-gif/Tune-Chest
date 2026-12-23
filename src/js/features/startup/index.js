@@ -1,9 +1,9 @@
 /** Démarrage : dernier fichier chargé, il affiche le premier écran. */
-import { refreshAdminMenu } from "../../shared/legacy-account.js";
-import { setOpenTuneId } from "../../shared/legacy-catalog.js";
-import { applyMeters, showLanguage } from "../../shared/legacy-startup.js";
+import { refreshAdminMenu } from "../../bridges/account.js";
+import { setOpenTuneId } from "../../bridges/catalog.js";
+import { applyMeters, showLanguage } from "../../bridges/startup.js";
 import { countRenamedReels } from "../../services/catalogue.js";
-import { openTab, toast } from "../../shared/legacy.js";
+import { openTab, toast } from "../../bridges/common.js";
 import { restorePlace, savePlaceOnExit } from "./last-place.js";
 import { openTestAccess } from "./test-access.js";
 

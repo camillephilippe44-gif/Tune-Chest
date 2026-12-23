@@ -1,11 +1,11 @@
 /** Sauvegardes en ligne du compte : liste et restauration. */
-import { confirmAction, describeError, notify } from "../../shared/legacy.js";
+import { confirmAction, describeError, notify } from "../../bridges/common.js";
 import {
   fetchOnlineBackup,
   getBackupHash,
   listOnlineBackups,
   updateAccount,
-} from "../../shared/legacy-account.js";
+} from "../../bridges/account.js";
 import { formatDateTime } from "./dates.js";
 import { restoreFull } from "./restore.js";
 import { render } from "./templates.js";

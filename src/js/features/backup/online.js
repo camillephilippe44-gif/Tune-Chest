@@ -1,5 +1,5 @@
 /** Sauvegarde en ligne automatique : au démarrage, et quand on quitte l'appli avec un envoi prévu. */
-import { isBackupPlanned, uploadChanges } from "../../shared/legacy-account.js";
+import { isBackupPlanned, uploadChanges } from "../../bridges/account.js";
 
 const START_DELAY_MS = 15000;
 

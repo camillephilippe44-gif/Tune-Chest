@@ -1,9 +1,9 @@
 /** Débuts des morceaux d'une suite sur un seul écran. Toucher une partition la montre en entier. */
 import { setCssVariables } from "../../shared/dom.js";
-import { displayTitle, notify } from "../../shared/legacy.js";
-import { drawClickableScore, drawScore, followPlayback } from "../../shared/legacy-sets.js";
-import { togglePlayback } from "../../shared/legacy-tune.js";
-import { playTunes } from "../../shared/legacy.js";
+import { displayTitle, notify } from "../../bridges/common.js";
+import { drawClickableScore, drawScore, followPlayback } from "../../bridges/sets.js";
+import { togglePlayback } from "../../bridges/tune.js";
+import { playTunes } from "../../bridges/common.js";
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
 import { takeOpening } from "./abc-text.js";
 import { toggle } from "./card-state.js";

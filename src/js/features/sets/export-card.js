@@ -1,5 +1,5 @@
 /** Carte « 📤 Exporter » de l'écran Sauvegarde. */
-import { getSets, notify } from "../../shared/legacy.js";
+import { getSets, notify } from "../../bridges/common.js";
 import { saveTextFile } from "../../shared/save-file.js";
 import { getCategory, getCategoryLabel } from "./category.js";
 import { buildExport } from "./export.js";

@@ -1,7 +1,7 @@
 /** Aperçus des premières mesures, dessinés quand on approche d'eux en faisant défiler. */
 import { updateCssVariables } from "../../../shared/dom.js";
-import { getWrittenAbc } from "../../../shared/legacy-musicians.js";
-import { getOpeningBars, renderPreview } from "../../../shared/legacy-tune.js";
+import { getWrittenAbc } from "../../../bridges/musicians.js";
+import { getOpeningBars, renderPreview } from "../../../bridges/tune.js";
 
 const DRAW_DISTANCE = "300px";
 const MIN_HEIGHT = 20;

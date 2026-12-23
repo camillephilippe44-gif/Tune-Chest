@@ -1,6 +1,6 @@
 /** Boutons d'accords, communs aux panneaux. */
 import { SAME_CHORD, SILENCE } from "../../../../shared/chord-timing.js";
-import { notify } from "../../../../shared/legacy.js";
+import { notify } from "../../../../bridges/common.js";
 import { formatChord } from "../../../../shared/chord-notation.js";
 import { createRest } from "../../drawing/chord-label.js";
 import { findLastChord } from "../../model/bar-edits.js";

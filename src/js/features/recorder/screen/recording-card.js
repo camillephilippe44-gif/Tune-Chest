@@ -1,6 +1,6 @@
 /** Carte d'un enregistrement dans la liste, et ses boutons. */
 import { setTextOrRemove } from "../../../shared/dom.js";
-import { confirmAction, notify, saveData, toast } from "../../../shared/legacy.js";
+import { confirmAction, notify, saveData, toast } from "../../../bridges/common.js";
 import { describeDetails } from "../details/details-form.js";
 import { openEditDialog } from "../details/edit-dialog.js";
 import { formatDate, formatDuration, formatSize, isAac, isMp3 } from "../format.js";
@@ -26,7 +26,7 @@ const CONTROLS = "button, a, input, select, textarea";
 export function createRecordingCard(recording, redraw) {
   const { refs } = render("recording-card");
   const isSelected = getSelectedId() === recording.id;
-  refs.card.dataset.dc = recording.id; // Repère de l'ancien code : la carte ne saute pas à l'écran.
+  refs.card.dataset.dc = recording.id; // Repère de comfort/row-anchor.js : la carte ne saute pas à l'écran.
   refs.card.classList.toggle("selected", isSelected);
   refs.name.textContent = recording.name;
   refs.facts.textContent = describeFile(recording);

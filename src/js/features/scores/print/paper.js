@@ -1,5 +1,5 @@
 /** Partition telle qu'elle sera imprimée. */
-import { drawAbc } from "../../../shared/legacy-scores.js";
+import { drawAbc } from "../../../bridges/scores.js";
 import { setBarsPerLine } from "../bars-per-line.js";
 
 /** Espace entre les portées, en points. */

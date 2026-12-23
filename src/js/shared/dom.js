@@ -39,7 +39,7 @@ export function selectValue(select, value) {
   if ([...select.options].some((option) => option.value === wanted)) select.value = wanted;
 }
 
-/** Texte HTML d'un gabarit rempli, pour les écrans que l'ancien code dessine encore. */
+/** Texte HTML d'un gabarit rempli. */
 export function toHtml(content) {
   const holder = document.createElement("div");
   holder.append(content);

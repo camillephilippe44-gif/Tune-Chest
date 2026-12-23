@@ -1,6 +1,6 @@
 /** Partition d'un morceau trouvé par la reconnaissance : celle du catalogue, sinon celle de la base. */
-import { loadMelodyPool } from "../../../../shared/legacy-search.js";
-import { findTune } from "../../../../shared/legacy.js";
+import { loadMelodyPool } from "../../../../bridges/search.js";
+import { findTune } from "../../../../bridges/common.js";
 
 export async function findDatabaseEntry(key) {
   const pool = await loadMelodyPool();

@@ -1,5 +1,5 @@
 /** Message de fin d'import. */
-import { notify, toast } from "../../shared/legacy.js";
+import { notify, toast } from "../../bridges/common.js";
 
 export function showReport(received, counts) {
   if (received.onImported) showShortReport(received, counts);

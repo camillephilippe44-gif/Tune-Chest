@@ -1,5 +1,5 @@
 /** Questions posées à la personne, et bandeau « Annuler ». */
-import { exposeToLegacy } from "../../shared/legacy.js";
+import { provide } from "../../bridges/registry.js";
 import { askText, askYesNo } from "./question.js";
 import { isUndoableDeletion } from "./questions.js";
 import { showUndoBar } from "./undo-bar.js";
@@ -12,9 +12,9 @@ async function confirmAction(question) {
   return true;
 }
 
-exposeToLegacy({
-  // Pour les autres écrans, par les ponts js/shared/legacy-*.js.
-  Dialogs: { askText, confirmAction, showUndoBar },
+provide({
+  // Pour les autres écrans, par les ponts js/bridges/.
+  dialogs: { askText, confirmAction, showUndoBar },
 });
 
 mountUndoShortcut();

@@ -1,5 +1,5 @@
 /** Musiciens et catalogues publics : lecture sur le serveur, invitations. */
-import { requestServer } from "../../shared/legacy.js";
+import { requestServer } from "../../bridges/common.js";
 
 const CATALOGUES = "/rest/v1/public_catalogs";
 const MEMBERS = "/rest/v1/members";

@@ -7,9 +7,9 @@ import {
   showInvitation,
   showLearningBanner,
   showSelectionBar,
-} from "../../shared/legacy-screens.js";
-import { getScreenRoot } from "../../shared/legacy.js";
-import { countUse } from "../../shared/legacy-usage.js";
+} from "../../bridges/screens.js";
+import { getScreenRoot } from "../../bridges/common.js";
+import { countUse } from "../../bridges/usage.js";
 import { drawNavigation } from "./draw.js";
 import { rememberSubTab, state } from "./state.js";
 import { findSubTabs, getMarkedTab } from "./tabs.js";

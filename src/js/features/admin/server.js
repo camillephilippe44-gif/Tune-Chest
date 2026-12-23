@@ -1,6 +1,6 @@
 /** Envois au serveur qui marchent avec ou sans compte (retours, erreurs, statistiques). */
-import { isSignedIn, requestServer } from "../../shared/legacy.js";
-import { requestAnonymously } from "../../shared/legacy-account.js";
+import { isSignedIn, requestServer } from "../../bridges/common.js";
+import { requestAnonymously } from "../../bridges/account.js";
 
 /** Envoie au nom de la personne si elle est connectée ; sinon, ou si sa session a expiré, sans nom. */
 export async function sendAnyway(path, data) {

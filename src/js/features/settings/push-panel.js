@@ -1,5 +1,5 @@
 /** Bloc « Notifications sur cet appareil » de la fenêtre du compte. */
-import { describeError, notify, requestServer, toast } from "../../shared/legacy.js";
+import { describeError, notify, requestServer, toast } from "../../bridges/common.js";
 import {
   disablePush,
   enablePush,

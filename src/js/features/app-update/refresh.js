@@ -1,6 +1,6 @@
 /** Recharge l'appli dans sa dernière version : oublie les fichiers gardés sur l'appareil. */
 import { isTestVersion } from "../../shared/app-version.js";
-import { notify } from "../../shared/legacy.js";
+import { notify } from "../../bridges/common.js";
 
 /** Caches de la version de test (js/sw.js) ; ceux de l'autre version ne sont pas touchés. */
 const TEST_PREFIX = "b-";

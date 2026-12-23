@@ -1,7 +1,7 @@
 /** « ⇆ Croches » : place l'accord sur une croche précise de la mesure. */
 import { addOptions } from "../../../shared/dom.js";
-import { createRest, getRhythmMeter } from "../../../shared/legacy-sheet.js";
-import { createChordName } from "../../../shared/legacy-songs.js";
+import { createRest, getRhythmMeter } from "../../../bridges/sheet.js";
+import { createChordName } from "../../../bridges/songs.js";
 import {
   listChordStarts,
   readChordTiming,

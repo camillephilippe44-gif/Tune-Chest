@@ -6,8 +6,8 @@ import {
   saveData,
   stopPlayback,
   toast,
-} from "../../shared/legacy.js";
-import { openDiscography } from "../../shared/legacy-tune.js";
+} from "../../bridges/common.js";
+import { openDiscography } from "../../bridges/tune.js";
 import { createRepertoireButtons } from "../../shared/repertoires.js";
 import { isPanelOpen, togglePanel } from "./card-state.js";
 import { createComposerField } from "./composer-field.js";

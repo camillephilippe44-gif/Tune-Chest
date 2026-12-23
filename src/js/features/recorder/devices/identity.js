@@ -1,6 +1,6 @@
 /** Cet appareil : un identifiant au hasard, et un nom que la personne peut changer. */
-import { getDeviceKind } from "../../../shared/legacy-account.js";
-import { getCollection, saveData } from "../../../shared/legacy.js";
+import { getDeviceKind } from "../../../bridges/account.js";
+import { getCollection, saveData } from "../../../bridges/common.js";
 import { readSettingText, removeSetting, writeSettingText } from "../../../shared/storage.js";
 
 const ID_KEY = "tc_devid";

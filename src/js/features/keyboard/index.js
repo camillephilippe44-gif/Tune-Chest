@@ -1,6 +1,6 @@
 /** Raccourcis du clavier, sur ordinateur. Les éditeurs et les fenêtres pour jouer ont les leurs. */
+import { provide } from "../../bridges/registry.js";
 import { findTopWindow, isTyping } from "../../shared/keyboard.js";
-import { exposeToLegacy } from "../../shared/legacy.js";
 import { toggleHelp } from "./help.js";
 import { readTuneListKey } from "./tune-list.js";
 
@@ -66,7 +66,7 @@ function pressBarButton(event, number) {
   button.click();
 }
 
-exposeToLegacy({
-  // Éditeur de grille, par js/shared/legacy-grids.js
-  kbHelp: toggleHelp,
+provide({
+  // Éditeur de grille, par js/bridges/grids.js
+  toggleKeyboardHelp: toggleHelp,
 });

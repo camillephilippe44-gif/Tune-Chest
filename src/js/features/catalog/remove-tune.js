@@ -1,6 +1,6 @@
 /** Suppression d'un ou plusieurs morceaux, retirés aussi des suites. */
-import { confirmAction, getData, getSets, getTunes, saveData } from "../../shared/legacy.js";
-import { declareDeletions } from "../../shared/legacy-tune.js";
+import { confirmAction, getData, getSets, getTunes, saveData } from "../../bridges/common.js";
+import { declareDeletions } from "../../bridges/tune.js";
 import { saveAndRedraw } from "./redraw.js";
 import { setOpenTuneId } from "./state.js";
 

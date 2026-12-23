@@ -1,6 +1,6 @@
 /** Changer le titre d'un morceau. */
-import { displayTitle, getSets, suggestSetName, toast } from "../../shared/legacy.js";
-import { rememberSessionId } from "../../shared/legacy-tune.js";
+import { displayTitle, getSets, suggestSetName, toast } from "../../bridges/common.js";
+import { rememberSessionId } from "../../bridges/tune.js";
 
 /**
  * Le titre d'origine (`ot`) est gardé pour la recherche, les versions et les morceaux en commun.

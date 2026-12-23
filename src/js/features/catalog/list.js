@@ -1,13 +1,8 @@
 /** Liste de Mes morceaux et de À apprendre : groupes de cartes. */
 import { setCssVariables } from "../../shared/dom.js";
-import { getActiveTab, getTunes, stopPlayback } from "../../shared/legacy.js";
-import { isWideLayout, searchToAdd } from "../../shared/legacy-catalog.js";
-import {
-  forgetOpenScore,
-  getRhythmColor,
-  matchesQuery,
-  rankRhythm,
-} from "../../shared/legacy-tune.js";
+import { getActiveTab, getTunes, stopPlayback } from "../../bridges/common.js";
+import { isWideLayout, searchToAdd } from "../../bridges/catalog.js";
+import { forgetOpenScore, getRhythmColor, matchesQuery, rankRhythm } from "../../bridges/tune.js";
 import { openGroups, toggle } from "./card-state.js";
 import { areDraftsShown, filterTunes, isSearching } from "./filters.js";
 import { groupTunes, sortTunes } from "./grouping.js";

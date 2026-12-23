@@ -1,7 +1,7 @@
 /** Dessin d'une grille d'accords, mesure par mesure. */
 import { updateCssVariables } from "../../../shared/dom.js";
 import { SAME_CHORD } from "../../../shared/chord-timing.js";
-import { parseChord } from "../../../shared/legacy-chords.js";
+import { parseChord } from "../../../bridges/chords.js";
 import { transposeChord } from "../../../shared/music/chord-names.js";
 import { getBarsPerLine, hasRepeats, listIndexes } from "../model/blocks.js";
 import { simplifyBar } from "../model/chord-name.js";

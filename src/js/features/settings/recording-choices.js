@@ -1,6 +1,6 @@
 /** Réglages des enregistrements, et nom de cet appareil. */
-import { notify, toast } from "../../shared/legacy.js";
-import { getRecorderSettings } from "../../shared/legacy-settings.js";
+import { notify, toast } from "../../bridges/common.js";
+import { getRecorderSettings } from "../../bridges/settings.js";
 import { mountChoice } from "./choices.js";
 
 const YES = "1";

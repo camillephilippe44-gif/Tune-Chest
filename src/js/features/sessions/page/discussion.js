@@ -5,7 +5,7 @@ import {
   getLocale,
   getMyId,
   notify,
-} from "../../../shared/legacy.js";
+} from "../../../bridges/common.js";
 import { hasPseudo } from "../join.js";
 import { findNextDate, isActiveAnnouncement, toDayCode } from "../schedule.js";
 import { agenda } from "../state.js";

@@ -1,9 +1,9 @@
 /** Fenêtre « choisir un musicien » : écrire à un ami, ajouter un administrateur. */
 import { openDialog, setTextOrRemove } from "../../shared/dom.js";
 import { createAvatar } from "../../shared/avatar/avatar.js";
-import { getFullName, getMyId, normalizeTitle } from "../../shared/legacy.js";
-import { loadProfiles } from "../../shared/legacy-messages.js";
-import { areFriendsLoaded, canSeeCatalogue, loadFriends } from "../../shared/legacy-musicians.js";
+import { getFullName, getMyId, normalizeTitle } from "../../bridges/common.js";
+import { loadProfiles } from "../../bridges/messages.js";
+import { areFriendsLoaded, canSeeCatalogue, loadFriends } from "../../bridges/musicians.js";
 import { fetchMusicians } from "./store.js";
 import { createNote, render } from "./templates.js";
 

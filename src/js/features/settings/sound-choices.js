@@ -1,7 +1,7 @@
 /** Réglages du son de lecture. */
 import { addOptions } from "../../shared/dom.js";
-import { toast } from "../../shared/legacy.js";
-import { getSound, listSounds, setSound } from "../../shared/legacy-settings.js";
+import { toast } from "../../bridges/common.js";
+import { getSound, listSounds, setSound } from "../../bridges/settings.js";
 import { mountChoice } from "./choices.js";
 import { readText, writeText } from "./local-settings.js";
 

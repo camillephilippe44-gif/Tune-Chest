@@ -261,6 +261,7 @@
  "Drôme",
  "Déconnecte-les pour accorder avec le micro de l’appareil.",
  "Déconnexion du serveur impossible",
+ "Déjà fourni par un autre écran : ${duplicate}",
  "Effacer les accords écrits dans la partition de « ${tune.title} » ?",
  "Elle doit apparaître dans quelques secondes",
  "Encore ${remaining} notes à remplacer.",

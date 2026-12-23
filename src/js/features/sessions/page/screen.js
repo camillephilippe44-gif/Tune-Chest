@@ -6,7 +6,7 @@ import {
   openTab,
   scrollToTop,
   showScreen,
-} from "../../../shared/legacy.js";
+} from "../../../bridges/common.js";
 import { getSessionSymbol } from "../agenda/list.js";
 import { findNextDate, toDayCode } from "../schedule.js";
 import { agenda, openCommonTunes, openOfficial } from "../state.js";

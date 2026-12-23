@@ -1,5 +1,5 @@
 /** Onglet « Mesures » : reprises, ajout et retrait de mesures, parties. */
-import { notify } from "../../../../shared/legacy.js";
+import { notify } from "../../../../bridges/common.js";
 import {
   EMPTY_REMOVED,
   removeBars,

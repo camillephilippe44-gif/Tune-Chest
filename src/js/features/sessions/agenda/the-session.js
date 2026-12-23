@@ -1,5 +1,5 @@
 /** Sessions du monde entier recensées sur thesession.org. */
-import { fetchTheSessionPlaces } from "../../../shared/legacy-sessions.js";
+import { fetchTheSessionPlaces } from "../../../bridges/sessions.js";
 
 let places = null;
 

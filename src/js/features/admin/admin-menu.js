@@ -1,5 +1,5 @@
 /** Rubrique « Administration » des réglages, visible par l'administrateur seulement. */
-import { isAdministrator } from "../../shared/legacy.js";
+import { isAdministrator } from "../../bridges/common.js";
 import { drawVersionLink } from "./beta.js";
 import { openDashboard } from "./dashboard.js";
 import { openErrorsLog } from "./errors-log.js";

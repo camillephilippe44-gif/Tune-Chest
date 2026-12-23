@@ -1,8 +1,8 @@
 /** Onglet Dictaphone : enregistrer, réécouter, et retrouver le nom des morceaux. */
-import { isSyncOn } from "../../../shared/legacy-account.js";
-import { closeBottomPlayer, isBottomPlayerOpen } from "../../../shared/legacy-recorder.js";
-import { updateWakeLock } from "../../../shared/legacy-scores.js";
-import { getActiveTab, notify, showScreen, toast } from "../../../shared/legacy.js";
+import { isSyncOn } from "../../../bridges/account.js";
+import { closeBottomPlayer, isBottomPlayerOpen } from "../../../bridges/recorder.js";
+import { updateWakeLock } from "../../../bridges/scores.js";
+import { getActiveTab, notify, showScreen, toast } from "../../../bridges/common.js";
 import { compressRecording } from "../audio/compress.js";
 import { completeMissingAddress } from "../capture/place.js";
 import { openChannel, sendMessage } from "../devices/channel.js";

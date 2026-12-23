@@ -7,8 +7,8 @@ import {
   normalizeTitle,
   saveData,
   showScreen,
-} from "../../shared/legacy.js";
-import { createSongCard, editLyrics, openLive, rewindLive } from "../../shared/legacy-setlists.js";
+} from "../../bridges/common.js";
+import { createSongCard, editLyrics, openLive, rewindLive } from "../../bridges/setlists.js";
 import { addOptions, selectValue } from "../../shared/dom.js";
 import { render } from "./templates.js";
 

@@ -8,14 +8,14 @@ import {
   refreshNavigation,
   saveData,
   toast,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 import {
   createBlankAbc,
   listBlankRhythms,
   openNewScoreEditor,
   parseAbc,
   stopTranscription,
-} from "../../shared/legacy-search.js";
+} from "../../bridges/search.js";
 import { render } from "./templates.js";
 
 const KEYS = [

@@ -5,8 +5,8 @@ import {
   refreshNavigation,
   saveData,
   toast,
-} from "../../shared/legacy.js";
-import { editScore, linkGridToTune, writeScoreOnGrid } from "../../shared/legacy-tune.js";
+} from "../../bridges/common.js";
+import { editScore, linkGridToTune, writeScoreOnGrid } from "../../bridges/tune.js";
 import { removeTune } from "./remove-tune.js";
 import { redrawScreen } from "./redraw.js";
 import { render } from "./templates.js";

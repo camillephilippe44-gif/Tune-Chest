@@ -1,5 +1,5 @@
 /** Filtres choisis et morceau déplié dans Mes morceaux et À apprendre. */
-import { exposeStateToLegacy } from "../../shared/legacy.js";
+import { provideState } from "../../bridges/registry.js";
 import { DEFAULT_FILTERS } from "./filters.js";
 
 const state = {
@@ -14,8 +14,8 @@ export const setFilters = (filters) => Object.assign(state, { filters });
 export const getOpenTuneId = () => state.openTuneId;
 export const setOpenTuneId = (openTuneId) => Object.assign(state, { openTuneId });
 
-// Pour les autres écrans, par le pont js/shared/legacy-catalog.js.
-exposeStateToLegacy({
+// Pour les autres écrans (js/bridges/catalog.js).
+provideState({
   catalogFilters: { get: getFilters },
   openTuneId: { get: getOpenTuneId, set: setOpenTuneId },
 });

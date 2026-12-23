@@ -1,11 +1,7 @@
 /** Morceaux des autres profils de l'appareil et des musiciens qui partagent leur catalogue. */
-import { displayTitle, normalizeTitle } from "../../shared/legacy.js";
-import {
-  getCurrentProfileId,
-  getProfileCatalogue,
-  getProfiles,
-} from "../../shared/legacy-profiles.js";
-import { fetchSharedCatalogs, getMusicianLabel, isConnected } from "../../shared/legacy-search.js";
+import { displayTitle, normalizeTitle } from "../../bridges/common.js";
+import { getCurrentProfileId, getProfileCatalogue, getProfiles } from "../../bridges/profiles.js";
+import { fetchSharedCatalogs, getMusicianLabel, isConnected } from "../../bridges/search.js";
 
 const UNKNOWN = "?";
 /** `null` : pas encore demandés. */

@@ -1,12 +1,12 @@
 /** Remet une sauvegarde complète à la place du contenu de l'appareil. */
-import { getData, notify } from "../../shared/legacy.js";
-import { hasOwnAccount } from "../../shared/legacy-account.js";
+import { getData, notify } from "../../bridges/common.js";
+import { hasOwnAccount } from "../../bridges/account.js";
 import {
   getCatalogueKey,
   getCurrentProfileId,
   getProfiles,
   STORAGE,
-} from "../../shared/legacy-profiles.js";
+} from "../../bridges/profiles.js";
 
 /** Rend `true` si tout est écrit : il faut ensuite recharger l'appli. */
 export function restoreFull(backup) {

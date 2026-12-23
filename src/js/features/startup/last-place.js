@@ -1,8 +1,8 @@
 /** Après une mise à jour ou un rechargement, on revient là où on était. */
-import { getFilters, getOpenTuneId, setOpenTuneId } from "../../shared/legacy-catalog.js";
-import { getCurrentProfileId } from "../../shared/legacy-profiles.js";
-import { getOpenSections } from "../../shared/legacy-startup.js";
-import { getActiveTab } from "../../shared/legacy.js";
+import { getFilters, getOpenTuneId, setOpenTuneId } from "../../bridges/catalog.js";
+import { getCurrentProfileId } from "../../bridges/profiles.js";
+import { getOpenSections } from "../../bridges/startup.js";
+import { getActiveTab } from "../../bridges/common.js";
 
 const STORAGE_KEY = "tc_resume";
 const MAX_AGE_MS = 10 * 60 * 1000;

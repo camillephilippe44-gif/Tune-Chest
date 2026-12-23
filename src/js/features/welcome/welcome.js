@@ -1,6 +1,6 @@
 /** Première ouverture : créer un compte, se connecter, ou continuer sans compte. */
-import { STORAGE } from "../../shared/legacy-profiles.js";
-import { isSignedIn, openAccount } from "../../shared/legacy.js";
+import { STORAGE } from "../../bridges/profiles.js";
+import { isSignedIn, openAccount } from "../../bridges/common.js";
 import { render } from "./templates.js";
 
 /** Réponse donnée : `new`, `log`, `no`, ou `acct` si un compte était déjà connecté. */

@@ -1,5 +1,5 @@
 /** Annotations sur la partition ouverte dans l'éditeur (js/features/scores/editor/). */
-import { findTune } from "../../shared/legacy.js";
+import { findTune } from "../../bridges/common.js";
 import { drawTraces } from "./drawing.js";
 import { EDITOR_LAYER, isEditorAnnotated, stopAnnotating } from "./state.js";
 import { createToolbar } from "./toolbar.js";

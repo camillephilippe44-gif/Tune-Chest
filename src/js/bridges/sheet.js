@@ -1,0 +1,57 @@
+/** Ce dont les grilles libres ont besoin. */
+import { app } from "./registry.js";
+import { readSymbols } from "../shared/music/chord-names.js";
+import { listKeyChords } from "../shared/music/key-chords.js";
+import { parseKey } from "../shared/music/keys.js";
+import { findMeter } from "../shared/music/rhythms.js";
+import { formatTypedChord, readTypedText } from "../shared/chord-timing.js";
+
+export { formatTypedChord };
+
+// Chansons
+export const findSong = (id) => app.findSong(id);
+export const hasCellGrid = (song) => app.hasCellGrid(song);
+export const convertCellGrid = (grid) => app.convertCellGrid(grid);
+/** Écart entre les accords entendus et les positions jouées avec le capo : `{ semitones, spelling }`. */
+export const getCapoShift = (song) => (song ? app.getSongShift(song) : { semitones: 0 });
+export const createSongCapo = (song, onChange) => app.createCapoControls(song, onChange);
+
+// Dessin d'une mesure (js/features/grids/drawing/)
+/** Réglage « Cases coupées en biais », comme dans les grilles irlandaises. */
+export const areCellsSlanted = () => app.grids.areBarsDiagonal();
+/** Découpage d'une mesure, et place de chaque accord : `[gauche, bas, droite, haut]` de -1 à 1. */
+export function describeSplit(bar) {
+  const { shape, areas } = app.grids.splitBar(bar.length ? bar : [""]);
+  return { shape, areas };
+}
+export const createSlantedCell = (bar, { semitones, spelling }) =>
+  app.grids.createDiagonalBar(bar.length ? bar : [""], { capo: semitones, spelling });
+/** Adapte la taille des accords à celle des cases. */
+export const fitSlantedCells = (root) => app.grids.fitGrids(root);
+
+/** Petit dessin d'un découpage, pour les boutons. */
+export const createSplitIcon = (shape) => app.grids.createSplitIcon(shape);
+
+// Accords
+export const createRest = () => app.grids.createRest();
+/** Lit des accords tapés, séparés par des espaces ou des virgules. */
+export const readTypedChords = (text) =>
+  readTypedText(text)
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .map(readSymbols);
+/** Accords les plus courants d'une tonalité, comme « E dor ». */
+export const listUsualChords = (key) => listKeyChords(key);
+export const isKnownKey = (key) => Boolean(parseKey(key));
+export const playChord = (chord) => app.grids.previewChord(chord);
+/** Lit une écriture au stylet : `{ chords, isUnclear }`. */
+export const readHandwriting = (text, usualChords) =>
+  app.grids.readHandwriting(text, usualChords, readSymbols);
+/** Chiffrage d'un rythme : `jig` → `6/8`. */
+export const getRhythmMeter = (rhythm) => findMeter(rhythm)?.join("/");
+
+// Mesures copiées, communes avec l'éditeur de grille en mesures
+export const getCopiedBars = () => app.grids.clipboard.bars;
+export function setCopiedBars(bars) {
+  app.grids.clipboard.bars = bars;
+}

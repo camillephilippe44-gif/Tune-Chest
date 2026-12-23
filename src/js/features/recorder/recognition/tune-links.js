@@ -3,8 +3,8 @@
  * `recording.links` (`{ a: début, b: fin, k, tid: morceau, title, who }`) et `tune.recs`
  * (`{ d: enregistrement, a, b }`).
  */
-import { addDatabaseTune } from "../../../shared/legacy-search.js";
-import { findTune, getTunes, normalizeTitle, saveData } from "../../../shared/legacy.js";
+import { addDatabaseTune } from "../../../bridges/search.js";
+import { findTune, getTunes, normalizeTitle, saveData } from "../../../bridges/common.js";
 import { saveRecording } from "../storage/recordings.js";
 import { nameWithTitles } from "./names.js";
 import { markReviewed } from "./scan-store.js";

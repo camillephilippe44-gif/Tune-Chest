@@ -2,8 +2,8 @@
  * Trois espaces : Session, Groupe et Enseignement ; même compte, une barre du bas pour chacun.
  * Session est ouvert à tous. Les deux autres s'ouvrent au cas par cas, dans la Modération.
  */
-import { getRole, isRoleKnown, isTester } from "../../shared/legacy-roles.js";
-import { getMyId } from "../../shared/legacy.js";
+import { getRole, isRoleKnown, isTester } from "../../bridges/roles.js";
+import { getMyId } from "../../bridges/common.js";
 
 export const SESSION = "s";
 export const BAND_SPACE = "b";

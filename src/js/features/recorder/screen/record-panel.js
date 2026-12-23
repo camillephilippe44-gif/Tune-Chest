@@ -1,7 +1,7 @@
 /** Haut de l'onglet : bouton rouge, décompte, durée et niveau pendant l'enregistrement. */
 import { updateCssVariables } from "../../../shared/dom.js";
-import { describeMicrophoneError, getMicrophoneLevel } from "../../../shared/legacy-audio.js";
-import { confirmAction, notify, toast, translate } from "../../../shared/legacy.js";
+import { describeMicrophoneError, getMicrophoneLevel } from "../../../bridges/audio.js";
+import { confirmAction, notify, toast, translate } from "../../../bridges/common.js";
 import {
   cancelRecording,
   getElapsedSeconds,

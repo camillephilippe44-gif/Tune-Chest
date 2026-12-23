@@ -1,7 +1,7 @@
 /** Carte d'un élément de la setlist : titre, déplacement, réglages dépliés. */
-import { confirmAction, saveData } from "../../shared/legacy.js";
+import { confirmAction, saveData } from "../../bridges/common.js";
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
-import { getItemColor } from "../../shared/legacy-setlists.js";
+import { getItemColor } from "../../bridges/setlists.js";
 import { createItemDetails } from "./item-details.js";
 import { describePresenter, NOTE, shiftItem } from "./items.js";
 import { NONE, resetItems, state } from "./state.js";

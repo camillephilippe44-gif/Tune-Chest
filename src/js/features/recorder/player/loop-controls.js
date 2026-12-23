@@ -1,5 +1,5 @@
 /** Boutons A, B, Boucle, et ce qu'ils affichent. */
-import { notify } from "../../../shared/legacy.js";
+import { notify } from "../../../bridges/common.js";
 import { formatDuration } from "../format.js";
 import { clearLoop, hasEnd, hasStart, isLoopComplete, loop } from "./state.js";
 

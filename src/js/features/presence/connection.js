@@ -1,6 +1,6 @@
 /** Liaison en temps réel avec Supabase (canal « tc-online », protocole Phoenix). */
-import { getRealtimeUrl, isPresenceShared } from "../../shared/legacy-account.js";
-import { getMyId } from "../../shared/legacy.js";
+import { getRealtimeUrl, isPresenceShared } from "../../bridges/account.js";
+import { getMyId } from "../../bridges/common.js";
 import { replaceOnline, showOnline, updateOnline } from "./online-list.js";
 
 const TOPIC = "realtime:tc-online";

@@ -1,7 +1,7 @@
 /** Suite dépliée : écouter, modifier, ranger, partager, et ses morceaux avec leurs transitions. */
-import { confirmAction, getSets, notify, toast } from "../../shared/legacy.js";
-import { createSetAttachments } from "../../shared/legacy-sets.js";
-import { getCountInButton } from "../../shared/legacy-tune.js";
+import { confirmAction, getSets, notify, toast } from "../../bridges/common.js";
+import { createSetAttachments } from "../../bridges/sets.js";
+import { getCountInButton } from "../../bridges/tune.js";
 import { contextPanel, foldAll } from "./card-state.js";
 import { shareContexts } from "./category.js";
 import { editSet } from "./draft.js";

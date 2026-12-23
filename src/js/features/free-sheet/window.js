@@ -1,16 +1,16 @@
 /** Fenêtre d'une grille libre : une feuille vierge où poser des mesures, des titres et du texte. */
 import { updateCssVariables } from "../../shared/dom.js";
-import { saveData, stopPlayback } from "../../shared/legacy.js";
+import { saveData, stopPlayback } from "../../bridges/common.js";
 import {
   areDiagramsShown,
   chooseChordPosition,
   createDiagramStrip,
   toggleDiagrams,
   watchChordPress,
-} from "../../shared/legacy-diagrams.js";
-import { createSongCapo, fitSlantedCells } from "../../shared/legacy-sheet.js";
-import { syncSharedDocuments } from "../../shared/legacy-sharing.js";
-import { keepScreenOn } from "../../shared/legacy-songs.js";
+} from "../../bridges/diagrams.js";
+import { createSongCapo, fitSlantedCells } from "../../bridges/sheet.js";
+import { syncSharedDocuments } from "../../bridges/sharing.js";
+import { keepScreenOn } from "../../bridges/songs.js";
 import { enablePinchZoom } from "../../shared/pinch-zoom.js";
 import { isPlayedChord } from "./bars.js";
 import { watchHandles } from "./drag.js";

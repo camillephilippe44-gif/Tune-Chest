@@ -1,6 +1,6 @@
 /** Bouton du profil, en haut à droite, et petite photo ronde des profils. */
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
-import { getCurrentProfile } from "../../shared/legacy-profiles.js";
+import { getCurrentProfile } from "../../bridges/profiles.js";
 import { render } from "./templates.js";
 
 const BUTTON_PHOTO_SIZE = 22;

@@ -9,7 +9,7 @@ import {
   isAdministrator,
   notify,
   openTab,
-} from "../../../shared/legacy.js";
+} from "../../../bridges/common.js";
 import { isConcert as isConcertSession } from "../agenda/agenda-items.js";
 import { hasPseudo, joinSession } from "../join.js";
 import { COUNTRIES, FRANCE, getCountry, getDivision } from "../places.js";

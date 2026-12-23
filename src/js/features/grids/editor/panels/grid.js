@@ -1,5 +1,5 @@
 /** Onglet « Grille » : proposition automatique, accords de la partition, suppression. */
-import { confirmAction } from "../../../../shared/legacy.js";
+import { confirmAction } from "../../../../bridges/common.js";
 import { hasWrittenChords, removeWrittenChords } from "../../../../shared/music/written-chords.js";
 import { selectBar } from "../../model/selection.js";
 import { render } from "../../templates.js";

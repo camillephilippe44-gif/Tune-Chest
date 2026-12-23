@@ -1,6 +1,6 @@
 /** Boutons communs à un programme entier et à un seul set : remplir, écouter, montrer, exporter. */
-import { notify, playTunes, saveData } from "../../shared/legacy.js";
-import { togglePlayback } from "../../shared/legacy-tune.js";
+import { notify, playTunes, saveData } from "../../bridges/common.js";
+import { togglePlayback } from "../../bridges/tune.js";
 import { exportProgram } from "./export/export.js";
 import { openFullScreen } from "./full-screen.js";
 import { countCeilidhTunes, listFigures, listScores, refillFigures } from "./model/programs.js";

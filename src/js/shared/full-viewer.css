@@ -1,0 +1,93 @@
+/* Grille ou suite en plein écran (#svmod) : place gagnée sur un téléphone couché. */
+@media (orientation: landscape) and (max-height: 540px) {
+  #svmod {
+    padding-top: 0 !important;
+  }
+
+  #svmod .svh {
+    padding: 1px 8px !important;
+    gap: 6px !important;
+  }
+
+  #svmod .svh b {
+    font-size: var(--fs-xs) !important;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #svmod .svh b span {
+    font-size: 10px !important;
+  }
+
+  #svmod .svh button {
+    font-size: var(--fs-s) !important;
+    padding: 1px 10px !important;
+    line-height: 1.3;
+  }
+
+  #svmod .svtp {
+    display: none !important;
+  }
+
+  #svmod .svp2 {
+    display: inline-block !important;
+  }
+
+  #svmod #svc {
+    padding: 1px 8px !important;
+    font-size: var(--fs-xs);
+  }
+
+  #svmod #svc button {
+    font-size: var(--fs-xs) !important;
+    padding: 0 8px !important;
+  }
+
+  #svmod #svb {
+    padding: 2px 4px calc(2px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  #svmod .svbk {
+    padding: 1px 3px !important;
+    border-width: 1px !important;
+    border-radius: 6px !important;
+  }
+
+  #svmod .svbt {
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #svmod .svbt span {
+    font-size: 9.5px !important;
+  }
+
+  #svmod .svbt button {
+    font-size: 10px !important;
+    padding: 0 6px !important;
+  }
+}
+@media (max-width: 520px) {
+  #svmod .svh {
+    flex-wrap: wrap;
+  }
+
+  #svmod .svh > b {
+    flex-basis: 100% !important;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #svmod .svh {
+    padding-right: 42px !important;
+  }
+}
+#svmod .score {
+  cursor: zoom-in;
+}

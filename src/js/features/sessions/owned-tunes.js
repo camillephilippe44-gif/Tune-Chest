@@ -1,8 +1,8 @@
 /** Ce que j'ai déjà parmi les morceaux d'une session, et le morceau déplié d'une liste. */
-import { levelSymbol, normalizeTitle } from "../../shared/legacy.js";
-import { importTunes, indexOwnTunes } from "../../shared/legacy-sessions.js";
-import { renderPlayableScore, togglePlayback } from "../../shared/legacy-tune.js";
-import { playWrittenScore } from "../../shared/legacy-musicians.js";
+import { levelSymbol, normalizeTitle } from "../../bridges/common.js";
+import { importTunes, indexOwnTunes } from "../../bridges/sessions.js";
+import { renderPlayableScore, togglePlayback } from "../../bridges/tune.js";
+import { playWrittenScore } from "../../bridges/musicians.js";
 import { createNote, render } from "./templates.js";
 
 /** Rend une fonction : pour un titre, mon morceau de ce titre, ou rien. */

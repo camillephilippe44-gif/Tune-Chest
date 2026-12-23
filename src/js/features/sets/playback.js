@@ -1,7 +1,7 @@
 /** Lecture d'une suite et de ses morceaux, avec ou sans accompagnement. */
-import { getSets, playTunes } from "../../shared/legacy.js";
-import { listChordEvents, playAccompanied, removeChords } from "../../shared/legacy-sets.js";
-import { hasGrid } from "../../shared/legacy-tune.js";
+import { getSets, playTunes } from "../../bridges/common.js";
+import { listChordEvents, playAccompanied, removeChords } from "../../bridges/sets.js";
+import { hasGrid } from "../../bridges/tune.js";
 import { takeOpening } from "./abc-text.js";
 import { listTunes } from "./category.js";
 import { applyEnding } from "./ending.js";

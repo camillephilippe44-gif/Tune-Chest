@@ -2,8 +2,8 @@
  * Garde l'écran allumé pendant qu'on joue (partition, grille, suite ou paroles en plein écran,
  * concert) et pendant qu'on enregistre.
  */
-import { exposeToLegacy } from "../../shared/legacy.js";
-import { isRecording } from "../../shared/legacy-recorder.js";
+import { provide } from "../../bridges/registry.js";
+import { isRecording } from "../../bridges/recorder.js";
 import { SILENT_VIDEO } from "./silent-video.js";
 
 /** Fenêtres pendant lesquelles on joue. */
@@ -77,7 +77,7 @@ function createVideo() {
   return element;
 }
 
-exposeToLegacy({ updateWakeLock: update });
+provide({ updateWakeLock: update });
 
 document.addEventListener("visibilitychange", () => setTimeout(update, RETURN_DELAY_MS));
 new MutationObserver(() => {

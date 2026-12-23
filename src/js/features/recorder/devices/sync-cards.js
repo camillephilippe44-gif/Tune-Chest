@@ -1,5 +1,5 @@
 /** Compare les enregistrements de cet appareil avec les fiches du compte, dans les deux sens. */
-import { saveData } from "../../../shared/legacy.js";
+import { saveData } from "../../../bridges/common.js";
 import { storeLocally } from "../storage/recordings.js";
 import { registerDevice } from "./identity.js";
 import {

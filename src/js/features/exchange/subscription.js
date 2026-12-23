@@ -1,6 +1,6 @@
 /** Abonnement à un répertoire de groupe : un fichier publié par un musicien à une adresse web. */
-import { importReceivedCatalogue } from "../../shared/legacy-messages.js";
-import { confirmAction, notify } from "../../shared/legacy.js";
+import { importReceivedCatalogue } from "../../bridges/messages.js";
+import { confirmAction, notify } from "../../bridges/common.js";
 import { readSetting, removeSetting, writeSetting } from "../../shared/storage.js";
 import { isCatalogue } from "./received.js";
 

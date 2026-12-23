@@ -1,6 +1,6 @@
 /** Tous les retours reçus, pour l'administrateur : tri, état, copie. */
 import { addOptions, selectValue, setCssVariables } from "../../shared/dom.js";
-import { confirmAction, notify, requestServer } from "../../shared/legacy.js";
+import { confirmAction, notify, requestServer } from "../../bridges/common.js";
 import {
   filterFeedback,
   getAuthor,

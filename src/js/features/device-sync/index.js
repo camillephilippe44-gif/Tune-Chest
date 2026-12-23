@@ -1,6 +1,6 @@
 /** Synchro du catalogue entre les appareils d'un même compte. */
+import { provide } from "../../bridges/registry.js";
 import { onCatalogueSaved } from "../../services/catalogue.js";
-import { exposeToLegacy } from "../../shared/legacy.js";
 import { declareDeletions, writeBase } from "./base.js";
 import { enableSync } from "./enable.js";
 import { redrawIfWaiting, startDelayedRedraw } from "./redraw.js";
@@ -11,9 +11,9 @@ const PERIOD_MS = 60000;
 
 onCatalogueSaved(scheduleSync);
 
-exposeToLegacy({
-  // Autres écrans, par js/shared/legacy-account.js, legacy-grids.js et legacy-tune.js
-  DeviceSync: {
+provide({
+  // Autres écrans, par js/bridges/account.js, legacy-grids.js et legacy-tune.js
+  deviceSync: {
     declareDeletions,
     enable: enableSync,
     forgetBase: () => writeBase(null),

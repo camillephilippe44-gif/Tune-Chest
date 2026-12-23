@@ -1,7 +1,7 @@
 /** Fenêtre « Notes de répétition » : ce qu'on a travaillé, ce qu'il faut revoir. */
 import { openDialog } from "../../../shared/dom.js";
-import { confirmAction, formatLongDay, saveData } from "../../../shared/legacy.js";
-import { getMyPseudo } from "../../../shared/legacy-sharing.js";
+import { confirmAction, formatLongDay, saveData } from "../../../bridges/common.js";
+import { getMyPseudo } from "../../../bridges/sharing.js";
 import { render } from "../templates.js";
 import { listPlayedItems, TO_REVIEW, WORKED } from "./notes.js";
 

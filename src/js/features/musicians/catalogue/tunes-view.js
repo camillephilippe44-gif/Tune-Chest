@@ -1,8 +1,8 @@
 /** Morceaux d'un musicien : recherche, filtres, groupes et cartes. */
 import { setCssVariables } from "../../../shared/dom.js";
-import { confirmAction, normalizeTitle, stopPlayback } from "../../../shared/legacy.js";
-import { describeMusician } from "../../../shared/legacy-messages.js";
-import { getRhythmColor, rankRhythm } from "../../../shared/legacy-tune.js";
+import { confirmAction, normalizeTitle, stopPlayback } from "../../../bridges/common.js";
+import { describeMusician } from "../../../bridges/messages.js";
+import { getRhythmColor, rankRhythm } from "../../../bridges/tune.js";
 import { importTunes } from "../importing/import-tunes.js";
 import { visit } from "../state.js";
 import { createNote, render } from "../templates.js";

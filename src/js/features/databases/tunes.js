@@ -5,7 +5,7 @@
  * `rhythm`, `key`, `abc`, `alts` autres versions, `al` et `an` autres noms, `tb` nombre de carnets.
  */
 import { TUNES, readAll, replaceRecords } from "../../shared/database.js";
-import { normalizeTitle } from "../../shared/legacy.js";
+import { normalizeTitle } from "../../bridges/common.js";
 
 export const THE_SESSION = "thesession.org";
 

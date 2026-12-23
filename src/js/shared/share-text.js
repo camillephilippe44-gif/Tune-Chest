@@ -1,5 +1,5 @@
 /** Envoie un texte par le menu de partage du téléphone ; sans lui, le copie. */
-import { notify } from "./legacy.js";
+import { notify } from "../bridges/common.js";
 
 export async function shareText(text, copiedMessage = "Lien copié.") {
   if (navigator.share) {

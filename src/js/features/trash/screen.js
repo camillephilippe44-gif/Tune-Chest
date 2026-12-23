@@ -1,7 +1,7 @@
 /** Écran Corbeille : liste, restauration, vidage. */
 import { loadTemplates } from "../../shared/dom.js";
 import { formatTimeAgo } from "../../shared/dates.js";
-import { confirmAction, refreshNavigation, showScreen, toast } from "../../shared/legacy.js";
+import { confirmAction, refreshNavigation, showScreen, toast } from "../../bridges/common.js";
 import { daysLeft, itemName } from "./entries.js";
 import { emptyTrash, getEntries, restore } from "./store.js";
 import html from "./trash.html";

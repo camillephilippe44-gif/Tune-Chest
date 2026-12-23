@@ -1,12 +1,12 @@
 /** Fenêtre de l'éditeur de grille : ouverture, changement de version, enregistrement et fermeture. */
-import { displayTitle, findTune, saveData, stopPlayback, toast } from "../../../shared/legacy.js";
+import { displayTitle, findTune, saveData, stopPlayback, toast } from "../../../bridges/common.js";
 import {
   countUse,
   followTime,
   redrawCurrentScreen,
   saveAndSync,
   setDiagramKey,
-} from "../../../shared/legacy-grids.js";
+} from "../../../bridges/grids.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { openGridViewer } from "../full-screen/viewer.js";
 import { createBlankGrid } from "../model/structure.js";

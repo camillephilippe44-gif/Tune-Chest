@@ -10,7 +10,7 @@ import {
   renderScore,
   setTempo,
   stopPlayback,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 import { pickMysteryTune } from "./draw.js";
 import { render } from "./templates.js";
 
@@ -77,7 +77,7 @@ function createActions(refresh, startRound) {
     correct: () => answer(true),
     wrong: () => answer(false),
 
-    /** data-pl = « en lecture », lu aussi par l'ancien code quand la lecture s'arrête. */
+    /** data-pl = « en lecture », remis à zéro par js/shared/playback/ quand la lecture s'arrête. */
     replay(button) {
       if (button.dataset.pl === "1") {
         stopPlayback();

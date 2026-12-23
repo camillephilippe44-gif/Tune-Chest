@@ -1,0 +1,155 @@
+/* Rubriques repliables, titres de groupe, choix côte à côte, couleur de rythme (--rc). */
+.seg.tseg button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  font-size: var(--fs-xs);
+  padding: 6px 1px;
+}
+
+.seg button {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  background: none;
+  padding: 8px 2px;
+  border-radius: 10px;
+  font-size: var(--fs-s);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--mut);
+}
+
+details.more {
+  margin: 8px 0;
+}
+
+details.more > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 11px 14px;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  font-weight: 600;
+  box-shadow: var(--sh);
+}
+
+details.more > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.more > summary::after {
+  content: "▾";
+  float: right;
+  color: var(--mut);
+}
+
+details.more[open] > summary::after {
+  content: "▴";
+}
+
+details.more > .card {
+  margin-top: 6px;
+}
+
+button.p:active:not(:disabled) {
+  background: color-mix(in srgb, var(--ac) 86%, #000);
+}
+
+button.sf {
+  background: var(--soft);
+  color: var(--act);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+[style*="--rc"] {
+  border-color: color-mix(in srgb, var(--rc) 34%, var(--bd));
+  background: color-mix(in srgb, var(--rc) 5%, var(--card));
+}
+
+.gh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 6px;
+  padding: 11px 14px;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.gh[style*="--rc"] {
+  border-color: color-mix(in srgb, var(--rc) 34%, var(--bd));
+  background: color-mix(in srgb, var(--rc) 10%, var(--card));
+  box-shadow: none;
+}
+
+.gh .ch {
+  color: var(--mut);
+  display: inline-block;
+  transition: transform 0.2s;
+}
+
+.gh[style*="--rc"] .ch {
+  color: color-mix(in srgb, var(--rc) 72%, var(--fg));
+}
+
+.gh[style*="--rc"]:not(:has(.ch))::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--rc);
+  flex: none;
+}
+
+.gh .cnt {
+  margin-left: auto;
+  background: none;
+  color: var(--mut);
+  border-radius: 999px;
+  padding: 0 2px;
+  font-size: var(--fs-m);
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.seg {
+  display: flex;
+  gap: 3px;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  padding: 4px;
+  margin: 4px 0 12px;
+  box-shadow: none;
+}
+
+.seg button.on {
+  background: var(--soft);
+  color: var(--act);
+}
+
+.seg.tseg button i {
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1.2;
+  display: flex;
+}
+
+.ssl {
+  font-size: var(--fs-m);
+  font-weight: 600;
+  color: var(--mut);
+  text-transform: none;
+  letter-spacing: 0;
+  margin: 12px 2px 4px;
+}

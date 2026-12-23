@@ -1,7 +1,7 @@
 /** Fenêtre d'un cours : date, texte, morceaux, liens, devoirs. */
 import { openDialog } from "../../shared/dom.js";
-import { confirmAction, getTunes, normalizeTitle, notify } from "../../shared/legacy.js";
-import { createId } from "../../shared/legacy-sharing.js";
+import { confirmAction, getTunes, normalizeTitle, notify } from "../../bridges/common.js";
+import { createId } from "../../bridges/sharing.js";
 import {
   formatHomework,
   formatLinks,

@@ -9,14 +9,14 @@ import {
   notify,
   requestServer,
   toast,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 import { buildRelations, FRIEND, REQUEST_RECEIVED } from "./relations.js";
 
 const TABLE = "/rest/v1/friend_requests";
 const COLUMNS = "from_user,to_user,status,from_pseudo,created_at";
 const FRESH_MS = 15 * 1000;
 
-/** `ok` : liste lue avec succès (faux si le serveur ne répond pas). Lu aussi par l'ancien code. */
+/** `ok` : liste lue avec succès (faux si le serveur ne répond pas). */
 export const friendships = { ok: false, relations: {}, loadedAt: 0 };
 
 let notifyLoaded = () => {};

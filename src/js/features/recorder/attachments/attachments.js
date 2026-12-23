@@ -1,7 +1,7 @@
 /** Fichiers audio joints à une fiche : les écouter, en ajouter, les retirer. */
 import { loadTemplates } from "../../../shared/dom.js";
-import { closeBottomPlayer } from "../../../shared/legacy-recorder.js";
-import { confirmAction, translate } from "../../../shared/legacy.js";
+import { closeBottomPlayer } from "../../../bridges/recorder.js";
+import { confirmAction, translate } from "../../../bridges/common.js";
 import { formatDuration } from "../format.js";
 import { AUDIO_FILE_TYPES, importAudioFile } from "../import-file.js";
 import { isOpenAtBottom, openBottomPlayer } from "../player/bottom-player.js";

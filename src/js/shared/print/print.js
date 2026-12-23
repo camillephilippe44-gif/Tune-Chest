@@ -1,6 +1,6 @@
 /** Impression d'une page A4, et boutons de réglage des fenêtres « 🖨 Imprimer ». */
 import { setCssVariables } from "../dom.js";
-import { notify } from "../legacy.js";
+import { notify } from "../../bridges/common.js";
 
 const PRINT_DELAY_MS = 80;
 const PRINTING = "is-printing";

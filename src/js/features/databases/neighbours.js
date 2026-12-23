@@ -1,8 +1,8 @@
 /** « Souvent enchaîné avec » : d'après les pistes des disques de The Session. */
 import { setTextOrRemove } from "../../shared/dom.js";
-import { goToTab } from "../../shared/legacy.js";
-import { openTuneInCatalog } from "../../shared/legacy-catalog.js";
-import { displayTitle, getTunes, normalizeTitle, stopPlayback } from "../../shared/legacy.js";
+import { goToTab } from "../../bridges/common.js";
+import { openTuneInCatalog } from "../../bridges/catalog.js";
+import { displayTitle, getTunes, normalizeTitle, stopPlayback } from "../../bridges/common.js";
 import { readSettingText, writeSettingText } from "../../shared/storage.js";
 import { findTuneDiscs, loadAlbums } from "./discs/albums.js";
 import { createMessage, plural } from "./messages.js";

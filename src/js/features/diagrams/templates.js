@@ -1,5 +1,5 @@
 /** Gabarits des diagrammes, et la liste des instruments. */
-import { getInstrumentName } from "../../shared/legacy-chords.js";
+import { getInstrumentName } from "../../bridges/chords.js";
 import { loadTemplates } from "../../shared/dom.js";
 import html from "./diagrams.html";
 import { settings } from "./settings.js";

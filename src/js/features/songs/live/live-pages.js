@@ -1,7 +1,7 @@
 /** Pages du Live : sommaire, une page par chanson, morceau ou suite. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
-import { displayTitle, findTune, translate } from "../../../shared/legacy.js";
-import { createCellGrid } from "../../../shared/legacy-songs.js";
+import { displayTitle, findTune, translate } from "../../../bridges/common.js";
+import { createCellGrid } from "../../../bridges/songs.js";
 import { createChordControls } from "../chord-controls.js";
 import { createLyrics } from "../lyrics-view.js";
 import {

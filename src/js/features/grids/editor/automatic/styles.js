@@ -1,5 +1,5 @@
 /** Façons de proposer une grille, et celle que la personne a choisie. */
-import { canTryNewColors } from "../../../../shared/legacy-grids.js";
+import { canTryNewColors } from "../../../../bridges/grids.js";
 import { readSetting, writeSetting } from "../../../../shared/storage.js";
 
 const KEY = "tc_austy";

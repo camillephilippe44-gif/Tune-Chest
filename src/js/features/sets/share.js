@@ -1,6 +1,6 @@
 /** Envoi de suites, avec leurs morceaux, à un autre musicien. */
-import { getSets } from "../../shared/legacy.js";
-import { openShareWindow } from "../../shared/legacy-sharing.js";
+import { getSets } from "../../bridges/common.js";
+import { openShareWindow } from "../../bridges/sharing.js";
 import { listDistinctTunes } from "./category.js";
 
 export function shareSets(indexes) {

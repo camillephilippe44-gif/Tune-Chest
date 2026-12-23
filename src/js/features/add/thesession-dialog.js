@@ -1,6 +1,6 @@
 /** Fenêtre « Importer depuis The Session » : choix du membre, puis de ce qu'on importe. */
 import { openDialog } from "../../shared/dom.js";
-import { toast } from "../../shared/legacy.js";
+import { toast } from "../../bridges/common.js";
 import { createMessage, render } from "./templates.js";
 import { fetchMemberName, searchMembers } from "./thesession-api.js";
 import { importMember } from "./thesession-import.js";

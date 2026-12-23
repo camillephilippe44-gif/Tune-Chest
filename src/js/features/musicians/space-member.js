@@ -8,10 +8,10 @@ import {
   saveData,
   toast,
   translate,
-} from "../../shared/legacy.js";
-import { isMemberOf, listTaughtSheets, reloadMembers } from "../../shared/legacy-musicians.js";
-import { startSharing } from "../../shared/legacy-sharing.js";
-import { openActionSheet } from "../../shared/legacy-songs.js";
+} from "../../bridges/common.js";
+import { isMemberOf, listTaughtSheets, reloadMembers } from "../../bridges/musicians.js";
+import { startSharing } from "../../bridges/sharing.js";
+import { openActionSheet } from "../../bridges/songs.js";
 import { inviteTo } from "./store.js";
 import { render } from "./templates.js";
 

@@ -2,7 +2,7 @@
  * Programmes de céilí, enregistrés dans le catalogue (`kelly`). Un programme contient des sets
  * (`sets`), chaque set des figures (`figs`) : `{ r: rythme, bars, items: [{ id, k: nombre de fois }] }`.
  */
-import { findTune, getCollection, getTunes, normalizeTitle } from "../../../shared/legacy.js";
+import { findTune, getCollection, getTunes, normalizeTitle } from "../../../bridges/common.js";
 import { chooseTunes } from "./fill-figure.js";
 import { KNOWN_SETS } from "./known-sets.js";
 

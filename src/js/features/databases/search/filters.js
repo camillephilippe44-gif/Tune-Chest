@@ -1,6 +1,6 @@
 /** Filtres de la recherche : rythme, tonalité, et ceux que l'on ajoute. Gardés jusqu'à la fermeture. */
-import { countScore, listModes, listTonics } from "../../../shared/legacy-grids.js";
-import { listRhythms } from "../../../shared/legacy.js";
+import { countScore, listModes, listTonics } from "../../../bridges/grids.js";
+import { listRhythms } from "../../../bridges/common.js";
 import { createOwnedFinder } from "../results/owned.js";
 
 const SINGLE_REEL = "single reel";

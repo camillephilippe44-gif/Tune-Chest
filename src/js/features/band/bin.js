@@ -2,8 +2,8 @@
  * Corbeille du groupe : ce qu'un membre retire y attend 90 jours, et chaque membre peut le
  * restaurer. Un élément : `{ id, k: nature, it: contenu, by, at }`.
  */
-import { saveData, toast, translate } from "../../shared/legacy.js";
-import { createId, getMyPseudo } from "../../shared/legacy-sharing.js";
+import { saveData, toast, translate } from "../../bridges/common.js";
+import { createId, getMyPseudo } from "../../bridges/sharing.js";
 import { copyData } from "../../shared/lists.js";
 import { logActivity, REMOVED, RESTORED } from "./activity.js";
 import { getSetName } from "./repertoire/sets.js";

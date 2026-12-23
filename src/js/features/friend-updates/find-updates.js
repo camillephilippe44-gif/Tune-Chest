@@ -1,5 +1,5 @@
 /** Cherche les morceaux importés d'un ami que celui-ci a modifiés depuis (aucun accès à l'écran). */
-import { normalizeTitle } from "../../shared/legacy.js";
+import { normalizeTitle } from "../../bridges/common.js";
 import { normalizeAbc } from "../../shared/music/abc-text.js";
 
 /** Emplacement de la version préférée ; les autres versions ont leur numéro dans `alts`. */

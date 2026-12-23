@@ -1,5 +1,5 @@
 /** Écoute de la grille dans l'éditeur, à partir de la mesure choisie. */
-import { getTempo, notify, setTempo, stopPlayback } from "../../../shared/legacy.js";
+import { getTempo, notify, setTempo, stopPlayback } from "../../../bridges/common.js";
 import {
   createCountInButton,
   createMelodyButton,
@@ -7,7 +7,7 @@ import {
   isLooping,
   playWithChords,
   setLooping,
-} from "../../../shared/legacy-grids.js";
+} from "../../../bridges/grids.js";
 import { listChordEvents } from "../playback/chord-events.js";
 import { findBarStart } from "../playback/played-bar.js";
 import { measureScore } from "../score/measure-score.js";

@@ -1,7 +1,7 @@
 /** Carte d'un sondage de dates : réponses de chacun, et la meilleure date marquée d'une étoile. */
 import { setTextOrRemove } from "../../../shared/dom.js";
-import { saveData, translate } from "../../../shared/legacy.js";
-import { getMyPseudo } from "../../../shared/legacy-sharing.js";
+import { saveData, translate } from "../../../bridges/common.js";
+import { getMyPseudo } from "../../../bridges/sharing.js";
 import { listPseudos } from "../members.js";
 import { render } from "../templates.js";
 import { describePollDate } from "./poll-dates.js";

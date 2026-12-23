@@ -3,9 +3,9 @@
  * place dans la tonalité : ce qu'elle joue souvent en Sol lui est aussi proposé en Ré ou en La.
  */
 import { stripChordTiming } from "../../shared/chord-timing.js";
-import { getOpenStrings, readFrets } from "../../shared/legacy-chords.js";
-import { getInstrument } from "../../shared/legacy-diagrams.js";
-import { getTunes } from "../../shared/legacy.js";
+import { getOpenStrings, readFrets } from "../../bridges/chords.js";
+import { getInstrument } from "../../bridges/diagrams.js";
+import { getTunes } from "../../bridges/common.js";
 import { getNoteNumber, splitChord } from "../../shared/music/chord-names.js";
 import { getKeyNoteNames, isMinorMode } from "../../shared/music/key-chords.js";
 import { parseKey, toNote } from "../../shared/music/keys.js";

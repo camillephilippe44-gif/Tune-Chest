@@ -1,6 +1,6 @@
 /** Toucher la feuille pour choisir une mesure, une ligne ou un diagramme, et taper les textes. */
-import { saveData } from "../../shared/legacy.js";
-import { areCellsSlanted, describeSplit } from "../../shared/legacy-sheet.js";
+import { saveData } from "../../bridges/common.js";
+import { areCellsSlanted, describeSplit } from "../../bridges/sheet.js";
 import { listParts } from "./bars.js";
 import { BARS, countLines, countRows } from "./elements.js";
 

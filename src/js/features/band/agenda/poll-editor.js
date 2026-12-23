@@ -1,7 +1,7 @@
 /** Fenêtre « Sondage de dates » : proposer plusieurs dates aux membres. */
 import { openDialog } from "../../../shared/dom.js";
-import { notify, saveData, toast } from "../../../shared/legacy.js";
-import { createId, getMyPseudo } from "../../../shared/legacy-sharing.js";
+import { notify, saveData, toast } from "../../../bridges/common.js";
+import { createId, getMyPseudo } from "../../../bridges/sharing.js";
 import { last } from "../../../shared/lists.js";
 import { logActivity, POLL, POLL_CREATED } from "../activity.js";
 import { render } from "../templates.js";

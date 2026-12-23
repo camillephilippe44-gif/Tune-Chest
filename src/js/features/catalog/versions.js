@@ -1,5 +1,5 @@
 /** Versions d'un morceau : choisir celle qui s'affiche, en importer d'autres. */
-import { confirmAction, saveData, stopPlayback, toast } from "../../shared/legacy.js";
+import { confirmAction, saveData, stopPlayback, toast } from "../../bridges/common.js";
 import {
   createVersionUpdates,
   getShownVersion,
@@ -8,7 +8,7 @@ import {
   openFriendVersions,
   openSessionVersions,
   setShownVersion,
-} from "../../shared/legacy-tune.js";
+} from "../../bridges/tune.js";
 import { redrawList } from "./redraw.js";
 import { render } from "./templates.js";
 

@@ -1,6 +1,6 @@
 /** Morceaux et suites reçus : proposer de les ajouter au catalogue. */
-import { importReceivedCatalogue } from "../../shared/legacy-messages.js";
-import { confirmAction, notify } from "../../shared/legacy.js";
+import { importReceivedCatalogue } from "../../bridges/messages.js";
+import { confirmAction, notify } from "../../bridges/common.js";
 
 export const isCatalogue = (content) =>
   content?.app === "tune-chest" && Array.isArray(content.tunes);

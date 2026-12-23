@@ -1,7 +1,7 @@
 /** Enregistrements qui sont sur les autres appareils, avec un bouton pour les récupérer. */
 import { loadTemplates, setTextOrRemove } from "../../../shared/dom.js";
-import { getAccount, isSyncOn } from "../../../shared/legacy-account.js";
-import { notify, toast } from "../../../shared/legacy.js";
+import { getAccount, isSyncOn } from "../../../bridges/account.js";
+import { notify, toast } from "../../../bridges/common.js";
 import { describeDetails } from "../details/details-form.js";
 import { formatDate, formatDuration, formatSize } from "../format.js";
 import {

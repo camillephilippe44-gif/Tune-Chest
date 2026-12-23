@@ -1,5 +1,5 @@
 /** Bandeau « ▦ Diagrammes », sous une grille d'accords. */
-import { readFrets, getOpenStrings } from "../../shared/legacy-chords.js";
+import { readFrets, getOpenStrings } from "../../bridges/chords.js";
 import { drawChord } from "./chord-drawing.js";
 import { countUnattached, listAdaptedFavorites, listFavorites } from "./favorites.js";
 import { listGridChords, pickPosition } from "./positions.js";

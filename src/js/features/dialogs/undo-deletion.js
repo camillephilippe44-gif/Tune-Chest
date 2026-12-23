@@ -9,8 +9,8 @@ import {
   stopPlayback,
   toast,
   writeStored,
-} from "../../shared/legacy.js";
-import { captureDeleted, forgetDeleted } from "../../shared/legacy-trash.js";
+} from "../../bridges/common.js";
+import { captureDeleted, forgetDeleted } from "../../bridges/trash.js";
 import { describeDeletion } from "./questions.js";
 import { showUndoBar } from "./undo-bar.js";
 

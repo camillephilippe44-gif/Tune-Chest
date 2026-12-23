@@ -1,8 +1,8 @@
 /** Morceaux d'un set : ordre, rythme et tonalités. */
 import { addOptions, setCssVariables } from "../../../shared/dom.js";
-import { listRhythms, saveData, translate } from "../../../shared/legacy.js";
-import { categoryLabel, rhythmColor } from "../../../shared/legacy-setlists.js";
-import { openFullScore } from "../../../shared/legacy-sharing.js";
+import { listRhythms, saveData, translate } from "../../../bridges/common.js";
+import { categoryLabel, rhythmColor } from "../../../bridges/setlists.js";
+import { openFullScore } from "../../../bridges/sharing.js";
 import { shortenKeys, splitKeys } from "../repertoire/keys.js";
 import { describeSetItems, UNKNOWN } from "../repertoire/sets.js";
 import { render } from "../templates.js";

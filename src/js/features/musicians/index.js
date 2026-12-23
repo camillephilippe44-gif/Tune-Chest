@@ -1,12 +1,7 @@
 /** Onglet Musiciens : liste, catalogue d'un musicien, import de ses morceaux. */
-import {
-  exposeToLegacy,
-  getActiveTab,
-  goToTab,
-  openTab,
-  scrollToTop,
-} from "../../shared/legacy.js";
-import { loadMissingRoles } from "../../shared/legacy-roles.js";
+import { provide } from "../../bridges/registry.js";
+import { getActiveTab, goToTab, openTab, scrollToTop } from "../../bridges/common.js";
+import { loadMissingRoles } from "../../bridges/roles.js";
 import { indexOwnTunes } from "./catalogue/own-tunes.js";
 import { showCatalogue, startCatalogue } from "./catalogue/screen.js";
 import { quitSelection } from "./catalogue/selection.js";
@@ -46,14 +41,14 @@ function openRequests() {
   scrollToTop();
 }
 
-exposeToLegacy({
+provide({
   // Appelés par js/features/navigation/.
-  vMus: showMusicians,
+  showMusiciansScreen: showMusicians,
   prepareMusicians: prepareNavigation,
-  // Appelés par js/shared/legacy.js et legacy-account.js.
+  // Appelés par js/bridges/common.js et legacy-account.js.
   openMusicianRequests: openRequests,
   forgetMusicians: forgetEverything,
   // Utilisés par les sessions, le Groupe et les invitations.
-  musImport: importTunes,
-  musMine: indexOwnTunes,
+  importMusicianTunes: importTunes,
+  indexOwnTunes,
 });

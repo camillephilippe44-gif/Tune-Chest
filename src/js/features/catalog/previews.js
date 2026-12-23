@@ -1,6 +1,6 @@
 /** Aperçus des premières mesures, dessinés seulement quand on approche d'eux en faisant défiler. */
-import { findTune } from "../../shared/legacy.js";
-import { getOpeningAbc, renderPreview } from "../../shared/legacy-tune.js";
+import { findTune } from "../../bridges/common.js";
+import { getOpeningAbc, renderPreview } from "../../bridges/tune.js";
 
 const DRAW_DISTANCE = "500px";
 

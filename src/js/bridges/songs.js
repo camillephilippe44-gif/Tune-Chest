@@ -1,0 +1,57 @@
+/** Ce dont les chansons ont besoin (grilles, groupes, stylet, liens). */
+import { app } from "./registry.js";
+import { getAccount } from "../services/account.js";
+import { createRandomId } from "../shared/ids.js";
+
+export { hashText as hashContent } from "../services/hash.js";
+export { isSignedIn as isSignedInToShare } from "./common.js";
+
+// Chansons des autres : groupes et setlists partagées
+export const listBandsWithSongs = () => app.listBands();
+export const findSharedSong = (id) => app.sharedDocuments.findSong(id) || undefined;
+export const findSharedSet = (uid) => app.sharedDocuments.findSet(uid) || undefined;
+/** Met la chanson dans la corbeille du groupe. */
+export const moveToBandTrash = (band, song) => app.moveToBandTrash(band, "c", song);
+
+// Grilles
+export const isGridFilled = (grid) => app.grids.isFilled(grid);
+export const createGridElementId = () => createRandomId("e");
+/** Grille à cases ; `capo` : positions à jouer avec ce capo. */
+export const createCellGrid = (grid, fontSize, { semitones, spelling }) =>
+  app.grids.createBarGrid(semitones ? { ...grid, capo: semitones } : grid, {
+    textSize: fontSize,
+    spelling,
+  });
+export const createFreeSheet = (sheet, shift) => app.createFreeSheet(sheet, shift);
+export const openSongGrid = (songId, isEditing, onClose) =>
+  app.openFreeSheet(songId, { isEditing, onClose });
+export const createChordName = (chord) => app.grids.createChordLabel(chord);
+/** Adapte la taille des accords à celle des cases. */
+export const fitGrids = (root) => app.grids.fitGrids(root);
+
+// Écran
+export const keepScreenOn = () => app.updateWakeLock();
+/** Menu en bas de l'écran. `actions` : `[{ label, detail, isDanger, action }]`. */
+export const openActionSheet = (title, actions) => app.grids.openActionSheet(title, actions);
+export const isBandTab = () => app.isBandTab();
+export const isCourseTab = () => app.isTeachingTab();
+/** Redessine l'écran en cours s'il montre des chansons (Live, setlists, Groupe, Enseignement). */
+export function redrawSongScreens(tab) {
+  if (tab === "live") app.showLiveScreen();
+  else if (tab === "setlist") app.showSetlistsScreen();
+  else if (app.isBandTab()) app.showBandScreen();
+  else if (app.isTeachingTab()) app.showStudentsScreen();
+}
+
+// Liens et enregistrements
+/** Ouvre un lien dans son appli, ou dans le lecteur en bas de l'écran (link-player/). */
+export const openLink = (url, name) => app.openLink(url, name);
+export const createSongAttachments = (song) => app.recorder.createAttachments(`g:${song.id}`);
+
+// Partage
+export const isCataloguePublic = () => Boolean(getAccount()?.pub);
+export const sendToMusician = (content, label, onSent) =>
+  app.inbox.openSendDialog(content, label, onSent);
+export function publishSoon() {
+  app.publicCatalogue.publishChanges().catch(() => {});
+}

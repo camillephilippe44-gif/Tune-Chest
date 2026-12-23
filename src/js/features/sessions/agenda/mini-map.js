@@ -1,6 +1,6 @@
 /** Petite carte OpenStreetMap, sans bibliothèque : glisser, zoomer, toucher un point. */
 import { setCssVariables } from "../../../shared/dom.js";
-import { notify } from "../../../shared/legacy.js";
+import { notify } from "../../../bridges/common.js";
 import { render } from "../templates.js";
 import { listTiles, project, zoomAround } from "./projection.js";
 

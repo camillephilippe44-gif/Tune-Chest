@@ -1,6 +1,6 @@
 /** Contenu des fichiers exportés : sauvegarde JSON, partitions ABC ou liste lisible. */
-import { findTune, getSets, getTunes } from "../../shared/legacy.js";
-import { getSetId, packCollections } from "../../shared/legacy-sets.js";
+import { findTune, getSets, getTunes } from "../../bridges/common.js";
+import { getSetId, packCollections } from "../../bridges/sets.js";
 import {
   countBars,
   getCategory,

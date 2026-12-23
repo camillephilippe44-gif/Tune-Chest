@@ -1,5 +1,5 @@
 /** Cherche la chaîne d'une vidéo, pour afficher « Benoît Volant » plutôt que « YouTube ». */
-import { saveData } from "../../shared/legacy.js";
+import { saveData } from "../../bridges/common.js";
 import { findChannelName, isYouTube } from "./platforms.js";
 import { redrawList } from "./redraw.js";
 

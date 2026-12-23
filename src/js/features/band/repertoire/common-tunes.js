@@ -1,8 +1,8 @@
 /** « En commun » : morceaux que les musiciens du groupe connaissent déjà. */
 import { setCssVariables } from "../../../shared/dom.js";
-import { describeError, normalizeTitle, saveData, translate } from "../../../shared/legacy.js";
-import { getTuneKey } from "../../../shared/legacy-band.js";
-import { getRhythmColor } from "../../../shared/legacy-tune.js";
+import { describeError, normalizeTitle, saveData, translate } from "../../../bridges/common.js";
+import { getTuneKey } from "../../../bridges/band.js";
+import { getRhythmColor } from "../../../bridges/tune.js";
 import { updateView, view } from "../store.js";
 import { createMessage, render } from "../templates.js";
 import { getOwnCatalog, loadCatalogs } from "./catalogs.js";

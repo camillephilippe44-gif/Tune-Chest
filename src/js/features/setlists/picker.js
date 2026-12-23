@@ -7,13 +7,8 @@ import {
   getTunes,
   normalizeTitle,
   saveData,
-} from "../../shared/legacy.js";
-import {
-  categoryLabel,
-  getSetCategory,
-  getSetUid,
-  rhythmColor,
-} from "../../shared/legacy-setlists.js";
+} from "../../bridges/common.js";
+import { categoryLabel, getSetCategory, getSetUid, rhythmColor } from "../../bridges/setlists.js";
 import { SET, TUNE } from "./items.js";
 import { render } from "./templates.js";
 import { listRepertoires } from "../../shared/repertoires.js";

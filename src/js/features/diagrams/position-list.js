@@ -1,5 +1,5 @@
 /** Bas de l'éditeur : positions courantes de l'accord, puis toutes les autres sur le manche. */
-import { writeFrets } from "../../shared/legacy-chords.js";
+import { writeFrets } from "../../bridges/chords.js";
 import { drawChord } from "./chord-drawing.js";
 import { groupByNeckArea } from "./chord-shape.js";
 import { render } from "./templates.js";

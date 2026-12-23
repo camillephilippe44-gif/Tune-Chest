@@ -1,5 +1,5 @@
 /** Redessine l'écran après une synchro, sans interrompre la personne. */
-import { refreshCurrentTab, refreshNavigation } from "../../shared/legacy.js";
+import { refreshCurrentTab, refreshNavigation } from "../../bridges/common.js";
 import { isBusy, isWindowOpen } from "../../shared/busy.js";
 
 let isWaiting = false;

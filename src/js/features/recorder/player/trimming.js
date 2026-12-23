@@ -2,9 +2,9 @@
  * Rogner : ne garder qu'une section de l'enregistrement, sans réencoder le son. Les liens vers les
  * morceaux suivent. L'ancien son est gardé dans `bak` tant que l'on peut annuler.
  */
-import { getTunes, saveData } from "../../../shared/legacy.js";
+import { getTunes, saveData } from "../../../bridges/common.js";
 import { copyData } from "../../../shared/lists.js";
-import { createWavBlob } from "../../../shared/legacy-audio.js";
+import { createWavBlob } from "../../../bridges/audio.js";
 import { readFrameIndex } from "../audio/frames.js";
 import { BYTES_PER_SAMPLE, readWavHeader } from "../audio/wav.js";
 import { isAac, isMp3, isWav } from "../format.js";

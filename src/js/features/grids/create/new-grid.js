@@ -1,15 +1,15 @@
 /** « Nouvelle grille, sans partition » : un brouillon, dont la partition viendra plus tard. */
 import { addOptions, openDialog } from "../../../shared/dom.js";
-import { displayTitle, getTunes, notify, saveData, toast } from "../../../shared/legacy.js";
-import { setOpenTuneId } from "../../../shared/legacy-catalog.js";
+import { displayTitle, getTunes, notify, saveData, toast } from "../../../bridges/common.js";
+import { setOpenTuneId } from "../../../bridges/catalog.js";
 import {
   createBlankScore,
   getMeter,
   listScoreRhythms,
   openFreeSheet,
   redrawCurrentScreen,
-} from "../../../shared/legacy-grids.js";
-import { parseTune } from "../../../shared/legacy-tune.js";
+} from "../../../bridges/grids.js";
+import { parseTune } from "../../../bridges/tune.js";
 import { openGridEditor } from "../editor/window.js";
 import { render } from "../templates.js";
 import { createGridOfParts, writeBlankScore } from "./blank-score.js";

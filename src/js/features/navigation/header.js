@@ -1,5 +1,5 @@
 /** Haut de l'écran : espace affiché sous le nom de l'appli, sous-onglets et titre. */
-import { translate } from "../../shared/legacy.js";
+import { translate } from "../../bridges/common.js";
 import { hasSeveralSpaces, SPACES } from "./access.js";
 import { getShownSpace, state } from "./state.js";
 import { findSubTabs, findTitle, getMarkedTab, listSubTabs } from "./tabs.js";

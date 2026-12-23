@@ -1,6 +1,6 @@
 /** Fenêtre « Infos de l'élève » : nom, instrument, niveau, mémo, suppression. */
 import { openDialog } from "../../shared/dom.js";
-import { confirmAction, notify, saveData } from "../../shared/legacy.js";
+import { confirmAction, notify, saveData } from "../../bridges/common.js";
 import { updateFields } from "./lessons.js";
 import { deleteSheet } from "./store.js";
 import { render } from "./templates.js";

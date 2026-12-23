@@ -1,6 +1,6 @@
 /** Raccourcis de l'onglet Dictaphone : espace, flèches, A et B. */
 import { isTyping } from "../../../shared/keyboard.js";
-import { getActiveTab } from "../../../shared/legacy.js";
+import { getActiveTab } from "../../../bridges/common.js";
 import { getCurrentPlayer } from "./current.js";
 
 const SKIP_SECONDS = 5;

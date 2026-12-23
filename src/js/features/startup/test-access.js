@@ -1,16 +1,17 @@
-/** Accès aux données pour les tests automatiques (tests/smoke.py). */
+/** Accès à l'appli pour les tests automatiques (tests/smoke.py), et depuis la console du navigateur. */
+import { app } from "../../bridges/registry.js";
+import { stopPlayback } from "../../bridges/common.js";
+import { parseAbc } from "../../bridges/search.js";
 import { getCatalogue, saveCatalogue } from "../../services/catalogue.js";
-import { parseAbc } from "../../shared/legacy-search.js";
-import { exposeToLegacy, stopPlayback } from "../../shared/legacy.js";
 import { VERSION_CODE, VERSION_LABEL } from "../../version.js";
 
 export function openTestAccess() {
-  exposeToLegacy({
-    APPV: VERSION_CODE,
-    APPL: VERSION_LABEL,
-    S: getCatalogue(),
-    parse: parseAbc,
-    save: saveCatalogue,
-    stopA: stopPlayback,
-  });
+  window.ReelMate = {
+    app,
+    getCatalogue,
+    parseAbc,
+    saveCatalogue,
+    stopPlayback,
+    version: { code: VERSION_CODE, label: VERSION_LABEL },
+  };
 }

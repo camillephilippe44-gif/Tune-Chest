@@ -1,13 +1,13 @@
 /** Onglet « Diagrammes » : positions des accords, favoris, création d'un accord. */
-import { toast } from "../../../../shared/legacy.js";
-import { getOpenStrings, readFrets } from "../../../../shared/legacy-chords.js";
+import { toast } from "../../../../bridges/common.js";
+import { getOpenStrings, readFrets } from "../../../../bridges/chords.js";
 import {
   chooseChordPosition,
   getInstrument,
   openChordEditor,
   setInstrument,
   watchChordPress,
-} from "../../../../shared/legacy-diagrams.js";
+} from "../../../../bridges/diagrams.js";
 import {
   attachFavorites,
   createEditorStrip,
@@ -20,7 +20,7 @@ import {
   toggleFavoriteRemoval,
   toggleFavorites,
   wasDiagramPressed,
-} from "../../../../shared/legacy-grids.js";
+} from "../../../../bridges/grids.js";
 import { listKeyChords } from "../../../../shared/music/key-chords.js";
 import { createRest } from "../../drawing/chord-label.js";
 import { render } from "../../templates.js";

@@ -5,9 +5,9 @@ import { hashText } from "../../services/hash.js";
 import { loadPseudo } from "../../services/members.js";
 import { findProfile, getCurrentProfileId } from "../../services/profiles.js";
 import { requestServer } from "../../services/server.js";
-import { getOtherPublicGrids, getPublicGrid } from "../../shared/legacy-grids.js";
-import { getSetCategory, packSong } from "../../shared/legacy-setlists.js";
-import { getVersionCode } from "../../shared/legacy.js";
+import { getOtherPublicGrids, getPublicGrid } from "../../bridges/grids.js";
+import { getSetCategory, packSong } from "../../bridges/setlists.js";
+import { getVersionCode } from "../../bridges/common.js";
 import { buildPublicCatalogue } from "./content.js";
 
 const TABLE = "/rest/v1/public_catalogs";

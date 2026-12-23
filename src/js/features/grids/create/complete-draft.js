@@ -11,9 +11,9 @@ import {
   redrawTuneList,
   saveData,
   toast,
-} from "../../../shared/legacy.js";
-import { countScore, editScoreText, revealTune } from "../../../shared/legacy-grids.js";
-import { parseTune } from "../../../shared/legacy-tune.js";
+} from "../../../bridges/common.js";
+import { countScore, editScoreText, revealTune } from "../../../bridges/grids.js";
+import { parseTune } from "../../../bridges/tune.js";
 import { copyData } from "../../../shared/lists.js";
 import { removeWrittenChords } from "../../../shared/music/written-chords.js";
 import { hasGrid, listFilledGrids, listGrids, setGrids } from "../model/tune-grids.js";

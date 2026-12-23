@@ -8,9 +8,9 @@ import {
   normalizeTitle,
   notify,
   saveData,
-} from "../../shared/legacy.js";
-import { closeCourseSheet, listCourseSheets, openImport } from "../../shared/legacy-musicians.js";
-import { indexOwnTunes } from "../../shared/legacy-sessions.js";
+} from "../../bridges/common.js";
+import { closeCourseSheet, listCourseSheets, openImport } from "../../bridges/musicians.js";
+import { indexOwnTunes } from "../../bridges/sessions.js";
 import { copyData } from "../../shared/lists.js";
 import { writeContent } from "./content.js";
 import { askWhatToDo, KEEP_ALL } from "./join-dialog.js";

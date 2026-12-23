@@ -1,6 +1,6 @@
 /** De l'enregistrement ou du fichier jusqu'aux résultats, en disant où l'on en est. */
-import { confirmAction } from "../../shared/legacy.js";
-import { downloadTheSession, loadTuneDatabases } from "../../shared/legacy-search.js";
+import { confirmAction } from "../../bridges/common.js";
+import { downloadTheSession, loadTuneDatabases } from "../../bridges/search.js";
 import { analyze } from "./analysis.js";
 import { ANALYSIS_RATE, decodeAudio } from "./audio/decode.js";
 import { isInSession, recognition } from "./state.js";

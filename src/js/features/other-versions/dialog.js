@@ -7,8 +7,8 @@ import {
   findTune,
   redrawTuneList,
   stopPlayback,
-} from "../../shared/legacy.js";
-import { fetchFriendCatalogs, isSameTune } from "../../shared/legacy-tune.js";
+} from "../../bridges/common.js";
+import { fetchFriendCatalogs, isSameTune } from "../../bridges/tune.js";
 import { removeDuplicates, sortItems } from "./find.js";
 import { render } from "./templates.js";
 

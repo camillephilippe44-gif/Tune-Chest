@@ -1,5 +1,5 @@
 /** Taille du texte d'une feuille en lecture, gardée avec les réglages de l'espace Groupe. */
-import { getBandView, updateBandView } from "../../shared/legacy-band.js";
+import { getBandView, updateBandView } from "../../bridges/band.js";
 
 const USUAL_SIZE = 20;
 const [SMALLEST_SIZE, LARGEST_SIZE] = [12, 48];

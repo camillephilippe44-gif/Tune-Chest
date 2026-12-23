@@ -1,6 +1,6 @@
 /** Lecture de l'entraînement : en boucle de plus en plus vite, ou phrase par phrase. */
-import { setTempo } from "../../shared/legacy.js";
-import { followPlayback, getPlayableAbc, playLoops } from "../../shared/legacy-tune.js";
+import { setTempo } from "../../bridges/common.js";
+import { followPlayback, getPlayableAbc, playLoops } from "../../bridges/tune.js";
 import { createCallAndResponse, splitParts } from "./abc-parts.js";
 import { CALL_AND_RESPONSE, training, WHOLE_TUNE } from "./state.js";
 import { planTempo } from "./tempo-plan.js";

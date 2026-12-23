@@ -1,6 +1,6 @@
 /** Bouton ✕ qui vide un champ de recherche : tous les champs marqués `data-clearable`. */
 import { loadTemplates } from "../../shared/dom.js";
-import { getScreenRoot } from "../../shared/legacy.js";
+import { getScreenRoot } from "../../bridges/common.js";
 import html from "./clear-button.html";
 
 const render = loadTemplates(html);

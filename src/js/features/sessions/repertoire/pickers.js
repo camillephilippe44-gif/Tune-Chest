@@ -7,9 +7,9 @@ import {
   getSets,
   getTunes,
   normalizeTitle,
-} from "../../../shared/legacy.js";
-import { getSetCategory } from "../../../shared/legacy-setlists.js";
-import { copyTuneForSharing } from "../../../shared/legacy-sharing.js";
+} from "../../../bridges/common.js";
+import { getSetCategory } from "../../../bridges/setlists.js";
+import { copyTuneForSharing } from "../../../bridges/sharing.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { createNote, render } from "../templates.js";
 import { addTune } from "./contents.js";

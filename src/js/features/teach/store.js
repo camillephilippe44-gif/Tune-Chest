@@ -1,6 +1,6 @@
 /** Fiches d'élèves et d'ateliers : lecture, changements, morceaux joints. */
-import { getActiveTab, getCollection, getData, saveData } from "../../shared/legacy.js";
-import { copyTuneForSharing } from "../../shared/legacy-sharing.js";
+import { getActiveTab, getCollection, getData, saveData } from "../../bridges/common.js";
+import { copyTuneForSharing } from "../../bridges/sharing.js";
 
 /** Fiche ouverte (sa position dans la liste, ou -1) et parcours choisi. */
 export const view = { sheetIndex: -1, path: "" };

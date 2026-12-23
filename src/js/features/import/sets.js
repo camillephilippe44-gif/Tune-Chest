@@ -1,5 +1,5 @@
 /** Import des suites. */
-import { addTuneContexts, ensureSetUid, getSets, guessSetCategory } from "../../shared/legacy.js";
+import { addTuneContexts, ensureSetUid, getSets, guessSetCategory } from "../../bridges/common.js";
 import { addContexts } from "./tunes.js";
 
 /** Rend le nombre de suites ajoutées, et la table « suite reçue → suite chez moi » pour les setlists. */

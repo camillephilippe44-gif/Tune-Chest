@@ -14,23 +14,25 @@ ReelMate est une appli web installable (PWA) pour les musiciens de musique irlan
 
 | Fichier | Rôle |
 |---|---|
-| `src/index.html` | Le squelette HTML de l'appli de test. |
-| `src/js/core/` | Logique pure (accords), sans DOM, testée par `tests/unit/` (étape 5) ; `storage.js` : registre des clés de stockage (toute nouvelle clé s'y déclare). |
-| `src/js/services/` | Accès aux données (Supabase, sauvegardes, membres), sans écran, testé avec un faux serveur (étape 6). |
-| `src/js/features/` | Écrans sortis de `js/legacy/` à l'étape 7, un dossier par écran (`navigation/` : onglets, espaces, menu ; `databases/` : bases de morceaux, recherche et disques ; `roles/` : droits des musiciens ; `startup/` : premier écran ; `tablature/` : tablatures ; `grids/` : grilles d'accords ; `diagrams/` : diagrammes d'accords ; `sets/` : suites ; `share/` : partage, liens et QR codes ; `repertoires/` : répertoires ; `versions/` : versions d'un morceau ; `exchange/` : liens reçus et répertoire de groupe ; `ceilidh/` : programmes de céilí ; `wake-lock/` : écran toujours allumé ; `scores/` : partitions ; `songs/` : chansons ; `band/` : espace Groupe ; `free-sheet/` : grille libre ; `link-player/` : lecteur de liens ; `teach/` : espace Enseignement ; `setlists/` : écrans Live et setlists ; `sessions/` : sessions et concerts ; `musicians/` : musiciens et leurs catalogues ; `messages/` : messages ; `tools/` : micro, métronome, accordeur ; `recognition/` : reconnaissance des morceaux ; `training/` : entraînement ; `recorder/` : dictaphone ; `catalog/` : catalogue ; `add/` : ajout de morceaux ; `review/` : révision du jour ; `help/` : aide ; `install/` : installation ; `import/` : morceaux reçus ; `settings/` : réglages, profils, compte ; `friends/` : amis ; `admin/` : retours, erreurs, statistiques, rôles ; `translation/` : anglais ; `dialogs/` : questions et « Annuler » ; `app-update/` : nouvelle version ; `friend-updates/` : versions modifiées par les amis ; `shared-documents/` : travail à plusieurs ; `device-sync/` : synchro entre appareils ; `other-versions/` : versions et grilles des autres musiciens ; `backup/`, `random/`, `trash/`, `search/`). |
-| `src/js/legacy/` | Ce qui reste de l'ancien code, à réécrire (étape E, carte dans `docs/ARCHITECTURE.md`). `00-version.js` contient `APPV`, `APPL`, `VMAP`. |
-| `src/css/app.css` | Style principal (sorti de `index.html` à l'étape 1 de la migration). Quelques petits styles restent dans le JS. |
+| `src/index.html` | Le squelette HTML de la page. |
+| `src/js/features/` | Les écrans, un dossier par écran (carte dans `docs/ARCHITECTURE.md`). |
+| `src/js/bridges/` | Ce que les écrans se prêtent ; un écran n'en importe jamais un autre. |
+| `src/js/shared/` | Outils communs aux écrans. |
+| `src/js/services/` | Accès aux données (catalogue, compte, Supabase), sans écran, testé avec un faux serveur. |
+| `src/js/core/` | Logique pure (accords, rythmes, ABC), sans écran, testée ; `storage.js` : registre des clés de stockage (toute nouvelle clé s'y déclare). |
+| `src/js/version.js` | Version de l'appli. |
+| `src/css/` | Style commun ; celui de chaque écran est dans son dossier. |
 | `src/vendor/` | Bibliothèques tierces non modifiées, avec leurs licences (voir `src/vendor/README.md`). |
-| `src/data/` | Données sorties à l'étape 2 : `i18n-en.js` (traductions, une par ligne), `help.js` (aide FR/EN), `dgdb.js` (positions d'accords, d'après chords-db, MIT). |
-| `src/sw.js` | Service worker (cache hors ligne). Son nom de cache suit `APPV`. |
+| `src/data/` | `i18n-en.js` (traductions, une par ligne), `help.js` (aide FR/EN), `dgdb.js` (positions d'accords, d'après chords-db, MIT). |
+| `src/sw.js` | Service worker (hors connexion, notifications). |
 | `channels/beta/`, `channels/public/` | Manifeste et icônes propres à chaque version. |
 | `tools/check.py` | Vérifications automatiques (voir plus bas). |
 | `tools/i18n_check.py` | Liste les textes français sans traduction anglaise. |
 | `tools/build.mjs` | Assemble l'appli à publier dans `dist/`. |
 | `docs/BILAN-TECHNIQUE.md` | État des lieux (dette technique, volumétrie) et priorités. Point de départ conseillé. |
-| `docs/MIGRATION-ARCHITECTURE.md` | Plan de passage du fichier unique à une architecture en modules (audit, options, étapes, tests). |
+| `docs/MIGRATION-ARCHITECTURE.md` | Histoire de la migration, du fichier unique aux modules (terminée). |
 | `docs/adr/` | Décisions d'architecture (ADR) : pourquoi on a choisi telle structure. |
-| `docs/ARCHITECTURE.md` | Carte à jour du code (zones, état, minuteurs, dépendances). |
+| `docs/ARCHITECTURE.md` | Carte à jour du code (couches, écrans, données, dépendances). |
 | `docs/TESTING.md` | Vérifications automatiques, test de fumée, test manuel sur iPhone. |
 | `AGENTS.md` | Consignes communes à tous les assistants IA. |
 | `supabase/` | Copie du schéma serveur (`schema.sql`) et relecture de sécurité (`SECURITE.md`). |
@@ -49,15 +51,6 @@ Bibliothèques : la liste, les versions et les licences sont dans [`src/vendor/R
 
 Les deux branches ont la même structure : `src/` (le code, une seule fois), `channels/beta/` et `channels/public/` (nom et icônes de chaque version). `tools/build.mjs` assemble l'appli dans `dist/` (jamais versionné). GitHub vérifie chaque envoi, puis `publication.yml` publie le dernier commit vérifié de chaque branche. Voir l'[ADR 0006](docs/adr/0006-branches-et-publication.md).
 
-## Migration de l'architecture (en cours)
-
-Le plan est dans [`docs/MIGRATION-ARCHITECTURE.md`](docs/MIGRATION-ARCHITECTURE.md), les choix sont justifiés dans [`docs/adr/`](docs/adr/).
-
-Étapes faites : 0 (filet de sécurité), 1 (CSS dans `src/css/app.css`) 2 (données dans `src/data/`) 3 (bibliothèques dans `src/vendor/`), 4 (code découpé dans `src/js/legacy/`), 5 (logique pure testée dans `src/js/core/`) et 6 (accès aux données dans `src/js/services/`). Pendant la migration :
-- une PR = **une seule étape ou une seule zone** du code, sans changement visible pour l'utilisateur, sauf si c'est annoncé ;
-- tout nouveau fichier chargé par l'appli est ajouté à la liste `CORE` de `src/sw.js` ;
-- la « définition de terminé » du §5.3 du plan s'applique à chaque PR.
-
 ## Lancer l'appli sur son ordinateur
 
 ```bash
@@ -69,7 +62,7 @@ Puis ouvrir http://localhost:8000. Pour tester sur iPhone : même réseau Wi-Fi,
 ## Façon de travailler
 
 1. **Créer une branche** pour chaque changement : `git switch beta && git switch -c grilles-transposition`.
-2. Modifier les fichiers de `src/` (`js/legacy/*.js`, `css/app.css`, `index.html`, et `sw.js` si besoin). Un nouveau fichier chargé au démarrage doit aussi être ajouté à la liste `CORE` de `sw.js` (`check.py` le vérifie).
+2. Modifier les fichiers de `src/`, une zone à la fois, puis `npm run format`. Un nouvel écran s'ajoute à `src/js/main.js`, son style à `src/css/main.css`.
 3. **Lancer les vérifications** : `python3 tools/check.py` doit finir par « ✓ Tout est bon. »
 4. Tester dans le navigateur (et si possible sur iPhone, c'est l'appareil principal des utilisateurs).
 5. Pousser la branche et ouvrir une **demande de fusion** (pull request) vers `beta`, en expliquant ce qui change et ce qu'il faut tester.
@@ -78,14 +71,14 @@ Puis ouvrir http://localhost:8000. Pour tester sur iPhone : même réseau Wi-Fi,
 ### Numéro de version
 
 À chaque publication de test :
-- augmenter `VERSION_CODE` dans `src/js/version.js` (ex. `tc-v573` → `tc-v574`) **et** le même code dans `src/sw.js` ;
-- `APPL` suit la forme « 6.7 β1 », « 6.7 β2 »…
+- augmenter `VERSION_CODE` dans `src/js/version.js` (ex. `tc-v573` → `tc-v574`) ;
+- `VERSION_LABEL` suit la forme « 6.7 β1 », « 6.7 β2 »…
 
 Si deux demandes de fusion sont ouvertes en même temps, la seconde à fusionner reprend le numéro suivant.
 
 ### Déploiement pour tout le monde
 
-**Seulement à la demande de Camille.** `APPL` passe à « 6.7 » (sans β), ajouter `"tc-vXXX":"6.7"` dans `VMAP`, puis demande de fusion de `beta` vers `main` : la fusion publie. GitHub refuse un numéro β sur `main`.
+**Seulement à la demande de Camille.** `VERSION_LABEL` passe à « 6.7 » (sans β), ajouter `"tc-vXXX": "6.7"` dans `PUBLIC_VERSIONS` (même fichier), puis demande de fusion de `beta` vers `main` : la fusion publie. GitHub refuse un numéro β sur `main`.
 
 ### Textes et traductions
 
@@ -102,13 +95,11 @@ L'appli est en français. Chaque nouveau texte visible a sa traduction anglaise 
 À chaque envoi sur GitHub et à chaque demande de fusion, GitHub lance `tools/check.py` (onglet **Actions** du dépôt) :
 
 - syntaxe des fichiers séparés (`data/`, `js/`, `vendor/`) et présence de tout fichier chargé au démarrage dans la liste `CORE` de `sw.js` ;
-
-- syntaxe de chaque script de `src/index.html` (`node --check`), données JSON intégrées ;
-- `APPV` identique au nom de cache de `sw.js` ;
-- version publique (sans β) bien déclarée dans `VMAP` ;
+- code lisible ([ADR 0007](docs/adr/0007-code-lisible-et-compilation.md)) : taille des fichiers et des lignes, ni HTML ni style dans le JavaScript ;
+- version publique (sans β) bien déclarée dans `PUBLIC_VERSIONS` ;
 - aucun texte français sans traduction anglaise ;
 - aucun accès à l'écran dans `src/js/core/` et `src/js/services/` ;
-- tests unitaires de `src/js/core/` et `src/js/services/` (`node --test tests/unit/*.test.mjs`), dont le registre des clés de stockage.
+- tests unitaires de `src/js/core/` et `src/js/services/` (`npm test`), dont le registre des clés de stockage.
 
 Puis `tests/smoke.py` (test de fumée) ouvre l'appli dans un navigateur sans écran, sur l'appli assemblée : tous les écrans, création d'un morceau, grille et diagramme, ouverture hors ligne. Aucun appel à Supabase. Installation et usage en local : [`docs/TESTING.md`](docs/TESTING.md).
 

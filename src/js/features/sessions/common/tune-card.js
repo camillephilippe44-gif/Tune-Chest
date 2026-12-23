@@ -7,9 +7,9 @@ import {
   notify,
   stopPlayback,
   toast,
-} from "../../../shared/legacy.js";
-import { copyTuneForSharing } from "../../../shared/legacy-sharing.js";
-import { getRhythmColor } from "../../../shared/legacy-tune.js";
+} from "../../../bridges/common.js";
+import { copyTuneForSharing } from "../../../bridges/sharing.js";
+import { getRhythmColor } from "../../../bridges/tune.js";
 import { createOpenTune, createOwnedTag } from "../owned-tunes.js";
 import { addTune } from "../repertoire/contents.js";
 import { common } from "../state.js";

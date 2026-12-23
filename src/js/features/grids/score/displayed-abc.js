@@ -1,5 +1,5 @@
 /** Partition affichée d'un morceau : avec ses accords, ou à défaut ceux de sa grille. */
-import { getShownAbc } from "../../../shared/legacy-tune.js";
+import { getShownAbc } from "../../../bridges/tune.js";
 import { hasWrittenChords, removeWrittenChords } from "../../../shared/music/written-chords.js";
 import { hasGrid, listGrids } from "../model/tune-grids.js";
 import { writeChordsInScore } from "./write-chords.js";

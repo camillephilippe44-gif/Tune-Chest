@@ -1,11 +1,11 @@
 /** Recherche dans la base de The Session, pour ajouter à une suite un morceau qu'on n'a pas encore. */
-import { getTunes, normalizeTitle, toast } from "../../shared/legacy.js";
+import { getTunes, normalizeTitle, toast } from "../../bridges/common.js";
 import {
   addDatabaseTune,
   drawClickableScore,
   hasTuneDatabase,
   searchDatabase,
-} from "../../shared/legacy-sets.js";
+} from "../../bridges/sets.js";
 import { takeOpening } from "./abc-text.js";
 import { getDraft, hasTune } from "./draft.js";
 import { createFoundTune, createResultsTitle } from "./found-tune.js";

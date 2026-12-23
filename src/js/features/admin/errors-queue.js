@@ -1,6 +1,6 @@
 /** Envoie les plantages notés sur l'appareil (js/services/error-log.js les ajoute à la liste). */
-import { getVersionCode } from "../../shared/legacy.js";
-import { getDeviceKind } from "../../shared/legacy-account.js";
+import { getVersionCode } from "../../bridges/common.js";
+import { getDeviceKind } from "../../bridges/account.js";
 import { isMissingFromServer, sendAnyway } from "./server.js";
 import { readList, writeList } from "./stored-list.js";
 

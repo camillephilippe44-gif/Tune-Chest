@@ -1,5 +1,5 @@
 /** Dessine une partition hors de l'écran, le temps de la lire. */
-import { renderPlayableScore } from "../../../shared/legacy-tune.js";
+import { renderPlayableScore } from "../../../bridges/tune.js";
 
 /** Rend le résultat de `read(visual)`, ou `null` si la partition est illisible. */
 export function readScore(abc, read) {

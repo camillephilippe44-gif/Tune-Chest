@@ -1,7 +1,8 @@
 /** Mes morceaux et À apprendre, et la carte de morceau commune à tous les écrans. */
+import { provide } from "../../bridges/registry.js";
 import { toHtml } from "../../shared/dom.js";
-import { exposeToLegacy, getTunes } from "../../shared/legacy.js";
-import { findOutsideCatalog } from "../../shared/legacy-catalog.js";
+import { getTunes } from "../../bridges/common.js";
+import { findOutsideCatalog } from "../../bridges/catalog.js";
 import { openSections } from "./card-state.js";
 import {
   DIFFICULTIES,
@@ -21,31 +22,30 @@ import { createTuneRow, drawTuneRows, handleTuneRowClick } from "./tune-row.js";
 
 setDrawings({ list: drawList, screen: drawCatalog });
 
-exposeToLegacy({
-  vCat: drawCatalog,
-  list: drawList,
-  selBar: drawSelectionBar,
-  find: (id) =>
+provide({
+  showCatalog: drawCatalog,
+  drawTuneList: drawList,
+  drawSelectionBar,
+  findTune: (id) =>
     getTunes().find((tune) => String(tune.id) === String(id)) ?? findOutsideCatalog(String(id)),
 
   // Rubriques dépliées, retrouvées après une mise à jour (js/features/startup/).
-  LZ: openSections.links,
-  VZ: openSections.versions,
+  openLinkSections: openSections.links,
+  openVersionSections: openSections.versions,
 
   // Carte de morceau des autres écrans.
   createTuneRow,
-  trRender: drawTuneRows,
-  trClick: handleTuneRowClick,
-  tRow: (tune) => createTuneRow(tune).outerHTML,
-  FINB: toHtml(render("validated").content),
+  drawTuneRows,
+  handleTuneRowClick,
+  createValidatedMark: toHtml(render("validated").content),
 
   // Mots communs.
-  DIFL: DIFFICULTIES,
-  POPL: POPULARITIES,
-  LV: LEVEL_SYMBOLS,
-  NM: LEVEL_NAMES,
+  DIFFICULTIES,
+  POPULARITIES,
+  LEVEL_SYMBOLS,
+  LEVEL_NAMES,
   MODES,
-  TON: KEY_NOTES,
-  hasSty: hasStyle,
-  styList: listStyles,
+  KEY_NOTES,
+  hasStyle,
+  listStyles,
 });

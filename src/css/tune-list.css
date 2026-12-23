@@ -1,0 +1,191 @@
+/* Lignes des listes de morceaux, de suites et de musiciens. */
+.row.tctl {
+  gap: 5px;
+  margin: 4px 0;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.row.tctl button {
+  flex: 0 1 auto;
+  width: auto;
+  padding: 5px 9px;
+  font-size: var(--fs-m);
+  min-height: 34px;
+  border-radius: 17px;
+  white-space: nowrap;
+}
+
+.row.tctl.tplay button {
+  flex: none;
+  padding: 6px 14px;
+}
+
+.row.tctl.tplay label {
+  flex: 1 1 140px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-m);
+  min-width: 0;
+}
+
+.row.tctl.tplay input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+@media (hover: hover) {
+  .card.tc .t {
+    cursor: pointer;
+  }
+}
+#mul [data-mu] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
+}
+
+.onl {
+  display: none;
+  font-size: var(--fs-s);
+  color: #2e9e5b;
+  font-weight: 600;
+  margin-left: 6px;
+}
+
+.onl.on {
+  display: inline;
+}
+
+.stpl {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  margin: 0 6px 0 0;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.tcr {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.tcp {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  font-size: var(--fs-m);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.tcp0 {
+  background: var(--bg);
+  color: var(--mut);
+  border: 1px solid var(--bd);
+  box-sizing: border-box;
+}
+
+.tcx {
+  flex: 1 1 auto;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.tct {
+  font-weight: 650;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tcm {
+  font-size: var(--fs-s);
+  color: var(--mut);
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tcm .st {
+  font-size: var(--fs-s);
+}
+
+.score.tc4 {
+  min-height: 50px;
+  margin: 6px 0 0;
+  padding: 2px;
+}
+
+.cnt,
+.tcm,
+.nb {
+  font-variant-numeric: tabular-nums;
+}
+
+.card.tc {
+  scroll-margin-top: 72px;
+  padding: 8px 10px;
+  margin: 6px 0;
+  border-left-width: 1px;
+}
+
+.card.tc[style*="--rc"] {
+  border-color: color-mix(in srgb, var(--rc) 30%, var(--bd));
+}
+
+[style*="--rc"] .tcp.p {
+  background: color-mix(in srgb, var(--rc) 17%, var(--card));
+  color: color-mix(in srgb, var(--rc) 72%, var(--fg));
+  border-color: transparent;
+}
+
+[style*="--rc"] .tcp.p[data-pl="1"] {
+  background: var(--play);
+  color: #fff;
+}
+
+.tcb.p {
+  background: var(--soft);
+  color: var(--act);
+  border-color: transparent;
+}
+
+.card.tc .score {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.tcb {
+  flex: none;
+  padding: 5px 10px !important;
+  font-size: var(--fs-l);
+  line-height: 1.2;
+  min-width: 40px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tcc {
+  font-weight: 400;
+  color: var(--mut);
+  font-size: var(--fs-m);
+}
+
+.tcm .tcc {
+  font-size: inherit;
+}

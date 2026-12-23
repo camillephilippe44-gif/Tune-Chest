@@ -3,8 +3,8 @@ import {
   describeDownloadError,
   downloadTheSession,
   getTheSessionDate,
-} from "../../shared/legacy-search.js";
-import { getLocale, goToTab, toast } from "../../shared/legacy.js";
+} from "../../bridges/search.js";
+import { getLocale, goToTab, toast } from "../../bridges/common.js";
 import { render } from "./templates.js";
 
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;

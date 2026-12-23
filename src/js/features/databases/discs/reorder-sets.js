@@ -1,5 +1,5 @@
 /** Remet dans l'ordre du disque les suites importées avant que cet ordre soit connu. */
-import { getSets, getTunes, saveData, toast } from "../../../shared/legacy.js";
+import { getSets, getTunes, saveData, toast } from "../../../bridges/common.js";
 import { loadAlbums, nameAlbum, sortTracks } from "./albums.js";
 
 const SET_NAME = /^(.*) – piste (\S+)$/;

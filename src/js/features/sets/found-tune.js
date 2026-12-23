@@ -1,7 +1,7 @@
 /** Morceau trouvé par la recherche de l'éditeur : l'écouter, voir sa partition, l'ajouter. */
 import { addOptions, setCssVariables, setTextOrRemove } from "../../shared/dom.js";
-import { displayTitle, playTunes, stopPlayback } from "../../shared/legacy.js";
-import { getRhythmColor, togglePlayback } from "../../shared/legacy-tune.js";
+import { displayTitle, playTunes, stopPlayback } from "../../bridges/common.js";
+import { getRhythmColor, togglePlayback } from "../../bridges/tune.js";
 import { render } from "./templates.js";
 
 export function createResultsTitle({ label, count, hint }) {

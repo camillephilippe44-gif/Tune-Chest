@@ -1,6 +1,6 @@
 /** Carte « Créer la partition » : écrit les notes entendues, à corriger dans l'éditeur. */
-import { openVersionEditor } from "../../../shared/legacy-recorder.js";
-import { parseAbc } from "../../../shared/legacy-search.js";
+import { openVersionEditor } from "../../../bridges/recorder.js";
+import { parseAbc } from "../../../bridges/search.js";
 import {
   askText,
   displayTitle,
@@ -10,7 +10,7 @@ import {
   refreshNavigation,
   saveData,
   toast,
-} from "../../../shared/legacy.js";
+} from "../../../bridges/common.js";
 import { MODE_SHIFTS, parseKey } from "../../../shared/music/keys.js";
 import { recognition, stopTranscription } from "../state.js";
 import { render } from "../templates.js";

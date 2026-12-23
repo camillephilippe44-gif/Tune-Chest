@@ -1,5 +1,5 @@
 /** Écran Mes morceaux / À apprendre : recherche, filtres, brouillons et liste. */
-import { getActiveTab, getTunes, showScreen } from "../../shared/legacy.js";
+import { getActiveTab, getTunes, showScreen } from "../../bridges/common.js";
 import { fillFilterPanel } from "./filter-panel.js";
 import { drawList } from "./list.js";
 import { fillSelectButton } from "./selection.js";

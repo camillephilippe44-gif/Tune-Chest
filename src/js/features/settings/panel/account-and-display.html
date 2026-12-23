@@ -1,0 +1,132 @@
+<!-- Rubriques Compte, Affichage, Grilles et accords -->
+<template id="account">
+  <div class="settings-group settings-section">
+    <button class="settings-row settings-section-title" data-stg="cpt" aria-expanded="false">
+      <i>👤</i>
+      <span>
+        Compte
+        <small>Connexion, profils, nom de l’appareil</small>
+      </span>
+      <em class="settings-chevron">›</em>
+    </button>
+    <div class="settings-section-body" data-stgb="cpt" hidden>
+      <button id="acopen" class="settings-row">
+        <i>👤</i>
+        <span>
+          Mon compte
+          <small><span id="stgacc">Connexion, synchro en ligne, notifications</span></small>
+        </span>
+        <em>›</em>
+      </button>
+      <button id="prfopen" class="settings-row">
+        <i>👥</i>
+        <span>
+          Profils sur cet appareil
+          <small>Plusieurs musiciens sur un même téléphone</small>
+        </span>
+        <em>›</em>
+      </button>
+      <div class="settings-row">
+        <i>📱</i>
+        <span>
+          Nom de cet appareil
+          <small>Affiché sur tes autres appareils pour les enregistrements</small>
+        </span>
+        <input id="devnm" maxlength="30" />
+      </div>
+    </div>
+  </div>
+</template>
+<template id="display">
+  <div class="settings-group settings-section">
+    <button class="settings-row settings-section-title" data-stg="aff" aria-expanded="false">
+      <i>🖥</i>
+      <span>
+        Affichage
+        <small>Langue, deux colonnes, partition ou texte</small>
+      </span>
+      <em class="settings-chevron">›</em>
+    </button>
+    <div class="settings-section-body" data-stgb="aff" hidden>
+      <div class="settings-row">
+        <i>🌐</i>
+        <span>Langue</span>
+        <div class="settings-switch">
+          <button id="lfr"></button>
+          <button id="len"></button>
+        </div>
+      </div>
+      <div class="settings-row" id="widerow">
+        <i>🖥</i>
+        <span>
+          Deux colonnes sur grand écran
+          <small>
+            Liste à gauche, morceau ouvert à droite (ordinateur, iPad en paysage) · touche W
+          </small>
+        </span>
+        <input type="checkbox" class="sw" id="widesel" />
+      </div>
+      <div class="settings-row">
+        <i>🎼</i>
+        <span>Morceaux affichés en</span>
+        <select id="abcvsel">
+          <option value="sc">Partition</option>
+          <option value="abc">Texte ABC</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</template>
+<template id="grids">
+  <div class="settings-group settings-section">
+    <button class="settings-row settings-section-title" data-stg="grl" aria-expanded="false">
+      <i>🎸</i>
+      <span>
+        Grilles et accords
+        <small>Diagonales, largeur des mesures, notation</small>
+      </span>
+      <em class="settings-chevron">›</em>
+    </button>
+    <div class="settings-section-body" data-stgb="grl" hidden>
+      <div class="settings-row">
+        <i>🎸</i>
+        <span>
+          Grilles d’accords affichées en
+          <small>Classique, ou diagonales à la française (sens horaire ou anti-horaire)</small>
+        </span>
+        <select id="galtsel">
+          <option value="plain">Classique</option>
+          <option value="cw">Diagonales, sens horaire</option>
+          <option value="ccw">Diagonales, sens anti-horaire</option>
+        </select>
+      </div>
+      <div class="settings-row">
+        <i>↔</i>
+        <span>
+          Largeur des mesures
+          <small>
+            En classique : les mesures avec plusieurs accords s’élargissent plus ou moins, pour des
+            accords plus grands
+          </small>
+        </span>
+        <select id="gwidsel">
+          <option value="0">Égales</option>
+          <option value="1">Un peu adaptées</option>
+          <option value="2">Adaptées</option>
+          <option value="3">Très adaptées</option>
+        </select>
+      </div>
+      <div class="settings-row">
+        <i>🎵</i>
+        <span>
+          Notation des accords
+          <small>Symboles : Δ7 (maj7), ø7 (m7♭5), ° (dim), + (aug)</small>
+        </span>
+        <select id="chnsel">
+          <option value="symbols">Symboles</option>
+          <option value="text">Texte</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</template>

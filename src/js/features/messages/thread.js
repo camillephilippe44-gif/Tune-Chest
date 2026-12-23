@@ -10,13 +10,13 @@ import {
   notify,
   showScreen,
   toast,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 import {
   getConversation,
   isNameLoaded,
   loadProfiles,
   setConversation,
-} from "../../shared/legacy-messages.js";
+} from "../../bridges/messages.js";
 import { blockMusician, sendMessage } from "./store.js";
 import { render } from "./templates.js";
 import { refreshThread } from "./thread-items.js";

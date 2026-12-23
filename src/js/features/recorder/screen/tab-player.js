@@ -1,6 +1,6 @@
 /** Lecteur en haut de l'onglet : le son est chargé en mémoire dès l'ouverture. */
-import { recognizeFrom, showUndoBar } from "../../../shared/legacy-recorder.js";
-import { notify, toast } from "../../../shared/legacy.js";
+import { recognizeFrom, showUndoBar } from "../../../bridges/recorder.js";
+import { notify, toast } from "../../../bridges/common.js";
 import { readSettingText, writeSettingText } from "../../../shared/storage.js";
 import { formatDuration } from "../format.js";
 import { pauseCurrentPlayer } from "../player/current.js";

@@ -1,8 +1,8 @@
 /** Écran Reconnaître : on joue ou on importe un son, l'appli cherche le morceau. */
 import { addOptions, selectValue, updateCssVariables } from "../../shared/dom.js";
-import { describeMicrophoneError } from "../../shared/legacy-audio.js";
-import { listBlankRhythms } from "../../shared/legacy-search.js";
-import { showScreen, stopPlayback } from "../../shared/legacy.js";
+import { describeMicrophoneError } from "../../bridges/audio.js";
+import { listBlankRhythms } from "../../bridges/search.js";
+import { showScreen, stopPlayback } from "../../bridges/common.js";
 import { processFile, processRecording } from "./process.js";
 import {
   cancelRecording,

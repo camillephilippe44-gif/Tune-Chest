@@ -1,5 +1,5 @@
 /** Un set : ses figures. */
-import { saveData, showScreen, stopPlayback } from "../../shared/legacy.js";
+import { saveData, showScreen, stopPlayback } from "../../bridges/common.js";
 import { bindName, createActions, describeMissingTags } from "./actions.js";
 import { createFigureCard } from "./figure-card.js";
 import { createNewFigure, describeFigures } from "./model/programs.js";

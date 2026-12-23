@@ -1,5 +1,5 @@
 /** Ce qui suit la connexion au compte : synchro, sauvegarde, nom, catalogue visible. */
-import { checkInbox, confirmAction, getTunes, toast } from "../../shared/legacy.js";
+import { checkInbox, confirmAction, getTunes, toast } from "../../bridges/common.js";
 import {
   enableSync,
   getAccount,
@@ -9,8 +9,8 @@ import {
   scheduleBackup,
   scheduleSync,
   uploadBackup,
-} from "../../shared/legacy-account.js";
-import { loadRoles } from "../../shared/legacy-roles.js";
+} from "../../bridges/account.js";
+import { loadRoles } from "../../bridges/roles.js";
 import { formatDateTime } from "./dates.js";
 import { askIdentityIfMissing } from "./identity-dialog.js";
 import { removeInvitation } from "./invitation.js";

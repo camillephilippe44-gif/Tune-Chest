@@ -3,8 +3,8 @@
  * Une copie : `{ k: date, p: profil, nt: nombre de morceaux, ns: nombre de suites, d: catalogue }`.
  */
 import { readAll, replaceRecords, SNAPSHOTS } from "../../shared/database.js";
-import { confirmAction, getData, notify } from "../../shared/legacy.js";
-import { getCatalogueKey, getCurrentProfileId, STORAGE } from "../../shared/legacy-profiles.js";
+import { confirmAction, getData, notify } from "../../bridges/common.js";
+import { getCatalogueKey, getCurrentProfileId, STORAGE } from "../../bridges/profiles.js";
 
 const MIN_AGE_MS = 60 * 60 * 1000;
 const MAX_SNAPSHOTS = 10;

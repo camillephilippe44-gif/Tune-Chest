@@ -1,5 +1,5 @@
 /** Affiche la liste des programmes, le programme ouvert, ou le set ouvert. */
-import { syncSharedDocuments } from "../../shared/legacy-sharing.js";
+import { syncSharedDocuments } from "../../bridges/sharing.js";
 import { drawList } from "./list.js";
 import { drawProgram } from "./program.js";
 import { drawSet } from "./set.js";

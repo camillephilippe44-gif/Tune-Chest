@@ -1,5 +1,5 @@
 /** Outils des mesures choisies : copier, coller, effacer, enlever, proposer d'autres accords. */
-import { confirmAction, notify } from "../../../shared/legacy.js";
+import { confirmAction, notify } from "../../../bridges/common.js";
 import { clearBars, copyBars, pasteBars, removeBars } from "../model/bar-edits.js";
 import { selectBar, selectBlock, selectRange } from "../model/selection.js";
 import { render } from "../templates.js";

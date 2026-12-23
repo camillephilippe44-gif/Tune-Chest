@@ -1,7 +1,7 @@
 /** Photo du compte, montrée aux autres musiciens, et photos des profils de l'appareil. */
-import { requestServer } from "../../shared/legacy.js";
-import { getAccount, getPhoto, reloadPhotos, rememberPhoto } from "../../shared/legacy-account.js";
-import { getCurrentProfile, getProfiles, saveProfiles } from "../../shared/legacy-profiles.js";
+import { requestServer } from "../../bridges/common.js";
+import { getAccount, getPhoto, reloadPhotos, rememberPhoto } from "../../bridges/account.js";
+import { getCurrentProfile, getProfiles, saveProfiles } from "../../bridges/profiles.js";
 import { shrinkImage } from "../../shared/shrink-image.js";
 import { showProfileButton } from "./profile-button.js";
 import { getProfileUserId } from "./profiles.js";

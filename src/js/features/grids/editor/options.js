@@ -1,6 +1,6 @@
 /** Options « ⚙ » : tonalité, capo, grille automatique, affichage, visibilité. */
-import { saveData, toast } from "../../../shared/legacy.js";
-import { openGridsOfOthers, setDiagramKey } from "../../../shared/legacy-grids.js";
+import { saveData, toast } from "../../../bridges/common.js";
+import { openGridsOfOthers, setDiagramKey } from "../../../bridges/grids.js";
 import { parseKey } from "../../../shared/music/keys.js";
 import { fillCapos, setCapo } from "../capo.js";
 import { AUTOMATIC, getOrigin, listGrids } from "../model/tune-grids.js";

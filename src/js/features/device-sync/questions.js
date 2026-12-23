@@ -1,5 +1,5 @@
 /** Questions posées avant de changer beaucoup de morceaux d'un coup. */
-import { confirmAction } from "../../shared/legacy.js";
+import { confirmAction } from "../../bridges/common.js";
 
 /** Vrai : garder les morceaux de cet appareil, et les renvoyer sur le compte. */
 export const askToKeepDevice = (deviceCount, accountCount) =>

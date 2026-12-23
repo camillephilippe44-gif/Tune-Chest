@@ -1,5 +1,5 @@
 /** Au-dessus de la grille : proposition automatique à garder ou non, et nombre de mesures anormal. */
-import { stopPlayback, toast } from "../../../shared/legacy.js";
+import { stopPlayback, toast } from "../../../bridges/common.js";
 import {
   applyStructure,
   countPlayedBars,

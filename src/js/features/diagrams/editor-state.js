@@ -6,7 +6,7 @@ import {
   nameChord,
   nameNote,
   parseChord,
-} from "../../shared/legacy-chords.js";
+} from "../../bridges/chords.js";
 import {
   canMove,
   fitFirstFret,

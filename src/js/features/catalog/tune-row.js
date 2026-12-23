@@ -1,6 +1,6 @@
 /** Carte de morceau des autres écrans (recherche, ajout, suites…) : aperçu, ou partition entière. */
 import { setCssVariables } from "../../shared/dom.js";
-import { findTune, getActiveTab, playTunes, stopPlayback } from "../../shared/legacy.js";
+import { findTune, getActiveTab, playTunes, stopPlayback } from "../../bridges/common.js";
 import {
   applyTempo,
   getBeatsPerMinute,
@@ -9,7 +9,7 @@ import {
   playScore,
   renderPlayableScore,
   togglePlayback,
-} from "../../shared/legacy-tune.js";
+} from "../../bridges/tune.js";
 import { drawPreviews } from "./previews.js";
 import { createTuneHead } from "./tune-head.js";
 import { render } from "./templates.js";

@@ -1,6 +1,6 @@
 /** Ajouter les grilles d'un autre musicien à mon morceau du même titre. */
-import { getGrids, gridKey, notify, saveData, setGrids, toast } from "../../../shared/legacy.js";
-import { isFilledGrid } from "../../../shared/legacy-musicians.js";
+import { getGrids, gridKey, notify, saveData, setGrids, toast } from "../../../bridges/common.js";
+import { isFilledGrid } from "../../../bridges/musicians.js";
 import { copyData } from "../../../shared/lists.js";
 import { findKnownTune, indexOwnTunes } from "../catalogue/own-tunes.js";
 

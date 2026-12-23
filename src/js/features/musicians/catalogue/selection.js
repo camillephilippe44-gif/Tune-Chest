@@ -1,6 +1,6 @@
 /** « ☑ Sélectionner » : cocher plusieurs morceaux d'un musicien pour les importer d'un coup. */
 import { updateCssVariables } from "../../../shared/dom.js";
-import { describeMusician } from "../../../shared/legacy-messages.js";
+import { describeMusician } from "../../../bridges/messages.js";
 import { importTunes } from "../importing/import-tunes.js";
 import { render } from "../templates.js";
 

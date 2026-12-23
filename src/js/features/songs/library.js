@@ -1,12 +1,12 @@
 /** Chansons de la personne, des groupes et des setlists partagées : recherche, ajout, copie. */
 import { createRandomId } from "../../shared/ids.js";
-import { getSetlists, getSongs, normalizeTitle, saveData } from "../../shared/legacy.js";
+import { getSetlists, getSongs, normalizeTitle, saveData } from "../../bridges/common.js";
 import {
   findSharedSong,
   hashContent,
   isGridFilled,
   listBandsWithSongs,
-} from "../../shared/legacy-songs.js";
+} from "../../bridges/songs.js";
 import { hasGrid } from "./song-grid.js";
 
 /** Une « chanson » peut aussi être un morceau joué sans partition. */

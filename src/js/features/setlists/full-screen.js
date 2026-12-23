@@ -1,6 +1,6 @@
 /** Setlist en plein écran, pour la lire de loin. C'est aussi ce que l'appareil imprime. */
 import { openDialog, setCssVariables, setTextOrRemove } from "../../shared/dom.js";
-import { describeEvent, describeItems } from "../../shared/legacy-setlists.js";
+import { describeEvent, describeItems } from "../../bridges/setlists.js";
 import { describePresenter, NOTE } from "./items.js";
 import { exportPdf } from "./share.js";
 import { render } from "./templates.js";

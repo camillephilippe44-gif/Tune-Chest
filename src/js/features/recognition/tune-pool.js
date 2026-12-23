@@ -1,6 +1,6 @@
 /** Tous les morceaux comparables à un son ou à une mélodie : les bases et le catalogue. */
-import { getTunes, normalizeTitle } from "../../shared/legacy.js";
-import { loadTuneDatabases } from "../../shared/legacy-search.js";
+import { getTunes, normalizeTitle } from "../../bridges/common.js";
+import { loadTuneDatabases } from "../../bridges/search.js";
 
 /**
  * Rend `{ k: clé, title, rhythm, key, abc, mine, rec, db, books, otherVersions }`.

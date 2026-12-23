@@ -1,5 +1,5 @@
 /** Décompte avant l'enregistrement ; le micro se prépare pendant ce temps. */
-import { openMicrophone } from "../../../shared/legacy-audio.js";
+import { openMicrophone } from "../../../bridges/audio.js";
 import { readSettingText, writeSettingText } from "../../../shared/storage.js";
 
 const KEY = "tc_dcd";

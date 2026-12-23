@@ -1,7 +1,7 @@
 /** Tâches du groupe : `{ id, tx: texte, who: pour qui, d: échéance, by, ok: faite, okb: par qui }`. */
 import { addOptions, setTextOrRemove } from "../../shared/dom.js";
-import { confirmAction, formatLongDay, saveData } from "../../shared/legacy.js";
-import { createId, getMyPseudo } from "../../shared/legacy-sharing.js";
+import { confirmAction, formatLongDay, saveData } from "../../bridges/common.js";
+import { createId, getMyPseudo } from "../../bridges/sharing.js";
 import { listPseudos } from "./members.js";
 import { updateView, view } from "./store.js";
 import { createMessage, render } from "./templates.js";

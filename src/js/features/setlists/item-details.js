@@ -1,6 +1,6 @@
 /** Réglages d'un élément : nom affiché, présentateur, pense-bête, répertoires de la chanson. */
-import { findTune, openSong, saveData } from "../../shared/legacy.js";
-import { createSongButtons, getItemSet, getItemSong } from "../../shared/legacy-setlists.js";
+import { findTune, openSong, saveData } from "../../bridges/common.js";
+import { createSongButtons, getItemSet, getItemSong } from "../../bridges/setlists.js";
 import { NOTE, SET, SONG, TUNE } from "./items.js";
 import { render } from "./templates.js";
 import { listRepertoires } from "../../shared/repertoires.js";

@@ -1,8 +1,8 @@
 /** Liens « #tc=… » (morceaux) et « #abo=… » (répertoire de groupe), dans l'adresse ou un message. */
 import { openDialog } from "../../shared/dom.js";
 import { isInstalledApp } from "../../shared/device.js";
-import { decodeShareCode } from "../../shared/legacy-sharing.js";
-import { notify } from "../../shared/legacy.js";
+import { decodeShareCode } from "../../bridges/sharing.js";
+import { notify } from "../../bridges/common.js";
 import { copyText } from "../../shared/share-text.js";
 import { countContent, isCatalogue, offerImport } from "./received.js";
 import { drawSubscriptionCard } from "./subscription-card.js";

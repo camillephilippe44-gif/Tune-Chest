@@ -1,5 +1,5 @@
 /** Partages sur le serveur : contenu, membres, invitations. */
-import { requestServer } from "../../shared/legacy.js";
+import { requestServer } from "../../bridges/common.js";
 
 const DOCUMENTS = "/rest/v1/shared_docs";
 const MEMBERS = "/rest/v1/doc_members";

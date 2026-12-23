@@ -4,8 +4,8 @@
  * `state.selection` : `null`, un élément `{ elementId, row, diagramId }`, ou une mesure
  * `{ elementId, barIndex, part }`. `state.lastPart` : place du dernier accord écrit.
  */
-import { saveData } from "../../shared/legacy.js";
-import { getCapoShift, isKnownKey } from "../../shared/legacy-sheet.js";
+import { saveData } from "../../bridges/common.js";
+import { getCapoShift, isKnownKey } from "../../bridges/sheet.js";
 import { transposeChord } from "../../shared/music/chord-names.js";
 import { getBeatIndex, isPlayedChord } from "./bars.js";
 import { listBars, removeEmptyBlocks } from "./elements.js";

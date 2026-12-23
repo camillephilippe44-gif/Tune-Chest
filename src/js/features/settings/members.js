@@ -1,11 +1,11 @@
 /** Fiche de la personne dans la liste des musiciens : prénom, nom, instruments, pseudo. */
-import { requestServer } from "../../shared/legacy.js";
+import { requestServer } from "../../bridges/common.js";
 import {
   getAccount,
   rememberInstruments,
   rememberName,
   savePseudo,
-} from "../../shared/legacy-account.js";
+} from "../../bridges/account.js";
 
 const TABLE = "/rest/v1/members";
 const MAX_PSEUDO_LENGTH = 30;

@@ -1,7 +1,7 @@
 /** Bouton « ⚙ Filtres » et son panneau : répertoire, origine, groupes et tri des suites. */
 import { addOptions, selectValue } from "../../shared/dom.js";
-import { getSets } from "../../shared/legacy.js";
-import { openRepertoireManager } from "../../shared/legacy-sets.js";
+import { getSets } from "../../bridges/common.js";
+import { openRepertoireManager } from "../../bridges/sets.js";
 import { DEFAULT_FILTERS, WITHOUT_CONTEXT, areFiltersChanged, fromMusician } from "./filters.js";
 import { redrawList } from "./redraw.js";
 import { listRepertoires } from "../../shared/repertoires.js";

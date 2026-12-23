@@ -1,6 +1,6 @@
-/** Écrans Exporter et Répertoire de groupe : leur contenu est encore dessiné par l'ancien code. */
+/** Écrans Exporter et Répertoire de groupe. */
 import { loadTemplates } from "../../shared/dom.js";
-import { drawExportCard, drawSubscriptionCard, showScreen } from "../../shared/legacy.js";
+import { drawExportCard, drawSubscriptionCard, showScreen } from "../../bridges/common.js";
 import html from "./backup.html";
 
 const render = loadTemplates(html);

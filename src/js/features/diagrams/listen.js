@@ -1,6 +1,6 @@
 /** Fait entendre une position, sans décompte et sans déplacer le curseur de la grille. */
-import { getOpenStrings } from "../../shared/legacy-chords.js";
-import { isGridPlaying, playChord, releaseGridCursor } from "../../shared/legacy-audio.js";
+import { getOpenStrings } from "../../bridges/chords.js";
+import { isGridPlaying, playChord, releaseGridCursor } from "../../bridges/audio.js";
 import { settings } from "./settings.js";
 
 const DURATION = 0.6;

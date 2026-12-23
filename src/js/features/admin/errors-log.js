@@ -1,6 +1,6 @@
 /** Journal des plantages remontés par les appareils, pour l'administrateur. */
 import { setTextOrRemove } from "../../shared/dom.js";
-import { isAdministrator, notify, requestServer } from "../../shared/legacy.js";
+import { isAdministrator, notify, requestServer } from "../../bridges/common.js";
 import { chunk, groupErrors } from "./error-groups.js";
 import { sendErrors } from "./errors-queue.js";
 import { createMessage, loadInto, openPanel, render } from "./templates.js";

@@ -1,6 +1,6 @@
 /** Importer des morceaux et des suites d'un autre musicien. */
-import { getActiveTab, openTab, stopPlayback } from "../../../shared/legacy.js";
-import { openImport } from "../../../shared/legacy-musicians.js";
+import { getActiveTab, openTab, stopPlayback } from "../../../bridges/common.js";
+import { openImport } from "../../../bridges/musicians.js";
 
 const REDRAW_DELAY_MS = 120;
 /** Onglets qui montrent les morceaux d'autres musiciens : musiciens, répertoires d'une session. */

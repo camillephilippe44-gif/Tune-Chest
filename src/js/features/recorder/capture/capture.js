@@ -9,8 +9,8 @@ import {
   idleMicrophone,
   openMicrophone,
   removeMicrophoneListener,
-} from "../../../shared/legacy-audio.js";
-import { updateWakeLock } from "../../../shared/legacy-scores.js";
+} from "../../../bridges/audio.js";
+import { updateWakeLock } from "../../../bridges/scores.js";
 import { createMp3Encoder } from "../audio/mp3.js";
 import { pause } from "../audio/pause.js";
 import { normalizeWav } from "../audio/wav.js";

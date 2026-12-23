@@ -1,10 +1,6 @@
 /** Ce que propose chaque filtre du catalogue d'un musicien : `{ value, label }`. */
-import { compareRhythms, levelSymbol } from "../../../shared/legacy.js";
-import {
-  getDifficultyName,
-  getLevelName,
-  getPopularityName,
-} from "../../../shared/legacy-musicians.js";
+import { compareRhythms, levelSymbol } from "../../../bridges/common.js";
+import { getDifficultyName, getLevelName, getPopularityName } from "../../../bridges/musicians.js";
 import { splitStyles, UNKNOWN } from "./filters.js";
 
 const choice = (value, label = String(value)) => ({ value: String(value), label });

@@ -4,7 +4,7 @@ import {
   formatTypedChord,
   listUsualChords,
   readHandwriting,
-} from "../../shared/legacy-sheet.js";
+} from "../../bridges/sheet.js";
 import { fillBar, listParts } from "./bars.js";
 import { render } from "./templates.js";
 

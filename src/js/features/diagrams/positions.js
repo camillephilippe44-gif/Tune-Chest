@@ -4,7 +4,7 @@ import {
   getUsualPosition,
   listPositions,
   readFrets,
-} from "../../shared/legacy-chords.js";
+} from "../../bridges/chords.js";
 import { stripChordTiming } from "../../shared/chord-timing.js";
 import { settings } from "./settings.js";
 

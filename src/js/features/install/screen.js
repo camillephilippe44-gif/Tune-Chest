@@ -1,5 +1,5 @@
 /** Écran « Installer et partager » : QR code, lien, explications. */
-import { askText, notify, showScreen } from "../../shared/legacy.js";
+import { askText, notify, showScreen } from "../../bridges/common.js";
 import { hideInstallBanner } from "./banner.js";
 import { createInstructions, render } from "./instructions.js";
 import { canPromptInstall, promptInstall } from "./prompt.js";

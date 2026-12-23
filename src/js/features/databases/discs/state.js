@@ -1,5 +1,5 @@
 /** Ce que montre l'écran Discographie. */
-import { openTab, scrollToTop, stopPlayback } from "../../../shared/legacy.js";
+import { openTab, scrollToTop, stopPlayback } from "../../../bridges/common.js";
 
 const TAB = "disco";
 const FROM_SEARCH = "add";

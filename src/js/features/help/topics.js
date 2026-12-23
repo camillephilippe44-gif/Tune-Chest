@@ -1,5 +1,5 @@
 /** Rubriques de l'aide visibles par cette personne. */
-import { canUseBandSpace, canUseTeachingSpace, getHelpSections } from "../../shared/legacy.js";
+import { canUseBandSpace, canUseTeachingSpace, getHelpSections } from "../../bridges/common.js";
 
 /** Articles réservés à ceux qui ont accès à l'espace dont ils parlent. */
 const RESTRICTED_TITLES = [

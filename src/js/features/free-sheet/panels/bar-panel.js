@@ -4,8 +4,8 @@ import {
   describeSplit,
   formatTypedChord,
   getCopiedBars,
-} from "../../../shared/legacy-sheet.js";
-import { createChordName } from "../../../shared/legacy-songs.js";
+} from "../../../bridges/sheet.js";
+import { createChordName } from "../../../bridges/songs.js";
 import { formatChord } from "../../../shared/chord-notation.js";
 import { stripChordTiming } from "../../../shared/chord-timing.js";
 import * as barActions from "../bar-actions.js";

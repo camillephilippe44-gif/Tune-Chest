@@ -1,5 +1,5 @@
 /** Catalogue visible par les autres : mis à jour tout seul, et proposé une seule fois. */
-import { confirmAction, getTunes } from "../../shared/legacy.js";
+import { confirmAction, getTunes } from "../../bridges/common.js";
 import {
   checkPublication,
   getAccount,
@@ -8,7 +8,7 @@ import {
   schedulePublication,
   sendChangedPublication,
   updateAccount,
-} from "../../shared/legacy-account.js";
+} from "../../bridges/account.js";
 import { publishAutomatically } from "./after-sign-in.js";
 
 const START_DELAY_MS = 8000;

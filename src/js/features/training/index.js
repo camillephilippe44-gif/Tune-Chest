@@ -1,7 +1,7 @@
 /** Entraînement sur un morceau : une partie en boucle, ou des phrases à rejouer. */
-import { exposeToLegacy } from "../../shared/legacy.js";
+import { provide } from "../../bridges/registry.js";
 import { createPanel } from "./panel.js";
 import { isOpen, toggle } from "./state.js";
 
-// Pour la carte d'un morceau, par le pont js/shared/legacy-tune.js.
-exposeToLegacy({ Training: { createPanel, isOpen, toggle } });
+// Pour la carte d'un morceau (js/bridges/tune.js).
+provide({ training: { createPanel, isOpen, toggle } });

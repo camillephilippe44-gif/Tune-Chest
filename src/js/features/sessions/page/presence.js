@@ -1,5 +1,5 @@
 /** « J'y serai » ou « Pas cette fois », à la prochaine date. */
-import { describeError, getMyId, notify } from "../../../shared/legacy.js";
+import { describeError, getMyId, notify } from "../../../bridges/common.js";
 import { hasPseudo, joinSession } from "../join.js";
 import { formatDay, toDayCode } from "../schedule.js";
 import { answerPresence } from "../store.js";

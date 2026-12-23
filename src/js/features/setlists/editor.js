@@ -1,13 +1,13 @@
 /** Setlist ouverte : nom, date, lieu, éléments dans l'ordre, actions. */
-import { addSong, describeError, getSetlists, notify, saveData } from "../../shared/legacy.js";
+import { addSong, describeError, getSetlists, notify, saveData } from "../../bridges/common.js";
 import {
   countItems,
   describeItems,
   getItemSong,
   openLive,
   openSongPicker,
-} from "../../shared/legacy-setlists.js";
-import { createSharingBar, openMembers, startSharing } from "../../shared/legacy-sharing.js";
+} from "../../bridges/setlists.js";
+import { createSharingBar, openMembers, startSharing } from "../../bridges/sharing.js";
 import { openFullScreen } from "./full-screen.js";
 import { createItemCard } from "./item-card.js";
 import { canPlaceBefore, moveItem, NOTE, SONG } from "./items.js";

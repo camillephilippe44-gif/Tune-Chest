@@ -1,5 +1,5 @@
 /** Outils : métronome, accordeur, et micro partagé par toute l'appli. */
-import { exposeToLegacy } from "../../shared/legacy.js";
+import { provide } from "../../bridges/registry.js";
 import { createResampler, createWavBlob } from "./audio-samples.js";
 import { stopMetronome } from "./metronome.js";
 import { showMetronomeScreen } from "./metronome-screen.js";
@@ -19,13 +19,13 @@ import { describeMicrophoneError } from "./microphone-stream.js";
 import { stopTuner } from "./tuner.js";
 import { showTunerScreen } from "./tuner-screen.js";
 
-exposeToLegacy({
-  // Appelés par js/shared/legacy-screens.js : onglets « met » et « tun ».
-  vMet: showMetronomeScreen,
-  vTun: showTunerScreen,
-  toolLeave: stopOtherTools,
-  // Pour la reconnaissance et le dictaphone, par le pont js/shared/legacy-audio.js.
-  Microphone: {
+provide({
+  // Appelés par js/bridges/screens.js : onglets « met » et « tun ».
+  showMetronomeScreen,
+  showTunerScreen,
+  stopOtherTools,
+  // Pour la reconnaissance et le dictaphone (js/bridges/audio.js).
+  microphone: {
     open: openMicrophone,
     idle: idleMicrophone,
     release: releaseMicrophone,

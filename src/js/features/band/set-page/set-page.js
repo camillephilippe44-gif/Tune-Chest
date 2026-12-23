@@ -1,10 +1,10 @@
 /** Page d'un set : tout se modifie sur place, et s'enregistre au fur et à mesure. */
 import { addOptions, setCssVariables } from "../../../shared/dom.js";
 import { createRandomId } from "../../../shared/ids.js";
-import { listRhythms, saveData, scrollToTop, translate } from "../../../shared/legacy.js";
-import { createSheetPreview, openFreeSheet } from "../../../shared/legacy-band.js";
-import { categoryLabel, rhythmColor } from "../../../shared/legacy-setlists.js";
-import { openActionSheet } from "../../../shared/legacy-songs.js";
+import { listRhythms, saveData, scrollToTop, translate } from "../../../bridges/common.js";
+import { createSheetPreview, openFreeSheet } from "../../../bridges/band.js";
+import { categoryLabel, rhythmColor } from "../../../bridges/setlists.js";
+import { openActionSheet } from "../../../bridges/songs.js";
 import { copyData } from "../../../shared/lists.js";
 import { moveToBin, SET } from "../bin.js";
 import { padSeconds, toMinutes, toSeconds } from "../repertoire/keys.js";

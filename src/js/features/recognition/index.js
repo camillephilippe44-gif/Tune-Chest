@@ -1,5 +1,6 @@
 /** Reconnaissance d'un morceau joué ou enregistré, et recherche par la mélodie. */
-import { exposeToLegacy, goToTab } from "../../shared/legacy.js";
+import { provide } from "../../bridges/registry.js";
+import { goToTab } from "../../bridges/common.js";
 import { readMelody } from "../../shared/music/abc-melody.js";
 import { findTunesInPool, transcribePassage } from "./analysis.js";
 import { findMelody } from "./melody/search.js";
@@ -10,9 +11,9 @@ import { loadTunePool } from "./tune-pool.js";
 
 const TAB = "rec";
 
-exposeToLegacy({
-  // Pour les autres écrans, par les ponts js/shared/legacy-search.js et legacy-recorder.js.
-  Recognition: {
+provide({
+  // Pour les autres écrans, par les ponts js/bridges/search.js et legacy-recorder.js.
+  recognition: {
     findMelody,
     findTunesInPool,
     isRecording,
@@ -29,8 +30,8 @@ exposeToLegacy({
       recognizePassage(bytes, time, message);
     },
   },
-  // Appelé par js/shared/legacy-screens.js : onglet « rec ».
-  vRec: showRecognitionScreen,
+  // Appelé par js/bridges/screens.js : onglet « rec ».
+  showRecognitionScreen,
 });
 
 /** L'iPhone coupe le micro d'une appli qui n'est plus à l'écran. */

@@ -4,7 +4,7 @@ import {
   readStored,
   restoreFullBackup,
   writeStored,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 import { saveTextFile } from "../../shared/save-file.js";
 
 const FORMAT = "tune-chest-full";

@@ -10,14 +10,14 @@ import {
   getSpace,
   isSignedIn,
   showScreen,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 import {
   chooseFriend,
   getConversation,
   loadProfiles,
   loadSpaceMembers,
   showFriendRequests,
-} from "../../shared/legacy-messages.js";
+} from "../../bridges/messages.js";
 import { groupByMusician } from "./grouping.js";
 import { createReceived } from "./received/received.js";
 import { fetchBlockedIds, fetchLatestMessages, fetchPseudos } from "./store.js";

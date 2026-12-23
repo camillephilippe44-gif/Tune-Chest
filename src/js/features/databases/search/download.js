@@ -1,5 +1,5 @@
 /** Bouton qui télécharge The Session, avec l'avancement écrit au-dessus. */
-import { notify, toast } from "../../../shared/legacy.js";
+import { notify, toast } from "../../../bridges/common.js";
 import { render } from "../templates.js";
 import { describeDownloadError } from "../the-session/files.js";
 import { updateTunes } from "../the-session/update.js";

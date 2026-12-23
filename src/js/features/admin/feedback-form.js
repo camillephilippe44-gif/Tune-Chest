@@ -1,5 +1,5 @@
 /** Fenêtre « Un bug, une idée ? » : écrire un retour. L'administrateur y lit aussi les autres. */
-import { isAdministrator } from "../../shared/legacy.js";
+import { isAdministrator } from "../../bridges/common.js";
 import { getFullVersionLabel } from "./beta.js";
 import { describeDevice } from "./device.js";
 import { BUG, IDEA, KINDS, OTHER } from "./feedback-format.js";

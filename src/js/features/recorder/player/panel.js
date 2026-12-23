@@ -4,7 +4,7 @@
  * `createPlayer` dessine le lecteur ; `player.use(son)` le met en marche. Le son peut changer en
  * route (d'abord l'élément audio, prêt tout de suite, puis le son chargé en mémoire).
  */
-import { notify } from "../../../shared/legacy.js";
+import { notify } from "../../../bridges/common.js";
 import { getPeaks } from "../audio/peaks.js";
 import { formatDuration } from "../format.js";
 import { setCurrentPlayer } from "./current.js";

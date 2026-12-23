@@ -1,7 +1,7 @@
 /** Fenêtre « ＋ Morceau » : choisir les morceaux d'une figure. */
 import { addOptions, openDialog, selectValue } from "../../shared/dom.js";
-import { displayTitle, saveData } from "../../shared/legacy.js";
-import { matchesQuery } from "../../shared/legacy-tune.js";
+import { displayTitle, saveData } from "../../bridges/common.js";
+import { matchesQuery } from "../../bridges/tune.js";
 import { describeTune } from "./figure-card.js";
 import {
   countFilledBars,

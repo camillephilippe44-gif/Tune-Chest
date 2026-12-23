@@ -1,6 +1,6 @@
 /** Onglet Tonalité : le dé des tonalités. */
 import { selectValue } from "../../shared/dom.js";
-import { getTunes, notify } from "../../shared/legacy.js";
+import { getTunes, notify } from "../../bridges/common.js";
 import { countTunesInKey, listKeys, pickKey, pickOne } from "./draw.js";
 
 const BODHRAN = "bod";

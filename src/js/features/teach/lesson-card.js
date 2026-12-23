@@ -1,7 +1,8 @@
 /** Carte d'un cours sur la fiche : texte, morceaux, liens, devoirs. */
-import { formatLongDay, getTunes, normalizeTitle, notify } from "../../shared/legacy.js";
+import { app } from "../../bridges/registry.js";
+import { formatLongDay, getTunes, normalizeTitle, notify } from "../../bridges/common.js";
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
-import { openFullScore } from "../../shared/legacy-sharing.js";
+import { openFullScore } from "../../bridges/sharing.js";
 import { openLessonEditor } from "./lesson-editor.js";
 import { getToday } from "./lessons.js";
 import { findLessonTune, isTeacherOf, saveSheet } from "./store.js";
@@ -63,7 +64,7 @@ function ownsTune(tune) {
 }
 
 function addToMyTunes(tune) {
-  window.importCatalogue({ app: "tune-chest", v: 2, tunes: [{ ...tune }], sets: [] });
+  app.importCatalogue({ app: "tune-chest", v: 2, tunes: [{ ...tune }], sets: [] });
 }
 
 function createLink({ u: address, l: label }) {

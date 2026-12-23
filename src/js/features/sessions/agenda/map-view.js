@@ -1,5 +1,5 @@
 /** Carte de l'agenda : sessions ReelMate, concerts, sessions recensées sur The Session. */
-import { getLanguage } from "../../../shared/legacy.js";
+import { getLanguage } from "../../../bridges/common.js";
 import { describePlace, FRANCE } from "../places.js";
 import { describeSchedule, findNextDate } from "../schedule.js";
 import { agenda } from "../state.js";

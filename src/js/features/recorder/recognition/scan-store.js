@@ -2,7 +2,7 @@
  * Avancement des reconnaissances, par enregistrement :
  * `{ st: état, p: part faite, segs, w: fenêtres, items: pistes, ok: vérifié, small: sans la base }`.
  */
-import { readStored, writeStored } from "../../../shared/legacy.js";
+import { readStored, writeStored } from "../../../bridges/common.js";
 import { readSettingText, writeSettingText } from "../../../shared/storage.js";
 
 const STORAGE_NAME = "_scan";

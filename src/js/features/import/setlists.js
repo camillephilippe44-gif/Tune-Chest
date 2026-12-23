@@ -7,7 +7,7 @@ import {
   getSongs,
   importSong,
   normalizeTitle,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 
 const COPIED_FIELDS = ["who", "txt", "nm", "nsub", "title", "sub", "ty", "r"];
 const DEFAULT_NAME = "Setlist";

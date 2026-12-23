@@ -1,6 +1,6 @@
 /** Catalogue visible par les autres musiciens : à chaque enregistrement, il est publié à nouveau. */
+import { provide } from "../../bridges/registry.js";
 import { onCatalogueSaved } from "../../services/catalogue.js";
-import { exposeToLegacy } from "../../shared/legacy.js";
 import {
   checkPublication,
   isPublicationPlanned,
@@ -12,8 +12,8 @@ import {
 
 onCatalogueSaved(schedulePublication);
 
-exposeToLegacy({
-  PublicCatalogue: {
+provide({
+  publicCatalogue: {
     check: checkPublication,
     isPlanned: isPublicationPlanned,
     publishChanges,

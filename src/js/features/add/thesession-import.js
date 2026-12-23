@@ -8,8 +8,8 @@ import {
   normalizeTitle,
   refreshNavigation,
   saveData,
-} from "../../shared/legacy.js";
-import { loadTuneDatabases, parseAbc } from "../../shared/legacy-search.js";
+} from "../../bridges/common.js";
+import { loadTuneDatabases, parseAbc } from "../../bridges/search.js";
 import { fetchSets, fetchTune, fetchTunebook } from "./thesession-api.js";
 import { listSetTuneIds, listWantedTunes, THE_SESSION, toAbc } from "./thesession-tunes.js";
 

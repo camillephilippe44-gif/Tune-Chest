@@ -1,6 +1,6 @@
 /** Fenêtre « Modifier l'enregistrement » : nom, infos, qui joue quoi, compression, volume. */
 import { openDialog } from "../../../shared/dom.js";
-import { notify } from "../../../shared/legacy.js";
+import { notify } from "../../../bridges/common.js";
 import { compressRecording } from "../audio/compress.js";
 import { normalizeWav } from "../audio/wav.js";
 import { formatDuration, formatMegabytes, isWav } from "../format.js";

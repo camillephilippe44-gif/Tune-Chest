@@ -44,7 +44,7 @@ for rx in [r'"((?:\\.|[^"\\\n]){2,300})"',r'`((?:\\.|[^`\\]){2,300})`',r">([^<>]
         if "<" in t or "${" in t and t.count("${")!=t.count("}"): continue
         st=re.sub(r"\$\{[^}]*\}","",t)
         if len(nz(st))<2 or not isfr(st) or codey.search(t) or re.search(r'[{};"`]',st):continue
-        if re.fullmatch(r"[\w./-]+\.(?:js|mjs|css|json|png|svg|txt)",t):continue  # chemin de fichier (js/legacy/…)
+        if re.fullmatch(r"[\w./-]+\.(?:js|mjs|css|json|png|svg|txt)",t):continue  # chemin de fichier (js/features/…)
         for piece in nz(t).split("\\n"):
             if piece.strip() and isfr(piece) and not covered(piece): miss.add(piece.strip())
 IG=os.path.join(os.path.dirname(__file__),"i18n-ignore.json")

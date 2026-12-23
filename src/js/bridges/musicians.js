@@ -1,0 +1,67 @@
+/** Musiciens, amis, membres des groupes, grilles et chansons d'un catalogue. */
+import { app } from "./registry.js";
+import { getInstrumentsText } from "../services/members.js";
+import { playTunes, toElement } from "./common.js";
+export { getFirstName, getLastName } from "../services/members.js";
+
+// Musiciens
+/** « violon ; flûte » → `["Violon", "Flûte"]`. */
+export const getInstruments = (userId) =>
+  getInstrumentsText(userId)
+    .split(/[,;/]/)
+    .map((name) => name.trim())
+    .filter(Boolean)
+    .map((name) => name[0].toUpperCase() + name.slice(1));
+export const isOnline = (userId) => app.presence.isOnline(userId);
+export const openConversation = (userId, pseudo) => app.openConversation(userId, pseudo);
+
+// Amis (js/features/friends/)
+export const areFriendsLoaded = () => app.friendships.ok;
+export const loadFriends = () => app.loadFriends(true);
+/** Voir les états dans js/features/friends/relations.js ; vide sans relation. */
+export const getFriendStatus = (userId) => app.getFriendStatus(userId);
+export const canSeeCatalogue = (userId) => app.canSeeCatalogue(userId);
+export const countReceivedRequests = () => app.getReceivedRequests().length;
+/** Boutons « ＋ Ami », « Accepter »… ; leur attribut `data-fr` est à donner à `changeFriend`. */
+export const createFriendButtons = (userId) => toElement(app.createFriendButtons(userId));
+export const changeFriend = (userId, action, pseudo) => app.actOnFriend(userId, action, pseudo);
+
+// Groupes et fiches d'élèves
+/** Fiches de cours, comme professeur ou comme élève. */
+export const listCourseSheets = () => app.listTeachingSheets();
+/** Revient à la liste des élèves. */
+export const closeCourseSheet = () => app.closeTeachingSheet();
+export const listTaughtSheets = () =>
+  app.listTeachingSheets().filter((sheet) => app.isTeacherOf(sheet));
+export const isMemberOf = ({ sh: sharing }, userId) =>
+  Boolean(
+    sharing && (app.knownBandMembers[sharing.id] || []).some((member) => member.user_id === userId),
+  );
+export const reloadMembers = (shared) => app.loadBandMembers(shared);
+
+// Morceaux d'un catalogue
+/** Version de l'appli en clair : « tc-v610 » → « 6.9 β30 ». */
+export const getVersionName = (code) => app.appUpdate.describeVersion(code);
+export const getLevelName = (level) => app.LEVEL_NAMES[level];
+export const getPopularityName = (popularity) => app.POPULARITIES[popularity];
+export const getDifficultyName = (difficulty) => app.DIFFICULTIES[difficulty];
+export const createValidatedBadge = () => toElement(app.createValidatedMark);
+/** Partition telle que son propriétaire l'a écrite, avec les accords de sa grille. */
+export const getWrittenAbc = (tune) => app.muteChords(tune, tune.abc);
+export const playWrittenScore = (abc) => playTunes([abc]);
+
+export const isFilledGrid = (grid) => app.grids.isFilled(grid);
+export const createOriginBadge = (grid) => app.grids.createOriginBadge(grid);
+/** `man` (à la main), `mod` (retouchée), `val` (gardée) ou `auto`. */
+export const getGridOrigin = (grid) => app.grids.getOrigin(grid);
+/** Étiquette « automatique » ou « validée » d'une grille ; `null` pour une grille faite à la main. */
+export const createGridOrigin = (grid) =>
+  app.grids.isByHand(grid) ? null : app.grids.createOriginBadge(grid);
+export const createGridMark = (tune) => app.grids.createGridMark(tune);
+/** `version` : numéro de la grille à montrer, à partir de 0. */
+export const openGridOf = (tune, version) => app.grids.openGridViewer(tune, { version });
+/** Chanson d'un autre musicien, prête à être affichée sans être ajoutée. */
+export const prepareVisitedSong = (song) => app.visitSong(song);
+
+/** Ouvre la fenêtre d'import ; `onImported` est appelée quand elle a fini. */
+export const openImport = (catalogue) => app.importCatalogue(catalogue);

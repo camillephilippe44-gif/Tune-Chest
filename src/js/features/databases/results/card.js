@@ -6,15 +6,15 @@ import {
   renderPlayableScore,
   renderPreview,
   togglePlayback,
-} from "../../../shared/legacy-tune.js";
-import { openTuneInCatalog } from "../../../shared/legacy-catalog.js";
+} from "../../../bridges/tune.js";
+import { openTuneInCatalog } from "../../../bridges/catalog.js";
 import {
   displayTitle,
   getTempo,
   playTunes,
   setTempo,
   stopPlayback,
-} from "../../../shared/legacy.js";
+} from "../../../bridges/common.js";
 import { getPopularityIcon } from "../popularity.js";
 import { THE_SESSION } from "../tunes.js";
 import { render } from "../templates.js";

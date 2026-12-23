@@ -1,7 +1,7 @@
 /** Nombre de parties du morceau, et tonalité de chacune. */
 import { addOptions, selectValue } from "../../../shared/dom.js";
-import { saveData, toast } from "../../../shared/legacy.js";
-import { listModes, listTonics } from "../../../shared/legacy-grids.js";
+import { saveData, toast } from "../../../bridges/common.js";
+import { listModes, listTonics } from "../../../bridges/grids.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { render } from "../templates.js";
 import { preferences } from "./preferences.js";

@@ -1,6 +1,6 @@
 /** Fenêtre « 💿 Discographie » d'un morceau : les disques où il est joué. */
 import { openDialog, setTextOrRemove } from "../../../shared/dom.js";
-import { displayTitle, findTune } from "../../../shared/legacy.js";
+import { displayTitle, findTune } from "../../../bridges/common.js";
 import { createMessage, plural } from "../messages.js";
 import { render } from "../templates.js";
 import { findSessionId, loadSessionId } from "../tunes.js";

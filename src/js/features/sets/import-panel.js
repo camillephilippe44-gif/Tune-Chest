@@ -1,6 +1,6 @@
 /** « 📥 Importer une suite » : depuis un fichier reçu, ou un autre profil de l'appareil. */
-import { countSets, notify } from "../../shared/legacy.js";
-import { importReceived } from "../../shared/legacy-sets.js";
+import { countSets, notify } from "../../bridges/common.js";
+import { importReceived } from "../../bridges/sets.js";
 import { openProfileCopy } from "./other-profile.js";
 
 export function fillImport({ showImport, importPanel, file, copyFromProfile }) {

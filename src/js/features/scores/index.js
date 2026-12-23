@@ -1,17 +1,17 @@
 /** Partitions : éditeur, plein écran, nombre de mesures par ligne. */
-import { exposeToLegacy } from "../../shared/legacy.js";
+import { provide } from "../../bridges/registry.js";
 import { showDraftCard } from "./draft/card.js";
 import { openScoreEditor } from "./editor/window.js";
 import { openFullScore } from "./full-score/window.js";
 import { openPrintDialog } from "./print/print-dialog.js";
 
-exposeToLegacy({
-  openFix: openScoreEditor,
-  scoreFull: openFullScore,
+provide({
+  openScoreEditor,
+  openFullScore,
 
-  // En haut des écrans de morceaux, par js/shared/legacy-screens.js
+  // En haut des écrans de morceaux, par js/bridges/screens.js
   showDraftCard,
 
-  // Bouton « 🖨 Imprimer », par js/shared/legacy-tune.js
-  openPrint: openPrintDialog,
+  // Bouton « 🖨 Imprimer », par js/bridges/tune.js
+  openPrintDialog,
 });

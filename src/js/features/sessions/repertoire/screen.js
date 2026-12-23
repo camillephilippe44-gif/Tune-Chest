@@ -10,9 +10,9 @@ import {
   openTab,
   showScreen,
   stopPlayback,
-} from "../../../shared/legacy.js";
-import { importTunes } from "../../../shared/legacy-sessions.js";
-import { getRhythmColor } from "../../../shared/legacy-tune.js";
+} from "../../../bridges/common.js";
+import { importTunes } from "../../../bridges/sessions.js";
+import { getRhythmColor } from "../../../bridges/tune.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { createOpenTune, createOwnedTag, createOwnTuneFinder } from "../owned-tunes.js";
 import { agenda, official } from "../state.js";

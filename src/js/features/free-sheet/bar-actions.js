@@ -1,11 +1,6 @@
 /** Ce qu'on fait à la mesure choisie. */
-import { notify, toast, translate } from "../../shared/legacy.js";
-import {
-  getCopiedBars,
-  playChord,
-  readTypedChords,
-  setCopiedBars,
-} from "../../shared/legacy-sheet.js";
+import { notify, toast, translate } from "../../bridges/common.js";
+import { getCopiedBars, playChord, readTypedChords, setCopiedBars } from "../../bridges/sheet.js";
 import { copyData } from "../../shared/lists.js";
 import {
   eraseChord,

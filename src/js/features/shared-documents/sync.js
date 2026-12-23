@@ -6,10 +6,10 @@ import {
   refreshCurrentTab,
   saveData,
   toast,
-} from "../../shared/legacy.js";
-import { getKnownPseudo } from "../../shared/legacy-account.js";
-import { listShared, saveSharedOnly } from "../../shared/legacy-sharing.js";
-import { isBandTab, isCourseTab } from "../../shared/legacy-songs.js";
+} from "../../bridges/common.js";
+import { getKnownPseudo } from "../../bridges/account.js";
+import { listShared, saveSharedOnly } from "../../bridges/sharing.js";
+import { isBandTab, isCourseTab } from "../../bridges/songs.js";
 import { isSameData, mergeChanges } from "../../shared/merge.js";
 import { copyData } from "../../shared/lists.js";
 import { isBusy } from "../../shared/busy.js";

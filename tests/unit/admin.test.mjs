@@ -1,4 +1,5 @@
 /** Administration : retours, erreurs, rôles, statistiques (src/js/features/admin/). */
+import { app } from "../../src/js/bridges/registry.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { listLastDays, toDay } from "../../src/js/features/admin/days.js";

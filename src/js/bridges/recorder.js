@@ -1,0 +1,42 @@
+/**
+ * Dictaphone (js/features/recorder/). Première partie : ce que les autres écrans lui
+ * demandent. Deuxième partie : ce que lui-même demande aux autres.
+ */
+import { app } from "./registry.js";
+import { toHtml } from "../shared/dom.js";
+
+// Fichiers audio joints et leur lecteur
+/** Types de fichiers audio acceptés par un champ « fichier ». */
+export const listAudioFileTypes = () => app.recorder.AUDIO_FILE_TYPES;
+/** Premier enregistrement joint à cette clé : tout de suite si la liste est lue, sinon plus tard. */
+export const findKnownAttachment = (key) => app.recorder.findAttachment(key);
+/** Ouvre le lecteur du dictaphone ; `startsNow` lance le son. */
+export const openRecording = (recording, startsNow) =>
+  app.recorder.openRecording(recording, startsNow);
+/** Garde un fichier audio sur l'appareil, joint à cette clé. Rend l'enregistrement, ou rien. */
+export const importRecording = (file, key) => app.recorder.importAudioFile(file, key);
+export const pauseRecording = () => app.recorder.pause();
+
+// Lecteur du bas, partagé avec celui des liens (js/features/link-player/)
+export const closeBottomPlayer = () => app.closeLinkPlayer();
+export const isBottomPlayerOpen = () => Boolean(document.querySelector("#zply[data-rec]"));
+
+// Reconnaissance (js/features/recognition/)
+/** `samples` à 16 000 Hz. Rend `[{ t: morceau, pct }]`, du plus au moins ressemblant. */
+export const findTunesInAudio = (samples, pool) => app.recognition.findTunesInPool(samples, pool);
+/** Un enregistrement est en cours, dans le dictaphone ou dans la reconnaissance. */
+export const isRecording = () =>
+  Boolean(app.recorder?.isRecording() || app.recognition?.isRecording());
+export const isDatabaseEmpty = async () => !(await app.databases.loadTunes()).length;
+/** Écrit la mélodie en ABC. Rend `null` si trop peu de notes sont nettes. */
+export const transcribe = (samples) => app.recognition.transcribePassage(samples);
+/** Ouvre l'écran Reconnaître et analyse un fichier à partir de `time`, en secondes. */
+export const recognizeFrom = (bytes, time, message) =>
+  app.recognition.recognizeFrom(bytes, time, message);
+
+/** Éditeur de partition, pour une version tirée d'un enregistrement. */
+export const openVersionEditor = (title, abc, onSave) =>
+  app.openScoreEditor(null, { title, abc, dk: "rec", onSave });
+
+/** Bandeau « Annuler » : `onExpire` quand il n'est plus possible d'annuler. */
+export const showUndoBar = (options) => app.dialogs.showUndoBar(options);

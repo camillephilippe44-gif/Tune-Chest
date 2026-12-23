@@ -1,6 +1,6 @@
 /** Un morceau de la suite dépliée : sa partition, et la façon dont il enchaîne sur le suivant. */
-import { displayTitle, findTune, notify } from "../../shared/legacy.js";
-import { drawClickableScore, drawScore, editExcerpt } from "../../shared/legacy-sets.js";
+import { displayTitle, findTune, notify } from "../../bridges/common.js";
+import { drawClickableScore, drawScore, editExcerpt } from "../../bridges/sets.js";
 import { getHeaders, getMelody, splitLastBar, takeOpening } from "./abc-text.js";
 import { fullScores, toggle } from "./card-state.js";
 import {

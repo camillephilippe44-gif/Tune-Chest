@@ -1,6 +1,6 @@
 /** Gabarits de l'administration et de la boîte à retours. */
 import { loadTemplates } from "../../shared/dom.js";
-import { requestServer } from "../../shared/legacy.js";
+import { requestServer } from "../../bridges/common.js";
 import admin from "./admin.html";
 import dashboard from "./dashboard.html";
 import feedback from "./feedback.html";

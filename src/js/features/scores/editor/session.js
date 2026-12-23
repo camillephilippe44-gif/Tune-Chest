@@ -7,7 +7,7 @@
  * - `followUps` : opérations à enchaîner sur le résultat, dans la même étape d'historique ;
  * - `message`, `isWarning` : phrase montrée à la personne ; `isHeard` : jouer la note choisie.
  */
-import { stopPlayback } from "../../../shared/legacy.js";
+import { stopPlayback } from "../../../bridges/common.js";
 import { drawScore, showNormal, showSelected } from "./drawing.js";
 import { createHistory } from "./history.js";
 import { findNoteIndex, listSelectedNotes, selectNote, selectRange } from "./abc/score.js";

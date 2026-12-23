@@ -1,6 +1,6 @@
 /** Mémoire de la synchro : dernière version commune avec le serveur, et suppressions voulues. */
-import { hasOwnAccount } from "../../shared/legacy-account.js";
-import { getCurrentProfileId, STORAGE } from "../../shared/legacy-profiles.js";
+import { hasOwnAccount } from "../../bridges/account.js";
+import { getCurrentProfileId, STORAGE } from "../../bridges/profiles.js";
 
 const getKey = () => (hasOwnAccount() ? STORAGE.syncOf(getCurrentProfileId()) : STORAGE.sync);
 

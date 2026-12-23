@@ -1,5 +1,5 @@
 /** Fenêtre « Paroles / texte » : écrire les paroles, les mettre en forme, y poser les accords. */
-import { askText, confirmAction, notify, saveData, translate } from "../../../shared/legacy.js";
+import { askText, confirmAction, notify, saveData, translate } from "../../../bridges/common.js";
 import { createCapoControls } from "../chord-controls.js";
 import { updateInSetlists } from "../library.js";
 import { createLyrics } from "../lyrics-view.js";

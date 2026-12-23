@@ -1,5 +1,5 @@
 /** Tonalité en cours : écrite sous le titre, et montrée sur le clavier et le manche. */
-import { getLanguage, translate } from "../../../../shared/legacy.js";
+import { getLanguage, translate } from "../../../../bridges/common.js";
 import { findKeyAt, listKeys } from "../abc/keys.js";
 import { findNoteIndex } from "../abc/score.js";
 

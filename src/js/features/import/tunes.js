@@ -7,7 +7,7 @@ import {
   gridKey,
   normalizeTitle,
   setGrids,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 import { normalizeAbc } from "../../shared/music/abc-text.js";
 import { addVersion } from "../../shared/music/versions.js";
 

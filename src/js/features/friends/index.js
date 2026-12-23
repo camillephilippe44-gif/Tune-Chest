@@ -1,5 +1,6 @@
-/** Amis : demandes, acceptation, retrait. Les autres écrans s'en servent par les noms ci-dessous. */
-import { exposeToLegacy, isSignedIn, openMusicianRequests } from "../../shared/legacy.js";
+/** Amis : demandes, acceptation, retrait. Les autres écrans s'en servent par js/bridges/musicians.js. */
+import { provide } from "../../bridges/registry.js";
+import { isSignedIn, openMusicianRequests } from "../../bridges/common.js";
 import { updateBadge } from "./badge.js";
 import { createButtonsHtml } from "./buttons.js";
 import { mountFriendRequests } from "./requests.js";
@@ -16,15 +17,14 @@ import {
 const FIRST_LOAD_DELAY_MS = 3000;
 const REFRESH_INTERVAL_MS = 2 * 60 * 1000;
 
-// Anciens noms, utilisés par js/features/community/.
-exposeToLegacy({
-  FR: friendships,
-  frLoad: loadFriends,
-  frSt: getStatus,
-  frOk: canSeeCatalogue,
-  frIn: getReceivedRequests,
-  frAct: actOnFriend,
-  frBtn: createButtonsHtml,
+provide({
+  friendships,
+  loadFriends,
+  getFriendStatus: getStatus,
+  canSeeCatalogue,
+  getReceivedRequests,
+  actOnFriend,
+  createFriendButtons: createButtonsHtml,
   mountFriendRequests,
 });
 

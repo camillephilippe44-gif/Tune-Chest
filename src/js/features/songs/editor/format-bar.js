@@ -1,6 +1,6 @@
 /** Barre de mise en forme : police, taille, interligne, couleur, gras, alignement, annuler. */
 import { addOptions } from "../../../shared/dom.js";
-import { translate } from "../../../shared/legacy.js";
+import { translate } from "../../../bridges/common.js";
 import { COLORS, FONTS, LINE_HEIGHTS, SIZES } from "../formats.js";
 import { render } from "../templates.js";
 

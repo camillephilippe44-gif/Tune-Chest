@@ -1,5 +1,5 @@
 /** Écran du métronome. */
-import { showScreen } from "../../shared/legacy.js";
+import { showScreen } from "../../bridges/common.js";
 import { addOptions } from "../../shared/dom.js";
 import {
   isMetronomeRunning,

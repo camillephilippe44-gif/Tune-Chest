@@ -4,7 +4,7 @@
  *
  * Même usage que BufferSound : `play`, `pause`, `currentTime`, `duration`, `setSpeed`, `setLoop`…
  */
-import { notify } from "../../../../shared/legacy.js";
+import { notify } from "../../../../bridges/common.js";
 import { onSoundCopied } from "../../storage/stored-sounds.js";
 import { createContext, createOutput, rampGain, wakeUp } from "./output.js";
 import workletSource from "./pitch-shift.worklet.js";

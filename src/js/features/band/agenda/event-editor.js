@@ -1,7 +1,7 @@
 /** Fenêtre d'une répétition ou d'un concert. */
 import { openDialog } from "../../../shared/dom.js";
-import { confirmAction, notify, saveData } from "../../../shared/legacy.js";
-import { createId } from "../../../shared/legacy-sharing.js";
+import { confirmAction, notify, saveData } from "../../../bridges/common.js";
+import { createId } from "../../../bridges/sharing.js";
 import { render } from "../templates.js";
 import { mountChoice } from "../choice.js";
 import { CONCERT, DEFAULT_HOURS, EVENT_TYPES, getCurrentDay, REHEARSAL } from "./events.js";

@@ -1,7 +1,7 @@
 /** À quoi appartient une feuille : un set du groupe (`g`), une chanson ou un morceau (`zg`). */
-import { displayTitle, findTune, getBands, getBandSetName } from "../../shared/legacy.js";
-import { getBandSetRhythm, listBandSetKeys } from "../../shared/legacy-band.js";
-import { convertCellGrid, findSong, hasCellGrid } from "../../shared/legacy-sheet.js";
+import { displayTitle, findTune, getBands, getBandSetName } from "../../bridges/common.js";
+import { getBandSetRhythm, listBandSetKeys } from "../../bridges/band.js";
+import { convertCellGrid, findSong, hasCellGrid } from "../../bridges/sheet.js";
 
 /**
  * `{ title, rhythm, keys, holder, field, song }`, ou `null`.

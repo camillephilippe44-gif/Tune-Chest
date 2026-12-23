@@ -1,6 +1,6 @@
 /** Bouton « 🎼 Exporter en MusicXML ». */
-import { getShownAbc, readScore } from "../../../shared/legacy-scores.js";
-import { notify } from "../../../shared/legacy.js";
+import { getShownAbc, readScore } from "../../../bridges/scores.js";
+import { notify } from "../../../bridges/common.js";
 import { saveTextFile } from "../../../shared/save-file.js";
 import { writeMusicXml } from "./score.js";
 

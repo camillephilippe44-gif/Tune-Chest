@@ -1,6 +1,6 @@
 /** Suites des inscrits d'une session. */
-import { displayTitle } from "../../../shared/legacy.js";
-import { importTunes } from "../../../shared/legacy-sessions.js";
+import { displayTitle } from "../../../bridges/common.js";
+import { importTunes } from "../../../bridges/sessions.js";
 import { common } from "../state.js";
 import { createNote, render } from "../templates.js";
 

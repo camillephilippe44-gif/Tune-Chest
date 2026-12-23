@@ -1,13 +1,13 @@
 /** Copie une suite d'un autre profil de l'appareil, avec ses morceaux. */
 import { addOptions, openDialog } from "../../shared/dom.js";
-import { countSets, getActiveTab, notify, openTab } from "../../shared/legacy.js";
+import { countSets, getActiveTab, notify, openTab } from "../../bridges/common.js";
 import {
   STORAGE,
   getCurrentProfile,
   getCurrentProfileId,
   getProfiles,
-} from "../../shared/legacy-profiles.js";
-import { importReceived } from "../../shared/legacy-sets.js";
+} from "../../bridges/profiles.js";
+import { importReceived } from "../../bridges/sets.js";
 import { readSetting } from "../../shared/storage.js";
 import { createMessage, render } from "./templates.js";
 import { packReceivedTune } from "./tune-pack.js";

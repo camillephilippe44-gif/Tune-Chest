@@ -8,28 +8,31 @@ Trois niveaux de vérification, du plus rapide au plus complet. Les deux premier
 python3 tools/check.py
 ```
 
-- Syntaxe de chaque script (intégré à `index.html` ou en fichier séparé dans `data/`, `js/`, `vendor/`).
-- `APPV` = nom de cache de `sw.js` ; version publique déclarée dans `VMAP`.
+- Syntaxe de chaque script de `data/`, `js/` et `vendor/`.
+- Cache de `sw.js` nommé d'après la version (`js/version.js`) ; version publique déclarée dans `PUBLIC_VERSIONS`.
+- Code lisible ([ADR 0007](adr/0007-code-lisible-et-compilation.md)) : taille des fichiers et des lignes, ni HTML ni style dans le JavaScript.
 - Tout fichier local chargé par `index.html` (`<script src>`, `<link rel="stylesheet">`) est dans la liste `CORE` de `sw.js`. Sinon, l'appli s'ouvre incomplète hors ligne.
 - Aucun texte français sans traduction anglaise (`tools/i18n_check.py`).
 - Aucun accès à l'écran (`document`, `innerHTML`, `toast`…) dans `src/js/core/` et `src/js/services/`.
-- Tests unitaires de `src/js/core/` et `src/js/services/` : accords, registre des clés de stockage, appels Supabase (simulés, jamais réels). À lancer seuls avec :
+- Tests unitaires (`tests/unit/`) : accords, lecture d'un morceau, données, synchro, et les calculs de chaque écran. À lancer seuls avec :
 
 ```bash
-node --test tests/unit/*.test.mjs
+npm test
 ```
 
-Chaque fichier de `js/core/` et `js/services/` est chargé dans Node tel quel par `tests/unit/charge.mjs` ([ADR 0005](adr/0005-logique-pure-en-scripts-classiques.md)), qui fournit au besoin un faux `localStorage` (`faux_stockage`) et un faux réseau (`faux_fetch`). Une nouvelle clé de stockage doit être déclarée dans `src/js/core/storage.js` (`TC_KEYS`), sinon `storage.test.mjs` échoue.
+`tests/unit/setup.mjs` permet à Node de lire les gabarits `.html` et fournit un faux `localStorage`. Aucun appel réel au serveur. Un test qui a besoin d'un autre écran donne sa version simple avec `provide({ … })`. Une nouvelle clé de stockage doit être déclarée dans `src/js/core/storage.js` (`TC_KEYS`), sinon `storage.test.mjs` échoue.
 
 ## 2. Test de fumée : `tests/smoke.py`
 
 Ouvre l'appli dans un navigateur sans écran, avec des données fictives et **sans aucun appel à Supabase** :
 
 1. ouverture sans erreur dans la console ;
-2. passage par chacun des écrans connus de `show()` ;
+2. passage par chacun des écrans ;
 3. création d'un morceau, rechargement : il est toujours là ;
 4. éditeur de grille, grille plein écran, éditeur de diagramme ; puis vrais gestes dans l'écran des grilles et dans l'éditeur de diagrammes (cases, nom automatique, favori) création d'une suite dans l'onglet Suites, note montée et enregistrée dans l'éditeur de partition, partition plein écran, nouvelle chanson affichée en grand, groupe créé avec une tâche, élève créé avec un cours, setlist créée et ouverte en plein écran, onglets de la communauté, métronome et accordeur, import d'un fichier audio au dictaphone, recherche et réglage d'un morceau du catalogue, ajout d'un morceau en ABC, séance du jour, recherche dans l'aide, réglages, profils et compte, amis, boîte à retours, recherche globale, Aléatoire, corbeille et sauvegarde (onglet, saisie d'accords, ajout de mesure, réglage, enregistrement à la fermeture) ;
 5. réseau coupé, rechargement : l'appli s'ouvre depuis le cache.
+
+Le test se sert de `window.ReelMate` (`features/startup/test-access.js`) : `ReelMate.app` = ce que les écrans se prêtent, `ReelMate.getCatalogue()` = les données.
 
 Installation (une fois, sur l'ordinateur de développement ; rien n'est publié avec l'appli) :
 
@@ -63,4 +66,4 @@ Sur `/Tune-Chest/beta/`, version installée sur l'écran d'accueil :
 ## Règles
 
 - Jamais de test avec les vrais comptes ou les données d'utilisateurs : compte de test et données fictives.
-- Un bug corrigé dans la logique pure (synchro, accords, grilles) gagne un test unitaire dans `tests/unit/` (la zone doit être dans `js/core/`).
+- Un bug corrigé dans la logique pure (synchro, accords, grilles) gagne un test unitaire dans `tests/unit/`.

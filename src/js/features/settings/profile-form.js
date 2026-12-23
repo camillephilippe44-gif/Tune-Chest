@@ -1,6 +1,6 @@
 /** Profil public, dans la fenêtre du compte : photo, nom, instruments, pseudo. */
 import { createAvatar } from "../../shared/avatar/avatar.js";
-import { describeError, notify, toast } from "../../shared/legacy.js";
+import { describeError, notify, toast } from "../../bridges/common.js";
 import {
   countMessages,
   getAccount,
@@ -8,7 +8,7 @@ import {
   openMessages,
   reloadPhotos,
   savePseudo,
-} from "../../shared/legacy-account.js";
+} from "../../bridges/account.js";
 import { publishAutomatically } from "./after-sign-in.js";
 import { cleanInstruments, loadIdentity, saveInstruments, saveName } from "./members.js";
 import { savePhoto } from "./photo.js";

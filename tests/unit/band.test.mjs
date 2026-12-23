@@ -1,17 +1,17 @@
 /** Espace Groupe : agenda, sondages, sets, morceaux en commun (src/js/features/band/). */
 import assert from "node:assert/strict";
 import test from "node:test";
+import { provide } from "../../src/js/bridges/registry.js";
 import { setAccount } from "../../src/js/services/account.js";
 import { savePseudo } from "../../src/js/services/members.js";
 
-// Ce que les ponts lisent dans l'ancien code.
-Object.assign(globalThis, {
-  window: globalThis,
-  Translation: { language: "fr", translate: (text) => text },
-  SharedDocuments: {
+// Ce que les autres écrans prêtent au Groupe, en version simple.
+provide({
+  translation: { language: "fr", translate: (text) => text },
+  sharedDocuments: {
     copyTune: ({ title, rhythm, key }) => ({ id: "x", title, rhythm, key, grid: undefined }),
   },
-  Grids: { isFilled: (grid) => Boolean(grid?.m?.some((bar) => bar?.length)) },
+  grids: { isFilled: (grid) => Boolean(grid?.m?.some((bar) => bar?.length)) },
 });
 globalThis.fetch = async () => ({ ok: true, status: 201, text: async () => "" });
 setAccount({ at: "jeton", uid: "u1", exp: Date.now() + 3600e3 });

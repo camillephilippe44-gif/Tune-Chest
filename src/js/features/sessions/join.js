@@ -1,6 +1,6 @@
 /** S'inscrire à une session, ou s'en désinscrire. */
-import { confirmAction, describeError, notify, openAccount, toast } from "../../shared/legacy.js";
-import { getAccount, loadPseudo, publishCatalogue } from "../../shared/legacy-account.js";
+import { confirmAction, describeError, notify, openAccount, toast } from "../../bridges/common.js";
+import { getAccount, loadPseudo, publishCatalogue } from "../../bridges/account.js";
 import { addMe, isDuplicate, removeMe } from "./store.js";
 
 const PUBLISH_QUESTION =

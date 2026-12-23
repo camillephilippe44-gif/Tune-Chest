@@ -1,5 +1,5 @@
 /** Administrateurs d'une session : liste, ajout, retrait ; modification de la session. */
-import { confirmAction, describeError, getMyId, notify, toast } from "../../../shared/legacy.js";
+import { confirmAction, describeError, getMyId, notify, toast } from "../../../bridges/common.js";
 import { pickMusician } from "../musician-picker.js";
 import { addAdmin, isDuplicate, removeAdmin } from "../store.js";
 import { render } from "../templates.js";

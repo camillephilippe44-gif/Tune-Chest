@@ -3,8 +3,8 @@
  * volume. « 🎚 Réglages » montre tout le reste. js/features/link-player/ ferme ce lecteur aussi.
  */
 import { followPanelSize } from "../../../shared/bottom-panel.js";
-import { closeBottomPlayer } from "../../../shared/legacy-recorder.js";
-import { stopPlayback } from "../../../shared/legacy.js";
+import { closeBottomPlayer } from "../../../bridges/recorder.js";
+import { stopPlayback } from "../../../bridges/common.js";
 import { createPlayer } from "./panel.js";
 import {
   canBeBuffered,

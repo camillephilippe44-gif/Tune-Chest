@@ -1,7 +1,7 @@
 /** Liste des suites, rangées par rythme. */
 import { setCssVariables } from "../../shared/dom.js";
-import { findTune, getSets } from "../../shared/legacy.js";
-import { getRhythmColor, matchesQuery, rankRhythm } from "../../shared/legacy-tune.js";
+import { findTune, getSets } from "../../bridges/common.js";
+import { getRhythmColor, matchesQuery, rankRhythm } from "../../bridges/tune.js";
 import { openGroups, toggle } from "./card-state.js";
 import { MEDLEY, UNKNOWN, countBars, getCategory } from "./category.js";
 import { filterSets, sortSets } from "./filters.js";

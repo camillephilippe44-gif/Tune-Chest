@@ -9,7 +9,7 @@ import {
   saveData,
   stopPlayback,
   toast,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 import { FAVORITE } from "./find-updates.js";
 import { getUpdates, removeUpdate, searchUpdates } from "./store.js";
 import html from "./updates.html";

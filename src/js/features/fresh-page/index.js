@@ -4,7 +4,7 @@
  * fois, à une adresse qui n'a pas de copie gardée. Chargé en premier, avant tous les autres fichiers.
  */
 import { readVersion } from "../../shared/app-version.js";
-import { getVersionCode } from "../../shared/legacy.js";
+import { VERSION_CODE } from "../../version.js";
 import { canRetry, withoutReloadMark, withReloadMark } from "./page-version.js";
 
 const STORAGE_KEY = "tc_fresh";
@@ -41,7 +41,7 @@ function onLoadError(event) {
 function checkVersion() {
   removeEventListener("error", onLoadError, true);
   const announced = readVersion(document.querySelector("meta[name=app-version]")?.content);
-  if (announced && announced !== getVersionCode()) reloadFreshPage();
+  if (announced && announced !== VERSION_CODE) reloadFreshPage();
 }
 
 const cleanAddress = withoutReloadMark(location.href);

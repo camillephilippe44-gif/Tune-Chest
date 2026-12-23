@@ -1,8 +1,8 @@
 /** Enregistrements d'un set : `au` = `[{ id, u: lien, n: nom }]`, et fichiers gardés sur l'appareil. */
 import { createRandomId } from "../../../shared/ids.js";
-import { confirmAction, saveData, translate } from "../../../shared/legacy.js";
-import { createSetAttachments } from "../../../shared/legacy-band.js";
-import { openLink } from "../../../shared/legacy-songs.js";
+import { confirmAction, saveData, translate } from "../../../bridges/common.js";
+import { createSetAttachments } from "../../../bridges/band.js";
+import { openLink } from "../../../bridges/songs.js";
 import { completeLink, describeLink, EXTERNAL, getLinkIcon } from "../../../shared/links.js";
 import { render } from "../templates.js";
 

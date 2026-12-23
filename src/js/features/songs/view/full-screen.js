@@ -1,6 +1,6 @@
 /** Chanson en plein écran : tout tient sans défiler, avec le texte le plus grand possible. */
 import { setCssVariables } from "../../../shared/dom.js";
-import { fitGrids } from "../../../shared/legacy-songs.js";
+import { fitGrids } from "../../../bridges/songs.js";
 import { createLyrics } from "../lyrics-view.js";
 import { createSongGrid } from "../song-grid.js";
 import { render } from "../templates.js";

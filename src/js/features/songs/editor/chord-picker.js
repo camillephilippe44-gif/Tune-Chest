@@ -1,5 +1,5 @@
 /** Choix de l'accord d'un mot : accords déjà utilisés, accords courants, ou un autre à écrire. */
-import { translate } from "../../../shared/legacy.js";
+import { translate } from "../../../bridges/common.js";
 import { CHORD_IN_TEXT, isChord } from "../song-text.js";
 import { render } from "../templates.js";
 import { getShift, transposeWord } from "../transposition.js";

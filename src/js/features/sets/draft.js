@@ -1,6 +1,6 @@
 /** Suite en cours d'écriture. Elle survit au changement d'onglet. */
-import { displayTitle, findTune, getSets, openTab, saveData } from "../../shared/legacy.js";
-import { scrollToTop, stopPlayback } from "../../shared/legacy.js";
+import { displayTitle, findTune, getSets, openTab, saveData } from "../../bridges/common.js";
+import { scrollToTop, stopPlayback } from "../../bridges/common.js";
 import { getCategoryLabel, guessCategory, joinTitles, shareContexts } from "./category.js";
 import { keepEndings } from "./ending.js";
 

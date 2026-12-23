@@ -1,5 +1,5 @@
 /** Collections des membres, quand ils les rendent visibles. */
-import { getMyId, getSets, getTunes, requestServer } from "../../../shared/legacy.js";
+import { getMyId, getSets, getTunes, requestServer } from "../../../bridges/common.js";
 import { loadMembers } from "../members.js";
 
 const KEPT_DURATION_MS = 3 * 60 * 1000;

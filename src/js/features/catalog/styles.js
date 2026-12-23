@@ -1,5 +1,5 @@
 /** Styles régionaux et compositeurs des morceaux. */
-import { getData, getTunes } from "../../shared/legacy.js";
+import { getData, getTunes } from "../../bridges/common.js";
 
 const USUAL_STYLES = [
   "Donegal",

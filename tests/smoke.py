@@ -30,7 +30,7 @@ def note(msg):
     if not any(b in msg for b in BRUIT): err.append(f"[{etape[0]}] {msg}")
 
 def pret(page):
-    page.wait_for_function("typeof show==='function' && typeof S==='object' && !!document.getElementById('v')", timeout=20000)
+    page.wait_for_function("typeof ReelMate==='object' && !!document.getElementById('v')", timeout=20000)
     page.wait_for_timeout(1200)
 
 def main():
@@ -47,37 +47,37 @@ def main():
         page.on("console", lambda m: m.type == "error" and note(f"console : {m.text}"))
 
         etape[0] = "ouverture"; page.goto(url); pret(page)
-        print(f"  ✓ ouverture ({page.evaluate('APPV')}, {page.evaluate('APPL')})")
+        print(f"  ✓ ouverture ({page.evaluate('ReelMate.version.code')}, {page.evaluate('ReelMate.version.label')})")
 
         etape[0] = "écrans"; avant = len(err)
-        ecrans = page.evaluate("Navigation.listScreens()")
-        if len(ecrans) < 10: err.append(f"[écrans] liste des écrans introuvable (Navigation.listScreens) ({len(ecrans)})")
+        ecrans = page.evaluate("ReelMate.app.navigation.listScreens()")
+        if len(ecrans) < 10: err.append(f"[écrans] liste des écrans introuvable (ReelMate.app.navigation.listScreens) ({len(ecrans)})")
         for k in ecrans:
             etape[0] = f"écran {k}"
-            r = page.evaluate("k=>{try{document.querySelectorAll('#gmod,#svmod,#dgmod').forEach(x=>x.remove());tab=k;show();return ''}catch(e){return String(e&&e.stack||e)}}", k)
+            r = page.evaluate("k=>{try{document.querySelectorAll('#gmod,#svmod,#dgmod').forEach(x=>x.remove());ReelMate.app.activeTab=k;ReelMate.app.showCurrentScreen();return ''}catch(e){return String(e&&e.stack||e)}}", k)
             if r: err.append(f"[écran {k}] {r.splitlines()[0]}")
             page.wait_for_timeout(120)
         print(f"  {'✓' if len(err) == avant else '✗'} {len(ecrans)} écrans parcourus")
 
         etape[0] = "création d'un morceau"
-        tid = page.evaluate("abc=>{const t=parse(abc)[0];t.added=Date.now();S.tunes.push(t);save();return String(t.id)}", ABC)
+        tid = page.evaluate("abc=>{const t=ReelMate.parseAbc(abc)[0];t.added=Date.now();ReelMate.getCatalogue().tunes.push(t);ReelMate.saveCatalogue();return String(t.id)}", ABC)
         page.reload(); pret(page)
-        if not page.evaluate("id=>!!S.tunes.find(t=>String(t.id)===id)", tid): err.append("[création d'un morceau] morceau perdu après rechargement")
+        if not page.evaluate("id=>!!ReelMate.getCatalogue().tunes.find(t=>String(t.id)===id)", tid): err.append("[création d'un morceau] morceau perdu après rechargement")
         else: print("  ✓ morceau créé, retrouvé après rechargement")
 
         etape[0] = "grille et diagramme"
-        r = page.evaluate("""id=>{try{openGrid(id);const ok1=!!document.getElementById('gmod');document.getElementById('gmod')?.remove();
-            Grids.openGridViewer(id);const ok2=!!document.getElementById('svmod');document.getElementById('svmod')?.remove();
-            dgEditor({});const ok3=!!document.getElementById('dgmod');document.getElementById('dgmod')?.remove();
+        r = page.evaluate("""id=>{try{ReelMate.app.grids.openGridEditor(id);const ok1=!!document.getElementById('gmod');document.getElementById('gmod')?.remove();
+            ReelMate.app.grids.openGridViewer(id);const ok2=!!document.getElementById('svmod');document.getElementById('svmod')?.remove();
+            ReelMate.app.openDiagramEditor({});const ok3=!!document.getElementById('dgmod');document.getElementById('dgmod')?.remove();
             return [ok1,ok2,ok3].join(',')}catch(e){return 'ERR '+(e&&e.stack||e)}}""", tid)
         if r != "true,true,true": err.append(f"[grille et diagramme] {r.splitlines()[0]} (éditeur de grille, plein écran, diagramme)")
         else: print("  ✓ grille (éditeur + plein écran) et diagramme")
 
         etape[0] = "gestes dans l'éditeur de grilles"
-        page.evaluate("id=>{const t=S.tunes.find(x=>String(x.id)===id);t.grid={m:[['D'],['G'],['D'],['A']],k:4};save();tab='grid';show()}", tid)
+        page.evaluate("id=>{const t=ReelMate.getCatalogue().tunes.find(x=>String(x.id)===id);t.grid={m:[['D'],['G'],['D'],['A']],k:4};ReelMate.saveCatalogue();ReelMate.app.activeTab='grid';ReelMate.app.showCurrentScreen()}", tid)
         page.wait_for_timeout(200)
         vu = page.evaluate("()=>document.getElementById('v').innerText.includes('Test')")
-        G = [("id=>openGrid(id)", 400), ("()=>document.querySelector('#gmod .grid-bar[data-bar=\"1\"]').click()", 200),
+        G = [("id=>ReelMate.app.grids.openGridEditor(id)", 400), ("()=>document.querySelector('#gmod .grid-bar[data-bar=\"1\"]').click()", 200),
              ("()=>{const i=document.querySelector('#gmod .bar-line input');i.value='Em D';i.dispatchEvent(new Event('input',{bubbles:true}))}", 200),
              ("()=>[...document.querySelectorAll('#gmod .panel-tabs button')].find(b=>b.textContent.includes('Mesures')).click()", 200),
              ("()=>[...document.querySelectorAll('#gmod button')].find(b=>b.textContent.includes('Mesure à la fin')).click()", 200),
@@ -85,40 +85,40 @@ def main():
              ("()=>document.querySelector('#gmod [aria-label=\"Fermer\"]').click()", 300), ("()=>document.querySelector('.leave-dialog .p').click()", 400)]  # ✕ puis « 💾 Enregistrer »
         try:
             for js, w in G: page.evaluate(js, tid) if js.startswith("id") else page.evaluate(js); page.wait_for_timeout(w)
-            r = page.evaluate("id=>{const g=S.tunes.find(x=>String(x.id)===id).grid;return JSON.stringify([g.m[1],g.m.length,g.k,!!document.getElementById('gmod')])}", tid)
+            r = page.evaluate("id=>{const g=ReelMate.getCatalogue().tunes.find(x=>String(x.id)===id).grid;return JSON.stringify([g.m[1],g.m.length,g.k,!!document.getElementById('gmod')])}", tid)
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if not vu: err.append("[gestes grilles] le morceau n'apparaît pas dans l'onglet Grilles")
         if r != '[["Em","D"],5,8,false]': err.append(f"[gestes grilles] attendu Em D, 5 mesures, 8 par ligne, éditeur fermé ; obtenu {r}")
         if vu and r == '[["Em","D"],5,8,false]': print("  ✓ grilles : onglet, saisie d'accords, ajout de mesure, réglage, enregistrement à la fermeture")
 
         etape[0] = "gestes dans l'éditeur de diagrammes"
-        D = ["()=>dgEditor({})", "()=>document.querySelector('#dgmod [data-dc=\"2:2\"]').click()", "()=>document.querySelector('#dgmod [data-dc=\"3:2\"]').click()",
+        D = ["()=>ReelMate.app.openDiagramEditor({})", "()=>document.querySelector('#dgmod [data-dc=\"2:2\"]').click()", "()=>document.querySelector('#dgmod [data-dc=\"3:2\"]').click()",
              "()=>document.querySelector('#dgmod [data-dc=\"4:1\"]').click()", "()=>document.querySelector('#dgmod [data-ref=favorite]').click()", "()=>document.querySelector('#dgmod [data-ref=confirm]').click()"]
         try:
             for js in D: page.evaluate(js); page.wait_for_timeout(200)
-            r = page.evaluate("()=>JSON.stringify([((S.dgfav||{})[DGTUN]||[]).map(x=>x.n+' '+x.f),!!document.getElementById('dgmod')])")
+            r = page.evaluate("()=>JSON.stringify([((ReelMate.getCatalogue().dgfav||{})[ReelMate.app.diagramInstrument]||[]).map(x=>x.n+' '+x.f),!!document.getElementById('dgmod')])")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[["Am/E 002210"],false]': err.append(f"[gestes diagrammes] attendu le favori « Am/E 002210 » et l'éditeur fermé ; obtenu {r}")
         else: print("  ✓ diagrammes : cases touchées, nom automatique (Am/E), favori, validation")
 
         etape[0] = "gestes dans l'onglet Suites"
         try:
-            n0 = page.evaluate("()=>{document.querySelectorAll('#dgmod,#gmod,#svmod').forEach(x=>x.remove());const t=S.tunes.find(x=>x.abc);window.__st=t&&t.title;tab='newset';show();return S.sets.length}")
+            n0 = page.evaluate("()=>{document.querySelectorAll('#dgmod,#gmod,#svmod').forEach(x=>x.remove());const t=ReelMate.getCatalogue().tunes.find(x=>x.abc);window.__st=t&&t.title;ReelMate.app.activeTab='newset';ReelMate.app.showCurrentScreen();return ReelMate.getCatalogue().sets.length}")
             page.fill("#sq", page.evaluate("()=>window.__st||''")); page.wait_for_timeout(500)
             page.click(".found-tune-add"); page.wait_for_timeout(200)
             page.fill(".set-editor [data-ref=name]", "Suite du test"); page.click(".set-editor [data-ref=save]"); page.wait_for_timeout(400)
-            r = page.evaluate(f"()=>JSON.stringify([S.sets.length-{n0},(S.sets.find(x=>x.name==='Suite du test')||{{}}).ids?.length||0,!!document.querySelector('#slist [data-set-index]')])")
+            r = page.evaluate(f"()=>JSON.stringify([ReelMate.getCatalogue().sets.length-{n0},(ReelMate.getCatalogue().sets.find(x=>x.name==='Suite du test')||{{}}).ids?.length||0,!!document.querySelector('#slist [data-set-index]')])")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[1,1,true]': err.append(f"[gestes suites] attendu une suite créée avec un morceau et visible dans la liste ; obtenu {r}")
         else: print("  ✓ suites : recherche d'un morceau, ajout, nom, enregistrement, liste")
 
         etape[0] = "gestes dans l'éditeur de partition"
         try:
-            page.evaluate("()=>{tab='cat';show();const t=S.tunes.find(x=>x.abc);window.__sc=[t.id,t.abc];openFix(t.id)}"); page.wait_for_timeout(600)
+            page.evaluate("()=>{ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();const t=ReelMate.getCatalogue().tunes.find(x=>x.abc);window.__sc=[t.id,t.abc];ReelMate.app.openScoreEditor(t.id)}"); page.wait_for_timeout(600)
             for b in ["Note suivante", "Monter d’un degré", "Enregistrer"]: page.evaluate("b=>[...document.querySelectorAll('.score-editor button')].find(x=>x.getAttribute('aria-label')===b||x.textContent.trim()===b).click()", b); page.wait_for_timeout(250)
             page.wait_for_timeout(400)
-            r = page.evaluate("()=>{const[id,a0]=window.__sc,t=S.tunes.find(x=>String(x.id)===String(id));return JSON.stringify([!!t&&t.abc!==a0,!!document.querySelector('.score-editor')])}")
-            page.evaluate("()=>{const t=S.tunes.find(x=>x.abc);scoreFull(t.id)}"); page.wait_for_timeout(600)
+            r = page.evaluate("()=>{const[id,a0]=window.__sc,t=ReelMate.getCatalogue().tunes.find(x=>String(x.id)===String(id));return JSON.stringify([!!t&&t.abc!==a0,!!document.querySelector('.score-editor')])}")
+            page.evaluate("()=>{const t=ReelMate.getCatalogue().tunes.find(x=>x.abc);ReelMate.app.openFullScore(t.id)}"); page.wait_for_timeout(600)
             r += " " + page.evaluate("()=>String(!!document.querySelector('.full-score svg'))"); page.evaluate("()=>document.querySelector('.full-score .xb').click()")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,false] true': err.append(f"[gestes partition] attendu une note montée puis enregistrée, et la partition plein écran dessinée ; obtenu {r}")
@@ -126,111 +126,111 @@ def main():
 
         etape[0] = "gestes dans l'onglet Chansons"
         try:
-            page.evaluate("()=>{tab='songs';show()}"); page.wait_for_timeout(300)
+            page.evaluate("()=>{ReelMate.app.activeTab='songs';ReelMate.app.showCurrentScreen()}"); page.wait_for_timeout(300)
             page.click(".songs-new"); page.wait_for_timeout(300)
             page.fill('.song-info [data-field="title"]', "Chanson du test"); page.click(".song-info [data-ref=done]"); page.wait_for_timeout(300)
-            r = page.evaluate("()=>{const g=S.songs.find(x=>x.title==='Chanson du test');if(!g)return 'absente';g.ltx='[D]Paroles [G]du test';save();sgView(g);const ok=!!document.querySelector('#sgfs .lyrics-word');document.getElementById('sgfs')?.remove();return JSON.stringify([ok,[...document.querySelectorAll('#v .tct')].some(e=>e.textContent===g.title)])}")
+            r = page.evaluate("()=>{const g=ReelMate.getCatalogue().songs.find(x=>x.title==='Chanson du test');if(!g)return 'absente';g.ltx='[D]Paroles [G]du test';ReelMate.saveCatalogue();ReelMate.app.openSongView(g);const ok=!!document.querySelector('#sgfs .lyrics-word');document.getElementById('sgfs')?.remove();return JSON.stringify([ok,[...document.querySelectorAll('#v .tct')].some(e=>e.textContent===g.title)])}")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true]': err.append(f"[gestes chansons] attendu une chanson créée, listée et affichée en grand ; obtenu {r}")
         else: print("  ✓ chansons : nouvelle chanson, titre, liste, paroles en grand")
 
         etape[0] = "gestes dans l'espace Groupe"
         try:
-            page.evaluate("()=>{ROLES[meUid()]={beta:1};tab='band';show()}"); page.wait_for_timeout(300)
+            page.evaluate("()=>{ReelMate.app.roles.setRole(ReelMate.app.getMyId(),{beta:1});ReelMate.app.activeTab='band';ReelMate.app.showCurrentScreen()}"); page.wait_for_timeout(300)
             page.fill("#bdn", "Groupe du test"); page.click("#bdc"); page.wait_for_timeout(300)
-            page.evaluate("()=>{tab='bdt';show()}"); page.wait_for_timeout(200)
+            page.evaluate("()=>{ReelMate.app.activeTab='bdt';ReelMate.app.showCurrentScreen()}"); page.wait_for_timeout(200)
             page.fill("#bdtx", "Tâche du test"); page.click("#bdta"); page.wait_for_timeout(300)
-            r = page.evaluate("()=>{const L=(S.bands||[]).find(x=>x.name==='Groupe du test');const ok=JSON.stringify([!!L,L?L.todo.map(x=>x.tx):null,document.getElementById('v').innerText.includes('Tâche du test')]);if(L)S.bands.splice(S.bands.indexOf(L),1);delete ROLES[meUid()];save();tab='cat';show();return ok}")
+            r = page.evaluate("()=>{const L=(ReelMate.getCatalogue().bands||[]).find(x=>x.name==='Groupe du test');const ok=JSON.stringify([!!L,L?L.todo.map(x=>x.tx):null,document.getElementById('v').innerText.includes('Tâche du test')]);if(L)ReelMate.getCatalogue().bands.splice(ReelMate.getCatalogue().bands.indexOf(L),1);ReelMate.app.roles.setRole(ReelMate.app.getMyId(),undefined);ReelMate.saveCatalogue();ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();return ok}")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,["Tâche du test"],true]': err.append(f"[gestes groupe] attendu un groupe créé avec une tâche visible ; obtenu {r}")
         else: print("  ✓ groupe : création du groupe, ajout d'une tâche, affichage")
 
         etape[0] = "gestes dans l'espace Enseignement"
         try:
-            page.evaluate("()=>{ROLES[meUid()]={beta:1};tab='crs';show()}"); page.wait_for_timeout(300)
+            page.evaluate("()=>{ReelMate.app.roles.setRole(ReelMate.app.getMyId(),{beta:1});ReelMate.app.activeTab='crs';ReelMate.app.showCurrentScreen()}"); page.wait_for_timeout(300)
             page.fill(".teach-new-name", "Élève du test"); page.click("[data-ref=addStudent]"); page.wait_for_timeout(300)
             page.click("[data-ref=newLesson]"); page.wait_for_timeout(300)
             page.fill(".teach-dialog [data-ref=name]", "Cours du test"); page.click(".teach-dialog [data-ref=save]"); page.wait_for_timeout(300)
-            r = page.evaluate("()=>{const L=(S.studs||[]).find(x=>x.name==='Élève du test');const ok=JSON.stringify([!!L,L?L.les.map(x=>x.ti):null,document.getElementById('v').innerText.includes('Cours du test')]);if(L)S.studs.splice(S.studs.indexOf(L),1);crClose();delete ROLES[meUid()];save();tab='cat';show();return ok}")
+            r = page.evaluate("()=>{const L=(ReelMate.getCatalogue().studs||[]).find(x=>x.name==='Élève du test');const ok=JSON.stringify([!!L,L?L.les.map(x=>x.ti):null,document.getElementById('v').innerText.includes('Cours du test')]);if(L)ReelMate.getCatalogue().studs.splice(ReelMate.getCatalogue().studs.indexOf(L),1);ReelMate.app.closeTeachingSheet();ReelMate.app.roles.setRole(ReelMate.app.getMyId(),undefined);ReelMate.saveCatalogue();ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();return ok}")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,["Cours du test"],true]': err.append(f"[gestes enseignement] attendu un élève créé avec un cours visible ; obtenu {r}")
         else: print("  ✓ enseignement : nouvel élève, nouveau cours, affichage")
 
         etape[0] = "gestes dans l'onglet Setlists"
         try:
-            page.evaluate("()=>{ROLES[meUid()]={beta:1};tab='setlist';show()}"); page.wait_for_timeout(300)
+            page.evaluate("()=>{ReelMate.app.roles.setRole(ReelMate.app.getMyId(),{beta:1});ReelMate.app.activeTab='setlist';ReelMate.app.showCurrentScreen()}"); page.wait_for_timeout(300)
             page.fill("#v [data-ref=name]", "Setlist du test"); page.click("#v [data-ref=create]"); page.wait_for_timeout(300)
             page.click("#v [data-ref=addNote]"); page.wait_for_timeout(300)
             page.evaluate("()=>document.querySelector('#v [data-ref=fullScreen]').click()"); page.wait_for_timeout(300)
-            r = page.evaluate("()=>{const L=(S.setlists||[]).find(x=>x.name==='Setlist du test');const ok=JSON.stringify([!!L,L?L.items.map(x=>x.k):null,!!document.querySelector('.setlists-full-screen')]);document.querySelector('.setlists-full-screen')?.remove();if(L)S.setlists.splice(S.setlists.indexOf(L),1);openSetlist(-1);delete ROLES[meUid()];save();tab='cat';show();return ok}")
+            r = page.evaluate("()=>{const L=(ReelMate.getCatalogue().setlists||[]).find(x=>x.name==='Setlist du test');const ok=JSON.stringify([!!L,L?L.items.map(x=>x.k):null,!!document.querySelector('.setlists-full-screen')]);document.querySelector('.setlists-full-screen')?.remove();if(L)ReelMate.getCatalogue().setlists.splice(ReelMate.getCatalogue().setlists.indexOf(L),1);ReelMate.app.openSetlist(-1);ReelMate.app.roles.setRole(ReelMate.app.getMyId(),undefined);ReelMate.saveCatalogue();ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();return ok}")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,["t"],true]': err.append(f"[gestes setlists] attendu une setlist créée avec une pause, ouverte en plein écran ; obtenu {r}")
         else: print("  ✓ setlists : nouvelle setlist, pause ajoutée, plein écran")
 
         etape[0] = "onglets de la communauté (hors connexion)"
         try:
-            r = page.evaluate("async()=>{const o=[];for(const t of ['mus','ses','agd','inb']){tab=t;show();await new Promise(z=>setTimeout(z,300));o.push(document.getElementById('v').innerText.trim().length>20)}tab='cat';show();return JSON.stringify(o)}")
+            r = page.evaluate("async()=>{const o=[];for(const t of ['mus','ses','agd','inb']){ReelMate.app.activeTab=t;ReelMate.app.showCurrentScreen();await new Promise(z=>setTimeout(z,300));o.push(document.getElementById('v').innerText.trim().length>20)}ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();return JSON.stringify(o)}")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true,true,true]': err.append(f"[communauté] attendu les 4 onglets (Musiciens, Sessions, Agenda, Messages) affichés ; obtenu {r}")
         else: print("  ✓ communauté : Musiciens, Sessions, Agenda, Messages s'affichent")
 
         etape[0] = "gestes dans le métronome et l'accordeur"
         try:
-            page.evaluate("()=>{tab='met';show()}"); page.wait_for_timeout(300)
+            page.evaluate("()=>{ReelMate.app.activeTab='met';ReelMate.app.showCurrentScreen()}"); page.wait_for_timeout(300)
             b0 = page.evaluate("()=>+document.querySelector('.metronome-number').textContent"); page.click("[data-ref=faster]"); page.click("[data-ref=faster]"); page.wait_for_timeout(200)
-            r = page.evaluate(f"()=>{{const a=JSON.parse(localStorage.tc_met).bpm-{b0};tab='tun';show();const ok=!!document.querySelector('.tuner-needle')&&!!document.querySelector('[data-ref=tuning]');localStorage.removeItem('tc_met');tab='cat';show();return JSON.stringify([a>0,ok])}}")
+            r = page.evaluate(f"()=>{{const a=JSON.parse(localStorage.tc_met).bpm-{b0};ReelMate.app.activeTab='tun';ReelMate.app.showCurrentScreen();const ok=!!document.querySelector('.tuner-needle')&&!!document.querySelector('[data-ref=tuning]');localStorage.removeItem('tc_met');ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();return JSON.stringify([a>0,ok])}}")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true]': err.append(f"[outils] attendu le tempo augmenté et l'accordeur affiché ; obtenu {r}")
         else: print("  ✓ outils : tempo du métronome augmenté, accordeur affiché")
 
         etape[0] = "import d'un fichier audio au dictaphone"
         try:
-            r = page.evaluate("""async()=>{tab='dic';show();const sr=22050,n=sr,x=new Int16Array(n);for(let i=0;i<n;i++)x[i]=Math.round(9000*Math.sin(2*Math.PI*440*i/sr));
+            r = page.evaluate("""async()=>{ReelMate.app.activeTab='dic';ReelMate.app.showCurrentScreen();const sr=22050,n=sr,x=new Int16Array(n);for(let i=0;i<n;i++)x[i]=Math.round(9000*Math.sin(2*Math.PI*440*i/sr));
               const h=new DataView(new ArrayBuffer(44)),w=(o,t)=>{for(let k=0;k<t.length;k++)h.setUint8(o+k,t.charCodeAt(k))};w(0,'RIFF');h.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,sr,true);h.setUint32(28,sr*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,n*2,true);
               const f=new DataTransfer();f.items.add(new File([h.buffer,x.buffer],'Son du test.wav',{type:'audio/wav'}));const c=document.querySelector('#v .record-panel input[type=file]');c.files=f.files;c.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(z=>setTimeout(z,1500));
-              const r=(await Recorder.listRecordings()).find(y=>y.name==='Son du test'),vu=!!document.querySelector('.recording-player canvas')&&document.getElementById('v').innerText.includes('Son du test');if(r)await Recorder.deleteRecording(r.id);tab='cat';show();return JSON.stringify([!!r,r?Math.round(r.dur):0,vu])}""")
+              const r=(await ReelMate.app.recorder.listRecordings()).find(y=>y.name==='Son du test'),vu=!!document.querySelector('.recording-player canvas')&&document.getElementById('v').innerText.includes('Son du test');if(r)await ReelMate.app.recorder.deleteRecording(r.id);ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();return JSON.stringify([!!r,r?Math.round(r.dur):0,vu])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
-        try: page.evaluate("()=>{if(tab!=='cat'){tab='cat';show()}}")
+        try: page.evaluate("()=>{if(ReelMate.app.activeTab!=='cat'){ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen()}}")
         except Exception: pass
         if r != '[true,1,true]': err.append(f"[dictaphone] attendu un fichier audio importé (1 s), ouvert dans le lecteur et visible dans la liste ; obtenu {r}")
         else: print("  ✓ dictaphone : import d'un fichier audio, durée, lecteur, liste")
 
         etape[0] = "gestes dans le catalogue"
         try:
-            r = page.evaluate("""async()=>{tab='cat';show();const t=S.tunes.find(x=>x.abc&&!x.learn);if(!t)return 'aucun';const d0=t.diff;
+            r = page.evaluate("""async()=>{ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();const t=ReelMate.getCatalogue().tunes.find(x=>x.abc&&!x.learn);if(!t)return 'aucun';const d0=t.diff;
               const q=document.getElementById('q');q.value=t.title;q.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(z=>setTimeout(z,400));
-              const vu=document.getElementById('list').innerText.includes(t.title);openTuneId=t.id;list();await new Promise(z=>setTimeout(z,300));
+              const vu=document.getElementById('list').innerText.includes(t.title);ReelMate.app.openTuneId=t.id;ReelMate.app.drawTuneList();await new Promise(z=>setTimeout(z,300));
               [...document.querySelectorAll('#list button')].find(b=>b.textContent.trim()==='Infos')?.click();await new Promise(z=>setTimeout(z,300));
               document.querySelector('[data-diff="3"]')?.click();await new Promise(z=>setTimeout(z,300));const ok=t.diff===3;
-              t.diff=d0;if(d0==null)delete t.diff;save();openTuneId=null;q.value='';catalogFilters.q='';tab='cat';show();return JSON.stringify([vu,ok])}""")
+              t.diff=d0;if(d0==null)delete t.diff;ReelMate.saveCatalogue();ReelMate.app.openTuneId=null;q.value='';ReelMate.app.catalogFilters.q='';ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();return JSON.stringify([vu,ok])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true]': err.append(f"[catalogue] attendu un morceau trouvé par la recherche, ouvert, et sa difficulté changée ; obtenu {r}")
         else: print("  ✓ catalogue : recherche, morceau ouvert, difficulté changée")
 
         etape[0] = "ajout d'un morceau en ABC"
         try:
-            r = page.evaluate("""async()=>{tab='add';show();const n0=S.tunes.length;document.querySelector('[data-ref=abc]').value='X:1\\nT:Morceau du test\\nR:reel\\nM:4/4\\nL:1/8\\nK:Dmaj\\nABcd efge|';
-              document.querySelector('button[data-ref=add]').click();await new Promise(z=>setTimeout(z,500));const t=S.tunes.find(x=>x.title==='Morceau du test');
-              const r=[!!t,S.tunes.length-n0,t?t.rhythm:null];if(t){S.tunes=S.tunes.filter(x=>x!==t);save()}tab='cat';show();return JSON.stringify(r)}""")
+            r = page.evaluate("""async()=>{ReelMate.app.activeTab='add';ReelMate.app.showCurrentScreen();const n0=ReelMate.getCatalogue().tunes.length;document.querySelector('[data-ref=abc]').value='X:1\\nT:Morceau du test\\nR:reel\\nM:4/4\\nL:1/8\\nK:Dmaj\\nABcd efge|';
+              document.querySelector('button[data-ref=add]').click();await new Promise(z=>setTimeout(z,500));const t=ReelMate.getCatalogue().tunes.find(x=>x.title==='Morceau du test');
+              const r=[!!t,ReelMate.getCatalogue().tunes.length-n0,t?t.rhythm:null];if(t){ReelMate.getCatalogue().tunes=ReelMate.getCatalogue().tunes.filter(x=>x!==t);ReelMate.saveCatalogue()}ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();return JSON.stringify(r)}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,1,"reel"]': err.append(f"[ajouter] attendu un morceau ABC ajouté au catalogue ; obtenu {r}")
         else: print("  ✓ ajouter : morceau ABC ajouté au catalogue")
 
         etape[0] = "séance du jour (révision)"
         try:
-            r = page.evaluate("""async()=>{const sv=JSON.stringify([S.rvs||null,S.rvlog||null]);const t=S.tunes.find(x=>x.abc&&!x.draft&&!x.priv0);if(!t)return 'aucun';const l0=t.learn,rv0=t.rv;t.learn=1;
-              tab='rev';show();[...document.querySelectorAll('#v button')].find(b=>b.textContent.includes('Autre séance')).click();await new Promise(z=>setTimeout(z,300));const b=document.querySelector('[data-tune="'+t.id+'"] [data-ref="played"]');if(b)b.click();await new Promise(z=>setTimeout(z,300));
+            r = page.evaluate("""async()=>{const sv=JSON.stringify([ReelMate.getCatalogue().rvs||null,ReelMate.getCatalogue().rvlog||null]);const t=ReelMate.getCatalogue().tunes.find(x=>x.abc&&!x.draft&&!x.priv0);if(!t)return 'aucun';const l0=t.learn,rv0=t.rv;t.learn=1;
+              ReelMate.app.activeTab='rev';ReelMate.app.showCurrentScreen();[...document.querySelectorAll('#v button')].find(b=>b.textContent.includes('Autre séance')).click();await new Promise(z=>setTimeout(z,300));const b=document.querySelector('[data-tune="'+t.id+'"] [data-ref="played"]');if(b)b.click();await new Promise(z=>setTimeout(z,300));
               const ok=!!(t.rv&&t.rv.n>=1)&&document.getElementById('v').innerText.includes('Séance du jour');
-              if(l0==null)delete t.learn;else t.learn=l0;if(rv0==null)delete t.rv;else t.rv=rv0;const [a,b2]=JSON.parse(sv);if(a)S.rvs=a;else delete S.rvs;if(b2)S.rvlog=b2;else delete S.rvlog;save();tab='cat';show();return JSON.stringify([!!b,ok])}""")
+              if(l0==null)delete t.learn;else t.learn=l0;if(rv0==null)delete t.rv;else t.rv=rv0;const [a,b2]=JSON.parse(sv);if(a)ReelMate.getCatalogue().rvs=a;else delete ReelMate.getCatalogue().rvs;if(b2)ReelMate.getCatalogue().rvlog=b2;else delete ReelMate.getCatalogue().rvlog;ReelMate.saveCatalogue();ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();return JSON.stringify([!!b,ok])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true]': err.append(f"[révision] attendu un morceau marqué « joué » dans la séance du jour ; obtenu {r}")
         else: print("  ✓ révision : morceau marqué « joué » dans la séance du jour")
 
         etape[0] = "recherche dans l'aide"
         try:
-            r = page.evaluate("""async()=>{tab='help';show();const q=document.querySelector('.help-search input');q.value='grille';q.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(z=>setTimeout(z,300));
+            r = page.evaluate("""async()=>{ReelMate.app.activeTab='help';ReelMate.app.showCurrentScreen();const q=document.querySelector('.help-search input');q.value='grille';q.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(z=>setTimeout(z,300));
               const n=document.querySelectorAll('#v .help-question').length,q0=document.querySelector('#v .help-question'),id=q0?.dataset.question,on=()=>document.querySelector('#v [data-question="'+id+'"]')?.parentElement.classList.contains('on'),w0=on();q0?.click();await new Promise(z=>setTimeout(z,200));const o=!!q0&&on()===!w0;
-              tab='inst';show();const ins=!!document.querySelector('#v .install-qr');tab='cat';show();return JSON.stringify([n>0,o,ins])}""")
+              ReelMate.app.activeTab='inst';ReelMate.app.showCurrentScreen();const ins=!!document.querySelector('#v .install-qr');ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();return JSON.stringify([n>0,o,ins])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true,true]': err.append(f"[aide] attendu des réponses pour « grille », une rubrique ouverte ou refermée au toucher et l'écran Installer ; obtenu {r}")
         else: print("  ✓ aide : recherche « grille », rubrique ouverte ou refermée ; écran Installer")
@@ -242,33 +242,33 @@ def main():
               const lus=()=>JSON.parse(localStorage.sessioncat_pr||'{"list":[]}').list,avant=localStorage.sessioncat_pr;document.getElementById('prof').click();await w(200);document.querySelector('.profiles-new-name').value='Profil du test';document.querySelector('.profiles-create').click();await w(300);
               const p=lus().find(x=>x.name==='Profil du test');document.querySelector('.profiles-dialog [aria-label="Fermer"]').click();
               if(avant==null)delete localStorage.sessioncat_pr;else localStorage.sessioncat_pr=avant;
-              openAccount();await w(300);const a=document.querySelector('.account-dialog'),ac=!!a?.querySelector('input[type=email]');a?.querySelector('[aria-label="Fermer"]').click();tab='cat';show();return JSON.stringify([mo,!!p,!lus().some(x=>x.name==='Profil du test'),ac])}""")
+              ReelMate.app.openAccountDialog();await w(300);const a=document.querySelector('.account-dialog'),ac=!!a?.querySelector('input[type=email]');a?.querySelector('[aria-label="Fermer"]').click();ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();return JSON.stringify([mo,!!p,!lus().some(x=>x.name==='Profil du test'),ac])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true,true,true]': err.append(f"[réglages] attendu le menu ouvert, un profil créé puis retiré, la fenêtre du compte ; obtenu {r}")
         else: print("  ✓ réglages : menu, profil créé puis retiré, fenêtre du compte")
 
         etape[0] = "amis (sans compte)"
         try:
-            r = page.evaluate("""async()=>{const f=await frLoad(true);const b=frBtn('u9');return JSON.stringify([!!f,frSt('u9'),frOk('u9'),b,frIn().length,typeof mountFriendRequests==='function'])}""")
+            r = page.evaluate("""async()=>{const f=await ReelMate.app.loadFriends(true);const b=ReelMate.app.createFriendButtons('u9');return JSON.stringify([!!f,ReelMate.app.getFriendStatus('u9'),ReelMate.app.canSeeCatalogue('u9'),b,ReelMate.app.getReceivedRequests().length,typeof ReelMate.app.mountFriendRequests==='function'])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,"f",true,"",0,true]': err.append(f"[amis] attendu les fonctions des amis sans compte (état par défaut, pas de bouton) ; obtenu {r}")
         else: print("  ✓ amis : fonctions présentes, état sans compte")
 
         etape[0] = "boîte à retours et outils d'administration"
         try:
-            r = page.evaluate("""async()=>{fbOpen();await new Promise(z=>setTimeout(z,200));const f=document.querySelector('.admin-feedback'),o=!!f?.querySelector('textarea');f?.querySelector('[aria-label="Fermer"]').click();
-              return JSON.stringify([o,typeof useTick,typeof admBox,typeof errFlush,!!document.querySelector('.admin-feedback'),isAdmin()])}""")
+            r = page.evaluate("""async()=>{ReelMate.app.openFeedbackForm();await new Promise(z=>setTimeout(z,200));const f=document.querySelector('.admin-feedback'),o=!!f?.querySelector('textarea');f?.querySelector('[aria-label="Fermer"]').click();
+              return JSON.stringify([o,typeof ReelMate.app.countUse,typeof ReelMate.app.drawAdminMenu,typeof ReelMate.app.sendErrors,!!document.querySelector('.admin-feedback'),ReelMate.app.isAdministrator()])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,"function","function","function",false,false]': err.append(f"[admin] attendu la boîte à retours et les fonctions d'administration (sans droits) ; obtenu {r}")
         else: print("  ✓ admin : boîte à retours ouverte, fonctions d'administration présentes (sans droits)")
 
         etape[0] = "recherche globale, Aléatoire, corbeille"
         try:
-            r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));document.getElementById('gsr').click();await w(150);const q=document.querySelector('.search-input');q.value=S.tunes[0].title.slice(0,5);q.dispatchEvent(new Event('input',{bubbles:true}));await w(400);
-              const g=document.querySelectorAll('.search-result').length;document.querySelector('.search-result').click();await w(400);const op=!!document.querySelector('.card.tc[data-id="'+S.tunes[0].id+'"]');catalogFilters.q='';
-              tab='rnd';show();await w(150);document.querySelector('[data-tab="set"]')?.click();document.querySelector('[data-ref="drawSet"]')?.click();await w(200);const rn=document.querySelectorAll('[data-ref="setResult"] [data-tr]').length;
-              tab='pbin';show();const pb=document.getElementById('v').innerText.includes('Corbeille');document.getElementById('bkopen').click();await w(150);const bp=document.querySelector('.backup-panel'),bk=!!bp?.querySelector('[data-ref=save]');bp?.querySelector('[data-ref=close]')?.click();
-              stopA();tab='cat';show();return JSON.stringify([g>0,op,rn>0,pb,bk])}""")
+            r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));document.getElementById('gsr').click();await w(150);const q=document.querySelector('.search-input');q.value=ReelMate.getCatalogue().tunes[0].title.slice(0,5);q.dispatchEvent(new Event('input',{bubbles:true}));await w(400);
+              const g=document.querySelectorAll('.search-result').length;document.querySelector('.search-result').click();await w(400);const op=!!document.querySelector('.card.tc[data-id="'+ReelMate.getCatalogue().tunes[0].id+'"]');ReelMate.app.catalogFilters.q='';
+              ReelMate.app.activeTab='rnd';ReelMate.app.showCurrentScreen();await w(150);document.querySelector('[data-tab="set"]')?.click();document.querySelector('[data-ref="drawSet"]')?.click();await w(200);const rn=document.querySelectorAll('[data-ref="setResult"] [data-tr]').length;
+              ReelMate.app.activeTab='pbin';ReelMate.app.showCurrentScreen();const pb=document.getElementById('v').innerText.includes('Corbeille');document.getElementById('bkopen').click();await w(150);const bp=document.querySelector('.backup-panel'),bk=!!bp?.querySelector('[data-ref=save]');bp?.querySelector('[data-ref=close]')?.click();
+              ReelMate.stopPlayback();ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();return JSON.stringify([g>0,op,rn>0,pb,bk])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true,true,true,true]': err.append(f"[outils] attendu des résultats de recherche, le morceau touché ouvert même si son groupe est replié, un tirage aléatoire, la corbeille et la sauvegarde ; obtenu {r}")
         else: print("  ✓ recherche globale, tirage aléatoire, corbeille, fenêtre Sauvegarde")
@@ -286,7 +286,7 @@ def main():
         vieux.route(re.compile(r"/(\?[^/]*)?$"), accueil)
         page2.goto(url); page2.wait_for_url(url, timeout=8000); pret(page2)
         r = page2.evaluate("[document.getElementById('v').children.length>0,location.search,/APPV/.test(document.querySelector('meta[name=app-version]').content)]")
-        maj = page2.evaluate("(async()=>await AppUpdate.fetchLatestVersion()===APPV)()")
+        maj = page2.evaluate("(async()=>await ReelMate.app.appUpdate.fetchLatestVersion()===ReelMate.version.code)()")
         if r != [True, "", True] or len(vues) != 2 or not maj: err.append(f"[page pas à jour] attendu un seul rechargement puis l'appli ; obtenu {r}, {len(vues)} chargement(s), version trouvée : {maj}")
         else: print("  ✓ page pas à jour : rechargée une fois, dernière version trouvée")
         vieux.close()

@@ -1,15 +1,15 @@
 /** Ajoute une fiche trouvée à Mes morceaux ou à À apprendre. */
 import { addOrComplete } from "../../../shared/catalog-tunes.js";
 import { copyData } from "../../../shared/lists.js";
-import { fingerprintAbc } from "../../../shared/legacy-search.js";
-import { parseTune } from "../../../shared/legacy-tune.js";
+import { fingerprintAbc } from "../../../bridges/search.js";
+import { parseTune } from "../../../bridges/tune.js";
 import {
   displayTitle,
   notify,
   refreshNavigation,
   saveData,
   toast,
-} from "../../../shared/legacy.js";
+} from "../../../bridges/common.js";
 
 const UNKNOWN = "?";
 

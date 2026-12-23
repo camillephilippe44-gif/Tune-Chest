@@ -1,10 +1,10 @@
 /** Grilles d'accords d'un musicien, par rythme. */
 import { setCssVariables } from "../../../shared/dom.js";
-import { compareRhythms, displayTitle, getGrids, normalizeTitle } from "../../../shared/legacy.js";
-import { describeMusician } from "../../../shared/legacy-messages.js";
-import { createGridOrigin, isFilledGrid, openGridOf } from "../../../shared/legacy-musicians.js";
-import { createGrid } from "../../../shared/legacy-sets.js";
-import { getRhythmColor, hasGrid } from "../../../shared/legacy-tune.js";
+import { compareRhythms, displayTitle, getGrids, normalizeTitle } from "../../../bridges/common.js";
+import { describeMusician } from "../../../bridges/messages.js";
+import { createGridOrigin, isFilledGrid, openGridOf } from "../../../bridges/musicians.js";
+import { createGrid } from "../../../bridges/sets.js";
+import { getRhythmColor, hasGrid } from "../../../bridges/tune.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { importGrids } from "../importing/import-grids.js";
 import { importTunes } from "../importing/import-tunes.js";

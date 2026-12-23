@@ -2,7 +2,7 @@
  * Ce que fait chaque bouton de l'éditeur : `<button data-action="moveNote" data-value="1">`.
  * Les raccourcis du clavier « appuient » sur les mêmes boutons.
  */
-import { confirmAction } from "../../../shared/legacy.js";
+import { confirmAction } from "../../../bridges/common.js";
 import { readSetting, writeSetting, writeSettingText } from "../../../shared/storage.js";
 import { findWrongBars, summarizeCheck } from "./bar-check.js";
 import { openAbcText } from "./abc-text.js";

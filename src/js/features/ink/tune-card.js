@@ -1,5 +1,5 @@
 /** Annotations d'une carte de morceau : sur la partition, et dans un bloc-notes en dessous. */
-import { findTune } from "../../shared/legacy.js";
+import { findTune } from "../../bridges/common.js";
 import { drawTraces } from "./drawing.js";
 import { CARD_LAYERS, isCardAnnotated, stopAnnotating } from "./state.js";
 import { render } from "./templates.js";

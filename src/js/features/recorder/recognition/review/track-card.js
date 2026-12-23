@@ -1,7 +1,7 @@
 /** Une piste détectée : écouter, choisir le bon morceau, dire qui joue. */
 import { addOptions, selectValue } from "../../../../shared/dom.js";
-import { notify, playTunes, renderScore, stopPlayback } from "../../../../shared/legacy.js";
-import { getOpeningBars, renderPreview } from "../../../../shared/legacy-tune.js";
+import { notify, playTunes, renderScore, stopPlayback } from "../../../../bridges/common.js";
+import { getOpeningBars, renderPreview } from "../../../../bridges/tune.js";
 import { removeWrittenChords } from "../../../../shared/music/written-chords.js";
 import { formatDuration } from "../../format.js";
 import { UNKNOWN } from "../segments.js";

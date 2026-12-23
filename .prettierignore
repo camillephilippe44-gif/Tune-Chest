@@ -2,6 +2,8 @@
 *
 !*/
 !src/js/**
-!src/css/main.css
+!src/css/**
+!src/index.html
+!src/sw.js
 !tests/unit/**
 !tools/build.mjs

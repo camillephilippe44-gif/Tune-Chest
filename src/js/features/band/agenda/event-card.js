@@ -1,7 +1,7 @@
 /** Carte d'une répétition ou d'un concert : date, lieu, qui vient, notes de répétition. */
 import { setTextOrRemove } from "../../../shared/dom.js";
-import { formatLongDay, saveData } from "../../../shared/legacy.js";
-import { getMyPseudo } from "../../../shared/legacy-sharing.js";
+import { formatLongDay, saveData } from "../../../bridges/common.js";
+import { getMyPseudo } from "../../../bridges/sharing.js";
 import { render } from "../templates.js";
 import { openEventEditor } from "./event-editor.js";
 import { answerEvent, CONCERT, describeEventType, getCurrentDay, listAnswers } from "./events.js";

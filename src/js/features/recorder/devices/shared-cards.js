@@ -4,7 +4,7 @@
  *
  * Une fiche vaut `{ id, hs: appareils qui ont le son, sz: taille, u: dernier changement, … }`.
  */
-import { getCollection, getData, saveData } from "../../../shared/legacy.js";
+import { getCollection, getData, saveData } from "../../../bridges/common.js";
 import { copyData } from "../../../shared/lists.js";
 import { deviceId } from "./identity.js";
 

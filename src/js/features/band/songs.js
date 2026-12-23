@@ -1,9 +1,9 @@
 /** Chansons du groupe : en créer une, ou en prendre dans les siennes. */
 import { openDialog, setTextOrRemove } from "../../shared/dom.js";
 import { createRandomId } from "../../shared/ids.js";
-import { getSongs, notify, saveData } from "../../shared/legacy.js";
-import { editNewSong } from "../../shared/legacy-band.js";
-import { createSongCard } from "../../shared/legacy-setlists.js";
+import { getSongs, notify, saveData } from "../../bridges/common.js";
+import { editNewSong } from "../../bridges/band.js";
+import { createSongCard } from "../../bridges/setlists.js";
 import { copyData } from "../../shared/lists.js";
 import { createMessage, render } from "./templates.js";
 

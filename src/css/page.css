@@ -1,0 +1,196 @@
+/* La page : en-tête, zone principale, bords de l'écran, deux colonnes sur grand écran. */
+/* iPad, appli installée : l'encoche n'est pas annoncée, mais le haut de l'écran est flouté. */
+html.ipad {
+  --st: max(60px, calc(env(safe-area-inset-top, 0px) + 28px));
+}
+
+/* Téléphone couché : l'encoche mord sur un côté (js/features/screen-edges/). */
+html.sa body {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+html.sa .overlay {
+  padding-left: calc(env(safe-area-inset-left, 0px) + 6px);
+  padding-right: calc(env(safe-area-inset-right, 0px) + 6px);
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 6px 14px calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Deux colonnes : la liste à gauche, le morceau ouvert à droite */
+@media (min-width: 1100px) {
+  html.wide #list .card.tc.op {
+    position: fixed;
+    left: calc(44vw + 12px);
+    right: max(16px, 2.5vw);
+    top: calc(12px + var(--st));
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    overflow: auto;
+    z-index: 6;
+    margin: 0;
+    box-shadow: 0 6px 28px rgba(0, 0, 0, 0.18);
+  }
+
+  html.wide main:has(#list .card.tc):not(:has(.card.tc.op))::after {
+    content: var(--wph, "");
+    position: fixed;
+    left: calc(44vw + 12px);
+    right: max(16px, 2.5vw);
+    top: calc(12px + var(--st));
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed var(--bd);
+    border-radius: 16px;
+    color: var(--mut);
+    font-size: var(--fs-l);
+    pointer-events: none;
+  }
+}
+@media (max-width: 1099px) {
+  #widerow {
+    display: none !important;
+  }
+}
+@media (min-width: 1100px) {
+  html.wide main:has(#list .card.tc) {
+    max-width: none;
+    margin: 0;
+    width: 44vw;
+    box-sizing: border-box;
+    padding-left: max(16px, 2.5vw);
+    position: fixed;
+    top: 0;
+    padding-top: calc(12px + var(--st));
+    left: 0;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 20px;
+  }
+
+  html.wide main:has(#list .card.tc)::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  html.wide main:has(#list .card.tc)::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--mut) 45%, transparent);
+    border-radius: 6px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+}
+/* En-tête */
+.hdr {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+}
+
+h1 {
+  margin: 4px 0 6px;
+  color: var(--ac);
+  font:
+    700 21px Georgia,
+    serif;
+  letter-spacing: 0.3px;
+}
+
+h1 small {
+  display: block;
+  font:
+    italic 14px Georgia,
+    serif;
+  color: var(--mut);
+  letter-spacing: 0;
+}
+
+.app-name {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.app-name > img {
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 22%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+}
+
+.app-name > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.05;
+}
+
+#prof {
+  flex: none;
+  max-width: 118px;
+  padding: 5px 10px;
+  overflow: hidden;
+  border-radius: 20px;
+  font-size: var(--fs-l);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hbt {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  font-size: 20px;
+  color: var(--fg);
+  position: relative;
+}
+
+.hbt[hidden] {
+  display: none;
+}
+
+/* Petit téléphone */
+@media (max-width: 420px) {
+  .hdr {
+    gap: 2px;
+  }
+
+  .hdr .hbt {
+    width: 36px;
+    height: 40px;
+  }
+
+  #prof {
+    padding: 5px 8px;
+  }
+}
+
+/* Mesure de l'encoche (js/features/screen-edges/) */
+.screen-edges-probe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  visibility: hidden;
+}

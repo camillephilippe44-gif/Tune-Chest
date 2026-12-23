@@ -1,0 +1,48 @@
+/** Pseudo, travail à plusieurs (élèves, setlists partagées). */
+import { app } from "./registry.js";
+import { getKnownPseudo, loadPseudo } from "../services/members.js";
+import { createRandomId } from "../shared/ids.js";
+
+export { getKnownPseudo as getMyPseudo };
+import { scheduleBackup, scheduleSync } from "./account.js";
+import { getCurrentProfileId, storeCatalogue } from "./profiles.js";
+import { getData } from "./common.js";
+
+/** Pseudo demandé au serveur si besoin ; vide sans compte ou sans connexion. */
+export const fetchMyPseudo = async () => getKnownPseudo() || (await loadPseudo()) || "";
+
+export const createId = () => createRandomId("b");
+/** Copie d'un morceau à joindre à une fiche partagée. */
+export const copyTuneForSharing = (tune) => app.sharedDocuments.copyTune(tune);
+export const openFullScore = (tuneId) => app.openFullScore(tuneId);
+
+/** Va chercher les changements des autres musiciens, s'il y a des fiches partagées. */
+export const syncSharedDocuments = () => app.sharedDocuments.syncAll();
+/** Partage une fiche ou une setlist. Rend `false` si la personne n'a pas de compte. */
+export const startSharing = (shared) => app.sharedDocuments.startSharing(shared);
+export const openMembers = (shared, onChange) => app.sharedDocuments.openMembers(shared, onChange);
+
+/** Bandeau « Travailler à plusieurs » ou « Setlist partagée », et ses boutons. */
+export const createSharingBar = (shared, actions) =>
+  app.sharedDocuments.createSharingBar(shared, actions);
+
+/** Enregistre sans relancer l'échange avec les autres membres : le changement en vient. */
+export function saveSharedOnly() {
+  storeCatalogue(getCurrentProfileId(), getData());
+  scheduleBackup();
+  scheduleSync();
+}
+
+const isShared = (item) => Boolean(item?.sh?.id);
+export const listSharedSetlists = () => (getData().setlists || []).filter(isShared);
+/** Setlists, programmes de céilí, groupes et cours partagés. */
+export function listShared() {
+  const { kelly = [], bands = [], studs = [] } = getData();
+  return [...listSharedSetlists(), ...[...kelly, ...bands, ...studs].filter(isShared)];
+}
+
+/** Fenêtre « 📤 Partager » : `{ tunes, sets, label, setlist }` (js/features/share/). */
+/** Contenu d'un code « TCQ1:… » reçu ; échoue s'il est abîmé. */
+export const decodeShareCode = (code) => app.share.decode(code);
+export const openShareWindow = (shared) => app.share.openShareWindow(shared);
+export const shareTune = (tune) => openShareWindow({ tunes: [tune], label: tune.title });

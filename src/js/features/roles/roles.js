@@ -1,6 +1,6 @@
 /** Rôles donnés par l'administrateur : testeur, espaces ouverts, honneur, blocage. */
-import { getAccount, refreshAdminMenu, requestAnonymously } from "../../shared/legacy-account.js";
-import { getActiveTab, openTab, refreshNavigation, requestServer } from "../../shared/legacy.js";
+import { getAccount, refreshAdminMenu, requestAnonymously } from "../../bridges/account.js";
+import { getActiveTab, openTab, refreshNavigation, requestServer } from "../../bridges/common.js";
 
 const ADMIN_EMAIL = "camille.philippe44@gmail.com";
 const BASE_COLUMNS = ["user_id", "beta", "honor", "blocked"];

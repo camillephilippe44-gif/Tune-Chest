@@ -1,5 +1,5 @@
 /** Bandeau « Séance du jour », en haut de l'onglet « À apprendre ». */
-import { getScreenRoot, openTab } from "../../shared/legacy.js";
+import { getScreenRoot, openTab } from "../../bridges/common.js";
 import { getTodayProgress } from "./session.js";
 import { render } from "./templates.js";
 

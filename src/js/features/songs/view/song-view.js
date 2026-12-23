@@ -1,12 +1,12 @@
 /** Chanson en grand : paroles, grille ou les deux. L'écran reste allumé. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
-import { stopPlayback } from "../../../shared/legacy.js";
+import { stopPlayback } from "../../../bridges/common.js";
 import {
   createSongAttachments,
   keepScreenOn,
   openLink,
   openSongGrid,
-} from "../../../shared/legacy-songs.js";
+} from "../../../bridges/songs.js";
 import { describeLink, getLinkIcon } from "../../../shared/links.js";
 import { createChordControls } from "../chord-controls.js";
 import { describeSong, getLinks } from "../library.js";

@@ -1,6 +1,6 @@
 /** Fenêtre « Compte » : connexion, ou réglages du compte quand on est connecté. */
 import { openDialog } from "../../shared/dom.js";
-import { getAccount } from "../../shared/legacy-account.js";
+import { getAccount } from "../../bridges/account.js";
 import { drawAccountPanel } from "./account-panel.js";
 import { drawSignIn } from "./sign-in.js";
 import { render } from "./templates.js";

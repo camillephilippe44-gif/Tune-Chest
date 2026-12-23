@@ -5,14 +5,14 @@
  */
 import { followPanelSize, releasePanelSpace } from "../../shared/bottom-panel.js";
 import { loadTemplates, setCssVariables } from "../../shared/dom.js";
-import { stopPlayback, translate } from "../../shared/legacy.js";
+import { stopPlayback, translate } from "../../bridges/common.js";
 import {
   listAudioFileTypes,
   findKnownAttachment,
   importRecording,
   openRecording,
   pauseRecording,
-} from "../../shared/legacy-recorder.js";
+} from "../../bridges/recorder.js";
 import { AUDIO, describeLink, EXTERNAL, GOOGLE_DRIVE, YOUTUBE } from "../../shared/links.js";
 import html from "./link-player.html";
 import { fitDriveFrame } from "./size.js";

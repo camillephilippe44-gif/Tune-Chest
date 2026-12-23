@@ -1,5 +1,5 @@
 /** Permet à chaque partie de l'écran de faire redessiner la liste ou l'écran, sans les connaître. */
-import { saveData } from "../../shared/legacy.js";
+import { saveData } from "../../bridges/common.js";
 
 const drawings = { list: () => {}, screen: () => {} };
 

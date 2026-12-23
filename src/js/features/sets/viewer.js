@@ -1,13 +1,13 @@
 /** Suite en plein écran, « pour jouer » : débuts des partitions, ou grilles d'accords. */
 import { setTextOrRemove } from "../../shared/dom.js";
-import { getSets, stopPlayback } from "../../shared/legacy.js";
+import { getSets, stopPlayback } from "../../bridges/common.js";
 import {
   applyScoreView,
   createMelodyButton,
   getDefaultScoreView,
   stopFollowing,
-} from "../../shared/legacy-sets.js";
-import { getCountInButton } from "../../shared/legacy-tune.js";
+} from "../../bridges/sets.js";
+import { getCountInButton } from "../../bridges/tune.js";
 import { listTunes } from "./category.js";
 import { render } from "./templates.js";
 import { showGrids } from "./viewer-grids.js";

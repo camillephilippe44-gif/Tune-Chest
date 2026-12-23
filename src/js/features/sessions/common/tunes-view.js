@@ -1,7 +1,7 @@
 /** Morceaux en commun : filtres et liste, par nombre de musiciens ou par rythme. */
 import { addOptions, selectValue } from "../../../shared/dom.js";
-import { compareRhythms, normalizeTitle, stopPlayback } from "../../../shared/legacy.js";
-import { getRhythmColor } from "../../../shared/legacy-tune.js";
+import { compareRhythms, normalizeTitle, stopPlayback } from "../../../bridges/common.js";
+import { getRhythmColor } from "../../../bridges/tune.js";
 import { common } from "../state.js";
 import { createGroupHeader, createNote, render } from "../templates.js";
 import { createComposer } from "./composer.js";

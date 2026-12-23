@@ -1,8 +1,8 @@
 /** Onglet Setlists : la liste, ou la setlist ouverte. */
 import { formatTimeAgo } from "../../shared/dates.js";
-import { confirmAction, getSetlists, notify, saveData, showScreen } from "../../shared/legacy.js";
-import { countItems } from "../../shared/legacy-setlists.js";
-import { syncSharedDocuments } from "../../shared/legacy-sharing.js";
+import { confirmAction, getSetlists, notify, saveData, showScreen } from "../../bridges/common.js";
+import { countItems } from "../../bridges/setlists.js";
+import { syncSharedDocuments } from "../../bridges/sharing.js";
 import { createEditor } from "./editor.js";
 import { duplicateSetlist } from "./items.js";
 import { NONE, selectSetlist, state } from "./state.js";

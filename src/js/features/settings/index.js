@@ -1,5 +1,5 @@
 /** Réglages : menu ⚙, compte, profils de l'appareil, notifications. */
-import { exposeToLegacy } from "../../shared/legacy.js";
+import { provide } from "../../bridges/registry.js";
 import { openAccountDialog } from "./account-dialog.js";
 import { startAccountTasks } from "./after-sign-in.js";
 import { createInvitationHtml, mountInvitationButtons } from "./invitation.js";
@@ -16,15 +16,12 @@ import { mountSoundChoices } from "./sound-choices.js";
 import { tidyCatalogue } from "./tidy-catalogue.js";
 import { openProfilesDialog } from "./profiles-dialog.js";
 
-// Anciens noms, utilisés par js/features/community/ et js/features/band/.
-exposeToLegacy({
-  openAccount: openAccountDialog,
-  openProf: openProfilesDialog,
-  profLbl: showProfileButton,
-  invHtml: createInvitationHtml,
-  menuMark: showLanguage,
+provide({
+  openAccountDialog,
+  createInvitationHtml,
+  showLanguage,
   cropPhoto,
-  restoreFull,
+  restoreFullBackup: restoreFull,
 });
 
 mountMenu();

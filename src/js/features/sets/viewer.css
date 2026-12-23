@@ -1,5 +1,5 @@
 /* Suite en plein écran. L'identifiant #svmod est aussi celui du plein écran des grilles : ce qui est
-   commun (en-tête à l'horizontale…) est dans css/app.css. */
+   commun (en-tête à l'horizontale…) est dans js/shared/full-viewer.css. */
 .set-viewer {
   z-index: 80;
   display: flex;

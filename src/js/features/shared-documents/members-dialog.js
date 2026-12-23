@@ -7,7 +7,7 @@ import {
   notify,
   saveData,
   toast,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 import { getWords } from "./kinds.js";
 import { filterMusicians, splitQuery } from "./musician-search.js";
 import {

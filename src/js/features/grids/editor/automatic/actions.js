@@ -1,5 +1,5 @@
 /** Propositions automatiques : toute la grille, ou les mesures choisies. */
-import { notify, saveData, toast } from "../../../../shared/legacy.js";
+import { notify, saveData, toast } from "../../../../bridges/common.js";
 import { proposeGrid, proposeOtherGrid, rememberRefusedGrid } from "../../harmony/propose.js";
 import { setRepeats } from "../../model/blocks.js";
 import { selectBar } from "../../model/selection.js";

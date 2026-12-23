@@ -1,8 +1,8 @@
 /** Onglets Cours et Questions : tous les élèves à la fois. */
 import { formatTimeAgo } from "../../shared/dates.js";
-import { formatLongDay, goToTab, showScreen } from "../../shared/legacy.js";
+import { formatLongDay, goToTab, showScreen } from "../../bridges/common.js";
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
-import { getMyPseudo } from "../../shared/legacy-sharing.js";
+import { getMyPseudo } from "../../bridges/sharing.js";
 import { getLastMessage, getToday, splitByDate } from "./lessons.js";
 import { getSheets, normalizeSheet, openSheet } from "./store.js";
 import { createEmptyMessage, createHeading, getSheetLabel, render } from "./templates.js";

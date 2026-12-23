@@ -1,6 +1,6 @@
 /** Un programme : ses sets, dans l'ordre de la soirée. */
 import { addOptions } from "../../shared/dom.js";
-import { createSharingBar, openMembers, startSharing } from "../../shared/legacy-sharing.js";
+import { createSharingBar, openMembers, startSharing } from "../../bridges/sharing.js";
 import {
   confirmAction,
   describeError,
@@ -8,7 +8,7 @@ import {
   saveData,
   showScreen,
   stopPlayback,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 import { bindName, createActions, describeMissingTags, refill } from "./actions.js";
 import { KNOWN_SETS } from "./model/known-sets.js";
 import { addSet, describeFigures, listFigures, listPrograms } from "./model/programs.js";

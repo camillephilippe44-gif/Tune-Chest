@@ -1,6 +1,7 @@
 /** Messages : conversations, messages d'un musicien, partages reçus, musiciens bloqués. */
-import { exposeToLegacy, openTab, scrollToTop } from "../../shared/legacy.js";
-import { getConversation, setConversation } from "../../shared/legacy-messages.js";
+import { provide } from "../../bridges/registry.js";
+import { openTab, scrollToTop } from "../../bridges/common.js";
+import { getConversation, setConversation } from "../../bridges/messages.js";
 import { drawBlockedMusicians } from "./blocked.js";
 import { showConversations } from "./conversations.js";
 import { checkInbox, countWaiting, forgetInbox, showCount, startInbox } from "./inbox.js";
@@ -17,13 +18,13 @@ function openConversation(userId, pseudo) {
   scrollToTop();
 }
 
-// Anciens noms, utilisés par js/shared/legacy-screens.js.
-exposeToLegacy({
-  vMsg: showMessages,
-  msgOpen: openConversation,
-  blocksRow: drawBlockedMusicians,
-  // Autres écrans, par js/shared/legacy-account.js et legacy-songs.js
-  Inbox: {
+// Pour les autres écrans (js/bridges/screens.js).
+provide({
+  showMessagesScreen: showMessages,
+  openConversation,
+  drawBlockedMusicians,
+  // Autres écrans, par js/bridges/account.js et legacy-songs.js
+  inbox: {
     check: checkInbox,
     count: countWaiting,
     forget() {

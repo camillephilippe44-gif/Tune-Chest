@@ -10,8 +10,8 @@ import {
   notify,
   saveData,
   showScreen,
-} from "../../../shared/legacy.js";
-import { hasFreeSheet, openFreeSheet } from "../../../shared/legacy-grids.js";
+} from "../../../bridges/common.js";
+import { hasFreeSheet, openFreeSheet } from "../../../bridges/grids.js";
 import { openNewGrid } from "../create/new-grid.js";
 import { createLevelSelect } from "../drawing/level-select.js";
 import { listGrids } from "../model/tune-grids.js";

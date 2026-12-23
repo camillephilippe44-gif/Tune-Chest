@@ -5,8 +5,8 @@ import {
   normalizeTitle,
   saveData,
   showScreen,
-} from "../../shared/legacy.js";
-import { listBandsWithSongs } from "../../shared/legacy-songs.js";
+} from "../../bridges/common.js";
+import { listBandsWithSongs } from "../../bridges/songs.js";
 import { createSong } from "./library.js";
 import { createSongCard } from "./song-card.js";
 import { openSongInfo } from "./song-info.js";

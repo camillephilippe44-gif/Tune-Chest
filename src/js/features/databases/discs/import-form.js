@@ -1,5 +1,5 @@
 /** Réglages de l'import d'un disque entier, puis son compte rendu. */
-import { toast } from "../../../shared/legacy.js";
+import { toast } from "../../../bridges/common.js";
 import { createMessage, plural } from "../messages.js";
 import { render } from "../templates.js";
 import { groupTracks } from "./albums.js";

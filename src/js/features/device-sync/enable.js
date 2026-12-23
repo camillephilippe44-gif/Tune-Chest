@@ -1,6 +1,6 @@
 /** Active la synchro sur cet appareil. */
-import { describeError, notify, toast } from "../../shared/legacy.js";
-import { getAccount, updateAccount } from "../../shared/legacy-account.js";
+import { describeError, notify, toast } from "../../bridges/common.js";
+import { getAccount, updateAccount } from "../../bridges/account.js";
 import { writeBase } from "./base.js";
 import { readContent } from "./content.js";
 import { askToMerge } from "./questions.js";

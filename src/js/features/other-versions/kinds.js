@@ -8,15 +8,15 @@ import {
   saveData,
   setGrids,
   toast,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 import {
   createOriginBadge,
   getGridOrigin,
   isFilledGrid,
   openGridOf,
-} from "../../shared/legacy-musicians.js";
-import { createGrid } from "../../shared/legacy-sets.js";
-import { setShownVersion, togglePlayback } from "../../shared/legacy-tune.js";
+} from "../../bridges/musicians.js";
+import { createGrid } from "../../bridges/sets.js";
+import { setShownVersion, togglePlayback } from "../../bridges/tune.js";
 import { copyData } from "../../shared/lists.js";
 import { normalizeAbc } from "../../shared/music/abc-text.js";
 import { addVersion } from "../../shared/music/versions.js";

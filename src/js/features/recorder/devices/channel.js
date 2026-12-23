@@ -5,8 +5,8 @@
  * Un message vaut `{ t: sujet, from, to, n: nom de l'appareil, … }`. Sujets : `hi` et `here` (je suis
  * là), `req`, `no`, `off` et `ans` (transfert, voir transfer.js).
  */
-import { getRealtimeAccess, isSyncOn } from "../../../shared/legacy-account.js";
-import { getData, saveData } from "../../../shared/legacy.js";
+import { getRealtimeAccess, isSyncOn } from "../../../bridges/account.js";
+import { getData, saveData } from "../../../bridges/common.js";
 import { deviceId, getDeviceName } from "./identity.js";
 
 const HEARTBEAT_MS = 25000;

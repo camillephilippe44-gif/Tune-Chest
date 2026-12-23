@@ -10,10 +10,10 @@ import {
   notify,
   openAccount,
   toast,
-} from "../../../shared/legacy.js";
-import { loadPseudo } from "../../../shared/legacy-account.js";
-import { loadProfiles } from "../../../shared/legacy-messages.js";
-import { canSeeCatalogue, loadFriends } from "../../../shared/legacy-musicians.js";
+} from "../../../bridges/common.js";
+import { loadPseudo } from "../../../bridges/account.js";
+import { loadProfiles } from "../../../bridges/messages.js";
+import { canSeeCatalogue, loadFriends } from "../../../bridges/musicians.js";
 import { fetchMusicians, sendShare } from "../store.js";
 import { render } from "../templates.js";
 

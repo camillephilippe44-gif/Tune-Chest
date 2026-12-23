@@ -4,6 +4,7 @@
  */
 import "./features/error-log/index.js";
 import "./features/save-alert/index.js";
+import "./features/settings/panel/index.js";
 import "./features/playback/index.js";
 import "./features/databases/index.js";
 import "./features/ink/index.js";

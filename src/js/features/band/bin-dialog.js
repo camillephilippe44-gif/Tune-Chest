@@ -1,7 +1,7 @@
 /** Fenêtre « Corbeille du groupe ». */
 import { openDialog } from "../../shared/dom.js";
 import { formatTimeAgo } from "../../shared/dates.js";
-import { confirmAction } from "../../shared/legacy.js";
+import { confirmAction } from "../../bridges/common.js";
 import { deleteFromBin, getItemName, getKindIcon, restoreFromBin } from "./bin.js";
 import { createMessage, render } from "./templates.js";
 

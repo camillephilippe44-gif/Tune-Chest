@@ -1,5 +1,5 @@
 /** Petit son joué quand une note est choisie, ajoutée ou déplacée. */
-import { unlockSound } from "../../../shared/legacy-audio.js";
+import { unlockSound } from "../../../bridges/audio.js";
 
 const PREVIEW_SECONDS = 0.35;
 const ATTACK_SECONDS = 0.012;

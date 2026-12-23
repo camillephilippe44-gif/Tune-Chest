@@ -1,7 +1,7 @@
 /** « Grille » d'un morceau qui n'en a pas : en mesures, ou libre. */
-import { displayTitle } from "../../shared/legacy.js";
-import { editTuneGrid } from "../../shared/legacy-band.js";
-import { openActionSheet } from "../../shared/legacy-songs.js";
+import { displayTitle } from "../../bridges/common.js";
+import { editTuneGrid } from "../../bridges/band.js";
+import { openActionSheet } from "../../bridges/songs.js";
 import { openFreeSheet } from "./window.js";
 
 export function chooseGridKind(tune, onClose) {

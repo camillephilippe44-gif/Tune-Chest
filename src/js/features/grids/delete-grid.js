@@ -1,6 +1,6 @@
 /** Supprimer une version ou toute la grille d'un morceau, avec « Annuler ». */
-import { displayTitle, notify, saveData, toast } from "../../shared/legacy.js";
-import { offerUndo } from "../../shared/legacy-grids.js";
+import { displayTitle, notify, saveData, toast } from "../../bridges/common.js";
+import { offerUndo } from "../../bridges/grids.js";
 import { copyData } from "../../shared/lists.js";
 import { openActionSheet } from "./action-sheet.js";
 import { listGrids, setGrids } from "./model/tune-grids.js";

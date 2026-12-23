@@ -8,8 +8,8 @@ import {
   saveData,
   stopPlayback,
   toast,
-} from "../../shared/legacy.js";
-import { editScore } from "../../shared/legacy-tune.js";
+} from "../../bridges/common.js";
+import { editScore } from "../../bridges/tune.js";
 import { addOptions, selectValue } from "../../shared/dom.js";
 import { hasWrittenChords, removeWrittenChords } from "../../shared/music/written-chords.js";
 import { isPanelOpen, isSectionOpen, togglePanel } from "./card-state.js";

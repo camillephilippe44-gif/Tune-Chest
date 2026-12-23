@@ -1,6 +1,6 @@
 /** Fenêtre de question de l'appli, à la place des fenêtres grises du système. */
 import { openDialog } from "../../shared/dom.js";
-import { translate } from "../../shared/legacy.js";
+import { translate } from "../../bridges/common.js";
 import { isDangerous } from "./questions.js";
 import { render } from "./templates.js";
 

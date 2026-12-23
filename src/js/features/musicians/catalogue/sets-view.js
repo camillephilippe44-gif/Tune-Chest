@@ -1,9 +1,9 @@
 /** Suites d'un musicien. */
-import { displayTitle } from "../../../shared/legacy.js";
-import { describeMusician } from "../../../shared/legacy-messages.js";
-import { createGridMark } from "../../../shared/legacy-musicians.js";
-import { categoryLabel } from "../../../shared/legacy-setlists.js";
-import { hasGrid } from "../../../shared/legacy-tune.js";
+import { displayTitle } from "../../../bridges/common.js";
+import { describeMusician } from "../../../bridges/messages.js";
+import { createGridMark } from "../../../bridges/musicians.js";
+import { categoryLabel } from "../../../bridges/setlists.js";
+import { hasGrid } from "../../../bridges/tune.js";
 import { importTunes } from "../importing/import-tunes.js";
 import { createNote, render } from "../templates.js";
 import { findKnownTune } from "./own-tunes.js";

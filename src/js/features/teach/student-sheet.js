@@ -1,7 +1,7 @@
 /** Fiche d'un élève ou d'un atelier : infos, partage, cours, questions. */
-import { describeError, notify } from "../../shared/legacy.js";
+import { describeError, notify } from "../../bridges/common.js";
 import { setTextOrRemove } from "../../shared/dom.js";
-import { fetchMyPseudo, openMembers, startSharing } from "../../shared/legacy-sharing.js";
+import { fetchMyPseudo, openMembers, startSharing } from "../../bridges/sharing.js";
 import { createLessonCard } from "./lesson-card.js";
 import { openLessonEditor } from "./lesson-editor.js";
 import { listLessons, listPaths } from "./lessons.js";

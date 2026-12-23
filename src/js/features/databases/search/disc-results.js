@@ -1,6 +1,6 @@
 /** Artistes et disques dont le nom correspond à la recherche. */
-import { matchesQuery } from "../../../shared/legacy-tune.js";
-import { normalizeTitle } from "../../../shared/legacy.js";
+import { matchesQuery } from "../../../bridges/tune.js";
+import { normalizeTitle } from "../../../bridges/common.js";
 import { loadAlbums } from "../discs/albums.js";
 import { createCover, loadCovers } from "../discs/covers.js";
 import { openDiscs } from "../discs/state.js";

@@ -1,9 +1,5 @@
 /** Lit le contenu de l'appareil pour le serveur, et y range ce que le serveur a renvoyé. */
-import {
-  hasOwnAccount,
-  listAccountProfiles,
-  schedulePublication,
-} from "../../shared/legacy-account.js";
+import { hasOwnAccount, listAccountProfiles, schedulePublication } from "../../bridges/account.js";
 import {
   getCurrentProfile,
   getCurrentProfileId,
@@ -13,7 +9,7 @@ import {
   selectProfile,
   setProfiles,
   storeCatalogue,
-} from "../../shared/legacy-profiles.js";
+} from "../../bridges/profiles.js";
 import { readBase } from "./base.js";
 import { moveToMain, packOwnAccount, packProfiles, pickOwnCatalogue } from "./profiles.js";
 

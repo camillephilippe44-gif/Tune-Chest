@@ -1,5 +1,5 @@
 /** Sessions et concerts : lecture et changements sur le serveur. */
-import { getMyId, requestServer } from "../../shared/legacy.js";
+import { getMyId, requestServer } from "../../bridges/common.js";
 
 const SESSIONS = "/rest/v1/sessions";
 const MEMBERS = "/rest/v1/session_members";

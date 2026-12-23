@@ -2,7 +2,8 @@
  * Dictaphone : enregistrements, lecteur de travail, reconnaissance des morceaux d'une session,
  * fichiers audio joints aux fiches, et partage entre les appareils d'une même personne.
  */
-import { exposeToLegacy, getActiveTab } from "../../shared/legacy.js";
+import { provide } from "../../bridges/registry.js";
+import { getActiveTab } from "../../bridges/common.js";
 import { createAttachments } from "./attachments/attachments.js";
 import { isRecording } from "./capture/capture.js";
 import { enablePlace, isPlaceEnabled } from "./capture/place.js";
@@ -33,11 +34,11 @@ function openRecording(recording, startsNow = false) {
   showRecorder();
 }
 
-exposeToLegacy({
-  // Onglet « dic » (js/shared/legacy-screens.js).
-  vDic: showRecorder,
-  // Lus par le pont js/shared/legacy-recorder.js, pour les autres écrans.
-  Recorder: {
+provide({
+  // Onglet « dic » (js/bridges/screens.js).
+  showRecorderScreen: showRecorder,
+  // Pour les autres écrans (js/bridges/recorder.js).
+  recorder: {
     AUDIO_FILE_TYPES,
     createAttachments,
     deleteRecording,
@@ -49,10 +50,10 @@ exposeToLegacy({
     openRecording,
     pause: pauseCurrentPlayer,
   },
-  // Session audio de l'iPhone (js/shared/legacy-audio.js).
-  audioPlayback: preparePlaybackSession,
-  // Réglages et statistiques, par js/shared/legacy-settings.js.
-  RecorderSettings: {
+  // Session audio de l'iPhone (js/bridges/audio.js).
+  preparePlaybackSession,
+  // Réglages et statistiques, par js/bridges/settings.js.
+  recorderSettings: {
     deviceId,
     enableAutomaticScan,
     enablePlace,

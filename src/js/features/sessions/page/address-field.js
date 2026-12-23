@@ -1,6 +1,6 @@
 /** Champ « Adresse » : la cherche et retient sa position, pour la carte. */
 import { selectValue } from "../../../shared/dom.js";
-import { notify } from "../../../shared/legacy.js";
+import { notify } from "../../../bridges/common.js";
 import { createNote, render } from "../templates.js";
 import { findAddresses } from "./geocoding.js";
 

@@ -1,6 +1,6 @@
 /** Nombres affichés sur les onglets : morceaux à apprendre et messages non lus. */
-import { countMessages } from "../../shared/legacy-account.js";
-import { getTunes } from "../../shared/legacy.js";
+import { countMessages } from "../../bridges/account.js";
+import { getTunes } from "../../bridges/common.js";
 
 export function readCounts() {
   return {

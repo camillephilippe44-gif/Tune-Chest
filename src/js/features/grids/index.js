@@ -2,7 +2,8 @@
  * Grilles d'accords en mesures : onglet « Grilles », éditeur, plein écran, et dessin d'une grille
  * partout ailleurs (suites, chansons, grilles libres, catalogues des autres musiciens).
  */
-import { exposeToLegacy, getActiveTab, getTunes, saveData } from "../../shared/legacy.js";
+import { provide } from "../../bridges/registry.js";
+import { getActiveTab, getTunes, saveData } from "../../bridges/common.js";
 import { clipboard } from "./editor/clipboard.js";
 import { openActionSheet } from "./action-sheet.js";
 import { linkGridToTune, writeScoreOnGrid } from "./create/complete-draft.js";
@@ -45,9 +46,9 @@ const isByHand = (grid) => getOrigin(grid) === BY_HAND;
 const getPublicGrid = (tune) => listPublicGrids(tune)[0] || null;
 const getOtherPublicGrids = (tune) => listPublicGrids(tune).slice(1);
 
-exposeToLegacy({
-  // Pour les autres écrans, par les ponts js/shared/legacy-*.js.
-  Grids: {
+provide({
+  // Pour les autres écrans, par les ponts js/bridges/.
+  grids: {
     areBarsDiagonal: () => settings.isDiagonal,
     alignChords,
     clearCursor,
@@ -86,17 +87,15 @@ exposeToLegacy({
     writeScoreOnGrid,
   },
 
-  vGrid: showGridScreen,
-  openGrid: openGridEditor,
-  gK: getGridKey,
+  showGridScreen,
+  getGridKey,
   // Partage des grilles (js/services/, js/features/shared-documents/)
-  gAll: listGrids,
-  gPut: setGrids,
-  gFull: isFilled,
-  gPubG: getPublicGrid,
-  gPubA: getOtherPublicGrids,
+  listGrids,
+  setGrids,
+  getPublicGrid,
+  getOtherPublicGrids,
   // Au démarrage (js/features/startup/)
-  gTsAll: () => getTunes().forEach(applyMeter),
+  applyMeters: () => getTunes().forEach(applyMeter),
 });
 
 watchGrids();

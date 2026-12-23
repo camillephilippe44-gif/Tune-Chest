@@ -1,6 +1,6 @@
 /** Importe les morceaux d'un disque, et une suite par piste qui en a plusieurs. */
 import { addOrComplete } from "../../../shared/catalog-tunes.js";
-import { parseTune } from "../../../shared/legacy-tune.js";
+import { parseTune } from "../../../bridges/tune.js";
 import {
   getSets,
   getTunes,
@@ -8,7 +8,7 @@ import {
   normalizeTitle,
   refreshNavigation,
   saveData,
-} from "../../../shared/legacy.js";
+} from "../../../bridges/common.js";
 import { groupTracks, nameTrackSet } from "./albums.js";
 
 /**

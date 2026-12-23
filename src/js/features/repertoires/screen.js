@@ -13,9 +13,9 @@ import {
   notify,
   showScreen,
   stopPlayback,
-} from "../../shared/legacy.js";
-import { countSetBars, editSet, listSetScores, shareSet } from "../../shared/legacy-sets.js";
-import { getSetCategoryLabel, togglePlayback } from "../../shared/legacy-tune.js";
+} from "../../bridges/common.js";
+import { countSetBars, editSet, listSetScores, shareSet } from "../../bridges/sets.js";
+import { getSetCategoryLabel, togglePlayback } from "../../bridges/tune.js";
 import { addRepertoire, isKnownRepertoire, listRepertoires } from "../../shared/repertoires.js";
 import { openManager } from "./manager.js";
 import { NONE, findSets, findTunes } from "./model.js";

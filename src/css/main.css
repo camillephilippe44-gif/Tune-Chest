@@ -1,5 +1,11 @@
 /* Tout le style de l'appli, réuni en un seul fichier par tools/build.mjs. L'ordre compte. */
-@import "./app.css";
+@import "./tokens.css";
+@import "./base.css";
+@import "./page.css";
+@import "./components.css";
+@import "./sections.css";
+@import "./tune-list.css";
+@import "../js/shared/full-viewer.css";
 @import "../js/shared/toast/toast.css";
 @import "../js/shared/score-view/score-view.css";
 @import "../js/shared/shared.css";

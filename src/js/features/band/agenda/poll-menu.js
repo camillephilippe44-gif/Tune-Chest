@@ -5,9 +5,9 @@ import {
   saveData,
   toast,
   translate,
-} from "../../../shared/legacy.js";
-import { createId } from "../../../shared/legacy-sharing.js";
-import { openActionSheet } from "../../../shared/legacy-songs.js";
+} from "../../../bridges/common.js";
+import { createId } from "../../../bridges/sharing.js";
+import { openActionSheet } from "../../../bridges/songs.js";
 import { DATE_CHOSEN, logActivity, POLL } from "../activity.js";
 import { CONCERT, DEFAULT_HOURS, REHEARSAL } from "./events.js";
 import { describePollDate } from "./poll-dates.js";

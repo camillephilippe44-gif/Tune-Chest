@@ -1,8 +1,8 @@
 /** Éditeur d'accord, à la manière de Guitar Pro : le nom suit le diagramme, et inversement. */
-import { notify, toast } from "../../shared/legacy.js";
+import { notify, toast } from "../../bridges/common.js";
 import { openDialog } from "../../shared/dom.js";
-import { countUse } from "../../shared/legacy-usage.js";
-import { getInstrumentName, parseChord, writeFrets } from "../../shared/legacy-chords.js";
+import { countUse } from "../../bridges/usage.js";
+import { getInstrumentName, parseChord, writeFrets } from "../../bridges/chords.js";
 import { createNaming } from "./editor-naming.js";
 import { ChordEditor } from "./editor-state.js";
 import { isFavorite, toggleFavorite } from "./favorites.js";

@@ -7,7 +7,7 @@ import {
   notify,
   openAccount,
   toast,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 import { getLastBackupDate, parseBackup, restoreBackup, saveBackupFile } from "./backup-file.js";
 import { listSnapshots, restoreSnapshot } from "./snapshots.js";
 import html from "./backup.html";

@@ -1,5 +1,5 @@
 /** Dessine une partition avec abcjs (chargé par index.html), et la complète. */
-import { alignChords } from "../legacy-scores.js";
+import { alignChords } from "../../bridges/scores.js";
 import { rememberDrawnScore } from "./drawn-scores.js";
 import { drawOrnaments } from "./ornaments.js";
 import { applyScoreView } from "./view-mode.js";

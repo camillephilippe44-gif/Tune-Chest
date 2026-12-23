@@ -1,12 +1,12 @@
 /** Connexion au compte : une adresse email, puis le code reçu. Pas de mot de passe. */
-import { describeError } from "../../shared/legacy.js";
+import { describeError } from "../../bridges/common.js";
 import {
   getAccount,
   hasOwnAccount,
   rememberSession,
   requestAnonymously,
-} from "../../shared/legacy-account.js";
-import { offerTheSession } from "../../shared/legacy-search.js";
+} from "../../bridges/account.js";
+import { offerTheSession } from "../../bridges/search.js";
 import { finishSignIn } from "./after-sign-in.js";
 import { showOwnProfile } from "./own-profile.js";
 import { render } from "./templates.js";

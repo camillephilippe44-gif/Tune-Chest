@@ -1,5 +1,5 @@
 /** Réglages de tempo de l'écran : tous montrent la même valeur. */
-import { getTempo, setTempo } from "../../shared/legacy.js";
+import { getTempo, setTempo } from "../../bridges/common.js";
 
 export function bindTempo(range, label) {
   label.textContent = getTempo();

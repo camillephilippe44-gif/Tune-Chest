@@ -1,7 +1,8 @@
 /** Navigation : onglet affiché, espaces, barre du bas, menu et sous-onglets. */
-import { forgetDiscSearch } from "../../shared/legacy-sets.js";
-import { listScreens, prepareMusicians, quitSetSelection } from "../../shared/legacy-screens.js";
-import { exposeStateToLegacy, exposeToLegacy, stopPlayback } from "../../shared/legacy.js";
+import { provide, provideState } from "../../bridges/registry.js";
+import { forgetDiscSearch } from "../../bridges/sets.js";
+import { listScreens, prepareMusicians, quitSetSelection } from "../../bridges/screens.js";
+import { stopPlayback } from "../../bridges/common.js";
 import { canUseSpace } from "./access.js";
 import { mountBottomBar } from "./bottom-bar.js";
 import { drawNavigation } from "./draw.js";
@@ -59,23 +60,23 @@ mountHeader({
   },
 });
 
-exposeToLegacy({
-  // Pour tous les écrans, par le pont js/shared/legacy.js.
-  Navigation: { canUseSpace, findTabName, listScreens },
-  nav: drawNavigation,
-  navGo: goTo,
-  show: showCurrentScreen,
-  topScroll: scrollToTop,
+provide({
+  // Pour tous les écrans (js/bridges/common.js).
+  navigation: { canUseSpace, findTabName, listScreens },
+  drawNavigation,
+  goToTab: goTo,
+  showCurrentScreen,
+  scrollToTop,
 });
 
-exposeStateToLegacy({
-  tab: {
+provideState({
+  activeTab: {
     get: () => state.tab,
     set(tab) {
       state.tab = tab;
     },
   },
-  SPACE: {
+  activeSpace: {
     get: () => state.space,
     set(space) {
       state.space = space;

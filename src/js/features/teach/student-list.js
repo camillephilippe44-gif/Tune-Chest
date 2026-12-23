@@ -1,7 +1,7 @@
 /** Onglet Élèves : la liste, ou la fiche ouverte. */
-import { formatLongDay, notify, scrollToTop, showScreen } from "../../shared/legacy.js";
+import { formatLongDay, notify, scrollToTop, showScreen } from "../../bridges/common.js";
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
-import { getMyPseudo, syncSharedDocuments } from "../../shared/legacy-sharing.js";
+import { getMyPseudo, syncSharedDocuments } from "../../bridges/sharing.js";
 import { countHomeworkToDo, getLastLessonDay, getLastMessage } from "./lessons.js";
 import {
   addSheet,

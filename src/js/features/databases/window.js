@@ -1,6 +1,6 @@
 /** Fenêtre « Bases de données » du menu : contenu des bases, mise à jour, fichiers ABC. */
 import { openDialog } from "../../shared/dom.js";
-import { notify, toast } from "../../shared/legacy.js";
+import { notify, toast } from "../../bridges/common.js";
 import { importAbcFiles } from "./import/abc-files.js";
 import { downloadTheSession } from "./search/download.js";
 import { refreshSearch } from "./search/panel.js";

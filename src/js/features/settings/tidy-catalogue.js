@@ -5,7 +5,7 @@ import {
   getTunes,
   readAbcSource,
   saveData,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 
 export function tidyCatalogue() {
   const changes = getTunes().map(tidyTune);

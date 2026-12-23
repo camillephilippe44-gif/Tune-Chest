@@ -1,6 +1,6 @@
 /** Compte connecté : synchro, sauvegarde en ligne, profil public, notifications. */
 import { setTextOrRemove } from "../../shared/dom.js";
-import { confirmAction, notify } from "../../shared/legacy.js";
+import { confirmAction, notify } from "../../bridges/common.js";
 import {
   disableSync,
   drawBlockedMusicians,
@@ -12,7 +12,7 @@ import {
   sharePresence,
   updateAccount,
   uploadBackup,
-} from "../../shared/legacy-account.js";
+} from "../../bridges/account.js";
 import { formatDateTime } from "./dates.js";
 import { showOnlineBackups } from "./online-backups.js";
 import { drawProfileForm } from "./profile-form.js";

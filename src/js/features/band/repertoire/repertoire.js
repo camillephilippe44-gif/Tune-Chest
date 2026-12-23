@@ -1,5 +1,5 @@
 /** Onglet Répertoire du groupe : sets, morceaux, chansons, morceaux en commun. */
-import { stopPlayback } from "../../../shared/legacy.js";
+import { stopPlayback } from "../../../bridges/common.js";
 import { createSongs } from "../songs.js";
 import { updateView, view } from "../store.js";
 import { render } from "../templates.js";

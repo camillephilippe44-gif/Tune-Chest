@@ -1,5 +1,5 @@
 /** Range un nouveau morceau dans le catalogue, sans créer de doublon. */
-import { getTunes, normalizeTitle } from "./legacy.js";
+import { getTunes, normalizeTitle } from "../bridges/common.js";
 
 const UNKNOWN = "?";
 

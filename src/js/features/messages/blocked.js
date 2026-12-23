@@ -1,5 +1,5 @@
 /** Musiciens bloqués, dans le panneau Compte des réglages. */
-import { describeError, notify } from "../../shared/legacy.js";
+import { describeError, notify } from "../../bridges/common.js";
 import { fetchBlockedIds, fetchPseudos, unblockMusician } from "./store.js";
 import { render } from "./templates.js";
 

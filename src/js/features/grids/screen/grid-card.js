@@ -1,8 +1,8 @@
 /** Un morceau de l'onglet « Grilles » : ses boutons, et sa grille une fois déplié. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
-import { displayTitle, saveData } from "../../../shared/legacy.js";
-import { getRhythmColor } from "../../../shared/legacy-grids.js";
-import { shareTune } from "../../../shared/legacy-sharing.js";
+import { displayTitle, saveData } from "../../../bridges/common.js";
+import { getRhythmColor } from "../../../bridges/grids.js";
+import { shareTune } from "../../../bridges/sharing.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { fillCapos, setCapo } from "../capo.js";
 import { deleteGrid } from "../delete-grid.js";

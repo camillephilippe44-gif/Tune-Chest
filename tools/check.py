@@ -2,7 +2,7 @@
 """Vérifications automatiques de ReelMate (lancées par GitHub à chaque envoi, et à la main avant de pousser).
 Usage : python3 tools/check.py   → finit en erreur (code 1) si un contrôle échoue.
 Contrôles : syntaxe des scripts (node --check), intégrés et en fichiers séparés (css/, data/, js/, vendor/),
-données JSON intégrées, APPV = cache du service worker, version publique déclarée dans VMAP,
+données JSON intégrées, cache du service worker nommé d'après la version, version publique déclarée,
 fichiers chargés au démarrage présents dans la liste CORE de sw.js (hors ligne), traductions anglaises complètes,
 js/core/ et js/services/ sans accès à l’écran ; code lisible (ADR 0007) ; tests unitaires (tests/unit/)."""
 import re, json, os, sys, subprocess, tempfile, glob
@@ -51,7 +51,7 @@ def fichiers(dossier, nom):
     if n and bons == n: ok(f"{nom} : {n} fichier(s) JavaScript séparé(s) sans erreur de syntaxe")
     html = open(os.path.join(base, "index.html"), encoding="utf-8").read()
     sw = open(os.path.join(base, "sw.js"), encoding="utf-8").read()
-    m = re.search(r"CORE=\[([^\]]*)\]", sw)
+    m = re.search(r"CORE = \[([^\]]*)\]", sw)
     if not m: ko(f"{nom} : liste CORE introuvable dans sw.js"); return
     core = set(re.findall(r'"([^"]+)"', m.group(1)))
     hors = [m.group(0) for m in re.finditer(r"<script\b[^>]*>", html)]
@@ -76,15 +76,14 @@ def code(base):
     return t
 
 def version(dossier, nom):
-    "VERSION_CODE (js/version.js) doit être le nom de cache V de sw.js ; une version publique (sans β) doit être dans PUBLIC_VERSIONS."
+    "sw.js doit nommer son cache d'après VERSION_CODE (js/version.js) ; une version publique (sans β) doit être dans PUBLIC_VERSIONS."
     html = open(os.path.join(R, dossier, "index.html"), encoding="utf-8").read()
     tout = code(os.path.join(R, dossier))
     sw = open(os.path.join(R, dossier, "sw.js"), encoding="utf-8").read()
     appv = re.search(r'VERSION_CODE = "(tc-v\d+)"', tout); appl = re.search(r'VERSION_LABEL = "([^"]+)"', tout)
-    cache = re.search(r'\+"(tc-v\d+)"', sw)
-    if not (appv and appl and cache): ko(f"{nom} : VERSION_CODE, VERSION_LABEL ou le cache de sw.js introuvable"); return html
-    if appv.group(1) == cache.group(1): ok(f"{nom} : VERSION_CODE {appv.group(1)} = cache de sw.js")
-    else: ko(f"{nom} : VERSION_CODE {appv.group(1)} ≠ cache de sw.js {cache.group(1)} (augmenter les deux ensemble)")
+    if not (appv and appl): ko(f"{nom} : VERSION_CODE ou VERSION_LABEL introuvable dans js/version.js"); return html
+    if re.search(r"const CACHE = [^;]*VERSION_CODE;", sw): ok(f"{nom} : cache de sw.js nommé d'après VERSION_CODE ({appv.group(1)})")
+    else: ko(f"{nom} : le cache de sw.js ne suit plus VERSION_CODE")
     if "β" not in appl.group(1):
         if f'"{appv.group(1)}": "{appl.group(1)}"' in tout: ok(f"{nom} : version {appl.group(1)} déclarée dans PUBLIC_VERSIONS")
         else: ko(f'{nom} : version {appl.group(1)} sans β mais "{appv.group(1)}": "{appl.group(1)}" absent de PUBLIC_VERSIONS')
@@ -114,19 +113,34 @@ for d in ("core", "services"):
             if m: ko(f"{os.path.relpath(f, R)}:{i} touche l’écran ({m.group(0)}) : ce code va dans un écran (js/features/)")
 if not any("touche l’écran" in e for e in err): ok(f"{nb} fichiers sans accès à l’écran")
 
+print("— dépendances entre les dossiers (docs/ARCHITECTURE.md)")
+COUCHES, interdits, nb = ["core", "services"], 0, 0
+for f in glob.glob(os.path.join(R, "src", "js", "**", "*.js"), recursive=True):
+    ici = os.path.relpath(f, os.path.join(R, "src", "js")).split(os.sep)
+    for m in re.finditer(r'(?:from|import) "(\.[^"]+)"', open(f, encoding="utf-8").read()):
+        la = os.path.relpath(os.path.join(os.path.dirname(f), m.group(1)), os.path.join(R, "src", "js")).split(os.sep); nb += 1
+        autre_ecran = ici[0] == la[0] == "features" and ici[1] != la[1]
+        remonte = ici[0] in COUCHES and la[0] in ("features", "bridges", "shared", *COUCHES[COUCHES.index(ici[0]) + 1:])
+        if autre_ecran or remonte: interdits += 1; ko(f"{'/'.join(ici)} importe {'/'.join(la)} : passer par js/bridges/")
+if not interdits: ok(f"{nb} importations : aucun écran n'en importe un autre")
+
 print("— lisibilité (ADR 0007)")
 # Écrans (un dossier avec son index.js), logique pure, accès aux données et outils communs.
 JS = os.path.join(R, "src", "js")
 REECRITS = sorted(os.path.dirname(f) for f in glob.glob(os.path.join(JS, "features", "*", "index.js")))
-REECRITS += [os.path.join(JS, d) for d in ("core", "services", "shared")]
+REECRITS += [os.path.join(JS, d) for d in ("bridges", "core", "services", "shared")]
 REGLES = {
     ".js": [(r"</?[a-z][a-z0-9]*[\s>]", "HTML dans le JavaScript"), (r"\.style\b|cssText", "style dans le JavaScript"),
             (r"\.at\(|structuredClone|\.toSorted\(|\.findLast", "inconnu des anciens iPhone (voir js/shared/lists.js)")],
     ".html": [(r"\sstyle=|<style", "style dans le HTML"), (r"\son[a-z]+=|<script", "JavaScript dans le HTML")],
+    ".css": [],
 }
+PAGE = open(os.path.join(R, "src", "index.html"), encoding="utf-8").read()
+if re.search(r"\sstyle=|<style|\son[a-z]+=|<script(?![^>]*\bsrc=)", PAGE): ko("src/index.html : style ou JavaScript écrit dans la page")
 MAX_LIGNES, MAX_LARGEUR, defauts = 300, 100, 0
-for dossier in REECRITS:
-    for f in sorted(glob.glob(os.path.join(dossier, "**", "*.*"), recursive=True)):
+REECRITS.append(os.path.join(R, "src", "css"))
+for dossier in [*REECRITS, os.path.join(R, "src", "sw.js")]:
+    for f in [dossier] if os.path.isfile(dossier) else sorted(glob.glob(os.path.join(dossier, "**", "*.*"), recursive=True)):
         rel, lignes = os.path.relpath(f, R), open(f, encoding="utf-8").read().splitlines()
         if len(lignes) > MAX_LIGNES: defauts += 1; ko(f"{rel} : {len(lignes)} lignes (maximum {MAX_LIGNES}) : à découper")
         rendu = False  # après un `return`, une `const` n'est jamais créée : écrire une `function`

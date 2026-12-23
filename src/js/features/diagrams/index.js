@@ -1,6 +1,6 @@
 /** Diagrammes d'accords : bandeau sous les grilles, favoris, éditeur d'accord. */
-import { exposeStateToLegacy, exposeToLegacy } from "../../shared/legacy.js";
-import { releaseGridCursor } from "../../shared/legacy-audio.js";
+import { provide, provideState } from "../../bridges/registry.js";
+import { releaseGridCursor } from "../../bridges/audio.js";
 import { toHtml } from "../../shared/dom.js";
 import { drawChord } from "./chord-drawing.js";
 import { choosePosition, openChordEditor } from "./editor.js";
@@ -22,37 +22,36 @@ const linkState = (state, name) => ({
 });
 
 // Lus et changés par les grilles, les feuilles des groupes et la recherche.
-exposeStateToLegacy({
-  DGON: linkState(settings, "areShown"),
-  DGTUN: linkState(settings, "instrument"),
-  DGFK: linkState(settings, "favoritesFollowKey"),
-  DGFO: linkState(strip, "showsFavorites"),
-  DGFE: linkState(strip, "removesFavorites"),
-  DGKEY: linkState(strip, "key"),
+provideState({
+  areDiagramsShown: linkState(settings, "areShown"),
+  diagramInstrument: linkState(settings, "instrument"),
+  favoritesFollowKey: linkState(settings, "favoritesFollowKey"),
+  showsFavoriteDiagrams: linkState(strip, "showsFavorites"),
+  removesFavoriteDiagrams: linkState(strip, "removesFavorites"),
+  diagramKey: linkState(strip, "key"),
 });
 
-exposeToLegacy({
-  dgSave: saveSettings,
-  dgPick: pickPosition,
-  dgSvg: (name, frets) => drawChord(name, frets).outerHTML,
-  dgSelHtml: () => toHtml(createInstrumentSelect()),
-  dgStrip: (grid, showChord, isEditor, keyChords, usualChords) =>
+provide({
+  saveDiagramSettings: saveSettings,
+  pickDiagram: pickPosition,
+  drawDiagram: (name, frets) => drawChord(name, frets).outerHTML,
+  createInstrumentSelect: () => toHtml(createInstrumentSelect()),
+  createDiagramStrip: (grid, showChord, isEditor, keyChords, usualChords) =>
     toHtml(createStrip(grid, { showChord, isEditor, keyChords, usualChords })),
-  dgLong: (root, onLongPress) =>
+  watchDiagramLongPress: (root, onLongPress) =>
     watchLongPress(root, { selector: "[data-dgn]", delay: CHORD_PRESS_DELAY }, (button) =>
       onLongPress(button.dataset.dgn),
     ),
-  dgWasLong: wasLongPressed,
-  dgFavL: listFavorites,
-  dgFavEff: (favorite) => {
+  wasDiagramLongPressed: wasLongPressed,
+  listFavoriteDiagrams: listFavorites,
+  adaptFavoriteDiagram: (favorite) => {
     const { name, position } = adaptFavorite(favorite);
     return { n: name, f: position };
   },
-  dgFavRemove: removeFavorite,
-  dgFavAttach: attachOldFavorites,
-  chPrevA: playPosition,
-  prevDetach: releaseGridCursor,
-  dgEditor: ({ name, a, lock, okLabel, onOk, onFav } = {}) =>
+  removeFavoriteDiagram: removeFavorite,
+  attachOldFavoriteDiagrams: attachOldFavorites,
+  playPosition,
+  openDiagramEditor: ({ name, a, lock, okLabel, onOk, onFav } = {}) =>
     openChordEditor({
       name,
       frets: a,
@@ -61,5 +60,5 @@ exposeToLegacy({
       onConfirm: onOk,
       onFavoriteChange: onFav,
     }),
-  dgChoose: choosePosition,
+  choosePosition,
 });

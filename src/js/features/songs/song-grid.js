@@ -8,7 +8,7 @@ import {
   createFreeSheet,
   createGridElementId,
   isGridFilled,
-} from "../../shared/legacy-songs.js";
+} from "../../bridges/songs.js";
 import { hashText } from "./lyrics-model.js";
 import { getShift } from "./transposition.js";
 

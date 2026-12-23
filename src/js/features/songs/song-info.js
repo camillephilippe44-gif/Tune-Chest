@@ -1,7 +1,7 @@
 /** Fenêtre « Infos de la chanson » : titre, artiste, tonalité, capo, tempo, liens, notes. */
 import { openDialog } from "../../shared/dom.js";
-import { getActiveTab, saveData } from "../../shared/legacy.js";
-import { redrawSongScreens } from "../../shared/legacy-songs.js";
+import { getActiveTab, saveData } from "../../bridges/common.js";
+import { redrawSongScreens } from "../../bridges/songs.js";
 import { openLyricsEditor } from "./editor/lyrics-editor.js";
 import { updateInSetlists } from "./library.js";
 import { showSongs } from "./screen.js";

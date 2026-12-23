@@ -1,13 +1,13 @@
 /** Fenêtre « Profils » : plusieurs musiciens sur un même appareil. */
 import { openDialog } from "../../shared/dom.js";
-import { askText, confirmAction, notify, toast } from "../../shared/legacy.js";
-import { getAccount } from "../../shared/legacy-account.js";
+import { askText, confirmAction, notify, toast } from "../../bridges/common.js";
+import { getAccount } from "../../bridges/account.js";
 import {
   findProfile,
   getCurrentProfileId,
   getProfiles,
   saveProfiles,
-} from "../../shared/legacy-profiles.js";
+} from "../../bridges/profiles.js";
 import { savePhoto } from "./photo.js";
 import { choosePhoto } from "./photo-file.js";
 import { createProfilePhoto, showProfileButton } from "./profile-button.js";

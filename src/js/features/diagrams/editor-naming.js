@@ -1,5 +1,5 @@
 /** Haut de l'éditeur : nom de l'accord, autres noms possibles, tonalité, type et basse. */
-import { CHORD_TYPES, CHORD_TYPE_GROUPS } from "../../shared/legacy-chords.js";
+import { CHORD_TYPES, CHORD_TYPE_GROUPS } from "../../bridges/chords.js";
 import { playPosition } from "./listen.js";
 import { addOptionGroup, createOption, render } from "./templates.js";
 

@@ -1,5 +1,5 @@
 /** Répertoires (Session, Bal, un groupe…) : étiquettes portées par les morceaux et les suites (`ctx`). */
-import { askText, getData, normalizeTitle, saveData } from "./legacy.js";
+import { askText, getData, normalizeTitle, saveData } from "../bridges/common.js";
 
 /** Les répertoires créés, et ceux trouvés sur les suites et les morceaux. */
 export function listRepertoires() {

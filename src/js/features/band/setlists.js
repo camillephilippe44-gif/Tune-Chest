@@ -9,8 +9,8 @@ import {
   requestServer,
   saveData,
   toast,
-} from "../../shared/legacy.js";
-import { startSharing } from "../../shared/legacy-sharing.js";
+} from "../../bridges/common.js";
+import { startSharing } from "../../bridges/sharing.js";
 import { loadMembers } from "./members.js";
 import { createMessage, render } from "./templates.js";
 

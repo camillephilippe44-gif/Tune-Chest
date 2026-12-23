@@ -1,6 +1,6 @@
 /** Raccourcis du clavier de l'éditeur de grille. */
 import { isTyping } from "../../../shared/keyboard.js";
-import { showKeyboardHelp } from "../../../shared/legacy-grids.js";
+import { showKeyboardHelp } from "../../../bridges/grids.js";
 import { DIAGRAMS, openTab } from "./preferences.js";
 
 /** Fenêtres posées sur l'éditeur : elles ont leurs propres raccourcis. */

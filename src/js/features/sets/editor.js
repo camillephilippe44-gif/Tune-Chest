@@ -1,7 +1,7 @@
 /** Formulaire d'une suite : répertoires, morceaux, recherche, nom et numéro. */
 import { addOptions, selectValue } from "../../shared/dom.js";
-import { compareRhythms, getActiveTab, getTunes, notify, toast } from "../../shared/legacy.js";
-import { hasStyle, listStyles } from "../../shared/legacy-tune.js";
+import { compareRhythms, getActiveTab, getTunes, notify, toast } from "../../bridges/common.js";
+import { hasStyle, listStyles } from "../../bridges/tune.js";
 import { fillDraftTunes } from "./draft-tunes.js";
 import { getDraft, isEditingSet, resetDraft, saveDraft } from "./draft.js";
 import { drawDiscResults } from "./search-discs.js";

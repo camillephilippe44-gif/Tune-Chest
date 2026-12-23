@@ -8,15 +8,15 @@ import {
   saveData,
   setTempo,
   stopPlayback,
-} from "../../../shared/legacy.js";
-import { parseChord } from "../../../shared/legacy-chords.js";
+} from "../../../bridges/common.js";
+import { parseChord } from "../../../bridges/chords.js";
 import {
   areDiagramsShown,
   chooseChordPosition,
   setInstrument,
   toggleDiagrams,
   watchChordPress,
-} from "../../../shared/legacy-diagrams.js";
+} from "../../../bridges/diagrams.js";
 import {
   countUse,
   createCountInButton,
@@ -26,7 +26,7 @@ import {
   isLooping,
   playWithChords,
   setLooping,
-} from "../../../shared/legacy-grids.js";
+} from "../../../bridges/grids.js";
 import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
 import { transposeChord } from "../../../shared/music/chord-names.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
@@ -241,7 +241,7 @@ function openWindow(dialog, { draw, togglePlayback }) {
     window.removeEventListener("resize", redrawLater);
     document.removeEventListener("keydown", readKey);
   };
-  // La fenêtre peut aussi être retirée par l'ancien code.
+  // La fenêtre peut aussi être retirée sans passer par son bouton.
   new MutationObserver((changes, observer) => {
     if (dialog.isConnected) return;
     observer.disconnect();

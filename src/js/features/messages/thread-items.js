@@ -1,11 +1,11 @@
 /** Contenu d'une conversation : bulles des messages et des partages. */
 import { last } from "../../shared/lists.js";
-import { describeError, getMyId, notify } from "../../shared/legacy.js";
+import { describeError, getMyId, notify } from "../../bridges/common.js";
 import {
   describeMusician,
   getConversation,
   importReceivedCatalogue,
-} from "../../shared/legacy-messages.js";
+} from "../../bridges/messages.js";
 import { countUnreadFrom, mergeThread } from "./grouping.js";
 import { checkInbox, removeFromCount } from "./inbox.js";
 import {

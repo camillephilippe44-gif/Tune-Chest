@@ -3,8 +3,8 @@
  * (pour un set) le répertoire du groupe.
  */
 import { addOptions, openDialog, setCssVariables } from "../../../shared/dom.js";
-import { getSets, getTunes, normalizeTitle, saveData, translate } from "../../../shared/legacy.js";
-import { getRhythmColor } from "../../../shared/legacy-tune.js";
+import { getSets, getTunes, normalizeTitle, saveData, translate } from "../../../bridges/common.js";
+import { getRhythmColor } from "../../../bridges/tune.js";
 import { createMessage, render } from "../templates.js";
 import { mountChoice } from "../choice.js";
 import { loadCatalogs } from "./catalogs.js";

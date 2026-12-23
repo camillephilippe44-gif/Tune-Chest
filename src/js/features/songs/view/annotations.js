@@ -18,7 +18,7 @@ import {
   isTouching,
   toTracePoint,
 } from "../../../shared/ink/trace-points.js";
-import { saveData } from "../../../shared/legacy.js";
+import { saveData } from "../../../bridges/common.js";
 import { isPenKnown } from "../../../shared/ink/known-pen.js";
 import { readLyrics, storeChordsInText } from "../lyrics-model.js";
 import { getLineMark } from "../song-text.js";

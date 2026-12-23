@@ -1,6 +1,6 @@
 /** Imprimer une chanson sur une page A4 : réglages, aperçu, impression. */
 import { openDialog, setCssVariables } from "../../../shared/dom.js";
-import { stopPlayback, translate } from "../../../shared/legacy.js";
+import { stopPlayback, translate } from "../../../bridges/common.js";
 import { bindPrintOptions, printPage } from "../../../shared/print/print.js";
 import { hasGrid } from "../song-grid.js";
 import { render } from "../templates.js";

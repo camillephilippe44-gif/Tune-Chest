@@ -10,14 +10,14 @@ import {
   openTab,
   requestServer,
   toast,
-} from "../../shared/legacy.js";
+} from "../../bridges/common.js";
 import {
   createRoleBadge,
   getRole,
   getRoleSupport,
   loadRoles,
   rememberRole,
-} from "../../shared/legacy-roles.js";
+} from "../../bridges/roles.js";
 import { BLOCKED, buildRole, listRoles } from "./roles.js";
 import { createMessage, openPanel, render } from "./templates.js";
 

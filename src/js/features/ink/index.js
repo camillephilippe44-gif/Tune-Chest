@@ -1,5 +1,6 @@
 /** Annotations au stylet : sur la partition d'un morceau, dans son bloc-notes, et dans l'éditeur. */
-import { exposeToLegacy, toast } from "../../shared/legacy.js";
+import { provide } from "../../bridges/registry.js";
+import { toast } from "../../bridges/common.js";
 import { pen } from "./pen.js";
 import { updateEditor } from "./score-editor.js";
 import { isCardAnnotated, toggleCard, toggleEditor } from "./state.js";
@@ -29,9 +30,9 @@ function start(isStarting, help) {
   update();
 }
 
-exposeToLegacy({
-  // Autres écrans, par js/shared/legacy-tune.js
-  Ink: {
+provide({
+  // Autres écrans, par js/bridges/tune.js
+  ink: {
     isAnnotating: isCardAnnotated,
     toggleCard: (tuneId) => start(toggleCard(tuneId), CARD_HELP),
     toggleEditor: (tuneId) => start(toggleEditor(tuneId), EDITOR_HELP),

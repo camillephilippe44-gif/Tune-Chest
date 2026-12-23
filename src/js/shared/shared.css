@@ -1,6 +1,6 @@
 /* Styles communs aux écrans réécrits */
 
-/* Couvre tout l'écran. L'ancien code reconnaît une fenêtre ouverte à cette classe (Échap, synchro). */
+/* Couvre tout l'écran. Une fenêtre ouverte se reconnaît à cette classe (Échap, synchro). */
 .overlay {
   position: fixed;
   inset: 0;

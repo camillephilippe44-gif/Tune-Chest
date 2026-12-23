@@ -1,9 +1,9 @@
 /** Partition d'un morceau en plein écran : réglages, lecture, zoom à deux doigts. */
 import { loadTemplates } from "../../../shared/dom.js";
-import { displayTitle, findTune, stopPlayback } from "../../../shared/legacy.js";
-import { playWithScore, preparePlayback, updateWakeLock } from "../../../shared/legacy-scores.js";
+import { displayTitle, findTune, stopPlayback } from "../../../bridges/common.js";
+import { playWithScore, preparePlayback, updateWakeLock } from "../../../bridges/scores.js";
 import { isTyping } from "../../../shared/keyboard.js";
-import { togglePlayback } from "../../../shared/legacy-tune.js";
+import { togglePlayback } from "../../../bridges/tune.js";
 import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
 import { rememberDrawnScore } from "../../../shared/score-view/drawn-scores.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";

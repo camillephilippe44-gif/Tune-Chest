@@ -1,15 +1,61 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ReelMate</title>
-<meta name="app-version" content=""><script src="js/features/fresh-page/index.js"></script>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192-3.png"><link rel="apple-touch-icon" href="apple-touch-icon-3.png"><script>/* version de test : icônes noir et blanc à un autre nom (iOS garde en mémoire l’ancienne icône) */if(/\/beta\/(index\.html)?$/.test(location.pathname)){document.querySelector('link[rel="apple-touch-icon"]').href="apple-touch-icon-b1.png";document.querySelector('link[rel="icon"]').href="icon-b1-192.png"}</script>
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ReelMate"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#c85a0f">
-<link rel="stylesheet" href="css/main.css">
-<script>(function(){if(navigator.standalone&&(/iPad/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)))document.documentElement.classList.add("ipad");const d=document.createElement("div");d.style.cssText="position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)";const chk=()=>{if(!d.parentNode&&document.body)document.body.appendChild(d);if(!d.parentNode)return;const c=getComputedStyle(d),v=parseFloat(c.paddingLeft)>0||parseFloat(c.paddingRight)>0;document.documentElement.classList.toggle("sa",v)};addEventListener("DOMContentLoaded",chk);addEventListener("resize",()=>setTimeout(chk,60));addEventListener("orientationchange",()=>setTimeout(chk,250));if(document.body)chk()})()</script></head><body><main>
-<div class="hdr" style="display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative"><h1 style="flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px"><img src="icon-192-3.png" alt="" style="width:1.35em;height:1.35em;border-radius:22%;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.25)"><span style="display:flex;flex-direction:column;min-width:0;line-height:1.05">ReelMate<small id="spl"></small></span></h1><button id="prof" aria-label="Profils" style="flex:none;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 10px;border-radius:20px;font-size:var(--fs-l,15px)"></button><button id="gsr" aria-label="Rechercher partout" title="Rechercher partout" class="hbt">🔍</button><button id="imb" aria-label="Messages" title="Messages" class="hbt">💬</button><button id="frq" hidden aria-label="Demandes d’amis en attente" title="Demandes d’amis en attente" class="hbt">👥</button><button id="gear" aria-label="Réglages / Settings" class="hbt">⚙️</button>
-<div id="menu" hidden><div class="settings-header"><b>⚙️ Réglages</b><button id="stgx" class="xb" aria-label="Fermer" title="Fermer (Échap)">✕</button></div><div class="settings-title">Réglages par thème</div><div class="settings-group settings-section"><button class="settings-row settings-section-title" data-stg="cpt" aria-expanded="false"><i>👤</i><span>Compte<small>Connexion, profils, nom de l’appareil</small></span><em class="settings-chevron">›</em></button><div class="settings-section-body" data-stgb="cpt" hidden><button id="acopen" class="settings-row"><i>👤</i><span>Mon compte<small><span id="stgacc">Connexion, synchro en ligne, notifications</span></small></span><em>›</em></button><button id="prfopen" class="settings-row"><i>👥</i><span>Profils sur cet appareil<small>Plusieurs musiciens sur un même téléphone</small></span><em>›</em></button><div class="settings-row"><i>📱</i><span>Nom de cet appareil<small>Affiché sur tes autres appareils pour les enregistrements</small></span><input id="devnm" maxlength="30"></div></div></div><div class="settings-group settings-section"><button class="settings-row settings-section-title" data-stg="aff" aria-expanded="false"><i>🖥</i><span>Affichage<small>Langue, deux colonnes, partition ou texte</small></span><em class="settings-chevron">›</em></button><div class="settings-section-body" data-stgb="aff" hidden><div class="settings-row"><i>🌐</i><span>Langue</span><div class="settings-switch"><button id="lfr"></button><button id="len"></button></div></div><div class="settings-row" id="widerow"><i>🖥</i><span>Deux colonnes sur grand écran<small>Liste à gauche, morceau ouvert à droite (ordinateur, iPad en paysage) · touche W</small></span><input type="checkbox" class="sw" id="widesel"></div><div class="settings-row"><i>🎼</i><span>Morceaux affichés en</span><select id="abcvsel"><option value="sc">Partition</option><option value="abc">Texte ABC</option></select></div></div></div><div class="settings-group settings-section"><button class="settings-row settings-section-title" data-stg="grl" aria-expanded="false"><i>🎸</i><span>Grilles et accords<small>Diagonales, largeur des mesures, notation</small></span><em class="settings-chevron">›</em></button><div class="settings-section-body" data-stgb="grl" hidden><div class="settings-row"><i>🎸</i><span>Grilles d’accords affichées en<small>Classique, ou diagonales à la française (sens horaire ou anti-horaire)</small></span><select id="galtsel"><option value="plain">Classique</option><option value="cw">Diagonales, sens horaire</option><option value="ccw">Diagonales, sens anti-horaire</option></select></div><div class="settings-row"><i>↔</i><span>Largeur des mesures<small>En classique : les mesures avec plusieurs accords s’élargissent plus ou moins, pour des accords plus grands</small></span><select id="gwidsel"><option value="0">Égales</option><option value="1">Un peu adaptées</option><option value="2">Adaptées</option><option value="3">Très adaptées</option></select></div><div class="settings-row"><i>🎵</i><span>Notation des accords<small>Symboles : Δ7 (maj7), ø7 (m7♭5), ° (dim), + (aug)</small></span><select id="chnsel"><option value="symbols">Symboles</option><option value="text">Texte</option></select></div></div></div><div class="settings-group settings-section"><button class="settings-row settings-section-title" data-stg="son" aria-expanded="false"><i>🎼</i><span>Partitions et son<small>Tablature, son, swing, écoute</small></span><em class="settings-chevron">›</em></button><div class="settings-section-body" data-stgb="son" hidden><div class="settings-row"><i>🎼</i><span>Tablature<small>Choisis ton instrument : les cases à jouer s’affichent sous chaque note</small></span><select id="tabsel"><option value="">Aucune</option><option value="man">Mandoline / violon (GDAE)</option><option value="bjo">Banjo ténor (GDAE)</option><option value="bzk">Bouzouki (GDAD)</option><option value="gtr">Guitare</option><option value="dad">Guitare DADGAD</option><option value="dg">Accordéon diatonique Ré/Sol</option><option value="gc">Accordéon diatonique Sol/Do</option><option value="cs">Accordéon diatonique Do♯/Ré</option><option value="bc">Accordéon diatonique Si/Do</option><option value="cg">Concertina anglo Do/Sol</option></select></div><div class="settings-row" id="tborow"><i>🎼</i><span>Tablature seule<small>Les partitions sont remplacées par la tablature, partout dans l’appli ; l’éditeur devient un éditeur de tablature</small></span><select id="tbosel"><option value="0">Non</option><option value="1">Oui</option></select></div><div class="settings-row"><i>🔊</i><span>Son de lecture</span><select id="insel"></select></div><div class="settings-row"><i>〰️</i><span>Balancement (swing)<small>Les croches jouées « long-court », comme en session</small></span><select id="swsel"><option value="auto">Auto : hornpipes seulement</option><option value="0">Aucun</option><option value="1">Léger (tous les morceaux)</option><option value="2">Moyen (tous les morceaux)</option><option value="3">Fort (tous les morceaux)</option></select></div><div class="settings-row"><i>🎧</i><span>Plateforme d’écoute<small>Proposée en premier sur chaque morceau</small></span><select id="platsel"><option value="">Aucune</option><option>YouTube</option><option>Spotify</option><option>Deezer</option><option>Apple Music</option><option>SoundCloud</option><option>Bandcamp</option><option>Benoît Volant</option><option>Fergal Scahill</option></select></div></div></div><div class="settings-group settings-section"><button class="settings-row settings-section-title" data-stg="enr" aria-expanded="false"><i>🎙</i><span>Enregistrements<small>Reconnaissance, lieu, qualité</small></span><em class="settings-chevron">›</em></button><div class="settings-section-body" data-stgb="enr" hidden><div class="settings-row"><i>🎙</i><span>Reconnaissance après un enregistrement<small>Cherche les morceaux joués ; tu valides les noms</small></span><select id="scnsel"><option value="1">Automatique</option><option value="0">À la demande</option></select></div><div class="settings-row"><i>📍</i><span>Lieu des enregistrements<small>Ajoute l’adresse et la ville (localisation demandée)</small></span><select id="dgeosel"><option value="0">Non</option><option value="1">Oui</option></select></div><div class="settings-row"><i>🎚</i><span>Qualité des enregistrements<small>En MP3 dès l’enregistrement</small></span><select id="rqsel"><option value="s">Petite · 64 kb/s · ≈ 0,5 Mo/min</option><option value="m">Moyenne · 128 kb/s · ≈ 0,9 Mo/min</option><option value="h">Haute · 256 kb/s · ≈ 1,9 Mo/min</option></select></div></div></div><div class="settings-group settings-section"><button class="settings-row settings-section-title" data-stg="don" aria-expanded="false"><i>💾</i><span>Données et partage<small>Sauvegardes, export, installer l’appli</small></span><em class="settings-chevron">›</em></button><div class="settings-section-body" data-stgb="don" hidden><button id="bkopen" class="settings-row"><i>💾</i><span>Sauvegardes<small>Enregistrer ou restaurer tout ton catalogue</small></span><em>›</em></button><button id="exopen" class="settings-row"><i>📤</i><span>Exporter<small>Fichier ABC, liste de morceaux, impression</small></span><em>›</em></button><button id="stopt" class="settings-row"><i>📊</i><span>Statistiques d’utilisation<small id="stoptl"></small></span></button><button id="dbopen" class="settings-row"><i>🗄</i><span>Bases de recherche<small>The Session, Norbeck</small></span><em>›</em></button><button id="instopen" class="settings-row"><i>📲</i><span>Installer et partager ReelMate<small>QR code et lien à envoyer</small></span><em>›</em></button></div></div><div id="admbox"></div><div class="settings-group settings-section"><button class="settings-row settings-section-title" data-stg="aid" aria-expanded="false"><i>💡</i><span>Aide et à propos<small>Mode d’emploi, idées et bugs, version</small></span><em class="settings-chevron">›</em></button><div class="settings-section-body" data-stgb="aid" hidden><button id="hlpopen" class="settings-row"><i>💡</i><span>Aide et mode d’emploi<small>Comment faire, questions fréquentes</small></span><em>›</em></button><button id="fbopen" class="settings-row"><i>💬</i><span>Signaler un bug, proposer une idée<small>Quelques lignes suffisent, ça aide à améliorer l’appli</small></span><em>›</em></button><div class="settings-row"><i>🧪</i><span>Version<small id="verl"></small></span></div><button id="refapp" class="settings-row"><i>🔄</i><span>Actualiser l’appli<small>Charger la dernière version</small></span></button><div id="betabox"></div></div></div><p class="mut settings-end">ReelMate · gratuit, sans pub</p></div><div id="stgbd"></div></div>
-<nav id="nav"></nav><div id="vseg"></div><div id="vt"></div><div id="msg"></div><div id="v"></div>
-</main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/abcjs/6.2.3/abcjs-basic-min.js" crossorigin="anonymous"></script>
-<script src="js/main.js"></script></body></html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ReelMate</title>
+    <!-- Version et icônes de chaque canal : écrites par tools/build.mjs -->
+    <meta name="app-version" content="" />
+    <script src="js/features/fresh-page/index.js"></script>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon-192-3.png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon-3.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="ReelMate" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#c85a0f" />
+    <link rel="stylesheet" href="css/main.css" />
+    <script src="js/features/screen-edges/index.js"></script>
+  </head>
+  <body>
+    <main>
+      <div class="hdr">
+        <h1 class="app-name">
+          <img src="icon-192-3.png" alt="" />
+          <span>
+            ReelMate
+            <small id="spl"></small>
+          </span>
+        </h1>
+        <button id="prof" aria-label="Profils"></button>
+        <button id="gsr" class="hbt" aria-label="Rechercher partout" title="Rechercher partout">
+          🔍
+        </button>
+        <button id="imb" class="hbt" aria-label="Messages" title="Messages">💬</button>
+        <button
+          id="frq"
+          class="hbt"
+          aria-label="Demandes d’amis en attente"
+          title="Demandes d’amis en attente"
+          hidden
+        >
+          👥
+        </button>
+        <button id="gear" class="hbt" aria-label="Réglages / Settings">⚙️</button>
+      </div>
+      <!-- Écran affiché : onglets, message d'une ligne, contenu (js/features/navigation/) -->
+      <nav id="nav"></nav>
+      <div id="vseg"></div>
+      <div id="vt"></div>
+      <div id="msg"></div>
+      <div id="v"></div>
+    </main>
+    <!-- Dessin des partitions -->
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/abcjs/6.2.3/abcjs-basic-min.js"
+      crossorigin="anonymous"
+    ></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

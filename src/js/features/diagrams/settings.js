@@ -1,5 +1,5 @@
 /** Réglages des diagrammes, gardés sur l'appareil et partagés par tous les écrans. */
-import { isInstrument } from "../../shared/legacy-chords.js";
+import { isInstrument } from "../../bridges/chords.js";
 import { readSettingText, writeSettingText } from "../../shared/storage.js";
 
 const DEFAULT_INSTRUMENT = "std";

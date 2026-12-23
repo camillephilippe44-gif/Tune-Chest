@@ -1,5 +1,5 @@
 /** Sorties d'une setlist : texte, envoi dans l'appli, PDF. */
-import { askText, findTune, notify } from "../../shared/legacy.js";
+import { askText, findTune, notify } from "../../bridges/common.js";
 import {
   describeEvent,
   describeItems,
@@ -7,8 +7,8 @@ import {
   getSetUid,
   packSetlist,
   toPlainText,
-} from "../../shared/legacy-setlists.js";
-import { openShareWindow } from "../../shared/legacy-sharing.js";
+} from "../../bridges/setlists.js";
+import { openShareWindow } from "../../bridges/sharing.js";
 import { SET, TUNE } from "./items.js";
 import { createSetlistPdf } from "./pdf.js";
 

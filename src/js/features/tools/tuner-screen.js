@@ -1,5 +1,5 @@
 /** Écran de l'accordeur : aiguille, note, cordes de l'instrument, réglages. */
-import { showScreen } from "../../shared/legacy.js";
+import { showScreen } from "../../bridges/common.js";
 import { addOptions, setCssVariables } from "../../shared/dom.js";
 import { readSetting, writeSetting } from "../../shared/storage.js";
 import { comparePitch, describeNote } from "./pitch.js";

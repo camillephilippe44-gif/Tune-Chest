@@ -1,6 +1,6 @@
 /** Fenêtre de recherche : champ de saisie et résultats. */
 import { loadTemplates } from "../../shared/dom.js";
-import { closeMobileMenu, scrollToTop } from "../../shared/legacy.js";
+import { closeMobileMenu, scrollToTop } from "../../bridges/common.js";
 import { simplify } from "./matching.js";
 import html from "./search.html";
 import { searchEverywhere } from "./sources.js";

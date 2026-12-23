@@ -1,6 +1,6 @@
 /** Écran Discographie : chercher un groupe ou un disque, puis ouvrir le disque. */
-import { openTab, scrollToTop, showScreen, stopPlayback } from "../../../shared/legacy.js";
-import { normalizeTitle } from "../../../shared/legacy.js";
+import { openTab, scrollToTop, showScreen, stopPlayback } from "../../../bridges/common.js";
+import { normalizeTitle } from "../../../bridges/common.js";
 import { createMessage, plural } from "../messages.js";
 import { render } from "../templates.js";
 import { loadSessionTunes } from "../tunes.js";

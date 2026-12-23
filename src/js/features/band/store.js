@@ -1,11 +1,11 @@
 /** Groupes de musiciens : ce qui est enregistré, et ce qui est affiché. */
-import { getActiveTab, getCollection, getData, saveData } from "../../shared/legacy.js";
+import { getActiveTab, getCollection, getData, saveData } from "../../bridges/common.js";
 import { readSetting, writeSetting } from "../../shared/storage.js";
 
 const VIEW_KEY = "tc_bdv";
 
 /**
- * Vue en cours, gardée sur l'appareil. Noms courts, partagés avec l'ancien code :
+ * Vue en cours, gardée sur l'appareil. Noms courts, déjà enregistrés sur les appareils :
  * `c` position du groupe, `v` écran (a agenda, t tâches, r répertoire, s setlists),
  * `r` partie du répertoire (u sets, m morceaux, c chansons, k en commun), `s` set ouvert,
  * `past` dates passées montrées, `mine` seulement mes tâches,

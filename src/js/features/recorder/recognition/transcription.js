@@ -1,7 +1,7 @@
 /** Partition d'un passage d'enregistrement : une première écoute automatique, à corriger ensuite. */
 import { keepMelody } from "../../../shared/audio/band-filter.js";
 import { createRandomId } from "../../../shared/ids.js";
-import { transcribe } from "../../../shared/legacy-recorder.js";
+import { transcribe } from "../../../bridges/recorder.js";
 import { ANALYSIS_RATE, readSamples, toAnalysisRate } from "../audio/samples.js";
 import { getBaseName } from "./names.js";
 

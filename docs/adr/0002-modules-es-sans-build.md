@@ -1,6 +1,6 @@
 # ADR 0002 : Modules ES natifs sans build, en passant par des scripts classiques
 
-- **Statut** : Acceptée (21/12/2026, validée par Camille et le développeur)
+- **Statut** : Transition terminée le 23/12/2026 (6.9 β55). Le point 4 (« pas de build ») est remplacé par l'[ADR 0007](0007-code-lisible-et-compilation.md).
 - **Voir** : [MIGRATION-ARCHITECTURE.md](../MIGRATION-ARCHITECTURE.md) §2 et §3
 
 ## Contexte

@@ -1,5 +1,5 @@
 /** Corbeille enregistrée sur l'appareil. */
-import { getCollection, getData, readStored, saveData, writeStored } from "../../shared/legacy.js";
+import { getCollection, getData, readStored, saveData, writeStored } from "../../bridges/common.js";
 import { findDeleted, keepRecent, putBack } from "./entries.js";
 
 const STORAGE_NAME = "_pbin";

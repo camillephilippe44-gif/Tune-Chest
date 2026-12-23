@@ -1,8 +1,8 @@
 /** Fenêtre « ⋯ » du groupe : membres, photo, nom, autres groupes. */
 import { openDialog, setTextOrRemove } from "../../shared/dom.js";
 import { formatTimeAgo } from "../../shared/dates.js";
-import { askText, confirmAction, describeError, notify, saveData } from "../../shared/legacy.js";
-import { openMembers, startSharing } from "../../shared/legacy-sharing.js";
+import { askText, confirmAction, describeError, notify, saveData } from "../../bridges/common.js";
+import { openMembers, startSharing } from "../../bridges/sharing.js";
 import { getMembers, loadMembers } from "./members.js";
 import { choosePhoto, createBandPhoto } from "./photo.js";
 import { createBand, deleteBand } from "./store.js";

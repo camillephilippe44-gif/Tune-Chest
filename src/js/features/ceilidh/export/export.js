@@ -1,5 +1,5 @@
 /** Bouton « 📄 Exporter » : une page web à garder ou à envoyer, qui s'ouvre sans l'appli. */
-import { findTune, notify } from "../../../shared/legacy.js";
+import { findTune, notify } from "../../../bridges/common.js";
 import { render } from "../templates.js";
 import style from "./ceilidh.page.css";
 import script from "./ceilidh.page.js";

@@ -1,5 +1,5 @@
 /** Profils de l'appareil : création, changement, suppression, compte à part. */
-import { getData, notify, saveData } from "../../shared/legacy.js";
+import { getData, notify, saveData } from "../../bridges/common.js";
 import {
   findProfile,
   getCurrentProfileId,
@@ -8,7 +8,7 @@ import {
   selectProfile,
   setProfiles,
   STORAGE,
-} from "../../shared/legacy-profiles.js";
+} from "../../bridges/profiles.js";
 import { readText } from "./local-settings.js";
 
 export const MAIN_PROFILE_ID = "main";

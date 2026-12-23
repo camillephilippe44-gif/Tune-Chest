@@ -1,6 +1,6 @@
 /** Liste de l'agenda, jour par jour. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
-import { getLanguage } from "../../../shared/legacy.js";
+import { getLanguage } from "../../../bridges/common.js";
 import { abbreviateRegion, describePlace } from "../places.js";
 import { describeSchedule, formatDay, toDayCode } from "../schedule.js";
 import { agenda, CONCERTS, WHOLE_YEAR } from "../state.js";

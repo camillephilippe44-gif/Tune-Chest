@@ -1,7 +1,7 @@
 /** Carte d'une suite : numéro, nom, morceaux et répertoires ; ses détails quand elle est dépliée. */
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
-import { displayTitle, findTune } from "../../shared/legacy.js";
-import { getRhythmColor } from "../../shared/legacy-tune.js";
+import { displayTitle, findTune } from "../../bridges/common.js";
+import { getRhythmColor } from "../../bridges/tune.js";
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
 import { contextPanel, openSets, toggle } from "./card-state.js";
 import { countBars, getCategory, getCategoryLabel } from "./category.js";

@@ -1,0 +1,99 @@
+<!-- Rubriques Données et partage, Aide et à propos -->
+<template id="data">
+  <div class="settings-group settings-section">
+    <button class="settings-row settings-section-title" data-stg="don" aria-expanded="false">
+      <i>💾</i>
+      <span>
+        Données et partage
+        <small>Sauvegardes, export, installer l’appli</small>
+      </span>
+      <em class="settings-chevron">›</em>
+    </button>
+    <div class="settings-section-body" data-stgb="don" hidden>
+      <button id="bkopen" class="settings-row">
+        <i>💾</i>
+        <span>
+          Sauvegardes
+          <small>Enregistrer ou restaurer tout ton catalogue</small>
+        </span>
+        <em>›</em>
+      </button>
+      <button id="exopen" class="settings-row">
+        <i>📤</i>
+        <span>
+          Exporter
+          <small>Fichier ABC, liste de morceaux, impression</small>
+        </span>
+        <em>›</em>
+      </button>
+      <button id="stopt" class="settings-row">
+        <i>📊</i>
+        <span>
+          Statistiques d’utilisation
+          <small id="stoptl"></small>
+        </span>
+      </button>
+      <button id="dbopen" class="settings-row">
+        <i>🗄</i>
+        <span>
+          Bases de recherche
+          <small>The Session, Norbeck</small>
+        </span>
+        <em>›</em>
+      </button>
+      <button id="instopen" class="settings-row">
+        <i>📲</i>
+        <span>
+          Installer et partager ReelMate
+          <small>QR code et lien à envoyer</small>
+        </span>
+        <em>›</em>
+      </button>
+    </div>
+  </div>
+</template>
+<template id="help">
+  <div class="settings-group settings-section">
+    <button class="settings-row settings-section-title" data-stg="aid" aria-expanded="false">
+      <i>💡</i>
+      <span>
+        Aide et à propos
+        <small>Mode d’emploi, idées et bugs, version</small>
+      </span>
+      <em class="settings-chevron">›</em>
+    </button>
+    <div class="settings-section-body" data-stgb="aid" hidden>
+      <button id="hlpopen" class="settings-row">
+        <i>💡</i>
+        <span>
+          Aide et mode d’emploi
+          <small>Comment faire, questions fréquentes</small>
+        </span>
+        <em>›</em>
+      </button>
+      <button id="fbopen" class="settings-row">
+        <i>💬</i>
+        <span>
+          Signaler un bug, proposer une idée
+          <small>Quelques lignes suffisent, ça aide à améliorer l’appli</small>
+        </span>
+        <em>›</em>
+      </button>
+      <div class="settings-row">
+        <i>🧪</i>
+        <span>
+          Version
+          <small id="verl"></small>
+        </span>
+      </div>
+      <button id="refapp" class="settings-row">
+        <i>🔄</i>
+        <span>
+          Actualiser l’appli
+          <small>Charger la dernière version</small>
+        </span>
+      </button>
+      <div id="betabox"></div>
+    </div>
+  </div>
+</template>

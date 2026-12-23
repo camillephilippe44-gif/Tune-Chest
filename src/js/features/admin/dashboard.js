@@ -1,6 +1,6 @@
 /** Tableau de bord : activité, versions et écrans utilisés, pour l'administrateur. */
 import { setCssVariables } from "../../shared/dom.js";
-import { findTabName, getLanguage, isAdministrator } from "../../shared/legacy.js";
+import { findTabName, getLanguage, isAdministrator } from "../../bridges/common.js";
 import { listLastDays } from "./days.js";
 import { openErrorsLog } from "./errors-log.js";
 import { createMessage, loadInto, openPanel, render } from "./templates.js";

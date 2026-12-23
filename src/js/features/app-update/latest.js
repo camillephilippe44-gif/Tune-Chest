@@ -1,6 +1,6 @@
 /** Dernière version publiée, lue sur le site. */
 import { readLabel, readVersion } from "../../shared/app-version.js";
-import { getInstalledLabels } from "../../shared/legacy.js";
+import { getInstalledLabels } from "../../bridges/common.js";
 import { getVersionLabel } from "./version-label.js";
 
 /** Code → numéro affiché de la dernière version vue sur le site. */

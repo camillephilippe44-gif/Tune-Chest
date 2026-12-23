@@ -1,8 +1,8 @@
 /** Fenêtre qui ajoute des chansons à une setlist : en choisir, ou en créer une. */
 import { addOptions, openDialog } from "../../shared/dom.js";
-import { confirmAction, getSongs, listRhythms, notify, saveData } from "../../shared/legacy.js";
-import { listContexts } from "../../shared/legacy-setlists.js";
-import { matchesQuery } from "../../shared/legacy-tune.js";
+import { confirmAction, getSongs, listRhythms, notify, saveData } from "../../bridges/common.js";
+import { listContexts } from "../../bridges/setlists.js";
+import { matchesQuery } from "../../bridges/tune.js";
 import { addSong, deleteSong, TUNE_TYPE } from "./library.js";
 import { SONG } from "./setlist-items.js";
 import { render } from "./templates.js";

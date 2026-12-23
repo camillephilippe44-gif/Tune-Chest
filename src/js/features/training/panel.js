@@ -1,7 +1,7 @@
 /** Panneau « S'entraîner », sous la partition du morceau ouvert. */
 import { loadTemplates } from "../../shared/dom.js";
-import { stopPlayback } from "../../shared/legacy.js";
-import { getShownAbc, togglePlayback } from "../../shared/legacy-tune.js";
+import { stopPlayback } from "../../bridges/common.js";
+import { getShownAbc, togglePlayback } from "../../bridges/tune.js";
 import { splitParts } from "./abc-parts.js";
 import { startTraining } from "./playback.js";
 import { changeTraining, training, WHOLE_TUNE } from "./state.js";

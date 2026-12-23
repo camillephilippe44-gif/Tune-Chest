@@ -1,8 +1,8 @@
 /** Bandeau « Crée ton compte », ou « connexion expirée », en haut de Mes morceaux. */
 import { setCssVariables, toHtml } from "../../shared/dom.js";
-import { getTunes } from "../../shared/legacy.js";
-import { getAccount } from "../../shared/legacy-account.js";
-import { STORAGE } from "../../shared/legacy-profiles.js";
+import { getTunes } from "../../bridges/common.js";
+import { getAccount } from "../../bridges/account.js";
+import { STORAGE } from "../../bridges/profiles.js";
 import { openAccountDialog } from "./account-dialog.js";
 import { readText, writeText } from "./local-settings.js";
 import { render } from "./templates.js";
@@ -10,7 +10,7 @@ import { render } from "./templates.js";
 const REMINDER_DELAY_MS = 14 * 24 * 60 * 60 * 1000;
 const MIN_TUNES = 5;
 
-/** L'ancien code place ce texte HTML dans la page ; vide s'il n'y a rien à proposer. */
+/** Texte HTML, que la navigation place en haut de l'écran ; vide s'il n'y a rien à proposer. */
 export function createInvitationHtml() {
   const account = getAccount();
   if (account?.dead) return createBanner("session-expired");

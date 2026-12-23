@@ -1,6 +1,6 @@
 /** Annonce qu'une version plus récente est publiée. */
 import { loadTemplates } from "../../shared/dom.js";
-import { getVersionCode } from "../../shared/legacy.js";
+import { getVersionCode } from "../../bridges/common.js";
 import { describeVersion, fetchLatestVersion } from "./latest.js";
 import { refreshApp } from "./refresh.js";
 import html from "./banner.html";

@@ -6,8 +6,8 @@ import {
   idleMicrophone,
   openMicrophone,
   removeMicrophoneListener,
-} from "../../../shared/legacy-audio.js";
-import { updateWakeLock } from "../../../shared/legacy-scores.js";
+} from "../../../bridges/audio.js";
+import { updateWakeLock } from "../../../bridges/scores.js";
 import { ANALYSIS_RATE } from "../audio/decode.js";
 import { beep } from "./beep.js";
 import { createStopRule } from "./stop-rule.js";

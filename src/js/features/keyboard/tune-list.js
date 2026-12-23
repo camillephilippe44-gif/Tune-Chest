@@ -1,6 +1,6 @@
 /** Flèches, espace et entrée dans Mes morceaux et À apprendre. */
-import { getActiveTab, redrawTuneList, stopPlayback } from "../../shared/legacy.js";
-import { getOpenTuneId, setOpenTuneId } from "../../shared/legacy-catalog.js";
+import { getActiveTab, redrawTuneList, stopPlayback } from "../../bridges/common.js";
+import { getOpenTuneId, setOpenTuneId } from "../../bridges/catalog.js";
 
 const TABS = ["cat", "learn"];
 const STEPS = { ArrowUp: -1, ArrowDown: 1 };

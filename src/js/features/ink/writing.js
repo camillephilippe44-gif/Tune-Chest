@@ -8,7 +8,7 @@ import {
   redrawTrace,
 } from "../../shared/ink/pen.js";
 import { addLastPoint, addPoint, isTouching, toTracePoint } from "../../shared/ink/trace-points.js";
-import { findTune, saveData } from "../../shared/legacy.js";
+import { findTune, saveData } from "../../bridges/common.js";
 import { UNITS, drawTraces, findLayer } from "./drawing.js";
 import { pen } from "./pen.js";
 import { rememberLayer } from "./state.js";

@@ -1,5 +1,5 @@
 /** Catégorie (reel, jig, medley…), nom et longueur d'une suite, d'après ses morceaux. */
-import { findTune } from "../../shared/legacy.js";
+import { findTune } from "../../bridges/common.js";
 
 export const MEDLEY = "medley";
 export const UNKNOWN = "?";

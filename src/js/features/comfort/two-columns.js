@@ -1,7 +1,7 @@
 /** Grand écran : la liste à gauche, le morceau ouvert à droite. Réglage, ou touche W. */
 import { updateCssVariables } from "../../shared/dom.js";
 import { findTopWindow, isTypingIn } from "../../shared/keyboard.js";
-import { redrawTuneList, toast, translate } from "../../shared/legacy.js";
+import { redrawTuneList, toast, translate } from "../../bridges/common.js";
 import { readSettingText, writeSettingText } from "../../shared/storage.js";
 
 const KEY = "sessioncat_wide";

@@ -1,6 +1,6 @@
 /** Liens d'une chanson : en ouvrir un, le nommer, en ajouter, en retirer. */
-import { saveData, translate } from "../../shared/legacy.js";
-import { openLink } from "../../shared/legacy-songs.js";
+import { saveData, translate } from "../../bridges/common.js";
+import { openLink } from "../../bridges/songs.js";
 import { describeLink, getLinkIcon } from "../../shared/links.js";
 import { getLinks } from "./library.js";
 import { render } from "./templates.js";

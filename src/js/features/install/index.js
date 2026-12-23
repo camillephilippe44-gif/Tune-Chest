@@ -1,13 +1,14 @@
 /** Installer l'appli : bandeau d'invitation et écran « Installer et partager ». */
-import { exposeToLegacy, getActiveTab } from "../../shared/legacy.js";
+import { provide } from "../../bridges/registry.js";
+import { getActiveTab } from "../../bridges/common.js";
 import { showInstallBanner, hideInstallBanner } from "./banner.js";
 import { watchInstallPrompt } from "./prompt.js";
 import { showInstallScreen } from "./screen.js";
 
 const BANNER_DELAY_MS = 2500;
 
-// Appelé par js/shared/legacy-screens.js quand on ouvre l'onglet « inst ».
-exposeToLegacy({ vInst: showInstallScreen });
+// Appelé par js/bridges/screens.js quand on ouvre l'onglet « inst ».
+provide({ showInstallScreen });
 
 watchInstallPrompt({
   onAvailable() {

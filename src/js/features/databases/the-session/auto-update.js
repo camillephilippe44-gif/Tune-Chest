@@ -1,5 +1,5 @@
 /** Mise à jour de The Session une fois par semaine, à l'ouverture de l'appli, en Wi-Fi. */
-import { getActiveTab, openTab } from "../../../shared/legacy.js";
+import { getActiveTab, openTab } from "../../../bridges/common.js";
 import { refreshSearch } from "../search/panel.js";
 import { getDiscsDate, getTunesUpdate, updateDiscs, updateTunes } from "./update.js";
 

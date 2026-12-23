@@ -1,6 +1,7 @@
 /** Suites : liste, éditeur, plein écran, partage et export. */
-import { exposeToLegacy, getSets, saveData } from "../../shared/legacy.js";
-import { markContextMigrationDone, needsContextMigration } from "../../shared/legacy-sets.js";
+import { provide } from "../../bridges/registry.js";
+import { getSets, saveData } from "../../bridges/common.js";
+import { markContextMigrationDone, needsContextMigration } from "../../bridges/sets.js";
 import { takeOpening } from "./abc-text.js";
 import {
   countBars,
@@ -25,8 +26,8 @@ const MIGRATION_DELAY = 2000;
 
 setDrawings({ list: drawList, screen: drawSets });
 
-exposeToLegacy({
-  vSets: drawSets,
+provide({
+  showSetsScreen: drawSets,
   startSet,
   editSet,
   revealSet,
@@ -34,22 +35,22 @@ exposeToLegacy({
   renameFilteredContext,
   openSetViewer: openViewer,
   shareSet,
-  rEx: drawExportCard,
+  drawExportCard,
 
   // Catégorie, nom et durée d'une suite.
-  autoCat: guessCategory,
-  setCat: getCategory,
-  catLbl: getCategoryLabel,
-  setName: joinTitles,
-  barsOf: countBars,
-  ctxSync: shareContexts,
+  guessSetCategory: guessCategory,
+  getSetCategory: getCategory,
+  getSetCategoryLabel: getCategoryLabel,
+  suggestSetName: joinTitles,
+  countSetBars: countBars,
+  addTuneContexts: shareContexts,
 
   // Partitions et accords à jouer.
-  first4: takeOpening,
-  setAbcs: listScores,
-  hasAcc: hasWrittenChords,
-  pAbc: muteChords,
-  gAccEvs: listTuneChords,
+  takeOpening,
+  listSetScores: listScores,
+  hasWrittenChords,
+  muteChords,
+  listTuneChords,
 });
 
 /** Avant la version 5, les répertoires d'une suite n'étaient pas recopiés dans ses morceaux. */

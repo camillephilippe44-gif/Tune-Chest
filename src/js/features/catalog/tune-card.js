@@ -1,8 +1,8 @@
 /** Carte d'un morceau dans Mes morceaux et À apprendre, repliée ou ouverte. */
 import { setCssVariables } from "../../shared/dom.js";
-import { getActiveTab, stopPlayback } from "../../shared/legacy.js";
-import { isWideLayout } from "../../shared/legacy-catalog.js";
-import { getRhythmColor, playPreview, togglePlayback } from "../../shared/legacy-tune.js";
+import { getActiveTab, stopPlayback } from "../../bridges/common.js";
+import { isWideLayout } from "../../bridges/catalog.js";
+import { getRhythmColor, playPreview, togglePlayback } from "../../bridges/tune.js";
 import { createActions } from "./actions.js";
 import { closePanel, isSectionOpen } from "./card-state.js";
 import { createDraftPanel } from "./draft.js";

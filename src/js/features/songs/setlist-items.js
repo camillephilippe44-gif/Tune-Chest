@@ -2,9 +2,9 @@
  * Contenu d'une setlist de concert : `items`, où `k` vaut `s` (suite), `m` (morceau), `c` (chanson)
  * ou `t` (titre de partie). `nm` et `nsub` remplacent le titre et le détail affichés.
  */
-import { findTune, getSets, guessSetCategory } from "../../shared/legacy.js";
-import { categoryLabel, rhythmColor } from "../../shared/legacy-setlists.js";
-import { findSharedSet } from "../../shared/legacy-songs.js";
+import { findTune, getSets, guessSetCategory } from "../../bridges/common.js";
+import { categoryLabel, rhythmColor } from "../../bridges/setlists.js";
+import { findSharedSet } from "../../bridges/songs.js";
 import { copyDetails, findSharedOrOwnSong, TUNE_TYPE } from "./library.js";
 
 const SET = "s";

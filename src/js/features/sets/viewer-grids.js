@@ -1,5 +1,5 @@
 /** Grilles d'accords de la suite, aussi grandes que l'écran le permet, suivies pendant la lecture. */
-import { getGrids, notify } from "../../shared/legacy.js";
+import { getGrids, notify } from "../../bridges/common.js";
 import {
   clearGridCursor,
   createGrid,
@@ -10,9 +10,9 @@ import {
   playAccompanied,
   removeChords,
   showGridCursor,
-} from "../../shared/legacy-sets.js";
-import { togglePlayback } from "../../shared/legacy-tune.js";
-import { displayTitle } from "../../shared/legacy.js";
+} from "../../bridges/sets.js";
+import { togglePlayback } from "../../bridges/tune.js";
+import { displayTitle } from "../../bridges/common.js";
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
 import { findLargest } from "./layout.js";
 import { createMessage, render } from "./templates.js";

@@ -1,7 +1,7 @@
 /** Barre d'outils sous la partition annotée : couleurs, épaisseur, gomme, défaire, tout effacer. */
 import { setCssVariables, updateCssVariables } from "../../shared/dom.js";
 import { INK_COLORS } from "../../shared/ink/known-pen.js";
-import { confirmAction, findTune, saveData } from "../../shared/legacy.js";
+import { confirmAction, findTune, saveData } from "../../bridges/common.js";
 import { changePen, pen } from "./pen.js";
 import { findLayerToUndo } from "./state.js";
 import { render } from "./templates.js";

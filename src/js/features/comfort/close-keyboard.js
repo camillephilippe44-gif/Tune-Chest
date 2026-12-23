@@ -1,5 +1,5 @@
 /** Toucher la page ailleurs que dans un champ range le clavier, comme dans les applis de l'iPhone. */
-import { getScreenRoot } from "../../shared/legacy.js";
+import { getScreenRoot } from "../../bridges/common.js";
 
 const WITHOUT_KEYBOARD = ["range", "checkbox", "radio"];
 const FIELDS = "input, textarea, select, label";

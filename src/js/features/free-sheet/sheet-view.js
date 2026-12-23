@@ -1,10 +1,10 @@
 /** Dessine une feuille, pour la lire ou pour l'écrire. */
 import { setCssVariables, updateCssVariables } from "../../shared/dom.js";
 import { createTracePath } from "../../shared/ink/pen.js";
-import { getInstrumentName, isInstrument } from "../../shared/legacy-chords.js";
-import { createDiagram } from "../../shared/legacy-diagrams.js";
-import { areCellsSlanted, createSlantedCell, describeSplit } from "../../shared/legacy-sheet.js";
-import { createChordName } from "../../shared/legacy-songs.js";
+import { getInstrumentName, isInstrument } from "../../bridges/chords.js";
+import { createDiagram } from "../../bridges/diagrams.js";
+import { areCellsSlanted, createSlantedCell, describeSplit } from "../../bridges/sheet.js";
+import { createChordName } from "../../bridges/songs.js";
 import { transposeChord } from "../../shared/music/chord-names.js";
 import { listParts } from "./bars.js";
 import {

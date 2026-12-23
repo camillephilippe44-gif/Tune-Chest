@@ -4,7 +4,7 @@ import {
   hasMicrophoneStream,
   isMicrophoneUsed,
   releaseMicrophone,
-} from "../../../../shared/legacy-audio.js";
+} from "../../../../bridges/audio.js";
 
 /** À appeler dans le geste de la personne. Ne coupe jamais un enregistrement en cours. */
 export function preparePlaybackSession() {

@@ -1,5 +1,5 @@
 /** Onglets Suites et Nouvelle suite : éditeur, filtres et liste. */
-import { countSets, getActiveTab, showScreen, stopPlayback } from "../../shared/legacy.js";
+import { countSets, getActiveTab, showScreen, stopPlayback } from "../../bridges/common.js";
 import { getDraft, isEditingSet } from "./draft.js";
 import { createEditor } from "./editor.js";
 import { fillFilters } from "./filter-panel.js";

@@ -5,7 +5,7 @@
  * portrait, paysage), sp (écart des portées), hd (détails), ch (accords), abc (texte ABC).
  */
 import { loadTemplates, openDialog } from "../../../shared/dom.js";
-import { displayTitle, findTune, stopPlayback, translate } from "../../../shared/legacy.js";
+import { displayTitle, findTune, stopPlayback, translate } from "../../../bridges/common.js";
 import { bindPrintOptions, printPage } from "../../../shared/print/print.js";
 import { readSetting, writeSetting } from "../../../shared/storage.js";
 import { createScorePaper, getPaperWidth, isLandscape } from "./paper.js";

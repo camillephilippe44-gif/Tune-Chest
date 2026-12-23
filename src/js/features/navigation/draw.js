@@ -1,6 +1,6 @@
 /** Redessine la navigation autour de l'écran : barre du bas, menu, titre. */
-import { showBandTogether } from "../../shared/legacy-band.js";
-import { isTester } from "../../shared/legacy-roles.js";
+import { showBandTogether } from "../../bridges/band.js";
+import { isTester } from "../../bridges/roles.js";
 import { canUseSpace } from "./access.js";
 import { drawBottomBar } from "./bottom-bar.js";
 import { readCounts } from "./counts.js";

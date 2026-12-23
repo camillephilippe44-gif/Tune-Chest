@@ -1,5 +1,5 @@
 /** Partition du morceau ouvert, avec ses boutons de lecture. */
-import { getScreenRoot, saveData, stopPlayback, toast } from "../../shared/legacy.js";
+import { getScreenRoot, saveData, stopPlayback, toast } from "../../bridges/common.js";
 import {
   applyTempo,
   createTrainingPanel,
@@ -18,7 +18,7 @@ import {
   renderOpenScore,
   togglePlayback,
   toggleTraining,
-} from "../../shared/legacy-tune.js";
+} from "../../bridges/tune.js";
 import { redrawList } from "./redraw.js";
 import { render } from "./templates.js";
 

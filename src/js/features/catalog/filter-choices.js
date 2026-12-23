@@ -1,5 +1,5 @@
 /** Ce que propose chaque filtre du catalogue : `{ value, label }`. */
-import { compareRhythms, getTunes } from "../../shared/legacy.js";
+import { compareRhythms, getTunes } from "../../bridges/common.js";
 import { UNKNOWN } from "./filters.js";
 import { DIFFICULTIES, POPULARITIES, POPULARITY_ORDER, getLevelLabel } from "./labels.js";
 import { hasStyle, listComposers, listDistinct, listStyles } from "./styles.js";

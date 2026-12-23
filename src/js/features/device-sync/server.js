@@ -1,6 +1,6 @@
 /** Catalogue du compte sur le serveur, avec son numéro de version. */
-import { requestServer } from "../../shared/legacy.js";
-import { getDeviceKind } from "../../shared/legacy-account.js";
+import { requestServer } from "../../bridges/common.js";
+import { getDeviceKind } from "../../bridges/account.js";
 
 const STATE = "/rest/v1/sync_state";
 

@@ -1,11 +1,11 @@
 /** Nouvelles versions trouvées chez les amis, cherchées de temps en temps. */
-import { getActiveTab, getTunes, isSignedIn, redrawTuneList } from "../../shared/legacy.js";
-import { fetchFriendCatalogs } from "../../shared/legacy-tune.js";
+import { getActiveTab, getTunes, isSignedIn, redrawTuneList } from "../../bridges/common.js";
+import { fetchFriendCatalogs } from "../../bridges/tune.js";
 import { findUpdates, listImported } from "./find-updates.js";
 
 const MIN_DELAY_MS = 20 * 60 * 1000;
 const TABS_WITH_TUNES = ["cat", "learn"];
-const OPEN_WINDOW = '.overlay, [style*="inset:0"]';
+const OPEN_WINDOW = ".overlay";
 
 /** Identifiant du morceau → ses nouvelles versions. */
 let updates = new Map();

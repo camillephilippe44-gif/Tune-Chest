@@ -1,5 +1,5 @@
 /** Moteur de l'accordeur : écoute le micro, trouve la note, relance le micro s'il se bloque. */
-import { getActiveTab } from "../../shared/legacy.js";
+import { getActiveTab } from "../../bridges/common.js";
 import {
   getMicrophoneName,
   getMicrophoneState,
