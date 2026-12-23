@@ -1,6 +1,5 @@
 /** Moteur de l'accordeur : écoute le micro, trouve la note, relance le micro s'il se bloque. */
 import { getActiveTab } from "../../shared/legacy.js";
-import { describeMicrophoneError } from "../../shared/legacy-audio.js";
 import {
   getMicrophoneName,
   getMicrophoneState,
@@ -12,6 +11,7 @@ import {
   resetMicrophone,
   setTunerRunning,
 } from "./microphone.js";
+import { describeMicrophoneError } from "./microphone-stream.js";
 import { detectPitch } from "./pitch.js";
 
 const TAB = "tun";

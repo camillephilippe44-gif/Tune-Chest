@@ -1,0 +1,105 @@
+<!-- Gabarits de l'écran Reconnaître -->
+
+<template id="screen">
+  <div class="card recognition-transcribing" data-ref="transcribing">
+    <div>
+      <b>✍ Créer la partition d’un morceau</b>
+      <br />
+      <span class="mut">
+        Joue le morceau (une voix, pas trop vite) : il sera transcrit en partition, à corriger puis
+        à garder en brouillon.
+      </span>
+    </div>
+    <button aria-label="Quitter ce mode" data-ref="leaveTranscription">✕</button>
+  </div>
+  <div class="card recognition-recorder">
+    <div class="seg">
+      <button data-ref="alone">🎻 Je joue seul</button>
+      <button data-ref="session">👥 En session</button>
+    </div>
+    <p class="mut recognition-advice" data-ref="advice"></p>
+    <label class="mut recognition-countdown">
+      <input type="checkbox" class="sw" data-ref="countdown" />
+      Décompte avant d’enregistrer
+    </label>
+    <div class="row recognition-choices">
+      <select data-ref="rhythm">
+        <option value="">Rythme : auto</option>
+      </select>
+      <select data-ref="key">
+        <option value="">Tonalité : auto</option>
+      </select>
+    </div>
+    <div class="row recognition-buttons">
+      <button class="p" data-ref="record">⏺ Enregistrer</button>
+      <button data-ref="cancel" hidden>✕ Annuler</button>
+      <label class="btn alt">
+        📂 Importer
+        <input type="file" accept="audio/*" data-ref="file" hidden />
+      </label>
+      <span class="mut" data-ref="time"></span>
+    </div>
+    <div class="recognition-level" data-ref="level"><div></div></div>
+    <progress max="1" value="0" data-ref="progress" hidden></progress>
+    <div class="mut recognition-status" data-ref="status"></div>
+  </div>
+  <div data-ref="results"></div>
+</template>
+
+<template id="count">
+  <b class="recognition-count" data-ref="count"></b>
+</template>
+
+<template id="too-few-notes">
+  <p class="mut">
+    Pas assez de notes détectées. Rapproche l’appareil, joue une seule voix, au moins 10 secondes.
+  </p>
+</template>
+
+<template id="results">
+  <div class="card" data-ref="card">
+    <b>🎯 Résultats</b>
+    <p class="mut" data-ref="summary"></p>
+  </div>
+</template>
+
+<template id="not-found">
+  <p>
+    <b>Pas reconnu.</b>
+    <span data-ref="advice"></span>
+  </p>
+</template>
+
+<template id="not-sure">
+  <p class="mut">Pas reconnu avec certitude : écoute pour vérifier.</p>
+</template>
+
+<template id="nothing">
+  <p class="mut">Aucun morceau comparable.</p>
+</template>
+
+<template id="weak-results">
+  <details>
+    <summary class="mut">Voir quand même les pistes</summary>
+    <div data-ref="list"></div>
+  </details>
+</template>
+
+<template id="transcription">
+  <div class="card" data-ref="card">
+    <b>✍ Pas trouvé ? Créer la partition</b>
+    <p class="mut">Transcrit l’enregistrement en ABC (à corriger ensuite dans l’éditeur).</p>
+    <div class="row">
+      <button class="p" data-ref="create">✍ Créer la partition</button>
+    </div>
+    <div data-ref="score"></div>
+  </div>
+</template>
+
+<template id="transcribed-score">
+  <textarea class="recognition-abc" data-ref="abc"></textarea>
+  <div class="row recognition-buttons">
+    <button data-ref="play">▶ Écouter</button>
+    <button class="p" data-ref="correct">Corriger et créer</button>
+  </div>
+</template>

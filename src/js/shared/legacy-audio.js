@@ -1,6 +1,5 @@
-/** Pont vers l'ancien code : son et micro (js/legacy/02-reconnaissance.js, dictaphone). */
-/* global RC, unlockAudio, audioPlayback, recAcquire, recRelease, micErr, play,
-   micGet, micIdle, micLevel, micListen, micUnlisten, micUsed, micForget, mkRes, wavBlob */
+/** Pont vers l'ancien code : son et micro (js/legacy/01-base.js, js/features/tools/). */
+/* global unlockAudio, audioPlayback, play, Microphone */
 /* global CIN:writable */
 
 /** Prépare l'iPhone à jouer du son ; à appeler directement dans le geste de la personne. */
@@ -12,26 +11,25 @@ export function preparePlayback() {
 /** Autorise le son sur iPhone, sans changer la sortie audio. */
 export const unlockSound = () => unlockAudio();
 
-/** Micro partagé avec la reconnaissance : `{ stream, ac: contexte audio, src: source }`. */
-export const getRecorder = () => RC;
-export const acquireMicrophone = () => recAcquire(true);
-export const releaseMicrophone = () => recRelease(true);
-export const describeMicrophoneError = (error) => micErr(error);
-
 // Micro et échantillons, communs à toute l'appli (js/features/tools/)
-export const hasMicrophoneStream = () => Boolean(RC.stream);
-export const openMicrophone = () => micGet();
-export const idleMicrophone = () => micIdle();
+export const openMicrophone = () => Microphone.open();
+/** Éteint le micro sans le fermer, si plus personne ne s'en sert. */
+export const idleMicrophone = () => Microphone.idle();
+export const releaseMicrophone = () => Microphone.release();
+export const hasMicrophoneStream = () => Microphone.hasStream();
+/** Contexte audio du micro ouvert. */
+export const getAudioContext = () => Microphone.getContext();
 /** Volume capté, de 0 à 1. */
-export const getMicrophoneLevel = () => micLevel();
+export const getMicrophoneLevel = () => Microphone.getLevel();
 /** `listener(échantillons, débit)` reçoit chaque bloc capté. */
-export const addMicrophoneListener = (listener) => micListen(listener);
-export const removeMicrophoneListener = (listener) => micUnlisten(listener);
-export const isMicrophoneUsed = () => micUsed();
-export const forgetMicrophoneSource = () => micForget();
-export const createResampler = (outputRate) => mkRes(outputRate);
+export const addMicrophoneListener = (listener) => Microphone.addListener(listener);
+export const removeMicrophoneListener = (listener) => Microphone.removeListener(listener);
+export const isMicrophoneUsed = () => Microphone.isUsed();
+export const forgetMicrophoneSource = () => Microphone.forgetSource();
+export const describeMicrophoneError = (error) => Microphone.describeError(error);
+export const createResampler = (outputRate) => Microphone.createResampler(outputRate);
 export const createWavBlob = (parts, sampleCount, sampleRate) =>
-  wavBlob(parts, sampleCount, sampleRate);
+  Microphone.createWavBlob(parts, sampleCount, sampleRate);
 
 // Lecture des grilles
 const SILENT_BAR = "X:1\nM:4/4\nL:1/8\nK:C\nz8|";

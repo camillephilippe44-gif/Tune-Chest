@@ -36,24 +36,24 @@ export function createScorePanel(tune) {
   refs.fullScreen.addEventListener("click", () => openFullScore(String(tune.id)));
   refs.fullScreen.after(getCountInButton());
   fillChordButtons(refs, tune);
-  fillTempo(refs, tune);
+  fillTempo(refs);
   refs.training.classList.toggle("p", isTraining(tune));
   refs.training.addEventListener("click", () => {
     stopPlayback();
     toggleTraining(tune);
     redrawList();
   });
-  if (isTraining(tune)) refs.player.after(createTrainingPanel(tune));
+  if (isTraining(tune)) {
+    refs.player.after(createTrainingPanel(tune, () => Number(refs.tempoSlider.value)));
+  }
   refs.setTraces.dataset.tsx = tune.id;
   refs.recordings.dataset.trx = tune.id;
   refs.score.dataset.openScore = "";
   return content;
 }
 
-/** L'entraînement (js/legacy/02-reconnaissance.js) lit le tempo par son identifiant. */
-function fillTempo({ tempo, tempoSlider }, tune) {
+function fillTempo({ tempo, tempoSlider }) {
   tempo.textContent = getBeatsPerMinute();
-  tempoSlider.id = `bpm${tune.id}`;
   tempoSlider.value = getBeatsPerMinute();
   tempoSlider.addEventListener("input", () => applyTempo(tempoSlider.value));
 }

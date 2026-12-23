@@ -30,14 +30,14 @@ timer=setInterval(async()=>{if(busy||v.readyState<2||!v.videoWidth)return;busy=t
 if(c&&rx.feed(c.data)){m.querySelector("#syb").value=rx.p.size/rx.n;m.querySelector("#sym").textContent=rx.p.size+" / "+rx.n+" images reçues ("+Math.round(100*rx.p.size/rx.n)+" %)";
 if(rx.done()){clearInterval(timer);let o;try{o=await rx.result()}catch(e){m.querySelector("#sym").textContent="Données illisibles, recommence.";return}close();if(!o||o.app!=="tune-chest"||!Array.isArray(o.tunes)){note("Données non reconnues.");return}if(await cfm("Reçu : "+o.tunes.length+" morceaux et "+(o.sets||[]).length+" suites. Ajouter à cet appareil ce qui manque ?"))importCatalogue(o)}}}catch(e){}busy=false},110)}
 
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)return;try{stopA()}catch(e){}try{if(RC.cd)recCancel();else if(RC.mr&&RC.mr.state==="recording"){RC.discard=true;recStop()}}catch(e){}try{if(!(RC.mr&&RC.mr.state==="recording"))recRelease()}catch(e){}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)return;try{stopA()}catch(e){}});
 window.addEventListener("pagehide",()=>{try{stopA()}catch(e){}});
 function drSave(d){try{localStorage.setItem(KEY+"_draft",JSON.stringify(d))}catch(e){}}
 function drGet(){try{return JSON.parse(localStorage.getItem(KEY+"_draft")||"null")}catch(e){return null}}
 function drDel(){try{localStorage.removeItem(KEY+"_draft")}catch(e){}}
 function drCard(){const d=drGet();if(!d||!d.abc)return"";return `<div class="card" style="border-color:#c85a0f"><b>📝 Partition en cours, non enregistrée</b><p class="mut">« ${esc(d.title||"Sans titre")} » · modifiée le ${esc(new Date(d.ts||Date.now()).toLocaleString("fr-FR"))}</p><div class="row"><button class="p" data-dr="open">Reprendre</button><button data-dr="del">Supprimer</button></div></div>`}
 function drResume(d){if(d.k==="tune"){const t=find(d.tid);if(!t){note("Le morceau d’origine n’existe plus.");drDel();show();return}openFix(null,{title:t.title,abc:d.abc,dk:"tune",tid:t.id,resume:true,onSave:abc=>{t.abc=abc;Object.assign(t,stats(abc));save();show();note("Partition corrigée.")}});return}
-const ti=d.title||"Sans titre";openFix(null,{title:ti,abc:d.abc,dk:d.k==="rec"?"rec":"new",resume:true,onSave:abc=>{const n=parse(abc);if(!n.length){note("Partition invalide.");return}const t=n[0];t.title=fixT(ti);t.added=Date.now();t.draft=1;S.tunes.push(t);save();nav();RC.tx=false;note("📝 « "+t.title+" » est enregistré en brouillon.");toast("📝 Brouillon enregistré",t.title+" · Mes morceaux → Brouillons",true)}})}
+const ti=d.title||"Sans titre";openFix(null,{title:ti,abc:d.abc,dk:d.k==="rec"?"rec":"new",resume:true,onSave:abc=>{const n=parse(abc);if(!n.length){note("Partition invalide.");return}const t=n[0];t.title=fixT(ti);t.added=Date.now();t.draft=1;S.tunes.push(t);save();nav();Recognition.stopTranscription();note("📝 « "+t.title+" » est enregistré en brouillon.");toast("📝 Brouillon enregistré",t.title+" · Mes morceaux → Brouillons",true)}})}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-dr]");if(!b)return;const d=drGet();if(b.dataset.dr==="del"){if(await cfm("Supprimer ce brouillon ?")){drDel();show()}return}if(d)drResume(d)});
 /* ===== Échanges : lien, presse-papier, répertoire de groupe ===== */
 const TCQ={};

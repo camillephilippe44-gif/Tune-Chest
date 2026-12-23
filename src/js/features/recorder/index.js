@@ -2,8 +2,6 @@
  * Dictaphone : enregistrements, lecteur de travail, reconnaissance des morceaux d'une session,
  * fichiers audio joints aux fiches, et partage entre les appareils d'une même personne.
  */
-import { keepMelody } from "../../shared/audio/band-filter.js";
-import { findMelodicWindow } from "../../shared/audio/melodic-window.js";
 import { exposeToLegacy, getActiveTab } from "../../shared/legacy.js";
 import { createAttachments } from "./attachments/attachments.js";
 import { isRecording } from "./capture/capture.js";
@@ -60,9 +58,6 @@ exposeToLegacy({
   dicGeoOn: isPlaceEnabled,
   recQ: getQualityName,
   scnAuto: isAutomaticScanOn,
-  // Reconnaissance (js/legacy/02-reconnaissance.js).
-  bandF: keepMelody,
-  bestWin: findMelodicWindow,
 });
 
 convertFormerQuality();

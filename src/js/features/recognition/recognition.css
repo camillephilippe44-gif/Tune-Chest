@@ -1,0 +1,75 @@
+/* Écran Reconnaître (🎙) */
+
+.recognition-transcribing {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border: 2px solid var(--ac);
+}
+.recognition-transcribing > div {
+  flex: 1 1 auto;
+  font-size: var(--fs-l, 15px);
+}
+.recognition-transcribing > button {
+  flex: none;
+}
+
+.recognition-transcribing .mut,
+.recognition-recorder .recognition-advice,
+.recognition-recorder .recognition-countdown {
+  font-size: var(--fs-m, 13.5px);
+}
+
+.recognition-recorder .seg {
+  margin: 0 0 8px;
+  box-shadow: none;
+}
+.recognition-recorder .recognition-advice {
+  margin: 2px 0 6px;
+}
+.recognition-recorder .recognition-countdown {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+}
+.recognition-recorder .recognition-countdown input {
+  margin: 0;
+}
+
+.recognition-choices select {
+  flex: 1 1 120px;
+}
+.recognition-buttons {
+  align-items: center;
+}
+.recognition-buttons > button:first-child,
+.recognition-recorder .recognition-buttons > :is(button, label) {
+  flex: none;
+}
+
+.recognition-level {
+  height: 6px;
+  margin: 6px 0;
+  border-radius: 3px;
+  background: rgba(128, 128, 128, 0.25);
+}
+.recognition-level > div {
+  width: var(--level, 0%);
+  height: 6px;
+  border-radius: 3px;
+  background: #2a7;
+}
+.recognition-recorder progress {
+  width: 100%;
+}
+.recognition-status {
+  min-height: 18px;
+}
+.recognition-count {
+  font-size: 2.4em;
+}
+.recognition-abc {
+  min-height: 140px;
+  font-family: monospace;
+}

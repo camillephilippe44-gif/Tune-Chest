@@ -6,12 +6,16 @@ import { showMetronomeScreen } from "./metronome-screen.js";
 import {
   addMicrophoneListener,
   forgetMicrophoneSource,
+  getMicrophoneContext,
   getMicrophoneLevel,
+  hasMicrophoneStream,
   idleMicrophone,
   isMicrophoneUsed,
   openMicrophone,
+  releaseMicrophone,
   removeMicrophoneListener,
 } from "./microphone.js";
+import { describeMicrophoneError } from "./microphone-stream.js";
 import { stopTuner } from "./tuner.js";
 import { showTunerScreen } from "./tuner-screen.js";
 
@@ -20,16 +24,22 @@ exposeToLegacy({
   vMet: showMetronomeScreen,
   vTun: showTunerScreen,
   toolLeave: stopOtherTools,
-  // Utilisés par la reconnaissance (js/legacy/02-reconnaissance.js) et le dictaphone.
-  micGet: openMicrophone,
-  micIdle: idleMicrophone,
-  micLevel: getMicrophoneLevel,
-  micListen: addMicrophoneListener,
-  micUnlisten: removeMicrophoneListener,
-  micUsed: isMicrophoneUsed,
-  micForget: forgetMicrophoneSource,
-  mkRes: createResampler,
-  wavBlob: createWavBlob,
+  // Pour la reconnaissance et le dictaphone, par le pont js/shared/legacy-audio.js.
+  Microphone: {
+    open: openMicrophone,
+    idle: idleMicrophone,
+    release: releaseMicrophone,
+    getContext: getMicrophoneContext,
+    getLevel: getMicrophoneLevel,
+    addListener: addMicrophoneListener,
+    removeListener: removeMicrophoneListener,
+    isUsed: isMicrophoneUsed,
+    hasStream: hasMicrophoneStream,
+    forgetSource: forgetMicrophoneSource,
+    describeError: describeMicrophoneError,
+    createResampler,
+    createWavBlob,
+  },
 });
 
 /** Arrête les outils en marche quand on change d'onglet. */

@@ -2,26 +2,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { describeRhythm } from "../../src/js/features/tablature/model/rhythm-signs.js";
-
-// Ce que les ponts demandent à l'ancien code.
-Object.assign(globalThis, {
-  DGT: {},
-  DGQ: [],
-  DGQG: [],
-  DGQS: {},
-  PCI: { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 },
-  keyParse: (key) => key.trim(),
-  keyFifths: (key) => key,
-  // Ré majeur (fa# et do#) ou do majeur.
-  spellMap: (key) =>
-    key === "D"
-      ? { 1: "C", 2: "D", 4: "E", 6: "F", 7: "G", 9: "A", 11: "B" }
-      : { 0: "C", 2: "D", 4: "E", 5: "F", 7: "G", 9: "A", 11: "B" },
-});
-const { listNotes } = await import("../../src/js/features/tablature/model/abc-notes.js");
-const { addButtonNumbers } =
-  await import("../../src/js/features/tablature/model/button-numbers.js");
-const { listButtons } = await import("../../src/js/features/tablature/model/buttons.js");
+import { listNotes } from "../../src/js/features/tablature/model/abc-notes.js";
+import { addButtonNumbers } from "../../src/js/features/tablature/model/button-numbers.js";
+import { listButtons } from "../../src/js/features/tablature/model/buttons.js";
 
 const pitches = (music, key = "D") =>
   listNotes(`X:1\nT:Air\nK:${key}\n${music}`).map(({ pitch }) => pitch);

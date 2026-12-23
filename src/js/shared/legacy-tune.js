@@ -1,6 +1,6 @@
 /** Pont vers l'ancien code : partition affichée, versions, grille et lecture d'un morceau. */
 /* global vAbc, pAbc, scAbc, Tablature, first4, abcHasCh, abcNoCh, hasAcc, Grids, tzHas,
-   gAccEvs, VSEL, vFav, vUpHtml, vUpAct, VUP, TRN, trnHtml, ciBtn, INKM, BPM, prep, noteAt,
+   gAccEvs, VSEL, vFav, vUpHtml, vUpAct, VUP, Training, ciBtn, INKM, BPM, prep, noteAt,
    play, stopA, setBpm, rhC, keyLbl, normKey, transposeAbc, T_TONICS, parse, tidSync, stats, delN, norm, fixT,
    openFix, openPrint, shareTunes, zGrid, gPick, scoreFull, openVers, commOpen,
    disco, pairsFill, Recorder, RAbc, ctxList, ctxChips, tq, rk, setCat, catLbl, abcvMode, abcvDef,
@@ -76,11 +76,28 @@ export const applyTempo = (beatsPerMinute) => setBpm(beatsPerMinute);
 export const getBeatsPerMinute = () => BPM;
 
 // Entraînement
-export const isTraining = (tune) => TRN.id === String(tune.id);
-export function toggleTraining(tune) {
-  TRN.id = isTraining(tune) ? null : String(tune.id);
+export const isTraining = (tune) => Training.isOpen(tune);
+export const toggleTraining = (tune) => Training.toggle(tune);
+/** `getTempo` rend le tempo choisi pour le morceau. */
+export const createTrainingPanel = (tune, getTempo) => Training.createPanel(tune, getTempo);
+/** Joue `loops` fois ; `hasCursor` : montre la note jouée sur la partition ouverte. */
+export const playLoops = (abc, loops, { hasCursor = false } = {}) =>
+  play([abc], hasCursor ? CUR : null, 0, null, loops);
+/** `onLoop(tour)` au début de chaque tour après le premier ; `onStop()` quand la lecture s'arrête. */
+export function followPlayback({ onLoop = () => {}, onStop }) {
+  const previousListener = window.GHK;
+  let loop = 0;
+  let lastPosition = 0;
+  window.GHK = (position) => {
+    if (position < 0) {
+      window.GHK = previousListener;
+      onStop();
+      return;
+    }
+    if (position < lastPosition) onLoop(++loop);
+    lastPosition = position;
+  };
 }
-export const createTrainingPanel = (tune) => toElement(trnHtml(tune));
 
 // Versions. Les boutons dessinés ici portent `data-a` ; voir catalog/versions.js.
 export const createVersionButtons = (tune) => toElement(vRow(tune));

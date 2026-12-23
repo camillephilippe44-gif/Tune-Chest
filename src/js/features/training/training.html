@@ -1,0 +1,80 @@
+<!-- Gabarits de « S'entraîner », sous la partition d'un morceau -->
+
+<template id="panel">
+  <div class="training" data-ref="panel">
+    <div class="training-title">
+      <b>🎯 S’entraîner</b>
+      <span class="mut" data-ref="status"></span>
+    </div>
+    <div class="training-row">
+      <span class="mut">Partie</span>
+      <div class="seg" data-ref="parts"></div>
+    </div>
+    <div class="seg training-modes">
+      <button data-mode="loop">🔁 En boucle</button>
+      <button data-mode="cr">🗣 Question-réponse</button>
+    </div>
+    <div data-ref="settings"></div>
+    <div class="row training-start">
+      <button class="p tg" data-l="▶ Lancer l’entraînement" data-ref="start">
+        ▶ Lancer l’entraînement
+      </button>
+    </div>
+  </div>
+</template>
+
+<template id="part">
+  <button data-ref="part"></button>
+</template>
+
+<template id="loop">
+  <div class="training-row">
+    <label>
+      Départ
+      <input type="number" min="30" max="150" step="5" inputmode="numeric" data-setting="t0" />
+      %
+    </label>
+    <label>
+      Arrivée
+      <input type="number" min="30" max="150" step="5" inputmode="numeric" data-setting="t1" />
+      %
+    </label>
+    <label>
+      +
+      <input type="number" min="0" max="50" step="1" inputmode="numeric" data-setting="st" />
+      %
+    </label>
+    <label>
+      <span>tous les</span>
+      <input type="number" min="1" max="10" step="1" inputmode="numeric" data-setting="ev" />
+      <span>tours</span>
+    </label>
+  </div>
+  <div class="mut training-help">
+    Tempo de référence : le curseur ♩ ci-dessus (= 100 %). Mettre « + 0 % » pour boucler sans
+    accélérer.
+  </div>
+</template>
+
+<template id="cr">
+  <div class="training-row">
+    <label>
+      Phrases de
+      <input type="number" min="1" max="4" step="1" inputmode="numeric" data-setting="ph" />
+      mes.
+    </label>
+    <label>
+      chacune
+      <input type="number" min="1" max="4" step="1" inputmode="numeric" data-setting="rp" />
+      ×
+    </label>
+    <label>
+      tempo
+      <input type="number" min="30" max="150" step="5" inputmode="numeric" data-setting="t0" />
+      %
+    </label>
+  </div>
+  <div class="mut training-help">
+    L’appli joue une phrase, puis te laisse le même temps pour la rejouer.
+  </div>
+</template>

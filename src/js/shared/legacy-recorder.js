@@ -2,8 +2,7 @@
  * Pont du dictaphone (js/features/recorder/). Première partie : ce que les autres écrans lui
  * demandent. Deuxième partie : ce que lui-même demande à l'ancien code.
  */
-/* global Recorder, RC, tpFind, dbAll, segNotes, yinTrack, estKey, notesToAbc, recProcess, navGo,
-   openFix, loadLib, undoBarFn, zPlOff */
+/* global Recorder, Recognition, dbAll, openFix, loadLib, undoBarFn, zPlOff */
 import { toHtml } from "./dom.js";
 
 // Fichiers audio joints et leur lecteur
@@ -21,34 +20,15 @@ export const pauseRecording = () => Recorder.pause();
 export const closeBottomPlayer = () => zPlOff();
 export const isBottomPlayerOpen = () => Boolean(document.querySelector("#zply[data-rec]"));
 
-// Reconnaissance (js/legacy/02-reconnaissance.js)
-const FEWEST_NOTES = 12;
-
+// Reconnaissance (js/features/recognition/)
 /** `samples` à 16 000 Hz. Rend `[{ t: morceau, pct }]`, du plus au moins ressemblant. */
-export const findTunesInAudio = (samples, pool) => tpFind(samples, pool);
+export const findTunesInAudio = (samples, pool) => Recognition.findTunesInPool(samples, pool);
 export const isDatabaseEmpty = async () => !(await dbAll()).length;
-
 /** Écrit la mélodie en ABC. Rend `null` si trop peu de notes sont nettes. */
-export async function transcribe(samples) {
-  const wasSession = RC.ses;
-  RC.ses = true;
-  let notes = [];
-  try {
-    notes = segNotes(await yinTrack(samples, () => {}));
-  } finally {
-    RC.ses = wasSession;
-  }
-  if (notes.length < FEWEST_NOTES) return null;
-  return notesToAbc(notes, { key: estKey(notes)[0] });
-}
-
+export const transcribe = (samples) => Recognition.transcribePassage(samples);
 /** Ouvre l'écran Reconnaître et analyse un fichier à partir de `time`, en secondes. */
-export function recognizeFrom(bytes, time, message) {
-  RC.from = time;
-  navGo("rec");
-  document.getElementById("rcst").textContent = message;
-  recProcess(bytes);
-}
+export const recognizeFrom = (bytes, time, message) =>
+  Recognition.recognizeFrom(bytes, time, message);
 
 /** Éditeur de partition, pour une version tirée d'un enregistrement. */
 export const openVersionEditor = (title, abc, onSave) =>

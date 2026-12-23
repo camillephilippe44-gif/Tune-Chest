@@ -28,6 +28,7 @@
 !src/js/features/sessions/**
 !src/js/features/presence/**
 !src/js/features/random/**
+!src/js/features/recognition/**
 !src/js/features/recorder/**
 !src/js/features/review/**
 !src/js/features/search/**
@@ -38,6 +39,7 @@
 !src/js/features/tablature/**
 !src/js/features/teach/**
 !src/js/features/tools/**
+!src/js/features/training/**
 !src/js/features/trash/**
 !src/js/shared/**
 !src/js/core/rhythms.js
@@ -61,6 +63,7 @@
 !tests/unit/metronome.test.mjs
 !tests/unit/pitch.test.mjs
 !tests/unit/random.test.mjs
+!tests/unit/recognition.test.mjs
 !tests/unit/recorder.test.mjs
 !tests/unit/review.test.mjs
 !tests/unit/search.test.mjs
@@ -70,5 +73,6 @@
 !tests/unit/songs.test.mjs
 !tests/unit/tablature.test.mjs
 !tests/unit/teach.test.mjs
+!tests/unit/training.test.mjs
 !tests/unit/trash.test.mjs
 !tools/build.mjs

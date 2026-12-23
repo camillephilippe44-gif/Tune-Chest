@@ -2,7 +2,7 @@
  * Micro : un seul flux et un seul contexte audio pour toute l'appli (accordeur, dictaphone,
  * reconnaissance). Les échantillons sont lus directement : MediaRecorder se bloque sur iPhone.
  */
-import { acquireMicrophone, getRecorder, releaseMicrophone } from "../../shared/legacy-audio.js";
+import { acquireStream } from "./microphone-stream.js";
 
 const BLOCK_SIZE = 4096;
 const LEVEL_SAMPLES = 1024;
@@ -10,7 +10,11 @@ const UNMUTE_DELAY_MS = 1200;
 
 /** Fonctions qui reçoivent chaque bloc : `(échantillons, débit)`. */
 const listeners = new Set();
-let streamId = null;
+let stream = null;
+let context = null;
+let source = null;
+/** Flux auquel les branchements sont faits. */
+let connectedId = null;
 let analyser = null;
 let processor = null;
 
@@ -25,28 +29,30 @@ export function setTunerRunning(isRunning) {
 }
 export const isMicrophoneUsed = () => isTunerRunning || hasMicrophoneListeners();
 
-const getTracks = () => getRecorder().stream?.getAudioTracks() ?? [];
+const getTracks = () => stream?.getAudioTracks() ?? [];
 const isLive = (track) => track.readyState === "live";
 const isReady = () => getTracks().some((track) => isLive(track) && !track.muted);
 
 /** Ouvre le micro, ou le réveille s'il est déjà ouvert. Échoue si la personne le refuse. */
 export async function openMicrophone() {
   allowRecording();
-  const recorder = getRecorder();
-  if (!recorder.ac || recorder.ac.state === "closed") {
+  if (!context || context.state === "closed") {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
-    recorder.ac = new AudioContext();
+    context = new AudioContext();
   }
   // Sans attendre : l'iPhone n'accepte cet appel que dans le geste de la personne.
-  const resumed = recorder.ac.resume().catch(() => {});
+  const resumed = context.resume().catch(() => {});
   if (!isReady() && getTracks().some(isLive)) await waitForUnmute();
-  if (!isReady()) await acquireMicrophone();
+  if (!isReady()) {
+    releaseMicrophone();
+    stream = await acquireStream();
+  }
   await resumed;
-  if (recorder.ac.state !== "running") await recorder.ac.resume().catch(() => {});
+  if (context.state !== "running") await context.resume().catch(() => {});
 
   setTracksEnabled(true);
-  if (streamId !== recorder.stream.id || !processor) connect(recorder);
-  return recorder.stream;
+  if (connectedId !== stream.id || !processor) connect();
+  return stream;
 }
 
 function allowRecording() {
@@ -68,10 +74,9 @@ function waitForUnmute() {
   });
 }
 
-function connect(recorder) {
-  disconnect(recorder);
-  const context = recorder.ac;
-  recorder.src = context.createMediaStreamSource(recorder.stream);
+function connect() {
+  disconnect();
+  source = context.createMediaStreamSource(stream);
   analyser = context.createAnalyser();
   analyser.fftSize = BLOCK_SIZE;
   processor = context.createScriptProcessor(BLOCK_SIZE, 1, 1);
@@ -82,12 +87,12 @@ function connect(recorder) {
   // Le traitement ne tourne que s'il est relié à la sortie : on l'y relie, volume à zéro.
   const silence = context.createGain();
   silence.gain.value = 0;
-  recorder.src.connect(analyser);
-  recorder.src.connect(processor);
+  source.connect(analyser);
+  source.connect(processor);
   processor.connect(silence);
   silence.connect(context.destination);
 
-  streamId = recorder.stream.id;
+  connectedId = stream.id;
   for (const track of getTracks()) track.addEventListener("ended", forgetMicrophoneSource);
 }
 
@@ -99,14 +104,14 @@ function notifyListener(listener, samples, sampleRate) {
   }
 }
 
-function disconnect(recorder) {
-  recorder.src?.disconnect();
+function disconnect() {
+  source?.disconnect();
   processor?.disconnect();
 }
 
 /** Le prochain usage refera les branchements. */
 export function forgetMicrophoneSource() {
-  streamId = null;
+  connectedId = null;
 }
 
 /** Éteint le micro sans le fermer, si plus personne ne s'en sert. */
@@ -117,19 +122,31 @@ function setTracksEnabled(isEnabled) {
   for (const track of getTracks()) track.enabled = isEnabled;
 }
 
-/** Ferme tout : flux, branchements et contexte audio. */
-export function resetMicrophone() {
-  const recorder = getRecorder();
-  releaseMicrophone();
-  disconnect(recorder);
-  processor = null;
-  forgetMicrophoneSource();
-  if (recorder.ac && recorder.ac.state !== "closed") recorder.ac.close().catch(() => {});
-  recorder.ac = null;
+/** Rend le micro à l'iPhone. */
+export function releaseMicrophone() {
+  source?.disconnect();
+  source = null;
+  for (const track of stream?.getTracks() ?? []) track.stop();
+  stream = null;
+}
+function closeContext() {
+  if (context && context.state !== "closed") context.close().catch(() => {});
+  context = null;
 }
 
-export const getMicrophoneState = () => getRecorder().ac?.state;
-export const getSampleRate = () => getRecorder().ac.sampleRate;
+/** Ferme tout : flux, branchements et contexte audio. */
+export function resetMicrophone() {
+  releaseMicrophone();
+  processor?.disconnect();
+  processor = null;
+  forgetMicrophoneSource();
+  closeContext();
+}
+
+export const hasMicrophoneStream = () => Boolean(stream);
+export const getMicrophoneContext = () => context;
+export const getMicrophoneState = () => context?.state;
+export const getSampleRate = () => context.sampleRate;
 export const getMicrophoneName = () => getTracks()[0]?.label || "";
 /** Remplit `samples` avec les derniers sons captés. */
 export const readMicrophone = (samples) => analyser.getFloatTimeDomainData(samples);
@@ -144,7 +161,11 @@ export function getMicrophoneLevel() {
 }
 
 document.addEventListener("visibilitychange", () => {
-  const context = getRecorder().ac;
-  if (document.visibilityState === "hidden" || !context) return;
-  if (context.state !== "running") context.resume().catch(() => {});
+  if (document.hidden) {
+    // L'iPhone garderait le micro ouvert, voyant orange allumé, derrière une autre appli.
+    releaseMicrophone();
+    closeContext();
+  } else if (context && context.state !== "running") {
+    context.resume().catch(() => {});
+  }
 });

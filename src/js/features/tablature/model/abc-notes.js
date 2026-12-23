@@ -1,5 +1,5 @@
 /** Notes d'une partition ABC : leur place dans le texte et leur hauteur. */
-import { readKeySignature } from "../../../shared/legacy-chords.js";
+import { readSignature } from "../../../shared/music/keys.js";
 
 const MIDDLE_C = 60;
 const NATURAL_PITCHES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -35,7 +35,7 @@ export function listNotes(abc) {
     .split("\n");
   const keyLine = lines.findIndex((line) => line.startsWith("K:"));
   if (keyLine < 0) return [];
-  const reader = createReader(readKeySignature(lines[keyLine].slice(2)));
+  const reader = createReader(readSignature(lines[keyLine].slice(2)));
   let start = 0;
   lines.forEach((line, index) => {
     if (index > keyLine && !NOT_MUSIC.test(line)) reader.readLine(line, start);
