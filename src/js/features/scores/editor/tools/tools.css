@@ -118,6 +118,17 @@
   opacity: 0.35;
 }
 
+/* Téléphone : le bouton suivant dépasse, on voit que la ligne glisse. */
+@media (max-width: 480px) {
+  .tools-line {
+    gap: 4px;
+  }
+  .tools-line button {
+    min-width: 38px;
+    padding: 2px 4px;
+  }
+}
+
 /* Panneaux */
 .tools-panels {
   max-height: 30vh;

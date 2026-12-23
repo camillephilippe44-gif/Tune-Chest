@@ -1,6 +1,61 @@
-<!-- Ligne qui glisse, toujours visible : durées, ajouts, liaisons. -->
+<!-- Ligne qui glisse, toujours visible : ajouter, supprimer, silences, durées, liaisons. -->
 <template id="note-line">
   <div class="tools-line" data-ref="noteLine">
+    <button
+      data-action="addNote"
+      data-need="element"
+      aria-label="Ajouter une note après"
+      title="Ajouter une note après"
+    >
+      <svg class="line-icon" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <ellipse
+          cx="10"
+          cy="17"
+          rx="4.6"
+          ry="3.3"
+          transform="rotate(-20 10 17)"
+          fill="currentColor"
+        />
+        <line x1="14.2" y1="16" x2="14.2" y2="4" />
+        <path d="M20 7v8M16 11h8" />
+      </svg>
+    </button>
+    <button
+      data-action="deleteSelection"
+      data-need="selection"
+      aria-label="Supprimer la sélection"
+      title="Supprimer la sélection"
+    >
+      <svg class="line-icon" width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
+        <path d="M8 4h15v14H8l-6-7z" />
+        <path d="M12 8l6 6M18 8l-6 6" />
+      </svg>
+    </button>
+    <span class="separator"></span>
+    <button
+      data-action="addRest"
+      data-need="element"
+      aria-label="Ajouter un silence après"
+      title="Ajouter un silence après"
+    >
+      <svg class="line-icon" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <path d="M9 4l4 5-4 4 4 5c-3-1-5 0-3 3" />
+        <path d="M20 7v8M16 11h8" />
+      </svg>
+    </button>
+    <button
+      data-action="toggleRest"
+      data-need="element"
+      aria-label="Note ⇄ silence"
+      title="Note ⇄ silence"
+    >
+      <svg class="line-icon" width="30" height="26" viewBox="0 0 30 26" aria-hidden="true">
+        <ellipse cx="7" cy="16" rx="4.2" ry="3" transform="rotate(-20 7 16)" fill="currentColor" />
+        <path d="M13 13h4M15 11l2 2-2 2" />
+        <path d="M22 5l3 4-3 3 3 4c-2-1-4 0-2 3" />
+      </svg>
+    </button>
+    <span class="separator"></span>
     <button data-action="setLength" data-value="1/1" aria-label="Ronde" title="Ronde">
       <svg class="line-icon" width="20" height="28" viewBox="0 0 20 28" aria-hidden="true">
         <ellipse cx="8" cy="21" rx="5.3" ry="3.8" transform="rotate(-20 8 21)" />
@@ -66,49 +121,6 @@
     </button>
     <button data-action="toggleTriplet" data-need="element" aria-label="Triplet" title="Triplet">
       <span class="glyph is-large">³</span>
-    </button>
-    <span class="separator"></span>
-    <button
-      data-action="addNote"
-      data-need="element"
-      aria-label="Ajouter une note après"
-      title="Ajouter une note après"
-    >
-      <svg class="line-icon" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-        <ellipse
-          cx="10"
-          cy="17"
-          rx="4.6"
-          ry="3.3"
-          transform="rotate(-20 10 17)"
-          fill="currentColor"
-        />
-        <line x1="14.2" y1="16" x2="14.2" y2="4" />
-        <path d="M20 7v8M16 11h8" />
-      </svg>
-    </button>
-    <button
-      data-action="addRest"
-      data-need="element"
-      aria-label="Ajouter un silence après"
-      title="Ajouter un silence après"
-    >
-      <svg class="line-icon" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-        <path d="M9 4l4 5-4 4 4 5c-3-1-5 0-3 3" />
-        <path d="M20 7v8M16 11h8" />
-      </svg>
-    </button>
-    <button
-      data-action="toggleRest"
-      data-need="element"
-      aria-label="Note ⇄ silence"
-      title="Note ⇄ silence"
-    >
-      <svg class="line-icon" width="30" height="26" viewBox="0 0 30 26" aria-hidden="true">
-        <ellipse cx="7" cy="16" rx="4.2" ry="3" transform="rotate(-20 7 16)" fill="currentColor" />
-        <path d="M13 13h4M15 11l2 2-2 2" />
-        <path d="M22 5l3 4-3 3 3 4c-2-1-4 0-2 3" />
-      </svg>
     </button>
     <span class="separator"></span>
     <button

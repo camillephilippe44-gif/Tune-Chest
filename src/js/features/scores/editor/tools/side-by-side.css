@@ -34,9 +34,6 @@
   html.wide .tools-line > * {
     margin-inline: 0;
   }
-  html.wide .tools-line .separator {
-    display: none;
-  }
   html.wide .score-editor.is-reduced .tools-panels,
   html.wide .score-editor.is-reduced .tools-tabs {
     display: revert;
@@ -88,11 +85,8 @@
   .tools-line {
     flex-wrap: wrap;
   }
-  .tools-line > * {
+  .tools-line > :is(:first-child, :last-child) {
     margin-inline: 0;
-  }
-  .tools-line .separator {
-    display: none;
   }
   .editor-score .editor-message {
     display: none;
