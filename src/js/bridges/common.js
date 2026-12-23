@@ -200,7 +200,6 @@ export const openMusicianRequests = () => app.openMusicianRequests();
 // Sauvegarde et export
 export const restoreFullBackup = (backup) => app.restoreFullBackup(backup);
 export const drawExportCard = () => app.drawExportCard();
-export const drawSubscriptionCard = () => app.drawSubscriptionCard();
 
 // Lecture audio
 export const playTunes = (abcList) => play({ scores: abcList });

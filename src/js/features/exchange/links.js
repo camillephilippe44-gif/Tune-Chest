@@ -1,27 +1,26 @@
-/** Liens « #tc=… » (morceaux) et « #abo=… » (répertoire de groupe), dans l'adresse ou un message. */
+/** Liens « #tc=… » (morceaux reçus), dans l'adresse ou un message. */
 import { openDialog } from "../../shared/dom.js";
 import { isInstalledApp } from "../../shared/device.js";
 import { decodeShareCode } from "../../bridges/sharing.js";
 import { notify } from "../../bridges/common.js";
 import { copyText } from "../../shared/share-text.js";
 import { countContent, isCatalogue, offerImport } from "./received.js";
-import { drawSubscriptionCard } from "./subscription-card.js";
-import { askToSubscribe } from "./subscription.js";
 import { render } from "./templates.js";
 
 const SHARE_LINK = /^#tc=(TCQ[01]:[\w-]+)/;
 const SHARE_CODE = /TCQ[01]:[\w-]+/;
-const SUBSCRIPTION = /#abo=(\S+)/;
+/** Ancien lien d'abonnement à un « répertoire de groupe », retiré dans la 6.10. */
+const FORMER_SUBSCRIPTION = /^#abo=/;
 
 /** À l'ouverture de l'appli par un lien. */
 export async function openAddressLink() {
   const { hash } = location;
   const code = SHARE_LINK.exec(hash)?.[1];
-  const address = SUBSCRIPTION.exec(hash)?.[1];
-  if (!code && !address) return;
+  const isFormerLink = FORMER_SUBSCRIPTION.test(hash);
+  if (!code && !isFormerLink) return;
   history.replaceState(null, "", location.pathname + location.search);
   if (code) await openShare(code);
-  else openSubscription(address);
+  else notify("Ce lien ne marche plus. Demande à ton ami de te partager ses morceaux avec 📤.");
 }
 
 async function openShare(code) {
@@ -38,8 +37,6 @@ export async function importFromText(text) {
     offerImport(await tryToDecode(code));
     return;
   }
-  const address = SUBSCRIPTION.exec(text)?.[1];
-  if (address && openSubscription(address)) return;
   const content = findCatalogue(String(text || ""));
   if (content) offerImport(content);
   else {
@@ -53,17 +50,6 @@ async function tryToDecode(code) {
   } catch (error) {
     console.warn("Lien abîmé", error);
     return null;
-  }
-}
-
-/** Rend `false` si l'adresse est illisible. */
-function openSubscription(encodedAddress) {
-  try {
-    askToSubscribe(decodeURIComponent(encodedAddress)).then(drawSubscriptionCard);
-    return true;
-  } catch (error) {
-    console.warn("Adresse abîmée", error);
-    return false;
   }
 }
 

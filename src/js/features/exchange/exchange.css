@@ -1,4 +1,4 @@
-/* Lien reçu, et répertoire de groupe */
+/* Lien reçu */
 
 .received-link {
   z-index: 90;
@@ -18,8 +18,4 @@
   border-radius: 14px;
   background: var(--bg);
   color: var(--fg);
-}
-
-.group-repertoire p span {
-  word-break: break-all;
 }

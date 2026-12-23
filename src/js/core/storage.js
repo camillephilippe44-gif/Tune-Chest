@@ -25,7 +25,6 @@ export const TC_KEYS = {
   sessioncat_hadacc: "un compte a déjà été ouvert sur cet appareil",
   sessioncat_inv: "invitation à créer un compte refusée (date)",
   sessioncat_bk: "date du dernier fichier de sauvegarde exporté",
-  sessioncat_abo: "abonnement à un catalogue partagé par lien",
   tc_welcome: "accueil déjà montré",
   tc_onl: "afficher les amis en ligne",
   tc_pushep: "abonnement aux notifications déjà envoyé au serveur",
