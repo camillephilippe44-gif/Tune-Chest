@@ -15,6 +15,7 @@ import { findNoteIndex, selectNote } from "./abc/score.js";
 import { createActions, readCopiedNotes } from "./actions.js";
 import { watchGestures } from "./gestures/index.js";
 import { centerNote } from "./gestures/line-scroll.js";
+import { removeEmptyBars } from "./operations/delete-bar.js";
 import { createNoteInput } from "./note-input.js";
 import { createPlayer, setUpTempo } from "./playback.js";
 import { createSession } from "./session.js";
@@ -82,7 +83,10 @@ export function openScoreEditor(tuneId, options = null) {
     onTouch: (element) => gestures.touch(element),
     onDraw() {
       const { notes, selection } = session.score;
-      showCheck(refs.check, session.score, goToNote);
+      showCheck(refs.check, session.score, {
+        onChoose: goToNote,
+        onClean: () => session.apply(removeEmptyBars(session.score)),
+      });
       if (session.isLine && selection) {
         centerNote(refs.paper, notes[findNoteIndex(notes, selection.start)]);
       }

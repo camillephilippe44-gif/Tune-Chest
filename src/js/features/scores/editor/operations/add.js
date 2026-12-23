@@ -10,6 +10,7 @@ import {
   replaceText,
   selectNote,
 } from "../abc/score.js";
+import { deleteBar } from "./delete-bar.js";
 import { getGroupLength, isBarFull, measureGroup, regroup } from "./grouping.js";
 
 const EIGHTH = 1 / 8;
@@ -107,19 +108,15 @@ function completeBar(score) {
 
 export function deleteSelection(score) {
   if (!score.selection) return null;
+  if (score.selection.isBar) return deleteBar(score);
   return score.selection.isRange ? deleteRange(score) : deleteNote(score);
 }
 
 function deleteRange(score) {
   const { abc, selection } = score;
   const count = listSelectedNotes(score).length;
-  let { end } = selection;
-  if (selection.isBar) {
-    const barLine = BAR_LINE.exec(abc.slice(end))?.[0] || "";
-    if (barLine.includes("|") && !barLine.includes(":")) end += barLine.length;
-  }
   return {
-    abc: replaceText(abc, selection.start, end, ""),
+    abc: replaceText(abc, selection.start, selection.end, ""),
     selection: null,
     message: `${count} notes supprimées.`,
   };

@@ -109,7 +109,7 @@ const getPartLetter = (index) =>
   String.fromCharCode(FIRST_LETTER + Math.min(LAST_LETTER_INDEX, index));
 
 /** Position qui suit l'en-tête. */
-function getHeadEnd(abc) {
+export function getHeadEnd(abc) {
   const key = KEY_FIELD.exec(abc);
   return key ? key.index + key[0].length + 1 : 0;
 }

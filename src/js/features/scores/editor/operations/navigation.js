@@ -80,7 +80,7 @@ export function selectBar(score) {
   const { start } = selectNote(score.notes[first]);
   return {
     selection: { start, end: score.notes[last].end, isRange: true, isBar: true },
-    message: "Mesure sélectionnée : 🗑 pour la supprimer.",
+    message: "Mesure sélectionnée : ⌫ pour la supprimer.",
   };
 }
 

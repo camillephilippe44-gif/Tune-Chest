@@ -94,10 +94,12 @@ export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw,
       session.isExtending = false;
       update(result);
     }
-    for (const followUp of result.followUps || []) {
-      const next = followUp(score);
+    const followUps = [...(result.followUps || [])];
+    while (followUps.length) {
+      const next = followUps.shift()(score);
       if (!next) continue;
       update(next);
+      followUps.push(...(next.followUps || []));
       if (next.message) message += ` ${next.message}`;
     }
     if (result.selectNotes) {

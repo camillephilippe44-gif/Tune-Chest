@@ -20,6 +20,7 @@ const { toggleTriplet } = await load("editor/operations/triplets");
 const { toggleSlur } = await load("editor/operations/slur");
 const { addAfterSelection, deleteSelection, insertNote } = await load("editor/operations/add");
 const bars = await load("editor/operations/bars");
+const { countEmptyBars, deleteBar, removeEmptyBars } = await load("editor/operations/delete-bar");
 const { copySelection, pasteNotes } = await load("editor/operations/clipboard");
 const { moveSelectionTo } = await load("editor/operations/move");
 const navigation = await load("editor/operations/navigation");
@@ -275,4 +276,48 @@ test("impression : détails, accords et espace entre les lignes au choix", async
     preparePrintedAbc(abc, "Moi", { hd: true, ch: true, sp: "n", ...options });
   assert.equal(print({}), 'X:1\n%%staffsep 45\nT:Kesh\nC:Moi\nR:jig\nK:G\n"G"GAB|');
   assert.equal(print({ hd: false, ch: false, sp: "a" }), "X:1\n%%staffsep 75\nT:Kesh\nK:G\nGAB|");
+});
+
+// « P:Z » : le lecteur de ces essais prendrait « P:B » pour une note.
+test("supprimer une mesure enlève aussi sa barre", () => {
+  const remove = (music, index) => getMusic(deleteBar(createScore(music, index)));
+  assert.equal(remove("AB|cd|ef|", 2), "AB| ef|");
+  assert.equal(remove("AB|cd|ef|]", 4), "AB|cd|]");
+  assert.equal(remove("A|Bc|de|", 0), "Bc|de|");
+  assert.equal(remove("|:AB|cd|ef:|", 0), "|: cd|ef:|");
+  assert.equal(remove("|:AB|cd|ef:|", 4), "|:AB|cd:|");
+  assert.equal(remove("AB|cd:|\nP:Z\n|:ef|ga:|", 4), "AB|cd:|\nP:Z\n|: ga:|");
+  assert.equal(remove("AB|cd:|\nP:Z\n|:ef|ga:|", 2), "AB:|\nP:Z\n|: ef|ga:|");
+  assert.equal(remove("AB|:cd:|ef|", 2), "AB|| ef|");
+  assert.equal(deleteBar(createScore("AB|", 0)).isWarning, true);
+});
+
+test("supprimer une des deux fins : l'autre perd son numéro, la reprise reste", () => {
+  const remove = (music, index) => getMusic(deleteBar(createScore(music, index)));
+  assert.equal(remove("|:AB|1cd:|2ef||", 2), "|:AB| ef:|");
+  assert.equal(remove("|:AB|1cd:|2ef||", 4), "|:AB| cd:|");
+  assert.equal(remove("|:AB|1cd:|2ef|]\n", 2), "|:AB| ef:|\n");
+  assert.equal(remove("|:AB|1cd:|2ef||\nP:Z\n|:ga:|", 4), "|:AB| cd:|\nP:Z\n|: ga:|");
+  assert.equal(remove("|:AB|1cd:|2ef|:ga:|", 2), "|:AB| ef:: ga:|");
+  // Une fin de deux mesures garde son numéro.
+  assert.equal(remove("|:AB|1cd|ef:|2ga||", 2), "|:AB|1 ef:|2ga||");
+  assert.equal(remove("|:AB|1cd|ef:|2ga||", 4), "|:AB|1cd:|2 ga||");
+  // La 2e fin est vide, tout au bout.
+  assert.equal(remove("|:AB|1cd:|2 ||", 2), "|:AB:|");
+  // Trois fins : les suivantes sont renumérotées.
+  assert.equal(remove("|:A|1B:|2c:|3d||", 1), "|:A|1 c:|2 d||");
+  assert.equal(remove("|:A|1B:|2c:|3d||", 2), "|:A|1B:|2 d||");
+  assert.equal(remove("|:A|1B:|2c:|3d||", 3), "|:A|1B:|2c:|");
+});
+
+test("mesures vides : trouvées, puis enlevées", () => {
+  const clean = (music) => getMusic(removeEmptyBars(createScore(music)));
+  assert.equal(countEmptyBars(createScore("AB|cd:|\n|:ef||\nP:Z\n|:ga|]")), 0);
+  assert.equal(countEmptyBars(createScore("AB|\n|1cd:|2ef||")), 0);
+  assert.equal(countEmptyBars(createScore("AB|1 :|2 ||")), 2);
+  assert.equal(clean("|:AB|1 :|2ef||"), "|:AB| ef:|");
+  assert.equal(clean("|:AB| :|2ef||"), "|:AB:|2 ef||");
+  assert.equal(clean("|:AB|1cd:|2 ||"), "|:AB| cd:|");
+  assert.equal(clean("AB| |cd|"), "AB| cd|");
+  assert.equal(removeEmptyBars(createScore("AB|cd|")), null);
 });

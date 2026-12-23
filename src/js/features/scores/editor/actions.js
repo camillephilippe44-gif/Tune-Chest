@@ -10,6 +10,7 @@ import { warn } from "./abc/score.js";
 import { addAfterSelection, deleteSelection } from "./operations/add.js";
 import { putBarLine, setField, toggleEnding, togglePart } from "./operations/bars.js";
 import { copySelection, pasteNotes } from "./operations/clipboard.js";
+import { deleteBar } from "./operations/delete-bar.js";
 import { toggleGrace } from "./operations/grace.js";
 import { toggleBeam } from "./operations/grouping.js";
 import { setLength, toggleDot, toggleRest, toggleSplit } from "./operations/lengths.js";
@@ -43,6 +44,7 @@ const OPERATIONS = {
   addNote: (score) => addAfterSelection(score),
   addRest: (score) => addAfterSelection(score, { isRestAdded: true }),
   deleteSelection,
+  deleteBar,
   putBarLine,
   toggleEnding: (score, number) => toggleEnding(score, Number(number)),
   togglePart,
@@ -81,10 +83,6 @@ export function createActions(session, refs, tools) {
       settings.length = value.split("/").map(Number);
       if (session.score.selection) session.apply(setLength(session.score, settings.length));
       else refresh();
-    },
-    deleteBar() {
-      operations.selectBar();
-      if (session.score.selection?.isBar) operations.deleteSelection();
     },
     setField: (field, value) => session.apply(setField(session.score, field, value)),
 
