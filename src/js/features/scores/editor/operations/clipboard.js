@@ -1,10 +1,12 @@
 /**
- * Copier et coller des notes. Copie : `{ s: texte ABC, n: nombre de notes, bar: mesure entière,
- * notes: [{ text, space: ce qui la sépare de la suivante }] }` ; `notes` manque dans une copie faite
- * avant la 6.10.1.
+ * Copier et coller des notes. Copie : `{ s: texte ABC, n: nombre de notes, bar: mesure entière, unit,
+ * notes: [{ text, space: ce qui la sépare de la suivante, length }] }`. `unit` manque dans une copie
+ * gardée d'une version avant la 6.10.1.
  */
-import { hasBarLine } from "../abc/notes.js";
+import { getUnit, scaleLength } from "../abc/lengths.js";
+import { readNote, writeNote } from "../abc/notes.js";
 import { findBar, getSelectedIndex, listSelectedNotes, replaceText, warn } from "../abc/score.js";
+import { pasteOver } from "./paste-over.js";
 
 const BAR_LINE = /^\s*(\|\]|::|:\||\|:|\|\||\[\||\|)/;
 
@@ -14,20 +16,25 @@ export function copySelection(score) {
   const text = selection ? abc.slice(selection.start, selection.end).trim() : "";
   if (!text) return null;
   const selected = listSelectedNotes(score);
-  const notes = selected.map(({ textStart, textEnd }, index) => ({
+  const notes = selected.map(({ textStart, textEnd, length }, index) => ({
     text: abc.slice(textStart, textEnd),
     space: abc.slice(textEnd, selected[index + 1]?.textStart ?? textEnd),
+    length,
   }));
-  return { s: text, n: selected.length, bar: Boolean(selection.isBar), notes };
+  return { s: text, n: selected.length, bar: Boolean(selection.isBar), unit: getUnit(abc), notes };
 }
 
 /** `place` : `replace` (à la place des notes), `after` (après la sélection) ou `end` (à la fin). */
-export function pasteNotes(score, copied, place) {
+export function pasteNotes(score, lastCopied, place) {
   const { abc, notes, selection } = score;
-  if (!copied?.s) return warn("Rien à coller : copie d’abord des notes (📋 Copier).");
+  if (!lastCopied?.s) return warn("Rien à coller : copie d’abord des notes (📋 Copier).");
   if (place !== "end" && !selection) return warn("Touche d’abord une note.");
   if (place !== "end" && !notes.length) return null;
-  if (place === "replace") return replaceNotes(score, copied);
+  const copied = lastCopied.unit ? adaptUnit(lastCopied, abc) : lastCopied;
+  if (place === "replace") {
+    if (copied.unit) return pasteOver(score, copied);
+    return createResult(abc, selection, ["", copied.s, ""], "à la place de la sélection.");
+  }
   const message = place === "end" ? "à la fin de la partition." : "après la sélection.";
   if (place === "end" || copied.bar || selection.isBar) {
     return pasteBars(score, copied.s, place, message);
@@ -40,37 +47,18 @@ export function pasteNotes(score, copied, place) {
   );
 }
 
-/**
- * Une seule note choisie : la copie prend sa place et celle des suivantes, autant qu'il y a de notes
- * copiées. Plusieurs notes choisies : exactement celles-là.
- */
-function replaceNotes(score, copied) {
-  const { abc, notes, selection } = score;
-  const selected = listSelectedNotes(score);
-  if (selection.isRange && selected.length !== copied.n) {
-    return createResult(abc, selection, ["", copied.s, ""], "à la place de la sélection.");
-  }
-  const first = getSelectedIndex(score);
-  const replaced = notes.slice(first, first + copied.n);
-  const { textStart: start } = replaced[0];
-  const { textEnd: end } = replaced[replaced.length - 1];
-  const text = copied.notes ? writeOver(abc, replaced, copied.notes) : copied.s;
-  return createResult(abc, { start, end }, ["", text, ""], writeReplacedCount(copied.n));
-}
-const writeReplacedCount = (count) =>
-  count > 1 ? `à la place de ${count} notes.` : "à la place de la note.";
-
-/** Les notes changent, les barres de mesure restent ; les notes en trop s'ajoutent à la fin. */
-function writeOver(abc, replaced, copiedNotes) {
-  return copiedNotes
-    .map(({ text, space }, index) => {
-      if (index === copiedNotes.length - 1) return text;
-      if (index >= replaced.length - 1) return text + space;
-      const current = abc.slice(replaced[index].textEnd, replaced[index + 1].textStart);
-      if (hasBarLine(current) || current.includes("\n")) return text + current;
-      return text + (hasBarLine(space) ? " " : space);
-    })
-    .join("");
+/** Récrit la copie quand elle vient d'une partition dont la durée de référence (`L:`) est autre. */
+function adaptUnit(copied, abc) {
+  const [numerator, denominator] = getUnit(abc);
+  const [copiedNumerator, copiedDenominator] = copied.unit;
+  const change = [copiedNumerator * denominator, copiedDenominator * numerator];
+  if (change[0] === change[1]) return copied;
+  const notes = copied.notes.map((copiedNote) => {
+    const note = readNote(copiedNote.text);
+    const text = note && writeNote({ ...note, length: scaleLength(note.length, ...change) });
+    return { ...copiedNote, text: text || copiedNote.text };
+  });
+  return { ...copied, notes, s: notes.map(({ text, space }) => text + space).join("") };
 }
 
 function createResult(abc, { start, end }, [before, text, after], message) {

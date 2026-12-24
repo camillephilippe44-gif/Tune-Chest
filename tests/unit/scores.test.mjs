@@ -244,7 +244,8 @@ test("copier et coller des notes ou une mesure entière", () => {
     s: "A",
     n: 1,
     bar: false,
-    notes: [{ text: "A", space: "" }],
+    unit: [1, 8],
+    notes: [{ text: "A", space: "", length: 1 / 8 }],
   });
   assert.equal(getMusic(pasteNotes(score, { s: "g", n: 1 }, "after")), "A gB|cd|");
   assert.equal(getMusic(pasteNotes(score, { s: "g", n: 1 }, "replace")), "gB|cd|");
@@ -344,19 +345,33 @@ test("notes copiées : leur place suit le texte qui change", () => {
   assert.equal(follow("AB cde fg cde", "AB fg cde"), null);
 });
 
-test("coller remplace autant de notes que la copie, sans toucher aux barres", () => {
+test("coller remplace la même durée, sans toucher aux barres", () => {
   const paste = (from, last, to, index) => {
     const copied = copySelection(select(createScore(from), 0, last));
     return getMusic(pasteNotes(createScore(to, index), copied, "replace"));
   };
   assert.equal(paste("ABcd", 3, "GGGG FFFF|EEEE", 4), "GGGG ABcd|EEEE");
   assert.equal(paste("ABcd", 3, "GGGG FFFF|EEEE", 6), "GGGG FFAB|cdEE");
+  // 4 croches à la place de 2 noires, 2 noires à la place de 4 croches.
+  assert.equal(paste("ABcd", 3, "G2 F2 E2 D2|", 1), "G2 ABcd D2|");
+  assert.equal(paste("A2 B2", 1, "GGGG FFFF|", 0), "A2 B2 FFFF|");
+  // La dernière note remplacée dépasse : elle est raccourcie.
+  assert.equal(paste("ABc", 2, "G2 F2 E2|", 0), "ABc F E2|");
+  assert.equal(paste("A", 0, "G4 E2|", 0), "A G3 E2|");
+  // Une note copiée traverse une barre : coupée et liée.
+  assert.equal(paste("A4", 0, "GGFF|EEDD|", 2), "GGA2-|A2DD|");
   assert.equal(paste("AB|cd", 3, "GG GG|EEEE", 0), "AB cd|EEEE");
-  assert.equal(paste("A2 B2", 1, "GGGG|", 1), "GA2 B2G|");
+  // Triolet : 3 notes à la place d'une noire.
+  assert.equal(paste("(3ABc", 2, "G2 F2|", 0), "(3ABc F2|");
   // La fin de la partition arrive avant la fin de la copie.
   assert.equal(paste("ABcd", 3, "GG|EE|", 2), "GG|ABcd|");
   // Plusieurs notes choisies : exactement celles-là.
   const chosen = select(createScore("GGGG|EE"), 0, 2);
   const copied = copySelection(select(createScore("AB"), 0, 1));
   assert.equal(getMusic(pasteNotes(chosen, copied, "replace")), "ABG|EE");
+  // Copie d'une partition écrite en doubles croches (L:1/16).
+  const other = createScore("A2B2", null, { head: "X:1\nL:1/16\nK:G\n" });
+  other.notes.forEach((note) => (note.length /= 2));
+  const inSixteenths = copySelection(select(other, 0, 1));
+  assert.equal(getMusic(pasteNotes(createScore("G2F2", 0), inSixteenths, "replace")), "ABF2");
 });
