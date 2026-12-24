@@ -139,6 +139,17 @@ def main():
         if r != '[true,true]': err.append(f"[gestes chansons] attendu une chanson créée, listée et affichée en grand ; obtenu {r}")
         else: print("  ✓ chansons : nouvelle chanson, titre, liste, paroles en grand")
 
+        etape[0] = "impression d'une chanson"
+        try:  # imprimée depuis une page à part : sur iPhone, un échange avec le serveur ferait attendre l'impression sans rien dire
+            page.evaluate("()=>{window.__imp=0;window.print=()=>{window.__imp++};const c=[...document.querySelectorAll('#v .rc,#v .card')].filter(e=>e.textContent.includes('Chanson du test')).pop();c.querySelector('[data-ref=more]').click()}"); page.wait_for_timeout(300)
+            page.evaluate("()=>[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Imprimer')).click()"); page.wait_for_timeout(400)
+            page.evaluate("()=>document.querySelector('.print-button').click()"); page.wait_for_timeout(600)
+            r = page.evaluate("()=>{const d=document.querySelector('.print-frame')?.contentDocument;return JSON.stringify([!!d?.querySelector('.song-paper .lyrics-word'),(d?.querySelector('style')?.textContent||'').includes('.song-paper'),window.__imp])}")
+            page.evaluate("()=>document.querySelector('.print-dialog [data-ref=close]').click()")
+        except Exception as e: r = "ERR " + str(e).splitlines()[0]
+        if r != '[true,true,0]': err.append(f"[impression] attendu les paroles et leur style dans une page à part, sans imprimer l'appli elle-même ; obtenu {r}")
+        else: print("  ✓ impression : chanson préparée dans une page à part")
+
         etape[0] = "gestes dans l'espace Groupe"
         try:
             page.evaluate("()=>{ReelMate.app.roles.setRole(ReelMate.app.getMyId(),{beta:1});ReelMate.app.activeTab='band';ReelMate.app.showCurrentScreen()}"); page.wait_for_timeout(300)

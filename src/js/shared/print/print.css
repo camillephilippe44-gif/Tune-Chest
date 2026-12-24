@@ -67,7 +67,16 @@
   }
 }
 
-/* Page imprimée : le reste de l'appli est caché */
+/* Page imprimée : préparée hors de l'écran, puis placée dans une page à part */
+.print-frame {
+  position: fixed;
+  top: 0;
+  left: -20000px;
+  width: 1000px;
+  height: 1000px;
+  border: 0;
+}
+
 .print-output {
   position: fixed;
   top: 0;
@@ -78,6 +87,12 @@
 }
 
 @media print {
+  /* Sans la marge réservée à l'encoche, qui pousserait le texte sur une deuxième feuille. */
+  html.is-printing {
+    padding: 0;
+    color-scheme: light;
+  }
+
   body.is-printing {
     min-height: 0;
     margin: 0;
@@ -86,12 +101,19 @@
     color: #000;
   }
 
-  body.is-printing > :not(.print-output) {
-    display: none !important;
-  }
-
+  /* Largeur gardée : une feuille plus étroite réduit la page entière, sans recouper les lignes. */
   body.is-printing .print-output {
     position: static;
-    width: auto;
+  }
+}
+
+/* iPhone et iPad : leurs marges, plus grandes, ne laissent pas assez de hauteur. Un peu de blanc sur
+   les côtés réduit la page entière, qui tient alors sur sa feuille. */
+@supports (-webkit-touch-callout: none) {
+  @media print {
+    body.is-printing .print-output {
+      box-sizing: content-box;
+      padding: 0 var(--iphone-margin);
+    }
   }
 }

@@ -130,7 +130,7 @@ JS = os.path.join(R, "src", "js")
 REECRITS = sorted(os.path.dirname(f) for f in glob.glob(os.path.join(JS, "features", "*", "index.js")))
 REECRITS += [os.path.join(JS, d) for d in ("bridges", "core", "services", "shared")]
 REGLES = {
-    ".js": [(r"</?[a-z][a-z0-9]*[\s>]", "HTML dans le JavaScript"), (r"\.style\b|cssText", "style dans le JavaScript"),
+    ".js": [(r"</?[a-z][a-z0-9]*[\s>]", "HTML dans le JavaScript"), (r"\.style\b|cssText\s*[+:]?=", "style dans le JavaScript"),
             (r"\.at\(|structuredClone|\.toSorted\(|\.findLast", "inconnu des anciens iPhone (voir js/shared/lists.js)")],
     ".html": [(r"\sstyle=|<style", "style dans le HTML"), (r"\son[a-z]+=|<script", "JavaScript dans le HTML")],
     ".css": [],
