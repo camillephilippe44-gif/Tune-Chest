@@ -42,7 +42,7 @@ export function createSelectionFrame(session) {
       session.apply({
         selection: selectRange(notes, first, last),
         message:
-          inside.length > 1 ? `${inside.length} notes sélectionnées : 🗑 pour les supprimer.` : "",
+          inside.length > 1 ? `${inside.length} notes sélectionnées : ⌫ pour les supprimer.` : "",
       });
       return true;
     },

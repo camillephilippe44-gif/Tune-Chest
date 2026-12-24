@@ -55,6 +55,15 @@ const OPERATIONS = {
   selectNone: () => ({ selection: null, message: "" }),
 };
 
+const describeCopy = ({ n: count }) =>
+  count > 1
+    ? `📋 ${count} notes copiées, en violet. Touche la première note à remplacer, puis Coller.`
+    : "📋 1 note copiée, en violet. Touche la première note à remplacer, puis Coller.";
+const describeCut = ({ n: count }) =>
+  count > 1
+    ? `✂️ ${count} notes coupées : touche une note, puis Coller ou Insérer.`
+    : "✂️ 1 note coupée : touche une note, puis Coller ou Insérer.";
+
 /** `tools` : `{ settings, refresh, say, togglePlay, showPanel, close, save }`. */
 export function createActions(session, refs, tools) {
   const { settings, refresh, say } = tools;
@@ -73,9 +82,6 @@ export function createActions(session, refs, tools) {
     navigator.clipboard?.writeText(copied.s).catch(() => {});
     return copied;
   }
-  const describeCopied = ({ n: count }, verb) =>
-    count > 1 ? `${count} notes ${verb}s` : `1 note ${verb}`;
-
   return {
     ...operations,
 
@@ -89,21 +95,27 @@ export function createActions(session, refs, tools) {
     copy() {
       const copied = copy();
       if (!copied) return;
+      session.isExtending = false;
+      session.markCopied(true);
       refresh();
-      say(`📋 ${describeCopied(copied, "copiée")}.`);
+      say(describeCopy(copied));
     },
     cut() {
       const copied = copy();
       if (!copied) return;
-      const message = `✂️ ${describeCopied(copied, "coupée")} : choisis où coller.`;
+      const message = describeCut(copied);
+      session.markCopied(false);
       const { score } = session;
       const selection = { ...score.selection, isRange: true };
       session.apply({ ...deleteSelection({ ...score, selection }), message });
     },
     paste(place) {
       const { score } = session;
-      const wanted = place || (score.selection ? "after" : "end");
-      session.apply(pasteNotes(score, settings.copied, wanted));
+      if (place === "replace" && session.copiedRange?.isNew) {
+        session.apply(warn("Touche d’abord la note où coller."));
+        return;
+      }
+      session.apply(pasteNotes(score, settings.copied, place));
     },
 
     toggleExtending() {

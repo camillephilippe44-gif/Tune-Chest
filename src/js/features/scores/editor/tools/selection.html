@@ -1,0 +1,125 @@
+<!-- Panneau « Sélection ». -->
+<template id="panel-selection">
+  <div class="selection-tools" data-panel="selection">
+    <!-- Les plus utilisés, dans l'ordre du geste : choisir, copier, toucher ailleurs, coller. -->
+    <div class="selection-top">
+      <button
+        class="is-main"
+        data-action="toggleExtending"
+        data-ref="extend"
+        title="Touche ensuite la dernière note : tout ce qui est entre les deux est sélectionné"
+      >
+        <svg class="line-icon" width="34" height="22" viewBox="0 0 34 22" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="31" height="19" rx="3" stroke-dasharray="3 2.5" />
+          <ellipse cx="8" cy="15" rx="2.6" ry="2" fill="currentColor" />
+          <path d="M10.4 15V7" />
+          <ellipse cx="17" cy="15" rx="2.6" ry="2" fill="currentColor" />
+          <path d="M19.4 15V7" />
+          <ellipse cx="26" cy="15" rx="2.6" ry="2" fill="currentColor" />
+          <path d="M28.4 15V7" />
+        </svg>
+        <span>Plusieurs</span>
+      </button>
+      <button class="is-main" data-action="copy" data-need="selection">
+        <svg class="line-icon" width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
+          <rect x="9" y="6.5" width="12" height="13" rx="2" />
+          <path d="M6 15.5a2 2 0 0 1-1.5-2V4.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 1.5" />
+        </svg>
+        <span>Copier</span>
+      </button>
+      <button
+        class="is-main"
+        data-action="paste"
+        data-value="replace"
+        data-need="selection"
+        title="Remplace la note touchée et les suivantes, autant que de notes copiées"
+      >
+        <svg class="line-icon" width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
+          <rect x="5" y="4" width="16" height="16" rx="2" />
+          <path d="M10 4V2.5h6V4M13 8v7M10 12l3 3 3-3" />
+        </svg>
+        <span>Coller</span>
+      </button>
+      <button
+        data-action="paste"
+        data-value="after"
+        data-need="selection"
+        title="Ajoute les notes copiées après la note touchée, sans rien effacer"
+      >
+        <svg class="line-icon" width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
+          <path d="M4 4v14M22 4v14M13 6v10M8 11h10" />
+        </svg>
+        <span>Insérer</span>
+      </button>
+      <button data-action="selectBar" title="Sélectionner toute la mesure">
+        <svg class="line-icon" width="30" height="22" viewBox="0 0 30 22" aria-hidden="true">
+          <path d="M3 3v16M27 3v16" />
+          <path d="M3 7h24M3 15h24" stroke-width="0.9" opacity="0.5" />
+          <ellipse cx="10" cy="15" rx="2.6" ry="2" fill="currentColor" />
+          <path d="M12.4 15V7" />
+          <ellipse cx="19" cy="13" rx="2.6" ry="2" fill="currentColor" />
+          <path d="M21.4 13V5" />
+        </svg>
+        <span>Mesure</span>
+      </button>
+    </div>
+    <div class="mut copied-notes" data-ref="copied"></div>
+    <div class="selection-groups">
+      <div class="selection-group">
+        <span class="mut">Choisir</span>
+        <button data-action="selectAll">
+          <svg class="line-icon" width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
+            <rect x="3" y="3" width="20" height="16" rx="2" stroke-dasharray="3 2.5" />
+            <path d="M8.5 11l3 3 6-6" />
+          </svg>
+          <span>Tout</span>
+        </button>
+        <button data-action="selectNone">
+          <svg class="line-icon" width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
+            <rect x="3" y="3" width="20" height="16" rx="2" stroke-dasharray="3 2.5" />
+            <path d="M10 8l6 6M16 8l-6 6" />
+          </svg>
+          <span>Aucune</span>
+        </button>
+      </div>
+      <div class="selection-group">
+        <span class="mut">Notes</span>
+        <button data-action="cut" data-need="selection">
+          <svg class="line-icon" width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
+            <circle cx="7" cy="5.5" r="2.5" />
+            <circle cx="7" cy="16.5" r="2.5" />
+            <path d="M9 7l12 9M9 15l12-9" />
+          </svg>
+          <span>Couper</span>
+        </button>
+        <button data-action="paste" data-value="end" title="Coller à la fin de la partition">
+          <svg class="line-icon" width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
+            <path d="M3 11h12M11 7l4 4-4 4M19 3v16" />
+            <path d="M23 3v16" stroke-width="3" />
+          </svg>
+          <span>Coller à la fin</span>
+        </button>
+      </div>
+      <div class="selection-group">
+        <span class="mut">Mesure</span>
+        <button data-action="checkBars" title="Vérifier les mesures">
+          <svg class="line-icon" width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
+            <path d="M4 18h18M6 18v-4M10 18v-6M14 18v-4M18 18v-6M22 18v-4" />
+          </svg>
+          <span>Vérifier</span>
+        </button>
+        <button
+          data-action="deleteBar"
+          data-need="selection"
+          title="Supprimer la mesure de la note sélectionnée"
+        >
+          <svg class="line-icon" width="28" height="22" viewBox="0 0 28 22" aria-hidden="true">
+            <rect x="2" y="4" width="16" height="14" rx="2" stroke-dasharray="3 2.5" />
+            <path d="M20 7l6 8M26 7l-6 8" />
+          </svg>
+          <span>Supprimer</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</template>

@@ -26,6 +26,7 @@ export function refreshToolbar(session, refs, settings) {
   refs.redo.disabled = !history.canRedo;
   refs.extend.classList.toggle("p", session.isExtending);
   refs.loop.classList.toggle("on", settings.isLooping);
+  refs.copied.classList.toggle("has-notes", Boolean(session.copiedRange));
   refs.copied.textContent = settings.copied
     ? `Copié : ${settings.copied.n} note(s)`
     : "Rien de copié pour l’instant.";

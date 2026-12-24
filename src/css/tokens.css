@@ -20,6 +20,8 @@
   --act: #9a420a;
   --soft: color-mix(in srgb, var(--ac) 11%, var(--card));
   --danger: #b3261e;
+  /* Notes copiées dans l’éditeur de partition (js/features/scores/editor/drawing.js) */
+  --copied: #9b1fb5;
   --ok: #1f7a43;
   accent-color: var(--ac);
   caret-color: var(--ac);
@@ -40,6 +42,7 @@
     --act: #f5a566;
     --soft: color-mix(in srgb, var(--ac) 17%, var(--card));
     --danger: #ff8a80;
+    --copied: #d98cec;
     --ok: #5fcf8c;
   }
 }
@@ -57,5 +60,6 @@
   --act: #f5a566;
   --soft: color-mix(in srgb, var(--ac) 17%, var(--card));
   --danger: #ff8a80;
+  --copied: #d98cec;
   --ok: #5fcf8c;
 }

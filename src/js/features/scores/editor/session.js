@@ -8,7 +8,8 @@
  * - `message`, `isWarning` : phrase montrée à la personne ; `isHeard` : jouer la note choisie.
  */
 import { stopPlayback } from "../../../bridges/common.js";
-import { drawScore, showNormal, showSelected } from "./drawing.js";
+import { followRange } from "./abc/copied-range.js";
+import { drawScore, showCopied, showNormal, showSelected } from "./drawing.js";
 import { createHistory } from "./history.js";
 import { findNoteIndex, listSelectedNotes, selectNote, selectRange } from "./abc/score.js";
 
@@ -24,6 +25,9 @@ export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw,
     isLine: false,
     /** Vrai quand la prochaine note touchée doit étendre la sélection. */
     isExtending: false,
+    /** Notes copiées dans cette partition ; `isNew` : rien d'autre n'a encore été choisi. */
+    copiedRange: null,
+    markCopied,
     apply,
     draw,
     hold,
@@ -38,6 +42,7 @@ export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw,
   }
   function restore(state) {
     if (!state) return;
+    followCopied(state.abc);
     Object.assign(score, state);
     say("");
     draw();
@@ -54,8 +59,30 @@ export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw,
     score.selection = adjustSelection();
     onDraw();
     // Après le contrôle des mesures, qui met en rouge : la note choisie reste bleue.
-    if (score.selection) listSelectedNotes(score).forEach(showSelected);
+    showColors();
     refresh();
+  }
+
+  /** Notes copiées en violet, notes choisies en bleu ; juste après la copie, tout est violet. */
+  function showColors() {
+    const { copiedRange } = session;
+    if (copiedRange) listCopiedNotes().forEach(showCopied);
+    if (score.selection && !copiedRange?.isNew) listSelectedNotes(score).forEach(showSelected);
+  }
+  /** Retient où sont les notes choisies, qui viennent d'être copiées ; `false` : les oublie. */
+  function markCopied(isCopied) {
+    const { start, end } = score.selection;
+    if (session.copiedRange) listCopiedNotes().forEach(showNormal);
+    session.copiedRange = isCopied ? { start, end, isNew: true } : null;
+    showColors();
+  }
+  function listCopiedNotes() {
+    return listSelectedNotes({ notes: score.notes, selection: session.copiedRange });
+  }
+  /** Le texte ou la sélection va changer : la couleur suit les notes copiées. */
+  function followCopied(changed) {
+    const range = followRange(session.copiedRange, score.abc, changed);
+    session.copiedRange = range && { ...range, isNew: false };
   }
 
   /** Cale la sélection sur les notes dessinées. */
@@ -76,7 +103,8 @@ export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw,
   function hold(note) {
     if (score.selection) listSelectedNotes(score).forEach(showNormal);
     score.selection = selectNote(note);
-    showSelected(note);
+    followCopied(score.abc);
+    showColors();
     refresh();
   }
 
@@ -111,6 +139,7 @@ export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw,
   }
 
   function update({ abc: changed = score.abc, selection = score.selection }) {
+    followCopied(changed);
     score.abc = changed;
     score.selection = selection;
     draw();

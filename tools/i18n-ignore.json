@@ -68,7 +68,7 @@
  "${getTunes().length} morceaux).",
  "${getTunes().length} morceaux, ${getSets().length} suites.",
  "${ignoredCount} morceau${ignoredCount > 1 ? \"x\" : \"\"} ignoré${plural} (sans partition ou à apprendre).",
- "${inside.length} notes sélectionnées : 🗑 pour les supprimer.",
+ "${inside.length} notes sélectionnées : ⌫ pour les supprimer.",
  "${inviter || \"?\"} t’invite à travailler avec lui/elle sur",
  "${items.length} ${kind.noun}${plural} trouvée${plural}",
  "${key} de ronde",

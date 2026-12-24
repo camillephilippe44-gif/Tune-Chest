@@ -115,7 +115,9 @@ def main():
         etape[0] = "gestes dans l'éditeur de partition"; c = ""
         try:
             page.evaluate("()=>{ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();const t=ReelMate.getCatalogue().tunes.find(x=>x.abc);window.__sc=[t.id,t.abc];ReelMate.app.openScoreEditor(t.id)}"); page.wait_for_timeout(600)
-            for b in ["Note suivante", "Bécarre", "Ronde", "couleurs", "Enregistrer"]:
+            for b in ["Note suivante", "Bécarre", "Ronde", "couleurs", "Copier", "Note suivante", "copie", "Enregistrer"]:
+                if b == "copie":  # notes copiées : en violet, pendant qu'une autre est choisie
+                    c += page.evaluate("()=>','+['#1e6fd9','#9b1fb5'].map(c=>!!document.querySelector(`.editor-paper [fill=\"${c}\"]`)).join()"); continue
                 if b == "couleurs":  # mesure fausse : en rouge, sauf la note choisie, en bleu
                     c = page.evaluate("()=>['#1e6fd9','#c0392b'].map(c=>!!document.querySelector(`.editor-paper [fill=\"${c}\"]`)).join()"); continue
                 page.evaluate("b=>[...document.querySelectorAll('.score-editor button')].find(x=>x.getAttribute('aria-label')===b||x.textContent.trim()===b).click()", b); page.wait_for_timeout(250)
@@ -124,7 +126,7 @@ def main():
             page.evaluate("()=>{const t=ReelMate.getCatalogue().tunes.find(x=>x.abc);ReelMate.app.openFullScore(t.id)}"); page.wait_for_timeout(600)
             r += " " + page.evaluate("()=>String(!!document.querySelector('.full-score svg'))"); page.evaluate("()=>document.querySelector('.full-score .xb').click()")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
-        if r != '[true,false] true' or c != 'true,true': err.append(f"[gestes partition] attendu une note changée puis enregistrée, et la partition plein écran dessinée ; note bleue et mesure rouge ; obtenu {r} {c}")
+        if r != '[true,false] true' or c != 'true,true,true,true': err.append(f"[gestes partition] attendu une note changée puis enregistrée, et la partition plein écran dessinée ; note bleue, mesure rouge et note copiée violette ; obtenu {r} {c}")
         else: print("  ✓ partitions : note choisie, changée, enregistrée ; plein écran dessiné")
 
         etape[0] = "gestes dans l'onglet Chansons"

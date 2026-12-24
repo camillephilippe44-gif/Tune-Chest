@@ -39,6 +39,7 @@
 @import "../js/features/scores/editor/window.css";
 @import "../js/features/scores/editor/tools/tools.css";
 @import "../js/features/scores/editor/tools/instruments.css";
+@import "../js/features/scores/editor/tools/selection.css";
 @import "../js/features/scores/editor/tools/side-by-side.css";
 @import "../js/features/scores/editor/gestures/gestures.css";
 @import "../js/features/scores/full-score/window.css";

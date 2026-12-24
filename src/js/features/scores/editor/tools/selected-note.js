@@ -10,7 +10,7 @@ export function describeSelectedNote(score) {
   if (selection.isRange) {
     const count = createElement("b", `${listSelectedNotes(score).length} notes sélectionnées`);
     const tags = selection.isBar ? [createTag("mesure")] : [];
-    return [count, " ", ...tags, " · 🗑 pour les supprimer"];
+    return [count, " ", ...tags, " · ⌫ pour les supprimer"];
   }
   const text = abc.slice(selection.start, selection.end);
   const note = readSelectedNote(score);

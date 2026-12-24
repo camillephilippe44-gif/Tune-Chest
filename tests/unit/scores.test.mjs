@@ -22,6 +22,7 @@ const { addAfterSelection, deleteSelection, insertNote } = await load("editor/op
 const bars = await load("editor/operations/bars");
 const { countEmptyBars, deleteBar, removeEmptyBars } = await load("editor/operations/delete-bar");
 const { copySelection, pasteNotes } = await load("editor/operations/clipboard");
+const { followRange } = await load("editor/abc/copied-range");
 const { moveSelectionTo } = await load("editor/operations/move");
 const navigation = await load("editor/operations/navigation");
 
@@ -239,7 +240,12 @@ test("barres, fins, parties, tonalité", () => {
 
 test("copier et coller des notes ou une mesure entière", () => {
   const score = createScore("AB|cd|", 0);
-  assert.deepEqual(copySelection(score), { s: "A", n: 1, bar: false });
+  assert.deepEqual(copySelection(score), {
+    s: "A",
+    n: 1,
+    bar: false,
+    notes: [{ text: "A", space: "" }],
+  });
   assert.equal(getMusic(pasteNotes(score, { s: "g", n: 1 }, "after")), "A gB|cd|");
   assert.equal(getMusic(pasteNotes(score, { s: "g", n: 1 }, "replace")), "gB|cd|");
   assert.equal(getMusic(pasteNotes(score, { s: "ga", n: 2, bar: true }, "after")), "AB| ga |cd|");
@@ -320,4 +326,37 @@ test("mesures vides : trouvées, puis enlevées", () => {
   assert.equal(clean("|:AB|1cd:|2 ||"), "|:AB| cd:|");
   assert.equal(clean("AB| |cd|"), "AB| cd|");
   assert.equal(removeEmptyBars(createScore("AB|cd|")), null);
+});
+
+test("notes copiées : leur place suit le texte qui change", () => {
+  const follow = (before, after) => {
+    const start = before.indexOf("cde");
+    const range = followRange({ start, end: start + 3 }, before, after);
+    return range && after.slice(range.start, range.end) + range.start;
+  };
+  assert.equal(follow("AB cde fg", "AB cde fgab"), "cde3");
+  assert.equal(follow("AB cde fg", "ABB cde fg"), "cde4");
+  assert.equal(follow("AB cde fg", "A cde fg"), "cde2");
+  assert.equal(follow("AB cde fg", "A cde g"), "cde2");
+  assert.equal(follow("AB cde fg", "AB cde cde fg"), "cde3");
+  assert.equal(follow("AB cde fg", "AB c^de fg"), null);
+  assert.equal(follow("AB cde fg", "AB fg"), null);
+  assert.equal(follow("AB cde fg cde", "AB fg cde"), null);
+});
+
+test("coller remplace autant de notes que la copie, sans toucher aux barres", () => {
+  const paste = (from, last, to, index) => {
+    const copied = copySelection(select(createScore(from), 0, last));
+    return getMusic(pasteNotes(createScore(to, index), copied, "replace"));
+  };
+  assert.equal(paste("ABcd", 3, "GGGG FFFF|EEEE", 4), "GGGG ABcd|EEEE");
+  assert.equal(paste("ABcd", 3, "GGGG FFFF|EEEE", 6), "GGGG FFAB|cdEE");
+  assert.equal(paste("AB|cd", 3, "GG GG|EEEE", 0), "AB cd|EEEE");
+  assert.equal(paste("A2 B2", 1, "GGGG|", 1), "GA2 B2G|");
+  // La fin de la partition arrive avant la fin de la copie.
+  assert.equal(paste("ABcd", 3, "GG|EE|", 2), "GG|ABcd|");
+  // Plusieurs notes choisies : exactement celles-là.
+  const chosen = select(createScore("GGGG|EE"), 0, 2);
+  const copied = copySelection(select(createScore("AB"), 0, 1));
+  assert.equal(getMusic(pasteNotes(chosen, copied, "replace")), "ABG|EE");
 });

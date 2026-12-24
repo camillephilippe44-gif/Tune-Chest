@@ -8,6 +8,7 @@ import { breakLines, getMusic, hasNotes, joinLines, toOriginalPosition } from ".
 
 const SELECTION_COLOR = "#1e6fd9";
 const ERROR_COLOR = "#c0392b";
+const COPIED_COLOR = "#9b1fb5";
 const EMPTY_BARS = "\nx8|x8|]";
 const PADDING = 6;
 
@@ -144,6 +145,7 @@ function colorNote({ shapes }, color) {
   }
 }
 export const showSelected = (note) => colorNote(note, SELECTION_COLOR);
+export const showCopied = (note) => colorNote(note, COPIED_COLOR);
 /** `note.isWrong` : note d'une mesure fausse, rouge tant qu'elle n'est pas choisie. */
 export function showWrong(note) {
   note.isWrong = true;

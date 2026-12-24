@@ -1,48 +1,4 @@
-<!-- Panneaux « Sélection » et « Mesures ». -->
-<template id="panel-selection">
-  <div class="tool-grid" data-panel="selection">
-    <button
-      data-action="selectBar"
-      title="Sélectionner toute la mesure"
-      aria-label="Sélectionner toute la mesure"
-    >
-      ▭ Mesure
-    </button>
-    <button
-      data-action="deleteBar"
-      data-need="selection"
-      title="Supprimer la mesure de la note sélectionnée"
-    >
-      Supprimer la mesure
-    </button>
-    <button data-action="checkBars">Vérifier les mesures</button>
-    <button
-      data-action="toggleExtending"
-      data-ref="extend"
-      title="Touche ensuite la dernière note : tout ce qui est entre les deux est sélectionné"
-      aria-label="Sélectionner plusieurs notes"
-    >
-      ↔ Plusieurs
-    </button>
-    <button data-action="selectAll" aria-label="Tout sélectionner">⬚ Tout</button>
-    <button data-action="selectNone" aria-label="Désélectionner">✕ Aucune</button>
-    <button data-action="copy" data-need="selection" aria-label="Copier">📋 Copier</button>
-    <button data-action="cut" data-need="selection" aria-label="Couper">✂️ Couper</button>
-    <button data-action="paste" aria-label="Coller après la sélection">📥 Coller après</button>
-    <button
-      data-action="paste"
-      data-value="replace"
-      data-need="selection"
-      aria-label="Remplacer la sélection par ce qui est copié"
-    >
-      ⇄ Remplacer
-    </button>
-    <button data-action="paste" data-value="end" aria-label="Coller à la fin de la partition">
-      ⤓ Coller à la fin
-    </button>
-    <div class="mut copied-notes" data-ref="copied"></div>
-  </div>
-</template>
+<!-- Panneau « Mesures ». -->
 <template id="panel-bars">
   <div data-panel="bars">
     <div class="tools-line">

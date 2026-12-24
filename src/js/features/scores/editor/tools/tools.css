@@ -90,8 +90,7 @@
   height: 24px;
   background: var(--bd);
 }
-.tools-line button,
-.tool-grid button {
+.tools-line button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -113,8 +112,7 @@
   background: var(--ac);
   color: var(--on);
 }
-.tools-line button:disabled,
-.tool-grid button:disabled {
+.tools-line button:disabled {
   opacity: 0.35;
 }
 
@@ -134,21 +132,8 @@
   max-height: 30vh;
   overflow: auto;
 }
-.tool-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
-  gap: 5px;
-}
 .tools-panels > [hidden] {
   display: none;
-}
-.tool-grid button {
-  min-width: 0;
-  font-size: var(--fs-m, 13.5px);
-}
-.tool-grid .copied-notes {
-  grid-column: 1 / -1;
-  font-size: var(--fs-s, 12.5px);
 }
 .tool-choices {
   display: flex;
