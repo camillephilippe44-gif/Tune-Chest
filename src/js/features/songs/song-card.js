@@ -11,7 +11,7 @@ import { openShareDialog } from "./share-dialog.js";
 import { hasGrid } from "./song-grid.js";
 import { openSongInfo } from "./song-info.js";
 import { render } from "./templates.js";
-import { SCORE, setShownPart } from "./view-settings.js";
+import { GRID, LYRICS, SCORE } from "./view-settings.js";
 import { openSongView } from "./view/song-view.js";
 
 /** `onChange` redessine l'écran qui contient la carte. */
@@ -22,19 +22,25 @@ export function createSongCard(song, onChange) {
   refs.details.textContent = describeSong({ ...song, auth: "" }) || "\u00a0";
   if (song.pub) refs.more.append(" 🌍");
   refs.actions.prepend(createSongButtons(song, onChange));
-  refs.open.addEventListener("click", () => openSongView(song));
-  refs.summary.addEventListener("click", () => openSongView(song));
+  refs.open.addEventListener("click", () => openSongView(song, { isFullScreen: true, onChange }));
+  refs.summary.addEventListener("click", () => openSongView(song, { onChange }));
   refs.more.addEventListener("click", () => openMenu(song, onChange));
   return content;
 }
 
-/** Boutons « Paroles » et « Grille », cochés quand il y en a. */
+/** Boutons « Paroles » et « Grille », cochés quand il y en a. Ils montrent, ou créent ce qui manque. */
 export function createSongButtons(song, onChange) {
   const { content, refs } = render("song-buttons");
   refs.lyrics.classList.toggle("is-filled", Boolean(song.ltx));
   refs.grid.classList.toggle("is-filled", hasGrid(song));
-  refs.lyrics.addEventListener("click", () => openLyricsEditor(song, onChange));
-  refs.grid.addEventListener("click", () => openSongGrid(song.id, !hasGrid(song), onChange));
+  refs.lyrics.addEventListener("click", () => {
+    if (song.ltx) openSongView(song, { part: LYRICS, onChange });
+    else openLyricsEditor(song, onChange);
+  });
+  refs.grid.addEventListener("click", () => {
+    if (hasGrid(song)) openSongView(song, { part: GRID, onChange });
+    else openSongGrid(song.id, true, onChange);
+  });
   return content;
 }
 
@@ -78,10 +84,7 @@ function openMenu(song, onChange) {
 
 /** Montre la partition de la chanson, ou l'écrit s'il n'y en a pas encore. */
 function openScore(song, onChange) {
-  const show = () => {
-    setShownPart(SCORE);
-    openSongView(song);
-  };
+  const show = () => openSongView(song, { part: SCORE, onChange });
   if (hasScore(song)) show();
   else {
     editSongScore(song, () => {

@@ -7,7 +7,7 @@ import { storeChordsInText } from "../lyrics-model.js";
 import { countChords } from "../song-text.js";
 import { render } from "../templates.js";
 import { getShift, toReal, transposeLyrics } from "../transposition.js";
-import { getCapo } from "../view-settings.js";
+import { getCapo, getCapoFret } from "../view-settings.js";
 import { closeChordPicker, openChordPicker } from "./chord-picker.js";
 import { bindFormatBar } from "./format-bar.js";
 import { readLyricsFile } from "./import-text.js";
@@ -92,7 +92,7 @@ export function openLyricsEditor(song, onClose = () => {}) {
   }
 
   function drawCapo() {
-    const hasCapoToShow = song.capo > 0 && countChords(doc.text) > 0;
+    const hasCapoToShow = getCapoFret(song) > 0 && countChords(doc.text) > 0;
     refs.capo.hidden = !area.isChoosingChords && !hasCapoToShow;
     if (refs.capo.hidden) return;
     refs.capo.replaceChildren(createCapoControls(song, redrawChords));

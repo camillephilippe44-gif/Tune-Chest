@@ -12,14 +12,17 @@ const HIDE_DELAY = 2500;
 const RESIZE_DELAY = 120;
 const GRID_SIZE = 20;
 
-/** Rend `{ isOpen, close }`. */
-export function openFullScreen(container, song, part) {
+/** `onClose` est appelée quand on le quitte. Rend `{ isOpen, close }`. */
+export function openFullScreen(container, song, part, onClose = () => {}) {
   const { refs } = render("song-full-screen");
   const { screen, page } = refs;
   if (part !== GRID) {
-    page.append(createLyrics(song, { shift: getShift(song), areChordsHidden: areChordsHidden() }));
+    page.append(
+      createLyrics(song, { shift: getShift(song), areChordsHidden: areChordsHidden(song) }),
+    );
   }
   if (part !== LYRICS) page.append(createSongGrid(song, GRID_SIZE) || "");
+  let isOpen = true;
   let hideTimer = null;
   let resizeTimer = null;
 
@@ -34,7 +37,7 @@ export function openFullScreen(container, song, part) {
   fit();
   showButton();
   document.fonts?.ready.then(() => screen.isConnected && fit());
-  return { isOpen: () => screen.isConnected, close };
+  return { isOpen: () => isOpen, close };
 
   function fit() {
     fitPage(screen, page);
@@ -53,8 +56,11 @@ export function openFullScreen(container, song, part) {
   }
 
   function close() {
+    if (!isOpen) return;
+    isOpen = false;
     screen.remove();
     removeEventListener("resize", fitLater);
+    onClose();
   }
 }
 

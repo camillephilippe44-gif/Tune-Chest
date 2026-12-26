@@ -154,3 +154,31 @@ test("partition : les paroles se répartissent sous chaque ligne de musique", as
   assert.deepEqual(separateLyrics("K:G\nGA|\nw: la la\n"), { abc: "K:G\nGA|\n", lyrics: "la la" });
   assert.equal(getFirstVerse("# Refrain\n[G]Hey [C]ho\n\nSuite"), "Hey ho");
 });
+
+test("chaque chanson garde ses réglages d'affichage, sans changer ceux des autres", async () => {
+  const settings = await import("../../src/js/features/songs/view-settings.js");
+  const [ballad, reel] = [{ id: "g1", capo: 2 }, { id: "g2" }];
+  const usualSize = settings.getTextSize(reel);
+  settings.setTextSize(ballad, 32);
+  settings.setShownPart(ballad, settings.LYRICS);
+  settings.toggleChords(ballad);
+  assert.equal(settings.getTextSize(ballad), 32);
+  assert.equal(settings.getShownPart(ballad), settings.LYRICS);
+  assert.equal(settings.areChordsHidden(ballad), true);
+  assert.equal(settings.getTextSize(reel), usualSize);
+  assert.equal(settings.getShownPart(reel), settings.BOTH);
+  assert.equal(settings.areChordsHidden(reel), false);
+});
+
+test("capo : la case choisie ici passe devant celle des infos, qui reste intacte", async () => {
+  const settings = await import("../../src/js/features/songs/view-settings.js");
+  const song = { id: "g3", capo: 2 };
+  assert.equal(settings.getCapo(song), 0);
+  settings.enableCapo(song, true);
+  assert.equal(settings.getCapo(song), 2);
+  settings.setOwnCapoFret(song, 5);
+  assert.equal(settings.getCapo(song), 5);
+  assert.equal(song.capo, 2);
+  settings.setOwnCapoFret(song, 0);
+  assert.equal(settings.getCapo(song), 2);
+});

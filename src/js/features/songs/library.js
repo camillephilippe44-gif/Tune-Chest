@@ -17,6 +17,7 @@ const copy = (value) => JSON.parse(JSON.stringify(value));
 /** Chansons d'autres musiciens, ouvertes en lecture. */
 const visitedSongs = {};
 
+export const isVisitedSong = (song) => visitedSongs[song.id] === song;
 export const isOwnSong = (song) => getSongs().includes(song);
 export const findBand = (song) => listBandsWithSongs().find(({ songs }) => songs?.includes(song));
 

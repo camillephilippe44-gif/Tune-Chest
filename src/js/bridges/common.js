@@ -99,7 +99,7 @@ export function goToSessionSpace() {
 
 // Chansons et setlists
 export const getSongs = () => getCollection("songs");
-export const openSong = (song) => app.openSongView(song);
+export const openSong = (song, options) => app.openSongView(song, options);
 export const getSetlists = () => getCollection("setlists");
 export const openSetlist = (index) => app.openSetlist(index);
 

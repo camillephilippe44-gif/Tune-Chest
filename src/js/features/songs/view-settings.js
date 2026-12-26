@@ -1,11 +1,15 @@
 /**
- * Réglages d'affichage des chansons, gardés sur l'appareil (`tc_sgfs`) : `fs` taille du texte,
- * `w` contenu affiché, `nc` accords cachés, `co` chansons au capo activé, `tr` transpositions.
+ * Réglages d'affichage des chansons, gardés sur l'appareil (`tc_sgfs`).
+ * - sg : ceux de chaque chanson (fs taille du texte, w contenu affiché, nc accords cachés) ; les
+ *   mêmes noms à la racine sont les réglages de départ ;
+ * - co : chansons au capo activé ; cf : cases choisies ici ; tr : transpositions.
  */
 import { readSetting, writeSetting } from "../../shared/storage.js";
 
 const STORAGE_KEY = "tc_sgfs";
 const DEFAULTS = { fs: 20, w: "b" };
+const SMALLEST_TEXT = 12;
+const LARGEST_TEXT = 48;
 const OCTAVE = 12;
 const LOWEST_TRANSPOSITION = -5;
 export const LYRICS = "p";
@@ -17,26 +21,30 @@ export const SCORE = "s";
 const settings = { ...DEFAULTS, ...readSetting(STORAGE_KEY, {}) };
 const save = () => writeSetting(STORAGE_KEY, settings);
 
-export const getTextSize = () => settings.fs;
-export function setTextSize(size) {
-  settings.fs = Math.max(12, Math.min(48, size));
+/** Réglage propre à la chanson ou, tant qu'elle n'en a pas, celui de départ. */
+const getOwn = (song, name) => settings.sg?.[song.id]?.[name] ?? settings[name];
+function setOwn(song, name, value) {
+  settings.sg = { ...settings.sg, [song.id]: { ...settings.sg?.[song.id], [name]: value } };
   save();
 }
 
-export const getShownPart = () => settings.w;
-export function setShownPart(part) {
-  settings.w = part;
-  save();
-}
+export const getTextSize = (song) => getOwn(song, "fs");
+export const setTextSize = (song, size) =>
+  setOwn(song, "fs", Math.max(SMALLEST_TEXT, Math.min(LARGEST_TEXT, size)));
 
-export const areChordsHidden = () => Boolean(settings.nc);
-export function toggleChords() {
-  settings.nc = settings.nc ? 0 : 1;
-  save();
-}
+export const getShownPart = (song) => getOwn(song, "w");
+export const setShownPart = (song, part) => setOwn(song, "w", part);
 
-/** Capo de la chanson s'il est activé, sinon 0. */
-export const getCapo = (song) => (settings.co?.[song.id] && song.capo > 0 ? Number(song.capo) : 0);
+export const areChordsHidden = (song) => Boolean(getOwn(song, "nc"));
+export const toggleChords = (song) => setOwn(song, "nc", areChordsHidden(song) ? 0 : 1);
+
+/** Case du capo : celle choisie ici, sinon celle des infos de la chanson. */
+export const getCapoFret = (song) => Number(settings.cf?.[song.id] || song.capo) || 0;
+/** Case gardée sur cet appareil seulement ; 0 revient à celle des infos. */
+export const setOwnCapoFret = (song, fret) => setForSong("cf", song, fret);
+
+/** Case du capo s'il est activé, sinon 0. */
+export const getCapo = (song) => (settings.co?.[song.id] ? getCapoFret(song) : 0);
 export function enableCapo(song, isEnabled) {
   setForSong("co", song, isEnabled ? 1 : 0);
 }

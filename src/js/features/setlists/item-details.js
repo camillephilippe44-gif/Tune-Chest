@@ -80,7 +80,9 @@ function createContexts(song) {
 
 function createSongActions(song, refresh) {
   const { content, refs } = render("song-actions");
-  refs.show.addEventListener("click", () => openSong(song));
+  refs.show.addEventListener("click", () =>
+    openSong(song, { isFullScreen: true, onChange: refresh }),
+  );
   refs.actions.append(createSongButtons(song, refresh));
   return content;
 }

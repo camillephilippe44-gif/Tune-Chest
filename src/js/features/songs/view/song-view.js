@@ -9,7 +9,8 @@ import {
 } from "../../../bridges/songs.js";
 import { describeLink, getLinkIcon } from "../../../shared/links.js";
 import { createChordControls } from "../chord-controls.js";
-import { describeSong, getLinks } from "../library.js";
+import { openLyricsEditor } from "../editor/lyrics-editor.js";
+import { describeSong, getLinks, isVisitedSong } from "../library.js";
 import { createLyrics } from "../lyrics-view.js";
 import { createSongScore, hasScore } from "../score/song-score.js";
 import { createSongGrid, hasGrid } from "../song-grid.js";
@@ -18,6 +19,7 @@ import { getShift } from "../transposition.js";
 import {
   areChordsHidden,
   BOTH,
+  getCapoFret,
   getShownPart,
   getTextSize,
   GRID,
@@ -35,7 +37,11 @@ const SIZE_STEP = 2;
 const GRID_RATIO = 0.85;
 let closeCurrent = () => {};
 
-export function openSongView(song) {
+/**
+ * `part` : partie demandée ; sinon, celle gardée pour cette chanson. `isFullScreen` : directement en
+ * plein écran, et le quitter ferme la chanson. `onChange` : après une modification.
+ */
+export function openSongView(song, { part: askedPart, isFullScreen, onChange = () => {} } = {}) {
   if (!song) return;
   stopPlayback();
   closeCurrent();
@@ -45,38 +51,37 @@ export function openSongView(song) {
   view.className = "overlay song-view";
   const annotations = createAnnotations(view, song, drawLyrics);
   let fullScreen = null;
+  let part = getPart(song, askedPart || getShownPart(song));
   let refs = {};
 
   document.addEventListener("keydown", closeOnEscape);
   document.body.append(view);
   closeCurrent = close;
   draw();
+  if (isFullScreen && canFillScreen(song)) showFullScreen(close);
   keepScreenOn();
 
   function draw() {
     const scrollTop = refs.body?.scrollTop || 0;
     const { content, refs: newRefs } = render("song-view");
     refs = newRefs;
-    const part = getPart(song);
-    drawHeader(part);
-    drawPage(part);
+    part = getPart(song, part);
+    drawHeader();
+    drawPage();
     view.replaceChildren(content);
     refs.body.scrollTop = scrollTop;
     annotations.attach(refs.body, refs.annotate.isConnected ? refs.annotate : null);
     enablePinchZoom(refs.body);
   }
 
-  function drawHeader(part) {
+  function drawHeader() {
     refs.title.textContent = song.title;
     refs.close.addEventListener("click", close);
     refs.smaller.addEventListener("click", () => resize(-SIZE_STEP));
     refs.larger.addEventListener("click", () => resize(SIZE_STEP));
-    refs.fullScreen.addEventListener("click", () => {
-      annotations.stop();
-      fullScreen = openFullScreen(view, song, getFullScreenPart(song));
-    });
-    if (!song.ltx || part === GRID || part === SCORE) refs.annotate.remove();
-    if (part === SCORE) refs.fullScreen.remove();
+    refs.fullScreen.addEventListener("click", () => showFullScreen());
+    if (!canFillScreen(song) || part === SCORE) refs.fullScreen.remove();
+    drawEditButton();
     if (!song.ltx && !hasScore(song)) {
       refs.break.remove();
       refs.parts.remove();
@@ -89,27 +94,57 @@ export function openSongView(song) {
       button.classList.toggle("on", button.dataset.part === part);
       button.addEventListener("click", () => {
         stopPlayback();
-        setShownPart(button.dataset.part);
+        part = button.dataset.part;
+        setShownPart(song, part);
         draw();
       });
     }
   }
 
-  function drawPage(part) {
-    setCssVariables(refs.page, { "--song-text-size": `${getTextSize()}px` });
-    setTextOrRemove(refs.details, describeSong(song));
+  function drawPage() {
+    setCssVariables(refs.page, { "--song-text-size": `${getTextSize(song)}px` });
+    setTextOrRemove(refs.details, describeSong({ ...song, capo: getCapoFret(song) }));
     setTextOrRemove(refs.notes, song.notes);
     refs.attachments.replaceWith(createSongAttachments(song));
     drawLinks();
-    const controls = createChordControls(song, draw);
-    if (controls) refs.controls.replaceWith(controls);
-    else refs.controls.remove();
+    drawControls();
     if (part === SCORE) refs.score.append(createSongScore(song, draw));
     else refs.score.remove();
     if (part === GRID || part === SCORE) refs.lyrics.remove();
     else drawLyrics();
     if (part === LYRICS || part === SCORE) refs.gridPart.remove();
     else drawGrid();
+  }
+
+  /** Le crayon modifie ce qu'on lit : la grille si elle est seule, sinon les paroles. */
+  function drawEditButton() {
+    if (part === SCORE || isVisitedSong(song)) {
+      refs.edit.remove();
+      return;
+    }
+    const isGrid = part === GRID;
+    refs.edit.title = isGrid ? "Modifier la grille" : "Modifier les paroles";
+    refs.edit.ariaLabel = refs.edit.title;
+    refs.edit.addEventListener("click", isGrid ? editGrid : editLyrics);
+  }
+
+  function editLyrics() {
+    annotations.stop();
+    openLyricsEditor(song, redrawAll);
+  }
+  function editGrid() {
+    openSongGrid(song.id, true, redrawAll);
+  }
+  function redrawAll() {
+    onChange();
+    draw();
+  }
+
+  function drawControls() {
+    const controls = createChordControls(song, draw)?.firstElementChild;
+    if (controls) refs.controls.prepend(...controls.children);
+    if (!song.ltx || part === GRID || part === SCORE) refs.annotate.remove();
+    if (!refs.controls.children.length) refs.controls.remove();
   }
 
   function drawLinks() {
@@ -124,50 +159,58 @@ export function openSongView(song) {
   }
 
   function drawLyrics() {
-    const options = { shift: getShift(song), areChordsHidden: areChordsHidden() };
+    const options = { shift: getShift(song), areChordsHidden: areChordsHidden(song) };
     refs.lyrics.replaceChildren(createLyrics(song, options));
   }
 
   function drawGrid() {
     const isPresent = hasGrid(song);
     if (isPresent) {
-      refs.grid.append(createSongGrid(song, Math.round(getTextSize() * GRID_RATIO)) || "");
+      refs.grid.append(createSongGrid(song, Math.round(getTextSize(song) * GRID_RATIO)) || "");
       refs.noGrid.remove();
     }
     refs.editGrid.textContent = isPresent ? "✏️ Modifier la grille" : "＋ Créer la grille";
     refs.editGrid.classList.toggle("p", !isPresent);
-    refs.editGrid.addEventListener("click", () => openSongGrid(song.id, true, draw));
+    refs.editGrid.addEventListener("click", editGrid);
+    if (isVisitedSong(song)) refs.editGrid.remove();
   }
 
   function resize(step) {
-    setTextSize(getTextSize() + step);
+    setTextSize(song, getTextSize(song) + step);
     draw();
   }
 
+  function showFullScreen(onClose) {
+    annotations.stop();
+    fullScreen = openFullScreen(view, song, getFullScreenPart(song, part), onClose);
+  }
+
   function closeOnEscape({ key }) {
-    if (key !== "Escape" || document.querySelector(".free-window")) return;
+    if (key !== "Escape" || document.querySelector(".free-window, .lyrics-editor")) return;
     if (fullScreen?.isOpen()) fullScreen.close();
     else close();
   }
 
   function close() {
+    if (!view.isConnected) return;
+    view.remove();
     fullScreen?.close();
     stopPlayback();
     document.removeEventListener("keydown", closeOnEscape);
-    view.remove();
     closeCurrent = () => {};
   }
 }
 
 /** Partie montrée : seulement ce qui existe. */
-function getPart(song) {
-  const wanted = getShownPart();
+function getPart(song, wanted) {
   if (wanted === SCORE && hasScore(song)) return SCORE;
   if (!song.ltx) return hasGrid(song) || !hasScore(song) ? GRID : SCORE;
   return wanted === SCORE || (wanted === BOTH && !hasGrid(song)) ? LYRICS : wanted;
 }
 
-function getFullScreenPart(song) {
+const canFillScreen = (song) => Boolean(song.ltx || hasGrid(song));
+
+function getFullScreenPart(song, part) {
   if (!song.ltx) return GRID;
-  return hasGrid(song) && getShownPart() !== SCORE ? getShownPart() : LYRICS;
+  return hasGrid(song) && part !== SCORE ? part : LYRICS;
 }

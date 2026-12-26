@@ -2,6 +2,7 @@
 import { saveData, translate } from "../../bridges/common.js";
 import { createChordName } from "../../bridges/songs.js";
 import { transposeChord } from "../../shared/music/chord-names.js";
+import { isOwnSong } from "./library.js";
 import { hasGrid } from "./song-grid.js";
 import { hasChords } from "./song-text.js";
 import { render } from "./templates.js";
@@ -10,7 +11,9 @@ import {
   areChordsHidden,
   enableCapo,
   getCapo,
+  getCapoFret,
   getTransposition,
+  setOwnCapoFret,
   setTransposition,
   toggleChords,
 } from "./view-settings.js";
@@ -24,14 +27,14 @@ export function createChordControls(song, onChange) {
   if (!isWithChords && !isWithGrid) return null;
   const { content, refs } = render("chord-controls");
   if (isWithChords) {
-    refs.chords.classList.toggle("on", !areChordsHidden());
-    refs.chords.ariaPressed = String(!areChordsHidden());
+    refs.chords.classList.toggle("on", !areChordsHidden(song));
+    refs.chords.ariaPressed = String(!areChordsHidden(song));
     refs.chords.addEventListener("click", () => {
-      toggleChords();
+      toggleChords(song);
       onChange();
     });
   } else refs.chords.remove();
-  if (!areChordsHidden() || isWithGrid) {
+  if (!areChordsHidden(song) || isWithGrid) {
     refs.controls.append(createTransposition(song, onChange), createCapoControls(song, onChange));
   }
   return content;
@@ -65,15 +68,15 @@ function createTransposition(song, onChange) {
 
 /** Choix du capo ; une fois choisi, bouton pour l'activer et réglage de la case. */
 export function createCapoControls(song, onChange) {
-  if (!(song.capo > 0)) return createCapoChoice(song, onChange);
+  const fret = getCapoFret(song);
+  if (!fret) return createCapoChoice(song, onChange);
   const { content, refs } = render("capo");
   const capo = getCapo(song);
   const move = (step) => {
-    song.capo = Math.max(1, Math.min(HIGHEST_CAPO, Number(song.capo) + step));
-    saveData();
+    setCapoFret(song, Math.max(1, Math.min(HIGHEST_CAPO, fret + step)));
     onChange();
   };
-  refs.toggle.textContent = `Capo ${song.capo}`;
+  refs.toggle.textContent = `Capo ${fret}`;
   refs.toggle.classList.toggle("on", capo > 0);
   refs.toggle.ariaPressed = String(capo > 0);
   refs.toggle.addEventListener("click", () => {
@@ -92,15 +95,24 @@ export function createCapoControls(song, onChange) {
   return content;
 }
 
+/** Dans une chanson partagée (groupe, setlist), chacun garde sa case ; les infos ne changent pas. */
+function setCapoFret(song, fret) {
+  if (!isOwnSong(song)) {
+    setOwnCapoFret(song, fret);
+    return;
+  }
+  song.capo = fret;
+  saveData();
+}
+
 function createCapoChoice(song, onChange) {
   const { content, refs } = render("capo-choice");
   for (let fret = 1; fret <= HIGHEST_CAPO; fret++)
     refs.choice.add(new Option(`Capo ${fret}`, fret));
   refs.choice.addEventListener("change", () => {
     if (!Number(refs.choice.value)) return;
-    song.capo = Number(refs.choice.value);
+    setCapoFret(song, Number(refs.choice.value));
     enableCapo(song, true);
-    saveData();
     onChange();
   });
   return content;

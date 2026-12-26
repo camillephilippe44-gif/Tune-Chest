@@ -117,11 +117,11 @@ function createSongContent(item, redraw) {
   if (song.ltx) {
     const holder = document.createElement("div");
     holder.classList.toggle("live-fixed-width", liveSettings.isFixedWidth);
-    const options = { shift: getShift(song), areChordsHidden: areChordsHidden() };
+    const options = { shift: getShift(song), areChordsHidden: areChordsHidden(song) };
     holder.append(createLyrics(song, options));
     content.push(holder);
   } else if (!isWithGrid) content.push(createNoLyrics());
-  if (isWithGrid && !(areChordsHidden() && song.ltx)) {
+  if (isWithGrid && !(areChordsHidden(song) && song.ltx)) {
     const holder = document.createElement("div");
     holder.className = "live-grid";
     holder.append(createSongGrid(song, getGridSize()));
