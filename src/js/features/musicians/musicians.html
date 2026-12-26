@@ -30,11 +30,36 @@
       <select class="musicians-order" aria-label="Classement" data-ref="order"></select>
     </div>
     <div class="row musician-filters" data-ref="relations"></div>
+    <div data-ref="contributors"></div>
     <div id="mul" data-ref="list"><p class="mut">Chargement…</p></div>
   </div>
 </template>
 
 <template id="filter-button"><button class="musician-filter" data-ref="button"></button></template>
+
+<template id="contributors">
+  <section class="contributors">
+    <b>🏅 Meilleurs contributeurs</b>
+    <p class="mut">
+      Toi et tes amis : partitions corrigées avec l’éditeur et visibles dans le catalogue. Une
+      simple copie ne compte pas.
+    </p>
+    <div data-ref="list"></div>
+    <p class="mut" data-ref="empty">
+      Personne pour l’instant. Corrige une partition avec 🎼 Éditeur : tu seras en tête !
+    </p>
+  </section>
+</template>
+
+<template id="contributor">
+  <div class="contributor" data-ref="row">
+    <span class="contributor-medal" data-ref="medal"></span>
+    <b translate="no" data-ref="name"></b>
+    <span class="tag" data-ref="me">toi</span>
+    <span class="tag contributor-best" data-ref="best">Meilleur contributeur</span>
+    <span class="mut contributor-count" data-ref="count"></span>
+  </div>
+</template>
 
 <template id="heading"><div class="mut musicians-heading" data-ref="heading"></div></template>
 
@@ -49,6 +74,7 @@
       <span class="mut musician-detail" translate="no" data-ref="fullName"></span>
       &#32;
       <span class="tag" data-ref="me">toi</span>
+      <span class="tag contributor-best" data-ref="best">🏅 Meilleur contributeur</span>
       <div class="musician-detail musician-instruments" data-ref="instruments"></div>
       <div class="mut musician-detail" data-ref="catalogue"></div>
     </div>

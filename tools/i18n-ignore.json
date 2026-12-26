@@ -2,7 +2,7 @@
  " s’ouvre dans ReelMate.",
  "${ADMINS}?select=user_id,pseudo&session_id=eq.${sessionId}",
  "${ANSWERS}?select=user_id,pseudo,going&session_id=eq.${sessionId}&occ=eq.${day}",
- "${CATALOGUES}?select=user_id,pseudo,nt,ns,updated_at&order=pseudo",
+ "${CATALOGUES}?select=user_id,pseudo,nt,ns,updated_at,corrected:data->cor&order=pseudo",
  "${KINDS[kind].name} ajouté (petite note avant la note).",
  "${MEMBERS}?select=user_id,pseudo&pseudo=not.is.null&order=pseudo",
  "${MEMBERS}?select=user_id,pseudo&pseudo=not.is.null&order=pseudo&limit=${MUSICIAN_COUNT}",
@@ -788,5 +788,7 @@
  "${developed.length} partie${s} écrite${s} en entier : ${barCount} mesures ajoutées.",
  "Tu peux modifier la deuxième fois sans toucher à la première.",
  "Morceau ${piece + 1}",
- "Partition non transposée"
+ "Partition non transposée",
+ "${count} partition corrigée",
+ "${count} partitions corrigées"
 ]

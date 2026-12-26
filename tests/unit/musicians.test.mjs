@@ -140,3 +140,21 @@ test("infos d'un autre musicien : seulement ce qui est nouveau, sans rien efface
     ["diff"],
   );
 });
+
+test("contributeurs : du plus grand nombre au plus petit, à égalité le même rang", async () => {
+  const { rankContributors } = await import("../../src/js/features/musicians/contributors.js");
+  const musicians = [
+    { user_id: "a", corrected: 2 },
+    { user_id: "b", corrected: null },
+    { user_id: "c", corrected: 5 },
+    { user_id: "d", corrected: 5 },
+  ];
+  assert.deepEqual(
+    rankContributors(musicians).map(({ musician, rank }) => [musician.user_id, rank]),
+    [
+      ["c", 0],
+      ["d", 0],
+      ["a", 2],
+    ],
+  );
+});

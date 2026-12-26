@@ -106,3 +106,14 @@ test("catalogue visible : ni privé, ni brouillon, ni morceau à apprendre", () 
   assert.deepEqual(shown.sets, [{ name: "Montrée", ids: ["1"], cat: "reel", tr: undefined }]);
   assert.deepEqual(shown.songs, ["Montrée"]);
 });
+
+test("corrections : seule une partition vraiment modifiée compte, et seulement tant qu'on la garde", async () => {
+  const { correctScore, isCorrected } = await import("../../src/js/shared/music/corrections.js");
+  const tune = { abc: "X:1\nK:G\nGAB|" };
+  correctScore(tune, "X:1\nT:Autre titre\nK:G\nG A B|");
+  assert.equal(isCorrected(tune), false);
+  correctScore(tune, "X:1\nK:G\nGAc|");
+  assert.equal(isCorrected(tune), true);
+  assert.equal(isCorrected({ ...tune, abc: "X:1\nK:G\nGAB|" }), false);
+  assert.equal(isCorrected({ abc: tune.abc, cor: 1 }), false);
+});

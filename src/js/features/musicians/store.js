@@ -10,7 +10,9 @@ const MAX_MEMBERS = 2000;
 export async function fetchMusicians() {
   const members = `${MEMBERS}?select=user_id,pseudo&pseudo=not.is.null&order=pseudo`;
   const [catalogues, everyone] = await Promise.all([
-    requestServer(`${CATALOGUES}?select=user_id,pseudo,nt,ns,updated_at&order=pseudo`),
+    requestServer(
+      `${CATALOGUES}?select=user_id,pseudo,nt,ns,updated_at,corrected:data->cor&order=pseudo`,
+    ),
     requestServer(`${members}&limit=${MAX_MEMBERS}`).catch(() => []),
   ]);
   const musicians = new Map((catalogues || []).map((owner) => [owner.user_id, owner]));

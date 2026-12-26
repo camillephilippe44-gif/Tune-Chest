@@ -16,6 +16,7 @@ import {
 import { saveSongScore } from "../../../bridges/scores.js";
 import { stopTranscription } from "../../../bridges/search.js";
 import { parseTune, recomputeStats } from "../../../bridges/tune.js";
+import { correctScore } from "../../../shared/music/corrections.js";
 import { openScoreEditor } from "../editor/window.js";
 import html from "./draft.html";
 import { deleteDraft, readDraft } from "./storage.js";
@@ -56,7 +57,7 @@ function resumeCorrection({ tid: tuneId, abc }) {
     return;
   }
   const onSave = (corrected) => {
-    tune.abc = corrected;
+    correctScore(tune, corrected);
     recomputeStats(tune);
     saveData();
     redrawScreen();

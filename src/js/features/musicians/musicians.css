@@ -67,3 +67,35 @@
 #v:has(#azbar) #mul {
   padding-right: 18px;
 }
+
+/* Meilleurs contributeurs */
+.contributors {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  background: var(--soft);
+}
+.contributors p {
+  margin: 4px 0 6px;
+  font-size: var(--fs-s, 12.5px);
+}
+.contributor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 4px 0;
+}
+.contributor-medal {
+  min-width: 24px;
+}
+.contributor-count {
+  margin-left: auto;
+  font-size: var(--fs-s, 12.5px);
+}
+.contributor-best {
+  border-color: var(--ac);
+  color: var(--act);
+  font-weight: 700;
+}

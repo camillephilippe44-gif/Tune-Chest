@@ -1,4 +1,6 @@
 /** Ce que les autres musiciens voient d'un catalogue : ni brouillons, ni éléments privés. Calcul pur. */
+import { isCorrected } from "../../shared/music/corrections.js";
+
 const FORMAT_VERSION = 1;
 const MAX_HISTORY_LENGTH = 3000;
 const MAX_LINKS = 10;
@@ -13,6 +15,8 @@ export function buildPublicCatalogue(catalogue, tools) {
   const ids = new Set(shown.map(({ id }) => String(id)));
   return {
     v: FORMAT_VERSION,
+    // Nombre de partitions corrigées, pour les meilleurs contributeurs.
+    cor: shown.filter(isCorrected).length || undefined,
     tunes: shown.map((tune) => describeTune(tune, tools)),
     sets: sets
       .filter((set) => !set.priv && set.ids.some((id) => ids.has(String(id))))
@@ -31,6 +35,7 @@ function describeTune(tune, { getGrid, getOtherGrids }) {
   return {
     id: String(tune.id),
     fin: tune.fin ? 1 : undefined,
+    cor: isCorrected(tune) ? 1 : undefined,
     title: tune.title,
     ot: tune.ot || undefined,
     rhythm: tune.rhythm,

@@ -9,6 +9,7 @@ import {
 import { redrawTunes } from "../../../bridges/scores.js";
 import { deleteDraft, saveDraft } from "../draft/storage.js";
 import { isTablatureOnly, recomputeStats, toggleEditorAnnotation } from "../../../bridges/tune.js";
+import { correctScore } from "../../../shared/music/corrections.js";
 import { readSettingText } from "../../../shared/storage.js";
 import { hasNotes } from "./abc/lines.js";
 import { findNoteIndex, selectNote } from "./abc/score.js";
@@ -201,7 +202,7 @@ const describeDraft = (tuneId, { title }, options, abc) => ({
 });
 
 function saveTune(tune, abc) {
-  tune.abc = abc;
+  correctScore(tune, abc);
   recomputeStats(tune);
   saveData();
   redrawTunes();

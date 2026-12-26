@@ -24,6 +24,7 @@ import {
   loadFriends,
 } from "../../bridges/musicians.js";
 import { isBannedByAdmin } from "../../bridges/roles.js";
+import { createContributors, isBestContributor } from "./contributors.js";
 import { mountLetterBar } from "./letter-bar.js";
 import { createMusicianRow } from "./musician-row.js";
 import { buildSections, sortByPseudo } from "./sections.js";
@@ -76,10 +77,17 @@ export async function showList(openMusician) {
 
 function drawList(refs) {
   drawRelations(refs);
+  drawContributors(refs);
   const musicians = listMatching();
   if (musicians.length) refs.list.replaceChildren(...createSections(musicians));
   else refs.list.replaceChildren(createNote(explainEmptyList()));
   mountLetterBar(refs.list);
+}
+
+/** Le classement s'efface pendant une recherche. */
+function drawContributors({ contributors }) {
+  const isShown = areFriendsLoaded() && listState.relation !== "req" && !listState.search;
+  contributors.replaceChildren(isShown ? createContributors(listState.musicians) : "");
 }
 
 /** « Tous les musiciens », « Mes amis », « Demandes ». Rien si le serveur ne donne pas les amis. */
@@ -136,7 +144,11 @@ function createSections(musicians) {
     getFirstName: ({ user_id: userId }) => getFirstName(userId),
   });
   return sections.flatMap(({ title, letter, startsAll, musicians: members }) => {
-    const rows = members.map(createMusicianRow);
+    const rows = members.map((musician) =>
+      createMusicianRow(musician, {
+        isBest: isBestContributor(listState.musicians, musician.user_id),
+      }),
+    );
     return title ? [createHeading(title, letter, startsAll), ...rows] : rows;
   });
 }

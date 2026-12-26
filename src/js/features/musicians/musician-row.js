@@ -20,7 +20,7 @@ import { render } from "./templates.js";
 
 const AVATAR_SIZE = 44;
 
-export function createMusicianRow(musician) {
+export function createMusicianRow(musician, { isBest }) {
   const { row, ...refs } = render("musician").refs;
   const { user_id: userId, pseudo } = musician;
   const isMe = userId === getMyId();
@@ -35,6 +35,7 @@ export function createMusicianRow(musician) {
   if (!isAdministrator() || !isBannedByAdmin(userId)) refs.banned.remove();
   setTextOrRemove(refs.fullName, fullName && ` · ${fullName}`);
   if (!isMe) refs.me.remove();
+  if (!isBest) refs.best.remove();
   setTextOrRemove(refs.instruments, getInstruments(userId).join(", "));
   refs.catalogue.textContent = describeCatalogue(musician);
   refs.actions.append(createFriendButtons(userId));

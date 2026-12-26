@@ -2,7 +2,10 @@
 
 /** Liste des musiciens. */
 export const listState = {
-  /** `{ user_id, pseudo, nt, ns, updated_at }` : `nt` et `ns` sont vides sans catalogue visible. */
+  /**
+   * `{ user_id, pseudo, nt, ns, updated_at, corrected }` : `nt` et `ns` sont vides sans catalogue
+   * visible ; `corrected` : nombre de partitions corrigées.
+   */
   musicians: null,
   search: "",
   // Tous « all », mes amis « f », ou demandes reçues « req ».
