@@ -22,7 +22,7 @@ const { toggleSlur } = await load("editor/operations/slur");
 const { addAfterSelection, deleteSelection, insertNote } = await load("editor/operations/add");
 const bars = await load("editor/operations/bars");
 const { deletePart, renamePart, togglePart } = await load("editor/operations/parts");
-const { developEndings } = await load("editor/operations/develop-endings");
+const { describeUnrolling, unrollRepeats } = await load("editor/operations/unroll-repeats");
 const { hasPartInsideLine, readParts, startPartsOnNewLine } =
   await import("../../src/js/shared/abc/parts.js");
 const { countEmptyBars, deleteBar, removeEmptyBars } = await load("editor/operations/delete-bar");
@@ -311,19 +311,58 @@ test("poser, renommer et retirer une partie", () => {
   assert.match(getMusic(shared), /a8 :\|\nP:C\n\|:A8/);
 });
 
-test("1re et 2e fins écrites en entier", () => {
-  const develop = (music, index) => getMusic(developEndings(createScore(music, index)));
-  const simple = `|:${SEVEN}|1 a8:|2 b8||\n|:${SEVEN}|a8:|`;
-  const developed = develop(simple);
-  assert.equal(developed, `${SEVEN} | a8 |\n${SEVEN} | b8 ||\n|:${SEVEN}|a8:|`);
-  assert.deepEqual(listNames(simple), ["A9", "B8"]);
-  assert.deepEqual(listNames(developed), ["A8", "A'8", "B8"]);
+const unroll = (music, index) => getMusic(unrollRepeats(createScore(music, index)));
+
+test("dérouler les reprises : 1re et 2e fins", () => {
+  const simple = `|:${SEVEN}|1 a8:|2 b8||`;
+  assert.equal(unroll(simple), `${SEVEN} | a8 |\n${SEVEN} | b8 ||`);
+  assert.deepEqual(listNames(simple), ["A9"]);
+  assert.deepEqual(listNames(unroll(simple)), ["A8", "A'8"]);
   // La levée de la reprise complète la 1re fin.
-  assert.equal(develop(`|:d2|${SEVEN}|1 a6:|2 b6|]`), `d2|${SEVEN} | a6 d2|${SEVEN} | b6 |]`);
-  // Parties nommées par la personne : les suivantes se décalent.
+  assert.equal(unroll(`|:d2|${SEVEN}|1 a6:|2 b6|]`), `d2|${SEVEN} | a6 d2 |\n${SEVEN} | b6 |]`);
+  assert.equal(unrollRepeats(createScore(EIGHT)).isWarning, true);
+});
+
+/** Sept mesures d'une autre partie. */
+const DOWN = "g8|f8|e8|d8|c8|B8|A8";
+
+test("dérouler les reprises : barres de reprise simples", () => {
+  assert.equal(unroll(`|:${SEVEN}|a8:|`), `${SEVEN}|a8 |\n${SEVEN}|a8 |]`);
+  // Sans « |: » au début, on reprend depuis le début.
+  assert.equal(unroll(`${SEVEN}|a8:|`), `${SEVEN}|a8 |\n${SEVEN}|a8 |]`);
+  assert.equal(unroll(`|:d2|${SEVEN}|a6:|`), `d2|${SEVEN}|a6 d2 |\n${SEVEN}|a6 |]`);
+  const two = `|:${SEVEN}|a8::${DOWN}|b8:|`;
+  assert.deepEqual(listNames(unroll(two)), ["A8", "A'8", "B8", "B'8"]);
+  assert.doesNotMatch(unroll(two), /:/);
+  const mixed = `|:${SEVEN}|1 a8:|2 b8||\n|:${DOWN}|c8:|`;
+  assert.deepEqual(listNames(unroll(mixed)), ["A8", "A'8", "B8", "B'8"]);
+});
+
+test("dérouler seulement la partie choisie", () => {
+  const two = `|:${SEVEN}|a8:|\n|:${DOWN}|b8:|`;
+  assert.equal(unroll(two, 2), `${SEVEN}|a8 |\n${SEVEN}|a8 ||\n|:${DOWN}|b8:|`);
+  assert.equal(unroll(two, 10), `|:${SEVEN}|a8:|\n${DOWN}|b8 |\n${DOWN}|b8 |]`);
+  const shared = `|:${SEVEN}|a8::${DOWN}|b8:|`;
+  assert.deepEqual(listNames(unroll(shared, 2)), ["A8", "A'8", "B8"]);
+  assert.deepEqual(listNames(unroll(shared, 10)), ["A8", "B8", "B'8"]);
+  const range = createScore(two, 6);
+  const { end } = createScore(two, 9).selection;
+  range.selection = { ...range.selection, end, isRange: true };
+  assert.deepEqual(listNames(getMusic(unrollRepeats(range))), ["A8", "A'8", "B8", "B'8"]);
+  assert.equal(describeUnrolling(range), "seulement A, B");
+  assert.equal(describeUnrolling(createScore(two, 2)), "seulement A");
+  assert.equal(describeUnrolling(createScore(two)), "tout le morceau");
+  const plain = `${EIGHT}\n|:${DOWN}|b8:|`;
+  assert.equal(unrollRepeats(createScore(plain, 1)).isWarning, true);
+});
+
+test("dérouler : parties nommées par la personne, voix et paroles", () => {
   const named = `P:C\n|:${SEVEN}|1 a8:|2 b8||\nP:D\n|:${SEVEN}|a8:|`;
-  assert.deepEqual(listNames(develop(named)), ["C8", "C'8", "D8"]);
-  assert.equal(developEndings(createScore(EIGHT)).isWarning, true);
+  assert.deepEqual(listNames(unroll(named)), ["C8", "C'8", "D8", "D'8"]);
+  assert.deepEqual(listNames(unroll(named, 1)), ["C8", "C'8", "D8"]);
+  const inside = `P:A\n|:${EIGHT}\nP:B\n${SEVEN}|b8:|`;
+  assert.deepEqual(listNames(unroll(inside)), ["A8", "B8", "A'8", "B'8"]);
+  assert.equal(unrollRepeats(createScore(`|:${SEVEN}|a8:|\nw: la la`)).isWarning, true);
 });
 
 test("copier et coller des notes ou une mesure entière", () => {

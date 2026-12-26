@@ -145,6 +145,14 @@
   padding: 4px 14px;
   border-radius: 10px;
 }
+.unroll-text {
+  display: grid;
+  text-align: left;
+}
+.unroll-target {
+  color: var(--mut);
+  font-size: var(--fs-s, 12px);
+}
 .tool-choices {
   display: flex;
   justify-content: center;

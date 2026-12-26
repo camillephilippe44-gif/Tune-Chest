@@ -92,9 +92,19 @@
         <span class="glyph is-small">A·B</span>
       </button>
     </div>
-    <button class="wide-tool" data-action="developEndings">
-      <span class="glyph is-small">1. 2.</span>
-      <span>Écrire les deux fins en entier</span>
+    <button class="wide-tool" data-action="unrollRepeats">
+      <svg class="line-icon" width="54" height="24" viewBox="0 0 54 24" aria-hidden="true">
+        <circle cx="3" cy="9.5" r="1.6" fill="currentColor" />
+        <circle cx="3" cy="14.5" r="1.6" fill="currentColor" />
+        <line x1="8" y1="4" x2="8" y2="20" />
+        <line x1="13" y1="4" x2="13" y2="20" stroke-width="4" />
+        <path d="M20 12h9M26 8.5l3.5 3.5L26 15.5" fill="none" />
+        <path d="M36 8h16M36 16h16" fill="none" stroke-width="3" />
+      </svg>
+      <span class="unroll-text">
+        <span>Dérouler les reprises</span>
+        <small class="unroll-target" data-ref="unrollTarget"></small>
+      </span>
     </button>
     <div class="tool-choices">
       <label class="tool-choice">
