@@ -218,3 +218,18 @@
   padding: 2px 4px;
   font-size: 16px;
 }
+
+/* En-tête de la mesure choisie : le bouton « Supprimer » reste visible sur un téléphone */
+.free-window .free-bar-button {
+  font-size: 15px;
+  white-space: nowrap;
+}
+.free-window .free-key {
+  flex: 0 0 auto;
+  min-width: 62px;
+}
+@media (max-width: 480px) {
+  .free-key-name {
+    display: none;
+  }
+}

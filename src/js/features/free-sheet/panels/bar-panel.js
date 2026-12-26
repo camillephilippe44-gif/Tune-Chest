@@ -27,6 +27,8 @@ export function createBarPanel(editor) {
 
   fillKeys(refs.key, editor);
   refs.close.addEventListener("click", () => editor.select(null));
+  refs.insertBar.addEventListener("click", () => barActions.insertBar(editor));
+  refs.removeBar.addEventListener("click", () => barActions.removeBar(editor));
   for (const button of content.querySelectorAll("[data-step]")) {
     button.addEventListener("click", () => editor.goToBar(Number(button.dataset.step)));
   }

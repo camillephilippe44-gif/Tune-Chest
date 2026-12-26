@@ -40,5 +40,7 @@ export function noticePen() {
   const notice = ({ pointerType }) => {
     if (pointerType === "pen") rememberPen();
   };
+  // Le stylet de certains iPad s'annonce avant de toucher l'écran.
+  document.addEventListener("pointerover", notice, { capture: true });
   document.addEventListener("pointerdown", notice, { capture: true });
 }

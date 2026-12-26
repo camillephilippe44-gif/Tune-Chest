@@ -82,9 +82,9 @@ export function watchGestures(session, refs, { say, speaker }) {
         noteDrag.cancel();
         return;
       }
-      const [{ clientX, clientY }] = event.touches;
+      const [{ clientX, clientY, touchType }] = event.touches;
       const note = findNoteAt(session.score.notes, clientX, clientY);
-      if (note) noteDrag.start(note, clientX, clientY);
+      if (note) noteDrag.start(note, clientX, clientY, { isPen: touchType === "stylus" });
     },
     { passive: true },
   );

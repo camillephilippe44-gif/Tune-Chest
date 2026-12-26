@@ -40,12 +40,13 @@ export function createNoteDrag(session, { scroller, paper }, { say, speaker, hea
     cancel,
   };
 
-  function start(note, x, y) {
+  /** Le stylet est précis : il prend la note tout de suite. Le doigt attend, pour faire défiler. */
+  function start(note, x, y, { isPen = false } = {}) {
     const { abc, selection } = session.score;
     if (!isPlainNote(readNoteAt(abc, note))) return;
     const isSelected = selection && !selection.isRange && selection.start === note.textStart;
     press = { note, x, y, isHeld: false, isHorizontal: null, steps: 0 };
-    press.timer = setTimeout(hold, isSelected ? 0 : HOLD_DELAY);
+    press.timer = setTimeout(hold, isSelected || isPen ? 0 : HOLD_DELAY);
   }
 
   /** Abandonne l'appui s'il n'a pas encore pris la note. */

@@ -3,13 +3,30 @@
 <template id="bar-panel">
   <div class="tool-panel" data-ref="panel">
     <div class="tool-panel-header">
-      <span class="mut">Accords en</span>
+      <span class="mut free-key-name">Accords en</span>
       <select
+        class="free-key"
         aria-label="Accords de la tonalité"
         title="Tonalité des accords proposés (sans lien avec le morceau)"
         data-ref="key"
       ></select>
       <b></b>
+      <button
+        class="free-bar-button"
+        aria-label="Ajouter une mesure après celle-ci"
+        title="Ajouter une mesure après celle-ci"
+        data-ref="insertBar"
+      >
+        ＋ mes.
+      </button>
+      <button
+        class="free-bar-button free-danger"
+        aria-label="Supprimer cette mesure"
+        title="Supprimer cette mesure"
+        data-ref="removeBar"
+      >
+        🗑 mes.
+      </button>
       <button aria-label="Mesure précédente" title="Mesure précédente" data-step="-1">‹</button>
       <button aria-label="Mesure suivante" title="Mesure suivante" data-step="1">›</button>
       <button class="xb" aria-label="Fermer" data-ref="close">✕</button>
@@ -61,10 +78,6 @@
     </button>
     <button data-action="copyPreviousBar">📋 Copier la précédente</button>
     <button title="Effacer les accords (la mesure reste)" data-action="clearBar">⌫ Effacer</button>
-    <button title="Ajouter une mesure vide après celle-ci" data-action="insertBar">
-      ＋ Insérer
-    </button>
-    <button title="Enlever cette mesure du bloc" data-action="removeBar">✂︎ Enlever</button>
   </div>
 </template>
 

@@ -12,6 +12,7 @@ import {
   splitBar,
   writeChordName,
 } from "./bars.js";
+import { removeElement } from "./element-actions.js";
 import { listBars, MAX_BARS, setOffset } from "./elements.js";
 import { moveChord, moveChordTo } from "./timing.js";
 
@@ -162,9 +163,10 @@ export function insertBar(editor) {
   });
 }
 
+/** Supprime la mesure choisie ; le bloc aussi s'il n'en avait qu'une. */
 export function removeBar(editor) {
   if (editor.getSelectedElement().m.length < 2) {
-    clearBar(editor);
+    removeElement(editor);
     return;
   }
   changeBars(editor, (bars, index) => {

@@ -5,4 +5,12 @@ export const INK_COLORS = ["#c0392b", "#1f6feb", "#2a2118", "#2e9e44"];
 const PEN_SEEN = "penseen";
 
 export const isPenKnown = () => document.documentElement.classList.contains(PEN_SEEN);
-export const rememberPen = () => document.documentElement.classList.add(PEN_SEEN);
+export function rememberPen() {
+  if (isPenKnown()) return;
+  document.documentElement.classList.add(PEN_SEEN);
+  listeners.forEach((listener) => listener());
+}
+
+const listeners = [];
+/** `listener` est appelé au premier contact du stylet. */
+export const onPenSeen = (listener) => listeners.push(listener);

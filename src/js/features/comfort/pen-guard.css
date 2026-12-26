@@ -1,0 +1,4 @@
+/* Texte mis en forme, protégé du stylet tant qu'on ne l'a pas touché */
+.is-pen-guarded {
+  -webkit-user-modify: read-only !important;
+}
