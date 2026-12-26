@@ -29,7 +29,8 @@ export function mountHeader({ onSubTab, onAppName, onSessions, onCommunity, onTi
   getSpaceName().parentElement.addEventListener("click", ({ target }) => {
     if (!target.closest("button")) onAppName();
   });
-  getSessionsButton().addEventListener("click", onSessions);
+  // Juste après une publication, la page peut être l'ancienne, sans ce bouton.
+  getSessionsButton()?.addEventListener("click", onSessions);
   getCommunityButton().addEventListener("click", () => onCommunity(hasMessages));
   getTitle().addEventListener("click", ({ target }) => {
     const link = target.closest("[data-title-link]");
@@ -53,6 +54,7 @@ export function drawHeader(counts) {
 /** Raccourci vers « Sessions / concerts », dans l'espace Session seulement. */
 function drawSessionsButton(isSelected) {
   const button = getSessionsButton();
+  if (!button) return;
   button.hidden = getShownSpace() !== SESSION;
   button.classList.toggle("on", isSelected);
 }

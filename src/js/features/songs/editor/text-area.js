@@ -1,4 +1,6 @@
 /** Comportement de la zone d'écriture : frappe, sélection, collage, copie, raccourcis. */
+import { updateCssVariables } from "../../../shared/dom.js";
+import { fitLines } from "../fit-lines.js";
 import { getShift, toReal, toShown } from "../transposition.js";
 import {
   drawLines,
@@ -10,6 +12,7 @@ import {
   toTextPosition,
 } from "./editor-dom.js";
 
+const WRITING_SIZES = { smallest: 11, largest: 17 };
 const SHORTCUTS = ["b", "i", "u"];
 const NATIVE_FORMATS = { formatBold: "b", formatItalic: "i", formatUnderline: "u" };
 
@@ -35,10 +38,13 @@ export class TextArea {
       this.onChange();
     };
     document.addEventListener("selectionchange", this.followSelection);
+    this.fit = () => this.#fitLines();
+    addEventListener("resize", this.fit);
   }
 
   stop() {
     document.removeEventListener("selectionchange", this.followSelection);
+    removeEventListener("resize", this.fit);
   }
 
   get isFocused() {
@@ -47,6 +53,15 @@ export class TextArea {
 
   draw() {
     drawLines(this.element, this.doc, getShift(this.doc.song));
+    this.#fitLines();
+  }
+
+  /** Les lignes restent comme elles sont écrites : le texte rétrécit s'il le faut. */
+  #fitLines() {
+    fitLines(this.element, [...this.element.children], {
+      ...WRITING_SIZES,
+      setSize: (size) => updateCssVariables(this.element, { "--writing-size": `${size}px` }),
+    });
   }
 
   /** Redessine après un changement, en gardant la sélection si la zone est utilisée. */
@@ -127,6 +142,7 @@ export class TextArea {
     }
     this.doc.save();
     drawSongFormat(this.element, this.doc.song, this.doc.text);
+    this.#fitLines();
     this.onChange();
   }
 

@@ -1,7 +1,9 @@
 /** Fenêtre « Paroles / texte » : écrire les paroles, les mettre en forme, y poser les accords. */
+import { setCssVariables } from "../../../shared/dom.js";
 import { askText, confirmAction, notify, saveData, translate } from "../../../bridges/common.js";
 import { createCapoControls } from "../chord-controls.js";
 import { updateInSetlists } from "../library.js";
+import { fitLines, listFittedLines } from "../fit-lines.js";
 import { createLyrics } from "../lyrics-view.js";
 import { storeChordsInText } from "../lyrics-model.js";
 import { countChords } from "../song-text.js";
@@ -19,6 +21,7 @@ import { findWord } from "./word-chords.js";
 const PLACEHOLDER =
   "Colle ici les paroles. Accords : sur la ligne au-dessus des mots, ou dans le texte entre crochets," +
   " ex. [Am]Quand je [G]pars. Titre de partie : ## Refrain";
+const PREVIEW_SIZES = { smallest: 11, largest: 18 };
 let closeCurrent = () => {};
 
 export function openLyricsEditor(song, onClose = () => {}) {
@@ -58,6 +61,10 @@ export function openLyricsEditor(song, onClose = () => {}) {
   function drawPreview() {
     if (!refs.preview.hidden) {
       refs.preview.replaceChildren(createLyrics(song, { shift: getShift(song) }));
+      fitLines(refs.preview, listFittedLines(refs.preview), {
+        ...PREVIEW_SIZES,
+        setSize: (size) => setCssVariables(refs.preview, { "--preview-size": `${size}px` }),
+      });
     }
   }
 

@@ -206,6 +206,20 @@
   white-space: pre-wrap;
 }
 
+/* Mesure de la largeur des lignes (fit-lines.js) */
+.is-fitting-lines :is(.lyrics-line, .lyrics-chords, .lyrics-version-text),
+.lyrics-area.is-fitting-lines > div {
+  display: block;
+  width: max-content;
+  white-space: pre;
+}
+
+/* Ligne trop longue même en petit : sa suite est décalée, pour ne pas la prendre pour un autre vers */
+.has-long-lines .lyrics-line:not(.ly-al-c, .ly-al-r) {
+  padding-left: 1.2em;
+  text-indent: -1.2em;
+}
+
 .lyrics-gap {
   height: 0.7em;
 }

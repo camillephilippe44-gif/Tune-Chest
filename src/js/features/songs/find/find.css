@@ -55,6 +55,7 @@
   display: -webkit-box;
   overflow: hidden;
   margin-top: 4px;
+  font-size: var(--version-size, 16px);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
   line-height: 1.45;

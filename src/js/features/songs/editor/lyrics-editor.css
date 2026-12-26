@@ -32,7 +32,7 @@
 }
 
 .lyrics-preview {
-  font-size: 18px;
+  font-size: var(--preview-size, 18px);
 }
 
 .lyrics-chord-help {
@@ -66,7 +66,7 @@
   border-radius: 12px;
   outline: none;
   background: var(--card);
-  font-size: 17px;
+  font-size: var(--writing-size, 17px);
   line-height: calc(var(--lyrics-line-height, 1.35) + 0.15);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -79,15 +79,15 @@
 }
 
 .lyrics-area.ly-z-s {
-  font-size: 13.6px;
+  font-size: calc(var(--writing-size, 17px) * 0.8);
 }
 
 .lyrics-area.ly-z-l {
-  font-size: 21.25px;
+  font-size: calc(var(--writing-size, 17px) * 1.25);
 }
 
 .lyrics-area.ly-z-x {
-  font-size: 27.2px;
+  font-size: calc(var(--writing-size, 17px) * 1.6);
 }
 
 .lyrics-area.is-empty::before {

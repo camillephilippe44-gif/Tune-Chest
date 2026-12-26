@@ -92,6 +92,7 @@ async function readAppFile(request) {
     if (response.ok && !isSingleUse) keepCopy(request, response.clone());
     return response;
   } catch {
+    if (isSingleUse && request.mode !== "navigate") return Response.error();
     return (await findCopy(request)) || caches.match("index.html");
   }
 }

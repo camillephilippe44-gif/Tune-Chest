@@ -10,6 +10,8 @@ const STORAGE_KEY = "tc_sgfs";
 const DEFAULTS = { fs: 20, w: "b" };
 const SMALLEST_TEXT = 12;
 const LARGEST_TEXT = 48;
+/** Sans choix de la personne, un texte court ne devient pas plus grand que ça. */
+const LARGEST_AUTOMATIC_TEXT = 34;
 const OCTAVE = 12;
 const LOWEST_TRANSPOSITION = -5;
 export const LYRICS = "p";
@@ -28,7 +30,12 @@ function setOwn(song, name, value) {
   save();
 }
 
+export const LYRICS_SIZES = { smallest: SMALLEST_TEXT, largest: LARGEST_TEXT };
+/** Taille d'une grille seule. */
 export const getTextSize = (song) => getOwn(song, "fs");
+/** Taille des paroles : celle choisie pour la chanson, sans couper de ligne (`fitted`). */
+export const getLyricsSize = (song, fitted) =>
+  Math.min(settings.sg?.[song.id]?.fs || LARGEST_AUTOMATIC_TEXT, fitted);
 export const setTextSize = (song, size) =>
   setOwn(song, "fs", Math.max(SMALLEST_TEXT, Math.min(LARGEST_TEXT, size)));
 

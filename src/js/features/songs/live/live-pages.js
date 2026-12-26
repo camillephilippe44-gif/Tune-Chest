@@ -116,6 +116,7 @@ function createSongContent(item, redraw) {
   const content = [createChordControls(song, redraw) || ""];
   if (song.ltx) {
     const holder = document.createElement("div");
+    holder.className = "live-lyrics";
     holder.classList.toggle("live-fixed-width", liveSettings.isFixedWidth);
     const options = { shift: getShift(song), areChordsHidden: areChordsHidden(song) };
     holder.append(createLyrics(song, options));

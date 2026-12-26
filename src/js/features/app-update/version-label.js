@@ -6,6 +6,9 @@ const FIRST_NUMBERED = 93;
 
 const readNumber = (code) => parseInt(String(code).replace(/\D/g, ""), 10) || 0;
 
+/** Les codes montent à chaque publication. */
+export const isNewer = (code, installed) => readNumber(code) > readNumber(installed);
+
 /** `labels` : code → numéro affiché, pour les versions connues. */
 export function getVersionLabel(code, labels) {
   if (labels[code]) return labels[code];

@@ -1,11 +1,15 @@
 /** Mode Live : la setlist en grand, page par page, l'écran toujours allumé. */
 import { setCssVariables } from "../../../shared/dom.js";
+import { fitLines, listFittedLines } from "../fit-lines.js";
 import { render } from "../templates.js";
 import { createAutoScroll } from "./auto-scroll.js";
 import { createPage, listPages } from "./live-pages.js";
 import { changeLiveSettings, liveSettings } from "./live-settings.js";
 
 const SIZE_STEP = 2;
+const SMALLEST_LYRICS = 11;
+/** Les lettres de même largeur paraissent plus grandes. */
+const FIXED_WIDTH_RATIO = 0.82;
 let currentPage = 0;
 let closeCurrent = () => {};
 
@@ -33,6 +37,7 @@ export function openLive(setlist) {
   });
   refs.pages.addEventListener("scroll", showPosition);
   document.addEventListener("keydown", handleKey);
+  addEventListener("resize", fitLyrics);
   document.body.append(refs.live);
   closeCurrent = close;
   keepScreenOn().then((release) => {
@@ -53,8 +58,21 @@ export function openLive(setlist) {
         createPage(setlist, pages, index, { goToPage: scrollToPage, redraw: redrawInPlace }),
       ),
     );
+    fitLyrics();
     refs.pages.scrollLeft = page * refs.pages.clientWidth;
     showPosition();
+  }
+
+  /** Taille choisie, ou plus petite si une ligne ne tient pas : les lignes restent entières. */
+  function fitLyrics() {
+    const ratio = liveSettings.isFixedWidth ? FIXED_WIDTH_RATIO : 1;
+    for (const holder of refs.pages.querySelectorAll(".live-lyrics")) {
+      fitLines(holder, listFittedLines(holder), {
+        smallest: Math.min(SMALLEST_LYRICS, liveSettings.textSize * ratio),
+        largest: liveSettings.textSize * ratio,
+        setSize: (size) => setCssVariables(holder, { "--lyrics-size": `${size}px` }),
+      });
+    }
   }
 
   /** Un accord a changé : la page garde sa hauteur de défilement. */
@@ -99,6 +117,7 @@ export function openLive(setlist) {
   function close() {
     autoScroll.stop();
     document.removeEventListener("keydown", handleKey);
+    removeEventListener("resize", fitLyrics);
     releaseScreen();
     refs.live.remove();
     closeCurrent = () => {};

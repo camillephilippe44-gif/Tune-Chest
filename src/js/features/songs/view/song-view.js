@@ -11,6 +11,7 @@ import { describeLink, getLinkIcon } from "../../../shared/links.js";
 import { createChordControls } from "../chord-controls.js";
 import { openLyricsEditor } from "../editor/lyrics-editor.js";
 import { describeSong, getLinks, isVisitedSong } from "../library.js";
+import { fitLines, listFittedLines } from "../fit-lines.js";
 import { createLyrics } from "../lyrics-view.js";
 import { createSongScore, hasScore } from "../score/song-score.js";
 import { createSongGrid, hasGrid } from "../song-grid.js";
@@ -20,10 +21,12 @@ import {
   areChordsHidden,
   BOTH,
   getCapoFret,
+  getLyricsSize,
   getShownPart,
   getTextSize,
   GRID,
   LYRICS,
+  LYRICS_SIZES,
   SCORE,
   setShownPart,
   setTextSize,
@@ -53,22 +56,28 @@ export function openSongView(song, { part: askedPart, isFullScreen, onChange = (
   let fullScreen = null;
   let part = getPart(song, askedPart || getShownPart(song));
   let refs = {};
+  let textSize = 0;
+  /** Plus grande taille où aucune ligne des paroles n'est coupée. */
+  let fittedSize = LYRICS_SIZES.largest;
 
   document.addEventListener("keydown", closeOnEscape);
+  addEventListener("resize", fitText);
   document.body.append(view);
   closeCurrent = close;
   draw();
   if (isFullScreen && canFillScreen(song)) showFullScreen(close);
   keepScreenOn();
+  document.fonts?.ready.then(() => view.isConnected && fitText());
 
   function draw() {
     const scrollTop = refs.body?.scrollTop || 0;
     const { content, refs: newRefs } = render("song-view");
     refs = newRefs;
     part = getPart(song, part);
+    // D'abord à l'écran : la taille du texte se mesure sur place.
+    view.replaceChildren(content);
     drawHeader();
     drawPage();
-    view.replaceChildren(content);
     refs.body.scrollTop = scrollTop;
     annotations.attach(refs.body, refs.annotate.isConnected ? refs.annotate : null);
     enablePinchZoom(refs.body);
@@ -102,7 +111,6 @@ export function openSongView(song, { part: askedPart, isFullScreen, onChange = (
   }
 
   function drawPage() {
-    setCssVariables(refs.page, { "--song-text-size": `${getTextSize(song)}px` });
     setTextOrRemove(refs.details, describeSong({ ...song, capo: getCapoFret(song) }));
     setTextOrRemove(refs.notes, song.notes);
     refs.attachments.replaceWith(createSongAttachments(song));
@@ -112,6 +120,7 @@ export function openSongView(song, { part: askedPart, isFullScreen, onChange = (
     else refs.score.remove();
     if (part === GRID || part === SCORE) refs.lyrics.remove();
     else drawLyrics();
+    fitText();
     if (part === LYRICS || part === SCORE) refs.gridPart.remove();
     else drawGrid();
   }
@@ -163,10 +172,22 @@ export function openSongView(song, { part: askedPart, isFullScreen, onChange = (
     refs.lyrics.replaceChildren(createLyrics(song, options));
   }
 
+  /** Le plus grand possible, en gardant les lignes comme elles ont été écrites. */
+  function fitText() {
+    const setSize = (size) => setCssVariables(refs.page, { "--song-text-size": `${size}px` });
+    const lines = refs.lyrics.isConnected ? listFittedLines(refs.lyrics) : [];
+    fittedSize = lines.length
+      ? fitLines(refs.lyrics, lines, { ...LYRICS_SIZES, setSize })
+      : LYRICS_SIZES.largest;
+    textSize = lines.length ? getLyricsSize(song, fittedSize) : getTextSize(song);
+    setSize(textSize);
+    refs.larger.disabled = textSize >= fittedSize;
+  }
+
   function drawGrid() {
     const isPresent = hasGrid(song);
     if (isPresent) {
-      refs.grid.append(createSongGrid(song, Math.round(getTextSize(song) * GRID_RATIO)) || "");
+      refs.grid.append(createSongGrid(song, Math.round(textSize * GRID_RATIO)) || "");
       refs.noGrid.remove();
     }
     refs.editGrid.textContent = isPresent ? "✏️ Modifier la grille" : "＋ Créer la grille";
@@ -176,7 +197,9 @@ export function openSongView(song, { part: askedPart, isFullScreen, onChange = (
   }
 
   function resize(step) {
-    setTextSize(song, getTextSize(song) + step);
+    // Au maximum, elle suivra aussi un écran plus large (téléphone tourné).
+    const size = textSize + step;
+    setTextSize(song, size >= fittedSize ? LYRICS_SIZES.largest : size);
     draw();
   }
 
@@ -197,6 +220,7 @@ export function openSongView(song, { part: askedPart, isFullScreen, onChange = (
     fullScreen?.close();
     stopPlayback();
     document.removeEventListener("keydown", closeOnEscape);
+    removeEventListener("resize", fitText);
     closeCurrent = () => {};
   }
 }
