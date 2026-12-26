@@ -119,6 +119,8 @@ export const parseTune = (abc) => readTunes(abc, app.grids.readGridFromScore)[0]
 export const rememberSessionId = (tune) => {
   if (!tune.tsid) tune.tsid = app.databases.findSessionId(tune) || tune.tsid;
 };
+/** Numéro du morceau sur The Session, cherché dans la base ; `null` s'il est inconnu. */
+export const loadSessionId = (tune) => app.databases.loadSessionId(tune);
 export const recomputeStats = (tune) => Object.assign(tune, countPartsAndBars(tune.abc));
 /** Compte les suppressions voulues, pour que la synchro ne les prenne pas pour une perte. */
 export const declareDeletions = (count) => app.deviceSync.declareDeletions(count);

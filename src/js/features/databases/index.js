@@ -19,7 +19,7 @@ import {
 import { keepUpToDate } from "./the-session/auto-update.js";
 import { describeDownloadError, downloadJson } from "./the-session/files.js";
 import { getTunesUpdate, updateTunes } from "./the-session/update.js";
-import { findSessionId, loadTunes } from "./tunes.js";
+import { findSessionId, loadSessionId, loadTunes } from "./tunes.js";
 import { openSessionVersions } from "./versions/session-versions.js";
 import { openDatabaseWindow } from "./window.js";
 
@@ -31,6 +31,7 @@ provide({
     describeDownloadError,
     downloadJson,
     findSessionId,
+    loadSessionId,
     forgetOrigin,
     getSearchText,
     getTunesUpdate,

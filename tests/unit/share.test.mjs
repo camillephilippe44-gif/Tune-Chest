@@ -9,6 +9,7 @@ import {
 import { decodeShare, encodeShare } from "../../src/js/features/share/link-code.js";
 import { writeChord } from "../../src/js/features/share/musicxml/chords.js";
 import { describeDuration } from "../../src/js/features/share/musicxml/notes.js";
+import { writeSessionAbc } from "../../src/js/features/share/session-abc.js";
 import { writeMusicXml } from "../../src/js/features/share/musicxml/score.js";
 
 const grid = { m: [["D"]] };
@@ -82,4 +83,15 @@ test("une altération dure jusqu'à la fin de la mesure", () => {
   assert.equal(second.match(/<alter>1<\/alter>/g).length, 1);
   assert.match(xml, /<work-title>A &amp; B<\/work-title>/);
   assert.match(xml, /<fifths>1<\/fifths>/);
+});
+
+test("pour The Session, seules les notes restent", () => {
+  const abc = `X:1\nT:Essai\nM:6/8\nL:1/8\nK:G\nP:A\n|:"G"GAB "^vite"c2A|1 B3-B3:|2 {c}~B3 G3||\\\nw:la la\n% note\nK:D\nd2z|`;
+  assert.equal(writeSessionAbc(abc), "|:GAB c2A|1 B3-B3:|2 {c}~B3 G3||\n[K:D]\nd2z|");
+});
+
+test("pour The Session, les durées sont écrites en croches", () => {
+  const abc = "L:1/16\nK:D\n|:A2B2 (3ABc [Ad]4 ^c'/2>d|1 A8:|2 z3 [1 B|";
+  assert.equal(writeSessionAbc(abc), "|:AB (3A/B/c/ [Ad]2 ^c'/4>d/|1 A4:|2 z3/2 [1 B/|");
+  assert.equal(writeSessionAbc("L:1/4\nK:D\nA B/c/ d3/2e/|"), "A2 Bc d3e|");
 });

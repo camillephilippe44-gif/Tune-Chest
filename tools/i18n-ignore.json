@@ -238,6 +238,7 @@
  "Copie de secours non effacée",
  "Copie la liste, colle-la dans la conversation avec Claude :",
  "Copie la liste, colle-la dans la conversation avec Claude : il te fait le résumé et propose les corrections.",
+ "Base de The Session illisible",
  "Copie refusée",
  "Copie une suite d’un autre profil vers « ${getCurrentProfile()?.name || \"\"} ».",
  "Copies automatiques illisibles",

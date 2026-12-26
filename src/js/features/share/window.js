@@ -10,6 +10,7 @@ import { createShareLink, encodeShare } from "./link-code.js";
 import { exportMusicXml } from "./musicxml/export.js";
 import { createQrCode, createTooBigMessage, fitsInQrCode } from "./qr-code.js";
 import { render } from "./templates.js";
+import { fillSessionSection } from "./the-session.js";
 
 /** Au-delà, les messageries coupent le lien. */
 const MAX_LINK_LENGTH = 12000;
@@ -27,6 +28,8 @@ export function openShareWindow({ tunes, sets = [], label, setlist }) {
   refs.title.textContent = `📤 Partager : ${label}`;
   refs.content.textContent = describeContent({ tunes, sets, setlist });
   refs.musicXml.addEventListener("click", () => exportMusicXml(tunes, label));
+
+  fillSessionSection(refs, tunes);
 
   if (isSignedIn()) refs.signedOut.remove();
   else refs.signedIn.remove();

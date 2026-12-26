@@ -28,6 +28,18 @@
         <p class="mut">Pour MuseScore ou un autre logiciel de partition :</p>
         <button data-ref="musicXml">🎼 Exporter en MusicXML</button>
       </div>
+      <div class="share-other" data-ref="theSession">
+        <p class="mut">Ta version n’est pas encore sur The Session ?</p>
+        <button data-ref="theSessionButton">🎻 Copier et ouvrir The Session</button>
+        <p class="mut" hidden data-ref="theSessionSteps">
+          ✓ Notes copiées. Sur le site : connecte-toi, vérifie que c’est le bon morceau et que ta
+          version n’y est pas déjà, puis colle les notes dans une nouvelle version.
+        </p>
+        <p class="mut" hidden data-ref="theSessionError">Copie impossible.</p>
+        <a class="lnk" target="_blank" rel="noopener" hidden data-ref="theSessionLink">
+          Ouvrir The Session ↗
+        </a>
+      </div>
     </div>
   </div>
 </template>
