@@ -5,13 +5,14 @@ import { describeMusician } from "../../../bridges/messages.js";
 import { getRhythmColor, rankRhythm } from "../../../bridges/tune.js";
 import { importTunes } from "../importing/import-tunes.js";
 import { visit } from "../state.js";
-import { createNote, render } from "../templates.js";
+import { render } from "../templates.js";
 import { describeLevel } from "./filter-choices.js";
 import { fillFilterPanel, filters } from "./filter-panel.js";
 import { filterTunes, groupTunes, isSearching, sortTunes, UNKNOWN } from "./filters.js";
-import { findKnownTune, findOwnTune } from "./own-tunes.js";
+import { findOwnTune } from "./own-tunes.js";
 import { drawPreviews } from "./previews.js";
 import { drawSelectionBar, isSelecting, toggleSelecting } from "./selection.js";
+import { createEmptyList } from "./shared-buttons.js";
 import { createTuneCard } from "./tune-card.js";
 
 export function showTunes(container, context) {
@@ -39,8 +40,7 @@ export function showTunes(container, context) {
 }
 
 function createList(context) {
-  const { catalogue, ownTunes, musician } = context;
-  const isKnown = (tune) => Boolean(findKnownTune(ownTunes, tune));
+  const { catalogue, ownTunes, musician, isKnown, showAll } = context;
   /** Ce qu'on peut ajouter : une partition, et un titre qu'on n'a pas du tout. */
   const isAddable = (tune) => Boolean(tune.abc) && !findOwnTune(ownTunes, tune);
   const query = normalizeTitle(filters.query);
@@ -51,12 +51,11 @@ function createList(context) {
   );
   const content = document.createDocumentFragment();
   if (shown.length) {
-    const addable = catalogue.tunes.filter(isAddable);
-    content.append(createToolbar(shown.length, addable, context));
+    content.append(createToolbar(shown.length, shown.filter(isAddable), context));
     const groups = groupTunes(shown, filters.groupBy, { rankRhythm, describeLevel, isKnown });
     for (const group of groups) content.append(createGroup(group, context));
   } else {
-    content.append(createNote("Aucun morceau ne correspond."));
+    content.append(createEmptyList("Aucun morceau ne correspond.", showAll));
   }
   drawSelectionBar({
     musician,
@@ -72,7 +71,7 @@ function createToolbar(count, addable, { musician, drawList }) {
   refs.count.textContent = `${count} morceau${count > 1 ? "x" : ""}`;
   refs.importAll.textContent = `📥 Tout importer (${addable.length})`;
   refs.importAll.addEventListener("click", () => importAll(addable, musician));
-  if (!addable.length || isSelecting()) refs.importAll.remove();
+  if (addable.length < 2 || isSelecting()) refs.importAll.remove();
   refs.select.textContent = isSelecting() ? "✓ Terminer" : "☑ Sélectionner";
   refs.select.classList.toggle("on", isSelecting());
   refs.select.addEventListener("click", () => {

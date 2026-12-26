@@ -89,7 +89,9 @@ export const checkPublication = () => app.publicCatalogue.check();
 export const setPublication = (isPublic, profileId) => app.publicCatalogue.set(isPublic, profileId);
 /** Envoie le catalogue visible tout de suite, même s'il n'a pas changé. */
 export const sendPublication = () => app.publicCatalogue.publishNow();
-export const sendChangedPublication = () => app.publicCatalogue.publishChanges();
+/** N'envoie que ce qui a changé ; réessaie tout seul si le réseau a manqué. */
+export const sendChangedPublication = () => app.publicCatalogue.sendPlanned();
+export const publishSoon = () => app.publicCatalogue.publishSoon();
 export const schedulePublication = () => app.publicCatalogue.schedule();
 export const isPublicationPlanned = () => app.publicCatalogue.isPlanned();
 /** Dessine la liste des musiciens bloqués dans l'élément `#cblk` du panneau. */

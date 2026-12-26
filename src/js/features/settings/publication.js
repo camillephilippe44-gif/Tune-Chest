@@ -5,7 +5,7 @@ import {
   getAccount,
   isPublicationPlanned,
   loadPseudo,
-  schedulePublication,
+  publishSoon,
   sendChangedPublication,
   updateAccount,
 } from "../../bridges/account.js";
@@ -21,18 +21,20 @@ export function startPublication() {
   setTimeout(checkAtStart, START_DELAY_MS);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) publishBeforeLeaving();
+    // L'envoi fait en partant a pu être coupé par le téléphone.
+    else publishSoon();
   });
+  window.addEventListener("online", publishSoon);
   window.addEventListener("pagehide", publishBeforeLeaving);
 }
 
 function publishBeforeLeaving() {
-  if (!isPublicationPlanned()) return;
-  sendChangedPublication().catch((error) => console.warn("Catalogue non publié", error));
+  if (isPublicationPlanned()) sendChangedPublication();
 }
 
 async function checkAtStart() {
   const publication = await checkPublication();
-  if (publication) schedulePublication();
+  if (publication) publishSoon();
   else if (publication === null) await offerPublication();
 }
 

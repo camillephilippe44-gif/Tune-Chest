@@ -9,7 +9,7 @@ const SINGLE_REEL_BARS = 16;
 const OLD_CEILIDH_STYLE = "Kelly";
 const CEILIDH_STYLE = "Céilí";
 
-/** Change le catalogue sur place. Rend `{ mustSave, renamedReels }`. */
+/** Change le catalogue sur place. Rend `{ mustSave, renamedReels, publishedTunes }`. */
 export function upgradeCatalogue(catalogue) {
   catalogue.ctx = Array.isArray(catalogue.ctx) ? catalogue.ctx : DEFAULT_CONTEXTS;
   for (const name of LISTS) if (!Array.isArray(catalogue[name])) catalogue[name] = [];
@@ -19,8 +19,10 @@ export function upgradeCatalogue(catalogue) {
     readComposers(catalogue),
   ];
   const renamedReels = renameSingleReels(catalogue);
+  const publishedTunes = publishTunesOfSets(catalogue);
   moveCeilidhStyle(catalogue);
-  return { mustSave: steps.some(Boolean) || renamedReels > 0, renamedReels };
+  const mustSave = steps.some(Boolean) || renamedReels > 0 || publishedTunes > 0;
+  return { mustSave, renamedReels, publishedTunes };
 }
 
 /** Chaque étape n'est faite qu'une fois : `flag` en garde la trace dans le catalogue. */
@@ -56,6 +58,18 @@ function renameSingleReels(catalogue) {
     const isSingleReel = tune.rhythm === "reel" && Number(tune.bars) === SINGLE_REEL_BARS;
     if (isSingleReel) tune.rhythm = "single reel";
     return isSingleReel;
+  });
+}
+
+/** Anciennes suites visibles : leurs morceaux privés deviennent visibles, une seule fois. */
+function publishTunesOfSets(catalogue) {
+  const { sets = [] } = catalogue;
+  const shownSets = sets.filter(({ priv, draft }) => !priv && !draft);
+  const ids = new Set(shownSets.flatMap(({ ids: tuneIds }) => tuneIds.map(String)));
+  return runOnce(catalogue, "migPS", (tune) => {
+    const mustShow = Boolean(tune.priv) && ids.has(String(tune.id));
+    if (mustShow) delete tune.priv;
+    return mustShow;
   });
 }
 

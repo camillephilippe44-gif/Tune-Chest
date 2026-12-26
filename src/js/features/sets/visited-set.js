@@ -14,7 +14,8 @@ import { describeMissing } from "./visibility.js";
 
 /**
  * Ajoute la carte à `container`. `tunes` : les morceaux de son catalogue, vides s'ils y manquent.
- * `state` : `{ isOpen, fullScores }`, gardé pendant la visite. `isOwned(tune)` : je l'ai déjà.
+ * `state` : `{ isOpen, fullScores }`, gardé pendant la visite. `isOwned(tune)` : je l'ai déjà ;
+ * `isKnown` : j'ai déjà une suite avec les mêmes morceaux.
  */
 export function showVisitedSet(container, visited) {
   let current = createCard(visited, redraw);
@@ -35,7 +36,7 @@ function drawScores({ scoreDrawings }) {
 }
 
 function createCard(visited, redraw) {
-  const { set, tunes, state, isOwned, onImport } = visited;
+  const { set, tunes, state, isOwned, isKnown, onImport } = visited;
   const { card, ...refs } = render("set").refs;
   const found = tunes.filter(Boolean);
   const scoreDrawings = [];
@@ -55,8 +56,9 @@ function createCard(visited, redraw) {
     list.replaceWith(...tunes.map(showTune));
     card.append(details);
   }
-  const { row, button, missing } = render("visited-set-import").refs;
+  const { row, button, missing, known } = render("visited-set-import").refs;
   button.addEventListener("click", () => onImport(found));
+  if (!isKnown) known.remove();
   setTextOrRemove(missing, describeMissing(set.hid));
   card.append(missing, row);
   return { card, scoreDrawings };

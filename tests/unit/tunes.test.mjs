@@ -72,14 +72,47 @@ test("ancien catalogue : mis à niveau une seule fois", () => {
     ],
     sty: ["Kelly", "Breton"],
   };
-  assert.deepEqual(upgradeCatalogue(catalogue), { mustSave: true, renamedReels: 1 });
+  assert.deepEqual(upgradeCatalogue(catalogue), {
+    mustSave: true,
+    renamedReels: 1,
+    publishedTunes: 0,
+  });
   const [kesh, gavotte] = catalogue.tunes;
   assert.deepEqual([kesh.title, kesh.rhythm, kesh.comp], ["Kesh", "single reel", "Ed Reavy"]);
   assert.deepEqual([gavotte.rhythm, gavotte.sty, gavotte.kl], ["slow air", "Breton", true]);
   assert.deepEqual(catalogue.sty, ["Breton"]);
   kesh.title = "The Kesh";
-  assert.deepEqual(upgradeCatalogue(catalogue), { mustSave: false, renamedReels: 0 });
+  assert.deepEqual(upgradeCatalogue(catalogue), {
+    mustSave: false,
+    renamedReels: 0,
+    publishedTunes: 0,
+  });
   assert.equal(kesh.title, "The Kesh");
+});
+
+test("anciennes suites visibles : leurs morceaux privés se montrent, une seule fois", () => {
+  const catalogue = {
+    tunes: [1, 2, 3, 4].map((id) => ({ id, title: `Air ${id}`, priv: 1 })),
+    sets: [{ ids: ["1", 2] }, { ids: [3], priv: 1 }, { ids: [4], draft: 1 }],
+  };
+  assert.equal(upgradeCatalogue(catalogue).publishedTunes, 2);
+  assert.deepEqual(
+    catalogue.tunes.map(({ priv }) => priv),
+    [undefined, undefined, 1, 1],
+  );
+  catalogue.tunes[0].priv = 1;
+  assert.equal(upgradeCatalogue(catalogue).publishedTunes, 0);
+  assert.equal(catalogue.tunes[0].priv, 1);
+});
+
+test("visibilité : change si une suite se cache, pas si une partition est corrigée", async () => {
+  const { describeVisibility } = await import("../../src/js/shared/visible-tunes.js");
+  const catalogue = { tunes: [{ id: 1, abc: "X:1" }], sets: [{ name: "Suite", ids: [1] }] };
+  const before = describeVisibility(catalogue);
+  catalogue.tunes[0].abc = "X:2";
+  assert.equal(describeVisibility(catalogue), before);
+  catalogue.sets[0].priv = 1;
+  assert.notEqual(describeVisibility(catalogue), before);
 });
 
 test("catalogue visible : ni privé, ni brouillon, ni morceau à apprendre", () => {

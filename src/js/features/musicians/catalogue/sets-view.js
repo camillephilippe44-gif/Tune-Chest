@@ -3,25 +3,74 @@ import { describeMusician } from "../../../bridges/messages.js";
 import { showVisitedSet } from "../../../bridges/musicians.js";
 import { importTunes } from "../importing/import-tunes.js";
 import { visit } from "../state.js";
-import { createNote } from "../templates.js";
+import { createNote, render } from "../templates.js";
 import { findKnownTune } from "./own-tunes.js";
+import { createSearchField, matchesSearch } from "./search-field.js";
+import { createEmptyList, matchesShared } from "./shared-buttons.js";
 
-export function showSets(container, { musician, catalogue, ownTunes }) {
-  const { sets, tunes } = catalogue;
-  if (!sets.length) container.append(createNote("Pas de suite."));
-  const owner = describeMusician(musician.user_id, musician.pseudo);
-  sets.forEach((set, index) => {
-    showVisitedSet(container, {
-      set,
-      tunes: set.ids.map((id) => tunes.find((tune) => tune.id === id)),
-      state: getState(index),
-      isOwned: (tune) => Boolean(findKnownTune(ownTunes, tune)),
-      onImport: (found) => importTunes(found, [set], owner),
-    });
-  });
+export function showSets(container, context) {
+  const { sets, tunes } = context.catalogue;
+  if (!sets.length) {
+    container.append(createNote("Pas de suite."));
+    return;
+  }
+  const tunesById = new Map(tunes.map((tune) => [tune.id, tune]));
+  const entries = sets.map((set) => ({ set, tunes: set.ids.map((id) => tunesById.get(id)) }));
+  const list = document.createElement("div");
+  const drawList = () => {
+    list.replaceChildren();
+    fillList(list, entries, context);
+  };
+  container.append(createSearchField("Rechercher une suite ou un morceau…", drawList), list);
+  drawList();
 }
 
-function getState(index) {
-  if (!visit.sets.has(index)) visit.sets.set(index, { isOpen: false, fullScores: new Set() });
-  return visit.sets.get(index);
+function fillList(list, entries, context) {
+  const { musician, ownTunes, isKnown, showAll } = context;
+  const owner = describeMusician(musician.user_id, musician.pseudo);
+  const importSets = (chosen) => {
+    const found = new Set(chosen.flatMap(({ tunes }) => tunes.filter(Boolean)));
+    importTunes(
+      [...found],
+      chosen.map(({ set }) => set),
+      owner,
+    );
+  };
+  const shown = entries.filter(
+    ({ set, tunes }) =>
+      matchesShared(set, isKnown) && matchesSearch([set.name, ...tunes.map((tune) => tune?.title)]),
+  );
+  if (!shown.length) {
+    list.append(createEmptyList("Aucune suite ne correspond.", showAll));
+    return;
+  }
+  const missing = shown.filter(({ set }) => !isKnown(set));
+  list.append(createToolbar(shown.length, missing, importSets));
+  for (const { set, tunes } of shown) {
+    showVisitedSet(list, {
+      set,
+      tunes,
+      state: getState(set),
+      isOwned: (tune) => Boolean(findKnownTune(ownTunes, tune)),
+      isKnown: isKnown(set),
+      onImport: () => importSets([{ set, tunes }]),
+    });
+  }
+}
+
+/** « Tout importer » : les suites affichées que je n'ai pas. */
+function createToolbar(count, missing, importSets) {
+  const { content, refs } = render("tunes-toolbar");
+  refs.count.textContent = `${count} suite${count > 1 ? "s" : ""}`;
+  refs.select.remove();
+  refs.importAll.textContent = `📥 Tout importer (${missing.length})`;
+  refs.importAll.addEventListener("click", () => importSets(missing));
+  if (missing.length < 2) refs.importAll.remove();
+  return content;
+}
+
+function getState({ name, ids }) {
+  const key = JSON.stringify([name, ids]);
+  if (!visit.sets.has(key)) visit.sets.set(key, { isOpen: false, fullScores: new Set() });
+  return visit.sets.get(key);
 }

@@ -13,18 +13,39 @@
     <span data-ref="avatar"></span>
     <div class="musician-body">
       <div class="musician-pseudo" translate="no" data-ref="pseudo"></div>
-      <div class="mut musician-counts" data-ref="counts"></div>
+      <div class="mut musician-instruments" data-ref="instruments"></div>
       <div class="mut musician-updated" data-ref="updated"></div>
     </div>
     <button class="musician-write" aria-label="Écrire" title="Écrire" data-ref="write">✉️</button>
   </div>
-  <div class="musician-shortcuts">
-    <button class="musician-filter" data-ref="validated"></button>
-    <button class="musician-filter" data-ref="shared"></button>
-    <button class="musician-filter" data-ref="missing"></button>
-  </div>
   <div class="seg musician-tabs" data-ref="tabs"></div>
+  <div class="musician-shortcuts" data-ref="shared"></div>
   <div data-ref="view"></div>
+</template>
+
+<template id="catalogue-tab">
+  <button data-ref="tab">
+    <b data-ref="count"></b>
+    <span data-ref="label"></span>
+  </button>
+</template>
+
+<template id="shared-button">
+  <button class="musician-filter" data-ref="button">
+    <span data-ref="label"></span>
+    <span aria-hidden="true" data-ref="clear">✕</span>
+  </button>
+</template>
+
+<template id="catalogue-search">
+  <div class="srow">
+    <span class="sq"><input autocomplete="off" data-ref="search" /></span>
+  </div>
+</template>
+
+<template id="empty-list">
+  <p data-ref="note"></p>
+  <div class="row"><button data-ref="showAll">Tout afficher</button></div>
 </template>
 
 <template id="info-dialog">

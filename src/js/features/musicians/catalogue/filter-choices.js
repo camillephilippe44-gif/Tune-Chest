@@ -47,15 +47,6 @@ export const FIXED_FILTERS = {
 /** Filtres ajoutés avec « ＋ Ajouter un filtre ». */
 export const OPTIONAL_FILTERS = [
   {
-    id: "shared",
-    name: "Dans mon catalogue ?",
-    choices: () => [
-      choice("", "Mon catalogue : tous"),
-      choice("com", "🤝 En commun avec moi"),
-      choice("new", "✨ Que je n’ai pas"),
-    ],
-  },
-  {
     id: "level",
     name: "Son niveau",
     choices: () => [

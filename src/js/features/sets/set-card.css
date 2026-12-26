@@ -202,8 +202,13 @@
 }
 
 /* Suite d'un autre musicien */
-.stun .visited-owned {
+.stun .visited-owned,
+.visited-import .visited-owned {
   color: var(--ok);
+}
+.visited-import .visited-owned {
+  align-self: center;
+  font-size: var(--fs-m);
 }
 .row.visited-import {
   margin: 8px 0 0;

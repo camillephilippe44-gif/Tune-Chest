@@ -22,9 +22,17 @@ export async function fetchMusicians() {
   return [...musicians.values()];
 }
 
+/** `{ catalogue, updatedAt }` ; vide si le musicien vient de masquer son catalogue. */
 export async function fetchCatalogue(userId) {
-  const rows = await requestServer(`${CATALOGUES}?select=data&user_id=eq.${userId}`);
-  return rows?.[0]?.data || { tunes: [], sets: [] };
+  const query = `select=data,updated_at&user_id=eq.${userId}`;
+  const [row] = (await requestServer(`${CATALOGUES}?${query}`)) || [];
+  return { catalogue: row?.data || { tunes: [], sets: [] }, updatedAt: row?.updated_at };
+}
+/** Date de sa dernière publication : bien plus léger que le catalogue. */
+export async function fetchCatalogueDate(userId) {
+  const query = `select=updated_at&user_id=eq.${userId}`;
+  const [row] = (await requestServer(`${CATALOGUES}?${query}`)) || [];
+  return row?.updated_at;
 }
 
 /** Invite un musicien dans un groupe ou une fiche déjà partagés. */

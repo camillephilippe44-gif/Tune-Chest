@@ -1,4 +1,4 @@
-/** Publie le catalogue visible (table `public_catalogs`), à nouveau quelques secondes après un changement. */
+/** Envoie le catalogue visible par les autres au serveur (table `public_catalogs`). */
 import { getAccount, getOpenAccount, setAccount, updateAccount } from "../../services/account.js";
 import { getProfileCatalogue } from "../../services/catalogue.js";
 import { hashText } from "../../services/hash.js";
@@ -11,7 +11,8 @@ import { getVersionCode } from "../../bridges/common.js";
 import { buildPublicCatalogue } from "./content.js";
 
 const TABLE = "/rest/v1/public_catalogs";
-const DELAY_MS = 8000;
+/** Un envoi interrompu, appli mise de côté, ne doit pas bloquer les suivants. */
+const TIMEOUT_MS = 60000;
 const TOOLS = {
   getGrid: getPublicGrid,
   getOtherGrids: getOtherPublicGrids,
@@ -19,39 +20,35 @@ const TOOLS = {
   packSong,
 };
 
-let timer = null;
-export const isPublicationPlanned = () => Boolean(timer);
-
-export function schedulePublication() {
-  if (!getOpenAccount()?.pub) return;
-  clearTimeout(timer);
-  timer = setTimeout(async () => {
-    try {
-      await publishChanges();
-    } catch (error) {
-      updateAccount({ pubErr: String(error?.message || error) });
-    }
-  }, DELAY_MS);
+/** Les envois se suivent : un ancien contenu n'arrive jamais après un plus récent. */
+let lastSending = Promise.resolve();
+function sendInTurn(send) {
+  const sending = lastSending.then(send);
+  lastSending = sending.catch(() => {});
+  return sending;
 }
 
-/** Envoie le catalogue visible s'il a changé, et s'il n'est pas vide. */
-export const publishChanges = () => publish(false);
+/** Envoie le catalogue visible s'il a changé, sauf si l'appareil n'a aucun morceau. */
+export const publishChanges = () => sendInTurn(() => publish(false));
 /** Envoie le catalogue visible tout de suite, même s'il n'a pas changé. */
-export const publishNow = () => publish(true);
+export const publishNow = () => sendInTurn(() => publish(true));
 
 /** Rend `false` s'il n'y avait rien à publier. */
 async function publish(isForced) {
-  clearTimeout(timer);
-  timer = null;
   const account = getOpenAccount();
   if (!account?.pub) return false;
   const profileId = findProfile(account.pub.pid) ? account.pub.pid : getCurrentProfileId();
-  const catalogue = buildPublicCatalogue(getProfileCatalogue(profileId), TOOLS);
+  const ownCatalogue = getProfileCatalogue(profileId);
+  if (!isForced && !ownCatalogue.tunes?.length) return false;
+  const catalogue = buildPublicCatalogue(ownCatalogue, TOOLS);
   const hash = hashText(JSON.stringify(catalogue));
-  if (!isForced && !catalogue.tunes.length) return false;
-  if (!isForced && hash === account.pubh) return true;
+  if (!isForced && hash === account.pubh) {
+    if (account.pubErr) updateAccount({ pubErr: undefined });
+    return true;
+  }
   await requestServer(`${TABLE}?on_conflict=user_id`, {
     method: "POST",
+    signal: AbortSignal.timeout?.(TIMEOUT_MS),
     headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
     body: JSON.stringify({
       user_id: account.uid,
@@ -79,6 +76,10 @@ export async function setPublication(isPublic, profileId = getCurrentProfileId()
     await publishNow();
     return;
   }
+  await sendInTurn(hideCatalogue);
+}
+
+async function hideCatalogue() {
   await requestServer(`${TABLE}?user_id=eq.${getAccount().uid}`, {
     method: "DELETE",
     headers: { Prefer: "return=minimal" },

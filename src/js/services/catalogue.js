@@ -33,6 +33,8 @@ function readCatalogue(key) {
 export const getCatalogue = () => catalogue;
 /** Reels de 16 mesures renommés « single reel » au lancement, pour l'annoncer une fois. */
 export const countRenamedReels = () => upgrade.renamedReels;
+/** Morceaux privés rendus visibles avec leur suite au lancement, pour l'annoncer une fois. */
+export const countPublishedTunes = () => upgrade.publishedTunes;
 export const getCatalogueKey = () => STORAGE_KEY;
 export const getProfileCatalogue = (id) =>
   id === getCurrentProfileId() ? catalogue : readCatalogue(STORAGE.catalogueOf(id));

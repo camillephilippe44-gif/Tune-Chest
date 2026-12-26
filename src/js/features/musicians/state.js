@@ -19,11 +19,13 @@ export const visit = {
   musician: null,
   // Vide avant le chargement ; puis { tunes, sets, songs, at, av }.
   catalogue: null,
+  /** Date de publication du catalogue chargé. */
+  updatedAt: undefined,
   /** `tunes`, `sets`, `grids` ou `songs`. */
   view: "tunes",
   openTuneId: null,
   openGroups: new Set(),
-  /** Suites : place dans la liste → `{ isOpen, fullScores }`. */
+  /** Suites : nom et morceaux → `{ isOpen, fullScores }`. */
   sets: new Map(),
 };
 

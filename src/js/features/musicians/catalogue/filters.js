@@ -1,7 +1,6 @@
 /** Filtrer, trier et grouper les morceaux d'un musicien. Logique pure. */
 
 export const DEFAULT_FILTERS = {
-  validated: false,
   query: "",
   sortBy: "title",
   groupBy: "rhythm",
@@ -29,7 +28,6 @@ export const splitStyles = (styles) =>
     .filter(Boolean);
 
 const TESTS = {
-  validated: (tune) => Boolean(tune.fin),
   query: (tune, query, { matchesQuery }) => matchesQuery(tune.title, query),
   rhythm: (tune, rhythm) => (tune.rhythm || UNKNOWN) === rhythm,
   key: (tune, key) => tune.key === key,
@@ -51,9 +49,8 @@ export function filterTunes(tunes, filters, tools) {
   return tunes.filter((tune) => active.every(([name, test]) => test(tune, filters[name], tools)));
 }
 
-/** Une recherche ou un filtre en cours déplie tous les groupes ; « validées » n'en est pas un. */
-export const isSearching = (filters) =>
-  Object.keys(TESTS).some((name) => name !== "validated" && filters[name]);
+/** Une recherche ou un filtre en cours déplie tous les groupes. */
+export const isSearching = (filters) => Object.keys(TESTS).some((name) => filters[name]);
 
 /** `compareTitles` compare deux morceaux par leur titre. */
 export function sortTunes(tunes, sortBy, compareTitles) {

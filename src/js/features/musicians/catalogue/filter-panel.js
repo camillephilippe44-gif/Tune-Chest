@@ -16,12 +16,6 @@ export function resetFilters(changes = {}) {
   isMenuOpen = false;
 }
 
-/** « N en commun », « N que tu n'as pas » : règle le filtre, ou le retire s'il l'était déjà. */
-export function toggleSharedFilter(value) {
-  filters.shared = filters.shared === value ? "" : value;
-  chosen.add("shared");
-}
-
 /** `onChange` : la liste change. `redraw` : le panneau aussi. */
 export function fillFilterPanel(refs, tunes, { onChange, redraw }) {
   const offered = OPTIONAL_FILTERS.filter(({ choices }) => choices(tunes).length);

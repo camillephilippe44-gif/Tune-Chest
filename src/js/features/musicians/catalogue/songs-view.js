@@ -8,14 +8,24 @@ import {
   toast,
 } from "../../../bridges/common.js";
 import { prepareVisitedSong } from "../../../bridges/musicians.js";
-import { createNote, render } from "../templates.js";
+import { render } from "../templates.js";
+import { createSearchField, matchesSearch } from "./search-field.js";
+import { createEmptyList, matchesShared } from "./shared-buttons.js";
 
-export function showSongs(container, { catalogue }) {
-  const songs = [...(catalogue.songs || [])].sort((a, b) =>
+export function showSongs(container, { catalogue, isKnown, showAll }) {
+  const songs = [...catalogue.songs].sort((a, b) =>
     normalizeTitle(a.title).localeCompare(normalizeTitle(b.title)),
   );
-  if (songs.length) container.append(...songs.map(createSong));
-  else container.append(createNote("Ce musicien n’a pas encore de chanson publique."));
+  const list = document.createElement("div");
+  const drawList = () => {
+    const shown = songs.filter(
+      (song) => matchesShared(song, isKnown) && matchesSearch([song.title, song.sub]),
+    );
+    if (shown.length) list.replaceChildren(...shown.map(createSong));
+    else list.replaceChildren(createEmptyList("Aucune chanson ne correspond.", showAll));
+  };
+  container.append(createSearchField("Rechercher un titre…", drawList), list);
+  drawList();
 }
 
 function createSong(song) {

@@ -36,7 +36,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.musician-counts {
+.musician-instruments {
   font-size: var(--fs-s, 12.5px);
 }
 .musician-updated {
@@ -50,6 +50,22 @@
 }
 .seg.musician-tabs {
   margin: 0 0 8px;
+}
+.seg.musician-tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.25;
+}
+.seg.musician-tabs b {
+  font-size: 17px;
+}
+.musician-shortcuts .musician-filter {
+  flex: 1 1 0;
+  padding: 8px 6px;
+}
+.musician-shortcuts .musician-filter [data-ref="clear"] {
+  margin-left: 8px;
 }
 
 /* Morceaux */
@@ -137,6 +153,12 @@ body.has-musician-selection {
 }
 .musician-grid-header .t {
   flex: 1 1 auto;
+}
+.musician-grid-add {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
 }
 .tag.musician-owned-tag {
   border-color: #2e9e5b;

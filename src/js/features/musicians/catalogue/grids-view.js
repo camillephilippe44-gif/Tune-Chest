@@ -12,24 +12,38 @@ import { visit } from "../state.js";
 import { createNote, render } from "../templates.js";
 import { UNKNOWN } from "./filters.js";
 import { findKnownTune } from "./own-tunes.js";
+import { createSearchField, matchesSearch } from "./search-field.js";
+import { createEmptyList, matchesShared } from "./shared-buttons.js";
 
 const GRID_FONT_SIZE = 15;
 
 export function showGrids(container, context) {
-  const byRhythm = new Map();
-  for (const tune of context.catalogue.tunes.filter(hasGrid)) {
-    const rhythm = tune.rhythm || UNKNOWN;
-    byRhythm.set(rhythm, [...(byRhythm.get(rhythm) || []), tune]);
-  }
-  if (!byRhythm.size) {
+  const tunes = context.catalogue.tunes.filter(hasGrid);
+  if (!tunes.length) {
     container.append(createNote("Ce musicien n’a pas encore partagé de grille."));
     return;
   }
-  for (const rhythm of [...byRhythm.keys()].sort(compareRhythms)) {
-    const tunes = byRhythm.get(rhythm).sort(compareTitles);
-    container.append(createHeading(rhythm, tunes.length));
-    container.append(...tunes.map((tune) => createCard(tune, rhythm, context)));
+  const list = document.createElement("div");
+  const drawList = () => list.replaceChildren(...createGroups(tunes, { ...context, drawList }));
+  container.append(createSearchField("Rechercher un titre…", drawList), list);
+  drawList();
+}
+
+function createGroups(tunes, context) {
+  const byRhythm = new Map();
+  for (const tune of tunes) {
+    if (!matchesShared(tune, context.isKnown) || !matchesSearch([tune.title])) continue;
+    const rhythm = tune.rhythm || UNKNOWN;
+    byRhythm.set(rhythm, [...(byRhythm.get(rhythm) || []), tune]);
   }
+  if (!byRhythm.size) return [createEmptyList("Aucune grille ne correspond.", context.showAll)];
+  return [...byRhythm.keys()].sort(compareRhythms).flatMap((rhythm) => {
+    const group = byRhythm.get(rhythm).sort(compareTitles);
+    return [
+      createHeading(rhythm, group.length),
+      ...group.map((tune) => createCard(tune, rhythm, context)),
+    ];
+  });
 }
 
 const compareTitles = (a, b) => normalizeTitle(a.title).localeCompare(normalizeTitle(b.title));
@@ -53,11 +67,16 @@ function createCard(tune, rhythm, context) {
   refs.count.textContent = `${grids.length} grilles`;
   if (grids.length < 2) refs.count.remove();
   refs.origins.replaceWith(...grids.map(createGridOrigin).filter(Boolean));
-  if (!knownTune) refs.owned.remove();
+  if (context.isKnown(tune)) refs.add.remove();
+  else refs.owned.remove();
+  refs.add.addEventListener("click", (event) => {
+    event.stopPropagation();
+    importGrid(tune, knownTune, context);
+  });
   refs.arrow.textContent = isOpen ? "▾" : "▸";
   refs.header.addEventListener("click", () => {
     visit.openTuneId = isOpen ? null : tune.id;
-    context.redraw();
+    context.drawList();
   });
   if (isOpen) {
     card.append(...grids.map((grid, index) => createGridBlock(grid, index, grids.length)));
@@ -76,12 +95,19 @@ function createGridBlock(grid, index, count) {
   return block;
 }
 
-function createActions(tune, knownTune, { musician, redraw }) {
+function createActions(tune, knownTune, context) {
   const { content, refs } = render("grid-actions");
-  const owner = describeMusician(musician.user_id, musician.pseudo);
   (knownTune ? refs.importTune : refs.importGrid).remove();
   refs.show.addEventListener("click", () => openGridOf(tune));
-  refs.importGrid.addEventListener("click", () => importGrids(tune, { owner, onDone: redraw }));
-  refs.importTune.addEventListener("click", () => importTunes([tune], [], owner));
+  for (const button of [refs.importGrid, refs.importTune]) {
+    button.addEventListener("click", () => importGrid(tune, knownTune, context));
+  }
   return content;
+}
+
+/** Sur mon morceau si je l'ai ; sinon, avec le morceau. */
+function importGrid(tune, knownTune, { musician, redraw }) {
+  const owner = describeMusician(musician.user_id, musician.pseudo);
+  if (knownTune) importGrids(tune, { owner, onDone: redraw });
+  else importTunes([tune], [], owner);
 }

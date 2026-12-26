@@ -4,11 +4,11 @@ import { loadMembers } from "./members.js";
 import { requestServer } from "./server.js";
 
 const TABLE = "/rest/v1/public_catalogs";
-const CACHE_MS = 3 * 60 * 1000;
+const CACHE_MS = 60 * 1000;
 
 let cached = null;
 
-/** `[{ user_id, pseudo, data }]`, gardés trois minutes ; les noms des musiciens sont chargés aussi. */
+/** `[{ user_id, pseudo, data }]`, gardés une minute ; les noms des musiciens sont chargés aussi. */
 export async function fetchSharedCatalogues() {
   const account = getOpenAccount();
   if (!account) {

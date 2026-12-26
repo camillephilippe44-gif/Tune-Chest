@@ -96,14 +96,13 @@ const listTitles = (filters) =>
 
 test("filtres du catalogue d'un musicien", () => {
   assert.deepEqual(listTitles({}), ["Banshee", "Kesh", "Air"]);
-  assert.deepEqual(listTitles({ validated: true }), ["Kesh"]);
   assert.deepEqual(listTitles({ shared: "com" }), ["Kesh"]);
   assert.deepEqual(listTitles({ shared: "new", query: "a" }), ["Banshee", "Air"]);
   assert.deepEqual(listTitles({ rhythm: "?" }), ["Air"]);
   assert.deepEqual(listTitles({ style: "Kerry" }), ["Kesh"]);
   assert.deepEqual(listTitles({ level: "0" }), ["Kesh"]);
   assert.deepEqual(listTitles({ added: "7" }), ["Air"]);
-  assert.equal(isSearching({ ...DEFAULT_FILTERS, validated: true }), false);
+  assert.equal(isSearching(DEFAULT_FILTERS), false);
   assert.equal(isSearching({ ...DEFAULT_FILTERS, key: "G maj" }), true);
 });
 
@@ -157,4 +156,20 @@ test("contributeurs : du plus grand nombre au plus petit, à égalité le même 
       ["a", 2],
     ],
   );
+});
+
+test("suites en commun : les mêmes morceaux, quel que soit leur ordre", async () => {
+  const { describeTitles } =
+    await import("../../src/js/features/musicians/catalogue/set-titles.js");
+  const mine = [
+    { id: 1, title: "The Kesh" },
+    { id: 2, title: "Banshee" },
+  ];
+  const theirs = [
+    { id: "a", title: "Banshee" },
+    { id: "b", title: "Kesh" },
+  ];
+  assert.equal(describeTitles([1, 2], mine), describeTitles(["a", "b"], theirs));
+  assert.notEqual(describeTitles([1], mine), describeTitles(["a", "b"], theirs));
+  assert.notEqual(describeTitles([1, 9], mine), describeTitles([1], mine));
 });

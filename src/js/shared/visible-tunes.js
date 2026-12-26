@@ -10,3 +10,11 @@ export function listVisibleTunes({ tunes = [], sets = [] }) {
   const isNeeded = ({ id, learn, fin }) => !learn || fin || inSets.has(String(id));
   return tunes.filter((tune) => !tune.priv && !tune.draft && isNeeded(tune));
 }
+
+/** Texte qui change dès qu'un morceau ou une suite se montre, se cache, arrive ou part. */
+export function describeVisibility(catalogue) {
+  const { sets = [] } = catalogue;
+  const tuneIds = listVisibleTunes(catalogue).map(({ id }) => id);
+  const shownSets = sets.filter(({ priv, draft }) => !priv && !draft);
+  return JSON.stringify([tuneIds, shownSets.map(({ name, ids }) => [name, ids])]);
+}

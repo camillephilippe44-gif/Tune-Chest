@@ -76,7 +76,9 @@ function drawState(container, { pid: publishedId }, redraw) {
   mountWarning(refs, shown, redraw);
 
   const showDate = () => {
-    refs.date.textContent = describeLastPublication(getAccount()?.pubAt);
+    const { pubAt, pubErr } = getAccount() || {};
+    refs.date.textContent = describeLastPublication(pubAt);
+    refs.failure.hidden = !pubErr;
   };
   showDate();
   refs.publish.addEventListener("click", async () => {

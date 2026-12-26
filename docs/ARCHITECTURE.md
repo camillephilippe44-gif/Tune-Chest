@@ -72,7 +72,7 @@ Le modèle à suivre est [`features/random/`](../src/js/features/random/). Règl
 | **Partitions et accords** | `scores/` éditeur, plein écran, brouillon, impression · `tablature/` · `grids/` grilles en mesures · `diagrams/` diagrammes · `free-sheet/` grille libre · `ink/` annotations au stylet · `playback/` boutons ▶ et notes touchées |
 | **Chansons et concert** | `songs/` paroles et accords, mode Live · `setlists/` · `ceilidh/` programmes de céilí · `link-player/` lecteur de liens |
 | **Groupe et enseignement** | `band/` agenda, tâches, répertoire du groupe · `teach/` élèves et cours · `shared-documents/` travail à plusieurs |
-| **Communauté** | `musicians/` · `friends/` · `friend-updates/` versions modifiées par les amis · `other-versions/` versions des autres musiciens · `sessions/` sessions et concerts · `messages/` conversations, reçus, envoi · `share/` liens et QR codes · `exchange/` liens reçus, répertoire publié · `presence/` musiciens connectés · `public-catalogue/` catalogue visible |
+| **Communauté** | `musicians/` · `friends/` · `friend-updates/` versions modifiées par les amis · `other-versions/` versions des autres musiciens · `sessions/` sessions et concerts · `messages/` conversations, reçus, envoi · `share/` liens et QR codes · `exchange/` liens reçus, répertoire publié · `presence/` musiciens connectés · `public-catalogue/` catalogue visible (`schedule.js` : quand publier ; `publish.js` : envoi) |
 | **Son** | `recorder/` dictaphone · `recognition/` reconnaître un morceau · `tools/` métronome, accordeur, micro partagé |
 | **Compte** | `settings/` menu ⚙, compte, profils, notifications · `device-sync/` synchro entre appareils · `roles/` droits des musiciens · `admin/` retours, erreurs, statistiques |
 

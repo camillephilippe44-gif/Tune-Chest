@@ -1,5 +1,7 @@
-/** Comparaison avec mes morceaux, par titre. */
-import { getTunes, normalizeTitle } from "../../../bridges/common.js";
+/** Comparaison d'un catalogue avec le mien, par titre. */
+import { getSets, getSongs, getTunes, normalizeTitle } from "../../../bridges/common.js";
+import { hasGrid } from "../../../bridges/tune.js";
+import { describeTitles } from "./set-titles.js";
 
 /** Mes morceaux par titre simplifié ; un morceau connu passe avant le même « à apprendre ». */
 export function indexOwnTunes() {
@@ -17,4 +19,22 @@ export const findOwnTune = (index, { title }) => index.get(normalizeTitle(title)
 export function findKnownTune(index, tune) {
   const own = findOwnTune(index, tune);
   return own && !own.learn ? own : undefined;
+}
+
+/**
+ * Dit ce que j'ai déjà, pour chaque onglet d'un catalogue : `{ tunes, sets, grids, songs }`.
+ * Une suite est à moi si j'en ai une avec les mêmes morceaux ; une grille, si mon morceau en a une.
+ */
+export function createComparison(ownTunes, { tunes }) {
+  const ownSets = new Set(getSets().map(({ ids }) => describeTitles(ids, getTunes())));
+  const ownSongs = new Set(getSongs().map(({ title }) => normalizeTitle(title)));
+  return {
+    tunes: (tune) => Boolean(findKnownTune(ownTunes, tune)),
+    sets: ({ ids }) => ownSets.has(describeTitles(ids, tunes)),
+    grids: (tune) => {
+      const knownTune = findKnownTune(ownTunes, tune);
+      return Boolean(knownTune && hasGrid(knownTune));
+    },
+    songs: ({ title }) => ownSongs.has(normalizeTitle(title)),
+  };
 }

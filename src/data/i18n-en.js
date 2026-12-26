@@ -3830,7 +3830,18 @@ export const EN2={
 "👥 Travailler à plusieurs sur ce programme":"👥 Work together on this programme",
 "(toi)":"(you)",
 "La setlist":"The setlist"
+,
+"Tout afficher":"Show all",
+"Rechercher une suite ou un morceau…":"Search for a set or a tune…",
+"Aucune suite ne correspond.":"No matching set.",
+"Aucune grille ne correspond.":"No matching grid.",
+"✓ Tu as déjà cette suite":"✓ You already have this set",
+"Ajouter sa grille":"Add their grid",
+"Dans une suite visible par les autres musiciens":"In a set other musicians can see",
+"⚠️ Le dernier envoi n’a pas abouti : touche « Mettre à jour maintenant ».":"⚠️ The last upload failed: tap “Update now”.",
+"🌍 1 morceau privé rendu visible":"🌍 1 private tune made visible"
 },EP=[
+["^🌍 (\\d+) morceaux privés rendus visibles$","🌍 $1 private tunes made visible"],
 ["^📥 Importer la suite « (.*) »$","📥 Import the set “$1”"],
 ["^📥 Importer (\\d+) suites$","📥 Import $1 sets"],
 ["^📥 Importer « (.*) »$","📥 Import “$1”"],
