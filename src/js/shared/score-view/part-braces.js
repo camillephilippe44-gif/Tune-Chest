@@ -1,4 +1,5 @@
 /** Accolades A, A′, B… dessinées sur une partition d'abcjs : éditeur et carte d'un morceau. */
+import { UNNAMED } from "../abc/parts.js";
 import { last } from "../lists.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -13,6 +14,9 @@ const LAYER = "part-labels";
 const TABLATURE_ONLY = ".is-tablature-only";
 
 export const showPartName = (name) => name.replace(/'/g, "′");
+/** « Accolade A′ », ou « Accolade sans lettre ». */
+export const describeBrace = (name) =>
+  name === UNNAMED ? "Accolade sans lettre" : `Accolade ${showPartName(name)}`;
 
 /**
  * `score` : `{ parts, measures }`, accolades et mesures de `readBraces`.
@@ -100,7 +104,10 @@ function drawBeside({ name }, areas, { left, tab }) {
   return createLabel(name, {
     x,
     y,
-    path: `M${x + HOOK} ${top}H${x}V${y - half}` + `M${x} ${y + half}V${bottom}H${x + HOOK}`,
+    path:
+      name === UNNAMED
+        ? `M${x + HOOK} ${top}H${x}V${bottom}H${x + HOOK}`
+        : `M${x + HOOK} ${top}H${x}V${y - half}M${x} ${y + half}V${bottom}H${x + HOOK}`,
     tab,
     touchArea: { x: left, y: top, width: tab.width + 4, height: bottom - top },
   });
@@ -114,7 +121,7 @@ function drawInside({ name }, { left, top }, { tab }) {
     x,
     y,
     tab,
-    path: `M${x} ${y}V${top + HOOK}`,
+    path: name === UNNAMED ? `M${x + HOOK} ${y}H${x}V${top + HOOK}` : `M${x} ${y}V${top + HOOK}`,
     touchArea: {
       x: x - tab.width / 2,
       y: y - tab.height / 2,
@@ -133,7 +140,10 @@ function drawAbove({ name }, areas, { top, tab }) {
     x,
     y,
     tab,
-    path: `M${x + tab.width / 2} ${y}H${right}V${y + HOOK}`,
+    path:
+      name === UNNAMED
+        ? `M${left} ${y + HOOK}V${y}H${right}V${y + HOOK}`
+        : `M${x + tab.width / 2} ${y}H${right}V${y + HOOK}`,
     touchArea: { x: left, y: y - tab.height / 2, width: TOUCH_WIDTH, height: tab.height + 6 },
   });
 }
@@ -154,6 +164,11 @@ function createShape(name, attributes) {
 
 function createLabel(name, { x, y, tab, path, touchArea }) {
   const label = createShape("g", { class: "part-label-mark" });
+  const touched = createShape("rect", { ...touchArea, class: "touch-area" });
+  if (name === UNNAMED) {
+    label.append(createShape("path", { d: path }), touched);
+    return label;
+  }
   const text = createShape("text", { x, y });
   text.classList.toggle("is-long", name.length > 2);
   text.classList.toggle("is-small", tab === SMALL_TAB);
@@ -168,7 +183,7 @@ function createLabel(name, { x, y, tab, path, touchArea }) {
       rx: 6,
     }),
     text,
-    createShape("rect", { ...touchArea, class: "touch-area" }),
+    touched,
   );
   return label;
 }

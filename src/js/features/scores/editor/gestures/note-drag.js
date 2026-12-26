@@ -8,6 +8,7 @@ import { toMidi } from "../../../../shared/abc/pitches.js";
 import { readNoteAt } from "../abc/score.js";
 import { moveSelectionTo } from "../operations/move.js";
 import { moveNote } from "../operations/pitch.js";
+import { findHeadAt, listHeadShapes } from "../head-shapes.js";
 import { findDropTarget } from "./hit-test.js";
 import { createCaret, fadeShapes, moveShapes, resetShapes } from "./moving-shapes.js";
 import { createPitchBubble } from "./pitch-bubble.js";
@@ -45,7 +46,8 @@ export function createNoteDrag(session, { scroller, paper }, { say, speaker, hea
     const { abc, selection } = session.score;
     if (!isSounding(readNoteAt(abc, note))) return;
     const isSelected = selection && !selection.isRange && selection.start === note.textStart;
-    press = { note, x, y, isHeld: false, isHorizontal: null, steps: 0 };
+    const head = findHeadAt(abc, note, y);
+    press = { note, head, x, y, isHeld: false, isHorizontal: null, steps: 0 };
     press.timer = setTimeout(hold, isSelected || isPen ? 0 : HOLD_DELAY);
   }
 
@@ -58,12 +60,14 @@ export function createNoteDrag(session, { scroller, paper }, { say, speaker, hea
 
   function hold() {
     if (!press) return;
-    const { note } = press;
+    const { note, head } = press;
+    const { abc } = session.score;
     freezePage();
-    session.hold(note);
-    const [written] = listHeads(readNoteAt(session.score.abc, note));
+    session.hold(note, head);
+    const written = listHeads(readNoteAt(abc, note))[head ?? 0];
     Object.assign(press, {
       isHeld: true,
+      movedShapes: head == null ? note.shapes : [listHeadShapes(abc, note)[head]],
       pitch: getPitch(written),
       accidental: written.accidental,
       degreeHeight: measureDegree(),
@@ -133,7 +137,7 @@ export function createNoteDrag(session, { scroller, paper }, { say, speaker, hea
   function moveToPitch(steps) {
     if (steps === press.steps) return;
     press.steps = steps;
-    moveShapes(press.note.shapes, 0, -steps * press.degreeHeight);
+    moveShapes(press.movedShapes, 0, -steps * press.degreeHeight);
     const accidental = steps ? "" : press.accidental;
     speaker.play([toMidi(press.pitch + steps, accidental, session.score.signature)]);
     showBubble();
@@ -145,10 +149,10 @@ export function createNoteDrag(session, { scroller, paper }, { say, speaker, hea
     caret.hide();
     if (!press) return false;
     clearTimeout(press.timer);
-    const { isHeld, note, steps, isHorizontal, target, isCopy, scrollTop } = press;
+    const { isHeld, note, movedShapes, steps, isHorizontal, target, isCopy, scrollTop } = press;
     press = null;
     if (!isHeld) return false;
-    resetShapes(note.shapes);
+    resetShapes([...note.shapes, ...movedShapes]);
     const result = isHorizontal
       ? moveSelectionTo(session.score, target, { isCopy })
       : steps && moveNote(session.score, steps);

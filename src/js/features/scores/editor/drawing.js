@@ -7,7 +7,6 @@ import { getEndSpace, getStartSpace } from "./abc/notes.js";
 import { breakLines, getMusic, hasNotes, joinLines, toOriginalPosition } from "./abc/lines.js";
 
 const SELECTION_COLOR = "#1e6fd9";
-/** Le rouge est réservé aux variations. */
 const ERROR_COLOR = "#d97706";
 const COPIED_COLOR = "#9b1fb5";
 const EMPTY_BARS = "\nx8|x8|]";
@@ -140,7 +139,12 @@ function readSignature(visual) {
 }
 
 // Couleurs
-function colorNote({ shapes }, color) {
+function colorNote({ shapes, element }, color) {
+  const heads = element.abselem?.heads || [];
+  for (const { graphelem } of heads) {
+    graphelem?.removeAttribute("fill");
+    graphelem?.removeAttribute("stroke");
+  }
   for (const shape of shapes) {
     shape.setAttribute("fill", color);
     shape.setAttribute("stroke", color);
@@ -148,7 +152,16 @@ function colorNote({ shapes }, color) {
     (shape._tb || []).forEach((tabNumber) => tabNumber.setAttribute("fill", color));
   }
 }
-export const showSelected = (note) => colorNote(note, SELECTION_COLOR);
+/** `headShape` : dessin de la seule note choisie dans une double note. */
+export function showSelected(note, headShape) {
+  if (!headShape) {
+    colorNote(note, SELECTION_COLOR);
+    return;
+  }
+  showNormal(note);
+  headShape.setAttribute("fill", SELECTION_COLOR);
+  headShape.setAttribute("stroke", SELECTION_COLOR);
+}
 export const showCopied = (note) => colorNote(note, COPIED_COLOR);
 /** `note.isWrong` : note d'une mesure fausse, orange tant qu'elle n'est pas choisie. */
 export function showWrong(note) {

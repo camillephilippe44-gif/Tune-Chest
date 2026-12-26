@@ -1,7 +1,7 @@
 /** Accolades A, A′, B… : en poser une sur des mesures choisies, la renommer, la retirer. */
 import { countBars, readBraces, writeBraces } from "../../../../shared/abc/parts.js";
 import { findMeasureAt, isPickup, readBarLength } from "../../../../shared/abc/measures.js";
-import { showPartName } from "../../../../shared/score-view/part-braces.js";
+import { describeBrace } from "../../../../shared/score-view/part-braces.js";
 import { findBar, listSelectedNotes, selectRange, warn } from "../abc/score.js";
 
 const SEVERAL_VOICES = /^V:/m;
@@ -52,7 +52,7 @@ export function addBrace(score, name) {
   const { braces } = readBraces(score.abc);
   const others = braces.map((brace) => leaveRoom(brace, first, last)).filter(Boolean);
   return changeBraces(score, [...others, { first, last, name }], {
-    message: `Accolade ${showPartName(name)} posée.`,
+    message: `${describeBrace(name)} posée.`,
   });
 }
 
@@ -66,7 +66,7 @@ function leaveRoom(brace, first, last) {
 export function renameBrace(score, first, name) {
   const { braces } = readBraces(score.abc);
   const changed = braces.map((brace) => (brace.first === first ? { ...brace, name } : brace));
-  return changeBraces(score, changed, { message: `Accolade renommée : ${showPartName(name)}.` });
+  return changeBraces(score, changed, { message: "Accolade modifiée." });
 }
 
 export function removeBrace(score, first) {

@@ -12,7 +12,7 @@ import {
   readBarLength,
   readMeasures,
 } from "../../../../shared/abc/measures.js";
-import { guessParts, readBraces, writeBraces } from "../../../../shared/abc/parts.js";
+import { guessParts, readBraces, UNNAMED, writeBraces } from "../../../../shared/abc/parts.js";
 import { replaceText, warn } from "../abc/score.js";
 
 const STRONG_BAR = /\|\||\|\]/;
@@ -149,7 +149,7 @@ function repeatBrace(brace, group, { added, bodyStart }) {
   if (brace.first > bodyEnd) return [once];
   const toSecondTime = (index) => passEnd + 1 + Math.max(index, bodyStart) - bodyStart;
   const again = {
-    name: `${brace.name.replace(/'+$/, "")}'`,
+    name: brace.name === UNNAMED ? UNNAMED : `${brace.name.replace(/'+$/, "")}'`,
     first: toSecondTime(brace.first),
     last: brace.last >= passEnd ? end + added : toSecondTime(Math.min(brace.last, bodyEnd)),
   };

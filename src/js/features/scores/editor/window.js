@@ -33,6 +33,8 @@ import { refreshToolbar } from "./tools/toolbar.js";
 
 const VIEW_KEY = "tc_fxview";
 const LOOP_KEY = "tc_fxloop";
+/** Notes rouges de la version 6.15 β1, retirées depuis. */
+const OLD_VARIATIONS = /!(?:var|ins)=[^!\n]*!/g;
 const EIGHTH = [1, 8];
 const HELP = {
   score:
@@ -77,7 +79,7 @@ export function openScoreEditor(tuneId, options = null) {
     showScale(session.score, refs, strings);
   };
   const session = createSession({
-    abc: tune.abc.replace(/\r/g, ""),
+    abc: tune.abc.replace(/\r/g, "").replace(OLD_VARIATIONS, ""),
     isChanged: options?.dk === "rec" || Boolean(options?.resume),
     paper: refs.paper,
     speaker,

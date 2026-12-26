@@ -8,17 +8,12 @@
   </div>
 </template>
 
-<!-- Explication des notes rouges, sous la partition -->
+<!-- Explication des parenthèses, sous la partition -->
 <template id="legend">
-  <div class="score-legend" data-ref="legend">
-    <div data-ref="replacement">
-      <b aria-hidden="true">●</b>
-      <span>Note rouge : on peut la jouer à la place de la note noire.</span>
-    </div>
-    <div data-ref="insertion">
-      <b aria-hidden="true">(●)</b>
-      <span>Note rouge entre parenthèses : on peut l’ajouter, pour varier le rythme.</span>
-    </div>
-    <div class="mut">Les notes rouges ne sont pas jouées à l’écoute.</div>
+  <div class="score-legend mut" data-ref="legend">
+    <b aria-hidden="true">(♪)</b>
+    <span>
+      Notes entre parenthèses : on peut ne pas les jouer, et tenir plus longtemps la note d’avant.
+    </span>
   </div>
 </template>

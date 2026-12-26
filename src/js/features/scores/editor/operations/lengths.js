@@ -6,6 +6,7 @@ import {
   readLength,
   scaleLength,
 } from "../../../../shared/abc/lengths.js";
+import { addOptional, isOptional } from "../../../../shared/abc/optional-notes.js";
 import { hasBarLine, isChord, isPlainNote, isRest, removeRoll, writeHead } from "../abc/notes.js";
 import {
   getSelectedIndex,
@@ -64,7 +65,8 @@ function split(score, note, count) {
   const isJoined = count === 3 ? !isTernary : isTernary || isBeforeShortNote(score);
   const length = scaleLength(note.length, 1, count);
   const first = removeRollSigns(removeRoll(note.prefix)) + writeHead(note) + length;
-  const others = (note.letter + note.octave + length).repeat(count - 1);
+  const mark = isOptional(note.prefix) ? addOptional("") : "";
+  const others = (mark + note.letter + note.octave + length).repeat(count - 1);
   const rest = abc.slice(selection.end);
   return {
     abc:

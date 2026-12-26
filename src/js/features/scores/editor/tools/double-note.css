@@ -1,0 +1,63 @@
+/* Éditeur de partition : double note et parenthèses. */
+.extra-choice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding-top: 4px;
+}
+.extra-choice button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 2px 4px;
+  border-radius: 10px;
+  font-size: var(--fs-m, 13.5px);
+}
+.extra-choice button.on,
+.double-note button.on {
+  border-color: var(--ac);
+  background: var(--soft);
+  color: var(--act);
+  font-weight: 600;
+}
+.extra-choice button:disabled {
+  opacity: 0.35;
+}
+
+/* Quelle note changer, puis sa hauteur */
+.double-note {
+  display: flex;
+  gap: 5px;
+  padding-top: 5px;
+}
+.double-note-choices {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 5px;
+  min-width: 0;
+}
+.double-note button {
+  min-height: 44px;
+  padding: 2px 4px;
+  border-radius: 10px;
+}
+.double-note-choices button {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  font-size: var(--fs-s, 12.5px);
+  line-height: 1.2;
+}
+.double-note > button {
+  flex: none;
+  width: 46px;
+}
+.extra-choice.is-single {
+  grid-template-columns: 1fr;
+}

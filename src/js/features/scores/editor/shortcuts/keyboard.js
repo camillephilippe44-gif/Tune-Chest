@@ -33,6 +33,7 @@ const BUTTONS = {
   s: ["toggleSlur"],
   m: ["selectBar"],
   n: ["toggleRest"],
+  p: ["toggleOptional"],
 };
 const COMMANDS = {
   y: ["redo"],

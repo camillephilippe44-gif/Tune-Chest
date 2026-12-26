@@ -1,8 +1,8 @@
 /** Dessine une partition avec abcjs (chargé par index.html), et la complète. */
 import { alignChords } from "../../bridges/scores.js";
 import { rememberDrawnScore } from "./drawn-scores.js";
+import { drawOptionalNotes } from "./optional-notes.js";
 import { drawOrnaments } from "./ornaments.js";
-import { drawVariations } from "./variations.js";
 import { applyScoreView } from "./view-mode.js";
 
 /** Partitions où toucher une note lance la lecture à partir d'elle. L'éditeur a son propre geste. */
@@ -40,7 +40,7 @@ function improve(element, { visual, abc, options }) {
   const steps = [
     () => WRITTEN_CHORDS.test(abc) && alignChords(element),
     () => drawOrnaments(element),
-    () => drawVariations(element, visual, abc),
+    () => drawOptionalNotes(element, visual, abc),
     () => !isEdited && visual && offerView(element, visual, abc),
   ];
   for (const step of steps) {

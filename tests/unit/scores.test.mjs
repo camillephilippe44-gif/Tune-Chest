@@ -579,39 +579,54 @@ test("plusieurs voix : les parties sont celles de la première, sans décaler le
   assert.equal(keepFirstVoice(single), single);
 });
 
-test("double note : ajoutée, réglée seule, retirée", async () => {
-  const { toggleExtraNote, moveExtraNote } = await load("editor/operations/extra-notes");
-  assert.equal(getMusic(toggleExtraNote(createScore("A2 B2 c2 d2|", 0), "dbl")), "[Ac]2 B2 c2 d2|");
-  const double = createScore("[Ac]2 B2 c2 d2|", 0);
-  assert.equal(getMusic(moveExtraNote(double, "dbl:2")), "[Ae]2 B2 c2 d2|");
-  assert.equal(getMusic(toggleExtraNote(double, "dbl")), "A2 B2 c2 d2|");
-  assert.equal(getMusic(setAccidental(double, "^")), "[^Ac]2 B2 c2 d2|");
+test("double note : chaque note se règle seule, ou les deux ensemble", async () => {
+  const { selectHead, toggleDouble } = await load("editor/operations/double-note");
+  const { deleteSelection } = await load("editor/operations/add");
+  const added = toggleDouble(createScore("A2 B2 c2 d2|", 0));
+  assert.equal(getMusic(added), "[Ac]2 B2 c2 d2|");
+  assert.equal(added.head, 1);
+  const both = createScore("[Ac]2 B2 c2 d2|", 0);
+  const choose = (head) => ({ ...both, head: selectHead(both, head).head });
+  assert.equal(getMusic(moveNote(choose("1"), 2)), "[Ae]2 B2 c2 d2|");
+  assert.equal(getMusic(moveNote(choose("0"), -1)), "[Gc]2 B2 c2 d2|");
+  assert.equal(getMusic(moveNote(choose("0"), 2)), "[dc]2 B2 c2 d2|", "saute l’autre note");
+  assert.equal(getMusic(moveNote(choose(""), 1)), "[Bd]2 B2 c2 d2|");
+  assert.equal(getMusic(setAccidental(choose("1"), "^")), "[A^c]2 B2 c2 d2|");
+  assert.equal(getMusic(deleteSelection(choose("0"))), "c2 B2 c2 d2|");
+  assert.equal(getMusic(toggleDouble(both)), "A2 B2 c2 d2|");
 });
 
-test("variations : écrites devant la note, transposées, jamais comptées", async () => {
-  const { changeExtraAccidental, moveExtraNote, toggleExtraNote } = await load(
-    "editor/operations/extra-notes",
-  );
+test("parenthèses : une note ou un groupe, sans changer la musique", async () => {
+  const { toggleOptional } = await load("editor/operations/optional");
   const { transposeAbc } = await import("../../src/js/shared/music/transpose-abc.js");
   const { readMeasures } = await import("../../src/js/shared/abc/measures.js");
   const { readMelody } = await import("../../src/js/shared/music/abc-melody.js");
-  const createVaried = (prefix) => {
-    const score = createScore("A2 B2 c2 d2|", 0);
-    const abc = score.abc.replace("A2", `${prefix}A2`);
-    const selection = { start: HEAD.length, end: HEAD.length + prefix.length + 2 };
-    return { ...score, abc, selection };
-  };
+  const plain = "GABc d2 (3efg|";
+  const score = createScore(plain);
+  const { start, end } = score.notes[1];
+  const one = toggleOptional({ ...score, selection: { start, end } });
+  assert.equal(getMusic(one), "G!opt!ABc d2 (3efg|");
+  const group = toggleOptional(select(score, 1, 5));
+  assert.equal(getMusic(group), "G!opt!A!opt!B!opt!c !opt!d2 (3!opt!efg|");
   assert.equal(
-    getMusic(toggleExtraNote(createScore("A2 B2 c2 d2|", 0), "var")),
-    "!var=F!A2 B2 c2 d2|",
+    group.selection.end - group.selection.start,
+    "!opt!".length * 5 + "ABc d2 (3e".length,
   );
-  const varied = createVaried("!var=F!");
-  assert.equal(getMusic(moveExtraNote(varied, "var:7")), "!var=f!A2 B2 c2 d2|");
-  assert.equal(getMusic(changeExtraAccidental(varied, "var")), "!var=^F!A2 B2 c2 d2|");
-  assert.equal(getMusic(toggleExtraNote(varied, "ins")), "!ins=A!!var=F!A2 B2 c2 d2|");
-  assert.equal(getMusic(toggleExtraNote(varied, "var")), "A2 B2 c2 d2|");
-  assert.match(transposeAbc(varied.abc, { semi: 2 }).abc, /!var=G!B2 c2 d2 e2\|/);
-  assert.match(transposeAbc(createVaried("!var==F!").abc, { semi: 2 }).abc, /!var==G!B2/);
-  assert.equal(readMeasures(varied.abc)[0].length, 1);
-  assert.deepEqual(readMelody(varied.abc), readMelody(createScore("A2 B2 c2 d2|").abc));
+  const removed = toggleOptional({
+    ...score,
+    abc: one.abc,
+    selection: one.selection,
+    notes: [{ start, end: one.selection.end, textStart: start, textEnd: one.selection.end }],
+  });
+  assert.equal(getMusic(removed), plain);
+  assert.equal(readMeasures(group.abc)[0].length, readMeasures(score.abc)[0].length);
+  assert.deepEqual(readMelody(group.abc), readMelody(score.abc));
+  assert.match(transposeAbc(one.abc, { semi: 2 }).abc, /A!opt!Bcd/);
+});
+
+test("accolade sans lettre", async () => {
+  const { UNNAMED } = await import("../../src/js/shared/abc/parts.js");
+  const music = brace(`${EIGHT}${EIGHT}`, 0, 7, UNNAMED);
+  assert.match(music, /^P:%\n/);
+  assert.deepEqual(listBraces(music), ["% 0-7"]);
 });

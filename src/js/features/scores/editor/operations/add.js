@@ -10,6 +10,7 @@ import {
   replaceText,
   selectNote,
 } from "../abc/score.js";
+import { deleteHead } from "./double-note.js";
 import { deleteBar } from "./delete-bar.js";
 import { getGroupLength, isBarFull, measureGroup, regroup } from "./grouping.js";
 
@@ -109,7 +110,8 @@ function completeBar(score) {
 export function deleteSelection(score) {
   if (!score.selection) return null;
   if (score.selection.isBar) return deleteBar(score);
-  return score.selection.isRange ? deleteRange(score) : deleteNote(score);
+  if (score.selection.isRange) return deleteRange(score);
+  return deleteHead(score) || deleteNote(score);
 }
 
 function deleteRange(score) {

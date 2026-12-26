@@ -1,6 +1,7 @@
 /** Gestes sur la partition : toucher une note, la faire glisser, en choisir plusieurs. */
 import { findNoteIndex, selectNote } from "../abc/score.js";
 import { extendTo, getAnchor, selectBetween } from "../operations/navigation.js";
+import { findHeadAt } from "../head-shapes.js";
 import { createGroupDrag } from "./group-drag.js";
 import { findNearestNote, findNoteAt } from "./hit-test.js";
 import { createLineScroll } from "./line-scroll.js";
@@ -15,6 +16,8 @@ const HEARD_DELAY = 1500;
 export function watchGestures(session, refs, { say, speaker, braceChoice }) {
   const { paper } = refs;
   let lastGesture = 0;
+  /** Hauteur du dernier appui : dans une double note, elle dit quelle note est touchée. */
+  let lastY = 0;
   let lastHeard = { start: null, time: 0 };
 
   function hearOnce(note) {
@@ -32,6 +35,8 @@ export function watchGestures(session, refs, { say, speaker, braceChoice }) {
   const listeners = new AbortController();
   const listen = (target, type, listener, options = {}) =>
     target.addEventListener(type, listener, { signal: listeners.signal, ...options });
+
+  listen(paper, "pointerdown", ({ clientY }) => (lastY = clientY), { capture: true });
 
   // Souris
   listen(paper, "pointerdown", (event) => {
@@ -130,9 +135,13 @@ export function watchGestures(session, refs, { say, speaker, braceChoice }) {
       session.apply(extendTo(score, score.notes.indexOf(note)));
       return;
     }
-    session.apply({ selection: selectNote(note) });
+    session.apply({ selection: selectNote(note), head: readHead(note, element) });
     hearOnce(note);
     showSelectedNote(session.score);
+  }
+  /** Un chiffre de tablature ne dit pas laquelle des deux notes est touchée. */
+  function readHead(note, element) {
+    return element === note.element ? findHeadAt(session.score.abc, note, lastY) : null;
   }
   return { touch, stop: () => listeners.abort() };
 }

@@ -3,6 +3,7 @@
  * notes, et un menu demande la lettre.
  */
 import { openActionSheet } from "../../../bridges/songs.js";
+import { UNNAMED } from "../../../shared/abc/parts.js";
 import { showPartName } from "../../../shared/score-view/part-braces.js";
 import {
   addBrace,
@@ -12,12 +13,15 @@ import {
   selectWholeBars,
 } from "./operations/braces.js";
 
-export const BRACE_NAMES = ["A", "A'", "B", "B'", "C", "C'", "D", "D'"];
+export const BRACE_NAMES = [UNNAMED, "A", "A'", "B", "B'", "C", "C'", "D", "D'"];
 const FIRST_HELP = "Accolade : touche la première mesure.";
 const LAST_HELP =
   "Touche maintenant la dernière mesure. Pour une seule mesure, touche-la une deuxième fois.";
 
 const IDLE_LABEL = "A, A′, B, B′…";
+
+/** Choix dans un menu. */
+export const showBraceChoice = (name) => (name === UNNAMED ? "Sans lettre" : showPartName(name));
 
 /** `label` : petite phrase écrite dans le bouton. */
 export function createBraceChoice(session, { label, refresh, say }) {
@@ -41,7 +45,7 @@ export function createBraceChoice(session, { label, refresh, say }) {
     }
     const barCount = countChosenBars(session.score);
     const actions = BRACE_NAMES.map((name) => ({
-      label: showPartName(name),
+      label: showBraceChoice(name),
       action: () => session.apply(addBrace(session.score, name)),
     }));
     openActionSheet(`Accolade sur ${barCount} mesure${barCount > 1 ? "s" : ""}`, actions);

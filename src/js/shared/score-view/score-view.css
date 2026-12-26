@@ -86,24 +86,15 @@
   padding: 0 7px !important;
 }
 
-/* Variations : le rouge leur est réservé sur les partitions. */
-.score-variation {
-  fill: #d0021b;
-  stroke: none;
+/* Notes entre parenthèses */
+.score-parentheses {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
   pointer-events: none;
 }
-.score-variation .variation-line {
-  fill: none;
-  stroke: #d0021b;
-  stroke-width: 1;
-}
-.score-variation text {
-  font:
-    700 13px Georgia,
-    serif;
-  text-anchor: end;
-}
-.is-tablature-only .score-variation {
+.is-tablature-only .score-parentheses {
   display: none;
 }
 .score-legend {
@@ -111,10 +102,6 @@
   font-size: var(--fs-s, 12.5px);
   line-height: 1.4;
 }
-.score-legend .mut {
-  font-size: inherit;
-}
 .score-legend b {
   margin-right: 5px;
-  color: #d0021b;
 }

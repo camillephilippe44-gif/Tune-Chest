@@ -12,13 +12,14 @@ import { putBarLine, setField, toggleEnding } from "./operations/bars.js";
 import { copySelection, pasteNotes } from "./operations/clipboard.js";
 import { deleteBar } from "./operations/delete-bar.js";
 import { unrollRepeats } from "./operations/unroll-repeats.js";
-import { changeExtraAccidental, moveExtraNote, toggleExtraNote } from "./operations/extra-notes.js";
+import { selectHead, toggleDouble } from "./operations/double-note.js";
 import { toggleGrace } from "./operations/grace.js";
 import { toggleBeam } from "./operations/grouping.js";
 import { setLength, toggleDot, toggleRest, toggleSplit } from "./operations/lengths.js";
 import { toggleMark, toggleRoll, toggleTie } from "./operations/marks.js";
 import { selectAll, selectBar, selectNextBar, selectNextNote } from "./operations/navigation.js";
-import { setAccidental } from "./operations/pitch.js";
+import { toggleOptional } from "./operations/optional.js";
+import { moveNote, setAccidental } from "./operations/pitch.js";
 import { toggleSlur } from "./operations/slur.js";
 import { toggleTriplet } from "./operations/triplets.js";
 import { showShortcuts } from "./shortcuts/help.js";
@@ -43,9 +44,10 @@ const OPERATIONS = {
   toggleRoll,
   toggleMark,
   toggleGrace,
-  toggleExtraNote,
-  moveExtraNote,
-  changeExtraAccidental,
+  toggleOptional,
+  toggleDouble,
+  selectHead,
+  moveNote: (score, steps) => moveNote(score, Number(steps)),
   addNote: (score) => addAfterSelection(score),
   addRest: (score) => addAfterSelection(score, { isRestAdded: true }),
   deleteSelection,

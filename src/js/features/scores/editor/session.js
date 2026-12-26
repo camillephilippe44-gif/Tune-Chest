@@ -4,6 +4,7 @@
  *
  * - `abc` : nouveau texte (absent : rien n'est écrit dans l'historique) ;
  * - `selection` : nouvelle sélection ; `selectNotes` : première et dernière notes à choisir ;
+ * - `head` : note choisie dans une double note (`operations/double-note.js`) ;
  * - `followUps` : opérations à enchaîner sur le résultat, dans la même étape d'historique ;
  * - `message`, `isWarning` : phrase montrée à la personne ; `isHeard` : jouer la note choisie.
  */
@@ -11,13 +12,21 @@ import { stopPlayback } from "../../../bridges/common.js";
 import { followRange } from "./abc/copied-range.js";
 import { drawScore, showCopied, showNormal, showSelected } from "./drawing.js";
 import { createHistory } from "./history.js";
-import { findNoteIndex, listSelectedNotes, selectNote, selectRange } from "./abc/score.js";
+import {
+  findNoteIndex,
+  listSelectedNotes,
+  readSelectedNote,
+  selectNote,
+  selectRange,
+} from "./abc/score.js";
+import { isChord, listHeads } from "./abc/notes.js";
+import { listHeadShapes } from "./head-shapes.js";
 
 const EMPTY_DRAWING = { visual: null, notes: [], bars: [], meter: null, signature: {} };
 
 export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw, refresh, say }) {
   const history = createHistory();
-  const score = { abc, selection: null, ...EMPTY_DRAWING };
+  const score = { abc, selection: null, head: null, ...EMPTY_DRAWING };
   const session = {
     score,
     history,
@@ -40,7 +49,7 @@ export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw,
   return session;
 
   function getState() {
-    return { abc: score.abc, selection: score.selection };
+    return { abc: score.abc, selection: score.selection, head: score.head };
   }
   function restore(state) {
     if (!state) return;
@@ -59,6 +68,7 @@ export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw,
       return;
     }
     score.selection = adjustSelection();
+    score.head = adjustHead();
     onDraw();
     // Après le contrôle des mesures, qui met en orange : la note choisie reste bleue.
     showColors();
@@ -69,7 +79,10 @@ export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw,
   function showColors() {
     const { copiedRange } = session;
     if (copiedRange) listCopiedNotes().forEach(showCopied);
-    if (score.selection && !copiedRange?.isNew) listSelectedNotes(score).forEach(showSelected);
+    if (!score.selection || copiedRange?.isNew) return;
+    for (const note of listSelectedNotes(score)) {
+      showSelected(note, listHeadShapes(score.abc, note)[score.head]);
+    }
   }
   /** Retient où sont les notes choisies, qui viennent d'être copiées ; `false` : les oublie. */
   function markCopied(isCopied) {
@@ -98,13 +111,21 @@ export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw,
     return note ? selectNote(note) : null;
   }
 
+  /** Le numéro choisi n'a de sens que sur une double note. */
+  function adjustHead() {
+    const note = readSelectedNote(score);
+    const isKnown = note && isChord(note) && score.head < listHeads(note).length;
+    return isKnown ? score.head : null;
+  }
+
   /**
    * Choisit une note tenue sous le doigt sans rien redessiner : l'iPhone perd le doigt si le dessin
    * touché est remplacé.
    */
-  function hold(note) {
+  function hold(note, head = null) {
     if (score.selection) listSelectedNotes(score).forEach(showNormal);
     score.selection = selectNote(note);
+    score.head = head;
     followCopied(score.abc);
     showColors();
     refresh();
@@ -140,7 +161,9 @@ export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw,
     if (result.isHeard && !isSilent) hear();
   }
 
-  function update({ abc: changed = score.abc, selection = score.selection }) {
+  /** Sans `head`, une autre note choisie l'est en entier ; une note changée garde le choix. */
+  function update({ abc: changed = score.abc, selection = score.selection, head }) {
+    if (head !== undefined || changed === score.abc) score.head = head ?? null;
     followCopied(changed);
     score.abc = changed;
     score.selection = selection;

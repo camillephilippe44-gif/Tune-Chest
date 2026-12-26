@@ -2,8 +2,15 @@
 import { getUnit, simplify, toFraction } from "../../../../shared/abc/lengths.js";
 import { describeUnrolling } from "../operations/unroll-repeats.js";
 import { isSounding } from "../abc/notes.js";
-import { getBarNumber, getSelectedIndex, readSelectedNote } from "../abc/score.js";
-import { showExtraNotes } from "./extra-notes.js";
+import {
+  getBarNumber,
+  getNoteText,
+  getSelectedIndex,
+  listSelectedNotes,
+  readSelectedNote,
+} from "../abc/score.js";
+import { isOptional } from "../../../../shared/abc/optional-notes.js";
+import { showDoubleNote } from "./double-note.js";
 import { describeSelectedNote } from "./selected-note.js";
 
 /** Conditions des boutons marqués `data-need`. */
@@ -24,7 +31,8 @@ export function refreshToolbar(session, refs, settings) {
     button.disabled = !NEEDS[button.dataset.need](note, score.selection);
   }
   refs.selectedNote.replaceChildren(...describeSelectedNote(score));
-  showExtraNotes(refs, note);
+  showDoubleNote(refs, note, score.head);
+  showOptional(score, refs);
   refs.undo.disabled = !history.canUndo;
   refs.redo.disabled = !history.canRedo;
   refs.extend.classList.toggle("p", session.isExtending);
@@ -45,6 +53,15 @@ export function refreshToolbar(session, refs, settings) {
   showLength(score, refs, note, settings.length);
   showField(refs.key, score.abc);
   showField(refs.meter, score.abc);
+}
+
+/** Bouton « Parenthèses », dans deux panneaux : allumé si toutes les notes choisies en ont. */
+function showOptional(score, { editor }) {
+  const notes = score.selection ? listSelectedNotes(score) : [];
+  const isOn = notes.length > 0 && notes.every((one) => isOptional(getNoteText(score.abc, one)));
+  for (const button of editor.querySelectorAll('[data-action="toggleOptional"]')) {
+    button.classList.toggle("on", isOn);
+  }
 }
 
 /** Durée de la note choisie, sans son point ; sinon, celle des prochaines notes. */

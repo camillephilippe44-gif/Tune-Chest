@@ -9,7 +9,6 @@ import {
   withPitch,
   writeNote,
 } from "../abc/notes.js";
-import { readPitch, writePitch } from "../../../../shared/abc/pitches.js";
 import {
   getSelectedIndex,
   listSelectedNotes,
@@ -19,8 +18,6 @@ import {
   warn,
 } from "../abc/score.js";
 import { regroup } from "./grouping.js";
-
-const CHORD_NOTE = /([\^_=]*)([A-Ga-g])([',]*)/g;
 
 /** `change` reçoit la note lue ; il rend la note changée, un avertissement (`warn`), ou rien. */
 export function editNote(score, change) {
@@ -36,37 +33,47 @@ export function editNote(score, change) {
   };
 }
 
-/** Change la note simple, ou la principale d'une double note. */
-function changeMain(note, change) {
+/** Change la note simple ; dans une double note, celle de numéro `head`, ou toutes sans numéro. */
+function changeHeads(note, head, change) {
   if (!isChord(note)) return change(note);
-  const [main, ...others] = listHeads(note);
-  return withHeads(note, [change(main), ...others]);
+  const heads = listHeads(note);
+  const isChanged = (index) => head == null || index === head;
+  return withHeads(
+    note,
+    heads.map((one, index) => (isChanged(index) ? change(one) : one)),
+  );
 }
 
 /** `steps` : nombre de degrés, 7 pour une octave. */
 export const moveNote = (score, steps) =>
   editNote(score, (note) => {
-    if (isChord(note)) return { ...note, chord: moveChord(note.chord, steps) };
     if (isRest(note)) return warn("C’est un silence : utilise « Note ⇄ silence ».");
-    return withPitch(note, getPitch(note) + steps);
+    if (!isChord(note)) return withPitch(note, getPitch(note) + steps);
+    if (score.head != null) return moveHead(note, score.head, steps);
+    return changeHeads(note, null, (one) => withPitch(one, getPitch(one) + steps, one.accidental));
   });
-const moveChord = (chord, steps) =>
-  chord.replace(
-    CHORD_NOTE,
-    (_, accidental, letter, octave) => accidental + writePitch(readPitch(letter, octave) + steps),
-  );
+
+/** Une des deux notes ; elle saute par-dessus l'autre au lieu de se confondre avec elle. */
+function moveHead(note, head, steps) {
+  const heads = listHeads(note);
+  const others = heads.filter((_, index) => index !== head).map(getPitch);
+  let pitch = getPitch(heads[head]) + steps;
+  while (others.includes(pitch)) pitch += Math.sign(steps);
+  return changeHeads(note, head, (one) => withPitch(one, pitch));
+}
 
 export const setAccidental = (score, accidental) =>
   editNote(score, (note) =>
     isSounding(note)
-      ? changeMain(note, (main) => ({ ...main, accidental }))
+      ? changeHeads(note, score.head, (one) => ({ ...one, accidental }))
       : warn("Altération : sélectionne une note simple."),
   );
 
 /** Remplace la note choisie ; si plusieurs le sont, la première, puis la suite reste choisie. */
 export function replacePitch(score, { accidental, pitch }) {
   if (!score.selection) return warn("Touche d’abord la note à remplacer.");
-  const change = (note) => changeMain(note, (main) => withPitch(main, pitch, accidental));
+  const change = (note) =>
+    changeHeads(note, score.head ?? 0, (one) => withPitch(one, pitch, accidental));
   if (!score.selection.isRange) return editNote(score, change);
 
   const selected = listSelectedNotes(score);

@@ -18,6 +18,11 @@ import {
   readMeasures,
 } from "./measures.js";
 
+/**
+ * Nom d'une accolade sans lettre. Écrit `P:%` : pour les autres logiciels, c'est un commentaire. Une
+ * ligne `P:` vide, elle, termine l'accolade d'avant.
+ */
+export const UNNAMED = "%";
 const PART_LINE = /^P:[ \t]*(.*)$/gm;
 const PART_LINES = /^P:.*(?:\n|$)/gm;
 const STRONG_BAR = /\|\||\|\]|\[\|/;
@@ -36,9 +41,13 @@ const HALF = 1 / 2;
 export function readParts(abc) {
   const { braces, measures } = readBraces(abc);
   const isWritten = braces.length > 0;
-  const parts = isWritten ? braces : guessParts(abc, measures);
+  const parts = isWritten ? braces.map(numberUnnamed) : guessParts(abc, measures);
   return { parts, measures, barLength: readBarLength(abc), isWritten };
 }
+
+/** Une accolade sans lettre prend un numéro, pour être choisie dans une liste. */
+const numberUnnamed = (brace, index) =>
+  brace.name === UNNAMED ? { ...brace, name: String(index + 1) } : brace;
 
 /** Parties devinées, sans regarder les accolades. */
 export function guessParts(abc, measures) {
