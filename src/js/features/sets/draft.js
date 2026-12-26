@@ -1,8 +1,9 @@
 /** Suite en cours d'écriture. Elle survit au changement d'onglet. */
 import { displayTitle, findTune, getSets, openTab, saveData } from "../../bridges/common.js";
 import { stopPlayback } from "../../bridges/common.js";
+import { isWideLayout } from "../../bridges/catalog.js";
 import { hasAutomaticName } from "./automatic-name.js";
-import { openSets } from "./card-state.js";
+import { openOnly, openSets } from "./card-state.js";
 import {
   getCategoryLabel,
   guessCategory,
@@ -64,8 +65,9 @@ export function editSet(index) {
     isPrivate: Boolean(priv),
     editedSet: getSets()[index],
   };
-  // Repliée : le formulaire s'ouvre juste sous son nom.
-  openSets.delete(index);
+  // Grand écran : le formulaire prend la colonne de droite ; sinon, il s'ouvre juste sous le nom.
+  if (isWideLayout()) openOnly(index);
+  else openSets.delete(index);
   stopPlayback();
   openTab("sets");
   scrollToSet(index);

@@ -33,6 +33,7 @@ provide({
   startSet,
   editSet,
   revealSet,
+  drawSetList: drawList,
   quitSetSelection: quitSelection,
   renameFilteredContext,
   openSetViewer: openViewer,

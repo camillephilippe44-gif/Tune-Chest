@@ -16,6 +16,8 @@ export function createEditor({ onClose, isInline = false }) {
   const { content, refs } = render("editor");
   const isEditing = isEditingSet();
   refs.editor.classList.toggle("is-inline", isInline);
+  // Grand écran : dans la colonne de droite (css/page.css).
+  refs.editor.classList.toggle("op", isInline);
   refs.title.textContent = isEditing ? "✏️ Modifier la suite" : "📑 Nouvelle suite";
   fillFields(refs);
   fillChosenContexts(refs.contexts);

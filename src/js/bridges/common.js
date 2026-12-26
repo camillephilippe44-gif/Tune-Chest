@@ -80,6 +80,8 @@ export const listRhythms = () => RHYTHM_ORDER;
 export function redrawTuneList() {
   if (document.getElementById("list")) app.drawTuneList();
 }
+/** Redessine la liste des suites, si elle est affichée. */
+export const redrawSetList = () => app.drawSetList();
 export const levelSymbol = (level) => app.LEVEL_SYMBOLS[level];
 export const getSets = () => getData().sets;
 export const countSets = () => getSets().length;

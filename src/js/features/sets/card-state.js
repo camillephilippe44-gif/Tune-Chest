@@ -6,6 +6,12 @@ export const fullScores = new Set();
 /** Suite dont on choisit les répertoires. */
 export const contextPanel = { index: null };
 
+/** Grand écran : une seule suite ouverte, dans la colonne de droite. */
+export function openOnly(index) {
+  openSets.clear();
+  openSets.add(index);
+}
+
 export function toggle(set, value) {
   if (!set.delete(value)) set.add(value);
 }

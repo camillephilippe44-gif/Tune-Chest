@@ -1,9 +1,10 @@
 /** Carte d'une suite : numéro, nom, morceaux et répertoires ; ses détails quand elle est dépliée. */
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { displayTitle, findTune, getSets } from "../../bridges/common.js";
+import { isWideLayout } from "../../bridges/catalog.js";
 import { getRhythmColor } from "../../bridges/tune.js";
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
-import { contextPanel, openSets, toggle } from "./card-state.js";
+import { contextPanel, openOnly, openSets, toggle } from "./card-state.js";
 import { countBars, getCategory, getCategoryLabel } from "./category.js";
 import { openSetTraining, playReminder } from "./playback.js";
 import { redrawList } from "./redraw.js";
@@ -12,10 +13,12 @@ import { createDetails } from "./set-details.js";
 import { render } from "./templates.js";
 import { openViewer } from "./viewer.js";
 
-/** `scoreDrawings` reçoit les fonctions qui dessineront les partitions, une fois la carte en place. */
-export function createSetCard(set, index, scoreDrawings) {
+/**
+ * `scoreDrawings` reçoit les fonctions qui dessineront les partitions, une fois la carte en place.
+ * `isSelected` : la suite est ouverte dans la colonne de droite, voir list.js.
+ */
+export function createSetCard(set, index, scoreDrawings, { isOpen, isSelected = false }) {
   const { card, ...refs } = render("set").refs;
-  const isOpen = openSets.has(index);
   const category = getCategory(set);
   card.dataset.setIndex = index;
   setCssVariables(card, { "--rc": getRhythmColor(category) });
@@ -25,7 +28,9 @@ export function createSetCard(set, index, scoreDrawings) {
   refs.meta.textContent = `${getCategoryLabel(category)} · ${countBars(set.ids)} mes.`;
   refs.tunes.append(...set.ids.map(createTuneName));
   fillContextTags(refs.contexts, set.ctx);
-  fillButtons(refs, index, isOpen);
+  card.classList.toggle("op", isOpen);
+  card.classList.toggle("wsel", isSelected);
+  fillButtons(refs, index, { isOpen, isSelected });
   if (isSelecting()) bindSelection(card, refs.check, index);
   else refs.check.remove();
   if (isOpen) card.append(createDetails(set, index, scoreDrawings));
@@ -53,13 +58,19 @@ function fillContextTags(container, contexts) {
   }
 }
 
-function fillButtons({ reminder, unfold, open, practice, toggle: arrow }, index, isOpen) {
+function fillButtons(
+  { reminder, unfold, open, practice, toggle: arrow },
+  index,
+  { isOpen, isSelected },
+) {
   if (isSelecting()) {
     for (const button of [reminder, open, practice, arrow]) button.remove();
     return;
   }
   const toggleDetails = () => {
-    toggle(openSets, index);
+    if (isSelected) return;
+    if (isWideLayout() && !isOpen) openOnly(index);
+    else toggle(openSets, index);
     contextPanel.index = null;
     redrawList();
   };

@@ -1,15 +1,17 @@
 /** Liste des suites, rangées par rythme. */
 import { setCssVariables } from "../../shared/dom.js";
+import { last } from "../../shared/lists.js";
+import { isWideLayout } from "../../bridges/catalog.js";
 import { findTune, getActiveTab, getSets } from "../../bridges/common.js";
 import { getRhythmColor, matchesQuery, rankRhythm } from "../../bridges/tune.js";
-import { openGroups, toggle } from "./card-state.js";
+import { openGroups, openOnly, openSets, toggle } from "./card-state.js";
 import { MEDLEY, UNKNOWN, countBars, getCategory } from "./category.js";
 import { findEditedIndex } from "./draft.js";
 import { createEditor } from "./editor.js";
 import { filterSets, sortSets } from "./filters.js";
 import { filters } from "./filter-panel.js";
 import { redrawList, redrawScreen, scrollToSet } from "./redraw.js";
-import { drawSelectionBar, setShownSets } from "./selection.js";
+import { drawSelectionBar, isSelecting, setShownSets } from "./selection.js";
 import { createSetCard } from "./set-card.js";
 import { createMessage, render } from "./templates.js";
 
@@ -28,15 +30,38 @@ export function drawList() {
   drawSelectionBar();
   // Les partitions ne se dessinent bien qu'une fois les cartes dans la page.
   const scoreDrawings = [];
+  const shownIndex = getShownIndex();
   const createCards = ({ set, index }) => {
-    const card = createSetCard(set, index, scoreDrawings);
-    return isEdited(index) ? [card, createInlineEditor(index)] : [card];
+    const create = (state) => createSetCard(set, index, scoreDrawings, state);
+    if (!isWideLayout()) {
+      const card = create({ isOpen: openSets.has(index) });
+      return isEdited(index) ? [card, createInlineEditor(index)] : [card];
+    }
+    if (index !== shownIndex) return [create({ isOpen: false })];
+    const shown = isEdited(index) ? createInlineEditor(index) : create({ isOpen: true });
+    return [create({ isOpen: false, isSelected: true }), shown];
   };
+  const scrollBack = keepScroll(list, shownIndex);
   const cards = filters.grouping
     ? createGroups(entries, createCards)
     : entries.flatMap(createCards);
   list.replaceChildren(...(cards.length ? cards : [createMessage("Aucun résultat.")]));
   for (const drawScore of scoreDrawings) drawScore();
+  scrollBack();
+}
+
+/** Grand écran : suite de la colonne de droite, ou `undefined`. */
+const getShownIndex = () => (isWideLayout() && !isSelecting() ? last([...openSets]) : undefined);
+
+/** La colonne de droite garde sa place quand la même suite est redessinée. */
+function keepScroll(list, shownIndex) {
+  const findPane = () => list.querySelector(".card.tc.op");
+  const pane = findPane();
+  const isSame = pane && Number(pane.dataset.setIndex) === shownIndex;
+  const top = isSame ? pane.scrollTop : 0;
+  return () => {
+    if (top && isWideLayout()) findPane()?.scrollTo(0, top);
+  };
 }
 
 function findSets() {
@@ -59,6 +84,7 @@ const isEdited = (index) => isEditedInList() && index === findEditedIndex();
 /** Formulaire sous la carte ; une fois fermé, on reste sur la suite. */
 function createInlineEditor(index) {
   const onClose = () => {
+    if (isWideLayout()) openOnly(index);
     redrawScreen();
     revealSet(index);
     scrollToSet(index);

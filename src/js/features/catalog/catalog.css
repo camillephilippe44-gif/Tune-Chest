@@ -23,8 +23,8 @@
   font-size: var(--fs-m, 13.5px);
 }
 
-/* Grand écran : la carte de la liste dont le morceau est ouvert à droite */
-html.wide #list .card.tc.wsel {
+/* Grand écran : la carte de la liste ouverte à droite (morceau ou suite) */
+html.wide :is(#list, #slist) .card.tc.wsel {
   background: color-mix(in srgb, #3b8fe0 14%, var(--card));
   box-shadow: 0 0 0 2px color-mix(in srgb, #3b8fe0 55%, transparent);
 }
