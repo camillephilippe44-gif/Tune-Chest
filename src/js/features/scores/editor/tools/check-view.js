@@ -5,7 +5,7 @@ import { countEmptyBars } from "../operations/delete-bar.js";
 import { render } from "../templates.js";
 
 /**
- * Montre les mesures fausses en rouge, et propose d'enlever les mesures vides. `onChoose` reçoit la
+ * Montre les mesures fausses en orange, et propose d'enlever les mesures vides. `onChoose` reçoit la
  * première note de la mesure touchée.
  */
 export function showCheck(container, score, { onChoose, onClean }) {

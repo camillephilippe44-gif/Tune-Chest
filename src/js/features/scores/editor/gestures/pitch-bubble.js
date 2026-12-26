@@ -1,6 +1,6 @@
 /** Bulle qui montre, en grand, la note choisie pendant qu'on la monte ou qu'on la descend. */
 import { setCssVariables } from "../../../../shared/dom.js";
-import { getAccidentalSign, namePitch } from "../abc/pitches.js";
+import { getAccidentalSign, namePitch } from "../../../../shared/abc/pitches.js";
 import { render } from "../templates.js";
 
 /** Distance entre deux degrés sur la portée de la bulle, et place du mi grave (`E`). */

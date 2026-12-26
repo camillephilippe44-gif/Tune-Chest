@@ -58,6 +58,8 @@ const TOKENS = new RegExp(
     .join("|"),
   "g",
 );
+/** Variation écrite en rouge : `!var=c!`. */
+const VARIATION = /^!(var|ins)=(.+)!$/;
 const INFORMATION_LINE = /^[A-Za-z+]:/;
 
 const readAlteration = (sign) => ({ "#": 1, b: -1 })[sign] || 0;
@@ -190,9 +192,19 @@ function createTransposition(semitones) {
   }
   function transposeToken(token) {
     if (token === "|") startBar();
+    if (VARIATION.test(token)) return token.replace(VARIATION, transposeVariation);
     if (/^".*"$/.test(token)) return `"${transposeChord(token.slice(1, -1))}"`;
     if (token.startsWith("[K:")) return `[${changeKeyInTune(token.slice(1).replace("]", ""))}]`;
     return NOTE.test(token) ? transposeNote(token) : token;
+  }
+
+  /** Elle n'est pas jouée : son altération ne compte pas pour la suite de la mesure. */
+  function transposeVariation(_, kind, note) {
+    const before = written;
+    written = { source: new Map(before.source), target: new Map(before.target) };
+    const transposed = NOTE.test(note) ? transposeNote(note) : note;
+    written = before;
+    return `!${kind}=${transposed}!`;
   }
 
   function transposeChord(chord) {

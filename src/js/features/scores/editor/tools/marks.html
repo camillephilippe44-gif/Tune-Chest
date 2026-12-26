@@ -1,132 +1,227 @@
 <!-- Panneau « Notes » : altérations et ornements, sur une ligne qui glisse. -->
 <template id="panel-notes">
-  <div class="tools-line" data-panel="notes">
-    <button
-      data-action="setAccidental"
-      data-value="^"
-      data-need="note"
-      aria-label="Dièse"
-      title="Dièse"
-    >
-      <span class="glyph is-huge">♯</span>
+  <div data-panel="notes">
+    <div class="extra-choice">
+      <button
+        data-action="toggleExtraNote"
+        data-value="dbl"
+        data-need="note"
+        title="Deux notes jouées ensemble"
+      >
+        <svg class="line-icon" width="18" height="26" viewBox="0 0 18 26" aria-hidden="true">
+          <ellipse
+            cx="7"
+            cy="21"
+            rx="4.6"
+            ry="3.3"
+            transform="rotate(-20 7 21)"
+            fill="currentColor"
+          />
+          <ellipse
+            cx="7"
+            cy="12"
+            rx="4.6"
+            ry="3.3"
+            transform="rotate(-20 7 12)"
+            fill="currentColor"
+          />
+          <path d="M11.2 20V2" />
+        </svg>
+        <span>Double note</span>
+      </button>
+      <button
+        data-action="toggleExtraNote"
+        data-value="var"
+        data-need="note"
+        title="Note rouge : on peut la jouer à la place"
+      >
+        <svg class="line-icon" width="18" height="26" viewBox="0 0 18 26" aria-hidden="true">
+          <ellipse class="is-red" cx="7" cy="21" rx="4.6" ry="3.3" transform="rotate(-20 7 21)" />
+          <ellipse
+            cx="7"
+            cy="11"
+            rx="4.6"
+            ry="3.3"
+            transform="rotate(-20 7 11)"
+            fill="currentColor"
+          />
+          <path d="M11.2 10V1.5" />
+        </svg>
+        <span>Variation</span>
+      </button>
+      <button
+        data-action="toggleExtraNote"
+        data-value="ins"
+        data-need="note"
+        title="Note rouge entre parenthèses : on peut l’ajouter avant la note suivante"
+      >
+        <svg class="line-icon" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+          <ellipse class="is-red" cx="13" cy="13" rx="4.2" ry="3" transform="rotate(-20 13 13)" />
+          <path class="is-red-line" d="M6 6q-4 7 0 14M20 6q4 7 0 14" />
+        </svg>
+        <span>Rythme</span>
+      </button>
+    </div>
+    <div class="tools-line">
+      <button
+        data-action="setAccidental"
+        data-value="^"
+        data-need="note"
+        aria-label="Dièse"
+        title="Dièse"
+      >
+        <span class="glyph is-huge">♯</span>
+      </button>
+      <button
+        data-action="setAccidental"
+        data-value="_"
+        data-need="note"
+        aria-label="Bémol"
+        title="Bémol"
+      >
+        <span class="glyph is-huge">♭</span>
+      </button>
+      <button
+        data-action="setAccidental"
+        data-value="="
+        data-need="note"
+        aria-label="Bécarre"
+        title="Bécarre"
+      >
+        <span class="glyph is-huge">♮</span>
+      </button>
+      <button
+        data-action="setAccidental"
+        data-value=""
+        data-need="note"
+        aria-label="Revenir à l’armure (enlever l’altération)"
+        title="Revenir à l’armure (enlever l’altération)"
+      >
+        <svg class="line-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10 5v15M14 4v15M7.5 10l9-2.5M7.5 16.5l9-2.5" opacity="0.55" />
+          <path d="M3.5 20.5l17-17" stroke-width="2.4" />
+        </svg>
+      </button>
+      <span class="separator"></span>
+      <button data-action="toggleRoll" data-need="note" aria-label="Roll" title="Roll">
+        <span class="glyph is-huge">~</span>
+      </button>
+      <button
+        data-action="toggleMark"
+        data-value="shortRoll"
+        data-need="note"
+        aria-label="Short roll"
+        title="Short roll"
+      >
+        <svg class="line-icon" width="16" height="18" viewBox="-1 -1 11 13" aria-hidden="true">
+          <path d="M0,11 L0,3 Q0,0 2.25,0 Q4.5,0 4.5,3 L4.5,8 Q4.5,11 6.75,11 Q9,11 9,8 L9,0" />
+        </svg>
+      </button>
+      <button
+        data-action="toggleMark"
+        data-value="downRoll"
+        data-need="note"
+        aria-label="Down roll"
+        title="Down roll"
+      >
+        <svg class="line-icon" width="16" height="18" viewBox="-1 -1 11 13" aria-hidden="true">
+          <path d="M0,11 L0,0 L4.5,0 L4.5,11 L9,11 L9,0" />
+        </svg>
+      </button>
+      <button
+        data-action="toggleGrace"
+        data-value="cut"
+        data-need="note"
+        aria-label="Cut (note d’agrément au-dessus)"
+        title="Cut (note d’agrément au-dessus)"
+      >
+        <svg class="line-icon" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+          <ellipse cx="9" cy="8" rx="2.8" ry="2" transform="rotate(-20 9 8)" fill="currentColor" />
+          <line x1="11.6" y1="7.5" x2="11.6" y2="1" />
+          <path d="M8 6l6-4" />
+          <ellipse
+            cx="17"
+            cy="20"
+            rx="4.6"
+            ry="3.3"
+            transform="rotate(-20 17 20)"
+            fill="currentColor"
+          />
+        </svg>
+      </button>
+      <button
+        data-action="toggleGrace"
+        data-value="tap"
+        data-need="note"
+        aria-label="Tap / strike (note d’agrément en dessous)"
+        title="Tap / strike (note d’agrément en dessous)"
+      >
+        <svg class="line-icon" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+          <ellipse
+            cx="17"
+            cy="11"
+            rx="4.6"
+            ry="3.3"
+            transform="rotate(-20 17 11)"
+            fill="currentColor"
+          />
+          <ellipse
+            cx="7"
+            cy="21"
+            rx="2.8"
+            ry="2"
+            transform="rotate(-20 7 21)"
+            fill="currentColor"
+          />
+          <line x1="9.6" y1="20.5" x2="9.6" y2="14" />
+          <path d="M6 19l6-4" />
+        </svg>
+      </button>
+      <button
+        data-action="toggleMark"
+        data-value="trill"
+        data-need="note"
+        aria-label="Trille"
+        title="Trille"
+      >
+        <span class="glyph is-medium"><i>tr</i></span>
+      </button>
+      <button
+        data-action="toggleMark"
+        data-value="staccato"
+        data-need="note"
+        aria-label="Staccato"
+        title="Staccato"
+      >
+        <svg class="line-icon" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <circle cx="11" cy="11" r="2.4" fill="currentColor" stroke="none" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</template>
+
+<!-- Hauteur d'une note ajoutée à la note choisie -->
+<template id="extra-note">
+  <div class="extra-note" data-ref="row">
+    <span>
+      <span data-ref="name"></span>
+      <b data-ref="pitch"></b>
+    </span>
+    <button data-action="moveExtraNote" aria-label="Monter" title="Monter" data-ref="up">▲</button>
+    <button data-action="moveExtraNote" aria-label="Descendre" title="Descendre" data-ref="down">
+      ▼
     </button>
     <button
-      data-action="setAccidental"
-      data-value="_"
-      data-need="note"
-      aria-label="Bémol"
-      title="Bémol"
+      data-action="changeExtraAccidental"
+      aria-label="Changer l’altération"
+      title="Changer l’altération"
+      data-ref="accidental"
     >
-      <span class="glyph is-huge">♭</span>
+      <span class="glyph is-medium">♯♭</span>
     </button>
-    <button
-      data-action="setAccidental"
-      data-value="="
-      data-need="note"
-      aria-label="Bécarre"
-      title="Bécarre"
-    >
-      <span class="glyph is-huge">♮</span>
-    </button>
-    <button
-      data-action="setAccidental"
-      data-value=""
-      data-need="note"
-      aria-label="Revenir à l’armure (enlever l’altération)"
-      title="Revenir à l’armure (enlever l’altération)"
-    >
-      <svg class="line-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M10 5v15M14 4v15M7.5 10l9-2.5M7.5 16.5l9-2.5" opacity="0.55" />
-        <path d="M3.5 20.5l17-17" stroke-width="2.4" />
-      </svg>
-    </button>
-    <span class="separator"></span>
-    <button data-action="toggleRoll" data-need="note" aria-label="Roll" title="Roll">
-      <span class="glyph is-huge">~</span>
-    </button>
-    <button
-      data-action="toggleMark"
-      data-value="shortRoll"
-      data-need="note"
-      aria-label="Short roll"
-      title="Short roll"
-    >
-      <svg class="line-icon" width="16" height="18" viewBox="-1 -1 11 13" aria-hidden="true">
-        <path d="M0,11 L0,3 Q0,0 2.25,0 Q4.5,0 4.5,3 L4.5,8 Q4.5,11 6.75,11 Q9,11 9,8 L9,0" />
-      </svg>
-    </button>
-    <button
-      data-action="toggleMark"
-      data-value="downRoll"
-      data-need="note"
-      aria-label="Down roll"
-      title="Down roll"
-    >
-      <svg class="line-icon" width="16" height="18" viewBox="-1 -1 11 13" aria-hidden="true">
-        <path d="M0,11 L0,0 L4.5,0 L4.5,11 L9,11 L9,0" />
-      </svg>
-    </button>
-    <button
-      data-action="toggleGrace"
-      data-value="cut"
-      data-need="note"
-      aria-label="Cut (note d’agrément au-dessus)"
-      title="Cut (note d’agrément au-dessus)"
-    >
-      <svg class="line-icon" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-        <ellipse cx="9" cy="8" rx="2.8" ry="2" transform="rotate(-20 9 8)" fill="currentColor" />
-        <line x1="11.6" y1="7.5" x2="11.6" y2="1" />
-        <path d="M8 6l6-4" />
-        <ellipse
-          cx="17"
-          cy="20"
-          rx="4.6"
-          ry="3.3"
-          transform="rotate(-20 17 20)"
-          fill="currentColor"
-        />
-      </svg>
-    </button>
-    <button
-      data-action="toggleGrace"
-      data-value="tap"
-      data-need="note"
-      aria-label="Tap / strike (note d’agrément en dessous)"
-      title="Tap / strike (note d’agrément en dessous)"
-    >
-      <svg class="line-icon" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-        <ellipse
-          cx="17"
-          cy="11"
-          rx="4.6"
-          ry="3.3"
-          transform="rotate(-20 17 11)"
-          fill="currentColor"
-        />
-        <ellipse cx="7" cy="21" rx="2.8" ry="2" transform="rotate(-20 7 21)" fill="currentColor" />
-        <line x1="9.6" y1="20.5" x2="9.6" y2="14" />
-        <path d="M6 19l6-4" />
-      </svg>
-    </button>
-    <button
-      data-action="toggleMark"
-      data-value="trill"
-      data-need="note"
-      aria-label="Trille"
-      title="Trille"
-    >
-      <span class="glyph is-medium"><i>tr</i></span>
-    </button>
-    <button
-      data-action="toggleMark"
-      data-value="staccato"
-      data-need="note"
-      aria-label="Staccato"
-      title="Staccato"
-    >
-      <svg class="line-icon" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-        <circle cx="11" cy="11" r="2.4" fill="currentColor" stroke="none" />
-      </svg>
+    <button data-action="toggleExtraNote" aria-label="Retirer" title="Retirer" data-ref="remove">
+      ✕
     </button>
   </div>
 </template>

@@ -1,6 +1,6 @@
 /** Raccourcis du clavier : la plupart appuient sur un bouton de l'éditeur. */
-import { getPitch, isPlainNote } from "../abc/notes.js";
-import { DEGREE_COUNT, findNearest, LETTERS } from "../abc/pitches.js";
+import { getPitch, isSounding, listHeads } from "../abc/notes.js";
+import { DEGREE_COUNT, findNearest, LETTERS } from "../../../../shared/abc/pitches.js";
 import { getSelectedIndex, readNoteAt } from "../abc/score.js";
 import { extendSelection, selectAll, selectAt, selectNextNote } from "../operations/navigation.js";
 import { moveNote } from "../operations/pitch.js";
@@ -130,7 +130,8 @@ export function watchKeyboard(session, editor, { insertPitch }) {
     const previous = notes
       .slice(0, getSelectedIndex(session.score) + 1)
       .map((note) => readNoteAt(abc, note))
-      .filter(isPlainNote);
+      .filter(isSounding)
+      .map((note) => listHeads(note)[0]);
     const reference = previous.length ? getPitch(previous[previous.length - 1]) : DEFAULT_PITCH;
     return findNearest(LETTERS.indexOf(letter.toUpperCase()), reference);
   }

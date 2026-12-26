@@ -3,7 +3,7 @@
  * `~^c'3/2-` → `{ prefix: "~", accidental: "^", letter: "c", octave: "'", length: "3/2", suffix: "-" }`
  * Un accord a `chord` (son contenu) au lieu des trois du milieu. Aucun accès à l'écran.
  */
-import { readPitch, writePitch } from "./pitches.js";
+import { readPitch, writePitch } from "../../../../shared/abc/pitches.js";
 
 const TEXT = '"[^"]*"';
 const DECORATION = "![^!]*!|\\+[^+]*\\+|[.~HLMOPSTuv]";
@@ -14,6 +14,9 @@ const LENGTH = "(\\d*(?:\\/\\d*)*)";
 const REST_OF_TEXT = "([\\s\\S]*)$";
 const NOTE = new RegExp(`^${PREFIX}([\\^_=]{0,2})([A-Ga-gzZx])([',]*)${LENGTH}${REST_OF_TEXT}`);
 const CHORD = new RegExp(`^${PREFIX}\\[([^\\]]*)\\]${LENGTH}${REST_OF_TEXT}`);
+
+/** Une note d'un accord, avec sa durée si elle est écrite. */
+const CHORD_NOTE = /([\^_=]{0,2})([A-Ga-g])([',]*)(\d*(?:\/\d*)*)/g;
 
 const REST = /[zZx]/;
 const QUOTED_TEXT = /"[^"]*"/g;
@@ -36,6 +39,33 @@ export const isChord = ({ chord }) => chord != null;
 export const isRest = (note) => !isChord(note) && REST.test(note.letter);
 /** Une seule note, qui n'est pas un silence. */
 export const isPlainNote = (note) => Boolean(note) && !isChord(note) && !isRest(note);
+
+/** Une note ou plusieurs ensemble, mais pas un silence. */
+export const isSounding = (note) => Boolean(note) && !isRest(note);
+
+/** Notes jouées ensemble : `[{ accidental, letter, octave, length }]`, la principale d'abord. */
+export function listHeads(note) {
+  if (!isChord(note)) {
+    const { accidental, letter, octave } = note;
+    return [{ accidental, letter, octave, length: "" }];
+  }
+  return [...note.chord.matchAll(CHORD_NOTE)].map(([, accidental, letter, octave, length]) => ({
+    accidental,
+    letter,
+    octave,
+    length,
+  }));
+}
+/** Remplace les notes jouées ensemble ; s'il n'en reste qu'une, c'est une note simple. */
+export function withHeads(note, heads) {
+  const { prefix, length, suffix } = note;
+  if (heads.length > 1) {
+    const chord = heads.map((head) => writeHead(head) + (head.length || "")).join("");
+    return { prefix, chord, length, suffix };
+  }
+  const [{ accidental, letter, octave, length: ownLength }] = heads;
+  return { prefix, accidental, letter, octave, length: length || ownLength, suffix };
+}
 
 export const writeHead = ({ accidental, letter, octave }) => accidental + letter + octave;
 export const writeNote = (note) =>

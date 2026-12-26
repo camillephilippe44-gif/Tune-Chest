@@ -7,11 +7,12 @@ import {
   getEndSpace,
   getPitch,
   getStartSpace,
-  isPlainNote,
+  isSounding,
+  listHeads,
   readNote,
   writeNote,
 } from "../abc/notes.js";
-import { writePitch } from "../abc/pitches.js";
+import { writePitch } from "../../../../shared/abc/pitches.js";
 import { applyEdits, getNoteText, getSelectedIndex, readSelectedNote } from "../abc/score.js";
 import { editNote } from "./pitch.js";
 
@@ -34,7 +35,7 @@ export function toggleGrace(score, kind) {
   const text = getNoteText(abc, next);
   if (ATTACHED_GRACE.test(text)) return detachGrace(score, index);
   const nextNote = readNote(text.trimStart());
-  if (!isPlainNote(nextNote)) return toggleBeforeNote(score, kind);
+  if (!isSounding(nextNote)) return toggleBeforeNote(score, kind);
   if (hasGrace(nextNote)) {
     const changed = getStartSpace(text) + writeNote(removeGrace(nextNote));
     return {
@@ -48,11 +49,12 @@ export function toggleGrace(score, kind) {
 
 const hasGrace = ({ prefix }) => prefix.search(GRACE_NOTES) >= 0;
 const removeGrace = (note) => ({ ...note, prefix: note.prefix.replace(GRACE_NOTES, "") });
-const writeGrace = (note, kind) => `{${writePitch(getPitch(note) + KINDS[kind].steps)}}`;
+const writeGrace = (note, kind) =>
+  `{${writePitch(getPitch(listHeads(note)[0]) + KINDS[kind].steps)}}`;
 
 function toggleBeforeNote(score, kind) {
   const note = readSelectedNote(score);
-  if (!isPlainNote(note)) return null;
+  if (!isSounding(note)) return null;
   const isMarked = hasGrace(note);
   const changed = isMarked
     ? removeGrace(note)

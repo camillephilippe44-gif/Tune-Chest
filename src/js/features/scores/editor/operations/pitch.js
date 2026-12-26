@@ -1,6 +1,15 @@
 /** Changer la hauteur de la note choisie. */
-import { isChord, isPlainNote, isRest, getPitch, withPitch, writeNote } from "../abc/notes.js";
-import { readPitch, writePitch } from "../abc/pitches.js";
+import {
+  isChord,
+  isRest,
+  isSounding,
+  getPitch,
+  listHeads,
+  withHeads,
+  withPitch,
+  writeNote,
+} from "../abc/notes.js";
+import { readPitch, writePitch } from "../../../../shared/abc/pitches.js";
 import {
   getSelectedIndex,
   listSelectedNotes,
@@ -27,6 +36,13 @@ export function editNote(score, change) {
   };
 }
 
+/** Change la note simple, ou la principale d'une double note. */
+function changeMain(note, change) {
+  if (!isChord(note)) return change(note);
+  const [main, ...others] = listHeads(note);
+  return withHeads(note, [change(main), ...others]);
+}
+
 /** `steps` : nombre de degrés, 7 pour une octave. */
 export const moveNote = (score, steps) =>
   editNote(score, (note) => {
@@ -42,13 +58,15 @@ const moveChord = (chord, steps) =>
 
 export const setAccidental = (score, accidental) =>
   editNote(score, (note) =>
-    isPlainNote(note) ? { ...note, accidental } : warn("Altération : sélectionne une note simple."),
+    isSounding(note)
+      ? changeMain(note, (main) => ({ ...main, accidental }))
+      : warn("Altération : sélectionne une note simple."),
   );
 
 /** Remplace la note choisie ; si plusieurs le sont, la première, puis la suite reste choisie. */
 export function replacePitch(score, { accidental, pitch }) {
   if (!score.selection) return warn("Touche d’abord la note à remplacer.");
-  const change = (note) => (isChord(note) ? null : withPitch(note, pitch, accidental));
+  const change = (note) => changeMain(note, (main) => withPitch(main, pitch, accidental));
   if (!score.selection.isRange) return editNote(score, change);
 
   const selected = listSelectedNotes(score);

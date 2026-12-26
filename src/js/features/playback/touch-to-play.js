@@ -32,8 +32,9 @@ function findPlayButton(element) {
   if (element.classList.contains("full-score-paper")) {
     return document.querySelector(FULL_SCORE_BUTTON);
   }
+  const { nextElementSibling: next } = element;
   const places = [
-    element.nextElementSibling,
+    next?.matches(".score-legend") ? next.nextElementSibling : next,
     element.previousElementSibling,
     element.closest(TUNE_FRAMES),
   ];

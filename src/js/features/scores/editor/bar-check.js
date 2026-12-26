@@ -60,7 +60,7 @@ export function summarizeCheck(wrongBars) {
   if (!count) return "✓ Toutes les mesures ont le bon nombre de temps.";
   const s = count > 1 ? "s" : "";
   return (
-    `⚠ ${count} mesure${s} incomplète${s} ou trop longue${s} : en rouge dans la partition, ` +
+    `⚠ ${count} mesure${s} incomplète${s} ou trop longue${s} : en orange dans la partition, ` +
     `détail sous la partition.`
   );
 }

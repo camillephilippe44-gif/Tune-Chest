@@ -1,5 +1,5 @@
 /** Notes jouées sur le clavier, le manche ou les lettres de l'ordinateur. */
-import { fromMidi, toMidi } from "./abc/pitches.js";
+import { fromMidi, toMidi } from "../../../shared/abc/pitches.js";
 import { insertNote } from "./operations/add.js";
 import { replacePitch } from "./operations/pitch.js";
 import { nameKeyAndOctave } from "./tools/instruments.js";

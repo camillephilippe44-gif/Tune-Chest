@@ -47,6 +47,7 @@ export function createSetTune(set, index, position, scoreDrawings) {
 
 /** `isFull` : la partition entière, où toucher une note la joue ; sinon les premières mesures. */
 export function drawTuneScore(element, tune, isFull) {
+  element.classList.toggle("is-full", isFull);
   if (isFull) {
     const playedAbc = muteChords(tune, tune.abc);
     drawClickableScore(element, tune.abc, { playedAbc, padding: PADDING });

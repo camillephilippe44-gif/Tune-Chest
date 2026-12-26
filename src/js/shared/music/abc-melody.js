@@ -8,6 +8,8 @@ const NOTE = /([\^_=]*)([A-Ga-gzZx])([,']*)(\d*)(\/*)(\d*)/y;
 const TUPLET = /\((\d)[:\d]*/y;
 /** `A>B` : la première note prend de la durée à la seconde ; `A<B` : l'inverse. */
 const BROKEN_RHYTHM = /(>+)|(<+)/y;
+/** Double note : la mélodie est la première. */
+const CHORD_MELODY = /\[([\^_=]*[A-Ga-g][,']*)[^\]|:]*\]/g;
 const CHORD = /\[(?!\d)[^\]]*\]/y;
 
 /** `{ pitches, durations }` : numéros MIDI, et durées en croches. Les silences sont sautés. */
@@ -48,7 +50,8 @@ const getMusic = (lines) =>
     .replace(/![^!]*!/g, "")
     .replace(/\+[^+]*\+/g, "")
     .replace(/\{[^}]*\}/g, "")
-    .replace(/\[[A-Za-z]:[^\]]*\]/g, "");
+    .replace(/\[[A-Za-z]:[^\]]*\]/g, "")
+    .replace(CHORD_MELODY, "$1");
 
 function matchAt(pattern, text, index) {
   pattern.lastIndex = index;

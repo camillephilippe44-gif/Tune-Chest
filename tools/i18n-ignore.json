@@ -744,7 +744,7 @@
  "⚙ Filtres ${SFO2?\"▴\":\"▾\"}",
  "⚙ Filtres ${areFiltersOpen ? \"▴\" : \"▾\"}",
  "⚠ ${count} mesure${count > 1 ? \"s\" : \"\"} à vérifier",
- "⚠ ${count} mesure${s} incomplète${s} ou trop longue${s} : en rouge dans la partition, détail sous la partition.",
+ "⚠ ${count} mesure${s} incomplète${s} ou trop longue${s} : en orange dans la partition, détail sous la partition.",
  "⚠ ${ids.length} introuvable${ids.length > 1 ? \"s\" : \"\"} dans la base",
  "⚠ ${ids.length} introuvable${ids.length > 1 ? \"s\" : \"\"} dans la base (n° ${shorten(ids, MAX_LISTED.missing)}).",
  "⚠ Cette grille joue",

@@ -60,7 +60,7 @@ export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw,
     }
     score.selection = adjustSelection();
     onDraw();
-    // Après le contrôle des mesures, qui met en rouge : la note choisie reste bleue.
+    // Après le contrôle des mesures, qui met en orange : la note choisie reste bleue.
     showColors();
     refresh();
   }

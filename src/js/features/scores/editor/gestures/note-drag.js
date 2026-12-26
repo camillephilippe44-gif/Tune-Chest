@@ -3,8 +3,8 @@
  * vers la gauche ou la droite, elle change de place.
  */
 import { setCssVariables } from "../../../../shared/dom.js";
-import { getPitch, isPlainNote } from "../abc/notes.js";
-import { toMidi } from "../abc/pitches.js";
+import { getPitch, isSounding, listHeads } from "../abc/notes.js";
+import { toMidi } from "../../../../shared/abc/pitches.js";
 import { readNoteAt } from "../abc/score.js";
 import { moveSelectionTo } from "../operations/move.js";
 import { moveNote } from "../operations/pitch.js";
@@ -43,7 +43,7 @@ export function createNoteDrag(session, { scroller, paper }, { say, speaker, hea
   /** Le stylet est précis : il prend la note tout de suite. Le doigt attend, pour faire défiler. */
   function start(note, x, y, { isPen = false } = {}) {
     const { abc, selection } = session.score;
-    if (!isPlainNote(readNoteAt(abc, note))) return;
+    if (!isSounding(readNoteAt(abc, note))) return;
     const isSelected = selection && !selection.isRange && selection.start === note.textStart;
     press = { note, x, y, isHeld: false, isHorizontal: null, steps: 0 };
     press.timer = setTimeout(hold, isSelected || isPen ? 0 : HOLD_DELAY);
@@ -61,7 +61,7 @@ export function createNoteDrag(session, { scroller, paper }, { say, speaker, hea
     const { note } = press;
     freezePage();
     session.hold(note);
-    const written = readNoteAt(session.score.abc, note);
+    const [written] = listHeads(readNoteAt(session.score.abc, note));
     Object.assign(press, {
       isHeld: true,
       pitch: getPitch(written),

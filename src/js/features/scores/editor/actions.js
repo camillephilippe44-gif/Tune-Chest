@@ -12,6 +12,7 @@ import { putBarLine, setField, toggleEnding } from "./operations/bars.js";
 import { copySelection, pasteNotes } from "./operations/clipboard.js";
 import { deleteBar } from "./operations/delete-bar.js";
 import { unrollRepeats } from "./operations/unroll-repeats.js";
+import { changeExtraAccidental, moveExtraNote, toggleExtraNote } from "./operations/extra-notes.js";
 import { toggleGrace } from "./operations/grace.js";
 import { toggleBeam } from "./operations/grouping.js";
 import { setLength, toggleDot, toggleRest, toggleSplit } from "./operations/lengths.js";
@@ -42,6 +43,9 @@ const OPERATIONS = {
   toggleRoll,
   toggleMark,
   toggleGrace,
+  toggleExtraNote,
+  moveExtraNote,
+  changeExtraAccidental,
   addNote: (score) => addAfterSelection(score),
   addRest: (score) => addAfterSelection(score, { isRestAdded: true }),
   deleteSelection,

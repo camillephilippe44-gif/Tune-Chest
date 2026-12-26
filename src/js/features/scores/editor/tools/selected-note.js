@@ -1,7 +1,7 @@
 /** Ligne qui décrit la note choisie : nom, durée, ornements, texte ABC, place dans la partition. */
 import { nameLength, toFraction, getUnit } from "../../../../shared/abc/lengths.js";
-import { getPitch, hasRoll, isChord, isRest } from "../abc/notes.js";
-import { namePitch } from "../abc/pitches.js";
+import { getPitch, hasRoll, isChord, isRest, listHeads } from "../abc/notes.js";
+import { namePitch } from "../../../../shared/abc/pitches.js";
 import { getSelectedIndex, listSelectedNotes, readSelectedNote } from "../abc/score.js";
 
 export function describeSelectedNote(score) {
@@ -24,9 +24,10 @@ export function describeSelectedNote(score) {
 }
 
 function nameNote(note) {
-  if (isChord(note)) return "Accord";
-  return isRest(note) ? "Silence" : namePitch(getPitch(note), note.accidental);
+  if (isChord(note)) return listHeads(note).map(nameHead).join(" + ");
+  return isRest(note) ? "Silence" : nameHead(note);
 }
+const nameHead = (head) => namePitch(getPitch(head), head.accidental);
 
 function listOrnaments({ prefix }) {
   return [

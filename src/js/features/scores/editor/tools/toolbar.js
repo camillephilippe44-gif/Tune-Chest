@@ -1,8 +1,9 @@
 /** Boutons de l'éditeur : lesquels sont actifs, et ce qu'ils montrent. */
 import { getUnit, simplify, toFraction } from "../../../../shared/abc/lengths.js";
 import { describeUnrolling } from "../operations/unroll-repeats.js";
-import { isPlainNote } from "../abc/notes.js";
+import { isSounding } from "../abc/notes.js";
 import { getBarNumber, getSelectedIndex, readSelectedNote } from "../abc/score.js";
+import { showExtraNotes } from "./extra-notes.js";
 import { describeSelectedNote } from "./selected-note.js";
 
 /** Conditions des boutons marqués `data-need`. */
@@ -11,8 +12,8 @@ const NEEDS = {
   selection: (note, selection) => Boolean(selection),
   /** Une seule : note, silence ou accord. */
   element: (note) => Boolean(note),
-  /** Une seule note, ni silence ni accord. */
-  note: (note) => isPlainNote(note),
+  /** Une seule note, ou double note ; pas un silence. */
+  note: (note) => isSounding(note),
 };
 
 /** `settings` : `{ length, isLooping, copied }`. */
@@ -23,6 +24,7 @@ export function refreshToolbar(session, refs, settings) {
     button.disabled = !NEEDS[button.dataset.need](note, score.selection);
   }
   refs.selectedNote.replaceChildren(...describeSelectedNote(score));
+  showExtraNotes(refs, note);
   refs.undo.disabled = !history.canUndo;
   refs.redo.disabled = !history.canRedo;
   refs.extend.classList.toggle("p", session.isExtending);

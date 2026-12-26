@@ -1,7 +1,7 @@
 /** Ajouter et supprimer des notes. */
 import { fromFraction, getUnit, isSameLength } from "../../../../shared/abc/lengths.js";
 import { getEndSpace, isChord, isRest, removeTexts, writeHead } from "../abc/notes.js";
-import { writePitch } from "../abc/pitches.js";
+import { writePitch } from "../../../../shared/abc/pitches.js";
 import {
   getSelectedIndex,
   getWrittenLength,

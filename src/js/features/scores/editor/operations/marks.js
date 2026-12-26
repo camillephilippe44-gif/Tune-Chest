@@ -1,5 +1,5 @@
 /** Ornements et signes posés sur la note choisie : rolls, trille, staccato, liaison tenue. */
-import { hasRoll, isPlainNote, isRest, readNote, removeRoll, writeNote } from "../abc/notes.js";
+import { hasRoll, isSounding, isRest, readNote, removeRoll, writeNote } from "../abc/notes.js";
 import {
   applyEdits,
   areInSameBar,
@@ -52,7 +52,7 @@ const MARKS = {
 /** `name` : `shortRoll`, `downRoll`, `trill` ou `staccato`. */
 export function toggleMark(score, name) {
   const note = readSelectedNote(score);
-  if (!isPlainNote(note)) return null;
+  if (!isSounding(note)) return null;
   const { isIn, addTo, removeFrom, added, removed } = MARKS[name];
   const isMarked = isIn(note.prefix);
   const prefix = isMarked ? removeFrom(note.prefix) : addTo(note.prefix);
@@ -65,7 +65,7 @@ export function toggleMark(score, name) {
 /** Liaison tenue : la note continue sur la suivante. */
 export function toggleTie(score) {
   const note = readSelectedNote(score);
-  if (!isPlainNote(note)) return null;
+  if (!isSounding(note)) return null;
   const isTied = note.suffix.startsWith(TIE);
   const suffix = isTied ? note.suffix.slice(TIE.length) : TIE + note.suffix;
   return {
@@ -83,7 +83,7 @@ const EIGHTH = 1 / 8;
 
 export function toggleRoll(score) {
   const note = readSelectedNote(score);
-  if (!isPlainNote(note)) return null;
+  if (!isSounding(note)) return null;
   return hasRoll(note.prefix) ? removeRollFrom(score, note) : addRollTo(score, note);
 }
 
