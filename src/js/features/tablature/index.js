@@ -9,6 +9,7 @@ import {
   getStringInstrument,
   getTablatureOptions,
   isTablatureOnly,
+  isWhistle,
   setChoice,
   setTablatureOnly,
   wantsTablatureOnly,
@@ -16,12 +17,19 @@ import {
 import { drawScore } from "./drawing/draw-score.js";
 import { createLegend } from "./legend.js";
 import { addButtonNumbers } from "./model/button-numbers.js";
+import { addFingerings } from "./model/whistle.js";
+
+/** Boutons ou doigtés sous chaque note ; rien ne change pour un instrument à cordes. */
+function writeUnderNotes(abc) {
+  const choice = getChoice();
+  return isWhistle() ? addFingerings(abc, choice) : addButtonNumbers(abc, choice);
+}
 
 provide({
   drawScore,
   // Pour les autres écrans, par les ponts js/bridges/.
   tablature: {
-    addButtonNumbers: (abc) => addButtonNumbers(abc, getChoice()),
+    addButtonNumbers: writeUnderNotes,
     createLegend: () => createLegend(getChoice()),
     getChoice,
     getOptions: getTablatureOptions,

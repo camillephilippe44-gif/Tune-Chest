@@ -1,5 +1,6 @@
 /** Tablature choisie dans les réglages. */
 import { readSettingText, writeSettingText } from "../../shared/storage.js";
+import { WHISTLES } from "./model/whistle.js";
 
 /** Instruments à cordes, dans les termes d'abcjs ; `tuning` va de la corde grave à l'aiguë. */
 const STRING_INSTRUMENTS = {
@@ -10,6 +11,8 @@ const STRING_INSTRUMENTS = {
   dad: { instrument: "guitar", tuning: ["D,", "A,", "D", "G", "A", "d"] },
 };
 
+/** Assez petit pour que six trous tiennent sous la portée. */
+const FINGERING_FONT = "Helvetica 11";
 const CHOICE_KEY = "tc_tab";
 const ONLY_KEY = "tc_tabo";
 
@@ -23,8 +26,11 @@ export function getStringInstrument() {
   return STRING_INSTRUMENTS[choice] ? choice : null;
 }
 
-/** Options d'abcjs qui ajoutent la tablature ; vides sans instrument à cordes. */
+export const isWhistle = () => Boolean(WHISTLES[getChoice()]);
+
+/** Options d'abcjs pour la tablature ou les doigtés ; vides pour les autres instruments. */
 export function getTablatureOptions() {
+  if (isWhistle()) return { format: { annotationfont: FINGERING_FONT } };
   const instrument = STRING_INSTRUMENTS[getChoice()];
   return instrument ? { tablature: [{ ...instrument }] } : {};
 }

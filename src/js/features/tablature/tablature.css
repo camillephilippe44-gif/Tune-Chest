@@ -57,3 +57,14 @@
   margin: 2px 4px 6px;
   font-size: var(--fs-xs, 11.5px);
 }
+
+/* Doigtés de tin whistle */
+.whistle-hole circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+.whistle-hole circle.is-closed,
+.whistle-hole path {
+  fill: currentColor;
+}

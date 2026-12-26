@@ -5,6 +5,7 @@ import { describeRhythm } from "../../src/js/features/tablature/model/rhythm-sig
 import { listNotes } from "../../src/js/features/tablature/model/abc-notes.js";
 import { addButtonNumbers } from "../../src/js/features/tablature/model/button-numbers.js";
 import { listButtons } from "../../src/js/features/tablature/model/buttons.js";
+import { addFingerings, getFingering } from "../../src/js/features/tablature/model/whistle.js";
 
 const pitches = (music, key = "D") =>
   listNotes(`X:1\nT:Air\nK:${key}\n${music}`).map(({ pitch }) => pitch);
@@ -60,4 +61,21 @@ test("rythme : crochets d'une croche seule, ligatures dans un groupe", () => {
   const group = [note(0, 0.1875, 0), note(10, 0.0625, 0), note(20, 0.125, 1)];
   const { beams } = describeRhythm(group, HEIGHTS);
   assert.deepEqual(beams, ["M0 12H10", "M10 8.5h-5"]);
+});
+
+test("tin whistle : les doigtés suivent la gamme, dans les deux octaves", () => {
+  const scale = [62, 64, 66, 67, 69, 71, 72, 73, 74, 76];
+  const expected = "●●●●●● ●●●●●○ ●●●●○○ ●●●○○○ ●●○○○○ ●○○○○○ ○●●○○○ ○○○○○○ ○●●●●●+ ●●●●●○+";
+  assert.equal(scale.map((pitch) => getFingering(pitch, "wd")).join(" "), expected);
+  assert.equal(getFingering(60, "wc"), "●●●●●●");
+});
+
+test("tin whistle : une note trop grave passe à l'octave, une note hors d'atteinte est signalée", () => {
+  assert.equal(getFingering(60, "wd"), "~○●●○○○");
+  assert.equal(getFingering(30, "wd"), "?");
+});
+
+test("tin whistle : un trou par ligne, sous la note", () => {
+  const abc = addFingerings("X:1\nK:D\nD2|", "wd");
+  assert.match(abc, /\n"_●\\n●\\n●\\n●\\n●\\n●\\n\u00a0"D2\|$/);
 });

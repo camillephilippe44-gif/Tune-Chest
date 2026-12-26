@@ -1,6 +1,7 @@
 /** Dessine une partition avec abcjs, puis la complète si une tablature est affichée. */
 import { renderAbc } from "../../../shared/score-view/draw.js";
-import { getTablatureOptions, isTablatureOnly } from "../choice.js";
+import { getTablatureOptions, isTablatureOnly, isWhistle } from "../choice.js";
+import { drawFingerings } from "./fingerings.js";
 import { linkTabNumbers } from "./tab-numbers.js";
 import { hideStaves } from "./tablature-only.js";
 
@@ -12,6 +13,7 @@ export function drawScore(target, abc, options) {
   }
   const tunes = renderAbc(target, abc, options);
   if (element && options?.tablature) improve(element, linkTabNumbers);
+  if (element && isWhistle()) improve(element, drawFingerings);
   return tunes;
 }
 

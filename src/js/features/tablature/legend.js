@@ -2,6 +2,7 @@
 import { loadTemplates } from "../../shared/dom.js";
 import html from "./legend.html";
 import { ACCORDIONS, CONCERTINA } from "./model/buttons.js";
+import { WHISTLES } from "./model/whistle.js";
 
 const render = loadTemplates(html);
 
@@ -12,6 +13,7 @@ const ACCORDION_SIGNS =
 /** Rend un fragment, vide si l'instrument n'a pas de boutons. */
 export function createLegend(instrument) {
   if (instrument === CONCERTINA) return render("concertina").content;
+  if (WHISTLES[instrument]) return render("whistle").content;
   const accordion = ACCORDIONS[instrument];
   if (!accordion) return document.createDocumentFragment();
   const { content, refs } = render("accordion");
