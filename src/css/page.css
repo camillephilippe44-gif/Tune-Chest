@@ -18,7 +18,7 @@ html.sa .overlay {
 main {
   max-width: 720px;
   margin: 0 auto;
-  padding: 6px 14px calc(96px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 14px calc(96px + var(--second-row, 0px) + env(safe-area-inset-bottom, 0px));
 }
 
 /* Deux colonnes : la liste à gauche, le morceau ouvert ou la suite ouverte à droite */

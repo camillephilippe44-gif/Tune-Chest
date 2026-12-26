@@ -79,6 +79,15 @@ export function unshareCard(id) {
   saveData();
 }
 
+/**
+ * Oublie la fiche d'un enregistrement resté sur un appareil disparu (appli réinstallée, téléphone
+ * remplacé). Si un appareil a encore le son, il remettra la fiche en ouvrant son dictaphone.
+ */
+export function forgetCard(id) {
+  getData().dicm = listCards().filter((card) => card.id !== id);
+  saveData();
+}
+
 /** Rend `true` si des fiches ont été retirées. */
 export function removeOrphanCards() {
   const cards = listCards();

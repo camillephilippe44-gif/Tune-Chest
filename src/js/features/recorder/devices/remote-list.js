@@ -1,7 +1,7 @@
 /** Enregistrements qui sont sur les autres appareils, avec un bouton pour les récupérer. */
 import { loadTemplates, setTextOrRemove } from "../../../shared/dom.js";
 import { getAccount, isSyncOn } from "../../../bridges/account.js";
-import { notify, toast } from "../../../bridges/common.js";
+import { confirmAction, notify, toast } from "../../../bridges/common.js";
 import { describeDetails } from "../details/details-form.js";
 import { formatDate, formatDuration, formatSize } from "../format.js";
 import {
@@ -17,10 +17,14 @@ import {
 } from "./channel.js";
 import { findDeviceName } from "./identity.js";
 import html from "./remote-list.html";
-import { listCards, listOtherHolders } from "./shared-cards.js";
+import { forgetCard, listCards, listOtherHolders } from "./shared-cards.js";
 import { FAILURES, fetchRecording } from "./transfer.js";
 
 const render = loadTemplates(html);
+
+const FORGET_QUESTION =
+  "Retirer cet enregistrement de la liste, sur tous tes appareils ? " +
+  "Si l’un d’eux a encore le son, il n’est pas effacé et reviendra dans la liste.";
 
 const STATE_LABELS = {
   [ACTIVE]: "✓ liaison active",
@@ -43,8 +47,8 @@ const FAILURE_LABELS = {
   [FAILURES.offline]: "Pas de connexion au compte pour l’instant. Vérifie internet et réessaie.",
 };
 
-/** `recordings` : ceux de cet appareil ; `onReceived` après une récupération. Rien sans compte. */
-export function createRemoteList(recordings, onReceived) {
+/** `recordings` : ceux de cet appareil ; `onChanged` : liste à redessiner. Rien sans compte. */
+export function createRemoteList(recordings, onChanged) {
   if (!getAccount()) return new DocumentFragment();
   if (!isSyncOn()) return render("sync-off").content;
   const cards = listRemoteCards(recordings);
@@ -54,7 +58,7 @@ export function createRemoteList(recordings, onReceived) {
   refs.title.textContent = `📱 Sur tes autres appareils · ${cards.length}`;
   refs.refresh.addEventListener("click", reopenChannel);
   const deviceStates = [];
-  for (const card of cards) refs.cards.append(createCard(card, deviceStates, onReceived));
+  for (const card of cards) refs.cards.append(createCard(card, deviceStates, onChanged));
 
   const update = () => {
     showChannelState(refs.state);
@@ -72,7 +76,7 @@ function listRemoteCards(recordings) {
     .sort((a, b) => (b.t || 0) - (a.t || 0));
 }
 
-function createCard(card, deviceStates, onReceived) {
+function createCard(card, deviceStates, onChanged) {
   const { content, refs } = render("remote-card");
   const facts = [
     card.dur && formatDuration(card.dur),
@@ -89,7 +93,12 @@ function createCard(card, deviceStates, onReceived) {
     if (index) refs.devices.append(" · ");
     refs.devices.append(device.content);
   });
-  refs.fetch.addEventListener("click", () => receive(card, refs.fetch, onReceived));
+  refs.fetch.addEventListener("click", () => receive(card, refs.fetch, onChanged));
+  refs.forget.addEventListener("click", async () => {
+    if (!(await confirmAction(FORGET_QUESTION))) return;
+    forgetCard(card.id);
+    onChanged();
+  });
   return content;
 }
 

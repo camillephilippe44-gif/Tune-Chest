@@ -123,9 +123,11 @@ const BARS = {
     { id: "cat", label: "Morceaux", icon: "music" },
     { id: "sets", label: "Suites", icon: "sets" },
     { id: "learn", label: "Apprendre", icon: "book" },
+    { id: "songs", label: "Chansons", icon: "text" },
     { id: "add", label: "Ajouter", isMain: true },
-    COMMUNITY_BUTTON,
+    { id: "dic", label: "Dictaphone", icon: "record" },
     { id: "tools", label: "Outils", icon: "wrench" },
+    COMMUNITY_BUTTON,
     MENU_BUTTON,
   ],
   b: [

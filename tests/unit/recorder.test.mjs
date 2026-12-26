@@ -190,3 +190,12 @@ test("un son illisible empêche la réécriture ; la sauvegarde d'une coupe est 
   assert.notEqual(trimmed.bak.blob, backup);
   assert.equal(await trimmed.bak.blob.text(), "avant la coupe");
 });
+
+test("enregistrement resté sur un appareil disparu : sa fiche peut être retirée", async () => {
+  const { findCard, forgetCard, listCards } =
+    await import("../../src/js/features/recorder/devices/shared-cards.js");
+  listCards().push({ id: "fantome", hs: ["ancien-iphone"] }, { id: "autre", hs: ["ipad"] });
+  forgetCard("fantome");
+  assert.equal(findCard("fantome"), undefined);
+  assert.ok(findCard("autre"));
+});

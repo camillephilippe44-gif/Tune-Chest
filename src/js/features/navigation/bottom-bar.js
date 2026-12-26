@@ -5,6 +5,9 @@ import { getShownSpace, state } from "./state.js";
 import { listBar } from "./tabs.js";
 import { addCount, render } from "./templates.js";
 
+/** Au-delà, la barre passe sur deux lignes sur un téléphone. */
+const MOST_ON_ONE_ROW = 7;
+
 const { content, refs } = render("bar");
 
 /** `onSelect(id)` : identifiant d'onglet, ou `tools`, `comm`, `more`. */
@@ -23,6 +26,7 @@ export function drawBottomBar(counts, isMenuOpen) {
     tab: state.tab,
     isMenuOpen,
   });
+  refs.bar.classList.toggle("has-two-rows", buttons.length > MOST_ON_ONE_ROW);
   refs.bar.replaceChildren(...buttons.map((button) => createButton(button, counts)));
 }
 

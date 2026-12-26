@@ -47,6 +47,8 @@ test("Live et Céilí sont réservés aux testeurs", () => {
 test("un seul bouton de la barre est marqué", () => {
   assert.equal(selected({ tab: "cat" }), "cat");
   assert.equal(selected({ tab: "met" }), "tools");
+  assert.equal(selected({ tab: "dic" }), "dic");
+  assert.equal(selected({ tab: "songs" }), "songs");
   assert.equal(selected({ tab: "newset" }), "add");
   assert.equal(selected({ tab: "grid" }), "more");
   assert.equal(selected({ tab: "cat", isMenuOpen: true }), "more");

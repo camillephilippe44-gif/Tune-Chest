@@ -16,7 +16,8 @@
   <div data-ref="cards"></div>
   <p class="mut remote-help">
     Pour récupérer, ouvre ReelMate sur l’autre appareil en même temps. Le son passe directement d’un
-    appareil à l’autre (même Wi-Fi conseillé).
+    appareil à l’autre (même Wi-Fi conseillé). Si l’autre appareil n’existe plus, ou si l’appli y a
+    été réinstallée, touche ✕ pour retirer l’enregistrement de la liste.
   </p>
 </template>
 
@@ -28,6 +29,9 @@
     <div class="row">
       <span class="mut remote-devices" data-ref="devices"></span>
       <button class="p" data-ref="fetch">⬇️ Récupérer</button>
+      <button title="Retirer de la liste" aria-label="Retirer de la liste" data-ref="forget">
+        ✕
+      </button>
     </div>
   </div>
 </template>
