@@ -8,7 +8,7 @@ import {
 } from "../../bridges/common.js";
 import { createSetAttachments } from "../../bridges/sets.js";
 import { contextPanel, foldAll } from "./card-state.js";
-import { shareContexts } from "./category.js";
+import { listTunes, shareContexts } from "./category.js";
 import { editSet } from "./draft.js";
 import { canBeAccompanied, listScores, openSetTraining } from "./playback.js";
 import { redrawList, saveAndRedraw } from "./redraw.js";
@@ -16,6 +16,7 @@ import { createSetTune } from "./set-tune.js";
 import { shareSet } from "./share.js";
 import { render } from "./templates.js";
 import { openViewer } from "./viewer.js";
+import { describePublished, publishTunes } from "./visibility.js";
 import { createRepertoireButtons } from "../../shared/repertoires.js";
 
 export function createDetails(set, index, scoreDrawings) {
@@ -99,7 +100,9 @@ function fillFooter({ number, isVisible }, set) {
   isVisible.addEventListener("change", () => {
     if (isVisible.checked) delete set.priv;
     else set.priv = 1;
+    const published = set.priv ? 0 : publishTunes(listTunes(set.ids));
     saveAndRedraw();
-    toast(set.priv ? "🔒 Suite privée" : "🌍 Visible", set.name || "");
+    const detail = describePublished(published) || set.name || "";
+    toast(set.priv ? "🔒 Suite privée" : "🌍 Visible", detail);
   });
 }

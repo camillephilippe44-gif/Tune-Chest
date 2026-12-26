@@ -1,8 +1,15 @@
 /** Suite en cours d'écriture. Elle survit au changement d'onglet. */
 import { displayTitle, findTune, getSets, openTab, saveData } from "../../bridges/common.js";
 import { scrollToTop, stopPlayback } from "../../bridges/common.js";
-import { getCategoryLabel, guessCategory, joinTitles, shareContexts } from "./category.js";
+import {
+  getCategoryLabel,
+  guessCategory,
+  joinTitles,
+  listTunes,
+  shareContexts,
+} from "./category.js";
 import { keepEndings } from "./ending.js";
+import { listIdsToPublish, publishTunes } from "./visibility.js";
 
 const createDraft = () => ({
   name: "",
@@ -72,7 +79,7 @@ export function moveTune(position, offset) {
 
 export const listTitles = () => draft.ids.map((id) => displayTitle(findTune(id)?.title || "?"));
 
-/** Enregistre la suite, puis repart d'une suite vide. */
+/** Enregistre la suite, puis repart d'une suite vide. Rend le nombre de morceaux rendus publics. */
 export function saveDraft() {
   const sets = getSets();
   const previous = isEditingSet() ? sets[draft.editedIndex] : undefined;
@@ -80,8 +87,10 @@ export function saveDraft() {
   if (previous) sets[draft.editedIndex] = set;
   else sets.push(set);
   shareContexts(set);
+  const published = publishTunes(listTunes(listIdsToPublish(set, previous)));
   resetDraft();
   saveData();
+  return published;
 }
 
 function createSet(previous, number) {

@@ -2722,6 +2722,8 @@ export const EN2={
 "🔒 Catalogue masqué":"🔒 Catalogue hidden",
 "🔒 Grille privée":"🔒 Private grid",
 "🔒 Morceau privé":"🔒 Private tune",
+"🌍 Suite visible":"🌍 Set visible",
+"1 morceau privé rendu visible":"1 private tune made visible",
 "🔒 Suite privée":"🔒 Private set",
 "🔔 Inscrit · se désinscrire":"🔔 Registered · unregister",
 "🔔 Mes sessions":"🔔 My sessions",
@@ -3782,6 +3784,7 @@ export const EN2={
 "(toi)":"(you)",
 "La setlist":"The setlist"
 },EP=[
+["^(\\d+) morceaux privés rendus visibles$","$1 private tunes made visible"],
 ["^🥁 Décompte de (\\d+) temps$","🥁 $1-beat count-in"],
 ["^(\\d+) reels? en 16 mesures renommés? « single reel »$","$1 reel(s) in 16 bars renamed “single reel”"],
 ["^Les morceaux sont ajoutés au profil actuel \\((.*)\\)\\. Ceux que tu as déjà ne sont pas dupliqués\\.$","The tunes are added to the current profile ($1). Those you already have aren’t duplicated."],

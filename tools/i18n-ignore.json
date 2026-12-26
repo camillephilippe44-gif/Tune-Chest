@@ -49,6 +49,7 @@
  "${count} morceau${plural(count, \"x\")} reconnu${plural(count)} · à vérifier",
  "${count} morceaux exportés : fichier « groupe.json ».",
  "${count} morceaux importés",
+ "${count} morceaux privés rendus visibles",
  "${count} morceaux importés.",
  "${count} notes supprimées.",
  "${count} reel${s} en 16 mesures renommé${s} « single reel »",

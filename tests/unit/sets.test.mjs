@@ -27,6 +27,11 @@ import {
   WITHOUT_CONTEXT,
 } from "../../src/js/features/sets/filters.js";
 import { findLargest, findLargestScale } from "../../src/js/features/sets/layout.js";
+import {
+  describePublished,
+  listIdsToPublish,
+  publishTunes,
+} from "../../src/js/features/sets/visibility.js";
 
 const HEADERS = "X:1\nT:Essai\nM:4/4\nL:1/8\nK:D";
 const TUNE = {
@@ -130,4 +135,19 @@ test("plein écran : la plus grande taille qui tient", () => {
     1,
   );
   assert.ok(Math.abs(findLargestScale(0.3, (scale) => scale <= 0.6) - 0.6) < 0.01);
+});
+
+test("suite rendue visible : tous ses morceaux le deviennent", () => {
+  const set = { ids: [1, 2] };
+  assert.deepEqual(listIdsToPublish(set), [1, 2]);
+  assert.deepEqual(listIdsToPublish(set, { ids: ["1", "2"], priv: 1 }), [1, 2]);
+  assert.deepEqual(listIdsToPublish({ ...set, priv: 1 }), []);
+  const tunes = [{ id: 1, priv: 1 }, { id: 2 }];
+  assert.equal(publishTunes([...tunes, tunes[0]]), 1);
+  assert.deepEqual(tunes, [{ id: 1 }, { id: 2 }]);
+  assert.equal(describePublished(0), "");
+});
+
+test("suite déjà visible : seuls les morceaux ajoutés sont rendus visibles", () => {
+  assert.deepEqual(listIdsToPublish({ ids: [1, 2, 3] }, { ids: ["1", "2"] }), [3]);
 });

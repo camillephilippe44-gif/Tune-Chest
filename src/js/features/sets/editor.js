@@ -8,6 +8,7 @@ import { drawDiscResults } from "./search-discs.js";
 import { drawOwnResults } from "./search-own.js";
 import { drawSessionResults } from "./search-session.js";
 import { render } from "./templates.js";
+import { describePublished } from "./visibility.js";
 import { createRepertoireButtons } from "../../shared/repertoires.js";
 
 export function createEditor({ onClose }) {
@@ -35,9 +36,11 @@ function save(onClose) {
     notify("Ajoute au moins un morceau.");
     return;
   }
-  saveDraft();
+  const published = describePublished(saveDraft());
   notify("Suite enregistrée.");
-  if (getActiveTab() === "newset") {
+  if (published) {
+    toast("🌍 Suite visible", published);
+  } else if (getActiveTab() === "newset") {
     toast("📑 Suite enregistrée", "Retrouve-la dans l’onglet Suites");
   }
   onClose();
