@@ -61,8 +61,8 @@ test("le zoom garde le centre et reste entre 1 et 4", () => {
 test("catalogue visible : ce que les autres voient ou non", () => {
   const tunes = [{}, {}, { draft: 1 }, { learn: 1, priv: 1 }, { priv: 1 }];
   assert.equal(
-    describeTuneCounts(tunes).join(""),
+    describeTuneCounts({ tunes }).join(""),
     " · 2 morceaux visibles · non visibles : 1 brouillon, 1 à apprendre, 1 privé",
   );
-  assert.deepEqual(describeTuneCounts([{}]), [" · 1 morceau visible"]);
+  assert.deepEqual(describeTuneCounts({ tunes: [{}] }), [" · 1 morceau visible"]);
 });

@@ -1,5 +1,6 @@
 /** Ce que les autres musiciens voient d'un catalogue : ni brouillons, ni éléments privés. Calcul pur. */
 import { isCorrected } from "../../shared/music/corrections.js";
+import { listVisibleTunes } from "../../shared/visible-tunes.js";
 
 const FORMAT_VERSION = 1;
 const MAX_HISTORY_LENGTH = 3000;
@@ -10,8 +11,8 @@ const MAX_LINKS = 10;
  * `getCategory(suite)`, `packSong(chanson)`.
  */
 export function buildPublicCatalogue(catalogue, tools) {
-  const { tunes = [], sets = [], songs = [], ctx = [] } = catalogue;
-  const shown = tunes.filter((tune) => !tune.learn && !tune.priv && !tune.draft);
+  const { sets = [], songs = [], ctx = [] } = catalogue;
+  const shown = listVisibleTunes(catalogue);
   const ids = new Set(shown.map(({ id }) => String(id)));
   return {
     v: FORMAT_VERSION,
@@ -23,6 +24,8 @@ export function buildPublicCatalogue(catalogue, tools) {
       .map((set) => ({
         name: set.name,
         ids: set.ids.map(String).filter((id) => ids.has(id)),
+        // Morceaux de la suite qui restent cachés, annoncés au visiteur.
+        hid: set.ids.filter((id) => !ids.has(String(id))).length || undefined,
         cat: tools.getCategory(set),
         tr: set.tr || undefined,
       })),

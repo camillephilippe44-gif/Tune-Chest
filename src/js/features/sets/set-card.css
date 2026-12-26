@@ -191,6 +191,11 @@
   margin: 0;
 }
 
+/* Morceaux de la suite que les autres musiciens ne voient pas */
+.set-hidden {
+  margin-top: 8px;
+}
+
 /* Suite d'un autre musicien */
 .stun .visited-owned {
   color: var(--ok);

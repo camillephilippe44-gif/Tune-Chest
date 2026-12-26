@@ -16,7 +16,7 @@ import { createSetTune } from "./set-tune.js";
 import { shareSet } from "./share.js";
 import { render } from "./templates.js";
 import { openViewer } from "./viewer.js";
-import { describePublished, publishTunes } from "./visibility.js";
+import { describeHidden, describePublished, publishTunes } from "./visibility.js";
 import { createRepertoireButtons } from "../../shared/repertoires.js";
 
 export function createDetails(set, index, scoreDrawings) {
@@ -33,6 +33,9 @@ export function createDetails(set, index, scoreDrawings) {
     ...set.ids.map((_, position) => createSetTune(set, index, position, scoreDrawings)),
   );
   refs.attachments.replaceWith(createSetAttachments(set));
+  const hiddenTexts = describeHidden(set, listTunes(set.ids));
+  if (hiddenTexts.length) refs.hidden.append(...hiddenTexts);
+  else refs.hidden.remove();
   fillFooter(refs, set);
   return details;
 }

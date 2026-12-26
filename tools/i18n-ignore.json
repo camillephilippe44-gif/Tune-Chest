@@ -32,6 +32,7 @@
  "${counts.updated} mis à jour",
  "${counts.versions} version(s) alternative(s) ajoutée(s)",
  "${counts} Dernière sauvegarde : ${day}${warning}",
+ "${count} morceaux non partagés",
  "${count} ${plural(\"enregistrement\", count)} où ils s’enchaînent",
  "${count} ${plural(\"version\", count)} sur The Session. « Utiliser » remplace la partition de ton",
  "${count} ${tunes} « Céilí ».",

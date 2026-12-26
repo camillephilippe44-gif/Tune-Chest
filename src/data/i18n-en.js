@@ -1262,6 +1262,8 @@ export const EN2={
 "Bloc-notes manuscrit":"Handwritten notepad",
 "Boutons de la barre du bas, de gauche à droite":"Bottom bar buttons, from left to right",
 "🖱 Clic droit":"🖱 Right-click",
+"Non visibles par les autres :":"Not visible to others:",
+"privé":"private",
 "Ouvre une suite pour l’afficher ici":"Open a set to show it here",
 "Ouvre un morceau pour l’afficher ici":"Open a tune to show it here",
 "Deux colonnes sur grand écran":"Two columns on large screens",
@@ -3798,6 +3800,8 @@ export const EN2={
 "(toi)":"(you)",
 "La setlist":"The setlist"
 },EP=[
+["^(\\d+) morceaux non partagés$","$1 tunes not shared"],
+["^1 morceau non partagé$","1 tune not shared"],
 ["^(\\d+) morceaux privés rendus visibles$","$1 private tunes made visible"],
 ["^🥁 Décompte de (\\d+) temps$","🥁 $1-beat count-in"],
 ["^(\\d+) reels? en 16 mesures renommés? « single reel »$","$1 reel(s) in 16 bars renamed “single reel”"],

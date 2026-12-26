@@ -10,6 +10,7 @@ import { openSetTraining, playOpenings, playWholeTune } from "./playback.js";
 import { drawTuneScore } from "./set-tune.js";
 import { render } from "./templates.js";
 import { showViewer } from "./viewer.js";
+import { describeMissing } from "./visibility.js";
 
 /**
  * Ajoute la carte à `container`. `tunes` : les morceaux de son catalogue, vides s'ils y manquent.
@@ -54,9 +55,10 @@ function createCard(visited, redraw) {
     list.replaceWith(...tunes.map(showTune));
     card.append(details);
   }
-  const { row, button } = render("visited-set-import").refs;
+  const { row, button, missing } = render("visited-set-import").refs;
   button.addEventListener("click", () => onImport(found));
-  card.append(row);
+  setTextOrRemove(missing, describeMissing(set.hid));
+  card.append(missing, row);
   return { card, scoreDrawings };
 }
 

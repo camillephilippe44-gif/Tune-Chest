@@ -72,7 +72,7 @@ function drawState(container, { pid: publishedId }, redraw) {
   const { content, refs } = render("public-catalogue-state");
   const shown = findProfile(publishedId) || findProfile(getCurrentProfileId());
   refs.profile.textContent = shown?.name || "?";
-  refs.counts.append(...describeTuneCounts(getProfileCatalogue(shown?.id).tunes || []));
+  refs.counts.append(...describeTuneCounts(getProfileCatalogue(shown?.id)));
   mountWarning(refs, shown, redraw);
 
   const showDate = () => {

@@ -85,11 +85,18 @@ test("ancien catalogue : mis à niveau une seule fois", () => {
 test("catalogue visible : ni privé, ni brouillon, ni morceau à apprendre", () => {
   const tune = (id, extra) => ({ id, title: `Air ${id}`, ...extra });
   const catalogue = {
-    tunes: [tune(1), tune(2, { priv: 1 }), tune(3, { draft: 1 }), tune(4, { learn: 1 })],
+    tunes: [
+      tune(1),
+      tune(2, { priv: 1 }),
+      tune(3, { draft: 1, fin: 1 }),
+      tune(4, { learn: 1 }),
+      tune(5, { learn: 1 }),
+      tune(6, { learn: 1, fin: 1 }),
+    ],
     sets: [
-      { name: "Montrée", ids: [1, 2] },
+      { name: "Montrée", ids: [5, 1, 2, 3] },
       { name: "Vide", ids: [2] },
-      { name: "Privée", ids: [1], priv: 1 },
+      { name: "Privée", ids: [1, 4], priv: 1 },
     ],
     songs: [{ title: "Montrée", pub: 1 }, { title: "Cachée" }],
   };
@@ -101,9 +108,16 @@ test("catalogue visible : ni privé, ni brouillon, ni morceau à apprendre", () 
   });
   assert.deepEqual(
     shown.tunes.map(({ id, grid }) => [id, grid]),
-    [["1", "grille"]],
+    [
+      ["1", "grille"],
+      ["5", "grille"],
+      ["6", "grille"],
+    ],
   );
-  assert.deepEqual(shown.sets, [{ name: "Montrée", ids: ["1"], cat: "reel", tr: undefined }]);
+  assert.deepEqual(shown.sets, [
+    { name: "Montrée", ids: ["5", "1"], hid: 2, cat: "reel", tr: undefined },
+  ]);
+  assert.ok(!("learn" in shown.tunes[1]));
   assert.deepEqual(shown.songs, ["Montrée"]);
 });
 

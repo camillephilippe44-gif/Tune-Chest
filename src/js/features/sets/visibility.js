@@ -11,6 +11,30 @@ export function listIdsToPublish(set, previous) {
   return set.ids.filter((id) => !known.has(String(id)));
 }
 
+/**
+ * Textes à écrire l'un après l'autre : « Non visibles par les autres : », « Titre », « brouillon »…
+ * Rien si tous les morceaux de la suite se voient.
+ */
+export function describeHidden(set, tunes) {
+  if (set.priv) return [];
+  const hidden = [...new Set(tunes)].filter(({ priv, draft }) => priv || draft);
+  if (!hidden.length) return [];
+  const names = hidden.flatMap(({ title, draft }, index) => [
+    index ? ", " : " ",
+    title,
+    " (",
+    draft ? "brouillon" : "privé",
+    ")",
+  ]);
+  return ["Non visibles par les autres :", ...names];
+}
+
+/** Pour le visiteur : morceaux de la suite que leur musicien garde cachés. */
+export function describeMissing(count) {
+  if (!count) return "";
+  return count > 1 ? `${count} morceaux non partagés` : "1 morceau non partagé";
+}
+
 /** Rend le nombre de morceaux qui étaient privés. */
 export function publishTunes(tunes) {
   const privates = [...new Set(tunes)].filter(({ priv }) => priv);
