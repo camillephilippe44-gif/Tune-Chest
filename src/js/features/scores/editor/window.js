@@ -13,6 +13,7 @@ import { correctScore } from "../../../shared/music/corrections.js";
 import { readSettingText } from "../../../shared/storage.js";
 import { hasNotes } from "./abc/lines.js";
 import { findNoteIndex, selectNote } from "./abc/score.js";
+import { createBraceChoice } from "./brace-choice.js";
 import { createActions, readCopiedNotes } from "./actions.js";
 import { watchGestures } from "./gestures/index.js";
 import { centerNote } from "./gestures/line-scroll.js";
@@ -101,7 +102,8 @@ export function openScoreEditor(tuneId, options = null) {
     },
   });
   session.isLine = readSettingText(VIEW_KEY) === "line";
-  const gestures = watchGestures(session, refs, { say, speaker });
+  const braceChoice = createBraceChoice(session, { label: refs.braceLabel, refresh, say });
+  const gestures = watchGestures(session, refs, { say, speaker, braceChoice });
   const noteInput = createNoteInput(session, speaker, settings);
   const panels = createPanels(refs, settings);
 
@@ -142,13 +144,18 @@ export function openScoreEditor(tuneId, options = null) {
     refresh,
     say,
     togglePlay: createPlayer(session, refs, { say }),
+    braceChoice,
     ...panels,
     save,
     close,
   });
   refs.editor.addEventListener("click", (event) => {
     const button = event.target.closest("[data-action]");
-    if (button) actions[button.dataset.action](button.dataset.value);
+    if (!button) return;
+    const { action, value } = button.dataset;
+    // Un autre bouton arrête le choix des mesures d'une accolade.
+    if (action !== "chooseBrace") braceChoice.cancel();
+    actions[action](value);
   });
   for (const select of [refs.key, refs.meter]) {
     select.addEventListener("change", () => actions.setField(select.dataset.field, select.value));

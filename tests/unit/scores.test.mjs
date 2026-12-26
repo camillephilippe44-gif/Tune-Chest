@@ -21,9 +21,10 @@ const { toggleTriplet } = await load("editor/operations/triplets");
 const { toggleSlur } = await load("editor/operations/slur");
 const { addAfterSelection, deleteSelection, insertNote } = await load("editor/operations/add");
 const bars = await load("editor/operations/bars");
-const { deletePart, renamePart, togglePart } = await load("editor/operations/parts");
+const { addBrace, countChosenBars, findBraceProblem, removeBrace, renameBrace, selectWholeBars } =
+  await load("editor/operations/braces");
 const { describeUnrolling, unrollRepeats } = await load("editor/operations/unroll-repeats");
-const { hasPartInsideLine, keepFirstVoice, readParts, startPartsOnNewLine } =
+const { keepFirstVoice, readBraces, readParts, startPartsOnNewLine } =
   await import("../../src/js/shared/abc/parts.js");
 const { countEmptyBars, deleteBar, removeEmptyBars } = await load("editor/operations/delete-bar");
 const { copySelection, pasteNotes } = await load("editor/operations/clipboard");
@@ -39,7 +40,7 @@ function createScore(music, index = null, { head = HEAD, meter = { num: 4, den: 
   const abc = head + music;
   let tripletCount = 0;
   const notes = [...abc.matchAll(NOTE)]
-    .filter((match) => match.index >= head.length)
+    .filter(({ index }) => index >= head.length && abc.slice(index - 2, index) !== "P:")
     .map((match) => {
       const start = match.index;
       const end = start + match[0].length;
@@ -292,23 +293,66 @@ test("parties reconnues toutes seules", () => {
   assert.deepEqual(listNames(`${EIGHT}g8|e8|${EIGHT.slice(6)}`), ["A8", "B8"]);
 });
 
-test("poser, renommer et retirer une partie", () => {
+const listBraces = (music) =>
+  readBraces(HEAD + music).braces.map(({ name, first, last }) => `${name} ${first}-${last}`);
+/** Accolade `name` de la note `first` à la note `last` ; rend la musique. */
+const brace = (music, first, last, name) =>
+  getMusic(addBrace(select(createScore(music), first, last), name));
+
+test("aucune accolade sans l’avoir posée", () => {
+  assert.deepEqual(listBraces(`|:${SEVEN}|a8:|\n|:${SEVEN}|a8:|`), []);
+  // Écrit d'office dans les nouveaux morceaux des versions d'avant.
+  assert.deepEqual(listBraces(`P:A\n${EIGHT}`), []);
+  assert.deepEqual(listNames(`P:A\n|:${EIGHT}`), ["A8"]);
+});
+
+test("poser, renommer et retirer une accolade", () => {
   const music = `${EIGHT}\n${SEVEN}|G8|]`;
-  const added = togglePart(createScore(music, 4));
-  assert.equal(
-    getMusic(added),
-    "P:A\nA8|B8|c8|d8|\nP:B\ne8|f8|g8|a8|\nP:B'\nA8|B8|c8|d8|e8|f8|g8|G8|]",
-  );
-  const { start, end } = added.selection;
-  assert.equal(added.abc.slice(start, end), "e8");
-  const removed = togglePart({ ...createScore(getMusic(added), 6) });
-  assert.deepEqual(listNames(getMusic(removed)), ["A8", "A'8"]);
-  const renamed = renamePart(createScore(music), 8, "C");
-  assert.deepEqual(listNames(getMusic(renamed)), ["A8", "C8"]);
-  assert.equal(deletePart(createScore(music), 0).isWarning, true);
+  const middle = brace(music, 2, 5, "B'");
+  assert.equal(middle, `A8|B8|\nP:B'\nc8|d8|e8|f8|\nP:\ng8|a8|\n${SEVEN}|G8|]`);
+  assert.deepEqual(listBraces(middle), ["B' 2-5"]);
+  const two = brace(brace(music, 0, 7, "A"), 8, 15, "A'");
+  assert.equal(two, `P:A\n${EIGHT}\nP:A'\n${SEVEN}|G8|]\nP:\n`);
+  assert.deepEqual(listBraces(two), ["A 0-7", "A' 8-15"]);
+  // La nouvelle prend la place : celle d'avant se raccourcit, ou s'en va.
+  assert.deepEqual(listBraces(brace(two, 6, 9, "C")), ["A 0-5", "C 6-9", "A' 10-15"]);
+  assert.deepEqual(listBraces(brace(two, 0, 15, "A")), ["A 0-15"]);
+  const renamed = getMusic(renameBrace(createScore(two), 8, "B"));
+  assert.deepEqual(listBraces(renamed), ["A 0-7", "B 8-15"]);
+  const removed = getMusic(removeBrace(createScore(two), 0));
+  assert.deepEqual(listBraces(removed), ["A' 8-15"]);
+  assert.equal(getMusic(removeBrace(createScore(removed), 8)), `${EIGHT}\n${SEVEN}|G8|]\n`);
   // « :: » est coupé en deux.
-  const shared = renamePart(createScore(`|:${SEVEN}|a8::${SEVEN}|a8:|`), 8, "C");
-  assert.match(getMusic(shared), /a8 :\|\nP:C\n\|:A8/);
+  assert.match(brace(`|:${SEVEN}|a8::${SEVEN}|a8:|`, 8, 15, "C"), /a8 :\|\nP:C\n\|:A8/);
+});
+
+test("accolade : mesures entières, levée, paroles et voix", () => {
+  const pickup = `|:A2|${SEVEN}|a6:|`;
+  const score = select(createScore(pickup), 1, 8);
+  assert.equal(countChosenBars(score), 8);
+  assert.deepEqual(listBraces(brace(pickup, 1, 8, "A")), ["A 0-8"]);
+  const pairs = createScore("A4B4|c4d4|e4f4|");
+  const { start, end } = selectWholeBars(select(pairs, 1, 2));
+  assert.equal(pairs.abc.slice(start, end), "A4B4|c4d4");
+  const sung = `${EIGHT}\nw: la\n${EIGHT}\nw: la`;
+  assert.equal(findBraceProblem(select(createScore(sung), 0, 7)), null);
+  assert.match(findBraceProblem(select(createScore(sung), 0, 3)), /lignes entières/);
+  assert.match(findBraceProblem(createScore(`V:1\n${EIGHT}`)), /plusieurs voix/);
+});
+
+test("lignes de l’éditeur : une accolade commence la sienne, et n’est pas coupée", () => {
+  const { abc } = breakLines(HEAD + brace(`${EIGHT}${EIGHT}`, 2, 5, "A"));
+  const lines = abc
+    .slice(HEAD.length)
+    .split("\n")
+    .map((line) => line.trim());
+  assert.deepEqual(lines.filter(Boolean), [
+    "A8|B8|",
+    "c8|d8|e8|f8|",
+    "g8|a8|",
+    "A8|B8|c8|d8|",
+    "e8|f8|g8|a8|",
+  ]);
 });
 
 const unroll = (music, index) => getMusic(unrollRepeats(createScore(music, index)));
@@ -349,8 +393,8 @@ test("dérouler seulement la partie choisie", () => {
   const { end } = createScore(two, 9).selection;
   range.selection = { ...range.selection, end, isRange: true };
   assert.deepEqual(listNames(getMusic(unrollRepeats(range))), ["A8", "A'8", "B8", "B'8"]);
-  assert.equal(describeUnrolling(range), "seulement A, B");
-  assert.equal(describeUnrolling(createScore(two, 2)), "seulement A");
+  assert.equal(describeUnrolling(range), "les 2 reprises choisies");
+  assert.equal(describeUnrolling(createScore(two, 2)), "la reprise choisie");
   assert.equal(describeUnrolling(createScore(two)), "tout le morceau");
   const plain = `${EIGHT}\n|:${DOWN}|b8:|`;
   assert.equal(unrollRepeats(createScore(plain, 1)).isWarning, true);
@@ -360,6 +404,12 @@ test("dérouler : parties nommées par la personne, voix et paroles", () => {
   const named = `P:C\n|:${SEVEN}|1 a8:|2 b8||\nP:D\n|:${SEVEN}|a8:|`;
   assert.deepEqual(listNames(unroll(named)), ["C8", "C'8", "D8", "D'8"]);
   assert.deepEqual(listNames(unroll(named, 1)), ["C8", "C'8", "D8"]);
+  // Mesures 2 à 4 seulement, et une accolade qui déborde de la reprise.
+  const some = `|:A8|\nP:C\n${SEVEN.slice(3, 11)}|\nP:\n${SEVEN.slice(12)}|a8:|\n|:${DOWN}|b8:|`;
+  assert.deepEqual(listBraces(some), ["C 1-3"]);
+  assert.deepEqual(listBraces(unroll(some, 0)), ["C 1-3", "C' 9-11"]);
+  const wide = `P:A\n|:${SEVEN}|a8:|\n|:${DOWN}|b8:|\nP:\n`;
+  assert.deepEqual(listBraces(unroll(wide, 0)), ["A 0-23"]);
   const inside = `P:A\n|:${EIGHT}\nP:B\n${SEVEN}|b8:|`;
   assert.deepEqual(listNames(unroll(inside)), ["A8", "B8", "A'8", "B'8"]);
   assert.equal(unrollRepeats(createScore(`|:${SEVEN}|a8:|\nw: la la`)).isWarning, true);
@@ -503,13 +553,11 @@ test("coller remplace la même durée, sans toucher aux barres", () => {
   assert.equal(getMusic(pasteNotes(createScore("G2F2", 0), inSixteenths, "replace")), "ABF2");
 });
 
-test("carte d'un morceau : chaque partie commence sur sa ligne", () => {
+test("partition annotée : chaque partie commence sur sa ligne", () => {
   const head = "M:4/4\nL:1/8\nK:D\n";
   const inside = `${head}|:A8|B8|A8|B8:| |:d8|e8|d8|e8:|\n`;
-  assert.equal(hasPartInsideLine(inside), true);
   const changed = startPartsOnNewLine(inside);
   assert.equal(changed, `${head}|:A8|B8|A8|B8:|\n|:d8|e8|d8|e8:|\n`);
-  assert.equal(hasPartInsideLine(changed), false);
   assert.equal(startPartsOnNewLine(changed), changed);
   const sung = `${inside}w:la la\n`;
   assert.equal(startPartsOnNewLine(sung), sung);

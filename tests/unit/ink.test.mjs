@@ -42,11 +42,11 @@ test("« défaire » ne touche que les traits de l'écran ouvert", () => {
   assert.equal(findLayerToUndo({}, ["ink"]), undefined);
 });
 
-test("une partition annotée avant les accolades garde ses lignes", async () => {
-  const { getLinesMark, keepsLines } = await import("../../src/js/features/ink/state.js");
-  assert.equal(keepsLines({}), false);
-  assert.deepEqual(getLinesMark({}), { l: 1 });
-  assert.equal(keepsLines({ ink: [{ p: [] }] }), true);
-  assert.deepEqual(getLinesMark({ ink: [{ p: [] }] }), {});
-  assert.equal(keepsLines({ ink: [{ p: [], l: 1 }] }), false);
+test("une partition annotée sur des lignes coupées les garde", async () => {
+  const { getLinesMark, hasCutLines } = await import("../../src/js/features/ink/state.js");
+  assert.equal(hasCutLines({}), false);
+  assert.deepEqual(getLinesMark({}), {});
+  assert.equal(hasCutLines({ ink: [{ p: [] }] }), false);
+  assert.equal(hasCutLines({ ink: [{ p: [], l: 1 }] }), true);
+  assert.deepEqual(getLinesMark({ ink: [{ p: [], l: 1 }] }), { l: 1 });
 });

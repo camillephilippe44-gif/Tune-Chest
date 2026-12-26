@@ -12,8 +12,7 @@ import {
   readBarLength,
   readMeasures,
 } from "../../../../shared/abc/measures.js";
-import { readParts, writeParts } from "../../../../shared/abc/parts.js";
-import { showPartName } from "../../../../shared/score-view/part-braces.js";
+import { guessParts, readBraces, writeBraces } from "../../../../shared/abc/parts.js";
 import { replaceText, warn } from "../abc/score.js";
 
 const STRONG_BAR = /\|\||\|\]/;
@@ -45,24 +44,22 @@ export function unrollRepeats(score) {
 
 /** Ce que le bouton va dérouler, écrit sous son nom. */
 export function describeUnrolling(score) {
-  const { groups, chosen, parts } = chooseGroups(score);
+  const { groups, chosen } = chooseGroups(score);
   if (!groups.length) return "aucune reprise dans ce morceau";
   if (!score.selection) return "tout le morceau";
   if (!chosen.length) return "pas de reprise à cet endroit";
-  const isChosen = (part) =>
-    chosen.some((group) => part.first <= group.last && group.first <= part.last);
-  const names = parts.filter(isChosen).map(({ name }) => showPartName(name));
-  return `seulement ${names.join(", ")}`;
+  if (chosen.length === 1) return "la reprise choisie";
+  return `les ${chosen.length} reprises choisies`;
 }
 
 function chooseGroups({ abc, selection }) {
-  const { parts, measures } = readParts(abc);
-  const groups = findGroups(parts, measures);
-  if (!selection) return { parts, groups, chosen: groups };
+  const measures = readMeasures(abc);
+  const groups = findGroups(guessParts(abc, measures), measures);
+  if (!selection) return { groups, chosen: groups };
   const from = findMeasureAt(measures, selection.start);
   const to = findMeasureAt(measures, Math.max(selection.start, selection.end - 1));
   const chosen = groups.filter((group) => group.first <= to && from <= group.last);
-  return { parts, groups, chosen };
+  return { groups, chosen };
 }
 
 /**
@@ -127,29 +124,36 @@ function findEnd(measures, parts, secondEnding) {
 }
 
 function unrollGroup(abc, group) {
-  const { parts, measures, isWritten } = readParts(abc);
+  const { braces, measures } = readBraces(abc);
   const pickup = readPickup(abc, measures, group);
   const changed = writeTwice(abc, measures, group, pickup);
-  if (!isWritten) return changed;
+  if (!braces.length) return changed;
   const added = readMeasures(changed).length - measures.length;
-  return writeParts(changed, repeatParts(parts, group, added, pickup.exists));
+  const bodyStart = group.first + (pickup.exists ? 1 : 0);
+  return writeBraces(
+    changed,
+    braces.flatMap((brace) => repeatBrace(brace, group, { added, bodyStart })),
+  );
 }
 
-/** Parties nommées par la personne : celles de la reprise reviennent, « A » puis « A' ». */
-function repeatParts(parts, { first, bodyEnd, passEnd }, added, hasPickup) {
-  const secondStart = passEnd + 1;
-  const bodyStart = first + (hasPickup ? 1 : 0);
-  const toVariation = (name) => `${name.replace(/'+$/, "")}'`;
-  const moved = parts.map((part) =>
-    part.first > passEnd ? { ...part, first: part.first + added } : part,
-  );
-  const model = last(parts.filter((part) => part.first <= first));
-  const inside = parts.filter((part) => part.first > bodyStart && part.first <= bodyEnd);
-  const repeated = inside.map((part) => ({
-    first: secondStart + part.first - bodyStart,
-    name: toVariation(part.name),
-  }));
-  return [...moved, { first: secondStart, name: toVariation(model.name) }, ...repeated];
+/** Une accolade de la reprise revient la deuxième fois : « A » puis « A' ». */
+function repeatBrace(brace, group, { added, bodyStart }) {
+  const { first, bodyEnd, passEnd, last: end } = group;
+  if (brace.last < first) return [brace];
+  if (brace.first > passEnd) {
+    return [{ ...brace, first: brace.first + added, last: brace.last + added }];
+  }
+  // Elle déborde de la reprise : elle s'allonge.
+  if (brace.first < first || brace.last > end) return [{ ...brace, last: brace.last + added }];
+  const once = { ...brace, last: Math.min(brace.last, passEnd) };
+  if (brace.first > bodyEnd) return [once];
+  const toSecondTime = (index) => passEnd + 1 + Math.max(index, bodyStart) - bodyStart;
+  const again = {
+    name: `${brace.name.replace(/'+$/, "")}'`,
+    first: toSecondTime(brace.first),
+    last: brace.last >= passEnd ? end + added : toSecondTime(Math.min(brace.last, bodyEnd)),
+  };
+  return [once, again];
 }
 
 /** Levée du début ; `isJoined` : elle complète la dernière mesure de la première fois. */

@@ -17,7 +17,6 @@ import { toggleBeam } from "./operations/grouping.js";
 import { setLength, toggleDot, toggleRest, toggleSplit } from "./operations/lengths.js";
 import { toggleMark, toggleRoll, toggleTie } from "./operations/marks.js";
 import { selectAll, selectBar, selectNextBar, selectNextNote } from "./operations/navigation.js";
-import { togglePart } from "./operations/parts.js";
 import { setAccidental } from "./operations/pitch.js";
 import { toggleSlur } from "./operations/slur.js";
 import { toggleTriplet } from "./operations/triplets.js";
@@ -49,7 +48,6 @@ const OPERATIONS = {
   deleteBar,
   putBarLine,
   toggleEnding: (score, number) => toggleEnding(score, Number(number)),
-  togglePart,
   unrollRepeats,
   selectNextNote: (score, direction) => selectNextNote(score, Number(direction)),
   selectNextBar: (score, direction) => selectNextBar(score, Number(direction)),
@@ -67,7 +65,7 @@ const describeCut = ({ n: count }) =>
     ? `✂️ ${count} notes coupées : touche une note, puis Coller ou Insérer.`
     : "✂️ 1 note coupée : touche une note, puis Coller ou Insérer.";
 
-/** `tools` : `{ settings, refresh, say, togglePlay, showPanel, close, save }`. */
+/** `tools` : `{ settings, refresh, say, togglePlay, braceChoice, showPanel, close, save }`. */
 export function createActions(session, refs, tools) {
   const { settings, refresh, say } = tools;
   const operations = Object.fromEntries(
@@ -121,6 +119,7 @@ export function createActions(session, refs, tools) {
       session.apply(pasteNotes(score, settings.copied, place));
     },
 
+    chooseBrace: tools.braceChoice.toggle,
     toggleExtending() {
       if (!session.score.selection) {
         session.apply(warn("Touche d’abord la première note."));

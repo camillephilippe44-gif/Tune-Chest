@@ -55,7 +55,6 @@ export function createBlankAbc(title, rhythm, key) {
     `M:${meter.join("/")}`,
     "L:1/8",
     `K:${key.replace(/\s+/g, "")}`,
-    "P:A",
     "",
   ].join("\n");
 }

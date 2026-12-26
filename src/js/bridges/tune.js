@@ -51,8 +51,8 @@ let openScore = null;
 export function renderOpenScore(element, tune) {
   // Fins de ligne de Windows : abcjs les compte autrement, les accolades se décaleraient.
   const shown = app.grids.getDisplayedAbc(tune).replace(/\r\n?/g, "\n");
-  // Annotée avant les accolades : ses lignes ne bougent plus, le stylet suit leur place.
-  const lines = app.ink.keepsLines(tune) ? shown : startPartsOnNewLine(shown);
+  // Annotée sur des lignes coupées à chaque partie : elles le restent, le stylet suit leur place.
+  const lines = app.ink.hasCutLines(tune) ? startPartsOnNewLine(shown) : shown;
   const abc = app.tablature.addButtonNumbers(lines);
   openScore = renderPlayableScore(element, abc, app.tablature.getOptions());
   showCardParts(element, openScore, abc);

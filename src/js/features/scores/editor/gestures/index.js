@@ -2,7 +2,7 @@
 import { findNoteIndex, selectNote } from "../abc/score.js";
 import { extendTo, getAnchor, selectBetween } from "../operations/navigation.js";
 import { createGroupDrag } from "./group-drag.js";
-import { findNoteAt } from "./hit-test.js";
+import { findNearestNote, findNoteAt } from "./hit-test.js";
 import { createLineScroll } from "./line-scroll.js";
 import { createNoteDrag } from "./note-drag.js";
 import { createSelectionFrame } from "./selection-frame.js";
@@ -12,7 +12,7 @@ const IGNORED_CLICK_DELAY = 600;
 /** Une note choisie puis tenue n'est jouée qu'une fois. */
 const HEARD_DELAY = 1500;
 
-export function watchGestures(session, refs, { say, speaker }) {
+export function watchGestures(session, refs, { say, speaker, braceChoice }) {
   const { paper } = refs;
   let lastGesture = 0;
   let lastHeard = { start: null, time: 0 };
@@ -41,6 +41,8 @@ export function watchGestures(session, refs, { say, speaker }) {
     if (!note) {
       frame.start(event);
       event.preventDefault();
+    } else if (session.isChoosingBars) {
+      // Le clic choisit la mesure : rien ne se déplace.
     } else if (event.shiftKey && score.selection) {
       extendWithMouse(note);
       event.preventDefault();
@@ -57,7 +59,9 @@ export function watchGestures(session, refs, { say, speaker }) {
       markGesture();
       groupDrag.end(event);
     } else if (frame.isActive) {
-      if (frame.end()) markGesture();
+      if (!frame.end()) return;
+      markGesture();
+      braceChoice.finishFrame();
     } else if (event.pointerType === "mouse" && noteDrag.end()) markGesture();
   });
 
@@ -84,7 +88,8 @@ export function watchGestures(session, refs, { say, speaker }) {
       }
       const [{ clientX, clientY, touchType }] = event.touches;
       const note = findNoteAt(session.score.notes, clientX, clientY);
-      if (note) noteDrag.start(note, clientX, clientY, { isPen: touchType === "stylus" });
+      if (!note || session.isChoosingBars) return;
+      noteDrag.start(note, clientX, clientY, { isPen: touchType === "stylus" });
     },
     { passive: true },
   );
@@ -108,9 +113,16 @@ export function watchGestures(session, refs, { say, speaker }) {
     if (noteDrag.isPressed) event.preventDefault();
   });
 
+  // Accolade : n'importe quel endroit de la mesure convient.
+  listen(paper, "click", ({ clientX, clientY }) => {
+    if (!session.isChoosingBars || Date.now() - lastGesture < IGNORED_CLICK_DELAY) return;
+    const note = findNearestNote(session.score.notes, clientX, clientY);
+    if (note) braceChoice.touch(note);
+  });
+
   /** Note touchée, signalée par abcjs. */
   function touch(element) {
-    if (Date.now() - lastGesture < IGNORED_CLICK_DELAY) return;
+    if (session.isChoosingBars || Date.now() - lastGesture < IGNORED_CLICK_DELAY) return;
     const { score } = session;
     const note = findTouchedNote(score, element);
     if (!note) return;

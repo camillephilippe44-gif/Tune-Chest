@@ -15,7 +15,8 @@ const TABLATURE_ONLY = ".is-tablature-only";
 export const showPartName = (name) => name.replace(/'/g, "′");
 
 /**
- * `score` : `{ parts, measures }` de `readParts`. `notes` : `[{ start, textStart, shapes }]`.
+ * `score` : `{ parts, measures }`, accolades et mesures de `readBraces`.
+ * `notes` : `[{ start, textStart, shapes }]`.
  * `isLine` : accolades au-dessus de la musique. `margin` : place à gauche, hors du dessin.
  * `isSmall` : carte d'un morceau ; une partie qui commence au milieu d'une ligne y a sa lettre.
  * Rend `[{ part, label }]`.

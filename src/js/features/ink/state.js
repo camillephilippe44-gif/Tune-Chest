@@ -8,12 +8,11 @@ export const CARD_LAYERS = { score: "ink", pad: "inkn" };
 export const EDITOR_LAYER = "inke";
 
 /**
- * Marque `l` d'un trait : la partition allait déjà à la ligne à chaque partie. Des traits plus
- * anciens suivent les lignes d'origine, et ceux qu'on ajoute avec eux aussi.
+ * Marque `l` d'un trait (versions 6.12 et 6.13) : la partition allait à la ligne à chaque partie.
+ * Ces lignes sont gardées, et les traits qu'on ajoute avec eux portent la même marque.
  */
-export const keepsLines = ({ [CARD_LAYERS.score]: traces = [] }) =>
-  traces.length > 0 && !traces.some(({ l }) => l);
-export const getLinesMark = (tune) => (keepsLines(tune) ? {} : { l: 1 });
+export const hasCutLines = ({ [CARD_LAYERS.score]: traces = [] }) => traces.some(({ l }) => l);
+export const getLinesMark = (tune) => (hasCutLines(tune) ? { l: 1 } : {});
 
 const CARD = "card";
 const EDITOR = "editor";

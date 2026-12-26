@@ -26,6 +26,7 @@ export function refreshToolbar(session, refs, settings) {
   refs.undo.disabled = !history.canUndo;
   refs.redo.disabled = !history.canRedo;
   refs.extend.classList.toggle("p", session.isExtending);
+  refs.brace.classList.toggle("p", session.isChoosingBars);
   refs.loop.classList.toggle("on", settings.isLooping);
   refs.copied.classList.toggle("has-notes", Boolean(session.copiedRange));
   refs.copied.textContent = settings.copied

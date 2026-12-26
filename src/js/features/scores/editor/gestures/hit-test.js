@@ -69,3 +69,10 @@ export const listNotesInside = (notes, { left, top, right, bottom }) =>
       (box) => box.right >= left && box.left <= right && box.bottom >= top && box.top <= bottom,
     ),
   );
+
+/** Note la plus proche d'un point : sur la ligne à cette hauteur, puis de gauche à droite. */
+export function findNearestNote(notes, x, y) {
+  const line = listNotesOnLine(notes, y);
+  const closest = findClosest(line, ({ left, right }) => Math.abs(x - (left + right) / 2));
+  return closest?.note || null;
+}

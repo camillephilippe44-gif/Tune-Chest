@@ -25,6 +25,8 @@ export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw,
     isLine: false,
     /** Vrai quand la prochaine note touchée doit étendre la sélection. */
     isExtending: false,
+    /** Vrai pendant le choix des mesures d'une accolade (`brace-choice.js`). */
+    isChoosingBars: false,
     /** Notes copiées dans cette partition ; `isNew` : rien d'autre n'a encore été choisi. */
     copiedRange: null,
     markCopied,

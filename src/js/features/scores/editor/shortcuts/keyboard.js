@@ -96,7 +96,8 @@ export function watchKeyboard(session, editor, { insertPitch }) {
   /** Échap ferme l'aide, puis enlève la sélection, puis ferme l'éditeur. */
   function findEscapeAction() {
     if (isHelpOpen()) return showShortcuts;
-    return () => press(session.score.selection ? "selectNone" : "close");
+    const isChoosing = session.score.selection || session.isChoosingBars;
+    return () => press(isChoosing ? "selectNone" : "close");
   }
 
   function press(action, value) {

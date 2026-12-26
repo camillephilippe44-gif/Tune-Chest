@@ -1,7 +1,12 @@
 /**
- * Parties d'une partition (A, A′, B…), comme sur les grilles. Elles sont reconnues toutes seules
- * d'après les reprises, les doubles barres et les mesures qui se ressemblent ; des lignes `P:` dans
- * la musique, écrites quand la personne les corrige, remplacent ce calcul. Aucun accès à l'écran.
+ * Parties d'une partition (A, A′, B…).
+ *
+ * - Les accolades sont posées à la main dans l'éditeur, et écrites dans la musique : `P:A` au début,
+ *   puis une ligne `P:` sans nom là où aucune autre accolade ne suit. Seules elles se voient.
+ * - Sans accolade, les parties sont devinées d'après les reprises, les doubles barres et les mesures
+ *   qui se ressemblent : cela sert à couper les lignes et à proposer des passages à travailler.
+ *
+ * Aucun accès à l'écran.
  */
 import { last } from "../lists.js";
 import {
@@ -25,21 +30,40 @@ const TOLERANCE = 1e-6;
 const HALF = 1 / 2;
 
 /**
- * `{ parts, measures, barLength, isWritten }` ; une partie : `{ name, first, last, barCount }`, avec
- * les numéros de ses mesures. `isWritten` : la personne a posé ou corrigé ses parties.
+ * Accolades posées à la main, ou à défaut parties devinées : `{ parts, measures, barLength,
+ * isWritten }` ; une partie : `{ name, first, last, barCount }`, avec les numéros de ses mesures.
  */
 export function readParts(abc) {
+  const { braces, measures } = readBraces(abc);
+  const isWritten = braces.length > 0;
+  const parts = isWritten ? braces : guessParts(abc, measures);
+  return { parts, measures, barLength: readBarLength(abc), isWritten };
+}
+
+/** Parties devinées, sans regarder les accolades. */
+export function guessParts(abc, measures) {
+  const barLength = readBarLength(abc);
+  return nameParts(findParts(measures, barLength), measures).map(({ name, first, last: end }) => ({
+    name,
+    first,
+    last: end,
+    barCount: countBars(measures.slice(first, end + 1), barLength),
+  }));
+}
+
+/** `{ braces, measures }` : accolades posées à la main, dans l'ordre. */
+export function readBraces(abc) {
   const measures = readMeasures(abc);
   const barLength = readBarLength(abc);
-  const written = listWrittenParts(abc, measures);
-  const isWritten = written.length > 1 || (written.length === 1 && written[0].name !== "A");
-  const starts = isWritten ? written : nameParts(findParts(measures, barLength), measures);
-  const parts = starts.map(({ first, name }, index) => {
-    const end = starts[index + 1]?.first ?? measures.length;
-    const barCount = countBars(measures.slice(first, end), barLength);
-    return { name, first, last: end - 1, barCount };
-  });
-  return { parts, measures, barLength, isWritten };
+  const marks = listMarks(abc, measures);
+  const braces = marks
+    .map(({ first, name }, index) => {
+      const end = marks[index + 1]?.first ?? measures.length;
+      const barCount = countBars(measures.slice(first, end), barLength);
+      return { name, first, last: end - 1, barCount };
+    })
+    .filter(({ name }) => name);
+  return { braces, measures };
 }
 
 /** Une levée et la mesure courte qui la complète comptent ensemble pour une. */
@@ -48,31 +72,42 @@ export function countBars(measures, barLength) {
   return Math.max(1, Math.round(length / barLength));
 }
 
-/** Lignes `P:` de la musique : `[{ first, name }]`. */
-function listWrittenParts(abc, measures) {
+/** Lignes `P:` de la musique : `[{ first, name }]` ; sans nom, aucune accolade à partir de là. */
+function listMarks(abc, measures) {
   const headEnd = getHeadEnd(abc);
   const lines = [...abc.matchAll(PART_LINE)].filter(({ index }) => index >= headEnd);
-  const written = lines
-    .map(({ index, 1: name }) => ({
-      first: measures.findIndex(({ contentStart }) => contentStart > index),
-      name: name.trim() || "A",
-    }))
-    .filter(({ first }) => first >= 0);
-  if (written.length && written[0].first > 0) written.unshift({ first: 0, name: "A" });
-  return written.filter(({ first }, index) => written[index + 1]?.first !== first);
+  const marks = lines.map(({ index, 1: name }) => {
+    const first = measures.findIndex(({ contentStart }) => contentStart > index);
+    return { first: first < 0 ? measures.length : first, name: name.trim() };
+  });
+  // Seul au début, « A » était écrit d'office dans les nouveaux morceaux.
+  if (marks.length === 1 && marks[0].first === 0 && marks[0].name === "A") return [];
+  return marks.filter(({ first }, index) => marks[index + 1]?.first !== first);
 }
 
-/** Récrit les lignes `P:`. `parts` : `[{ first, name }]`, numéros de mesures ; vide : aucune. */
-export function writeParts(abc, parts) {
+/** Récrit toutes les accolades : `[{ first, last, name }]`, numéros de mesures. */
+export function writeBraces(abc, braces) {
   const headEnd = getHeadEnd(abc);
   const cleaned = abc.slice(0, headEnd) + abc.slice(headEnd).replace(PART_LINES, "");
   const measures = readMeasures(cleaned);
-  return [...parts]
+  const starts = new Set(braces.map(({ first }) => first));
+  const marks = braces.flatMap(({ first, last: end, name }) =>
+    starts.has(end + 1)
+      ? [{ first, name }]
+      : [
+          { first, name },
+          { first: end + 1, name: "" },
+        ],
+  );
+  return marks
     .sort((a, b) => b.first - a.first)
-    .reduce((text, { first, name }) => insertPart(text, measures[first], name), cleaned);
+    .reduce((text, { first, name }) => insertMark(text, measures[first], name), cleaned);
 }
 
-function insertPart(abc, { start, opening }, name) {
+function insertMark(abc, measure, name) {
+  // Après la dernière mesure.
+  if (!measure) return `${abc.trimEnd()}\nP:${name}\n`;
+  const { start, opening } = measure;
   const line = `P:${name}\n`;
   const music = opening ? abc.slice(getHeadEnd(abc), opening.index) : "";
   const isShared = opensRepeat(opening) && music.trim() && !/[|\]:][ \t\n]*$/.test(music);
@@ -90,34 +125,7 @@ function getClosing(bar) {
   return bar.text.startsWith("||") ? "||" : "|";
 }
 
-// Noms
-/** Remet les lettres dans l'ordre : A, A', B… Une variante garde la lettre d'avant. */
-function nameInOrder(parts) {
-  let letter = -1;
-  return parts.map((part, index) => {
-    if (index === 0 || !isVariation(part)) letter += 1;
-    return { ...part, name: getLetter(letter) + (index > 0 && isVariation(part) ? "'" : "") };
-  });
-}
-const isVariation = ({ name }) => name.endsWith("'");
-export const isInOrder = (parts) =>
-  nameInOrder(parts).every(({ name }, index) => name === parts[index].name);
-
-/** Ajoute une partie ; les suivantes sont renommées, sauf si la personne a choisi ses noms. */
-export function addPart(parts, first, name = "") {
-  const added = [...parts, { first, name }].sort((a, b) => a.first - b.first);
-  if (isInOrder(parts)) return nameInOrder(added);
-  const names = new Set(parts.map((part) => part.name));
-  const free = Array.from({ length: LETTERS }, (_, index) => getLetter(index));
-  const newName = name || free.find((letter) => !names.has(letter));
-  return added.map((part) => (part.first === first ? { ...part, name: newName } : part));
-}
-export function removePart(parts, first) {
-  const kept = parts.filter((part) => part.first !== first);
-  return isInOrder(parts) ? nameInOrder(kept) : kept;
-}
-
-// Reconnaissance automatique
+// Parties devinées
 /** `[{ first, last, isRepeated }]` */
 function findParts(measures, barLength) {
   const parts = joinShortSections(splitSections(measures), measures, barLength);
@@ -205,7 +213,7 @@ function nameParts(parts, measures) {
     return (next && pickup.length < next.length ? texts.slice(1) : texts).map(({ text }) => text);
   }
 }
-export const getLetter = (index) => String.fromCharCode(65 + (index % LETTERS));
+const getLetter = (index) => String.fromCharCode(65 + (index % LETTERS));
 
 const VOICE = /^(?:V:|\[V:)\s*([^\s\]]+)/;
 /** Les autres voix deviennent des espaces : les positions des notes ne changent pas. */
@@ -222,41 +230,46 @@ export function keepFirstVoice(abc) {
   return abc.slice(0, headEnd) + kept.join("\n");
 }
 
-/** Débuts de parties écrits au milieu d'une ligne de musique. */
-function listInsideStarts(abc) {
+/**
+ * Va à la ligne au début de chaque partie, pour les partitions annotées au stylet sur ce dessin
+ * (versions 6.12 et 6.13). Avec des paroles ou plusieurs voix : inchangé.
+ */
+export function startPartsOnNewLine(abc) {
+  if (/^[Vw]:/m.test(abc)) return abc;
   const { parts, measures } = readParts(abc);
   const headEnd = getHeadEnd(abc);
+  const isInsideLine = (start) =>
+    abc.slice(Math.max(headEnd, abc.lastIndexOf("\n", start - 1) + 1), start).trim();
   return parts
     .slice(1)
     .map(({ first }) => measures[first].start)
-    .filter((start) => {
-      const lineStart = Math.max(headEnd, abc.lastIndexOf("\n", start - 1) + 1);
-      return abc.slice(lineStart, start).trim();
-    });
-}
-export const hasPartInsideLine = (abc) => listInsideStarts(abc).length > 0;
-
-/** Va à la ligne au début de chaque partie. Avec des paroles ou plusieurs voix : inchangé. */
-export function startPartsOnNewLine(abc) {
-  if (/^[Vw]:/m.test(abc)) return abc;
-  return listInsideStarts(abc).reduceRight(
-    (text, start) => `${text.slice(0, start).trimEnd()}\n${text.slice(start)}`,
-    abc,
-  );
+    .filter(isInsideLine)
+    .reduceRight((text, start) => `${text.slice(0, start).trimEnd()}\n${text.slice(start)}`, abc);
 }
 
-/** Où aller à la ligne : à chaque partie, puis toutes les 4 mesures. */
+/** Où aller à la ligne : à chaque accolade ou partie devinée, puis toutes les 4 mesures. */
 export function listLineStarts(abc, barsPerLine) {
-  const { parts, measures, barLength } = readParts(abc);
-  return parts.flatMap(({ first, last: end }) => {
+  const { braces, measures } = readBraces(abc);
+  const barLength = readBarLength(abc);
+  const sections = listSections(braces, guessParts(abc, measures), measures.length);
+  return sections.flatMap((first, index) => {
     const starts = [measures[first].start];
     const counted = measures
-      .slice(first, end + 1)
-      .filter((measure, index) => index > 0 || !isPickup(measures, first, barLength));
-    counted.forEach((measure, index) => {
-      const isAlone = index === counted.length - 1;
-      if (index && index % barsPerLine === 0 && !isAlone) starts.push(measure.start);
+      .slice(first, sections[index + 1])
+      .filter((measure, place) => place > 0 || !isPickup(measures, first, barLength));
+    counted.forEach((measure, place) => {
+      const isAlone = place === counted.length - 1;
+      if (place && place % barsPerLine === 0 && !isAlone) starts.push(measure.start);
     });
     return starts;
   });
+}
+
+/** Premières mesures des lignes à commencer. Rien n'est coupé à l'intérieur d'une accolade. */
+function listSections(braces, guessed, measureCount) {
+  const isInBrace = (index) => braces.some(({ first, last: end }) => first < index && index <= end);
+  const edges = braces.flatMap(({ first, last: end }) => [first, end + 1]);
+  const free = guessed.map(({ first }) => first).filter((first) => !isInBrace(first));
+  const sections = new Set([...edges, ...free].filter((first) => first < measureCount));
+  return [...sections].sort((a, b) => a - b);
 }

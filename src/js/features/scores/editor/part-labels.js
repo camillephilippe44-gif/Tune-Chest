@@ -1,22 +1,22 @@
-/** Accolades des parties dans l'éditeur : toucher une lettre permet de la changer. */
+/** Accolades dans l'éditeur : toucher une lettre permet de la changer. */
 import { openActionSheet } from "../../../bridges/songs.js";
-import { readParts } from "../../../shared/abc/parts.js";
+import { readBraces } from "../../../shared/abc/parts.js";
 import { drawPartBraces, showPartName } from "../../../shared/score-view/part-braces.js";
-import { deletePart, renamePart, resetParts } from "./operations/parts.js";
-
-const NAMES = ["A", "A'", "B", "B'", "C", "C'", "D", "D'"];
+import { BRACE_NAMES } from "./brace-choice.js";
+import { removeAllBraces, removeBrace, renameBrace } from "./operations/braces.js";
 
 /** `apply` reçoit l'opération choisie dans le menu. */
 export function drawPartLabels(paper, { abc, notes }, { isLine, apply }) {
   const svg = paper.querySelector("svg");
   if (!svg || !notes.length || /^V:/m.test(abc)) return;
-  const score = readParts(abc);
-  for (const { part, label } of drawPartBraces(svg, score, notes, { isLine })) {
+  const { braces, measures } = readBraces(abc);
+  const labels = drawPartBraces(svg, { parts: braces, measures }, notes, { isLine });
+  for (const { part, label } of labels) {
     label.setAttribute("role", "button");
-    label.setAttribute("aria-label", `Partie ${showPartName(part.name)} : renommer ou retirer`);
+    label.setAttribute("aria-label", `Accolade ${showPartName(part.name)} : renommer ou retirer`);
     label.addEventListener("click", (event) => {
       event.stopPropagation();
-      openPartMenu({ part, isWritten: score.isWritten, apply });
+      openBraceMenu({ brace: part, braceCount: braces.length, apply });
     });
     // Ni choix de notes, ni défilement de la ligne.
     for (const type of ["pointerdown", "mousedown", "touchstart"]) {
@@ -25,28 +25,25 @@ export function drawPartLabels(paper, { abc, notes }, { isLine, apply }) {
   }
 }
 
-function openPartMenu({ part, isWritten, apply }) {
-  const { first, name, barCount } = part;
-  const names = NAMES.filter((candidate) => candidate !== name);
+function openBraceMenu({ brace, braceCount, apply }) {
+  const { first, name, barCount } = brace;
+  const names = BRACE_NAMES.filter((candidate) => candidate !== name);
   const actions = names.map((candidate) => ({
     label: showPartName(candidate),
-    action: () => apply((score) => renamePart(score, first, candidate)),
+    action: () => apply((score) => renameBrace(score, first, candidate)),
   }));
-  if (first > 0) {
+  actions.push({
+    label: "Retirer cette accolade",
+    isDanger: true,
+    action: () => apply((score) => removeBrace(score, first)),
+  });
+  if (braceCount > 1) {
     actions.push({
-      label: "Retirer ce repère",
-      detail: "Ces mesures rejoignent la partie d’avant.",
+      label: "Retirer toutes les accolades",
       isDanger: true,
-      action: () => apply((score) => deletePart(score, first)),
-    });
-  }
-  if (isWritten) {
-    actions.push({
-      label: "Reconnaître les parties toutes seules",
-      detail: "Oublie les noms et les repères que tu as choisis.",
-      action: () => apply(resetParts),
+      action: () => apply(removeAllBraces),
     });
   }
   const s = barCount > 1 ? "s" : "";
-  openActionSheet(`Partie ${showPartName(name)} · ${barCount} mesure${s}`, actions);
+  openActionSheet(`Accolade ${showPartName(name)} · ${barCount} mesure${s}`, actions);
 }
