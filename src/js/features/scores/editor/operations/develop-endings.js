@@ -11,8 +11,8 @@ import {
   opensRepeat,
   readBarLength,
   readMeasures,
-} from "../abc/measures.js";
-import { readParts, writeParts } from "../abc/parts.js";
+} from "../../../../shared/abc/measures.js";
+import { readParts, writeParts } from "../../../../shared/abc/parts.js";
 import { replaceText, warn } from "../abc/score.js";
 
 const STRONG_BAR = /\|\||\|\]/;

@@ -10,15 +10,19 @@ const SHORTEST_LOOP = 0.25;
 const ENDLESS_LOOPS = 60;
 export const ENDLESS = -1;
 const BEATS_PER_BAR = 4;
+/** Une note un peu en avance sur le passage choisi en fait partie. */
+const PASSAGE_MARGIN = 0.01;
 
 /**
  * `scores` : `[{ tracks, swing, chords, barLength, pickup }]` ; `chords` : accords propres à ce
  * morceau. `repeats` : nombre de tours, ou `ENDLESS` ; `loopLength` vaut 0 sans répétition.
  * `pause` : silence entre deux partitions ; sans lui, elles s'enchaînent en mesure.
+ * `passage` : `{ start, end }`, seul morceau à jouer de la première partition.
  */
-export function arrangeEvents({ scores, chords, repeats, pause = null }) {
+export function arrangeEvents({ scores, chords, repeats, pause = null, passage = null }) {
   const parts = scores.map(readEvents);
   if (chords.length) parts[0].events.push(...chords);
+  if (passage) parts[0] = takePassage(parts[0], passage);
   const isRepeated = repeats === ENDLESS || repeats > 1;
   const events = [];
   const starts = [];
@@ -54,11 +58,20 @@ function readEvents({ tracks, swing, chords = [], barLength = 1, pickup = 0 }) {
   return { events: [...events, ...chords], length, barLength, pickup };
 }
 
+function takePassage({ events, barLength }, { start, end }) {
+  const length = end - start;
+  const chosen = events
+    .filter(({ time }) => time >= start - PASSAGE_MARGIN && time < end - TOLERANCE)
+    .map((event) => ({ ...event, time: Math.max(0, event.time - start) }));
+  return { events: cutEvents(chosen, length), length, barLength, isPassage: true };
+}
+
 /**
  * Moment où commence le morceau suivant, pour que sa première mesure tombe là où l'on attend la
  * barre : sa levée prend la place de la fin du dernier temps, comme en session.
  */
-function findNextStart({ length, barLength, pickup }, next, pause) {
+function findNextStart({ length, barLength, pickup, isPassage }, next, pause) {
+  if (isPassage) return length;
   if (pause !== null) return length + pause;
   const lastBar = (((length - pickup) % barLength) + barLength) % barLength;
   const isFull = lastBar < TOLERANCE || barLength - lastBar < TOLERANCE;

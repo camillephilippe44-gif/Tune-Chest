@@ -1,5 +1,5 @@
 /** Contrôle des mesures : celles dont la durée ne correspond pas au chiffrage. Sans écran. */
-import { getUnit, isSameLength, nameLength } from "./abc/lengths.js";
+import { getUnit, isSameLength, nameLength } from "../../../shared/abc/lengths.js";
 import { getBarLength } from "./abc/score.js";
 
 const measure = (bar) => bar.reduce((total, { length }) => total + length, 0);

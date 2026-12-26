@@ -2,7 +2,7 @@
  * Lignes d'une partition. L'écran montre 4 mesures par ligne, chaque partie sur une nouvelle ligne,
  * ou tout sur une seule ligne, sans changer le texte de la personne. Aucun accès à l'écran.
  */
-import { listLineStarts } from "./parts.js";
+import { listLineStarts } from "../../../../shared/abc/parts.js";
 
 const FIELD_OR_COMMENT = /^\s*([A-Za-z]:|%)/;
 const KEY_FIELD = /^K:/;

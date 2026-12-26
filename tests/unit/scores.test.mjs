@@ -3,14 +3,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 const load = (path) => import(`../../src/js/features/scores/${path}.js`);
-const { readLength, writeLength, scaleLength, nameLength } = await load("editor/abc/lengths");
+const { readLength, writeLength, scaleLength, nameLength } =
+  await import("../../src/js/shared/abc/lengths.js");
 const { fromMidi, readPitch, toMidi, writePitch } = await load("editor/abc/pitches");
 const { readNote, writeNote } = await load("editor/abc/notes");
 const { listKeys, readKey } = await load("editor/abc/keys");
 const { breakLines, joinLines, toOriginalPosition } = await load("editor/abc/lines");
 const { findWrongBars, describeWrongBar } = await load("editor/bar-check");
 const { createHistory } = await load("editor/history");
-const { setBarsPerLine } = await load("bars-per-line");
+const { setBarsPerLine } = await import("../../src/js/shared/abc/bars-per-line.js");
 const { regroup, toggleBeam } = await load("editor/operations/grouping");
 const { moveNote, replacePitch, setAccidental } = await load("editor/operations/pitch");
 const { setLength, toggleDot, toggleRest, toggleSplit } = await load("editor/operations/lengths");
@@ -22,7 +23,7 @@ const { addAfterSelection, deleteSelection, insertNote } = await load("editor/op
 const bars = await load("editor/operations/bars");
 const { deletePart, renamePart, togglePart } = await load("editor/operations/parts");
 const { developEndings } = await load("editor/operations/develop-endings");
-const { readParts } = await load("editor/abc/parts");
+const { readParts } = await import("../../src/js/shared/abc/parts.js");
 const { countEmptyBars, deleteBar, removeEmptyBars } = await load("editor/operations/delete-bar");
 const { copySelection, pasteNotes } = await load("editor/operations/clipboard");
 const { followRange } = await load("editor/abc/copied-range");

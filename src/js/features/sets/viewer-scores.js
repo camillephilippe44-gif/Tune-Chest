@@ -7,7 +7,7 @@ import { playTunes } from "../../bridges/common.js";
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
 import { takeOpening } from "./abc-text.js";
 import { toggle } from "./card-state.js";
-import { applyEnding, getPreview, hasEnding, readEnding } from "./ending.js";
+import { getPreview, hasEnding, readEnding } from "./ending.js";
 import { findLargestScale } from "./layout.js";
 import { muteChords, OPENING_PAUSE } from "./playback.js";
 import { createMessage, render } from "./templates.js";
@@ -37,7 +37,6 @@ export function showScores({ set, tunes, body, refs }) {
   draw();
   body.addEventListener("click", (event) => handleClick(viewer, event));
   const all = tunes.map((_, index) => index);
-  refs.play.addEventListener("click", () => playScores(viewer, all, refs.play, { isWhole: true }));
   refs.playOpenings.addEventListener("click", () => playScores(viewer, all, refs.playOpenings));
   return draw;
 }
@@ -185,7 +184,7 @@ function hideFullScore(block) {
   block.querySelector(".svfull")?.remove();
 }
 
-function playScores({ set, tunes, body }, indexes, button, { isWhole = false } = {}) {
+function playScores({ tunes, body }, indexes, button) {
   const playable = indexes.filter((index) => tunes[index].abc);
   if (!playable.length) {
     notify("Aucune partition à écouter.");
@@ -197,9 +196,9 @@ function playScores({ set, tunes, body }, indexes, button, { isWhole = false } =
     playTunes(
       playable.map((index) => {
         const tune = tunes[index];
-        return muteChords(tune, isWhole ? applyEnding(set, tune) : takeOpening(tune.abc));
+        return muteChords(tune, takeOpening(tune.abc));
       }),
-      { pause: isWhole ? null : OPENING_PAUSE },
+      { pause: OPENING_PAUSE },
     );
   });
 }

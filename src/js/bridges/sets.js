@@ -78,6 +78,8 @@ export const shareSet = (index) => app.shareSet(index);
 /** Joue les partitions à la suite. `accompaniment` : accords de chacune, à la place des siens. */
 export const playAccompanied = (scores, accompaniment) =>
   play({ scores, chordsByScore: accompaniment || null });
+/** Ouvre « S'entraîner » ; `pieces` : `[{ tune, abc, lastAbc, speed, onSpeed }]`. */
+export const openTraining = (title, pieces) => app.training.openPieces(title, pieces);
 /** Partition où l'on peut toucher une note pour jouer à partir d'elle. */
 export function drawClickableScore(element, abc, { playedAbc = abc, padding = 0, wrap } = {}) {
   element.classList.add("clickable-score");

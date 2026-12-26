@@ -1,5 +1,5 @@
 /** Boutons de l'éditeur : lesquels sont actifs, et ce qu'ils montrent. */
-import { getUnit, simplify, toFraction } from "../abc/lengths.js";
+import { getUnit, simplify, toFraction } from "../../../../shared/abc/lengths.js";
 import { isPlainNote } from "../abc/notes.js";
 import { getBarNumber, getSelectedIndex, readSelectedNote } from "../abc/score.js";
 import { describeSelectedNote } from "./selected-note.js";

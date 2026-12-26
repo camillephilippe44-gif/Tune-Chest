@@ -1,6 +1,6 @@
 /** Accolades A, A′, B… dessinées sur la partition ; toucher une lettre permet de la changer. */
 import { openActionSheet } from "../../../bridges/songs.js";
-import { readParts } from "./abc/parts.js";
+import { readParts } from "../../../shared/abc/parts.js";
 import { deletePart, renamePart, resetParts, showPartName } from "./operations/parts.js";
 
 const SVG = "http://www.w3.org/2000/svg";

@@ -2,7 +2,7 @@
  * Coller à la place des notes : la copie remplace la même durée, à partir de la note choisie. Les
  * barres de mesure restent au même moment ; une note qui en traverse une est coupée en deux et liée.
  */
-import { getUnit, isSameLength, writeLength } from "../abc/lengths.js";
+import { getUnit, isSameLength, writeLength } from "../../../../shared/abc/lengths.js";
 import { hasBarLine, isRest, readNote, writeNote } from "../abc/notes.js";
 import { getSelectedIndex, listSelectedNotes, replaceText } from "../abc/score.js";
 

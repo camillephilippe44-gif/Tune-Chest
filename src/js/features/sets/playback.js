@@ -1,6 +1,6 @@
 /** Lecture d'une suite et de ses morceaux, avec ou sans accompagnement. */
-import { getSets, playTunes } from "../../bridges/common.js";
-import { listChordEvents, playAccompanied, removeChords } from "../../bridges/sets.js";
+import { getSets, playTunes, saveData } from "../../bridges/common.js";
+import { listChordEvents, openTraining, removeChords } from "../../bridges/sets.js";
 import { hasGrid } from "../../bridges/tune.js";
 import { takeOpening } from "./abc-text.js";
 import { listTunes } from "./category.js";
@@ -39,24 +39,26 @@ export function listTuneChords(tune, abc) {
   }
 }
 
-export function playSet(set) {
-  const scores = listScores(set);
-  if (set.accOff) playAccompanied(scores.map(removeChords), null);
-  else playAccompanied(scores, listAccompaniment(set, scores));
+/** Ouvre la suite dans « S'entraîner » : partitions entières, chaque morceau plusieurs fois. */
+export function openSetTraining(set) {
+  const pieces = listPlayable(set).map((tune) => ({
+    tune: set.accOff ? { ...tune, accOff: true } : tune,
+    abc: prepareAbc(set, tune, tune.abc),
+    lastAbc: prepareAbc(set, tune, applyEnding(set, tune)),
+    speed: set.sp?.[tune.id] || 100,
+    onSpeed: (speed) => setOwnSpeed(set, tune.id, speed),
+  }));
+  openTraining(set.name, pieces);
 }
+const prepareAbc = (set, tune, abc) => (set.accOff ? removeChords(abc) : muteChords(tune, abc));
 
-/** Sans aucune grille dans la suite, les accords écrits dans les partitions suffisent. */
-function listAccompaniment(set, scores) {
-  const tunes = listPlayable(set);
-  if (!tunes.some(hasGrid)) return null;
-  return tunes.map((tune, index) => {
-    try {
-      return listChordEvents(tune, scores[index]);
-    } catch (error) {
-      console.warn("Accompagnement impossible", error);
-      return [];
-    }
-  });
+/** Vitesse d'un seul morceau de la suite, en pour cent ; 100 : comme les autres du même rythme. */
+function setOwnSpeed(set, tuneId, speed) {
+  const { [tuneId]: _previous, ...speeds } = set.sp || {};
+  if (speed !== 100) speeds[tuneId] = speed;
+  if (Object.keys(speeds).length) set.sp = speeds;
+  else delete set.sp;
+  saveData();
 }
 
 export const canBeAccompanied = (set) =>

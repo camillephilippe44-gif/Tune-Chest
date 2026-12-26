@@ -7,7 +7,7 @@ import { isRecording } from "../../bridges/recorder.js";
 import { SILENT_VIDEO } from "./silent-video.js";
 
 /** Fenêtres pendant lesquelles on joue. */
-const PLAYING_WINDOWS = ".song-view, .free-window, #svmod, .full-score, .live";
+const PLAYING_WINDOWS = ".song-view, .free-window, #svmod, .full-score, .training-window, .live";
 const RETRY_DELAY_MS = 400;
 const RETURN_DELAY_MS = 250;
 

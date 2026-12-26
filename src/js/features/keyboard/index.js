@@ -5,7 +5,7 @@ import { toggleHelp } from "./help.js";
 import { readTuneListKey } from "./tune-list.js";
 
 const SEARCH_FIELDS = ["search", "text"];
-const WITH_OWN_SHORTCUTS = ".score-editor, .grid-editor, #svmod";
+const WITH_OWN_SHORTCUTS = ".score-editor, .grid-editor, #svmod, .training-window";
 const CLOSE_BUTTONS = '[aria-label="Fermer"], .xb';
 
 document.addEventListener("keydown", (event) => {

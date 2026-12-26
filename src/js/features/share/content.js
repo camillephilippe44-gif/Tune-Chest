@@ -34,6 +34,7 @@ const copySet = (set, category) => ({
   ids: set.ids.map(String),
   ctx: [],
   tr: set.tr || undefined,
+  sp: set.sp || undefined,
   num: set.num || undefined,
   uid: set.uid || undefined,
 });

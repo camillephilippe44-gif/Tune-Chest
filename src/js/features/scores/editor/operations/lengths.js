@@ -1,5 +1,11 @@
 /** Durée de la note choisie, silences, et passage d'une note longue à 2 ou 3 croches. */
-import { fromFraction, getUnit, isSameLength, readLength, scaleLength } from "../abc/lengths.js";
+import {
+  fromFraction,
+  getUnit,
+  isSameLength,
+  readLength,
+  scaleLength,
+} from "../../../../shared/abc/lengths.js";
 import { hasBarLine, isChord, isPlainNote, isRest, removeRoll, writeHead } from "../abc/notes.js";
 import {
   getSelectedIndex,

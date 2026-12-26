@@ -3,7 +3,7 @@
  * d'après les reprises, les doubles barres et les mesures qui se ressemblent ; des lignes `P:` dans
  * la musique, écrites quand la personne les corrige, remplacent ce calcul. Aucun accès à l'écran.
  */
-import { last } from "../../../../shared/lists.js";
+import { last } from "../lists.js";
 import {
   closesRepeat,
   getHeadEnd,

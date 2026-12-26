@@ -1,0 +1,62 @@
+<!-- « S'entraîner » : partition entière, et commandes en bas de l'écran. -->
+<template id="training-window">
+  <div class="overlay training-window" data-ref="window">
+    <header class="training-head">
+      <b>
+        🎯
+        <span class="notr" data-ref="title"></span>
+      </b>
+      <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+    </header>
+    <div class="training-scores" data-ref="scores"></div>
+    <div class="training-dock" data-ref="dock">
+      <p class="training-status" aria-live="polite" data-ref="status"></p>
+      <div class="training-line">
+        <button
+          class="p tg training-play"
+          data-l="▶"
+          aria-label="Jouer"
+          title="Jouer (Espace)"
+          data-ref="play"
+        >
+          ▶
+        </button>
+        <label class="training-speed">
+          <span>
+            Vitesse
+            <b data-ref="speedValue"></b>
+            <span class="mut" data-ref="tempoValue"></span>
+          </span>
+          <input type="range" min="30" max="130" step="5" data-ref="speed" />
+        </label>
+        <button
+          aria-label="Plus de réglages"
+          title="Plus de réglages"
+          aria-expanded="false"
+          data-ref="more"
+        >
+          ⚙
+        </button>
+      </div>
+      <div class="training-line">
+        <span class="training-label">Passage</span>
+        <div class="training-choices" data-ref="passages"></div>
+      </div>
+      <div class="training-line" data-ref="timesLine">
+        <span class="training-label" data-ref="timesLabel"></span>
+        <div class="training-choices" data-ref="times"></div>
+      </div>
+      <div class="training-options" hidden data-ref="options"></div>
+    </div>
+  </div>
+</template>
+
+<template id="training-piece">
+  <section class="training-piece" data-ref="block">
+    <h3>
+      <span class="notr" data-ref="title"></span>
+      <span class="mut" data-ref="key"></span>
+    </h3>
+    <div class="training-paper" data-ref="paper"></div>
+  </section>
+</template>

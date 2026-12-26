@@ -8,7 +8,7 @@ import {
   getWrittenLength,
   readSelectedNote,
 } from "../abc/score.js";
-import { isSameLength } from "../abc/lengths.js";
+import { isSameLength } from "../../../../shared/abc/lengths.js";
 import { editNote } from "./pitch.js";
 
 const ROLL_SIGNS = /"\^[∿⎍]"/g;

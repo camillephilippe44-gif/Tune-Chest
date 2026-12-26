@@ -1,0 +1,64 @@
+<!-- Réglages moins courants de « S'entraîner ». -->
+<template id="training-options">
+  <div class="training-line">
+    <i data-ref="countIn"></i>
+    <i data-ref="melody"></i>
+    <button data-ref="chords">🎸 Accords</button>
+  </div>
+  <label class="training-check">
+    <input type="checkbox" class="sw" data-setting="isFaster" />
+    <span>De plus en plus vite</span>
+  </label>
+  <div class="training-numbers" data-shown-with="isFaster">
+    <label>
+      +
+      <input type="number" min="1" max="50" step="1" inputmode="numeric" data-setting="st" />
+      %
+    </label>
+    <label>
+      <span>tous les</span>
+      <input type="number" min="1" max="10" step="1" inputmode="numeric" data-setting="ev" />
+      <span>tours</span>
+    </label>
+    <label>
+      <span>jusqu’à</span>
+      <input type="number" min="30" max="150" step="5" inputmode="numeric" data-setting="t1" />
+      %
+    </label>
+  </div>
+  <div data-ref="phrases">
+    <label class="training-check">
+      <input type="checkbox" class="sw" data-setting="hasPhrases" />
+      <span>Question-réponse : l’appli joue une phrase, puis te laisse la rejouer</span>
+    </label>
+    <div class="training-numbers" data-shown-with="hasPhrases">
+      <label>
+        Phrases de
+        <input type="number" min="1" max="4" step="1" inputmode="numeric" data-setting="ph" />
+        mes.
+      </label>
+      <label>
+        chacune
+        <input type="number" min="1" max="4" step="1" inputmode="numeric" data-setting="rp" />
+        ×
+      </label>
+    </div>
+  </div>
+  <details class="training-own-speeds" data-ref="ownSpeeds">
+    <summary>Changer la vitesse d’un seul morceau</summary>
+    <p class="mut">
+      Au départ, tous les morceaux d’un même rythme ont le même tempo. 110 % : ce morceau est joué
+      un peu plus vite que les autres.
+    </p>
+    <div data-ref="speedRows"></div>
+  </details>
+</template>
+
+<template id="training-own-speed">
+  <div class="training-own-speed" data-ref="row">
+    <span class="notr" data-ref="title"></span>
+    <button aria-label="Moins vite" title="Moins vite" data-ref="slower">−</button>
+    <b data-ref="value"></b>
+    <button aria-label="Plus vite" title="Plus vite" data-ref="faster">＋</button>
+  </div>
+</template>

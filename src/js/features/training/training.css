@@ -1,73 +1,232 @@
-/* « S'entraîner », sous la partition d'un morceau */
-
-.training {
-  margin: 6px 0;
-  padding: 8px 10px;
-  border: 1.5px solid color-mix(in srgb, var(--ac) 45%, var(--bd));
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--ac) 5%, var(--card));
-}
-.training-title {
+/* « S'entraîner » : partitions en haut, commandes toujours visibles en bas. */
+.training-window {
+  z-index: 80;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: var(--st, 0) 0 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+.training-head {
+  display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--bd);
 }
-.training-title .mut {
+.training-head > b {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.training-head .xb {
+  margin: 0;
+}
+.training-scores {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 10px 10px 24px;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.training-piece {
+  max-width: 900px;
+  margin: 0 auto 14px;
+}
+.training-piece h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.training-piece h3 .mut {
+  margin-left: 6px;
   font-size: var(--fs-s, 12.5px);
-  font-weight: 700;
-  color: var(--ac);
+}
+.training-paper {
+  padding: 4px;
+  border: 1px solid #d9d2c7;
+  border-radius: 12px;
+  background: #fff;
+  color: #000;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.training-paper .is-in-passage,
+.training-paper .is-in-passage * {
+  fill: #1e6fd9;
+  stroke: #1e6fd9;
+}
+.training-paper .is-outside-passage {
+  opacity: 0.35;
+}
+.training-paper .hl,
+.training-paper .hl * {
+  fill: #1a8f3c !important;
+  stroke: #1a8f3c !important;
 }
 
-.training-row {
+/* Commandes */
+.training-dock {
+  flex: none;
+  max-height: 62vh;
+  padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+  border-top: 1px solid var(--bd);
+  border-radius: 18px 18px 0 0;
+  background: var(--card);
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.12);
+}
+.training-dock > * {
+  max-width: 700px;
+  margin-right: auto;
+  margin-left: auto;
+}
+.training-status {
+  min-height: 1.4em;
+  margin-top: 0;
+  margin-bottom: 4px;
+  color: var(--act);
+  font-size: var(--fs-m, 13.5px);
+  font-weight: 700;
+  text-align: center;
+}
+.training-line {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
-  margin: 6px 0;
+  gap: 10px;
+  margin-bottom: 8px;
 }
-.training-row > .mut {
-  font-size: var(--fs-s, 12.5px);
+.training-line[hidden],
+.training-options[hidden],
+.training-numbers[hidden] {
+  display: none;
 }
-.training-row label {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.training-play {
+  flex: none;
+  width: 58px;
+  min-height: 52px;
+  border-radius: 50%;
+  font-size: 22px;
+}
+.training-speed {
+  flex: 1 1 0;
+  min-width: 0;
   font-size: var(--fs-m, 13.5px);
 }
-.training-row label input {
+.training-speed > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 5px;
+}
+.training-speed .mut {
+  margin-left: auto;
+}
+.training-speed input {
+  width: 100%;
+  margin: 6px 0 0;
+}
+.training-label {
+  flex: 0 0 74px;
+  color: var(--mut);
+  font-size: var(--fs-s, 12.5px);
+  line-height: 1.15;
+}
+.training-choices {
+  display: flex;
+  flex: 1 1 0;
+  gap: 5px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.training-choices button {
+  flex: 1 0 auto;
+  min-width: 40px;
+  min-height: 38px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.training-window button.on {
+  border-color: var(--ac);
+  background: var(--soft);
+  color: var(--act);
+  font-weight: 700;
+}
+
+/* Réglages moins courants */
+.training-options {
+  padding-top: 8px;
+  border-top: 1px solid var(--bd);
+}
+.training-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+}
+.training-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 2px 0 8px;
+}
+.training-numbers label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-m, 13.5px);
+}
+.training-numbers input {
   width: 58px;
   margin: 0;
   padding: 4px 6px;
   text-align: center;
 }
-
-.training .seg {
-  display: inline-flex;
+.training-own-speeds summary {
+  min-height: 34px;
+  cursor: pointer;
 }
-.training .seg button {
-  flex: none;
-  width: auto;
-  min-width: 40px;
-  max-width: none;
-  padding: 4px 12px;
-  font-size: var(--fs-m, 13.5px);
-  overflow: visible;
-  text-overflow: clip;
+.training-own-speeds .mut {
+  margin: 4px 0 8px;
+  font-size: var(--fs-s, 12.5px);
 }
-.training .training-modes {
+.training-own-speed {
   display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
 }
-.training .training-modes button {
+.training-own-speed .notr {
   flex: 1 1 0;
-  line-height: 1.2;
-  white-space: normal;
+  min-width: 0;
 }
-
-.training-help {
-  font-size: var(--fs-xs, 11.5px);
+.training-own-speed b {
+  min-width: 52px;
+  text-align: center;
 }
-.training-start {
-  margin: 6px 0 0;
+.training-own-speed.is-changed b {
+  color: var(--act);
+}
+.training-own-speed button {
+  width: 40px;
+  min-height: 36px;
+  padding: 0;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .training-line {
+    margin-bottom: 4px;
+  }
+  .training-status {
+    min-height: 0;
+  }
+  .training-play {
+    width: 48px;
+    min-height: 40px;
+  }
 }

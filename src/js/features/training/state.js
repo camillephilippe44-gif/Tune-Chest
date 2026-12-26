@@ -1,22 +1,22 @@
-/** Réglages de l'entraînement, gardés d'un morceau à l'autre, et morceau en cours. */
+/** Réglages de l'entraînement, gardés d'un morceau à l'autre. */
 import { readSetting, writeSetting } from "../../shared/storage.js";
 
 const STORAGE_KEY = "tc_trn";
-export const WHOLE_TUNE = "all";
-export const LOOP = "loop";
-export const CALL_AND_RESPONSE = "cr";
 
-/** Tempos en pour cent du tempo choisi pour le morceau. */
 export const training = {
-  part: WHOLE_TUNE,
-  mode: LOOP,
-  /** Départ et arrivée. */
-  t0: 60,
+  /** Combien de fois chaque morceau est joué, et si tout recommence à la fin. */
+  times: 3,
+  isLooping: false,
+  /** Vitesse, en pour cent du tempo du rythme. */
+  speed: 100,
+  hasChords: true,
+  /** De plus en plus vite : arrivée, et montée tous les `ev` tours. */
+  isFaster: false,
   t1: 100,
-  /** Montée, tous les `ev` tours. */
   st: 5,
   ev: 2,
-  /** Phrases : nombre de mesures, et combien de fois chacune. */
+  /** Question-réponse : mesures d'une phrase, et combien de fois chacune. */
+  hasPhrases: false,
   ph: 2,
   rp: 1,
   ...readSetting(STORAGE_KEY, {}),
@@ -24,10 +24,4 @@ export const training = {
 export function changeTraining(changes) {
   Object.assign(training, changes);
   writeSetting(STORAGE_KEY, training);
-}
-
-let openedId = null;
-export const isOpen = (tune) => openedId === String(tune.id);
-export function toggle(tune) {
-  openedId = isOpen(tune) ? null : String(tune.id);
 }

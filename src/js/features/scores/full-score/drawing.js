@@ -6,7 +6,7 @@ import {
   getShownAbc,
   getTablatureOptions,
 } from "../../../bridges/scores.js";
-import { setBarsPerLine } from "../bars-per-line.js";
+import { setBarsPerLine } from "../../../shared/abc/bars-per-line.js";
 
 const LINE_SPACES = { s: 28, n: 45, a: 75 };
 const MIN_WIDTH = 300;

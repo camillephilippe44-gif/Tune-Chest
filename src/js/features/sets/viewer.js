@@ -9,6 +9,7 @@ import {
 } from "../../bridges/sets.js";
 import { getCountInButton } from "../../bridges/tune.js";
 import { listTunes } from "./category.js";
+import { openSetTraining } from "./playback.js";
 import { render } from "./templates.js";
 import { showGrids } from "./viewer-grids.js";
 import { showScores } from "./viewer-scores.js";
@@ -49,8 +50,13 @@ export function openViewer(index, view = "scores") {
   if (view === "grids") {
     refs.playOpenings.replaceWith(createMelodyButton(), getCountInButton());
     refs.scoreView.remove();
+    refs.practice.remove();
   } else {
-    refs.playOpenings.after(getCountInButton());
+    refs.play.remove();
+    refs.practice.addEventListener("click", () => {
+      close();
+      openSetTraining(set);
+    });
     fillScoreView(refs.scoreView, dialog);
   }
   const redraw = show({ set, tunes: listTunes(set.ids), body: refs.body, refs, close });

@@ -35,16 +35,17 @@ function toSet(received, ids, tuneIds, from) {
     cat: guessSetCategory(ids),
     t: Date.now(),
     ctx: Array.isArray(received.ctx) ? received.ctx : [],
-    tr: translateTransitions(received.tr, tuneIds),
+    tr: translateIds(received.tr, tuneIds, "string"),
+    sp: translateIds(received.sp, tuneIds, "number"),
     num: Number(received.num) > 0 ? Number(received.num) : undefined,
     from: from || received.from || undefined,
   };
 }
 
-/** Notes de transition, rangées par numéro de morceau : on remplace chaque numéro par le mien. */
-function translateTransitions(transitions, tuneIds) {
-  const entries = Object.entries(transitions || {})
-    .filter(([id, text]) => tuneIds[id] != null && typeof text === "string")
-    .map(([id, text]) => [String(tuneIds[id]), text]);
+/** Transitions et vitesses, rangées par numéro de morceau : chaque numéro est remplacé par le mien. */
+function translateIds(received, tuneIds, type) {
+  const entries = Object.entries(received || {})
+    .filter(([id, value]) => tuneIds[id] != null && typeof value === type)
+    .map(([id, value]) => [String(tuneIds[id]), value]);
   return entries.length ? Object.fromEntries(entries) : undefined;
 }

@@ -1,11 +1,11 @@
 /** Carte d'une suite : numéro, nom, morceaux et répertoires ; ses détails quand elle est dépliée. */
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
-import { displayTitle, findTune } from "../../bridges/common.js";
+import { displayTitle, findTune, getSets } from "../../bridges/common.js";
 import { getRhythmColor } from "../../bridges/tune.js";
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
 import { contextPanel, openSets, toggle } from "./card-state.js";
 import { countBars, getCategory, getCategoryLabel } from "./category.js";
-import { playReminder } from "./playback.js";
+import { openSetTraining, playReminder } from "./playback.js";
 import { redrawList } from "./redraw.js";
 import { bindSelection, isSelecting } from "./selection.js";
 import { createDetails } from "./set-details.js";
@@ -53,9 +53,9 @@ function fillContextTags(container, contexts) {
   }
 }
 
-function fillButtons({ reminder, unfold, open, toggle: arrow }, index, isOpen) {
+function fillButtons({ reminder, unfold, open, practice, toggle: arrow }, index, isOpen) {
   if (isSelecting()) {
-    for (const button of [reminder, open, arrow]) button.remove();
+    for (const button of [reminder, open, practice, arrow]) button.remove();
     return;
   }
   const toggleDetails = () => {
@@ -66,6 +66,7 @@ function fillButtons({ reminder, unfold, open, toggle: arrow }, index, isOpen) {
   reminder.addEventListener("click", () => playReminder(index));
   unfold.addEventListener("click", toggleDetails);
   open.addEventListener("click", () => openViewer(index, "scores"));
+  practice.addEventListener("click", () => openSetTraining(getSets()[index]));
   arrow.addEventListener("click", toggleDetails);
   arrow.classList.toggle("p", isOpen);
   arrow.textContent = isOpen ? "▴" : "▾";

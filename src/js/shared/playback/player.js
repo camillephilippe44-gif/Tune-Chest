@@ -47,10 +47,12 @@ export const getScoreStarts = () => starts;
 
 /**
  * `scores` : partitions ABC, jouées à la suite ; `visual` : dessin à suivre ; `start` : départ, en
- * rondes ; `chords` : accords `[{ s: moment, d: durée, c: [[hauteur, volume]] }]` joués à la place de
- * ceux écrits ; `chordsByScore` : la même chose pour chaque partition ; `repeats` : nombre de tours ;
+ * rondes, ou `{ index, time }` dans l'une des partitions ; `chords` : accords
+ * `[{ s: moment, d: durée, c: [[hauteur, volume]] }]` joués à la place de ceux écrits ;
+ * `chordsByScore` : la même chose pour chaque partition ; `repeats` : nombre de tours ;
  * `pause` : silence entre deux partitions, en rondes (sans lui, elles s'enchaînent en mesure) ;
- * `speed` : vitesse, en pour cent du tempo du rythme.
+ * `speed` : vitesse, en pour cent du tempo du rythme ; `speeds` : la même chose pour chaque
+ * partition, en plus ; `passage` : `{ start, end }`, partie à jouer de la première partition.
  */
 export function play({
   scores,
@@ -61,6 +63,8 @@ export function play({
   repeats = 1,
   pause = null,
   speed = 100,
+  speeds = [],
+  passage = null,
 }) {
   stopPlayback();
   percent = speed;
@@ -73,10 +77,19 @@ export function play({
       chords: (chords || []).map(readChord),
       repeats,
       pause,
+      passage,
     });
     starts = arrangement.starts;
-    const timeline = createScoreTimeline(scores, arrangement);
-    startPlayback({ ...arrangement, timeline, visual, start, hasOwnChords, firstAbc: scores[0] });
+    const timeline = createScoreTimeline(scores, speeds, arrangement);
+    startPlayback({
+      ...arrangement,
+      timeline,
+      visual,
+      start: typeof start === "number" ? start : starts[start.index] + start.time,
+      offset: passage?.start || 0,
+      hasOwnChords,
+      firstAbc: scores[0],
+    });
   } catch (error) {
     console.error(error);
     showNotice("Lecture audio indisponible sur cet appareil.");
@@ -91,9 +104,9 @@ function prepareScore(abc, hasOwnChords, chords) {
   return { tracks, swing, barLength, pickup: getPickup(visual), chords: chords?.map(readChord) };
 }
 
-function createScoreTimeline(scores, { starts: scoreStarts, loopLength }) {
+function createScoreTimeline(scores, speeds, { starts: scoreStarts, loopLength }) {
   const readers = scores.map(createSpeedReader);
-  const getSpeed = (index) => (readers[index]() * percent) / 100;
+  const getSpeed = (index) => (readers[index]() * percent * (speeds[index] || 100)) / 10000;
   return createTimeline({ starts: scoreStarts, loopLength, getSpeed });
 }
 
@@ -159,9 +172,9 @@ function checkClock(playback, now) {
   return true;
 }
 
-function showPosition({ position, start, visual, loopLength }) {
+function showPosition({ position, start, offset, visual, loopLength }) {
   if (position < start - TOLERANCE) return;
-  const time = loopLength ? position % loopLength : position;
+  const time = offset + (loopLength ? position % loopLength : position);
   if (visual) showCursor(visual, time);
   follower?.(time);
 }

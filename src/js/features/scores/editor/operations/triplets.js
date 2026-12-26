@@ -1,5 +1,10 @@
 /** Triolets : une note longue ou 2 croches deviennent 3 notes, et l'inverse. */
-import { readLength, scaleLength, writeLength, isSameLength } from "../abc/lengths.js";
+import {
+  readLength,
+  scaleLength,
+  writeLength,
+  isSameLength,
+} from "../../../../shared/abc/lengths.js";
 import {
   getEndSpace,
   getPitch,

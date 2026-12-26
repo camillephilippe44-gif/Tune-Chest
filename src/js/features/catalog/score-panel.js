@@ -2,7 +2,6 @@
 import { getScreenRoot, saveData, stopPlayback, toast } from "../../bridges/common.js";
 import {
   createTempoControl,
-  createTrainingPanel,
   fillTuneTraces,
   findTouchedTime,
   forgetOpenScore,
@@ -10,13 +9,12 @@ import {
   getTablatureLegend,
   hasAccompaniment,
   hasGrid,
-  isTraining,
   openFullScore,
+  openTraining,
   playFromTime,
   playOpenTune,
   renderOpenScore,
   togglePlayback,
-  toggleTraining,
 } from "../../bridges/tune.js";
 import { redrawList } from "./redraw.js";
 import { render } from "./templates.js";
@@ -33,15 +31,7 @@ export function createScorePanel(tune) {
   refs.fullScreen.after(getCountInButton());
   fillChordButtons(refs, tune);
   refs.tempo.replaceWith(createTempoControl(tune.abc));
-  refs.training.classList.toggle("p", isTraining(tune));
-  refs.training.addEventListener("click", () => {
-    stopPlayback();
-    toggleTraining(tune);
-    redrawList();
-  });
-  if (isTraining(tune)) {
-    refs.player.after(createTrainingPanel(tune));
-  }
+  refs.training.addEventListener("click", () => openTraining(tune));
   refs.setTraces.dataset.tsx = tune.id;
   refs.recordings.dataset.trx = tune.id;
   refs.score.dataset.openScore = "";

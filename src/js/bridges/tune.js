@@ -6,13 +6,7 @@ import { getTuneKey, normalizeTitle } from "../core/tunes/titles.js";
 import { fetchSharedCatalogues } from "../services/shared-catalogues.js";
 import { findTune, getFullName } from "./common.js";
 import { isPlayingButton } from "../shared/playback/play-button.js";
-import {
-  followPlayback as follow,
-  getFollower,
-  play,
-  setPlaybackSpeed,
-  stopPlayback,
-} from "../shared/playback/player.js";
+import { play, setPlaybackSpeed, stopPlayback } from "../shared/playback/player.js";
 import { prepareTiming } from "../shared/score-view/abcjs-timing.js";
 import { ABC, getDefaultView, getScoreView } from "../shared/score-view/view-mode.js";
 
@@ -91,28 +85,8 @@ export const playScore = (tune, visual) => play({ scores: [getPlayableAbc(tune)]
 export const playWithCursor = (abc, visual) => play({ scores: [abc], visual });
 
 // Entraînement
-export const isTraining = (tune) => app.training.isOpen(tune);
-export const toggleTraining = (tune) => app.training.toggle(tune);
-export const createTrainingPanel = (tune) => app.training.createPanel(tune);
-/** Joue `loops` fois ; `hasCursor` : montre la note jouée ; `speed` : en pour cent du tempo. */
-export const playLoops = (abc, loops, { hasCursor = false, speed = 100 } = {}) =>
-  play({ scores: [abc], visual: hasCursor ? openScore : null, repeats: loops, speed });
+export const openTraining = (tune) => app.training.openTune(tune);
 export { setPlaybackSpeed };
-/** `onLoop(tour)` au début de chaque tour après le premier ; `onStop()` quand la lecture s'arrête. */
-export function followPlayback({ onLoop = () => {}, onStop }) {
-  const previousListener = getFollower();
-  let loop = 0;
-  let lastPosition = 0;
-  follow((position) => {
-    if (position < 0) {
-      follow(previousListener);
-      onStop();
-      return;
-    }
-    if (position < lastPosition) onLoop(++loop);
-    lastPosition = position;
-  });
-}
 
 // Versions
 /** Cartes « un ami a modifié sa version » du morceau. */

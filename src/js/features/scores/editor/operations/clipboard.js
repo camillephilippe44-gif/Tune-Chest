@@ -3,7 +3,7 @@
  * notes: [{ text, space: ce qui la sépare de la suivante, length }] }`. `unit` manque dans une copie
  * gardée d'une version avant la 6.10.1.
  */
-import { getUnit, scaleLength } from "../abc/lengths.js";
+import { getUnit, scaleLength } from "../../../../shared/abc/lengths.js";
 import { readNote, writeNote } from "../abc/notes.js";
 import { findBar, getSelectedIndex, listSelectedNotes, replaceText, warn } from "../abc/score.js";
 import { pasteOver } from "./paste-over.js";

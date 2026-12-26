@@ -1,14 +1,9 @@
-/** Découpe d'une partition pour l'entraînement : parties A, B…, ou phrases à répéter. */
+/** Question-réponse : la partition est coupée en phrases, suivies d'un silence. */
 
 const PART_LINE = /^P:.*$/m;
-const LYRICS_LINE = /^\s*[wW]:/;
-/** Barres qui terminent une partie : reprise, double barre, fin. */
-const SECTION_END = /:\|:|::|:\|\]?|\|\]|\|\|/g;
-const SECOND_ENDING = /^\s*\|?\s*\[?\s*2/;
-const REPEATS_ON_BOTH_SIDES = ["::", ":|:"];
-
+/** Paroles et noms de parties. */
+const SILENT_LINE = /^\s*[wWP]:/;
 const removeChords = (music) => music.replace(/"[^"]*"/g, "");
-const hasNotes = (music) => /[A-Ga-g]/.test(removeChords(music));
 const hasSounds = (music) => /[A-Ga-gzZx]/.test(removeChords(music));
 
 /** En-tête (jusqu'à la tonalité) et musique, sans les paroles. */
@@ -17,40 +12,11 @@ function splitHeader(abc) {
     .replace(/\r/g, "")
     .split("\n");
   const keyLine = lines.findIndex((line) => line.startsWith("K:"));
-  const music = lines.slice(keyLine + 1).filter((line) => !LYRICS_LINE.test(line));
+  const music = lines.slice(keyLine + 1).filter((line) => !SILENT_LINE.test(line));
   return { header: lines.slice(0, keyLine + 1).join("\n"), music: music.join("\n") };
 }
 
-/** Rend `[{ name: "A", abc }]`, ou une liste vide si la partition n'a qu'une partie. */
-export function splitParts(abc) {
-  const { header, music } = splitHeader(abc);
-  if (!header) return [];
-  const sections = PART_LINE.test(music)
-    ? music.split(new RegExp(PART_LINE, "gm"))
-    : splitAtBarLines(music);
-  const parts = sections.filter(hasNotes);
-  if (parts.length < 2) return [];
-  return parts.map((part, index) => ({
-    name: String.fromCharCode(65 + index),
-    abc: `${header}\n${part.trim()}\n`,
-  }));
-}
-
-function splitAtBarLines(music) {
-  const sections = [];
-  let opening = "";
-  let start = 0;
-  for (const { 0: barLine, index } of music.matchAll(SECTION_END)) {
-    const end = index + barLine.length;
-    if (SECOND_ENDING.test(music.slice(end))) continue;
-    sections.push(opening + music.slice(start, end));
-    opening = REPEATS_ON_BOTH_SIDES.includes(barLine) ? "|:" : "";
-    start = end;
-  }
-  return [...sections, opening + music.slice(start)];
-}
-
-/** Question-réponse : chaque phrase de `bars` mesures est suivie d'autant de silence. */
+/** Chaque phrase de `bars` mesures est suivie d'autant de silence. */
 export function createCallAndResponse(abc, bars, repeats) {
   const { header, music } = splitHeader(abc);
   const measures = listMeasures(music);

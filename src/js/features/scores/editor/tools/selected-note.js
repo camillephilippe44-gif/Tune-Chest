@@ -1,5 +1,5 @@
 /** Ligne qui décrit la note choisie : nom, durée, ornements, texte ABC, place dans la partition. */
-import { nameLength, toFraction, getUnit } from "../abc/lengths.js";
+import { nameLength, toFraction, getUnit } from "../../../../shared/abc/lengths.js";
 import { getPitch, hasRoll, isChord, isRest } from "../abc/notes.js";
 import { namePitch } from "../abc/pitches.js";
 import { getSelectedIndex, listSelectedNotes, readSelectedNote } from "../abc/score.js";

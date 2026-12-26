@@ -1,6 +1,6 @@
 /** Partition telle qu'elle sera imprimée. */
 import { drawAbc } from "../../../bridges/scores.js";
-import { setBarsPerLine } from "../bars-per-line.js";
+import { setBarsPerLine } from "../../../shared/abc/bars-per-line.js";
 
 /** Espace entre les portées, en points. */
 const STAFF_SPACES = { s: 28, n: 45, a: 75 };

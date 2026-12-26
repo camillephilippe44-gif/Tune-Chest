@@ -10,7 +10,7 @@
  *
  * Une opération rend ce qui change : voir `editor.js`. Aucun accès à l'écran.
  */
-import { getUnit, toWholeNotes } from "./lengths.js";
+import { getUnit, toWholeNotes } from "../../../../shared/abc/lengths.js";
 import { hasBarLine, readNote } from "./notes.js";
 
 export function findNoteIndex(notes, position) {

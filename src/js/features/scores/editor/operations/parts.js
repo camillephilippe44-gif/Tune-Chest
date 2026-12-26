@@ -1,6 +1,6 @@
 /** Parties A, A′, B… : en poser une, la nommer, la retirer. */
-import { findMeasureAt } from "../abc/measures.js";
-import { addPart, readParts, removePart, writeParts } from "../abc/parts.js";
+import { findMeasureAt } from "../../../../shared/abc/measures.js";
+import { addPart, readParts, removePart, writeParts } from "../../../../shared/abc/parts.js";
 import { warn } from "../abc/score.js";
 
 export const showPartName = (name) => name.replace(/'/g, "′");
