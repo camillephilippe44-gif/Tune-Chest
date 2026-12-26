@@ -22,13 +22,20 @@ function canBeCompletedBy(tune, other) {
 export const findWaitingTune = (tune) => getTunes().find((known) => canBeCompletedBy(known, tune));
 
 /** Ajoute le morceau, ou complète celui qui attendait sa partition. Rend le morceau rangé. */
-export function addOrComplete(tune, { isToLearn }) {
+export function addOrComplete(tune, { isToLearn, isDraft }) {
   const waiting = findWaitingTune(tune);
   const stored = waiting ?? tune;
   if (waiting) complete(waiting, tune);
   else getTunes().push(tune);
   if (isToLearn) Object.assign(stored, { learn: true, lvl: 0 });
+  if (isDraft) stored.draft = 1;
   return stored;
+}
+
+/** Titre du message qui suit un ajout. */
+export function describeAddition({ isToLearn, isDraft }) {
+  if (isDraft) return "📝 Ajouté en brouillon, à finir";
+  return isToLearn ? "Morceau ajouté à apprendre" : "Morceau ajouté";
 }
 
 /** Donne à `tune` la partition de `source`. Son titre, ses notes et son niveau ne changent pas. */

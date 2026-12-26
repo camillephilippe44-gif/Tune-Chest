@@ -3,7 +3,7 @@ import { provide } from "../../bridges/registry.js";
 import { toast } from "../../bridges/common.js";
 import { pen } from "./pen.js";
 import { updateEditor } from "./score-editor.js";
-import { isCardAnnotated, toggleCard, toggleEditor } from "./state.js";
+import { isCardAnnotated, keepsLines, toggleCard, toggleEditor } from "./state.js";
 import { updateCards } from "./tune-card.js";
 
 const REDRAW_DELAY_MS = 90;
@@ -34,6 +34,7 @@ provide({
   // Autres écrans, par js/bridges/tune.js
   ink: {
     isAnnotating: isCardAnnotated,
+    keepsLines,
     toggleCard: (tuneId) => start(toggleCard(tuneId), CARD_HELP),
     toggleEditor: (tuneId) => start(toggleEditor(tuneId), EDITOR_HELP),
   },

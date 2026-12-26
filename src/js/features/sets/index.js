@@ -3,6 +3,7 @@ import { provide } from "../../bridges/registry.js";
 import { getSets, saveData } from "../../bridges/common.js";
 import { markContextMigrationDone, needsContextMigration } from "../../bridges/sets.js";
 import { takeOpening } from "./abc-text.js";
+import { changeSetTunes } from "./automatic-name.js";
 import {
   countBars,
   getCategory,
@@ -21,6 +22,7 @@ import { drawSets } from "./screen.js";
 import { quitSelection } from "./selection.js";
 import { shareSet } from "./share.js";
 import { openViewer } from "./viewer.js";
+import { showVisitedSet } from "./visited-set.js";
 
 const MIGRATION_DELAY = 2000;
 
@@ -34,6 +36,7 @@ provide({
   quitSetSelection: quitSelection,
   renameFilteredContext,
   openSetViewer: openViewer,
+  showVisitedSet,
   shareSet,
   drawExportCard,
 
@@ -42,6 +45,7 @@ provide({
   getSetCategory: getCategory,
   getSetCategoryLabel: getCategoryLabel,
   suggestSetName: joinTitles,
+  changeSetTunes,
   countSetBars: countBars,
   addTuneContexts: shareContexts,
 

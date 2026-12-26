@@ -162,6 +162,15 @@ body:has(#ssbar) {
   flex: none;
 }
 
+/* Modification : le formulaire tient à la carte de sa suite. */
+#slist [data-set-index] {
+  scroll-margin-top: 72px;
+}
+.set-editor.is-inline {
+  margin: -4px 0 12px 12px;
+  border-left: 3px solid var(--ac);
+}
+
 /* Export */
 .export-choice {
   display: block;

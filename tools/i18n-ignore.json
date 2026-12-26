@@ -792,5 +792,9 @@
  "Morceau ${piece + 1}",
  "Partition non transposée",
  "${count} partition corrigée",
- "${count} partitions corrigées"
+ "${count} partitions corrigées",
+ "morceaux à finir",
+ "${added.length} morceaux ajoutés${describeDestination(destination)}",
+ "« ${title} » ajouté${describeDestination(destination)}.",
+ "${tune.title} est maintenant dans ${tune.learn ? \"À apprendre\" : \"Mes morceaux\"}"
 ]

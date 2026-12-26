@@ -2,7 +2,7 @@
 import { getSets, getTunes, saveData, toast } from "../../bridges/common.js";
 import { drawClickableScore } from "../../bridges/sets.js";
 import { hasStyle, makeFavoriteVersion, matchesQuery } from "../../bridges/tune.js";
-import { addTune, getDraft, hasTune } from "./draft.js";
+import { addTune, findEditedIndex, getDraft, hasTune } from "./draft.js";
 import { createFoundTune, createResultsTitle } from "./found-tune.js";
 import { muteChords } from "./playback.js";
 import { createMessage } from "./templates.js";
@@ -96,11 +96,12 @@ function closeOtherPreviews(id) {
   for (const [otherId, state] of states) if (otherId !== id) state.isPreviewOpen = false;
 }
 
-const listSetsWith = (id) =>
-  getSets().filter(
-    ({ ids }, index) =>
-      index !== getDraft().editedIndex && ids.some((other) => String(other) === id),
+function listSetsWith(id) {
+  const editedIndex = findEditedIndex();
+  return getSets().filter(
+    ({ ids }, index) => index !== editedIndex && ids.some((other) => String(other) === id),
   );
+}
 
 /** Une suite joue toujours la version préférée : celle qu'on ajoute le devient. */
 function chooseVersion(tune, version) {

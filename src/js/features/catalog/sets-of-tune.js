@@ -1,5 +1,12 @@
 /** Suites où se trouve le morceau, et ajout du morceau à une suite. */
-import { addTuneContexts, getSets, notify, openSet, saveData } from "../../bridges/common.js";
+import {
+  addTuneContexts,
+  changeSetTunes,
+  getSets,
+  notify,
+  openSet,
+  saveData,
+} from "../../bridges/common.js";
 import { getSetCategoryLabel } from "../../bridges/tune.js";
 import { addOptions } from "../../shared/dom.js";
 import { closePanel } from "./card-state.js";
@@ -77,7 +84,7 @@ function addToSet(tune, set) {
     notify("Déjà dans cette suite.");
     return false;
   }
-  set.ids.push(String(tune.id));
+  changeSetTunes(set, [...set.ids, String(tune.id)]);
   addTuneContexts({ ids: [tune.id], ctx: set.ctx });
   notify(`Ajouté à « ${set.name} ».`);
   return true;

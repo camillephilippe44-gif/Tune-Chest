@@ -38,7 +38,8 @@ export const loadMelodyPool = () => app.recognition.loadTunePool();
 export const compareMelody = (pitches, pool, rhythm, onProgress) =>
   app.recognition.findMelody(pitches, pool, { rhythm }, onProgress);
 /** Ajoute un morceau d'une base au catalogue. Rend le morceau, ou rien s'il est illisible. */
-export const addDatabaseTune = (record, isToLearn) => app.databases.addRecord(record, isToLearn);
+export const addDatabaseTune = (record, isToLearn) =>
+  app.databases.addRecord(record, { isToLearn });
 
 /** Recherche de l'onglet Ajouter ; `refs` et `getKind` : js/features/databases/search/panel.js. */
 export const mountSearch = (refs, getKind) => app.databases.mountSearch(refs, getKind);

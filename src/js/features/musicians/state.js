@@ -23,6 +23,8 @@ export const visit = {
   view: "tunes",
   openTuneId: null,
   openGroups: new Set(),
+  /** Suites : place dans la liste → `{ isOpen, fullScores }`. */
+  sets: new Map(),
 };
 
 export function startVisit(musician) {
@@ -31,6 +33,7 @@ export function startVisit(musician) {
   visit.view = "tunes";
   visit.openTuneId = null;
   visit.openGroups.clear();
+  visit.sets.clear();
 }
 export function endVisit() {
   visit.musician = null;

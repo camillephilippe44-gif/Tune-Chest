@@ -72,6 +72,8 @@ export const getTunes = () => getData().tunes;
 export const findTune = (id) => app.findTune(id);
 export const compareRhythms = (a, b) => rankRhythm(a) - rankRhythm(b) || a.localeCompare(b);
 export const suggestSetName = (tuneIds) => app.suggestSetName(tuneIds);
+/** Change les morceaux d'une suite : son nom suit, sauf si la personne l'a choisi. */
+export const changeSetTunes = (set, tuneIds) => app.changeSetTunes(set, tuneIds);
 /** Rythmes connus, dans l'ordre où ils sont proposés (core/rhythms.js). */
 export const listRhythms = () => RHYTHM_ORDER;
 /** Redessine Mes morceaux ou À apprendre, si l'un des deux est affiché. */

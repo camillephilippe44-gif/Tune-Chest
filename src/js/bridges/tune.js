@@ -8,6 +8,8 @@ import { findTune, getFullName } from "./common.js";
 import { isPlayingButton } from "../shared/playback/play-button.js";
 import { play, setPlaybackSpeed, stopPlayback } from "../shared/playback/player.js";
 import { prepareTiming } from "../shared/score-view/abcjs-timing.js";
+import { startPartsOnNewLine } from "../shared/abc/parts.js";
+import { showCardParts } from "../shared/score-view/card-parts.js";
 import { ABC, getDefaultView, getScoreView } from "../shared/score-view/view-mode.js";
 
 export { rankRhythm } from "../core/rhythms.js";
@@ -47,8 +49,12 @@ export function renderPlayableScore(element, abc, options = {}) {
 let openScore = null;
 /** Partition de la carte ouverte : accords de la grille et tablature choisie compris. */
 export function renderOpenScore(element, tune) {
-  const abc = app.tablature.addButtonNumbers(app.grids.getDisplayedAbc(tune));
+  const shown = app.grids.getDisplayedAbc(tune);
+  // Annotée avant les accolades : ses lignes ne bougent plus, le stylet suit leur place.
+  const lines = app.ink.keepsLines(tune) ? shown : startPartsOnNewLine(shown);
+  const abc = app.tablature.addButtonNumbers(lines);
   openScore = renderPlayableScore(element, abc, app.tablature.getOptions());
+  showCardParts(element, openScore, abc);
   return openScore;
 }
 export function forgetOpenScore() {

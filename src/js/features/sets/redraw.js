@@ -9,6 +9,10 @@ export const setDrawings = (functions) => Object.assign(drawings, functions);
 export const redrawList = () => drawings.list();
 export const redrawScreen = () => drawings.screen();
 
+/** Amène la carte d'une suite en haut de l'écran. */
+export const scrollToSet = (index) =>
+  document.querySelector(`#slist [data-set-index="${index}"]`)?.scrollIntoView({ block: "start" });
+
 export function saveAndRedraw() {
   saveData();
   redrawList();

@@ -32,7 +32,10 @@ export function createDraftPanel(tune, card) {
     delete tune.draft;
     saveData();
     leaveDraft();
-    toast("✅ Morceau validé", `${tune.title} est maintenant dans Mes morceaux`);
+    toast(
+      "✅ Morceau validé",
+      `${tune.title} est maintenant dans ${tune.learn ? "À apprendre" : "Mes morceaux"}`,
+    );
   });
   refs.remove.addEventListener("click", async () => {
     const question = `Supprimer le brouillon « ${tune.title} » ? Il sera effacé définitivement.`;
@@ -42,6 +45,16 @@ export function createDraftPanel(tune, card) {
     toast("🗑 Brouillon supprimé", tune.title);
   });
   return content;
+}
+
+/** Range un morceau du catalogue dans les brouillons, pour le finir plus tard. */
+export function moveToDrafts(tune) {
+  tune.draft = 1;
+  saveData();
+  setOpenTuneId(null);
+  refreshNavigation();
+  redrawScreen();
+  toast("📝 En brouillon, à finir", `${tune.title} · Mes morceaux → Brouillons`);
 }
 
 /** Après le dernier brouillon, l'écran revient à tous les morceaux. */

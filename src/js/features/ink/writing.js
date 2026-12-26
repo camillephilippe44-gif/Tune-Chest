@@ -11,7 +11,7 @@ import { addLastPoint, addPoint, isTouching, toTracePoint } from "../../shared/i
 import { findTune, saveData } from "../../bridges/common.js";
 import { UNITS, drawTraces, findLayer } from "./drawing.js";
 import { pen } from "./pen.js";
-import { rememberLayer } from "./state.js";
+import { CARD_LAYERS, getLinesMark, rememberLayer } from "./state.js";
 
 const MIN_STEP = 2;
 const MIN_LAST_STEP = 1;
@@ -89,6 +89,7 @@ export function makeWritable(surface, { tuneId, layer, isActive }) {
       if (event.type === "pointerup" && trace.p.length > 1) {
         addLastPoint(trace.p, toTracePoint(event, box, UNITS), MIN_LAST_STEP);
       }
+      if (layer === CARD_LAYERS.score) Object.assign(trace, getLinesMark(tune));
       setTraces(tune, layer, [...(tune[layer] || []), trace]);
       rememberLayer(layer);
       drawTraces(surface, tune[layer], true);

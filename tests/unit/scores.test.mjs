@@ -23,7 +23,8 @@ const { addAfterSelection, deleteSelection, insertNote } = await load("editor/op
 const bars = await load("editor/operations/bars");
 const { deletePart, renamePart, togglePart } = await load("editor/operations/parts");
 const { developEndings } = await load("editor/operations/develop-endings");
-const { readParts } = await import("../../src/js/shared/abc/parts.js");
+const { hasPartInsideLine, readParts, startPartsOnNewLine } =
+  await import("../../src/js/shared/abc/parts.js");
 const { countEmptyBars, deleteBar, removeEmptyBars } = await load("editor/operations/delete-bar");
 const { copySelection, pasteNotes } = await load("editor/operations/clipboard");
 const { followRange } = await load("editor/abc/copied-range");
@@ -461,4 +462,16 @@ test("coller remplace la même durée, sans toucher aux barres", () => {
   other.notes.forEach((note) => (note.length /= 2));
   const inSixteenths = copySelection(select(other, 0, 1));
   assert.equal(getMusic(pasteNotes(createScore("G2F2", 0), inSixteenths, "replace")), "ABF2");
+});
+
+test("carte d'un morceau : chaque partie commence sur sa ligne", () => {
+  const head = "M:4/4\nL:1/8\nK:D\n";
+  const inside = `${head}|:A8|B8|A8|B8:| |:d8|e8|d8|e8:|\n`;
+  assert.equal(hasPartInsideLine(inside), true);
+  const changed = startPartsOnNewLine(inside);
+  assert.equal(changed, `${head}|:A8|B8|A8|B8:|\n|:d8|e8|d8|e8:|\n`);
+  assert.equal(hasPartInsideLine(changed), false);
+  assert.equal(startPartsOnNewLine(changed), changed);
+  const sung = `${inside}w:la la\n`;
+  assert.equal(startPartsOnNewLine(sung), sung);
 });

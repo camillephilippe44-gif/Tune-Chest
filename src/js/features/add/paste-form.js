@@ -11,7 +11,12 @@ import {
   toastWarning,
 } from "../../bridges/common.js";
 import { parseAbc, refreshSearch } from "../../bridges/search.js";
-import { addOrComplete, findByTitle, getSignature } from "../../shared/catalog-tunes.js";
+import {
+  addOrComplete,
+  describeAddition,
+  findByTitle,
+  getSignature,
+} from "../../shared/catalog-tunes.js";
 import { mountLinkImport } from "./link-import.js";
 import { readScoreFile } from "./score-files/read.js";
 
@@ -31,11 +36,11 @@ export function mountPasteForm(refs, { getTypedTitle, onAdded }) {
     listRhythms().map((rhythm) => ({ value: rhythm, label: rhythm })),
   );
   const submit = () => {
-    const isToLearn = refs.isToLearn.checked;
+    const destination = { isToLearn: refs.isToLearn.checked, isDraft: refs.isDraft.checked };
     const text = refs.abc.value.trim();
     const isDone = text
-      ? addPastedTunes(text, isToLearn)
-      : addTitleOnly(getTypedTitle(), refs.rhythm.value, isToLearn);
+      ? addPastedTunes(text, destination)
+      : addTitleOnly(getTypedTitle(), refs.rhythm.value, destination);
     if (!isDone) return;
     refs.abc.value = "";
     onAdded();
@@ -57,7 +62,8 @@ export function mountPasteForm(refs, { getTypedTitle, onAdded }) {
 }
 
 /** Ajoute un morceau dont on n'a que le titre. Rend `true` s'il a été ajouté. */
-function addTitleOnly(typedTitle, rhythm, isToLearn) {
+function addTitleOnly(typedTitle, rhythm, destination) {
+  const { isToLearn, isDraft } = destination;
   const title = displayTitle(typedTitle);
   if (!title) {
     notify("Tape un titre ou colle un ABC.");
@@ -69,10 +75,12 @@ function addTitleOnly(typedTitle, rhythm, isToLearn) {
     return false;
   }
   const id = Date.now() + Math.random();
-  getTunes().push({ id, title, rhythm, key: "?", abc: "", learn: isToLearn, stars: 0 });
+  const tune = { id, title, rhythm, key: "?", abc: "", learn: isToLearn, stars: 0 };
+  if (isDraft) tune.draft = 1;
+  getTunes().push(tune);
   saveData();
-  notify(`« ${title} » ajouté${isToLearn ? " à apprendre" : ""}.`);
-  toast(describeAddition(isToLearn), title);
+  notify(`« ${title} » ajouté${describeDestination(destination)}.`);
+  toast(describeAddition(destination), title);
   return true;
 }
 
@@ -87,7 +95,7 @@ function markAsKnown(tune, isToLearn) {
 }
 
 /** Ajoute les morceaux d'un texte ABC. Rend `false` si le texte n'en contient aucun. */
-function addPastedTunes(text, isToLearn) {
+function addPastedTunes(text, destination) {
   const tunes = parseAbc(text);
   if (!tunes.length) {
     notify("Aucun morceau valide (il faut au moins X: et K:).");
@@ -99,28 +107,30 @@ function addPastedTunes(text, isToLearn) {
     const signature = getSignature(tune);
     if (signatures.has(signature)) continue;
     signatures.add(signature);
-    added.push(addOrComplete(tune, { isToLearn }));
+    added.push(addOrComplete(tune, destination));
   }
   saveData();
-  reportPastedTunes(tunes, added, isToLearn);
+  reportPastedTunes(tunes, added, destination);
   return true;
 }
 
-function reportPastedTunes(tunes, added, isToLearn) {
+function reportPastedTunes(tunes, added, destination) {
   const knownCount = tunes.length - added.length;
   const known = knownCount ? `, ${knownCount} déjà présent(s)` : "";
   notify(`${added.length} ajouté(s)${known}.`);
   if (!added.length) {
     toastWarning("Déjà dans le catalogue", tunes[0].title);
   } else if (added.length === 1) {
-    toast(describeAddition(isToLearn), describeTune(added[0]));
+    toast(describeAddition(destination), describeTune(added[0]));
   } else {
-    toast(`${added.length} morceaux ajoutés${isToLearn ? " à apprendre" : ""}`, "");
+    toast(`${added.length} morceaux ajoutés${describeDestination(destination)}`, "");
   }
 }
 
-const describeAddition = (isToLearn) =>
-  isToLearn ? "Morceau ajouté à apprendre" : "Morceau ajouté";
+function describeDestination({ isToLearn, isDraft }) {
+  if (isDraft) return " en brouillon";
+  return isToLearn ? " à apprendre" : "";
+}
 
 const describeTune = ({ title, rhythm, key }) =>
   [title, rhythm, key].filter((text) => text && text !== "?").join(" · ");

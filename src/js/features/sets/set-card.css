@@ -190,3 +190,11 @@
 .sfoot input[type="checkbox"] {
   margin: 0;
 }
+
+/* Suite d'un autre musicien */
+.stun .visited-owned {
+  color: var(--ok);
+}
+.row.visited-import {
+  margin: 8px 0 0;
+}

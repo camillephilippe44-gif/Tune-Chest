@@ -27,9 +27,7 @@ function fillDrafts(button) {
     button.remove();
     return;
   }
-  const hint = areShown
-    ? "touche pour revenir à tous les morceaux"
-    : "morceaux en cours d’écriture";
+  const hint = areShown ? "touche pour revenir à tous les morceaux" : "morceaux à finir";
   button.textContent = `📝 Brouillons (${count}) · ${hint}`;
   button.classList.toggle("p", areShown);
   button.addEventListener("click", () => {

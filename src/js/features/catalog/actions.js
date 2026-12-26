@@ -12,6 +12,7 @@ import {
   toggleAnnotation,
 } from "../../bridges/tune.js";
 import { isSectionOpen, openSections, toggleSection } from "./card-state.js";
+import { moveToDrafts } from "./draft.js";
 import { toggleLearning } from "./learning.js";
 import { askToRemove } from "./remove-tune.js";
 import { redrawList } from "./redraw.js";
@@ -86,6 +87,12 @@ function listActions(tune, card) {
         const message = tune.learn ? "📚 À apprendre" : "📚 Retiré de « À apprendre »";
         toast(message, displayTitle(tune.title));
       },
+    },
+    !tune.draft && {
+      icon: "📝",
+      label: "Brouillon",
+      title: "Mettre en brouillon : à finir, visible de toi seul",
+      onClick: () => moveToDrafts(tune),
     },
     {
       icon: "🎧",

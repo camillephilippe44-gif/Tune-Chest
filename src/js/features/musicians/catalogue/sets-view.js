@@ -1,50 +1,27 @@
-/** Suites d'un musicien. */
-import { displayTitle } from "../../../bridges/common.js";
+/** Suites d'un musicien, avec leurs partitions, à regarder et à écouter avant de les importer. */
 import { describeMusician } from "../../../bridges/messages.js";
-import { createGridMark } from "../../../bridges/musicians.js";
-import { categoryLabel } from "../../../bridges/setlists.js";
-import { hasGrid } from "../../../bridges/tune.js";
+import { showVisitedSet } from "../../../bridges/musicians.js";
 import { importTunes } from "../importing/import-tunes.js";
-import { createNote, render } from "../templates.js";
+import { visit } from "../state.js";
+import { createNote } from "../templates.js";
 import { findKnownTune } from "./own-tunes.js";
 
-export function showSets(container, context) {
-  const { sets } = context.catalogue;
-  if (sets.length) container.append(...sets.map((set) => createSet(set, context)));
-  else container.append(createNote("Pas de suite."));
+export function showSets(container, { musician, catalogue, ownTunes }) {
+  const { sets, tunes } = catalogue;
+  if (!sets.length) container.append(createNote("Pas de suite."));
+  const owner = describeMusician(musician.user_id, musician.pseudo);
+  sets.forEach((set, index) => {
+    showVisitedSet(container, {
+      set,
+      tunes: set.ids.map((id) => tunes.find((tune) => tune.id === id)),
+      state: getState(index),
+      isOwned: (tune) => Boolean(findKnownTune(ownTunes, tune)),
+      onImport: (found) => importTunes(found, [set], owner),
+    });
+  });
 }
 
-function createSet(set, { musician, catalogue, ownTunes }) {
-  const { card, ...refs } = render("musician-set").refs;
-  const tunes = set.ids.map((id) => catalogue.tunes.find((tune) => tune.id === id));
-  const found = tunes.filter(Boolean);
-  const gridCount = found.filter(hasGrid).length;
-  refs.name.textContent = set.name;
-  refs.category.textContent = categoryLabel(set.cat);
-  refs.count.textContent = `${tunes.length} morceaux`;
-  refs.grids.textContent =
-    gridCount === tunes.length ? "🎸 grilles" : `🎸 ${gridCount}/${tunes.length}`;
-  if (!gridCount) refs.grids.remove();
-  tunes.forEach((tune, index) => {
-    if (index) refs.tunes.append(" → ");
-    refs.tunes.append(...describeTune(tune, ownTunes));
-  });
-  refs.tunes.normalize();
-  refs.import.addEventListener("click", () => {
-    importTunes(found, [set], describeMusician(musician.user_id, musician.pseudo));
-  });
-  return card;
-}
-
-/** « Titre 🎸 ✓ » ; `?` si le morceau n'est pas dans le catalogue. */
-function describeTune(tune, ownTunes) {
-  if (!tune) return ["?"];
-  const parts = [displayTitle(tune.title)];
-  if (hasGrid(tune)) {
-    const { mark } = render("grid-mark").refs;
-    mark.append(createGridMark(tune));
-    parts.push(" ", mark);
-  }
-  if (findKnownTune(ownTunes, tune)) parts.push(" ✓");
-  return parts;
+function getState(index) {
+  if (!visit.sets.has(index)) visit.sets.set(index, { isOpen: false, fullScores: new Set() });
+  return visit.sets.get(index);
 }

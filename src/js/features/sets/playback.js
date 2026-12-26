@@ -22,7 +22,8 @@ export function hasWrittenChords(abc) {
 /** Partition à jouer : sans ses accords si l'accompagnement du morceau est coupé. */
 export const muteChords = (tune, abc) => (tune?.accOff ? removeChords(abc) : abc);
 
-const listPlayable = (set) => listTunes(set.ids).filter(({ abc }) => abc);
+const keepPlayable = (tunes) => tunes.filter(({ abc }) => abc);
+const listPlayable = (set) => keepPlayable(listTunes(set.ids));
 
 /** Partitions de la suite, avec leurs transitions. */
 export const listScores = (set) =>
@@ -39,9 +40,12 @@ export function listTuneChords(tune, abc) {
   }
 }
 
-/** Ouvre la suite dans « S'entraîner » : partitions entières, chaque morceau plusieurs fois. */
-export function openSetTraining(set) {
-  const pieces = listPlayable(set).map((tune) => ({
+/**
+ * Ouvre la suite dans « S'entraîner » : partitions entières, chaque morceau plusieurs fois.
+ * `tunes` : ses morceaux, s'ils ne sont pas à moi.
+ */
+export function openSetTraining(set, tunes = listTunes(set.ids)) {
+  const pieces = keepPlayable(tunes).map((tune) => ({
     tune: set.accOff ? { ...tune, accOff: true } : tune,
     abc: prepareAbc(set, tune, tune.abc),
     lastAbc: prepareAbc(set, tune, applyEnding(set, tune)),
@@ -64,11 +68,10 @@ function setOwnSpeed(set, tuneId, speed) {
 export const canBeAccompanied = (set) =>
   listTunes(set.ids).some((tune) => hasGrid(tune) || hasWrittenChords(tune.abc));
 
-export const playReminder = (index) =>
+export const playReminder = (index) => playOpenings(listTunes(getSets()[index].ids));
+export const playOpenings = (tunes) =>
   playTunes(
-    listPlayable(getSets()[index]).map((tune) =>
-      muteChords(tune, takeOpening(tune.abc, REMINDER_BARS)),
-    ),
+    keepPlayable(tunes).map((tune) => muteChords(tune, takeOpening(tune.abc, REMINDER_BARS))),
     { pause: OPENING_PAUSE },
   );
 

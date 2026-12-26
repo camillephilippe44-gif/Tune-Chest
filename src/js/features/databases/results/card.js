@@ -82,16 +82,18 @@ function fillAddButtons(refs, record, tune, redraw) {
   if (tune) {
     refs.add.remove();
     refs.learn.remove();
+    refs.draft.remove();
     refs.open.addEventListener("click", () => openTuneInCatalog(tune));
     return;
   }
   refs.open.remove();
-  const add = (isToLearn) => {
-    addRecord(record, isToLearn);
+  const add = (destination) => {
+    addRecord(record, destination);
     redraw();
   };
-  refs.add.addEventListener("click", () => add(false));
-  refs.learn.addEventListener("click", () => add(true));
+  refs.add.addEventListener("click", () => add({}));
+  refs.learn.addEventListener("click", () => add({ isToLearn: true }));
+  refs.draft.addEventListener("click", () => add({ isDraft: true }));
 }
 
 function drawOpening(score, { abc }) {

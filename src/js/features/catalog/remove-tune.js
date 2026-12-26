@@ -1,5 +1,12 @@
 /** Suppression d'un ou plusieurs morceaux, retirés aussi des suites. */
-import { confirmAction, getData, getSets, getTunes, saveData } from "../../bridges/common.js";
+import {
+  changeSetTunes,
+  confirmAction,
+  getData,
+  getSets,
+  getTunes,
+  saveData,
+} from "../../bridges/common.js";
 import { declareDeletions } from "../../bridges/tune.js";
 import { saveAndRedraw } from "./redraw.js";
 import { setOpenTuneId } from "./state.js";
@@ -10,8 +17,11 @@ export function removeTunes(ids) {
   const removed = new Set(ids.map(String));
   const isKept = (id) => !removed.has(String(id));
   declareDeletions(removed.size);
+  // Les suites d'abord : leur nom se refait avec les titres.
+  for (const set of getSets()) {
+    if (!set.ids.every(isKept)) changeSetTunes(set, set.ids.filter(isKept));
+  }
   getData().tunes = getTunes().filter(({ id }) => isKept(id));
-  for (const set of getSets()) set.ids = set.ids.filter(isKept);
   saveData();
 }
 

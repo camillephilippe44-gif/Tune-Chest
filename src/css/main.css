@@ -8,6 +8,7 @@
 @import "../js/shared/full-viewer.css";
 @import "../js/shared/toast/toast.css";
 @import "../js/shared/score-view/score-view.css";
+@import "../js/shared/score-view/part-braces.css";
 @import "../js/shared/shared.css";
 @import "../js/features/settings/menu.css";
 @import "../js/shared/icons/icons.css";
@@ -38,7 +39,6 @@
 @import "../js/features/free-sheet/window.css";
 @import "../js/features/free-sheet/panels/panels.css";
 @import "../js/features/scores/editor/window.css";
-@import "../js/features/scores/editor/part-labels.css";
 @import "../js/features/scores/editor/tools/tools.css";
 @import "../js/features/scores/editor/tools/instruments.css";
 @import "../js/features/scores/editor/tools/selection.css";

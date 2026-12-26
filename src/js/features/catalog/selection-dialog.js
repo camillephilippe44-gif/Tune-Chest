@@ -8,7 +8,7 @@ import {
   POPULARITY_ORDER,
   getLevelLabel,
 } from "./labels.js";
-import { saveAndRedraw } from "./redraw.js";
+import { redrawScreen, saveAndRedraw } from "./redraw.js";
 import { removeTunes } from "./remove-tune.js";
 import { listStyles } from "./styles.js";
 import { render } from "./templates.js";
@@ -33,8 +33,14 @@ const CHOICES = [
     list: () => [
       ["learn", "📚 À apprendre"],
       ["known", "✓ Je le connais"],
+      ["draft", "📝 En brouillon, à finir"],
     ],
     apply: (tune, status) => {
+      if (status === "draft") {
+        tune.draft = 1;
+        return;
+      }
+      delete tune.draft;
       tune.learn = status === "learn";
       if (tune.learn) tune.lvl = 0;
     },
@@ -107,6 +113,8 @@ export function openSelectionDialog(tunes, { onChange, onRemove }) {
     }
     close();
     saveAndRedraw();
+    // Le bouton « Brouillons » compte peut-être un morceau de plus ou de moins.
+    redrawScreen();
     onChange();
     toast("Modifié", countTunes(tunes.length));
   });

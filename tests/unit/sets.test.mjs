@@ -151,3 +151,20 @@ test("suite rendue visible : tous ses morceaux le deviennent", () => {
 test("suite déjà visible : seuls les morceaux ajoutés sont rendus visibles", () => {
   assert.deepEqual(listIdsToPublish({ ids: [1, 2, 3] }, { ids: ["1", "2"] }), [3]);
 });
+
+test("nom automatique d'une suite : il suit ses morceaux, sauf s'il a été choisi", async () => {
+  const { provide } = await import("../../src/js/bridges/registry.js");
+  const titles = { 1: "Alpha", 2: "Bravo", 3: "Charlie" };
+  provide({ findTune: (id) => titles[id] && { id, title: titles[id] } });
+  const { changeSetTunes, hasAutomaticName } =
+    await import("../../src/js/features/sets/automatic-name.js");
+  const set = { name: "Alpha / Bravo", ids: ["1", "2"] };
+  changeSetTunes(set, ["2", "1"]);
+  assert.equal(set.name, "Bravo / Alpha");
+  changeSetTunes(set, ["2", "3"]);
+  assert.equal(set.name, "Bravo / Charlie");
+  assert.equal(hasAutomaticName({ name: "Charlie / Alpha", ids: ["1", "3"] }), true);
+  const named = { name: "La suite de Paddy", ids: ["1", "2"] };
+  changeSetTunes(named, ["3"]);
+  assert.equal(named.name, "La suite de Paddy");
+});

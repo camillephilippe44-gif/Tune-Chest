@@ -115,16 +115,9 @@ body.has-musician-selection {
   padding-bottom: var(--musician-selection-height);
 }
 
-/* Suites, grilles, chansons */
+/* Grilles, chansons */
 .musician-item {
   padding: 8px 10px;
-}
-.musician-set-tunes {
-  margin-top: 4px;
-  font-size: var(--fs-m, 13.5px);
-}
-.musician-grid-mark {
-  white-space: nowrap;
 }
 .musician-grids-heading {
   margin: 10px 2px 2px;

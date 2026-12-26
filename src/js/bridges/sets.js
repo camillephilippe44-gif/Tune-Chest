@@ -20,7 +20,7 @@ export async function hasTuneDatabase() {
 }
 /** Cherche un titre ; `accepts` garde ou non chaque morceau trouvé. */
 export const searchDatabase = (title, accepts) => app.databases.search(title, accepts);
-export const addDatabaseTune = (record) => app.databases.addRecord(record, false);
+export const addDatabaseTune = (record) => app.databases.addRecord(record);
 /** La discographie, ouverte depuis une suite, ne ramènera plus à elle. */
 export const forgetDiscSearch = () => app.databases.forgetOrigin();
 /** Disques de The Session : `[{ key, artist, title }]`. */

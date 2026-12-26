@@ -25,7 +25,11 @@ const VIEWS = {
 /** `view` : `scores` ou `grids`. */
 export function openViewer(index, view = "scores") {
   const set = getSets()[index];
-  if (!set) return;
+  if (set) showViewer({ set, tunes: listTunes(set.ids) }, view);
+}
+
+/** `tunes` : les morceaux de la suite, à moi ou à un autre musicien. */
+export function showViewer({ set, tunes }, view = "scores") {
   stopPlayback();
   document.getElementById("svmod")?.remove();
   const releaseScreen = keepScreenOn();
@@ -55,11 +59,11 @@ export function openViewer(index, view = "scores") {
     refs.play.remove();
     refs.practice.addEventListener("click", () => {
       close();
-      openSetTraining(set);
+      openSetTraining(set, tunes);
     });
     fillScoreView(refs.scoreView, dialog);
   }
-  const redraw = show({ set, tunes: listTunes(set.ids), body: refs.body, refs, close });
+  const redraw = show({ set, tunes, body: refs.body, refs, close });
 }
 
 function redrawOnResize(redraw) {

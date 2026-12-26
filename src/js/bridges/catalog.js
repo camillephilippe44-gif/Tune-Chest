@@ -34,8 +34,8 @@ export function searchToAdd(title) {
 export function openTuneInCatalog(tune) {
   stopPlayback();
   setOpenTuneId(String(tune.id));
-  app.catalogFilters.q = "";
-  openTab(tune.learn ? "learn" : "cat");
+  Object.assign(app.catalogFilters, { q: "", dr: tune.draft ? "1" : "" });
+  openTab(tune.learn && !tune.draft ? "learn" : "cat");
   setTimeout(() => {
     const card = findCard(tune);
     if (card) {

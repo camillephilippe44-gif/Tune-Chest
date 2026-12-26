@@ -134,6 +134,28 @@
   </div>
 </template>
 
+<!-- Suite d'un autre musicien : mêmes cartes, avec « Importer » à la place des réglages -->
+<template id="visited-set-details">
+  <div class="sexp" data-ref="details">
+    <div class="row tctl tplay">
+      <button class="p" data-ref="train">🎯 Lire et s’entraîner</button>
+    </div>
+    <div class="ssl">Touche une partition pour la voir en entier</div>
+    <div data-ref="list"></div>
+  </div>
+</template>
+
+<template id="visited-tune-marks">
+  <span class="k" title="Grille d’accords" data-ref="grid"></span>
+  <span class="k visited-owned" title="Déjà dans tes morceaux" data-ref="owned">✓ chez toi</span>
+</template>
+
+<template id="visited-set-import">
+  <div class="row visited-import" data-ref="row">
+    <button data-ref="button">＋ Importer la suite</button>
+  </div>
+</template>
+
 <template id="selection-bar">
   <div id="ssbar" data-ref="bar">
     <b data-ref="count"></b>

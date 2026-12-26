@@ -2,6 +2,7 @@
 import { addOptions, selectValue } from "../../shared/dom.js";
 import { compareRhythms, getActiveTab, getTunes, notify, toast } from "../../bridges/common.js";
 import { hasStyle, listStyles } from "../../bridges/tune.js";
+import { joinTitles } from "./category.js";
 import { fillDraftTunes } from "./draft-tunes.js";
 import { getDraft, isEditingSet, resetDraft, saveDraft } from "./draft.js";
 import { drawDiscResults } from "./search-discs.js";
@@ -11,9 +12,10 @@ import { render } from "./templates.js";
 import { describePublished } from "./visibility.js";
 import { createRepertoireButtons } from "../../shared/repertoires.js";
 
-export function createEditor({ onClose }) {
+export function createEditor({ onClose, isInline = false }) {
   const { content, refs } = render("editor");
   const isEditing = isEditingSet();
+  refs.editor.classList.toggle("is-inline", isInline);
   refs.title.textContent = isEditing ? "✏️ Modifier la suite" : "📑 Nouvelle suite";
   fillFields(refs);
   fillChosenContexts(refs.contexts);
@@ -78,7 +80,9 @@ function fillSearch(refs) {
     drawDiscResults(refs.discResults);
   };
   /** Après un ajout ou un retrait : la recherche et les listes suivent la suite. */
+  const { placeholder } = refs.name;
   const redraw = () => {
+    refs.name.placeholder = joinTitles(getDraft().ids) || placeholder;
     refs.search.value = search.text;
     refs.rhythm.value = search.rhythm;
     fillDraftTunes(refs.tunes, redraw);

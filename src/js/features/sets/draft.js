@@ -1,6 +1,8 @@
 /** Suite en cours d'écriture. Elle survit au changement d'onglet. */
 import { displayTitle, findTune, getSets, openTab, saveData } from "../../bridges/common.js";
-import { scrollToTop, stopPlayback } from "../../bridges/common.js";
+import { stopPlayback } from "../../bridges/common.js";
+import { hasAutomaticName } from "./automatic-name.js";
+import { openSets } from "./card-state.js";
 import {
   getCategoryLabel,
   guessCategory,
@@ -9,6 +11,7 @@ import {
   shareContexts,
 } from "./category.js";
 import { keepEndings } from "./ending.js";
+import { scrollToSet } from "./redraw.js";
 import { listIdsToPublish, publishTunes } from "./visibility.js";
 
 const createDraft = () => ({
@@ -17,8 +20,8 @@ const createDraft = () => ({
   ctx: [],
   num: 0,
   isPrivate: false,
-  /** Place de la suite modifiée, ou `null` pour une nouvelle suite. */
-  editedIndex: null,
+  /** Suite modifiée, ou `null` pour une nouvelle suite. */
+  editedSet: null,
   /** `isAutomatic` : rythme choisi d'après le premier morceau, sans que rien soit cherché. */
   search: { text: "", rhythm: "", key: "", region: "", isAutomatic: false },
 });
@@ -26,7 +29,18 @@ const createDraft = () => ({
 let draft = createDraft();
 
 export const getDraft = () => draft;
-export const isEditingSet = () => draft.editedIndex !== null;
+export const isEditingSet = () => draft.editedSet !== null;
+/**
+ * Place de la suite modifiée, ou -1. Elle peut avoir changé de place, ou avoir été remplacée par la
+ * synchro : on la retrouve à sa date de création.
+ */
+export function findEditedIndex() {
+  const { editedSet } = draft;
+  if (!editedSet) return -1;
+  const index = getSets().indexOf(editedSet);
+  if (index >= 0 || !editedSet.t) return index;
+  return getSets().findIndex(({ t, name }) => t === editedSet.t && name === editedSet.name);
+}
 export function resetDraft() {
   draft = createDraft();
 }
@@ -42,16 +56,19 @@ export function editSet(index) {
   const { name, num, ids, ctx, priv } = getSets()[index];
   draft = {
     ...createDraft(),
-    name,
+    // Vide, il sera refait d'après les morceaux.
+    name: hasAutomaticName(getSets()[index]) ? "" : name,
     num: num || 0,
     ids: [...ids],
     ctx: [...(ctx || [])],
     isPrivate: Boolean(priv),
-    editedIndex: index,
+    editedSet: getSets()[index],
   };
+  // Repliée : le formulaire s'ouvre juste sous son nom.
+  openSets.delete(index);
   stopPlayback();
   openTab("sets");
-  scrollToTop();
+  scrollToSet(index);
 }
 
 export function addTune(id) {
@@ -82,9 +99,10 @@ export const listTitles = () => draft.ids.map((id) => displayTitle(findTune(id)?
 /** Enregistre la suite, puis repart d'une suite vide. Rend le nombre de morceaux rendus publics. */
 export function saveDraft() {
   const sets = getSets();
-  const previous = isEditingSet() ? sets[draft.editedIndex] : undefined;
+  const index = findEditedIndex();
+  const previous = sets[index];
   const set = createSet(previous, sets.length + 1);
-  if (previous) sets[draft.editedIndex] = set;
+  if (previous) sets[index] = set;
   else sets.push(set);
   shareContexts(set);
   const published = publishTunes(listTunes(listIdsToPublish(set, previous)));
@@ -94,7 +112,8 @@ export function saveDraft() {
 }
 
 function createSet(previous, number) {
-  const { name, ids, ctx, num, isPrivate } = draft;
+  const { ids, ctx, num, isPrivate } = draft;
+  const name = draft.name.trim();
   const category = guessCategory(ids);
   const set = {
     ...previous,

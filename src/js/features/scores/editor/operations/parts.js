@@ -1,9 +1,8 @@
 /** Parties A, A′, B… : en poser une, la nommer, la retirer. */
 import { findMeasureAt } from "../../../../shared/abc/measures.js";
 import { addPart, readParts, removePart, writeParts } from "../../../../shared/abc/parts.js";
+import { showPartName } from "../../../../shared/score-view/part-braces.js";
 import { warn } from "../abc/score.js";
-
-export const showPartName = (name) => name.replace(/'/g, "′");
 
 /** Commence une partie à la mesure choisie, ou retire celle qui y commence. */
 export function togglePart(score) {

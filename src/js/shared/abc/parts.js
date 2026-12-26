@@ -207,6 +207,29 @@ function nameParts(parts, measures) {
 }
 export const getLetter = (index) => String.fromCharCode(65 + (index % LETTERS));
 
+/** Débuts de parties écrits au milieu d'une ligne de musique. */
+function listInsideStarts(abc) {
+  const { parts, measures } = readParts(abc);
+  const headEnd = getHeadEnd(abc);
+  return parts
+    .slice(1)
+    .map(({ first }) => measures[first].start)
+    .filter((start) => {
+      const lineStart = Math.max(headEnd, abc.lastIndexOf("\n", start - 1) + 1);
+      return abc.slice(lineStart, start).trim();
+    });
+}
+export const hasPartInsideLine = (abc) => listInsideStarts(abc).length > 0;
+
+/** Va à la ligne au début de chaque partie. Des paroles suivent leur ligne : elle reste entière. */
+export function startPartsOnNewLine(abc) {
+  if (/^[Vw]:/m.test(abc)) return abc;
+  return listInsideStarts(abc).reduceRight(
+    (text, start) => `${text.slice(0, start).trimEnd()}\n${text.slice(start)}`,
+    abc,
+  );
+}
+
 /** Où aller à la ligne : à chaque partie, puis toutes les 4 mesures. */
 export function listLineStarts(abc, barsPerLine) {
   const { parts, measures, barLength } = readParts(abc);

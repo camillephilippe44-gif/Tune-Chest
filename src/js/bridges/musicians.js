@@ -63,5 +63,8 @@ export const openGridOf = (tune, version) => app.grids.openGridViewer(tune, { ve
 /** Chanson d'un autre musicien, prête à être affichée sans être ajoutée. */
 export const prepareVisitedSong = (song) => app.visitSong(song);
 
+/** Carte d'une de ses suites, avec ses partitions (js/features/sets/visited-set.js). */
+export const showVisitedSet = (container, visited) => app.showVisitedSet(container, visited);
+
 /** Ouvre la fenêtre d'import ; `onImported` est appelée quand elle a fini. */
 export const openImport = (catalogue) => app.importCatalogue(catalogue);
