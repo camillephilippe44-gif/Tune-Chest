@@ -5,6 +5,7 @@ import { getMyPseudo } from "../../../bridges/sharing.js";
 import { render } from "../templates.js";
 import { openEventEditor } from "./event-editor.js";
 import { answerEvent, CONCERT, describeEventType, getCurrentDay, listAnswers } from "./events.js";
+import { addToPhoneCalendar } from "./phone-calendar.js";
 import { describeNotes, TO_REVIEW, WORKED } from "./notes.js";
 import { openNotesDialog } from "./notes-dialog.js";
 
@@ -23,6 +24,8 @@ export function createEventCard(band, event, refresh) {
   refs.editNotes.classList.toggle("sgok", Boolean(event.nt));
   refs.editNotes.addEventListener("click", () => openNotesDialog(band, event, refresh));
   refs.edit.addEventListener("click", () => openEventEditor(band, event, event.ty, refresh));
+  if (event.d < getCurrentDay()) refs.phoneCalendar.remove();
+  refs.addToCalendar.addEventListener("click", () => addToPhoneCalendar(band, event));
   showNotes(refs, band, event.nt);
   mountAnswers(refs, content, event, refresh);
   return content;

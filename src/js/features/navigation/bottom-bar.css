@@ -81,45 +81,36 @@
   line-height: 16px;
 }
 
-/* Boutons sur une seule ligne. Ce qui dépasse au-dessus de la barre laisse passer les touches. */
-#tbar .bar-buttons {
+/* Bouton rond au centre : autant de place à gauche qu'à droite */
+#tbar .bar-side {
   display: flex;
-  flex: 1 1 auto;
+  flex: 4 1 0;
   align-items: flex-end;
   justify-content: space-around;
   min-width: 0;
-  margin-top: -20px;
-  padding-top: 20px;
-  pointer-events: none;
 }
 
-#tbar .bar-buttons button {
-  pointer-events: auto;
-}
-
-/* Téléphone : la ligne glisse du doigt, un bouton coupé le montre ; Menu reste à droite. */
+/* Téléphone : boutons serrés, chacun à la largeur de son nom, pour que tous tiennent */
 @media (max-width: 559px) {
-  #tbar .is-sliding {
-    justify-content: flex-start;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
+  #tbar.has-center {
+    padding-right: 1px;
+    padding-left: 1px;
   }
 
-  #tbar .is-sliding::-webkit-scrollbar {
-    display: none;
+  #tbar.has-center button {
+    flex: 0 0 auto;
+    min-width: 8.2vw;
+    font-size: clamp(7px, 2.1vw, 9.5px);
+    font-weight: 500;
   }
 
-  #tbar .is-sliding button {
-    flex: 0 0 calc(100% / 6.5);
+  #tbar .is-main i {
+    width: clamp(40px, 11.2vw, 44px);
+    height: clamp(40px, 11.2vw, 44px);
   }
 
-  #tbar .is-sliding button:last-child {
-    position: sticky;
-    right: 0;
-    margin-left: 5px;
-    border-radius: 0;
-    background: var(--card);
-    box-shadow: -5px 0 5px -3px var(--card);
+  #tbar.has-center .bar-side svg {
+    width: 22px;
+    height: 22px;
   }
 }

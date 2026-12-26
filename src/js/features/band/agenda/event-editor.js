@@ -4,6 +4,7 @@ import { confirmAction, notify, saveData } from "../../../bridges/common.js";
 import { createId } from "../../../bridges/sharing.js";
 import { render } from "../templates.js";
 import { mountChoice } from "../choice.js";
+import { addToPhoneCalendar } from "./phone-calendar.js";
 import { CONCERT, DEFAULT_HOURS, EVENT_TYPES, getCurrentDay, REHEARSAL } from "./events.js";
 
 const OPTIONAL_FIELDS = ["ti", "lieu", "info", "h"];
@@ -24,10 +25,16 @@ export function openEventEditor(band, event, type, refresh) {
   refs.info.value = edited.info || "";
 
   refs.cancel.addEventListener("click", close);
-  refs.save.addEventListener("click", () => {
+  refs.save.addEventListener("click", save);
+  refs.saveToCalendar.addEventListener("click", () => {
+    if (save()) addToPhoneCalendar(band, edited);
+  });
+
+  /** Rend `false` s'il manque la date. */
+  function save() {
     if (!refs.day.value) {
       notify("Choisis la date.");
-      return;
+      return false;
     }
     Object.assign(edited, {
       ty: typeChoice.getValue(),
@@ -40,7 +47,8 @@ export function openEventEditor(band, event, type, refresh) {
     for (const name of OPTIONAL_FIELDS) if (!edited[name]) delete edited[name];
     if (isNew) band.ev.push(edited);
     finish();
-  });
+    return true;
+  }
 
   if (isNew) refs.remove.remove();
   refs.remove.addEventListener("click", async () => {

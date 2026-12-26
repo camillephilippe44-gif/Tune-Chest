@@ -20,6 +20,7 @@ await savePseudo("Alice");
 const band = "../../src/js/features/band";
 const { answerEvent, listAnswers, listEvents } = await import(`${band}/agenda/events.js`);
 const { cleanDates, countVotes, suggestNextDate, vote } = await import(`${band}/agenda/polls.js`);
+const { writeCalendarFile } = await import(`${band}/agenda/calendar-file.js`);
 const { describeNotes, findLatestNotes } = await import(`${band}/agenda/notes.js`);
 const { convertArrangements } = await import(`${band}/repertoire/arrangements.js`);
 const { findCommonTunes } = await import(`${band}/repertoire/common.js`);
@@ -152,4 +153,30 @@ test("une ancienne suite arrangée devient un set, une seule fois", () => {
     { id: "zhb", k: "h", tx: "The Butterfly · tour 1" },
     { id: "zs0b", k: "s", m: [["Dm"], ["%"]], rp: 3 },
   ]);
+});
+
+test("agenda du téléphone : titre, horaires, lieu et infos de la date", () => {
+  const event = {
+    id: "e1",
+    ty: "r",
+    d: "2027-01-31",
+    h: "23:00",
+    ti: "Avant, le concert",
+    lieu: "Chez Paul ; 3 rue du Port",
+    info: `Amplis\nProgramme ${"é".repeat(60)}`,
+  };
+  const file = writeCalendarFile(event, "Les Gars");
+  const lines = file.split("\r\n");
+  assert.ok(lines.includes("SUMMARY:Répétition · Avant\\, le concert (Les Gars)"));
+  assert.ok(lines.includes("DTSTART:20270131T230000"));
+  assert.ok(lines.includes("DTEND:20270201T010000"));
+  assert.ok(lines.includes("LOCATION:Chez Paul \\; 3 rue du Port"));
+  assert.ok(lines.every((line) => Buffer.byteLength(line) <= 75));
+  assert.ok(file.replaceAll("\r\n ", "").includes(`Amplis\\nProgramme ${"é".repeat(60)}`));
+});
+
+test("agenda du téléphone : sans heure, la date prend la journée", () => {
+  const file = writeCalendarFile({ id: "e2", ty: "c", d: "2027-02-28" }, "");
+  assert.match(file, /DTSTART;VALUE=DATE:20270228\r\nDTEND;VALUE=DATE:20270301/);
+  assert.match(file, /SUMMARY:Concert\r\n/);
 });
