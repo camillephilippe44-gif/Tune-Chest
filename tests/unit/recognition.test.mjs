@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { estimateKeys, describeKey } from "../../src/js/features/recognition/audio/key-estimate.js";
 import { findNotes } from "../../src/js/features/recognition/audio/note-segments.js";
 import { trackPitch } from "../../src/js/features/recognition/audio/pitch-track.js";
+import { hasSeveralPlayers } from "../../src/js/features/recognition/audio/several-players.js";
 import { findMelody } from "../../src/js/features/recognition/melody/search.js";
 import { createStopRule } from "../../src/js/features/recognition/recording/stop-rule.js";
 import { findTunes } from "../../src/js/features/recognition/session/find.js";
@@ -86,6 +87,19 @@ test("notes entendues : hauteur, durée, et une même note rejouée", async () =
     [69, 69, 71],
   );
   assert.ok(Math.abs(notes[1].t - 0.3) < 0.05);
+});
+
+test("seul ou à plusieurs : reconnu d'après le son", async () => {
+  const alone = play(TUNES[3].abc, { seconds: 6 });
+  assert.equal(hasSeveralPlayers(await trackPitch(alone)), false);
+
+  const random = createRandom(5);
+  const others = [4, 5, 6].map((index) => play(TUNES[index].abc, { transpose: -12, seconds: 6 }));
+  const together = alone.map(
+    (sample, i) => others.reduce((sum, other) => sum + other[i], sample) + 0.1 * (random() - 0.5),
+  );
+  assert.equal(hasSeveralPlayers(await trackPitch(together)), true);
+  assert.equal(hasSeveralPlayers(await trackPitch(new Float32Array(RATE))), false);
 });
 
 test("tonalité probable", () => {

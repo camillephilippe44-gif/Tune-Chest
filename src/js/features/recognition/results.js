@@ -4,7 +4,7 @@ import { findTune, getTunes } from "../../bridges/common.js";
 import { FEWEST_NOTES } from "./analysis.js";
 import { describeKey } from "./audio/key-estimate.js";
 import { describeShift } from "./shift.js";
-import { isInSession, recognition } from "./state.js";
+import { recognition } from "./state.js";
 import { render } from "./templates.js";
 import { createTranscription } from "./transcription/card.js";
 
@@ -15,11 +15,9 @@ const LOWEST_OTHER = 20;
 const MAX_FOUND = 5;
 const MAX_BY_MELODY = 10;
 
-const TRY_AGAIN_ALONE =
-  "Réessaie plus près du téléphone, pendant 20 à 30 secondes du même morceau, " +
-  "à un tempo régulier.";
-const TRY_AGAIN_SESSION =
-  "Réessaie plus près des mélodistes, pendant 30 à 40 secondes du même morceau.";
+const TRY_AGAIN =
+  "Réessaie pendant 30 secondes du même morceau, à un tempo régulier, " +
+  "le téléphone plus près de la mélodie.";
 
 /** Rend `{ content, afterShown }` ; `afterShown()` finit le dessin, une fois à l'écran. */
 export function createResults(analysis) {
@@ -64,7 +62,7 @@ function createList(card, results, analysis) {
   };
   const wasRecognized = isRecognized(analysis);
   if (!wasRecognized) {
-    add("not-found").advice.textContent = isInSession() ? TRY_AGAIN_SESSION : TRY_AGAIN_ALONE;
+    add("not-found").advice.textContent = TRY_AGAIN;
   } else if (!analysis.isByMelody && results[0].pct < RELIABLE) {
     add("not-sure");
   }

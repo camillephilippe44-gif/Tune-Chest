@@ -3,7 +3,7 @@ import { confirmAction } from "../../bridges/common.js";
 import { downloadTheSession, loadTuneDatabases } from "../../bridges/search.js";
 import { analyze } from "./analysis.js";
 import { ANALYSIS_RATE, decodeAudio } from "./audio/decode.js";
-import { isInSession, recognition } from "./state.js";
+import { recognition } from "./state.js";
 
 const SHORTEST_SECONDS = 5;
 /** Durée analysée à partir du point choisi dans un enregistrement. */
@@ -48,7 +48,7 @@ async function recognize(recorded, from, display) {
     return;
   }
   const { rhythm, key, isTranscribing } = recognition;
-  const options = { rhythm, key, isTranscribing, isSession: isInSession() };
+  const options = { rhythm, key, isTranscribing };
   recognition.analysis = await analyze(samples, options, (part, message) => {
     display.showProgress(part);
     if (message) display.say(message);

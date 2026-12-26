@@ -5,6 +5,7 @@ import { ANALYSIS_RATE } from "./audio/decode.js";
 import { estimateKeys } from "./audio/key-estimate.js";
 import { findNotes } from "./audio/note-segments.js";
 import { trackPitch } from "./audio/pitch-track.js";
+import { hasSeveralPlayers } from "./audio/several-players.js";
 import { findMelody } from "./melody/search.js";
 import { findTunes } from "./session/find.js";
 import { prepareBase } from "./session/tune-base.js";
@@ -27,17 +28,30 @@ export function analyze(samples, options, onProgress) {
   return analyzeSound(start, options, onProgress);
 }
 
+/**
+ * Écoute les notes, et reconnaît si une personne joue seule ou si plusieurs jouent ensemble :
+ * à plusieurs, on réécoute la mélodie sans les accompagnateurs.
+ */
+async function listenToNotes(samples, onProgress) {
+  const pitches = await trackPitch(samples, { onProgress });
+  if (!hasSeveralPlayers(pitches)) return { notes: findNotes(pitches), isSession: false };
+  const melody = keepMelody(samples, ANALYSIS_RATE);
+  const notes = findNotes(await trackPitch(melody, { isSession: true, onProgress }));
+  return { notes, isSession: true };
+}
+
 /** Cherche le morceau dans le son entier : marche aussi à plusieurs. */
-async function analyzeSound(samples, { rhythm, key, isSession }, onProgress) {
+async function analyzeSound(samples, { rhythm, key }, onProgress) {
+  onProgress(0, "Analyse des notes…");
+  const { notes, isSession } = await listenToNotes(samples);
   const pool = await loadTunePool();
   const results = await findTunesInPool(
     samples,
     pool,
+    // Le jeu lent n'est essayé que pour une personne seule : à plusieurs, il trompe la recherche.
     { rhythm, key, isSlow: !isSession },
     onProgress,
   );
-  const melody = isSession ? keepMelody(samples, ANALYSIS_RATE) : samples;
-  const notes = findNotes(await trackPitch(melody, { isSession }));
   return {
     notes,
     keys: estimateKeys(notes),
@@ -48,13 +62,10 @@ async function analyzeSound(samples, { rhythm, key, isSession }, onProgress) {
 }
 
 /** Écrit d'abord les notes, puis cherche un morceau qui leur ressemble. */
-async function analyzeMelody(samples, { rhythm, key, isSession }, onProgress) {
-  const melody = isSession ? keepMelody(samples, ANALYSIS_RATE) : samples;
-  const pitches = await trackPitch(melody, {
-    isSession,
-    onProgress: (part) => onProgress(part * PITCH_SHARE, "Analyse des notes…"),
-  });
-  const notes = findNotes(pitches);
+async function analyzeMelody(samples, { rhythm, key }, onProgress) {
+  const { notes, isSession } = await listenToNotes(samples, (part) =>
+    onProgress(part * PITCH_SHARE, "Analyse des notes…"),
+  );
   if (notes.length < FEWEST_NOTES) return { notes, keys: [], results: [], isByMelody: true };
 
   const keys = estimateKeys(notes);

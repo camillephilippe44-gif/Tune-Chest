@@ -92,7 +92,6 @@ export const TC_KEYS = {
   tc_rq: "qualité des enregistrements",
   tc_rq2: "ancien réglage de qualité déjà converti",
   tc_scan: "reconnaissance automatique des morceaux après un enregistrement",
-  tc_rcses: "reconnaissance en mode session",
   tc_rcnocd: "reconnaissance sans décompte",
   tc_trn: "réglages de l’entraînement",
   tc_ssc: "dernière recherche de l’ajout de morceau",

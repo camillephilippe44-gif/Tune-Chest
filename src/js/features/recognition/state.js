@@ -1,7 +1,6 @@
-/** État de la reconnaissance : réglages choisis, mode, et dernière analyse. */
+/** État de la reconnaissance : réglages choisis et dernière analyse. */
 import { readSettingText, writeSettingText } from "../../shared/storage.js";
 
-const SESSION_KEY = "tc_rcses";
 const NO_COUNTDOWN_KEY = "tc_rcnocd";
 
 export const recognition = {
@@ -15,9 +14,6 @@ export const recognition = {
   analysis: null,
 };
 
-/** `true` si plusieurs personnes jouent ensemble. */
-export const isInSession = () => readSettingText(SESSION_KEY) === "1";
-export const setInSession = (isSession) => writeSettingText(SESSION_KEY, isSession ? "1" : "0");
 export const hasCountdown = () => readSettingText(NO_COUNTDOWN_KEY) !== "1";
 export const setCountdown = (isOn) => writeSettingText(NO_COUNTDOWN_KEY, isOn ? "0" : "1");
 

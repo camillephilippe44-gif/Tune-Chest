@@ -20,12 +20,11 @@
   font-size: var(--fs-m, 13.5px);
 }
 
-.recognition-recorder .seg {
-  margin: 0 0 8px;
-  box-shadow: none;
-}
 .recognition-recorder .recognition-advice {
-  margin: 2px 0 6px;
+  margin: 0 0 8px;
+}
+.recognition-advice p {
+  margin: 0 0 4px;
 }
 .recognition-recorder .recognition-countdown {
   display: flex;

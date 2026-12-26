@@ -12,23 +12,12 @@ import {
   stopRecording,
 } from "./recording/recorder.js";
 import { createResults } from "./results.js";
-import {
-  hasCountdown,
-  isInSession,
-  recognition,
-  setCountdown,
-  setInSession,
-  stopTranscription,
-} from "./state.js";
+import { hasCountdown, recognition, setCountdown, stopTranscription } from "./state.js";
 import { render } from "./templates.js";
 
 const RECORD = "⏺ Enregistrer";
 const CANCEL = "✕ Annuler";
 const STOP = "⏹ Arrêter";
-const ADVICE_ALONE =
-  "Joue au moins 10 secondes, pas trop vite. " +
-  "Idéal : la 1ʳᵉ partie une fois, puis la 2ᵉ une fois.";
-const ADVICE_SESSION = "Enregistre 20 à 40 secondes, téléphone tourné vers les mélodistes.";
 const KEYS = [
   ...["D maj", "G maj", "A maj", "C maj", "F maj", "Bb maj", "E maj"],
   ...["E min", "A min", "B min", "D min", "G min"],
@@ -48,24 +37,10 @@ export function showRecognitionScreen() {
     stopTranscription();
     showRecognitionScreen();
   });
-  fillMode();
   fillChoices();
   fillRecorder();
   showScreen(content);
   if (recognition.analysis) showResults();
-}
-
-function fillMode() {
-  const isSession = isInSession();
-  refs.alone.classList.toggle("on", !isSession);
-  refs.session.classList.toggle("on", isSession);
-  refs.advice.textContent = isSession ? ADVICE_SESSION : ADVICE_ALONE;
-  const choose = (isChosenSession) => {
-    setInSession(isChosenSession);
-    showRecognitionScreen();
-  };
-  refs.alone.addEventListener("click", () => choose(false));
-  refs.session.addEventListener("click", () => choose(true));
 }
 
 function fillChoices() {
