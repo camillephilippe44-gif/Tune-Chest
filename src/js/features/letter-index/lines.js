@@ -1,5 +1,5 @@
 /** Lignes de la liste affichée, avec leur lettre : ce que parcourt l'index alphabétique. */
-import { getFilters, revealSet } from "../../bridges/catalog.js";
+import { getFilters, isSetInView, revealSet } from "../../bridges/catalog.js";
 import { findTune, getActiveTab, getScreenRoot, getSets } from "../../bridges/common.js";
 import { getFirstLetter } from "../../shared/letter-bar/letters.js";
 
@@ -41,7 +41,8 @@ function readCards(listId, cardSelector) {
 /** Toutes les suites : les groupes fermés s'ouvrent quand on y va. */
 function listSets() {
   return getSets()
-    .map(({ name }, index) => ({ name, index }))
+    .map((set, index) => ({ name: set.name, index, isShown: isSetInView(set) }))
+    .filter(({ isShown }) => isShown)
     .sort((a, b) => a.name.localeCompare(b.name, "fr"))
     .map(({ name, index }) => ({ letter: getFirstLetter(name), reveal: () => revealSet(index) }));
 }

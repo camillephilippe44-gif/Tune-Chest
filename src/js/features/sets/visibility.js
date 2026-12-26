@@ -5,7 +5,7 @@
  * qu'on vient d'ajouter : un morceau rendu privé ensuite, exprès, le reste.
  */
 export function listIdsToPublish(set, previous) {
-  if (set.priv) return [];
+  if (set.priv || set.draft) return [];
   if (!previous || previous.priv) return set.ids;
   const known = new Set(previous.ids.map(String));
   return set.ids.filter((id) => !known.has(String(id)));
@@ -16,7 +16,7 @@ export function listIdsToPublish(set, previous) {
  * Rien si tous les morceaux de la suite se voient.
  */
 export function describeHidden(set, tunes) {
-  if (set.priv) return [];
+  if (set.priv || set.draft) return [];
   const hidden = [...new Set(tunes)].filter(({ priv, draft }) => priv || draft);
   if (!hidden.length) return [];
   const names = hidden.flatMap(({ title, draft }, index) => [

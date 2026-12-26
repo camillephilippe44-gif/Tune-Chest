@@ -7,6 +7,7 @@ import { getRhythmColor, matchesQuery, rankRhythm } from "../../bridges/tune.js"
 import { openGroups, openOnly, openSets, toggle } from "./card-state.js";
 import { MEDLEY, UNKNOWN, countBars, getCategory } from "./category.js";
 import { findEditedIndex } from "./draft.js";
+import { isInView, showDrafts } from "./drafts.js";
 import { createEditor } from "./editor.js";
 import { filterSets, sortSets } from "./filters.js";
 import { filters } from "./filter-panel.js";
@@ -71,7 +72,8 @@ function findSets() {
     titles: set.ids.map((id) => findTune(id)?.title || ""),
     barCount: countBars(set.ids),
   }));
-  const found = new Set(filterSets(entries, filters, matchesQuery));
+  const inView = entries.filter(({ set }) => isInView(set));
+  const found = new Set(filterSets(inView, filters, matchesQuery));
   // La suite en cours de modification reste affichée, même si un filtre la cache.
   const shown = entries.filter((entry) => found.has(entry) || isEdited(entry.index));
   return sortSets(shown, filters.sort);
@@ -132,6 +134,7 @@ function createHeader(category, setCount, isOpen) {
 export function revealSet(index) {
   const findCard = () => document.querySelector(`#slist [data-set-index="${index}"]`);
   if (!findCard()) {
+    showDrafts(Boolean(getSets()[index].draft));
     openGroups.add(getCategory(getSets()[index]));
     drawList();
   }

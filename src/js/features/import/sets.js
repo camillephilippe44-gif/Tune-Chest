@@ -3,7 +3,7 @@ import { addTuneContexts, ensureSetUid, getSets, guessSetCategory } from "../../
 import { addContexts } from "./tunes.js";
 
 /** Rend le nombre de suites ajoutées, et la table « suite reçue → suite chez moi » pour les setlists. */
-export function importSets({ sets, from }, tuneIds) {
+export function importSets({ sets, from, isDraft, contexts = [] }, tuneIds) {
   const setIds = {};
   let addedCount = 0;
   for (const received of sets || []) {
@@ -15,11 +15,13 @@ export function importSets({ sets, from }, tuneIds) {
     let mine = findSameSet(received.name, ids);
     if (!mine) {
       mine = toSet(received, ids, tuneIds, from);
+      if (isDraft) mine.draft = 1;
       getSets().push(mine);
       addContexts(received.ctx);
       addTuneContexts(mine);
       addedCount += 1;
     }
+    if (contexts.length) mine.ctx = [...new Set([...(mine.ctx || []), ...contexts])];
     if (received.uid) setIds[received.uid] = ensureSetUid(mine);
   }
   return { addedCount, setIds };

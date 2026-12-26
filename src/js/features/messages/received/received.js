@@ -125,7 +125,9 @@ async function addShare({ id, from_user: userId, from_pseudo: pseudo }) {
     notify("Partage illisible.");
     return;
   }
-  importReceivedCatalogue({ ...payload, from: describeMusician(userId, pseudo) });
+  const from = describeMusician(userId, pseudo);
+  // Annulé : l'envoi reste dans les messages.
+  if (!(await importReceivedCatalogue({ ...payload, from }))) return;
   await deleteShare(id);
 }
 

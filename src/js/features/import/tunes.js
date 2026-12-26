@@ -104,7 +104,7 @@ export function findConflicts({ tunes, from }) {
 }
 
 /** Rend les comptes, et la table « numéro reçu → numéro chez moi » pour les suites. */
-export function importTunes({ tunes, from }, conflicts, choices) {
+export function importTunes({ tunes, from, isDraft }, conflicts, choices) {
   const bySignature = indexBySignature();
   const conflictAt = new Map(conflicts.map((conflict) => [conflict.index, conflict]));
   const counts = { added: 0, versions: 0, updated: 0, alreadyThere: 0 };
@@ -126,6 +126,7 @@ export function importTunes({ tunes, from }, conflicts, choices) {
       counts[mergeOtherVersion(conflict.mine, received, from, choice)] += 1;
     } else {
       signGrids(getGrids(received), from);
+      if (isDraft) received.draft = 1;
       getTunes().push(received);
       bySignature.set(signature, received);
       tuneIds[raw.id] = received.id;

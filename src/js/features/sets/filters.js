@@ -10,6 +10,7 @@ export const DEFAULT_FILTERS = {
   context: "",
   /** `me`, `oth`, ou « u: » suivi du nom d'un musicien. */
   origin: "",
+  showsDrafts: false,
 };
 
 export const fromMusician = (name) => FROM + name;

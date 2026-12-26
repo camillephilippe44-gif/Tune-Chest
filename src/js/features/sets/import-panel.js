@@ -24,8 +24,8 @@ async function importFile(input) {
     return;
   }
   const countBefore = countSets();
-  importReceived(received);
-  if (countSets() === countBefore) notify("Cette suite est déjà dans ton catalogue.");
+  const isImported = await importReceived(received);
+  if (isImported && countSets() === countBefore) notify("Cette suite est déjà dans ton catalogue.");
 }
 
 async function readReceived(file) {

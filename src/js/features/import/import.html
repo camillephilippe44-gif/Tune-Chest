@@ -1,17 +1,36 @@
-<!-- Gabarits de l'import : morceaux déjà présents. -->
+<!-- Gabarits de l'import : où ranger ce qui arrive, et morceaux déjà présents. -->
 
 <template id="dialog">
   <div class="overlay sheet-backdrop import-dialog" data-ref="dialog">
     <div class="sheet">
-      <b>Morceaux déjà présents</b>
-      <p class="mut import-intro">
-        Les autres morceaux sont importés normalement. Pour ceux-ci, choisis :
-      </p>
-      <div data-ref="conflicts"></div>
-      <div class="row">
-        <button class="import-replace-all" data-ref="replaceAll">Tout remplacer</button>
+      <b data-ref="title"></b>
+      <div data-ref="options">
+        <div class="ssl">Où le ranger</div>
+        <div class="row">
+          <button data-ref="ready">✓ Avec les miens</button>
+          <button data-ref="draft">📝 En brouillon</button>
+        </div>
+        <p class="mut import-intro" data-ref="draftHint">
+          Toi seul le vois. Tu le retrouves avec le bouton 📝 Brouillons, et tu le valides quand tu
+          veux. Les morceaux que tu as déjà ne bougent pas.
+        </p>
+        <div class="ssl">Répertoires (facultatif)</div>
+        <div class="row import-contexts" data-ref="contexts"></div>
       </div>
-      <div class="row">
+      <div data-ref="conflictPart">
+        <div class="ssl">Morceaux que tu as déjà</div>
+        <p class="mut import-intro">
+          Pour chacun, choisis la version. Tes étoiles, ton niveau et tes notes personnelles ne
+          changent pas.
+        </p>
+        <div class="row import-all" data-ref="all">
+          <button data-ref="keepAll">Garder les miennes</button>
+          <button data-ref="replaceAll">Prendre les siennes</button>
+          <button data-ref="addAll">Avoir les deux</button>
+        </div>
+        <div data-ref="conflicts"></div>
+      </div>
+      <div class="row import-actions">
         <button class="p" data-ref="confirm">Importer</button>
         <button data-ref="cancel">Annuler</button>
       </div>
@@ -23,6 +42,13 @@
   <div class="card import-conflict">
     <b data-ref="title"></b>
     <div class="mut import-description" data-ref="description"></div>
-    <select class="import-choice" data-ref="choice"></select>
+    <select class="import-choice" aria-label="Version à garder" data-ref="choice"></select>
+    <button class="lnk" data-ref="compare">👁 Comparer les partitions</button>
+    <div data-ref="scores" hidden>
+      <div class="ssl">La mienne</div>
+      <div class="score" data-ref="myScore"></div>
+      <div class="ssl">La sienne</div>
+      <div class="score" data-ref="receivedScore"></div>
+    </div>
   </div>
 </template>

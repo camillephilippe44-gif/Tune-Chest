@@ -52,6 +52,8 @@ const findCard = ({ id }) => document.querySelector(`.card.tc[data-id="${id}"]`)
 
 /** Montre une suite dans l'onglet Suites, en ouvrant son groupe ; rend sa carte. */
 export const revealSet = (index) => app.revealSet(index);
+/** L'onglet Suites montre les suites en brouillon, ou les autres : celle-ci en fait-elle partie ? */
+export const isSetInView = (set) => app.isSetInView(set);
 
 /** Commence une suite avec ces morceaux. */
 export function startSet(tuneIds) {

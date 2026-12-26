@@ -80,7 +80,9 @@ async function addShare(button, shareId) {
       notify("Ce partage a déjà été ajouté ou ignoré.");
       return;
     }
-    importReceivedCatalogue({ ...payload, from: describeMusician(userId, pseudo) });
+    const from = describeMusician(userId, pseudo);
+    // Annulé : l'envoi reste dans la conversation.
+    if (!(await importReceivedCatalogue({ ...payload, from }))) return;
     await deleteShare(shareId);
     checkInbox();
     button.remove();

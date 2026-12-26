@@ -91,3 +91,20 @@ test("le message ne cite que ce qui a changé", () => {
     "0 ajouté(s), 1 version(s) alternative(s) ajoutée(s), 1 suite(s) importée(s), 3 chanson(s).",
   );
 });
+
+test("import en brouillon et répertoires : les nouveautés seulement, rien ne bouge chez moi", () => {
+  const received = {
+    ...receive(tune("a", "Kesh", "GGG"), tune("b", "Banshee", "GAB")),
+    sets: [{ name: "Deux airs", ids: ["a", "b"] }],
+    isDraft: true,
+    contexts: ["Pub"],
+  };
+  const { tuneIds } = run(received);
+  assert.equal(importSets(received, tuneIds).addedCount, 1);
+  const [mine, added] = catalogue.tunes;
+  assert.deepEqual([mine.draft, added.draft], [undefined, 1]);
+  assert.equal(mine.abc, "ABc");
+  const [set] = catalogue.sets;
+  assert.deepEqual([set.draft, set.ctx], [1, ["Pub"]]);
+  assert.deepEqual(set.ids, [String(mine.id), String(added.id)]);
+});

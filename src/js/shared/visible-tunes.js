@@ -5,7 +5,7 @@
  * s'il fait partie d'une suite visible : sinon la suite aurait des trous. Son statut n'est pas dit.
  */
 export function listVisibleTunes({ tunes = [], sets = [] }) {
-  const shownSets = sets.filter(({ priv }) => !priv);
+  const shownSets = sets.filter(({ priv, draft }) => !priv && !draft);
   const inSets = new Set(shownSets.flatMap(({ ids }) => ids.map(String)));
   const isNeeded = ({ id, learn, fin }) => !learn || fin || inSets.has(String(id));
   return tunes.filter((tune) => !tune.priv && !tune.draft && isNeeded(tune));

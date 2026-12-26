@@ -6,6 +6,13 @@
   border-radius: 14px;
   font-size: 16px;
 }
+
+.sets-drafts {
+  width: 100%;
+  margin: 0 0 6px;
+  border-radius: 12px;
+  text-align: left;
+}
 .sets-search {
   margin-top: 12px;
 }

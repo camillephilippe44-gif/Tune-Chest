@@ -101,7 +101,7 @@ function listSetChoices({ words, context }) {
   const matches = (set) =>
     [set.name, ...getTitles(set)].some((title) => normalizeTitle(title).includes(words));
   return getSets()
-    .filter((set) => matches(set) && matchesContext(set, context))
+    .filter((set) => !set.draft && matches(set) && matchesContext(set, context))
     .sort(
       (a, b) =>
         label(a).localeCompare(label(b)) ||

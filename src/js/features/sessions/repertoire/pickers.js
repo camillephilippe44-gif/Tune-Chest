@@ -74,7 +74,7 @@ export function pickSet(repertoire, onAdded) {
   const { dialog, ...refs } = render("set-picker").refs;
   const close = openDialog(dialog);
   refs.close.addEventListener("click", close);
-  const sets = getSets();
+  const sets = getSets().filter(({ draft }) => !draft);
   if (!sets.length) refs.list.append(createNote("Tu n’as pas encore de suite."));
   for (const set of sets) {
     const { card, name, tunes } = render("picked-set").refs;

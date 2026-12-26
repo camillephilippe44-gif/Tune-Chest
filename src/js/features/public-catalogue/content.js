@@ -20,7 +20,7 @@ export function buildPublicCatalogue(catalogue, tools) {
     cor: shown.filter(isCorrected).length || undefined,
     tunes: shown.map((tune) => describeTune(tune, tools)),
     sets: sets
-      .filter((set) => !set.priv && set.ids.some((id) => ids.has(String(id))))
+      .filter((set) => !set.priv && !set.draft && set.ids.some((id) => ids.has(String(id))))
       .map((set) => ({
         name: set.name,
         ids: set.ids.map(String).filter((id) => ids.has(id)),

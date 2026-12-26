@@ -10,6 +10,7 @@ import { createSetAttachments } from "../../bridges/sets.js";
 import { contextPanel, foldAll } from "./card-state.js";
 import { listTunes, shareContexts } from "./category.js";
 import { editSet } from "./draft.js";
+import { changeDrafts } from "./drafts.js";
 import { canBeAccompanied, listScores, openSetTraining } from "./playback.js";
 import { redrawList, saveAndRedraw } from "./redraw.js";
 import { createSetTune } from "./set-tune.js";
@@ -26,6 +27,9 @@ export function createDetails(set, index, scoreDrawings) {
   refs.tempo.replaceWith(...createTempoControls(listScores(set)));
   refs.grids.addEventListener("click", () => openViewer(index, "grids"));
   refs.edit.addEventListener("click", () => editSet(index));
+  refs.draft.textContent = set.draft ? "✅ Valider la suite" : "📝 Brouillon";
+  refs.draft.classList.toggle("p", Boolean(set.draft));
+  refs.draft.addEventListener("click", () => changeDrafts([set], !set.draft));
   refs.share.addEventListener("click", () => shareSet(index));
   refs.remove.addEventListener("click", () => removeSet(index));
   fillContextPanel(refs, set, index);

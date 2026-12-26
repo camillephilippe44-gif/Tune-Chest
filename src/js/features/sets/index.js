@@ -12,6 +12,7 @@ import {
   joinTitles,
   shareContexts,
 } from "./category.js";
+import { isInView } from "./drafts.js";
 import { editSet, startSet } from "./draft.js";
 import { drawExportCard } from "./export-card.js";
 import { renameFilteredContext } from "./filter-panel.js";
@@ -34,6 +35,7 @@ provide({
   editSet,
   revealSet,
   drawSetList: drawList,
+  isSetInView: isInView,
   quitSetSelection: quitSelection,
   renameFilteredContext,
   openSetViewer: openViewer,

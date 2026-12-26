@@ -97,6 +97,7 @@ test("catalogue visible : ni privé, ni brouillon, ni morceau à apprendre", () 
       { name: "Montrée", ids: [5, 1, 2, 3] },
       { name: "Vide", ids: [2] },
       { name: "Privée", ids: [1, 4], priv: 1 },
+      { name: "En brouillon", ids: [1, 4], draft: 1 },
     ],
     songs: [{ title: "Montrée", pub: 1 }, { title: "Cachée" }],
   };

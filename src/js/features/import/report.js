@@ -21,7 +21,7 @@ export function describeImport(counts) {
 }
 
 /** Depuis la page d'un autre musicien, où l'on importe un morceau à la fois. */
-function showShortReport({ tunes }, { added, versions, updated, sets, alreadyThere }) {
+function showShortReport({ tunes, isDraft }, { added, versions, updated, sets, alreadyThere }) {
   const hasChanged = Boolean(added || versions || updated || sets);
   const parts = [
     added &&
@@ -32,9 +32,14 @@ function showShortReport({ tunes }, { added, versions, updated, sets, alreadyThe
     alreadyThere && !added && !versions && !updated && "déjà chez toi",
   ];
   toast(
-    hasChanged ? "📥 Importé chez toi" : "Déjà chez toi",
+    getShortTitle(hasChanged, isDraft && Boolean(added || sets)),
     parts.filter(Boolean).join(" · ") || tunes[0]?.title || "",
   );
+}
+
+function getShortTitle(hasChanged, isInDrafts) {
+  if (isInDrafts) return "📝 Importé en brouillon";
+  return hasChanged ? "📥 Importé chez toi" : "Déjà chez toi";
 }
 
 const plural = (count, one, many) => (count > 1 ? many : one);

@@ -1,6 +1,7 @@
 /** « ☑ Sélectionner » : cocher plusieurs suites pour les partager ou les supprimer. */
 import { confirmAction, getActiveTab, getSets, saveData, toast } from "../../bridges/common.js";
 import { foldAll, toggle } from "./card-state.js";
+import { areDraftsShown, changeDrafts } from "./drafts.js";
 import { redrawList, redrawScreen } from "./redraw.js";
 import { shareSets } from "./share.js";
 import { render } from "./templates.js";
@@ -69,6 +70,9 @@ export function drawSelectionBar() {
   refs.none.addEventListener("click", () => select([]));
   refs.share.disabled = !count;
   refs.share.addEventListener("click", () => shareSets([...selected].sort((a, b) => a - b)));
+  refs.draft.disabled = !count;
+  refs.draft.textContent = areDraftsShown() ? "✅ Valider" : "📝 Brouillon";
+  refs.draft.addEventListener("click", moveSelected);
   refs.remove.disabled = !count;
   refs.remove.addEventListener("click", removeSelected);
   refs.quit.addEventListener("click", () => {
@@ -82,6 +86,13 @@ function select(indexes) {
   selected.clear();
   for (const index of indexes) selected.add(index);
   redrawList();
+}
+
+/** Vers les brouillons, ou hors des brouillons s'ils sont affichés. */
+function moveSelected() {
+  const sets = [...selected].map((index) => getSets()[index]).filter(Boolean);
+  quitSelection();
+  changeDrafts(sets, !areDraftsShown());
 }
 
 async function removeSelected() {

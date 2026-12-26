@@ -1,4 +1,4 @@
-/* Import : morceaux déjà présents */
+/* Import : où ranger, et morceaux déjà présents */
 
 .import-dialog {
   z-index: 76;
@@ -8,8 +8,22 @@
   margin: 4px 0;
 }
 
-.import-replace-all {
-  flex: none;
+.import-contexts,
+.import-all {
+  flex-wrap: wrap;
+}
+
+/* Toujours à portée de main, même avec beaucoup de morceaux */
+.import-actions {
+  position: sticky;
+  /* Descend sur la marge du bas de la fenêtre : rien ne dépasse dessous. */
+  --below: calc(20px + env(safe-area-inset-bottom, 0px));
+
+  bottom: calc(-1 * var(--below));
+  z-index: 6;
+  margin: 8px -14px calc(-1 * var(--below));
+  padding: 10px 14px var(--below);
+  background: var(--bg);
 }
 
 .import-conflict {

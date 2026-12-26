@@ -9,7 +9,7 @@ const received = {};
 /** Ma collection, sans les morceaux à apprendre. */
 export const getOwnCatalog = () => ({
   tunes: getTunes().filter(({ learn: isToLearn }) => !isToLearn),
-  sets: getSets(),
+  sets: getSets().filter(({ draft }) => !draft),
 });
 
 /** Rend `[{ userId, pseudo, catalog }]` ; `catalog` vaut `null` si elle n'est pas visible. */

@@ -1,6 +1,7 @@
 /** Onglets Suites et Nouvelle suite : éditeur, filtres et liste. */
-import { countSets, getActiveTab, showScreen, stopPlayback } from "../../bridges/common.js";
+import { getActiveTab, getSets, showScreen, stopPlayback } from "../../bridges/common.js";
 import { getDraft, isEditingSet } from "./draft.js";
+import { areDraftsShown, fillDraftsButton, isInView, showDrafts } from "./drafts.js";
 import { createEditor } from "./editor.js";
 import { fillFilters } from "./filter-panel.js";
 import { fillImport } from "./import-panel.js";
@@ -13,9 +14,12 @@ let isCreating = false;
 
 export function drawSets() {
   const { content, refs } = render("screen");
+  // Une suite qu'on commence ira avec les autres, pas dans les brouillons.
+  if (isStartingSet()) showDrafts(false);
+  fillDraftsButton(refs.drafts);
   fillEditor(refs);
   fillFilters(refs);
-  const count = countSets();
+  const count = getSets().filter(isInView).length;
   refs.count.textContent = `${count} suite${count > 1 ? "s" : ""}`;
   fillSelectButton(refs.select);
   fillImport(refs);
@@ -23,6 +27,9 @@ export function drawSets() {
   showScreen(content);
   drawList();
 }
+
+const isStartingSet = () =>
+  getActiveTab() === "newset" || (getDraft().ids.length > 0 && !isEditingSet());
 
 /**
  * Nouvelle suite : l'éditeur, en haut, reste ouvert tant qu'elle est commencée. Une suite modifiée a
@@ -39,6 +46,7 @@ function fillEditor({ create, editor }) {
     getActiveTab() === "newset" || isCreating || isEditingSet() || getDraft().ids.length > 0;
   if (!isOpen) {
     editor.remove();
+    if (areDraftsShown()) create.remove();
     create.addEventListener("click", () => {
       isCreating = true;
       drawSets();
