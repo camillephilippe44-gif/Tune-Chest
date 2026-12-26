@@ -1,0 +1,30 @@
+/* Accolades A, A′, B… */
+.part-label-mark {
+  cursor: pointer;
+}
+.part-label-mark path {
+  fill: none;
+  stroke: var(--ac);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.part-label-mark rect,
+.part-label-mark text {
+  stroke: none;
+}
+.part-label-mark rect {
+  fill: var(--ac);
+}
+.part-label-mark .touch-area {
+  fill: transparent;
+}
+.part-label-mark text {
+  fill: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.part-label-mark text.is-long {
+  font-size: 10px;
+}

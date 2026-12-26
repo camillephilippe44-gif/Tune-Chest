@@ -1,9 +1,14 @@
 /**
- * Lignes d'une partition. L'écran montre 4 mesures par ligne, ou tout sur une seule ligne, sans
- * changer le texte de la personne. Aucun accès à l'écran.
+ * Lignes d'une partition. L'écran montre 4 mesures par ligne, chaque partie sur une nouvelle ligne,
+ * ou tout sur une seule ligne, sans changer le texte de la personne. Aucun accès à l'écran.
  */
+import { listLineStarts } from "./parts.js";
+
 const FIELD_OR_COMMENT = /^\s*([A-Za-z]:|%)/;
 const KEY_FIELD = /^K:/;
+const PART_LINE = /^P:/;
+const SEVERAL_VOICES = /^V:/m;
+const LYRICS = /^w:/m;
 const BARS_PER_LINE = 4;
 
 const isFieldLine = (line) => FIELD_OR_COMMENT.test(line);
@@ -17,14 +22,34 @@ export const getMusic = (abc) =>
     .join(" ");
 export const hasNotes = (abc) => /[A-Ga-gzx]/.test(getMusic(abc).replace(/"[^"]*"|![^!]*!/g, ""));
 
-/** Tout sur une ligne. Le titre et l'auteur sont cachés ; aucune position ne change. */
-export function joinLines(abc) {
+/**
+ * L'éditeur dessine lui-même le nom des parties (`part-labels.js`) : les lignes `P:` de la musique
+ * deviennent des espaces, de la même longueur.
+ */
+function hidePartLines(abc) {
   const lines = abc.split("\n");
+  const keyLine = lines.findIndex((line) => KEY_FIELD.test(line));
   return lines
     .map((line, index) => {
-      const shown = /^[TRC]:/.test(line) ? `%${line.slice(1)}` : line;
+      const isHidden = index > keyLine && PART_LINE.test(line);
+      const shown = isHidden ? " ".repeat(line.length) : line;
+      const next = lines[index + 1];
+      const isJoined = isHidden ? isMusicLine(next) : isMusicLine(line) && PART_LINE.test(next);
       if (index === lines.length - 1) return shown;
-      return shown + (isMusicLine(line) && isMusicLine(lines[index + 1]) ? " " : "\n");
+      return shown + (isJoined && keyLine >= 0 && index > keyLine ? " " : "\n");
+    })
+    .join("");
+}
+
+/** Tout sur une ligne. Le titre et l'auteur sont cachés ; aucune position ne change. */
+export const joinLines = (abc) => joinMusic(abc).replace(/^[TRC](?=:)/gm, "%");
+
+function joinMusic(abc) {
+  const lines = hidePartLines(abc).split("\n");
+  return lines
+    .map((line, index) => {
+      if (index === lines.length - 1) return line;
+      return line + (isMusicLine(line) && isMusicLine(lines[index + 1]) ? " " : "\n");
     })
     .join("");
 }
@@ -34,6 +59,30 @@ export function joinLines(abc) {
  * retours à la ligne ajoutés ; `toOriginalPosition` s'en sert pour revenir au texte d'origine.
  */
 export function breakLines(abc) {
+  const shown = hidePartLines(abc);
+  // Des paroles suivent leur ligne de notes : elle reste entière.
+  if (LYRICS.test(abc)) return { abc: shown, insertions: [] };
+  if (SEVERAL_VOICES.test(abc)) return breakEveryLine(shown);
+  return breakAt(joinMusic(abc), listLineStarts(abc, BARS_PER_LINE).slice(1));
+}
+
+/** Va à la ligne avant chaque position ; l'espace d'avant laisse sa place au retour à la ligne. */
+function breakAt(abc, positions) {
+  const insertions = [];
+  let text = "";
+  let start = 0;
+  for (const position of positions) {
+    const hasSpace = /[ \n]/.test(abc[position - 1]);
+    text += abc.slice(start, hasSpace ? position - 1 : position);
+    if (!hasSpace) insertions.push(text.length);
+    text += "\n";
+    start = position;
+  }
+  return { abc: text + abc.slice(start), insertions };
+}
+
+/** Plusieurs voix : chaque ligne de musique est coupée toutes les 4 mesures. */
+function breakEveryLine(abc) {
   const lines = abc.split("\n");
   const keyLine = lines.findIndex((line) => KEY_FIELD.test(line));
   if (keyLine < 0) return { abc, insertions: [] };

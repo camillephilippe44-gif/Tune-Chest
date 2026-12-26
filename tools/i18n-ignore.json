@@ -784,5 +784,7 @@
  "🧪 ${deviceCount} appareil${plural} trouvé${plural}, mais Apple a refusé l’envoi : ${reasons || \"raison inconnue\"}${advice}",
  "🧪 Aucun appareil abonné pour ce compte.",
  "🧪 Erreur ${status || \"\"} de la fonction tc-push : ${detail}${advice[status] || \"\"}",
- "🧪 Notification envoyée à ${sent} appareil${sent > 1 ? \"s\" : \"\"} sur ${deviceCount}."
+ "🧪 Notification envoyée à ${sent} appareil${sent > 1 ? \"s\" : \"\"} sur ${deviceCount}.",
+ "${developed.length} partie${s} écrite${s} en entier : ${barCount} mesures ajoutées.",
+ "Tu peux modifier la deuxième fois sans toucher à la première."
 ]

@@ -11,6 +11,9 @@ const ERROR_COLOR = "#c0392b";
 const COPIED_COLOR = "#9b1fb5";
 const EMPTY_BARS = "\nx8|x8|]";
 const PADDING = 6;
+/** Place des accolades A, B… : à gauche de la page, ou au-dessus de la ligne. */
+const PART_LABELS_WIDTH = 46;
+const PART_LABELS_HEIGHT = 24;
 
 const LINE_SCALE = 1.45;
 const LINE_BAR_WIDTH = 120;
@@ -32,9 +35,9 @@ export function drawScore(paper, abc, { isLine, onTouch }) {
     selectTypes: getTabInstrument() ? ["note", "tabNumber"] : ["note"],
     selectionColor: SELECTION_COLOR,
     clickListener: onTouch,
-    paddingtop: PADDING,
+    paddingtop: isLine ? PART_LABELS_HEIGHT : PADDING,
     paddingbottom: PADDING,
-    paddingleft: PADDING,
+    paddingleft: isLine || isEmpty ? PADDING : PART_LABELS_WIDTH,
     paddingright: PADDING,
     ...getTablatureOptions(),
     ...(isLine ? getLineSize(abc) : getPageSize(abc, paper)),

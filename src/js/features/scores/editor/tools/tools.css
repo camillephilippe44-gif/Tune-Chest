@@ -135,6 +135,16 @@
 .tools-panels > [hidden] {
   display: none;
 }
+.wide-tool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  margin: 2px auto 6px;
+  padding: 4px 14px;
+  border-radius: 10px;
+}
 .tool-choices {
   display: flex;
   justify-content: center;

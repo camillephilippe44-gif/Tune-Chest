@@ -37,6 +37,7 @@
 @import "../js/features/free-sheet/window.css";
 @import "../js/features/free-sheet/panels/panels.css";
 @import "../js/features/scores/editor/window.css";
+@import "../js/features/scores/editor/part-labels.css";
 @import "../js/features/scores/editor/tools/tools.css";
 @import "../js/features/scores/editor/tools/instruments.css";
 @import "../js/features/scores/editor/tools/selection.css";

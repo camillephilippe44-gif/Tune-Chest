@@ -6,6 +6,9 @@ const measure = (bar) => bar.reduce((total, { length }) => total + length, 0);
 const TOLERANCE = 1e-4;
 const areClose = (a, b) => isSameLength(a, b) || Math.abs(a - b) < TOLERANCE;
 
+/** Bord d'une partie : double barre, reprise, 1re ou 2e fin. */
+const SECTION_BAR = /\|\||\|\]|:|\[\|/;
+
 /**
  * Rend `null` si le chiffrage est inconnu, sinon les mesures fausses : `[{ number, length, notes }]`.
  * Une levée, la mesure qui la complète et une dernière mesure en cours d'écriture sont acceptées.
@@ -18,16 +21,26 @@ export function findWrongBars({ abc, bars, meter }) {
     length: measure(notes),
     notes,
   }));
-  const [pickup] = measured;
   const isOpen = !/[|\]]$/.test(abc.trimEnd());
-  return measured.filter(({ length, number }) => {
+  const edges = measured.filter(({ number }) => isAtEdge(abc, bars, number - 1));
+  return measured.filter((bar) => {
+    const { length, number } = bar;
     if (areClose(length, expected)) return false;
-    const isShort = length < expected;
-    if (number === 1) return !isShort;
-    if (number < measured.length) return true;
-    const completesPickup = pickup.length < expected && areClose(pickup.length + length, expected);
-    return !completesPickup && !(isShort && isOpen);
+    if (length > expected) return true;
+    if (number === 1 || (isOpen && number === measured.length)) return false;
+    const completes = (other) => other !== bar && areClose(other.length + length, expected);
+    return !(edges.includes(bar) && edges.some(completes));
   });
+}
+
+/** Vrai si une partie, une reprise ou une fin commence ou s'arrête à cette mesure. */
+function isAtEdge(abc, bars, index) {
+  if (index === 0 || index === bars.length - 1) return true;
+  const getGap = (before, after) => abc.slice(before[before.length - 1].end, after[0].start);
+  return (
+    SECTION_BAR.test(getGap(bars[index - 1], bars[index])) ||
+    SECTION_BAR.test(getGap(bars[index], bars[index + 1]))
+  );
 }
 
 const formatCount = (count) => String(Math.round(count * 100) / 100).replace(".", ",");

@@ -1,7 +1,7 @@
 /** Enlever une mesure entière, avec sa barre, et les mesures vides. */
 import { isSectionEnd, joinGaps, readGap, writeGap } from "../abc/bar-lines.js";
+import { getHeadEnd } from "../abc/measures.js";
 import { applyEdits, areInSameBar, findBar, getSelectedIndex, warn } from "../abc/score.js";
-import { getHeadEnd } from "./bars.js";
 
 /** Barres écrites entre deux notes ; une barre suivie de `|:` ou de `[1` n'en fait qu'une. */
 const BAR_LINE =

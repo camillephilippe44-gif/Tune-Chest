@@ -17,6 +17,7 @@ import { watchGestures } from "./gestures/index.js";
 import { centerNote } from "./gestures/line-scroll.js";
 import { removeEmptyBars } from "./operations/delete-bar.js";
 import { createNoteInput } from "./note-input.js";
+import { drawPartLabels } from "./part-labels.js";
 import { createPlayer, showTempo } from "./playback.js";
 import { createSession } from "./session.js";
 import { watchKeyboard } from "./shortcuts/keyboard.js";
@@ -84,6 +85,10 @@ export function openScoreEditor(tuneId, options = null) {
     onDraw() {
       const { abc, notes, selection } = session.score;
       showTempo(refs, abc);
+      drawPartLabels(refs.paper, session.score, {
+        isLine: session.isLine,
+        apply: (operation) => session.apply(operation(session.score)),
+      });
       showCheck(refs.check, session.score, {
         onChoose: goToNote,
         onClean: () => session.apply(removeEmptyBars(session.score)),

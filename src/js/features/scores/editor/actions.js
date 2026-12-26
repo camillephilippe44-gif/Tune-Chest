@@ -8,14 +8,16 @@ import { findWrongBars, summarizeCheck } from "./bar-check.js";
 import { openAbcText } from "./abc-text.js";
 import { warn } from "./abc/score.js";
 import { addAfterSelection, deleteSelection } from "./operations/add.js";
-import { putBarLine, setField, toggleEnding, togglePart } from "./operations/bars.js";
+import { putBarLine, setField, toggleEnding } from "./operations/bars.js";
 import { copySelection, pasteNotes } from "./operations/clipboard.js";
 import { deleteBar } from "./operations/delete-bar.js";
+import { developEndings } from "./operations/develop-endings.js";
 import { toggleGrace } from "./operations/grace.js";
 import { toggleBeam } from "./operations/grouping.js";
 import { setLength, toggleDot, toggleRest, toggleSplit } from "./operations/lengths.js";
 import { toggleMark, toggleRoll, toggleTie } from "./operations/marks.js";
 import { selectAll, selectBar, selectNextBar, selectNextNote } from "./operations/navigation.js";
+import { togglePart } from "./operations/parts.js";
 import { setAccidental } from "./operations/pitch.js";
 import { toggleSlur } from "./operations/slur.js";
 import { toggleTriplet } from "./operations/triplets.js";
@@ -48,6 +50,7 @@ const OPERATIONS = {
   putBarLine,
   toggleEnding: (score, number) => toggleEnding(score, Number(number)),
   togglePart,
+  developEndings,
   selectNextNote: (score, direction) => selectNextNote(score, Number(direction)),
   selectNextBar: (score, direction) => selectNextBar(score, Number(direction)),
   selectBar,
