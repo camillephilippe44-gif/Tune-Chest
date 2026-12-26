@@ -1,0 +1,71 @@
+/* Nouvelle chanson */
+.new-song-title input {
+  margin: 8px 0 0;
+}
+
+.new-song-create {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.new-song-help {
+  margin: 10px 0 0;
+}
+
+/* Choisir les paroles */
+.lyrics-finder {
+  z-index: 91;
+}
+
+.lyrics-finder .sheet {
+  max-width: 640px;
+}
+
+.lyrics-finder-search {
+  flex-wrap: nowrap;
+}
+
+.lyrics-finder-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lyrics-finder-search button {
+  flex: none;
+}
+
+.lyrics-version-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+}
+
+/* Repliée : les premières lignes, pour reconnaître la version */
+.lyrics-version-text {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 4px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.lyrics-version.is-open .lyrics-version-text {
+  display: block;
+}
+
+.lyrics-version-choose {
+  width: 100%;
+  margin: 10px 0 0;
+}

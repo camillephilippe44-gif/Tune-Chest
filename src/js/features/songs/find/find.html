@@ -1,0 +1,64 @@
+<!-- Nouvelle chanson et paroles trouvées sur internet. notr : texte jamais traduit. -->
+<template id="new-song">
+  <form class="card" data-ref="form">
+    <label class="song-field new-song-title">
+      <b>Titre de la chanson</b>
+      <input
+        type="text"
+        autocomplete="off"
+        enterkeyhint="done"
+        placeholder="ex. Raglan Road"
+        data-ref="title"
+      />
+    </label>
+    <button class="p new-song-create">＋ Créer et chercher les paroles</button>
+    <p class="mut new-song-help">
+      La chanson est créée tout de suite. Tu choisis ensuite ses paroles parmi celles trouvées sur
+      internet, ou tu les écris toi-même.
+    </p>
+  </form>
+</template>
+
+<template id="lyrics-finder">
+  <div class="overlay sheet-backdrop lyrics-finder" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>
+          <span>Paroles :</span>
+          &#32;
+          <span class="notr" translate="no" data-ref="title"></span>
+        </b>
+        <button data-ref="close">Plus tard</button>
+      </div>
+      <form class="row lyrics-finder-search" data-ref="form">
+        <input
+          type="search"
+          autocomplete="off"
+          enterkeyhint="search"
+          aria-label="Titre à chercher"
+          data-ref="search"
+        />
+        <button class="p" aria-label="Chercher" title="Chercher">🔍</button>
+      </form>
+      <p class="mut" role="status" data-ref="status"></p>
+      <div data-ref="versions"></div>
+      <div class="row">
+        <a class="btn alt" target="_blank" rel="noopener" data-ref="web">
+          🌐 Chercher sur internet
+        </a>
+        <button data-ref="write">✏️ Les écrire ou les coller</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="lyrics-version">
+  <div class="card lyrics-version" data-ref="card">
+    <button class="lyrics-version-summary" aria-expanded="false" data-ref="summary">
+      <b class="notr" translate="no" data-ref="artists"></b>
+      <span class="mut notr" translate="no" data-ref="title"></span>
+      <span class="lyrics-version-text notr" translate="no" data-ref="text"></span>
+    </button>
+    <button class="p lyrics-version-choose" data-ref="choose">✓ Choisir ces paroles</button>
+  </div>
+</template>

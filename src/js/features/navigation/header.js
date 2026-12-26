@@ -1,19 +1,27 @@
 /** Haut de l'écran : espace affiché sous le nom de l'appli, Communauté, sous-onglets et titre. */
 import { createIcon } from "../../shared/icons/icons.js";
 import { translate } from "../../bridges/common.js";
-import { hasSeveralSpaces, SPACES } from "./access.js";
+import { hasSeveralSpaces, SESSION, SPACES } from "./access.js";
 import { getShownSpace, state } from "./state.js";
-import { findSubTabs, findTitle, findTitleLink, getMarkedTab, listSubTabs } from "./tabs.js";
+import {
+  findSubTabs,
+  findTitle,
+  findTitleLink,
+  getMarkedTab,
+  listSubTabs,
+  SESSIONS_TAB,
+} from "./tabs.js";
 import { addCount, render } from "./templates.js";
 
 const getSubTabs = () => document.getElementById("vseg");
 const getSpaceName = () => document.getElementById("spl");
 const getTitle = () => document.getElementById("vt");
+const getSessionsButton = () => document.getElementById("agb");
 const getCommunityButton = () => document.getElementById("imb");
 
 let hasMessages = false;
 
-export function mountHeader({ onSubTab, onAppName, onCommunity, onTitleLink }) {
+export function mountHeader({ onSubTab, onAppName, onSessions, onCommunity, onTitleLink }) {
   getSubTabs().addEventListener("click", ({ target }) => {
     const button = target.closest("[data-sg]");
     if (button) onSubTab(button.dataset.sg);
@@ -21,6 +29,7 @@ export function mountHeader({ onSubTab, onAppName, onCommunity, onTitleLink }) {
   getSpaceName().parentElement.addEventListener("click", ({ target }) => {
     if (!target.closest("button")) onAppName();
   });
+  getSessionsButton().addEventListener("click", onSessions);
   getCommunityButton().addEventListener("click", () => onCommunity(hasMessages));
   getTitle().addEventListener("click", ({ target }) => {
     const link = target.closest("[data-title-link]");
@@ -31,12 +40,21 @@ export function mountHeader({ onSubTab, onAppName, onCommunity, onTitleLink }) {
 export function drawHeader(counts) {
   drawSpaceName();
   const group = findSubTabs(state.tab, getShownSpace());
-  drawCommunityButton(counts.inb, group === "comm");
+  const isSessions = getMarkedTab(state.tab) === SESSIONS_TAB;
+  drawSessionsButton(isSessions);
+  drawCommunityButton(counts.inb, group === "comm" && !isSessions);
   getSubTabs().replaceChildren(...(group ? [createSubTabs(group, counts)] : []));
   drawTitle(counts);
   // « À apprendre » : son titre passe au-dessus de ses onglets.
   if (group === "learn") getTitle().after(getSubTabs());
   else getTitle().before(getSubTabs());
+}
+
+/** Raccourci vers « Sessions / concerts », dans l'espace Session seulement. */
+function drawSessionsButton(isSelected) {
+  const button = getSessionsButton();
+  button.hidden = getShownSpace() !== SESSION;
+  button.classList.toggle("on", isSelected);
 }
 
 /** Des personnes d'ordinaire ; une bulle et un nombre rouge quand un message attend. */

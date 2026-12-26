@@ -44,7 +44,10 @@ function readFormatting(json) {
 
 export function writeLyrics(song, { text, formats, alignments }) {
   if (text) song.ltx = text;
-  else delete song.ltx;
+  else {
+    delete song.ltx;
+    delete song.lweb;
+  }
   const ranges = listRanges(formats, 0, formats.length)
     .filter(({ format }) => format)
     .map(({ start, end, format }) => [start, end - start, JSON.parse(format)]);

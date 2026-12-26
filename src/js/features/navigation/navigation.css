@@ -228,6 +228,7 @@ h1 > span {
 }
 
 /* Communauté : bulle et nombre rouge quand un message attend */
+#agb.on,
 #imb.on {
   color: var(--act);
 }

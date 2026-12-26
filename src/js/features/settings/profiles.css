@@ -202,3 +202,10 @@
   width: 100%;
   margin: 14px 0 8px;
 }
+
+/* Téléphone : la photo ou l'icône suffit, pour laisser sa place au nom de l'appli */
+@media (max-width: 420px) {
+  .profile-button-name {
+    display: none;
+  }
+}

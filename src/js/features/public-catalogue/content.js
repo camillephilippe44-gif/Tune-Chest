@@ -31,9 +31,12 @@ export function buildPublicCatalogue(catalogue, tools) {
         kb: set.kb || undefined,
       })),
     ctx,
-    songs: songs.filter((song) => song.pub).map(tools.packSong),
+    songs: songs.filter((song) => song.pub).map((song) => tools.packSong(hideWebLyrics(song))),
   };
 }
+
+/** Des paroles trouvées sur internet (`lweb`) restent chez la personne : elles ne sont pas publiées. */
+const hideWebLyrics = (song) => (song.lweb ? { ...song, ltx: undefined, lfm: undefined } : song);
 
 function describeTune(tune, { getGrid, getOtherGrids }) {
   return {

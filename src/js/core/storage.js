@@ -39,7 +39,6 @@ export const TC_KEYS = {
   tc_fresh: "(sessionStorage) dernier rechargement parce que la page n’était pas à jour (date)",
   tc_stgo: "rubrique ouverte dans les réglages",
   tc_instx: "bandeau « installer l’appli » fermé (date)",
-  tc_comt: "onglet choisi dans Communauté",
   tc_pairs: "« Souvent enchaîné avec » déplié",
   tc_plat: "plateforme d’écoute préférée",
   tc_tab: "tablature affichée sous les partitions",

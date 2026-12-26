@@ -133,7 +133,11 @@ def main():
         try:
             page.evaluate("()=>{ReelMate.app.activeTab='songs';ReelMate.app.showCurrentScreen()}"); page.wait_for_timeout(300)
             page.click(".songs-new"); page.wait_for_timeout(300)
-            page.fill('.song-info [data-field="title"]', "Chanson du test"); page.click(".song-info [data-ref=done]"); page.wait_for_timeout(300)
+            paroles = [{"trackName": "Chanson du test", "artistName": "Essai", "plainLyrics": "La la la, premier vers\n" * 10}]
+            page.route("https://lrclib.net/**", lambda route: route.fulfill(json=paroles, headers={"Access-Control-Allow-Origin": "*"}))
+            page.fill(".new-song-title input", "Chanson du test"); page.click(".new-song-create")
+            page.click(".lyrics-version-choose", timeout=8000); page.wait_for_selector("#sgfs", timeout=5000)
+            page.evaluate("()=>document.getElementById('sgfs').remove()")
             r = page.evaluate("()=>{const g=ReelMate.getCatalogue().songs.find(x=>x.title==='Chanson du test');if(!g)return 'absente';g.ltx='[D]Paroles [G]du test';ReelMate.saveCatalogue();ReelMate.app.openSongView(g);const ok=!!document.querySelector('#sgfs .lyrics-word');document.getElementById('sgfs')?.remove();return JSON.stringify([ok,[...document.querySelectorAll('#v .tct')].some(e=>e.textContent===g.title)])}")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true]': err.append(f"[gestes chansons] attendu une chanson créée, listée et affichée en grand ; obtenu {r}")

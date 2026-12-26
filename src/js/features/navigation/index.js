@@ -11,7 +11,7 @@ import { closeMenu, isMenuOpen, mountMenu, toggleMenu } from "./menu.js";
 import { showCurrentScreen } from "./screens.js";
 import { scrollToTop } from "./scroll.js";
 import { getLastTab, getShownSpace, setSpace, state } from "./state.js";
-import { findTabName, listSubTabs } from "./tabs.js";
+import { findTabName, listSubTabs, SESSIONS_TAB } from "./tabs.js";
 
 /** Change d'onglet, et repart du haut de l'écran. */
 function goTo(tab) {
@@ -42,17 +42,14 @@ function useBar(id) {
   else goTo(id === "tools" ? listSubTabs("tools", getShownSpace())[0][0] : id);
 }
 
-/** Rouvre la Communauté sur son dernier onglet. */
-function openCommunity() {
-  const { lastCommunityTab } = state;
-  const tabs = listSubTabs("comm", getShownSpace()).map(([tab]) => tab);
-  goTo(tabs.includes(lastCommunityTab) ? lastCommunityTab : tabs[0]);
-}
+/** Les messages et les sessions ont chacun leur accès : la Communauté s'ouvre sur les musiciens. */
+const openCommunity = () => goTo(listSubTabs("comm", getShownSpace())[0][0]);
 
 mountBottomBar(useBar);
 mountMenu({ onToggle: openMenu, onTab: goTo, onSpace: goToSpace });
 mountHeader({
   onAppName: () => openMenu(true),
+  onSessions: () => goTo(SESSIONS_TAB),
   onCommunity: (hasMessages) => (hasMessages ? goTo("inb") : openCommunity()),
   onTitleLink: goTo,
   onSubTab(tab) {

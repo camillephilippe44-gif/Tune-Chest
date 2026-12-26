@@ -4,6 +4,7 @@ import { getSetlists, getSongs } from "../../bridges/common.js";
 import { createCapoControls } from "./chord-controls.js";
 import { openLyricsEditor } from "./editor/lyrics-editor.js";
 import { addSong, copyDetails, findSong, importSong, packSong, visitSong } from "./library.js";
+import { showNewSong } from "./find/new-song.js";
 import { openLive, rewindLive } from "./live/live.js";
 import { showSongs } from "./screen.js";
 import {
@@ -28,6 +29,7 @@ import { openSongView } from "./view/song-view.js";
 provide({
   // Onglet (js/bridges/screens.js)
   showSongsScreen: showSongs,
+  showNewSongScreen: showNewSong,
 
   // Chansons : Groupe, communauté, sauvegardes, synchro
   findSong,

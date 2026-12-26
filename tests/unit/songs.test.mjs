@@ -1,4 +1,5 @@
 /** Chansons : accords dans le texte, mise en forme, transposition, traits au stylet, taille du texte. */
+import { groupVersions } from "../../src/js/features/songs/find/lyrics-search.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -181,4 +182,23 @@ test("capo : la case choisie ici passe devant celle des infos, qui reste intacte
   assert.equal(song.capo, 2);
   settings.setOwnCapoFret(song, 0);
   assert.equal(settings.getCapo(song), 2);
+});
+
+test("paroles trouvées : une version par texte, le bon titre et la plus chantée d'abord", () => {
+  const sing = (words) => `${words}\n`.repeat(12);
+  const versions = groupVersions(
+    [
+      { trackName: "Autre titre", artistName: "Zoé", plainLyrics: sing("tout autre chose") },
+      { trackName: "La Chanson", artistName: "Ana", plainLyrics: sing("un beau matin") },
+      { trackName: "La chanson", artistName: "Bob", plainLyrics: sing("par un soir d'été") },
+      { trackName: "la chanson", artistName: "Cléo", plainLyrics: sing("Par un soir d'été,") },
+      { trackName: "La chanson", artistName: "Dan", plainLyrics: "trop court" },
+      { trackName: "La chanson", artistName: "Eve", plainLyrics: null },
+    ],
+    "la chanson",
+  );
+  assert.deepEqual(
+    versions.map(({ artists }) => artists),
+    [["Bob", "Cléo"], ["Ana"], ["Zoé"]],
+  );
 });

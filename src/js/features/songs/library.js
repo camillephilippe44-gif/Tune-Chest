@@ -101,6 +101,7 @@ export const packSong = (song) =>
     r: song.r || "",
     ctx: song.ctx || [],
     ltx: song.ltx || "",
+    lweb: song.lweb,
     ...copyDetails(song),
     notes: song.notes || undefined,
   });
@@ -119,6 +120,7 @@ export function importSong(received, { isToLearn = false } = {}) {
   const details = copy({ ...copyDetails(received), notes: received.notes });
   for (const [name, value] of Object.entries(details)) if (value != null) song[name] = value;
   if (received.ltx) song.ltx = received.ltx;
+  if (received.lweb) song.lweb = 1;
   if (isToLearn) song.learn = true;
   return 1;
 }

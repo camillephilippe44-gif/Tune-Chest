@@ -18,6 +18,7 @@ const SCREENS = {
   pbin: () => app.showTrashScreen(),
   // Actions et outils
   add: () => app.showAddScreen(),
+  newsong: () => app.showNewSongScreen(),
   rec: () => app.showRecognitionScreen(),
   inst: () => app.showInstallScreen(),
   help: () => app.showHelpScreen(),

@@ -4,14 +4,12 @@ import {
   getActiveTab,
   getSongs,
   normalizeTitle,
+  openTab,
   refreshNavigation,
-  saveData,
   showScreen,
 } from "../../bridges/common.js";
 import { listBandsWithSongs } from "../../bridges/songs.js";
-import { createSong } from "./library.js";
 import { createSongCard } from "./song-card.js";
-import { openSongInfo } from "./song-info.js";
 import { render } from "./templates.js";
 
 const LEARNING_TAB = "learnsongs";
@@ -32,12 +30,7 @@ export function showSongs() {
     searchText = refs.search.value;
     drawList(refs.list);
   });
-  refs.create?.addEventListener("click", () => {
-    const song = createSong("Nouvelle chanson");
-    getSongs().push(song);
-    saveData();
-    openSongInfo(song, { isNew: true });
-  });
+  refs.create?.addEventListener("click", () => openTab("newsong"));
   drawList(refs.list);
   showScreen(content);
 }

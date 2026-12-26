@@ -48,6 +48,7 @@
 @import "../js/features/scores/editor/gestures/gestures.css";
 @import "../js/features/scores/full-score/window.css";
 @import "../js/features/songs/songs.css";
+@import "../js/features/songs/find/find.css";
 @import "../js/features/songs/lyrics.css";
 @import "../js/features/songs/editor/lyrics-editor.css";
 @import "../js/features/songs/editor/format-bar.css";

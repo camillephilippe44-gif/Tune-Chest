@@ -14,6 +14,8 @@ import { render } from "./templates.js";
 const HIDDEN_PAGE_HELP =
   "Ta page n’est pas visible pour l’instant : coche " +
   "« Rendre mon catalogue visible par les autres musiciens » dans ⚙️ Réglages → Compte.";
+const WEB_LYRICS_HELP =
+  "Ses paroles viennent d’internet : elles restent chez toi, ta page montre la chanson sans elles.";
 const PRIVATE_HELP = "De base, une chanson n’est visible que par toi.";
 
 export function openShareDialog(song) {
@@ -43,7 +45,8 @@ export function openShareDialog(song) {
 
 function bindPublication({ isPublic, publicHelp }, song) {
   const showHelp = () => {
-    publicHelp.textContent = song.pub && !isCataloguePublic() ? HIDDEN_PAGE_HELP : PRIVATE_HELP;
+    const publicText = song.lweb ? WEB_LYRICS_HELP : PRIVATE_HELP;
+    publicHelp.textContent = song.pub && !isCataloguePublic() ? HIDDEN_PAGE_HELP : publicText;
   };
   isPublic.checked = Boolean(song.pub);
   showHelp();

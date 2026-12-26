@@ -165,3 +165,15 @@ test("corrections : seule une partition vraiment modifiée compte, et seulement 
   assert.equal(isCorrected({ ...tune, abc: "X:1\nK:G\nGAB|" }), false);
   assert.equal(isCorrected({ abc: tune.abc, cor: 1 }), false);
 });
+
+test("chanson publique : les paroles trouvées sur internet n'y sont pas", () => {
+  const songs = [
+    { title: "Écrite", ltx: "à moi", pub: 1 },
+    { title: "Trouvée", ltx: "d'ailleurs", lweb: 1, pub: 1 },
+  ];
+  const { songs: shown } = buildPublicCatalogue({ tunes: [], songs }, { packSong: (song) => song });
+  assert.deepEqual(
+    shown.map(({ ltx }) => ltx),
+    ["à moi", undefined],
+  );
+});

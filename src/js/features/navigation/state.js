@@ -31,16 +31,9 @@ const lastTabs = readLastTabs();
 export const state = {
   tab: "cat",
   space: read("tc_space") || SESSION,
-  /** Dernier onglet ouvert dans la Communauté. */
-  lastCommunityTab: read("tc_comt") || "mus",
 };
 
 export const getLastTab = (space) => lastTabs[space] || FIRST_TABS[space];
-
-export function rememberCommunityTab(tab) {
-  state.lastCommunityTab = tab;
-  write("tc_comt", tab);
-}
 
 export function setSpace(space) {
   state.space = space;

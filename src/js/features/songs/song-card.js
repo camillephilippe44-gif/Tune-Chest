@@ -2,7 +2,7 @@
 import { setCssVariables } from "../../shared/dom.js";
 import { confirmAction, notify, saveData, toast } from "../../bridges/common.js";
 import { moveToBandTrash, openActionSheet, openSongGrid } from "../../bridges/songs.js";
-import { openLyricsEditor } from "./editor/lyrics-editor.js";
+import { openLyricsFinder } from "./find/lyrics-finder.js";
 import { copyToOwnSongs, deleteSong, describeSong, findBand, isOwnSong } from "./library.js";
 import { openPrintDialog } from "./print/print-dialog.js";
 import { editSongScore, hasScore } from "./score/song-score.js";
@@ -51,7 +51,7 @@ export function createSongButtons(song, onChange) {
   refs.grid.classList.toggle("is-filled", hasGrid(song));
   refs.lyrics.addEventListener("click", () => {
     if (song.ltx) openSongView(song, { part: LYRICS, onChange });
-    else openLyricsEditor(song, onChange);
+    else findLyrics(song, onChange);
   });
   refs.grid.addEventListener("click", () => {
     if (hasGrid(song)) openSongView(song, { part: GRID, onChange });
@@ -59,6 +59,13 @@ export function createSongButtons(song, onChange) {
   });
   return content;
 }
+
+/** Cherche des paroles, puis montre celles qu'on a choisies. */
+const findLyrics = (song, onChange) =>
+  openLyricsFinder(song, {
+    onChosen: () => openSongView(song, { part: LYRICS, onChange }),
+    onChange,
+  });
 
 function openMenu(song, onChange) {
   const band = findBand(song);
@@ -86,6 +93,11 @@ function openMenu(song, onChange) {
       label: "✏️ Infos",
       detail: "Titre, artiste, tonalité, capo, liens, notes",
       action: () => openSongInfo(song),
+    },
+    {
+      label: song.ltx ? "🔍 Chercher d’autres paroles" : "🔍 Chercher les paroles",
+      detail: "Sur internet, avec le choix entre plusieurs versions",
+      action: () => findLyrics(song, onChange),
     },
     {
       label: hasScore(song) ? "🎼 Partition" : "🎼 Ajouter une partition",

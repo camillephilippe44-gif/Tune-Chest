@@ -41,6 +41,7 @@ const ADD = [
   ["add", "🔍 Morceau"],
   ["rec", "🎙 Reconnaître"],
   ["newset", "📑 Suite"],
+  ["newsong", "📝 Chanson"],
 ];
 const BAND = [
   ["bda", "📅 Agenda"],
@@ -58,6 +59,8 @@ const TEACHING = [
   ["crq", "❓ Questions"],
 ];
 
+/** Sessions et concerts : aussi ouverts par leur icône, en haut de l'écran (header.js). */
+export const SESSIONS_TAB = "agd";
 /** Réservés aux testeurs. */
 export const TESTER_TABS = ["kelly", "live"];
 /** Propres à l'espace Session. */
