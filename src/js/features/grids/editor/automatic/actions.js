@@ -4,37 +4,27 @@ import { proposeGrid, proposeOtherGrid, rememberRefusedGrid } from "../../harmon
 import { setRepeats } from "../../model/blocks.js";
 import { selectBar } from "../../model/selection.js";
 import {
+  AUTOMATIC,
   AUTOMATIC_SOURCE,
+  getOrigin,
   getSignature,
   isFilled,
   listGrids,
+  RETOUCHED,
   setGrids,
 } from "../../model/tune-grids.js";
-import { GRID, openTab, preferences } from "../preferences.js";
-import { isWaiting } from "./form.js";
 import { replaceBars } from "./replace-bars.js";
-import { listChosenColors, RICH } from "./styles.js";
+
+/** Proposition pas encore gardée : une autre peut la remplacer. */
+const isWaiting = (grid) => [AUTOMATIC, RETOUCHED].includes(getOrigin(grid)) && !grid.ok;
 
 /** Rend les actions à ajouter à l'éditeur. */
 export function mountAutomaticActions(editor, editorWindow) {
   const { tune, grid, selection } = editor;
-  const openForm = (form) => () => {
-    openTab(GRID);
-    preferences.isHandwriting = false;
-    editor.form = form;
-    editor.redraw();
-  };
-  return {
-    openAutomatic: openForm("automatic"),
-    openRegeneration: openForm("regenerate"),
-    propose,
-    regenerate,
-    refuseProposal,
-  };
+  return { propose, regenerate, refuseProposal };
 
-  /** `style` : voir styles.js. */
-  function propose(style) {
-    const proposal = createProposal(tune, style);
+  function propose() {
+    const proposal = createProposal(tune);
     if (!proposal) return;
     if (isFilled(grid) && !isWaiting(grid)) {
       editorWindow.addVersion(proposal);
@@ -57,12 +47,13 @@ export function mountAutomaticActions(editor, editorWindow) {
     toast("✨ Grille proposée", detail);
   }
 
-  function regenerate(options) {
+  /** Change seulement les mesures choisies. */
+  function regenerate() {
     if (!tune.abc) {
       notify("Pas de partition : impossible de proposer des accords.");
       return;
     }
-    const proposal = proposeOtherGrid(tune, { ...options, avoided: grid });
+    const proposal = proposeOtherGrid(tune, grid);
     if (!proposal) {
       notify("Impossible d’analyser cette partition.");
       return;
@@ -89,16 +80,12 @@ export function mountAutomaticActions(editor, editorWindow) {
   }
 }
 
-function createProposal(tune, style) {
+function createProposal(tune) {
   if (!tune.abc) {
     notify("Pas de partition : impossible de proposer une grille.");
     return null;
   }
-  const proposal = proposeGrid(tune, {
-    isRich: style.b === RICH,
-    colors: listChosenColors(style),
-    isAnticipated: style.d,
-  });
+  const proposal = proposeGrid(tune);
   if (!proposal) {
     notify("Impossible d’analyser cette partition.");
     return null;

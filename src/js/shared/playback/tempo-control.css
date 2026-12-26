@@ -1,0 +1,42 @@
+/* Curseur du tempo d'un rythme. */
+.tempo-control {
+  display: grid;
+  flex: 1 1 170px;
+  grid-template-columns: auto 3ch minmax(60px, 1fr);
+  align-items: center;
+  column-gap: 5px;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-m);
+}
+.tempo-control b {
+  text-align: right;
+}
+.tempo-control input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.tempo-control small {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: var(--mut);
+  font-size: var(--fs-s);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tempo-note {
+  width: 12px;
+  height: 17px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+.tempo-note.is-half ellipse {
+  fill: none;
+  stroke-width: 1.8;
+}
+.tempo-note:not(.is-dotted) circle {
+  display: none;
+}

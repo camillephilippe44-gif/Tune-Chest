@@ -22,7 +22,7 @@ export function mountBarTools(container, editor) {
     paste,
     clear,
     remove,
-    propose: editor.openRegeneration,
+    propose: editor.regenerate,
   };
   return () => {
     const isOpen = preferences.areBarToolsOpen || selection.range || selection.isExtending;

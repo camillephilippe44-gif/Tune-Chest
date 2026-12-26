@@ -22,7 +22,7 @@ export function createEditor({ tune, grid, index }, { onRedraw, onRecord, onAdva
     selection,
     /** La sélection suit la lecture, tant que la personne ne choisit pas elle-même une mesure. */
     isFollowing: true,
-    /** Formulaire ouvert dans un onglet : `automatic`, `regenerate`, `score`, `partNames`, ou rien. */
+    /** Formulaire ouvert dans un onglet : `score`, `partNames`, ou rien. */
     form: null,
     redraw: onRedraw,
     /** Relevés à l'ouverture : les boutons ne changent pas de place pendant le travail. */

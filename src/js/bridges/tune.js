@@ -10,6 +10,7 @@ import {
   followPlayback as follow,
   getFollower,
   play,
+  setPlaybackSpeed,
   stopPlayback,
 } from "../shared/playback/player.js";
 import { prepareTiming } from "../shared/score-view/abcjs-timing.js";
@@ -19,10 +20,7 @@ export { rankRhythm } from "../core/rhythms.js";
 export { normalizeKey } from "../core/tunes/read-tunes.js";
 export { matchesQuery } from "../core/tunes/titles.js";
 export { createCountInButton as getCountInButton } from "../shared/playback/buttons.js";
-export {
-  getTempo as getBeatsPerMinute,
-  setTempo as applyTempo,
-} from "../shared/playback/settings.js";
+export { createTempoControl } from "../shared/playback/rhythm-tempo.js";
 export { findTouchedTime } from "../shared/playback/touched-note.js";
 
 // Partition
@@ -95,11 +93,11 @@ export const playWithCursor = (abc, visual) => play({ scores: [abc], visual });
 // Entraînement
 export const isTraining = (tune) => app.training.isOpen(tune);
 export const toggleTraining = (tune) => app.training.toggle(tune);
-/** `getTempo` rend le tempo choisi pour le morceau. */
-export const createTrainingPanel = (tune, getTempo) => app.training.createPanel(tune, getTempo);
-/** Joue `loops` fois ; `hasCursor` : montre la note jouée sur la partition ouverte. */
-export const playLoops = (abc, loops, { hasCursor = false } = {}) =>
-  play({ scores: [abc], visual: hasCursor ? openScore : null, repeats: loops });
+export const createTrainingPanel = (tune) => app.training.createPanel(tune);
+/** Joue `loops` fois ; `hasCursor` : montre la note jouée ; `speed` : en pour cent du tempo. */
+export const playLoops = (abc, loops, { hasCursor = false, speed = 100 } = {}) =>
+  play({ scores: [abc], visual: hasCursor ? openScore : null, repeats: loops, speed });
+export { setPlaybackSpeed };
 /** `onLoop(tour)` au début de chaque tour après le premier ; `onStop()` quand la lecture s'arrête. */
 export function followPlayback({ onLoop = () => {}, onStop }) {
   const previousListener = getFollower();

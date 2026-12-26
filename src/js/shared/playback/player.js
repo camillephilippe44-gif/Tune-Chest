@@ -1,13 +1,16 @@
-/** Lecteur : joue des partitions et leurs accords, avec un tempo que l'on peut changer en cours. */
+/** Lecteur : joue des partitions et leurs accords, au tempo de leur rythme, réglable en cours. */
+import { getMeter, getPickup } from "../music/score-bars.js";
 import { renderAbc } from "../score-view/draw.js";
 import { readSettingText } from "../storage.js";
 import { showNotice } from "../toast/toast.js";
 import { clearCursor, showCursor } from "./cursor.js";
 import { arrangeEvents, createCountIn } from "./events.js";
 import { markPlayingButton, resetButtons } from "./play-button.js";
-import { getCountIn, getTempo, isMelodyMuted } from "./settings.js";
+import { createSpeedReader } from "./rhythm-tempo.js";
+import { getCountIn, isMelodyMuted } from "./settings.js";
 import { closeSoundGraph, createSoundGraph, resumeQuietly } from "./sound-graph.js";
 import { createSwing } from "./swing.js";
+import { createTimeline } from "./timeline.js";
 import { pauseSilentAudio, unlockSound } from "./unlock-sound.js";
 import { playChord, playClick, playNote } from "./voices.js";
 
@@ -30,6 +33,8 @@ let current = null;
 let timer = null;
 let follower = null;
 let starts = [];
+/** Vitesse voulue, en pour cent du tempo du rythme. */
+let percent = 100;
 
 export const isPlaying = () => Boolean(current);
 /** `follow(moment)` reçoit le temps écoulé, en rondes ; un nombre négatif à l'arrêt. */
@@ -43,7 +48,9 @@ export const getScoreStarts = () => starts;
 /**
  * `scores` : partitions ABC, jouées à la suite ; `visual` : dessin à suivre ; `start` : départ, en
  * rondes ; `chords` : accords `[{ s: moment, d: durée, c: [[hauteur, volume]] }]` joués à la place de
- * ceux écrits ; `chordsByScore` : la même chose pour chaque partition ; `repeats` : nombre de tours.
+ * ceux écrits ; `chordsByScore` : la même chose pour chaque partition ; `repeats` : nombre de tours ;
+ * `pause` : silence entre deux partitions, en rondes (sans lui, elles s'enchaînent en mesure) ;
+ * `speed` : vitesse, en pour cent du tempo du rythme.
  */
 export function play({
   scores,
@@ -52,8 +59,11 @@ export function play({
   chords = null,
   chordsByScore = null,
   repeats = 1,
+  pause = null,
+  speed = 100,
 }) {
   stopPlayback();
+  percent = speed;
   markPlayingButton();
   unlockSound();
   try {
@@ -62,9 +72,11 @@ export function play({
       scores: scores.map((abc, index) => prepareScore(abc, hasOwnChords, chordsByScore?.[index])),
       chords: (chords || []).map(readChord),
       repeats,
+      pause,
     });
     starts = arrangement.starts;
-    startPlayback({ ...arrangement, visual, start, hasOwnChords, firstAbc: scores[0] });
+    const timeline = createScoreTimeline(scores, arrangement);
+    startPlayback({ ...arrangement, timeline, visual, start, hasOwnChords, firstAbc: scores[0] });
   } catch (error) {
     console.error(error);
     showNotice("Lecture audio indisponible sur cet appareil.");
@@ -72,10 +84,24 @@ export function play({
 }
 
 function prepareScore(abc, hasOwnChords, chords) {
-  const { tracks } = renderAbc("*", abc)[0].setUpAudio(hasOwnChords ? { chordsOff: true } : {});
+  const [visual] = renderAbc("*", abc);
+  const { tracks } = visual.setUpAudio(hasOwnChords ? { chordsOff: true } : {});
   const swing = createSwing(abc, readSettingText(SWING) || "auto");
-  return { tracks, swing, chords: chords?.map(readChord) };
+  const { length: barLength } = getMeter(visual);
+  return { tracks, swing, barLength, pickup: getPickup(visual), chords: chords?.map(readChord) };
 }
+
+function createScoreTimeline(scores, { starts: scoreStarts, loopLength }) {
+  const readers = scores.map(createSpeedReader);
+  const getSpeed = (index) => (readers[index]() * percent) / 100;
+  return createTimeline({ starts: scoreStarts, loopLength, getSpeed });
+}
+
+/** Change la vitesse pendant la lecture. */
+export function setPlaybackSpeed(newPercent) {
+  percent = newPercent;
+}
+
 const readChord = ({ s: time, d: duration, c: chord }) => ({ time, duration, chord });
 
 function startPlayback({ events, start, firstAbc, ...arrangement }) {
@@ -105,15 +131,13 @@ function tick() {
   const now = playback.graph.context.currentTime;
   if (!checkClock(playback, now)) return;
   if (now > playback.clock) {
-    playback.position += (now - playback.clock) * getWholesPerSecond();
+    const { timeline, position, clock } = playback;
+    playback.position = timeline.advance(position, now - clock);
     playback.clock = now;
   }
   showPosition(playback);
   if (playback === current) scheduleEvents(playback, now);
 }
-
-/** Tempo en noires par minute → rondes par seconde. */
-const getWholesPerSecond = () => getTempo() / 240;
 
 /** Rend `false` si l'horloge du son est arrêtée. */
 function checkClock(playback, now) {
@@ -143,12 +167,12 @@ function showPosition({ position, start, visual, loopLength }) {
 }
 
 function scheduleEvents(playback, now) {
-  const { events, position, clock, length } = playback;
-  const speed = getWholesPerSecond();
-  const limit = position + (now + AHEAD_SECONDS - clock) * speed;
+  const { events, position, clock, length, timeline } = playback;
+  const limit = timeline.advance(position, now + AHEAD_SECONDS - clock);
   while (playback.next < events.length && events[playback.next].time < limit) {
     const event = events[playback.next++];
-    playEvent(playback, event, clock + (event.time - position) / speed, speed);
+    const speed = timeline.getSpeedAt(event.time);
+    playEvent(playback, event, clock + timeline.measure(position, event.time), speed);
   }
   if (playback.next >= events.length && position >= length) finish(playback);
 }

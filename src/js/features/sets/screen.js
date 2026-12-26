@@ -7,7 +7,6 @@ import { fillImport } from "./import-panel.js";
 import { drawList } from "./list.js";
 import { fillSelectButton } from "./selection.js";
 import { render } from "./templates.js";
-import { bindTempo } from "./tempo.js";
 
 const FOCUS_DELAY = 50;
 let isCreating = false;
@@ -20,7 +19,6 @@ export function drawSets() {
   refs.count.textContent = `${count} suite${count > 1 ? "s" : ""}`;
   fillSelectButton(refs.select);
   fillImport(refs);
-  bindTempo(refs.tempoRange, refs.tempo);
   refs.stop.addEventListener("click", stopPlayback);
   showScreen(content);
   drawList();

@@ -13,7 +13,9 @@
 <template id="score-panel">
   <div class="score clk" data-ref="score"></div>
   <div class="row tctl tplay" data-ref="player">
-    <button class="p tg" data-a="play" data-l="▶ Écouter" data-ref="play">▶ Écouter</button>
+    <button class="p tg" data-a="play" data-l="▶ Jouer" title="Jouer la partition" data-ref="play">
+      ▶ Jouer
+    </button>
     <button
       class="player-full"
       title="Partition en plein écran (l’écran reste allumé)"
@@ -32,12 +34,7 @@
     >
       🎯
     </button>
-    <label class="mut">
-      ♩&#32;
-      <b class="bv" data-ref="tempo"></b>
-      &#32;
-      <input type="range" min="60" max="300" aria-label="Tempo" data-ref="tempoSlider" />
-    </label>
+    <span data-ref="tempo"></span>
   </div>
   <div class="tsx" data-ref="setTraces"></div>
   <div class="trx" data-ref="recordings"></div>

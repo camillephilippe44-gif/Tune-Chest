@@ -10,10 +10,7 @@ const PREFERENCE_WEIGHT = 0.16;
 const FOREIGN_COST = -0.3;
 /** Points en plus pour la tonique ou la dominante, aux endroits où on les attend. */
 const BONUS = { start: 0.3, cadence: 0.55, end: 1, halfCadence: 0.15, beforeCadence: 0.12 };
-const CHANGE_COST = {
-  simple: { atBar: 0.2, insideBar: 0.5 },
-  rich: { atBar: 0.12, insideBar: 0.32 },
-};
+const CHANGE_COST = { atBar: 0.16, insideBar: 0.41 };
 const NOISE = 0.1;
 
 /** Nombre d'accords possibles par mesure. */
@@ -25,9 +22,9 @@ export function countSlots({ num, den }) {
 
 /**
  * `playedBars` : notes de chaque mesure, dans l'ordre joué ; `avoided` : `{ slots, cost, seed }`,
- * accords déjà proposés (avoid.js). Rend `[[{ candidate, notes }]]`, par mesure.
+ * accords déjà proposés (avoid.js). Rend `[[{ candidate }]]`, par mesure.
  */
-export function chooseChords({ playedBars, meter, candidates, partCount, isRich, avoided }) {
+export function chooseChords({ playedBars, meter, candidates, partCount, avoided }) {
   const slotCount = countSlots(meter);
   const slotLength = meter.length / slotCount;
   const random = createRandom(avoided?.seed || 0);
@@ -48,14 +45,14 @@ export function chooseChords({ playedBars, meter, candidates, partCount, isRich,
         const cost = refused?.has(candidate.name) ? avoided.cost : 0;
         return score - cost + (random() - 0.5) * NOISE;
       });
-      return { notes: heard, scores, isBarStart: index === 0 };
+      return { scores, isBarStart: index === 0 };
     }),
   );
-  const path = findBestPath(slots, isRich ? CHANGE_COST.rich : CHANGE_COST.simple);
+  const path = findBestPath(slots, CHANGE_COST);
   return playedBars.map((_, bar) =>
     Array.from({ length: slotCount }, (__, index) => {
       const slot = bar * slotCount + index;
-      return { candidate: candidates[path[slot]], notes: slots[slot].notes };
+      return { candidate: candidates[path[slot]] };
     }),
   );
 }

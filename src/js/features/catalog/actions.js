@@ -89,8 +89,8 @@ function listActions(tune, card) {
     },
     {
       icon: "🎧",
-      label: "Écouter",
-      title: "Écouter ce morceau : YouTube, Spotify, Deezer…",
+      label: "En ligne",
+      title: "Écouter des musiciens jouer ce morceau : YouTube, Spotify, Deezer…",
       count: tune.links?.length,
       isOn: isSectionOpen("links", tune),
       onClick: () => showSection("links", tune),

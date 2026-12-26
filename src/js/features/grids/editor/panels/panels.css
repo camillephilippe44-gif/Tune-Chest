@@ -18,9 +18,6 @@
   margin-top: 6px;
   overflow: auto;
 }
-.panel-content:has(.automatic-form) {
-  max-height: 64vh;
-}
 .panel-content button,
 .panel-content select {
   border-radius: 10px;

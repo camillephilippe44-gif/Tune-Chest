@@ -3,10 +3,9 @@ import { setTextOrRemove } from "../../../shared/dom.js";
 import {
   displayTitle,
   findTune,
-  getTempo,
+  createTempoControl,
   notify,
   saveData,
-  setTempo,
   stopPlayback,
 } from "../../../bridges/common.js";
 import { parseChord } from "../../../bridges/chords.js";
@@ -101,7 +100,6 @@ export function openGridViewer(subject, { version = 0, startsNow = false } = {})
   // Lecture
   const player = createPlayer(refs, {
     start() {
-      setTempo(refs.tempo.value);
       followTime((time) => {
         clearCursor(refs.body);
         if (time < 0) return;
@@ -129,9 +127,7 @@ export function openGridViewer(subject, { version = 0, startsNow = false } = {})
   setTextOrRemove(refs.composer, tune.comp && ` (${tune.comp})`);
   refs.level.replaceWith(createLevelSelect(draw));
   refs.soundButtons.replaceWith(createCountInButton(), createMelodyButton());
-  refs.tempoValue.textContent = getTempo();
-  refs.tempo.value = getTempo();
-  refs.tempo.addEventListener("input", () => setTempo(refs.tempo.value));
+  refs.tempo.replaceWith(createTempoControl(tune.abc));
   mountToggle(
     refs.diagonals,
     () => settings.isDiagonal,

@@ -1,5 +1,5 @@
 /** Écoute de la grille dans l'éditeur, à partir de la mesure choisie. */
-import { getTempo, notify, setTempo, stopPlayback } from "../../../bridges/common.js";
+import { createTempoControl, notify, stopPlayback } from "../../../bridges/common.js";
 import {
   createCountInButton,
   createMelodyButton,
@@ -19,9 +19,7 @@ export function mountPlayer(refs, editor) {
   const isPlaying = () => refs.play.dataset.pl === "1";
 
   refs.soundButtons.replaceWith(createCountInButton(), createMelodyButton());
-  refs.tempoValue.textContent = getTempo();
-  refs.tempo.value = getTempo();
-  refs.tempo.addEventListener("input", () => setTempo(refs.tempo.value));
+  refs.tempo.replaceWith(createTempoControl(tune.abc));
   refs.play.addEventListener("click", toggle);
   refs.restart.addEventListener("click", () => start());
   const showLoop = () => refs.loop.classList.toggle("p", isLooping());
@@ -55,7 +53,6 @@ export function mountPlayer(refs, editor) {
       return;
     }
     stopPlayback();
-    setTempo(refs.tempo.value);
     editor.isFollowing = true;
     followTime((position) => follow?.(position, score));
     playWithChords(tune.abc, listChordEvents(grid, score), time);

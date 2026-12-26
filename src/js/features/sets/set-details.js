@@ -1,16 +1,21 @@
 /** Suite dépliée : écouter, modifier, ranger, partager, et ses morceaux avec leurs transitions. */
-import { confirmAction, getSets, notify, toast } from "../../bridges/common.js";
+import {
+  confirmAction,
+  createTempoControls,
+  getSets,
+  notify,
+  toast,
+} from "../../bridges/common.js";
 import { createSetAttachments } from "../../bridges/sets.js";
 import { getCountInButton } from "../../bridges/tune.js";
 import { contextPanel, foldAll } from "./card-state.js";
 import { shareContexts } from "./category.js";
 import { editSet } from "./draft.js";
-import { canBeAccompanied, playSet } from "./playback.js";
+import { canBeAccompanied, listScores, playSet } from "./playback.js";
 import { redrawList, saveAndRedraw } from "./redraw.js";
 import { createSetTune } from "./set-tune.js";
 import { shareSet } from "./share.js";
 import { render } from "./templates.js";
-import { bindTempo } from "./tempo.js";
 import { openViewer } from "./viewer.js";
 import { createRepertoireButtons } from "../../shared/repertoires.js";
 
@@ -19,7 +24,7 @@ export function createDetails(set, index, scoreDrawings) {
   refs.play.addEventListener("click", () => playSet(set));
   refs.play.after(getCountInButton());
   fillAccompaniment(refs.chords, set);
-  bindTempo(refs.tempoRange, refs.tempo);
+  refs.tempo.replaceWith(...createTempoControls(listScores(set)));
   refs.grids.addEventListener("click", () => openViewer(index, "grids"));
   refs.edit.addEventListener("click", () => editSet(index));
   refs.share.addEventListener("click", () => shareSet(index));

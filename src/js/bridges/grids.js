@@ -3,24 +3,13 @@ import { app } from "./registry.js";
 import { openTuneCard } from "./catalog.js";
 import { findMeter } from "../shared/music/rhythms.js";
 import { removeWrittenChords } from "../shared/music/written-chords.js";
-import {
-  getActiveTab,
-  getTunes,
-  isAdministrator,
-  redrawTuneList,
-  saveData,
-  toElement,
-} from "./common.js";
+import { getActiveTab, getTunes, redrawTuneList, saveData, toElement } from "./common.js";
 import { ENDLESS } from "../shared/playback/events.js";
 import { followPlayback, play } from "../shared/playback/player.js";
 import { isLooping } from "../shared/playback/settings.js";
 export { countPartsAndBars as countScore } from "../core/tunes/measure-tune.js";
 export { createCountInButton, createMelodyButton } from "../shared/playback/buttons.js";
-export {
-  getTempo as getPlaybackTempo,
-  isLooping,
-  setLooping,
-} from "../shared/playback/settings.js";
+export { isLooping, setLooping } from "../shared/playback/settings.js";
 import { redrawSongScreens } from "./songs.js";
 
 /** Compte l'usage de l'appli (statistiques anonymes de js/features/admin/). */
@@ -43,14 +32,6 @@ export const listModes = () => app.MODES;
 /** Tonalité dans laquelle les favoris des diagrammes sont proposés, ou `null`. */
 export function setDiagramKey(key) {
   app.diagramKey = key && { pc: key.note, sh: key.shift };
-}
-/** Couleurs à l'essai, visibles de l'administrateur seulement. */
-export function canTryNewColors() {
-  try {
-    return isAdministrator();
-  } catch {
-    return false;
-  }
 }
 
 // Lecture

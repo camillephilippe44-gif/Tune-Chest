@@ -1,14 +1,13 @@
 /** Onglet Blind test : un morceau est joué, on le devine, puis on compte les points. */
 import { addOptions, selectValue } from "../../shared/dom.js";
 import {
+  createTempoControl,
   displayTitle,
-  getTempo,
   getTunes,
   isPlaying,
   notify,
   playTunes,
   renderScore,
-  setTempo,
   stopPlayback,
 } from "../../bridges/common.js";
 import { pickMysteryTune } from "./draw.js";
@@ -45,9 +44,6 @@ export function mountBlindTest({ blindRhythm, blindStart, blindRound }, rhythms)
   blindRound.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (button) actions[button.dataset.action]?.(button);
-  });
-  blindRound.addEventListener("input", (event) => {
-    if (event.target.type === "range") setTempo(event.target.value);
   });
   refresh();
 }
@@ -115,8 +111,7 @@ function createRound() {
   refs.symbol.textContent = state.revealed ? "🎼" : "❓";
   refs.replay.textContent = playing ? STOP_LABEL : PLAY_LABEL;
   if (playing) refs.replay.dataset.pl = "1";
-  refs.tempoValue.textContent = getTempo();
-  refs.tempo.value = getTempo();
+  refs.tempo.replaceWith(createTempoControl(state.tune.abc, { isSecret: !state.revealed }));
   if (state.revealed) {
     refs.reveal.remove();
     refs.answer.replaceWith(createAnswer(state.tune));

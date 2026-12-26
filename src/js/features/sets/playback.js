@@ -9,6 +9,8 @@ import { applyEnding } from "./ending.js";
 const CHORD = /"[A-G][^"]*"/;
 /** Pour se rappeler une suite d'une oreille, deux mesures de chaque morceau suffisent. */
 const REMINDER_BARS = 2;
+/** Court silence entre deux débuts, pour les distinguer. */
+export const OPENING_PAUSE = 0.25;
 
 /** Vrai si des accords sont écrits dans la partition. */
 export function hasWrittenChords(abc) {
@@ -65,6 +67,7 @@ export const playReminder = (index) =>
     listPlayable(getSets()[index]).map((tune) =>
       muteChords(tune, takeOpening(tune.abc, REMINDER_BARS)),
     ),
+    { pause: OPENING_PAUSE },
   );
 
 export const playWholeTune = (tune) => playTunes([muteChords(tune, tune.abc)]);

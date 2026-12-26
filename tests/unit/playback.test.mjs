@@ -10,23 +10,39 @@ const note = (start, duration = 0.25) => ({ cmd: "note", start, duration, pitch:
 const createScore = (extra) => ({ tracks: [[note(0), note(0.75)]], swing: straight, ...extra });
 const getTimes = ({ events }) => events.map(({ time }) => time);
 
-test("les morceaux se suivent, séparés par un court silence", () => {
+test("deux débuts sont séparés par un court silence", () => {
   const arrangement = arrangeEvents({
     scores: [createScore(), createScore()],
     chords: [],
     repeats: 1,
+    pause: 0.25,
   });
   assert.deepEqual(arrangement.starts, [0, 1.25]);
   assert.deepEqual(getTimes(arrangement), [0, 0.75, 1.25, 2]);
-  assert.equal(arrangement.length, 2.5);
+  assert.equal(arrangement.length, 2.25);
   assert.equal(arrangement.loopLength, 0);
+});
+
+const arrangePair = (first, second) =>
+  arrangeEvents({ scores: [first, second], chords: [], repeats: 1 });
+
+test("les morceaux d'une suite s'enchaînent sans silence, en mesure", () => {
+  const full = createScore({ barLength: 1 });
+  assert.deepEqual(arrangePair(full, full).starts, [0, 1]);
+  // La levée du suivant prend la place de la fin de la dernière mesure.
+  const withPickup = createScore({ barLength: 1, pickup: 0.125 });
+  assert.deepEqual(arrangePair(full, withPickup).starts, [0, 0.875]);
+  assert.equal(arrangePair(full, withPickup).events[1].duration, 0.125);
+  // Dernière mesure raccourcie de la levée : le suivant, sans levée, attend la barre.
+  const short = createScore({ barLength: 0.875, pickup: 0.125, tracks: [[note(0), note(0.5)]] });
+  assert.deepEqual(arrangePair(short, createScore({ barLength: 0.875 })).starts, [0, 1]);
 });
 
 test("plusieurs tours : tout est rejoué, accords compris", () => {
   const chords = [{ time: 0.5, duration: 0.5, chord: [[48, 0.1]] }];
   const arrangement = arrangeEvents({ scores: [createScore()], chords, repeats: 2 });
-  assert.deepEqual(getTimes(arrangement), [0, 0.5, 0.75, 1.25, 1.75, 2]);
-  assert.equal(arrangement.loopLength, 1.25);
+  assert.deepEqual(getTimes(arrangement), [0, 0.5, 0.75, 1, 1.5, 1.75]);
+  assert.equal(arrangement.loopLength, 1);
 });
 
 test("en boucle, un tour s'enchaîne sans silence", () => {
@@ -46,7 +62,7 @@ test("les accords d'un morceau sont décalés avec lui", () => {
     chords: [],
     repeats: 1,
   });
-  assert.equal(events.find(({ chord }) => chord).time, 1.25);
+  assert.equal(events.find(({ chord }) => chord).time, 1);
 });
 
 test("décompte : quatre temps avant le départ, le premier accentué", () => {

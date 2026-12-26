@@ -1,5 +1,5 @@
 /** Lecture de la partition dans l'éditeur ; sur une seule ligne, la partition suit la musique. */
-import { getTempo, setTempo } from "../../../bridges/common.js";
+import { createTempoControl } from "../../../bridges/common.js";
 import { playFrom, preparePlayback, toPlaybackTime } from "../../../bridges/scores.js";
 import { togglePlayback } from "../../../bridges/tune.js";
 
@@ -8,10 +8,9 @@ const PLAYING = "■";
 const SCROLL_SPEED = 0.14;
 const TOUCH_PAUSE = 1500;
 
-export function setUpTempo({ tempo, tempoText }) {
-  tempo.value = getTempo();
-  tempoText.textContent = getTempo();
-  tempo.addEventListener("input", () => setTempo(tempo.value));
+/** Le curseur est celui du rythme et de la mesure écrits, qui peuvent changer dans l'éditeur. */
+export function showTempo({ tempo }, abc) {
+  tempo.replaceChildren(createTempoControl(abc));
 }
 
 export function createPlayer(session, refs, { say }) {
@@ -25,7 +24,6 @@ export function createPlayer(session, refs, { say }) {
     try {
       togglePlayback(button, PLAYING, () => {
         preparePlayback(visual);
-        setTempo(refs.tempo.value);
         const time =
           isFromSelection && selection ? findTime(visual, selection.start, toPosition) : 0;
         playFrom(abc, visual, time, isLooping);

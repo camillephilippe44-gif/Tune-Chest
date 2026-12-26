@@ -75,7 +75,7 @@ function chooseNewVersion({ tune, grid }, editorWindow) {
       detail: "Une grille proposée d’après la mélodie, à retoucher.",
       action: () => {
         editorWindow.addVersion(createBlankGrid(tune));
-        editorWindow.openAutomatic();
+        editorWindow.propose();
       },
     },
   ]);

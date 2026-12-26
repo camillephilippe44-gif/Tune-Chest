@@ -65,7 +65,7 @@ function createWindow(tune) {
     reopen,
     restart,
     addVersion,
-    openAutomatic,
+    propose,
     save,
     close,
     leave,
@@ -96,8 +96,8 @@ function createWindow(tune) {
     showVersion(index);
   }
 
-  function openAutomatic() {
-    shown.editor.openAutomatic();
+  function propose() {
+    shown.editor.propose();
   }
 
   function addVersion(grid) {

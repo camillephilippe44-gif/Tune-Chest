@@ -3,9 +3,9 @@ import { addOptions, selectValue } from "../../shared/dom.js";
 import {
   addSet,
   countSets,
+  createTempoControls,
   createTuneRow,
   findTune,
-  getTempo,
   getTunes,
   handleTuneRowClick,
   normalizeTitle,
@@ -13,7 +13,6 @@ import {
   openingBars,
   playTunes,
   renderTuneRows,
-  setTempo,
   stopPlayback,
   suggestSetName,
 } from "../../bridges/common.js";
@@ -22,6 +21,8 @@ import { render } from "./templates.js";
 
 const SIZES = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 const STOP_LABEL = "■ Stop";
+/** Court silence entre deux débuts, en rondes. */
+const OPENING_PAUSE = 0.25;
 const tools = { normalizeTitle, random: Math.random };
 
 // Gardés tant que l'appli est ouverte, même si l'on change d'écran.
@@ -46,9 +47,6 @@ export function mountRandomSet(refs, rhythms) {
     tuneIds = tunes.map((tune) => tune.id);
     refresh();
     if (tunes.length < options.size) notify("Pas assez de morceaux pour ce rythme.");
-  });
-  setResult.addEventListener("input", (event) => {
-    if (event.target.type === "range") setTempo(event.target.value);
   });
   setResult.addEventListener("click", (event) => {
     if (handleTuneRowClick(event, refresh)) return;
@@ -120,8 +118,7 @@ function createActions() {
   const { content, refs } = render("set-actions");
   const totalBars = tuneIds.reduce((sum, id) => sum + (findTune(id)?.bars || 0), 0);
   refs.total.textContent = `Total : ${totalBars} mesures`;
-  refs.tempoValue.textContent = getTempo();
-  refs.tempo.value = getTempo();
+  refs.tempo.replaceWith(...createTempoControls(drawnTunes().map(({ abc }) => abc)));
   return content;
 }
 
@@ -149,7 +146,7 @@ const actions = {
       stopPlayback();
       return;
     }
-    playTunes(drawnTunes().map(openingBars));
+    playTunes(drawnTunes().map(openingBars), { pause: OPENING_PAUSE });
     button.textContent = STOP_LABEL;
     button.dataset.pl = "1";
   },

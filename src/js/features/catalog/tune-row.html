@@ -45,20 +45,10 @@
   <div class="card tc" data-ref="card">
     <div class="score" data-ref="score"></div>
     <div class="row tctl tplay" data-ref="player">
-      <button class="p tg" data-tra="play" data-l="▶ Écouter">▶ Écouter</button>
-      <label class="mut">
-        ♩&#32;
-        <b class="bv" data-ref="tempo"></b>
-        &#32;
-        <input
-          type="range"
-          data-tra="bpm"
-          min="60"
-          max="300"
-          aria-label="Tempo"
-          data-ref="tempoSlider"
-        />
-      </label>
+      <button class="p tg" data-tra="play" data-l="▶ Jouer" title="Jouer la partition">
+        ▶ Jouer
+      </button>
+      <span data-ref="tempo"></span>
     </div>
   </div>
 </template>

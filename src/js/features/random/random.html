@@ -105,12 +105,7 @@
     <button data-action="stop">■ Stop</button>
     <button data-action="save">Enregistrer</button>
   </div>
-  <label class="mut">
-    Tempo
-    <b class="bv" data-ref="tempoValue"></b>
-    &#32;
-    <input type="range" data-ref="tempo" min="60" max="300" />
-  </label>
+  <span data-ref="tempo"></span>
 </template>
 
 <template id="blind-round">
@@ -118,12 +113,7 @@
   <div class="row">
     <button class="p tg" data-action="replay" data-ref="replay" data-l="▶ Relancer"></button>
     <button data-action="reveal" data-ref="reveal">👁 Voir la réponse</button>
-    <label class="mut">
-      Tempo
-      <b class="bv" data-ref="tempoValue"></b>
-      &#32;
-      <input type="range" data-ref="tempo" min="60" max="300" />
-    </label>
+    <span data-ref="tempo"></span>
   </div>
   <div data-ref="answer"></div>
   <div class="row">

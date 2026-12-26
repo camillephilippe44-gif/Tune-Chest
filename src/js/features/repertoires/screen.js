@@ -5,11 +5,9 @@ import {
   findTune,
   getData,
   getScreenRoot,
-  getTempo,
   handleTuneRowClick,
   playTunes,
   renderTuneRows,
-  setTempo,
   notify,
   showScreen,
   stopPlayback,
@@ -29,9 +27,6 @@ export function showRepertoires() {
   fillChoices(refs);
   fillSets(refs);
   fillTunes(refs);
-  refs.tempoValue.textContent = getTempo();
-  refs.tempo.value = getTempo();
-  refs.tempo.addEventListener("input", () => setTempo(refs.tempo.value));
   refs.stop.addEventListener("click", stopPlayback);
   showScreen(content);
   const root = getScreenRoot();

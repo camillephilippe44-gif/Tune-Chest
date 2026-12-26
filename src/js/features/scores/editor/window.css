@@ -151,6 +151,10 @@
   gap: 8px;
   margin-top: 4px;
 }
+.transport-speed {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .transport-tempo .play-start {
   flex: none;
   max-width: 52%;
@@ -158,21 +162,6 @@
   font-size: var(--fs-s, 12.5px);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.transport-tempo label {
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-  font-size: var(--fs-m, 13.5px);
-}
-.transport-tempo .bv {
-  min-width: 26px;
-}
-.transport-tempo input {
-  flex: 1 1 auto;
-  min-width: 0;
 }
 
 /* Partition */

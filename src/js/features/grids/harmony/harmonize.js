@@ -1,6 +1,6 @@
 /** Grille d'accords d'après la mélodie d'une partition. */
 import { SAME_CHORD } from "../../../shared/chord-timing.js";
-import { parseKey, toNote } from "../../../shared/music/keys.js";
+import { parseKey } from "../../../shared/music/keys.js";
 import { markBars, orderBars } from "../../../shared/music/score-bars.js";
 import { listPartKeys } from "../../../shared/music/tune-keys.js";
 import { removeWrittenChords } from "../../../shared/music/written-chords.js";
@@ -8,25 +8,24 @@ import { BLOCK_SIZE } from "../model/blocks.js";
 import { foldRepeats } from "../model/fold-repeats.js";
 import { readScore } from "../score/hidden-score.js";
 import { listHeardChords } from "./avoid.js";
-import { listCandidates, listScaleNotes } from "./candidates.js";
+import { listCandidates } from "./candidates.js";
 import { chooseChords, countSlots } from "./choose-chords.js";
 import { readMelody, readScoreKey } from "./melody.js";
 
 const BARS_PER_LINE = 4;
-const AUDIBLE_WEIGHT = 0.06;
 
 /**
- * `avoided` : `{ grids, cost, seed }`, grilles dont il faut s'éloigner. Rend `{ grid, melody }`, ou
- * `null` si la partition est illisible. `melody` : `{ bars, barLength, beat, scale }`, où
- * `bars[mesure de la grille]` donne ses notes (melody.js).
+ * Quelques accords simples, pour démarrer : la personne construit ensuite sa propre grille.
+ * `avoided` : `{ grids, cost, seed }`, grilles dont il faut s'éloigner. Rend la grille, ou `null` si
+ * la partition est illisible.
  */
-export const harmonize = (tune, options) =>
-  readScore(removeWrittenChords(tune.abc), (visual) => harmonizeScore(visual, tune, options));
+export const harmonize = (tune, avoided = null) =>
+  readScore(removeWrittenChords(tune.abc), (visual) => harmonizeScore(visual, tune, avoided));
 
-function harmonizeScore(visual, tune, { isRich, hasSevenths = false, avoided = null }) {
+function harmonizeScore(visual, tune, avoided) {
   const { playedBars: order } = orderBars(visual.noteTimings || [], markBars(visual));
   if (!order.length) return null;
-  const { meter, beat, bars } = readMelody(visual);
+  const { meter, bars } = readMelody(visual);
   const playedBars = removeSecondTime(order).map((bar) => bars[bar] || []);
   const keys = readKeys(visual, tune);
   const chosen = chooseChords({
@@ -34,7 +33,6 @@ function harmonizeScore(visual, tune, { isRich, hasSevenths = false, avoided = n
     meter,
     candidates: listCandidates(keys),
     partCount: keys.length,
-    isRich,
     avoided: avoided && {
       ...avoided,
       slots: listHeardChords(avoided.grids, {
@@ -43,21 +41,11 @@ function harmonizeScore(visual, tune, { isRich, hasSevenths = false, avoided = n
       }),
     },
   });
-  const written = chosen.map((slots, bar) => {
-    const part = Math.floor((bar * keys.length) / chosen.length);
-    const scale = hasSevenths && listScaleNotes(keys[part]);
-    return writeBar(joinSlots(slots), slots.length, scale);
-  });
-  const { bars: m, repeats, sources } = foldRepeats(holdSameChords(written));
+  const written = chosen.map((slots) => writeBar(joinSlots(slots), slots.length));
+  const { bars: m, repeats } = foldRepeats(holdSameChords(written));
   const grid = { m, k: BARS_PER_LINE };
   if (repeats.some((repeat) => repeat > 1)) grid.rep = repeats;
-  const melody = {
-    bars: sources.map((bar) => playedBars[bar]),
-    barLength: meter.length,
-    beat,
-    scale: listScaleNotes(keys[0]),
-  };
-  return { grid, melody };
+  return grid;
 }
 
 /** Une tonalité par partie ; celle de la partition si la première n'est pas connue. */
@@ -74,40 +62,22 @@ function removeSecondTime(order) {
   return Number.isInteger(half) && isPlayedTwice ? order.slice(0, half) : order;
 }
 
-/** Moments voisins qui ont le même accord : `[{ candidate, notes, count }]`. */
+/** Moments voisins qui ont le même accord : `[{ candidate, count }]`. */
 function joinSlots(slots) {
   const joined = [];
-  for (const { candidate, notes } of slots) {
+  for (const { candidate } of slots) {
     const previous = joined[joined.length - 1];
-    if (previous?.candidate === candidate) {
-      previous.notes = [...previous.notes, ...notes];
-      previous.count += 1;
-    } else joined.push({ candidate, notes, count: 1 });
+    if (previous?.candidate === candidate) previous.count += 1;
+    else joined.push({ candidate, count: 1 });
   }
   return joined;
 }
 
-/** `scale` : notes de la gamme, pour ajouter des septièmes ; sinon `false`. */
-function writeBar(chords, slotCount, scale) {
-  const names = chords.map(({ candidate, notes }) =>
-    scale ? addSeventh(candidate, notes, scale) : candidate.name,
-  );
+function writeBar(chords, slotCount) {
+  const names = chords.map(({ candidate }) => candidate.name);
   if (names.length === 1) return names;
   if (slotCount === 2) return names;
   return chords.flatMap(({ count }, index) => [names[index], ...Array(count - 1).fill(SAME_CHORD)]);
-}
-function addSeventh({ root, type, name }, notes, scale) {
-  const majorSeventh = toNote(root + 11);
-  const isMajorSeventh = type !== "m" && scale.includes(majorSeventh);
-  const seventh = isMajorSeventh ? majorSeventh : toNote(root + 10);
-  if (!scale.includes(seventh)) return name;
-  const isHeard = notes.some(({ note }) => note === seventh);
-  const isClashing = notes.some(
-    ({ note, weight }) =>
-      weight > AUDIBLE_WEIGHT && [1, 11].some((gap) => note === toNote(seventh + gap)),
-  );
-  if (isClashing && !isHeard) return name;
-  return name + (isMajorSeventh ? "maj7" : "7");
 }
 
 /** Une mesure qui garde l'accord d'avant se note « % », sauf au début d'un bloc de 8. */

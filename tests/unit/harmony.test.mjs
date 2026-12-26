@@ -4,7 +4,6 @@ import test from "node:test";
 import { measureNovelty, listHeardChords } from "../../src/js/features/grids/harmony/avoid.js";
 import { listCandidates, listScaleNotes } from "../../src/js/features/grids/harmony/candidates.js";
 import { chooseChords } from "../../src/js/features/grids/harmony/choose-chords.js";
-import { fitsMelody, listChordNotes } from "../../src/js/features/grids/harmony/coloring.js";
 import { foldRepeats } from "../../src/js/features/grids/model/fold-repeats.js";
 import { matchBars } from "../../src/js/features/grids/score/match-bars.js";
 import {
@@ -119,7 +118,6 @@ test("grille automatique : l'accord suit la mélodie et finit sur la tonique", (
     meter: FOUR_FOUR,
     candidates: listCandidates([key]),
     partCount: 1,
-    isRich: false,
   });
   assert.deepEqual(
     chosen.map((slots) => slots.map(({ candidate }) => candidate.name)),
@@ -138,12 +136,4 @@ test("grille automatique : part des mesures nouvelles", () => {
   assert.equal(measureNovelty(grid, [other]), 0.25);
   const heard = listHeardChords([other], { barCount: 4, slotCount: 2 });
   assert.deepEqual([...heard[3]], ["Am"]);
-});
-
-test("couleurs : refusées si une note importante de la mélodie frotte", () => {
-  const chord = listChordNotes(0, "7");
-  const options = { minimum: 0.3, beat: 1 / 4 };
-  assert.ok(fitsMelody(chord, createBar(0, 4, 10, 0), options));
-  assert.ok(!fitsMelody(chord, createBar(0, 11, 0, 0), options));
-  assert.ok(!fitsMelody(null, [], options));
 });

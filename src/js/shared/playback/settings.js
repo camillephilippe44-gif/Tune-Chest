@@ -8,20 +8,12 @@ const LOOP = "tc_gloop";
 const ON = "1";
 
 const settings = {
-  tempo: 200,
   instrument: readSettingText(STORAGE.sound) || DEFAULT_INSTRUMENT,
   /** Temps battus avant la lecture : 0, 4 ou 8. */
   countIn: 0,
   isMelodyMuted: readSettingText(MUTED_MELODY) === ON,
   isLooping: readSettingText(LOOP) === ON,
 };
-
-/** Tempo en noires par minute. Les nombres affichés (`.bv`) suivent. */
-export const getTempo = () => settings.tempo;
-export function setTempo(beatsPerMinute) {
-  settings.tempo = Number(beatsPerMinute);
-  for (const label of document.querySelectorAll(".bv")) label.textContent = settings.tempo;
-}
 
 export const getInstrumentId = () => settings.instrument;
 export const getInstrument = () =>

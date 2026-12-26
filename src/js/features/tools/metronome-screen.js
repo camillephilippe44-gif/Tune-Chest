@@ -23,6 +23,7 @@ import { render } from "./templates.js";
 import {
   addTap,
   faster,
+  getBeatName,
   getTappedTempo,
   nextAccent,
   PRESETS,
@@ -43,6 +44,7 @@ export function showMetronomeScreen() {
     Object.keys(TIME_SIGNATURES).map((name) => ({ value: name, label: name })),
   );
   refs.signature.value = settings.signature;
+  refs.unit.textContent = `${getBeatName(settings.signature)} / minute`;
   refs.signature.addEventListener("change", () => changeSignature(refs.signature.value));
   refs.presets.append(...PRESETS.map(createPreset));
   showScreen(content);
@@ -52,6 +54,7 @@ function createPreset({ name, signature, tempo }) {
   const { content, refs } = render("preset");
   refs.name.textContent = name;
   refs.details.textContent = `${signature} · ${tempo}`;
+  refs.unit.textContent = getBeatName(signature);
   refs.button.addEventListener("click", () => {
     setTempo(tempo);
     changeSignature(signature);

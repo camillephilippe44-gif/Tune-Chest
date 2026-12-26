@@ -5,7 +5,7 @@ import { rankRhythm, RHYTHM_ORDER } from "../core/rhythms.js";
 import { getOpenAccount } from "../services/account.js";
 import { getCatalogue, saveCatalogue } from "../services/catalogue.js";
 import { PUBLIC_VERSIONS, VERSION_CODE, VERSION_LABEL } from "../version.js";
-import { getTempo, setTempo } from "../shared/playback/settings.js";
+import { createTempoControl, createTempoControls } from "../shared/playback/rhythm-tempo.js";
 import { play, stopPlayback } from "../shared/playback/player.js";
 import { showSuccess, showWarning } from "../shared/toast/toast.js";
 
@@ -17,7 +17,7 @@ export { readStored, writeStored } from "../services/catalogue.js";
 export { getFullName } from "../services/members.js";
 export { describeError, requestServer } from "../services/server.js";
 export { isPlaying } from "../shared/playback/player.js";
-export { getTempo, setTempo, stopPlayback };
+export { createTempoControl, createTempoControls, stopPlayback };
 
 const SCORE_OPTIONS = {
   responsive: "resize",
@@ -202,7 +202,8 @@ export const restoreFullBackup = (backup) => app.restoreFullBackup(backup);
 export const drawExportCard = () => app.drawExportCard();
 
 // Lecture audio
-export const playTunes = (abcList) => play({ scores: abcList });
+/** `pause` : silence entre deux partitions, en rondes ; sans lui, elles s'enchaînent en mesure. */
+export const playTunes = (abcList, { pause = null } = {}) => play({ scores: abcList, pause });
 /** Joue une seule partition, reprises comprises. */
 export const playAbc = (abc) => play({ scores: [abc] });
 /** Joue la version affichée du morceau, avec ses accords s'ils sont activés. */

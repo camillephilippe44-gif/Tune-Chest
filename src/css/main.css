@@ -94,7 +94,6 @@
 @import "../js/features/grids/editor/status.css";
 @import "../js/features/grids/editor/handwriting.css";
 @import "../js/features/grids/editor/panels/panels.css";
-@import "../js/features/grids/editor/automatic/automatic.css";
 @import "../js/features/help/help.css";
 @import "../js/features/import/import.css";
 @import "../js/features/install/install.css";
@@ -121,4 +120,5 @@
 @import "../js/features/tools/tuner.css";
 @import "../js/features/trash/trash.css";
 @import "../js/shared/playback/buttons.css";
+@import "../js/shared/playback/tempo-control.css";
 @import "../js/features/save-alert/save-alert.css";

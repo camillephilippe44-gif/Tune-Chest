@@ -8,13 +8,7 @@ import {
   togglePlayback,
 } from "../../../bridges/tune.js";
 import { openTuneInCatalog } from "../../../bridges/catalog.js";
-import {
-  displayTitle,
-  getTempo,
-  playTunes,
-  setTempo,
-  stopPlayback,
-} from "../../../bridges/common.js";
+import { displayTitle, playTunes, stopPlayback } from "../../../bridges/common.js";
 import { getPopularityIcon } from "../popularity.js";
 import { THE_SESSION } from "../tunes.js";
 import { render } from "../templates.js";
@@ -113,9 +107,7 @@ function openScore(card, preview, { abc }) {
   const { content, refs } = render("open-result");
   preview.replaceWith(content);
   let visual = null;
-  refs.tempo.textContent = getTempo();
-  refs.tempoSlider.value = getTempo();
-  refs.tempoSlider.addEventListener("input", () => setTempo(refs.tempoSlider.value));
+  refs.tempo.replaceWith(createTempoControl(abc));
   refs.play.addEventListener("click", () =>
     togglePlayback(refs.play, "■ Stop", () => playWithCursor(abc, visual)),
   );

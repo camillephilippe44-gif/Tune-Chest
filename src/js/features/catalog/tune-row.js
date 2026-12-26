@@ -2,8 +2,7 @@
 import { setCssVariables } from "../../shared/dom.js";
 import { findTune, getActiveTab, playTunes, stopPlayback } from "../../bridges/common.js";
 import {
-  applyTempo,
-  getBeatsPerMinute,
+  createTempoControl,
   getPlayableAbc,
   getRhythmColor,
   playScore,
@@ -56,8 +55,7 @@ function fillScore(refs, tune, isUnfolded) {
   if (isUnfolded) {
     refs.score.dataset.fullScore = tune.id;
     refs.score.classList.add("clickable-score");
-    refs.tempo.textContent = getBeatsPerMinute();
-    refs.tempoSlider.setAttribute("value", getBeatsPerMinute());
+    refs.tempo.replaceWith(createTempoControl(tune.abc));
   } else {
     refs.score.classList.add("tc4");
     refs.score.dataset.p4 = tune.id;
@@ -79,9 +77,6 @@ export function drawTuneRows(root) {
   }
   if (watchedRoots.has(root)) return;
   watchedRoots.add(root);
-  root.addEventListener("input", ({ target }) => {
-    if (target.dataset?.tra === "bpm") applyTempo(target.value);
-  });
 }
 
 /** Traite un clic sur une carte. Rend `true` si le clic était pour elle. */
@@ -89,19 +84,16 @@ export function handleTuneRowClick(event, redraw) {
   const card = event.target.closest("[data-tr]");
   const tune = card && findTune(card.dataset.tr);
   if (!tune) return false;
+  if (event.target.closest("[data-tempo]")) return true;
   const button = event.target.closest("[data-tra]");
   const action = button ? button.dataset.tra : isOnFace(event.target) && "pv";
   if (!action) return false;
-  if (action === "bpm") return true;
 
   event.stopPropagation();
   if (action === "qp") {
     togglePlayback(button, "■", () => playTunes([getPlayableAbc(tune)]));
   } else if (action === "play") {
-    togglePlayback(button, "■ Stop", () => {
-      applyTempo(card.querySelector('[data-tra="bpm"]').value);
-      playScore(tune, visuals.get(String(tune.id)));
-    });
+    togglePlayback(button, "■ Stop", () => playScore(tune, visuals.get(String(tune.id))));
   } else if (tune.abc) {
     toggleFullScore(String(tune.id));
     redraw();

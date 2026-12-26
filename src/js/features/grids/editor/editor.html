@@ -66,11 +66,7 @@
             🔁
           </button>
           <span data-ref="soundButtons"></span>
-          <label class="mut">
-            ♩
-            <b class="bv" data-ref="tempoValue"></b>
-            <input type="range" min="60" max="300" aria-label="Tempo" data-ref="tempo" />
-          </label>
+          <span data-ref="tempo"></span>
         </div>
         <div data-ref="barTools"></div>
         <details class="handwriting-help" data-ref="handwritingHelp">
@@ -202,7 +198,12 @@
     </div>
     <span class="mut grid-capo-help" data-ref="capoHelp"></span>
     <div class="grid-editor-line grid-editor-tools">
-      <button title="Créer une grille automatiquement" data-ref="automatic">✨ Auto</button>
+      <button
+        title="Proposer une grille simple d’après la mélodie, à retoucher"
+        data-ref="automatic"
+      >
+        ✨ Auto
+      </button>
       <button title="Voir les grilles des autres musiciens" data-ref="others">👥 Les autres</button>
       <button title="Grille en diagonales (à la française)" data-ref="diagonals">
         ⧄ Diagonales

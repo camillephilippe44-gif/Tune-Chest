@@ -77,6 +77,7 @@
  "${line} · mis à jour le ${new Date(update.t).toISOString().slice(0, 10)}",
  "${listSelectedNotes(score).length} notes sélectionnées",
  "${missing} introuvable${missing > 1 ? \"s\" : \"\"}",
+ "${name} (récupéré)",
  "${name} ajouté (affiché, pas joué).",
  "${name} ajouté après la note.",
  "${name} fin à partir de cette note.",
@@ -539,6 +540,7 @@
  "depuis ta collection ou celle des autres membres.",
  "des ${bars.size} mesures sélectionnées",
  "devenu",
+ "double jig",
  "double-sharp",
  "début du texte de la ligne,",
  "département",
@@ -782,6 +784,5 @@
  "🧪 ${deviceCount} appareil${plural} trouvé${plural}, mais Apple a refusé l’envoi : ${reasons || \"raison inconnue\"}${advice}",
  "🧪 Aucun appareil abonné pour ce compte.",
  "🧪 Erreur ${status || \"\"} de la fonction tc-push : ${detail}${advice[status] || \"\"}",
- "🧪 Notification envoyée à ${sent} appareil${sent > 1 ? \"s\" : \"\"} sur ${deviceCount}.",
- "${name} (récupéré)"
+ "🧪 Notification envoyée à ${sent} appareil${sent > 1 ? \"s\" : \"\"} sur ${deviceCount}."
 ]

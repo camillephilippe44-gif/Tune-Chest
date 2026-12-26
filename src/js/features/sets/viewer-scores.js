@@ -9,7 +9,7 @@ import { takeOpening } from "./abc-text.js";
 import { toggle } from "./card-state.js";
 import { applyEnding, getPreview, hasEnding, readEnding } from "./ending.js";
 import { findLargestScale } from "./layout.js";
-import { muteChords } from "./playback.js";
+import { muteChords, OPENING_PAUSE } from "./playback.js";
 import { createMessage, render } from "./templates.js";
 import { highlightEnding } from "./ending-highlight.js";
 
@@ -199,6 +199,7 @@ function playScores({ set, tunes, body }, indexes, button, { isWhole = false } =
         const tune = tunes[index];
         return muteChords(tune, isWhole ? applyEnding(set, tune) : takeOpening(tune.abc));
       }),
+      { pause: isWhole ? null : OPENING_PAUSE },
     );
   });
 }

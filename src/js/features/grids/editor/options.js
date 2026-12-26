@@ -16,7 +16,7 @@ export function mountOptions(container, editor, { editorWindow, onKeyChange }) {
   const { content, refs } = render("editor-options");
   mountKeyForm(refs, tune, onKeyChange);
   mountCapo(refs, editor);
-  refs.automatic.addEventListener("click", editor.openAutomatic);
+  refs.automatic.addEventListener("click", editor.propose);
   refs.others.addEventListener("click", () =>
     openGridsOfOthers(tune.id, () => editorWindow.showVersion(listGrids(tune).length - 1)),
   );

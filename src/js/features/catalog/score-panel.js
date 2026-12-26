@@ -1,12 +1,11 @@
 /** Partition du morceau ouvert, avec ses boutons de lecture. */
 import { getScreenRoot, saveData, stopPlayback, toast } from "../../bridges/common.js";
 import {
-  applyTempo,
+  createTempoControl,
   createTrainingPanel,
   fillTuneTraces,
   findTouchedTime,
   forgetOpenScore,
-  getBeatsPerMinute,
   getCountInButton,
   getTablatureLegend,
   hasAccompaniment,
@@ -23,21 +22,17 @@ import { redrawList } from "./redraw.js";
 import { render } from "./templates.js";
 
 const PLAYING = "■ Stop";
-const TEMPO_SLIDER = '.tplay [type="range"]';
 const TRACES_DELAY = 30;
 
 export function createScorePanel(tune) {
   const { content, refs } = render("score-panel");
   refs.play.addEventListener("click", () =>
-    togglePlayback(refs.play, PLAYING, () => {
-      applyTempo(refs.tempoSlider.value);
-      playOpenTune(tune);
-    }),
+    togglePlayback(refs.play, PLAYING, () => playOpenTune(tune)),
   );
   refs.fullScreen.addEventListener("click", () => openFullScore(String(tune.id)));
   refs.fullScreen.after(getCountInButton());
   fillChordButtons(refs, tune);
-  fillTempo(refs);
+  refs.tempo.replaceWith(createTempoControl(tune.abc));
   refs.training.classList.toggle("p", isTraining(tune));
   refs.training.addEventListener("click", () => {
     stopPlayback();
@@ -45,18 +40,12 @@ export function createScorePanel(tune) {
     redrawList();
   });
   if (isTraining(tune)) {
-    refs.player.after(createTrainingPanel(tune, () => Number(refs.tempoSlider.value)));
+    refs.player.after(createTrainingPanel(tune));
   }
   refs.setTraces.dataset.tsx = tune.id;
   refs.recordings.dataset.trx = tune.id;
   refs.score.dataset.openScore = "";
   return content;
-}
-
-function fillTempo({ tempo, tempoSlider }) {
-  tempo.textContent = getBeatsPerMinute();
-  tempoSlider.value = getBeatsPerMinute();
-  tempoSlider.addEventListener("input", () => applyTempo(tempoSlider.value));
 }
 
 function fillChordButtons({ accompaniment, chords }, tune) {
@@ -120,7 +109,6 @@ export function drawOpenScore(tune, card) {
     const time = findTouchedTime(score, visual, event);
     if (time < 0) return;
     event.stopPropagation();
-    applyTempo(card.querySelector(TEMPO_SLIDER).value);
     stopPlayback();
     playFromTime(tune, visual, time);
     const play = card.querySelector('[data-a="play"]');

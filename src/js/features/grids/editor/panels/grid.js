@@ -3,8 +3,6 @@ import { confirmAction } from "../../../../bridges/common.js";
 import { hasWrittenChords, removeWrittenChords } from "../../../../shared/music/written-chords.js";
 import { selectBar } from "../../model/selection.js";
 import { render } from "../../templates.js";
-import { createAutomaticForm } from "../automatic/form.js";
-import { createRegenerationForm } from "../automatic/regeneration-form.js";
 import { removeVersion } from "../versions.js";
 import { createWritingForm } from "./write-chords.js";
 import { readGridFromScore } from "../../score/read-chords.js";
@@ -12,8 +10,6 @@ import { readGridFromScore } from "../../score/read-chords.js";
 export function createGridPanel(editor, editorWindow) {
   const { tune, grid } = editor;
   const { content, refs } = render("grid-panel");
-  if (editor.form === "automatic") refs.automatic.append(createAutomaticForm(editor));
-  if (editor.form === "regenerate") refs.automatic.append(createRegenerationForm(editor));
 
   if (editor.message) refs.message.textContent = editor.message;
   refs.write.addEventListener("click", () => {

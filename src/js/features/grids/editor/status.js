@@ -34,7 +34,7 @@ function createStatus(editor) {
     const detail = grid.priv ? "" : "Elle est maintenant visible par les autres musiciens";
     toast("✔ Grille gardée", detail);
   });
-  refs.again.addEventListener("click", editor.openAutomatic);
+  refs.again.addEventListener("click", editor.propose);
   refs.refuse.addEventListener("click", () => {
     stopPlayback();
     editor.refuseProposal();

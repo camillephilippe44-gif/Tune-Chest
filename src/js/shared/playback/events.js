@@ -3,27 +3,36 @@
  * `{ time, duration, chord: [[hauteur, volume]] }` et battements `{ time, click }`. Temps en rondes.
  */
 
-/** Silence entre deux morceaux joués à la suite. */
-const GAP = 0.25;
+const TOLERANCE = 1e-6;
+/** Une boucle ne peut pas être plus courte. */
+const SHORTEST_LOOP = 0.25;
 /** Une boucle sans fin : assez de tours pour des heures. */
 const ENDLESS_LOOPS = 60;
 export const ENDLESS = -1;
 const BEATS_PER_BAR = 4;
 
 /**
- * `scores` : `[{ tracks, swing, chords }]` ; `chords` : accords propres à ce morceau.
- * `repeats` : nombre de tours, ou `ENDLESS` ; `loopLength` vaut 0 sans répétition.
+ * `scores` : `[{ tracks, swing, chords, barLength, pickup }]` ; `chords` : accords propres à ce
+ * morceau. `repeats` : nombre de tours, ou `ENDLESS` ; `loopLength` vaut 0 sans répétition.
+ * `pause` : silence entre deux partitions ; sans lui, elles s'enchaînent en mesure.
  */
-export function arrangeEvents({ scores, chords, repeats }) {
+export function arrangeEvents({ scores, chords, repeats, pause = null }) {
+  const parts = scores.map(readEvents);
+  if (chords.length) parts[0].events.push(...chords);
+  const isRepeated = repeats === ENDLESS || repeats > 1;
   const events = [];
   const starts = [];
   let length = 0;
-  for (const score of scores) {
+  parts.forEach((part, index) => {
+    const isLast = index === parts.length - 1;
+    const next = isLast && isRepeated ? parts[0] : parts[index + 1];
+    const partLength = next ? findNextStart(part, next, pause) : part.length;
     starts.push(length);
-    length += addScore(events, score, length) + GAP;
-  }
-  events.push(...chords);
-  if (repeats === ENDLESS) length = Math.max(GAP, length - GAP);
+    const played = next ? cutEvents(part.events, partLength) : part.events;
+    events.push(...played.map((event) => shift(event, length)));
+    length += partLength;
+  });
+  if (isRepeated) length = Math.max(SHORTEST_LOOP, length);
   const loops = repeats === ENDLESS ? ENDLESS_LOOPS : Math.max(1, repeats);
   const all = repeatEvents(events, loops, length);
   return {
@@ -34,19 +43,42 @@ export function arrangeEvents({ scores, chords, repeats }) {
   };
 }
 
-/** Rend la durée du morceau. */
-function addScore(events, { tracks, swing, chords = [] }, start) {
+function readEvents({ tracks, swing, chords = [], barLength = 1, pickup = 0 }) {
   const notes = tracks.flat().filter(({ cmd }) => cmd === "note");
-  for (const { start: time, duration, pitch } of notes) {
-    events.push({ time: start + swing(time), duration, pitch });
-  }
-  for (const chord of chords) events.push({ ...chord, time: chord.time + start });
-  return notes.reduce((end, { start: time, duration }) => Math.max(end, time + duration), 0);
+  const events = notes.map(({ start, duration, pitch }) => ({
+    time: swing(start),
+    duration,
+    pitch,
+  }));
+  const length = notes.reduce((end, { start, duration }) => Math.max(end, start + duration), 0);
+  return { events: [...events, ...chords], length, barLength, pickup };
 }
+
+/**
+ * Moment où commence le morceau suivant, pour que sa première mesure tombe là où l'on attend la
+ * barre : sa levée prend la place de la fin du dernier temps, comme en session.
+ */
+function findNextStart({ length, barLength, pickup }, next, pause) {
+  if (pause !== null) return length + pause;
+  const lastBar = (((length - pickup) % barLength) + barLength) % barLength;
+  const isFull = lastBar < TOLERANCE || barLength - lastBar < TOLERANCE;
+  const shiftToBar = (isFull ? 0 : barLength - lastBar) - next.pickup;
+  // Dernière mesure bien trop courte : partition mal écrite, on enchaîne sans attendre.
+  if (shiftToBar > barLength / 2) return length;
+  return Math.max(length / 2, length + shiftToBar);
+}
+
+/** Garde ce qui commence avant `end`, et raccourcit ce qui dépasse. */
+const cutEvents = (events, end) =>
+  events
+    .filter(({ time }) => time < end - TOLERANCE)
+    .map((event) => ({ ...event, duration: Math.min(event.duration, end - event.time) }));
+
+const shift = (event, time) => ({ ...event, time: event.time + time });
 
 const repeatEvents = (events, loops, length) =>
   Array.from({ length: loops }, (_, loop) =>
-    events.map((event) => ({ ...event, time: event.time + loop * length })),
+    events.map((event) => shift(event, loop * length)),
   ).flat();
 
 /** Battements avant le départ. En 6/8, 9/8 ou 12/8, un temps dure trois croches. */

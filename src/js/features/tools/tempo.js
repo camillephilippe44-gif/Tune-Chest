@@ -1,4 +1,5 @@
 /** Métronome : mesures, tempos et accents. Calcul pur, testé par tests/unit/metronome.test.mjs. */
+import { DOTTED, getFamily, HALF, isCompound, QUARTER } from "../../core/rhythm-tempos.js";
 import { last } from "../../shared/lists.js";
 
 /** Temps par mesure. */
@@ -14,18 +15,26 @@ export const TIME_SIGNATURES = {
   "7/8": 7,
 };
 
+/** Mesure battue pour chaque rythme ; un reel se bat en deux, à la blanche. */
 export const PRESETS = [
-  { name: "Reel", signature: "4/4", tempo: 112 },
-  { name: "Jig", signature: "6/8", tempo: 127 },
-  { name: "Slip jig", signature: "9/8", tempo: 96 },
-  { name: "Hornpipe", signature: "4/4", tempo: 90 },
-  { name: "Polka", signature: "2/4", tempo: 136 },
-  { name: "Slide", signature: "12/8", tempo: 136 },
-  { name: "Valse", signature: "3/4", tempo: 150 },
-  { name: "Mazurka", signature: "3/4", tempo: 140 },
-  { name: "Marche", signature: "4/4", tempo: 100 },
-  { name: "Slow air", signature: "3/4", tempo: 60 },
-];
+  { rhythm: "reel", signature: "2/2" },
+  { rhythm: "jig", signature: "6/8" },
+  { rhythm: "slip jig", signature: "9/8" },
+  { rhythm: "hornpipe", signature: "2/2" },
+  { rhythm: "polka", signature: "2/4" },
+  { rhythm: "slide", signature: "12/8" },
+  { rhythm: "waltz", signature: "3/4" },
+  { rhythm: "mazurka", signature: "3/4" },
+  { rhythm: "march", signature: "4/4" },
+  { rhythm: "slow air", signature: "3/4" },
+].map(({ rhythm, signature }) => ({ signature, ...getFamily(rhythm) }));
+
+/** Note battue à chaque temps : noires pointées en 6/8, 9/8 et 12/8. */
+export function getBeatName(signature) {
+  const meter = signature.split("/").map(Number);
+  if (isCompound(meter)) return DOTTED.name;
+  return { 2: HALF.name, 4: QUARTER.name }[meter[1]] || "croches";
+}
 
 export const MUTED = 0;
 export const NORMAL = 1;

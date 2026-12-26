@@ -10,13 +10,12 @@ import html from "./training.html";
 const PLAYING = "■ Stop";
 const render = loadTemplates(html);
 
-/** `getTempo` rend le tempo choisi pour le morceau. */
-export function createPanel(tune, getTempo) {
+export function createPanel(tune) {
   const { content, refs } = render("panel");
   const change = (changes) => {
     stopPlayback();
     changeTraining(changes);
-    refs.panel.replaceWith(createPanel(tune, getTempo));
+    refs.panel.replaceWith(createPanel(tune));
   };
   fillParts(refs.parts, tune, change);
   for (const button of refs.panel.querySelectorAll("[data-mode]")) {
@@ -27,7 +26,7 @@ export function createPanel(tune, getTempo) {
   refs.settings.append(createSettings());
   refs.start.addEventListener("click", () =>
     togglePlayback(refs.start, PLAYING, () =>
-      startTraining(tune, getTempo(), (text) => {
+      startTraining(tune, (text) => {
         refs.status.textContent = text;
       }),
     ),
