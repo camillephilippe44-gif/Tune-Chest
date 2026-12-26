@@ -11,6 +11,7 @@ import { describeLink, getLinkIcon } from "../../../shared/links.js";
 import { createChordControls } from "../chord-controls.js";
 import { describeSong, getLinks } from "../library.js";
 import { createLyrics } from "../lyrics-view.js";
+import { createSongScore, hasScore } from "../score/song-score.js";
 import { createSongGrid, hasGrid } from "../song-grid.js";
 import { render } from "../templates.js";
 import { getShift } from "../transposition.js";
@@ -21,6 +22,7 @@ import {
   getTextSize,
   GRID,
   LYRICS,
+  SCORE,
   setShownPart,
   setTextSize,
 } from "../view-settings.js";
@@ -73,16 +75,20 @@ export function openSongView(song) {
       annotations.stop();
       fullScreen = openFullScreen(view, song, getFullScreenPart(song));
     });
-    if (!song.ltx || part === GRID) refs.annotate.remove();
-    if (!song.ltx) {
+    if (!song.ltx || part === GRID || part === SCORE) refs.annotate.remove();
+    if (part === SCORE) refs.fullScreen.remove();
+    if (!song.ltx && !hasScore(song)) {
       refs.break.remove();
       refs.parts.remove();
       return;
     }
-    if (!hasGrid(song)) refs.bothParts.remove();
+    if (!song.ltx) refs.lyricsPart.remove();
+    if (!song.ltx || !hasGrid(song)) refs.bothParts.remove();
+    if (!hasScore(song)) refs.scorePart.remove();
     for (const button of refs.parts.children) {
       button.classList.toggle("on", button.dataset.part === part);
       button.addEventListener("click", () => {
+        stopPlayback();
         setShownPart(button.dataset.part);
         draw();
       });
@@ -98,9 +104,11 @@ export function openSongView(song) {
     const controls = createChordControls(song, draw);
     if (controls) refs.controls.replaceWith(controls);
     else refs.controls.remove();
-    if (part === GRID) refs.lyrics.remove();
+    if (part === SCORE) refs.score.append(createSongScore(song, draw));
+    else refs.score.remove();
+    if (part === GRID || part === SCORE) refs.lyrics.remove();
     else drawLyrics();
-    if (part === LYRICS) refs.gridPart.remove();
+    if (part === LYRICS || part === SCORE) refs.gridPart.remove();
     else drawGrid();
   }
 
@@ -144,6 +152,7 @@ export function openSongView(song) {
 
   function close() {
     fullScreen?.close();
+    stopPlayback();
     document.removeEventListener("keydown", closeOnEscape);
     view.remove();
     closeCurrent = () => {};
@@ -152,11 +161,13 @@ export function openSongView(song) {
 
 /** Partie montrée : seulement ce qui existe. */
 function getPart(song) {
-  if (!song.ltx) return GRID;
-  return getShownPart() === BOTH && !hasGrid(song) ? LYRICS : getShownPart();
+  const wanted = getShownPart();
+  if (wanted === SCORE && hasScore(song)) return SCORE;
+  if (!song.ltx) return hasGrid(song) || !hasScore(song) ? GRID : SCORE;
+  return wanted === SCORE || (wanted === BOTH && !hasGrid(song)) ? LYRICS : wanted;
 }
 
 function getFullScreenPart(song) {
   if (!song.ltx) return GRID;
-  return hasGrid(song) ? getShownPart() : LYRICS;
+  return hasGrid(song) && getShownPart() !== SCORE ? getShownPart() : LYRICS;
 }

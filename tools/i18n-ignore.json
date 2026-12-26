@@ -787,5 +787,6 @@
  "🧪 Notification envoyée à ${sent} appareil${sent > 1 ? \"s\" : \"\"} sur ${deviceCount}.",
  "${developed.length} partie${s} écrite${s} en entier : ${barCount} mesures ajoutées.",
  "Tu peux modifier la deuxième fois sans toucher à la première.",
- "Morceau ${piece + 1}"
+ "Morceau ${piece + 1}",
+ "Partition non transposée"
 ]

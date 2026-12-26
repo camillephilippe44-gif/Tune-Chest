@@ -15,8 +15,9 @@ const render = loadTemplates(html);
 const KEY = "tc_print";
 const DEFAULTS = { sz: 1, mp: "auto", or: "p", sp: "n", hd: true, ch: true, abc: false };
 
-export function openPrintDialog(tuneId, shownAbc) {
-  const tune = findTune(tuneId);
+/** `subject` : numéro d'un morceau, ou `{ title, comp, arrange }` pour la partition d'une chanson. */
+export function openPrintDialog(subject, shownAbc) {
+  const tune = typeof subject === "object" ? subject : findTune(subject);
   const source = String(shownAbc || tune?.abc || "").replace(/\r/g, "");
   if (!tune || !source) return;
   stopPlayback();

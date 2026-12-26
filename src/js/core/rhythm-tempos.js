@@ -26,6 +26,7 @@ const FAMILIES = {
   barndance: { name: "Barndance", tempo: 90, isFast: true },
   strathspey: { name: "Strathspey", tempo: 120 },
   highland: { name: "Highland", tempo: 90, isFast: true },
+  song: { name: "Chanson", tempo: 90 },
   fling: { name: "Fling", tempo: 90, isFast: true },
 };
 

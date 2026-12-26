@@ -2,6 +2,8 @@
 import { app } from "./registry.js";
 import { getAccount } from "../services/account.js";
 import { createRandomId } from "../shared/ids.js";
+import { play } from "../shared/playback/player.js";
+import { renderPlayableScore, togglePlayback } from "./tune.js";
 
 export { hashText as hashContent } from "../services/hash.js";
 export { isSignedIn as isSignedInToShare } from "./common.js";
@@ -28,6 +30,25 @@ export const openSongGrid = (songId, isEditing, onClose) =>
 export const createChordName = (chord) => app.grids.createChordLabel(chord);
 /** Adapte la taille des accords à celle des cases. */
 export const fitGrids = (root) => app.grids.fitGrids(root);
+
+// Partition facultative d'une chanson
+export { arrangeBars } from "../shared/abc/bars-per-line.js";
+export { transposeAbc } from "../shared/music/transpose-abc.js";
+export { createTempoControl } from "../shared/playback/rhythm-tempo.js";
+export { renderPlayableScore as drawPlayableScore, togglePlayback };
+export const playSongScore = (abc, visual) => play({ scores: [abc], visual });
+/** `arrange(mesuresParLigne)` : partition coupée ainsi, avec ses paroles. */
+export const printSongScore = (song, arrange) =>
+  app.openPrintDialog({ title: song.title, comp: song.auth || song.sub, arrange }, arrange(4));
+export const openSongScoreEditor = ({ song, abc, onSave }) =>
+  app.openScoreEditor(null, {
+    title: song.title,
+    abc,
+    dk: "song",
+    tid: song.id,
+    blank: true,
+    onSave,
+  });
 
 // Écran
 export const keepScreenOn = () => app.updateWakeLock();

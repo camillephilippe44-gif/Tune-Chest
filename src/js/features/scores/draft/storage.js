@@ -3,7 +3,7 @@ import { readSetting, removeSetting, writeSetting } from "../../../shared/storag
 
 const KEY = "sessioncat_draft";
 
-/** `{ k: "tune" | "new" | "rec", tid: morceau corrigé, title, abc, ts: date }` */
+/** `{ k: "tune" | "new" | "rec" | "song", tid: morceau ou chanson, title, abc, ts: date }` */
 export const readDraft = () => readSetting(KEY, null);
 export const saveDraft = (draft) => writeSetting(KEY, draft);
 export const deleteDraft = () => removeSetting(KEY);

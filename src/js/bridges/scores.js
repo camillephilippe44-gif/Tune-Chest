@@ -46,3 +46,5 @@ export const redrawTunes = () => app.drawTuneList();
 export const updateWakeLock = () => app.updateWakeLock();
 /** Écarte les accords écrits qui se touchent (js/features/grids/). */
 export const alignChords = (root) => app.grids.alignChords(root);
+/** Mélodie d'une chanson, reprise d'un brouillon. */
+export const saveSongScore = (songId, abc) => app.saveSongScore(songId, abc);

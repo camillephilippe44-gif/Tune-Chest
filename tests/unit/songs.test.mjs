@@ -139,3 +139,18 @@ test("un trait suit la taille du texte, et la gomme le retrouve", () => {
   assert.equal(isTouching(points, { clientX: 112, clientY: 62 }, place), true);
   assert.equal(isTouching(points, { clientX: 200, clientY: 60 }, place), false);
 });
+
+test("partition : les paroles se répartissent sous chaque ligne de musique", async () => {
+  const { addLyrics, countNotes, getFirstVerse, separateLyrics, splitSyllables } =
+    await import("../../src/js/features/songs/score/score-lyrics.js");
+  assert.equal(countNotes('"Am"A2 [CEG]2 z2 {g}B |[1 ^c\'!trill!d:|'), 5);
+  assert.deepEqual(splitSyllables("A-ma-zing grace_"), ["A-", "ma-", "zing", "grace", "_"]);
+  const score = "X:1\nK:G\nD2|G4 BG|\nB4 A2|";
+  assert.equal(
+    addLyrics(score, "A-ma-_zing grace how\n\nI once"),
+    "X:1\nK:G\nD2|G4 BG|\nw: A-ma-_ zing\nw: I once\nB4 A2|\nw: grace how\nw: *",
+  );
+  assert.equal(addLyrics(score, " "), score);
+  assert.deepEqual(separateLyrics("K:G\nGA|\nw: la la\n"), { abc: "K:G\nGA|\n", lyrics: "la la" });
+  assert.equal(getFirstVerse("# Refrain\n[G]Hey [C]ho\n\nSuite"), "Hey ho");
+});

@@ -11,6 +11,8 @@ const LOWEST_TRANSPOSITION = -5;
 export const LYRICS = "p";
 export const GRID = "g";
 export const BOTH = "b";
+/** Partition facultative, avec les paroles sous les notes. */
+export const SCORE = "s";
 
 const settings = { ...DEFAULTS, ...readSetting(STORAGE_KEY, {}) };
 const save = () => writeSetting(STORAGE_KEY, settings);

@@ -2,6 +2,10 @@
  * Remet la musique à un nombre voulu de mesures par ligne, pour le plein écran et l'impression.
  * Chaque partie commence sur une nouvelle ligne ; la levée et la 2e fin ne comptent pas.
  */
+import { getHeadEnd } from "./measures.js";
+
+const BEFORE_PART = /^(?=P:)/m;
+const PART_NAME = /^P:.*\n/;
 const TOKEN = new RegExp(
   [
     '"[^"]*"|![^!]*!|\\+[a-z]+\\+|\\{[^}]*\\}|\\[[A-Za-z]:[^\\]]*\\]',
@@ -31,6 +35,19 @@ export function setBarsPerLine(abc, barsPerLine) {
   if (bars.length < 2) return null;
   const rows = groupBars(bars, barsPerLine).map((row) => row.trim());
   return `${[...lines.slice(0, keyLine + 1), ...rows].join("\n")}\n`;
+}
+
+/** Pareil, mais les parties écrites (`P:`) gardent leur nom ; inchangé si c'est trop particulier. */
+export function arrangeBars(abc, barsPerLine) {
+  const headEnd = getHeadEnd(abc);
+  const head = abc.slice(0, headEnd);
+  const parts = abc.slice(headEnd).split(BEFORE_PART);
+  const arranged = parts.map((part) => {
+    const [name] = PART_NAME.exec(part) || [""];
+    const score = setBarsPerLine(head + part.slice(name.length), barsPerLine);
+    return score ? name + score.slice(headEnd) : part;
+  });
+  return head + arranged.join("");
 }
 
 /** Sans commentaire ni barre oblique de fin de ligne. */

@@ -1,0 +1,31 @@
+<!-- Mélodie d'une chanson : partition facultative, avec les paroles sous les notes. -->
+<template id="song-score">
+  <div class="song-score" data-ref="score">
+    <div class="song-score-paper" data-ref="paper"></div>
+    <div class="row">
+      <button class="p tg" data-l="▶ Jouer" data-ref="play">▶ Jouer</button>
+      <button data-ref="edit">✏️ Modifier les notes</button>
+      <button data-ref="words">📝 Paroles sous les notes</button>
+      <button data-ref="print">🖨 Imprimer</button>
+      <button class="d" data-ref="remove">🗑 Retirer la partition</button>
+    </div>
+    <span data-ref="tempo"></span>
+    <div class="song-score-words" hidden data-ref="wordsPanel">
+      <p class="mut">
+        Écris les paroles, une syllabe par note : un trait d’union coupe un mot (A-ma-zing), un
+        tiret bas _ tient la syllabe sur la note suivante. Laisse une ligne vide entre deux
+        couplets.
+      </p>
+      <textarea
+        rows="5"
+        class="notr"
+        aria-label="Paroles sous les notes"
+        data-ref="text"
+      ></textarea>
+      <div class="row">
+        <button data-ref="reuse">Reprendre le premier couplet</button>
+        <span class="mut" aria-live="polite" data-ref="count"></span>
+      </div>
+    </div>
+  </div>
+</template>

@@ -19,6 +19,7 @@ import {
 } from "./setlist-items.js";
 import { createSongButtons, createSongCard } from "./song-card.js";
 import { convertCellGrid, hasCellGrid } from "./song-grid.js";
+import { saveSongScore } from "./score/song-score.js";
 import { openSongInfo } from "./song-info.js";
 import { openSongPicker } from "./song-picker.js";
 import { getShift } from "./transposition.js";
@@ -38,6 +39,7 @@ provide({
   addSong,
   copySongDetails: copyDetails,
   createSongCard,
+  saveSongScore,
 
   // Grille d'une chanson (js/features/free-sheet/)
   createCapoControls,

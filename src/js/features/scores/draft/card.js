@@ -13,6 +13,7 @@ import {
   saveData,
   toast,
 } from "../../../bridges/common.js";
+import { saveSongScore } from "../../../bridges/scores.js";
 import { stopTranscription } from "../../../bridges/search.js";
 import { parseTune, recomputeStats } from "../../../bridges/tune.js";
 import { openScoreEditor } from "../editor/window.js";
@@ -42,6 +43,7 @@ export function showDraftCard() {
 
 function resume(draft) {
   if (draft.k === "tune") resumeCorrection(draft);
+  else if (draft.k === "song") resumeSongScore(draft);
   else resumeNewTune(draft);
 }
 
@@ -61,6 +63,23 @@ function resumeCorrection({ tid: tuneId, abc }) {
     notify("Partition corrigée.");
   };
   openScoreEditor(null, { title: tune.title, abc, dk: "tune", tid: tune.id, resume: true, onSave });
+}
+
+/** Mélodie d'une chanson. */
+function resumeSongScore({ title, tid: songId, abc }) {
+  const onSave = (written) => {
+    saveSongScore(songId, written);
+    redrawScreen();
+  };
+  openScoreEditor(null, {
+    title,
+    abc,
+    dk: "song",
+    tid: songId,
+    resume: true,
+    blank: true,
+    onSave,
+  });
 }
 
 /** Partition écrite à la main, ou tirée d'un enregistrement (`rec`). */

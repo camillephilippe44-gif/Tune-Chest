@@ -11,8 +11,7 @@ import {
   renderPlayableScore,
 } from "../../bridges/training.js";
 import { displayTitle } from "../../bridges/common.js";
-import { setBarsPerLine } from "../../shared/abc/bars-per-line.js";
-import { getHeadEnd } from "../../shared/abc/measures.js";
+import { arrangeBars } from "../../shared/abc/bars-per-line.js";
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
 import { getWholeDuration, listShapes } from "../../shared/score-view/abcjs-timing.js";
 import { listMoments, listPartPassages } from "./program.js";
@@ -24,7 +23,6 @@ const STAFF = { min: 480, max: 800, ratio: 1.3 };
 const NARROW = 560;
 const BARS_PER_LINE = 4;
 const NARROW_BARS_PER_LINE = 2;
-const BEFORE_PART = /^(?=P:)/m;
 const PADDING = 4;
 const IN_PASSAGE = "is-in-passage";
 const OUTSIDE = "is-outside-passage";
@@ -37,10 +35,9 @@ export function drawPiece(container, { tune }, position) {
   container.append(block);
   const drawn = { block, paper, visual: null, moments: [], length: 0, parts: [] };
   try {
-    const abc = arrangeLines(
-      addButtonNumbers(getDisplayedAbc(tune)).replace(HEADINGS, ""),
-      container.clientWidth,
-    );
+    const barsPerLine = container.clientWidth < NARROW ? NARROW_BARS_PER_LINE : BARS_PER_LINE;
+    const score = addButtonNumbers(getDisplayedAbc(tune)).replace(HEADINGS, "");
+    const abc = arrangeBars(score, barsPerLine);
     const visual = renderPlayableScore(paper, abc, {
       ...getTablatureOptions(),
       staffwidth: getStaffWidth(container.clientWidth),
@@ -64,20 +61,6 @@ export function drawPiece(container, { tune }, position) {
 
 const getStaffWidth = (width) =>
   Math.max(STAFF.min, Math.min(STAFF.max, Math.round(width * STAFF.ratio)));
-
-/** Mesures réparties en lignes ; les parties écrites (`P:`) gardent leur nom. */
-function arrangeLines(abc, width) {
-  const barsPerLine = width < NARROW ? NARROW_BARS_PER_LINE : BARS_PER_LINE;
-  const headEnd = getHeadEnd(abc);
-  const head = abc.slice(0, headEnd);
-  const parts = abc.slice(headEnd).split(BEFORE_PART);
-  const arranged = parts.map((part) => {
-    const [name] = /^P:.*\n/.exec(part) || [""];
-    const score = setBarsPerLine(head + part.slice(name.length), barsPerLine);
-    return score ? name + score.slice(headEnd) : part;
-  });
-  return head + arranged.join("");
-}
 
 /** Met en couleur les notes du passage ; `passage` : `null` pour tout remettre en noir. */
 export function showPassage({ visual }, passage) {

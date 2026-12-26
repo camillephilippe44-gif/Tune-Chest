@@ -51,6 +51,7 @@
 @import "../js/features/songs/editor/format-bar.css";
 @import "../js/features/songs/editor/chord-picker.css";
 @import "../js/features/songs/view/song-view.css";
+@import "../js/features/songs/score/score.css";
 @import "../js/features/songs/print/print.css";
 @import "../js/features/songs/live/live.css";
 @import "../js/features/sets/sets.css";

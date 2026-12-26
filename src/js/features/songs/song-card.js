@@ -5,11 +5,13 @@ import { moveToBandTrash, openActionSheet, openSongGrid } from "../../bridges/so
 import { openLyricsEditor } from "./editor/lyrics-editor.js";
 import { copyToOwnSongs, deleteSong, describeSong, findBand, isOwnSong } from "./library.js";
 import { openPrintDialog } from "./print/print-dialog.js";
+import { editSongScore, hasScore } from "./score/song-score.js";
 import { getSongColor } from "./setlist-items.js";
 import { openShareDialog } from "./share-dialog.js";
 import { hasGrid } from "./song-grid.js";
 import { openSongInfo } from "./song-info.js";
 import { render } from "./templates.js";
+import { SCORE, setShownPart } from "./view-settings.js";
 import { openSongView } from "./view/song-view.js";
 
 /** `onChange` redessine l'écran qui contient la carte. */
@@ -57,6 +59,11 @@ function openMenu(song, onChange) {
       detail: "Titre, artiste, tonalité, capo, liens, notes",
       action: () => openSongInfo(song),
     },
+    {
+      label: hasScore(song) ? "🎼 Partition" : "🎼 Ajouter une partition",
+      detail: "Facultatif : la mélodie, avec les paroles sous les notes",
+      action: () => openScore(song, onChange),
+    },
     share,
     { label: "🖨 Imprimer", action: () => openPrintDialog(song) },
     ...(band ? [copyToMine] : []),
@@ -67,6 +74,21 @@ function openMenu(song, onChange) {
       action: () => removeSong(song, band, onChange),
     },
   ]);
+}
+
+/** Montre la partition de la chanson, ou l'écrit s'il n'y en a pas encore. */
+function openScore(song, onChange) {
+  const show = () => {
+    setShownPart(SCORE);
+    openSongView(song);
+  };
+  if (hasScore(song)) show();
+  else {
+    editSongScore(song, () => {
+      onChange();
+      show();
+    });
+  }
 }
 
 async function removeSong(song, band, onChange) {

@@ -37,7 +37,13 @@ export function createScorePaper(tune, abc, options) {
     text.textContent = abc;
     nodes.push(text);
   }
-  const draw = () => drawScore(score, preparePrintedAbc(abc, tune.comp, options), options);
+  const { mp: barsPerLine } = options;
+  // Une chanson place elle-même ses paroles sous chaque ligne.
+  const isArranged = tune.arrange && barsPerLine !== ALL_BARS;
+  const source = isArranged ? tune.arrange(barsPerLine) : abc;
+  const drawingOptions = isArranged ? { ...options, mp: ALL_BARS } : options;
+  const draw = () =>
+    drawScore(score, preparePrintedAbc(source, tune.comp, options), drawingOptions);
   return { nodes, draw };
 }
 

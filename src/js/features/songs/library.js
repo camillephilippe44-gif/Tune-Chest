@@ -11,7 +11,7 @@ import { hasGrid } from "./song-grid.js";
 
 /** Une « chanson » peut aussi être un morceau joué sans partition. */
 export const TUNE_TYPE = "m";
-const COPIED_FIELDS = ["key", "capo", "bpm", "auth", "link", "links"];
+const COPIED_FIELDS = ["key", "capo", "bpm", "auth", "link", "links", "abc", "abl"];
 const copy = (value) => JSON.parse(JSON.stringify(value));
 
 /** Chansons d'autres musiciens, ouvertes en lecture. */
