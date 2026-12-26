@@ -4,7 +4,7 @@ import test, { beforeEach } from "node:test";
 import { provide } from "../../src/js/bridges/registry.js";
 import { describeImport } from "../../src/js/features/import/report.js";
 import { importSets } from "../../src/js/features/import/sets.js";
-import { findConflicts, importTunes } from "../../src/js/features/import/tunes.js";
+import { findConflicts, findNewTunes, importTunes } from "../../src/js/features/import/tunes.js";
 import { getCatalogue, replaceCatalogue } from "../../src/js/services/catalogue.js";
 
 const catalogue = getCatalogue();
@@ -107,4 +107,27 @@ test("import en brouillon et répertoires : les nouveautés seulement, rien ne b
   const [set] = catalogue.sets;
   assert.deepEqual([set.draft, set.ctx], [1, ["Pub"]]);
   assert.deepEqual(set.ids, [String(mine.id), String(added.id)]);
+});
+
+test("morceaux que je n'ai pas : ceux choisis vont dans « À apprendre »", () => {
+  const received = receive(
+    tune("a", "Kesh", "GGG"),
+    tune("b", "Banshee", "GAB", { lvl: 3 }),
+    tune("c", "Maids", "BAG"),
+  );
+  const conflicts = findConflicts(received);
+  assert.deepEqual(
+    findNewTunes(received, conflicts).map(({ index }) => index),
+    [1, 2],
+  );
+  const { counts } = importTunes({ ...received, learning: { 1: true, 2: false } }, conflicts, {});
+  assert.deepEqual([counts.added, counts.toLearn], [2, 1]);
+  assert.deepEqual(
+    catalogue.tunes.map(({ learn, lvl }) => [Boolean(learn), lvl || 0]),
+    [
+      [false, 0],
+      [true, 0],
+      [false, 0],
+    ],
+  );
 });

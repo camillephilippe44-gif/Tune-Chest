@@ -82,6 +82,10 @@
   font-size: var(--fs-xs, 11.5px);
   font-weight: 600;
 }
+.set-learning,
+.stun .set-learning {
+  color: var(--ac);
+}
 .sctx {
   margin: 4px 0 0 43px;
 }

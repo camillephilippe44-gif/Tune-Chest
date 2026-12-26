@@ -51,7 +51,27 @@
       data-ref="select"
     ></button>
   </div>
+  <div id="setsToLearn"></div>
   <div id="list"></div>
+</template>
+
+<template id="sets-to-learn">
+  <div class="gh t" data-ref="header">
+    <span class="ch">▸</span>
+    <span>📑 Suites à compléter</span>
+    <span class="cnt" data-ref="count"></span>
+  </div>
+</template>
+
+<template id="set-to-learn">
+  <button class="card set-to-learn" title="Voir la suite" data-ref="card">
+    <b class="notr" data-ref="name"></b>
+    <span class="mut" data-ref="count"></span>
+    <span class="set-to-learn-titles">
+      📚
+      <span class="notr" data-ref="titles"></span>
+    </span>
+  </button>
 </template>
 
 <template id="chosen-filter">

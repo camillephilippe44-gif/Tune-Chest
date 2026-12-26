@@ -38,7 +38,7 @@ function fillToggle({ showFilters, filterArrow, filterPanel }) {
   });
 }
 
-function fillChoices({ context, origin, originRow, grouping, sort }) {
+function fillChoices({ context, origin, originRow, learning, grouping, sort }) {
   addOptions(context, [
     { value: "", label: "Tous les répertoires" },
     ...listRepertoires().map((name) => ({ value: name, label: name })),
@@ -49,6 +49,7 @@ function fillChoices({ context, origin, originRow, grouping, sort }) {
   else originRow.remove();
   bindChoice(context, "context");
   bindChoice(origin, "origin");
+  bindChoice(learning, "learning");
   bindChoice(grouping, "grouping");
   bindChoice(sort, "sort");
 }

@@ -26,6 +26,17 @@
   background: var(--bg);
 }
 
+.import-new {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+.import-new input {
+  flex: none;
+  margin: 0;
+}
+
 .import-conflict {
   padding: 8px 10px;
 }

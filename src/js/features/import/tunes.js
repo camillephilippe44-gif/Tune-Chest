@@ -103,11 +103,27 @@ export function findConflicts({ tunes, from }) {
   return conflicts;
 }
 
-/** Rend les comptes, et la table « numéro reçu → numéro chez moi » pour les suites. */
-export function importTunes({ tunes, from, isDraft }, conflicts, choices) {
+/** Morceaux reçus qui s'ajouteraient aux miens, sans rien demander : `[{ index, title, learn }]`. */
+export function findNewTunes({ tunes, from }, conflicts) {
+  const known = new Set(indexBySignature().keys());
+  const inConflict = new Set(conflicts.map(({ index }) => index));
+  return tunes.flatMap((raw, index) => {
+    const received = toTune(raw, from);
+    const signature = signatureOf(received);
+    if (inConflict.has(index) || known.has(signature)) return [];
+    known.add(signature);
+    return [{ index, title: received.title, learn: received.learn }];
+  });
+}
+
+/**
+ * `learning` : `{ position du morceau reçu: à apprendre ou non }`.
+ * Rend les comptes, et la table « numéro reçu → numéro chez moi » pour les suites.
+ */
+export function importTunes({ tunes, from, isDraft, learning = {} }, conflicts, choices) {
   const bySignature = indexBySignature();
   const conflictAt = new Map(conflicts.map((conflict) => [conflict.index, conflict]));
-  const counts = { added: 0, versions: 0, updated: 0, alreadyThere: 0 };
+  const counts = { added: 0, toLearn: 0, versions: 0, updated: 0, alreadyThere: 0 };
   const tuneIds = {};
 
   tunes.forEach((raw, index) => {
@@ -127,10 +143,13 @@ export function importTunes({ tunes, from, isDraft }, conflicts, choices) {
     } else {
       signGrids(getGrids(received), from);
       if (isDraft) received.draft = 1;
+      received.learn = learning[index] ?? received.learn;
+      if (received.learn) received.lvl = 0;
       getTunes().push(received);
       bySignature.set(signature, received);
       tuneIds[raw.id] = received.id;
       counts.added += 1;
+      if (received.learn) counts.toLearn += 1;
     }
   });
   return { counts, tuneIds };

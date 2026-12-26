@@ -120,7 +120,12 @@ test("fins gardées seulement pour les morceaux encore dans la suite", () => {
 });
 
 const ENTRIES = [
-  { set: { name: "Bal", ids: [1, 2], ctx: ["Bal"], num: 2, t: 1 }, titles: ["Kesh"], barCount: 64 },
+  {
+    set: { name: "Bal", ids: [1, 2], ctx: ["Bal"], num: 2, t: 1 },
+    titles: ["Kesh"],
+    barCount: 64,
+    toLearnCount: 2,
+  },
   { set: { name: "Aoife", ids: [1, 2, 3], from: "Aoife", t: 3 }, titles: ["Out"], barCount: 96 },
   { set: { name: "Zoé", ids: [1], num: 1, t: 2 }, titles: ["Banshee"], barCount: 32 },
 ];
@@ -136,6 +141,8 @@ test("filtres : texte, répertoire et origine", () => {
   assert.deepEqual(search({ origin: "me" }), ["Bal", "Zoé"]);
   assert.deepEqual(search({ origin: "oth" }), ["Aoife"]);
   assert.deepEqual(search({ origin: fromMusician("Aoife") }), ["Aoife"]);
+  assert.deepEqual(search({ learning: "some" }), ["Bal"]);
+  assert.deepEqual(search({ learning: "none" }), ["Aoife", "Zoé"]);
   assert.equal(areFiltersChanged(DEFAULT_FILTERS), false);
   assert.equal(areFiltersChanged({ ...DEFAULT_FILTERS, sort: "num" }), true);
 });

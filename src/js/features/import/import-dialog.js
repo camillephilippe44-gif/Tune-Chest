@@ -3,6 +3,7 @@ import { loadTemplates, openDialog } from "../../shared/dom.js";
 import { createRepertoireButtons, isKnownRepertoire } from "../../shared/repertoires.js";
 import { createConflictRow, setAllChoices } from "./conflict-row.js";
 import html from "./import.html";
+import { fillNewTunes } from "./new-tunes.js";
 import { ADD_VERSION, KEEP, REPLACE } from "./tunes.js";
 
 const render = loadTemplates(html);
@@ -10,10 +11,10 @@ const render = loadTemplates(html);
 const last = { isDraft: false, contexts: [] };
 
 /**
- * Rend `{ choices, isDraft, contexts }`, ou `null` si la personne annule.
- * `choices` : `{ position du morceau reçu: choix }`.
+ * Rend `{ choices, learning, isDraft, contexts }`, ou `null` si la personne annule.
+ * `choices` : `{ position du morceau reçu: choix }` ; `learning` : voir new-tunes.js.
  */
-export function askImport(received, conflicts) {
+export function askImport(received, conflicts, newTunes) {
   return new Promise((resolve) => {
     const { dialog, ...refs } = render("dialog").refs;
     let answer = null;
@@ -21,11 +22,12 @@ export function askImport(received, conflicts) {
     refs.title.textContent = describeContent(received);
     const options = received.from ? fillOptions(refs) : removeOptions(refs);
     const rows = conflicts.map((conflict) => createConflictRow(render, conflict, received.from));
+    const readLearning = fillNewTunes(refs, render, received.from ? newTunes : []);
     fillConflicts(refs, rows);
     refs.cancel.addEventListener("click", close);
     refs.confirm.addEventListener("click", () => {
       const choices = Object.fromEntries(rows.map(({ index, select }) => [index, select.value]));
-      answer = { choices, ...options };
+      answer = { choices, learning: readLearning(), ...options };
       close();
     });
   });

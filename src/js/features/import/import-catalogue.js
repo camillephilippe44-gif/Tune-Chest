@@ -9,17 +9,19 @@ import { askImport } from "./import-dialog.js";
 import { importSets } from "./sets.js";
 import { importCeilidhPrograms, importSetlists, importSongs } from "./setlists.js";
 import { showReport } from "./report.js";
-import { findConflicts, importTunes } from "./tunes.js";
+import { findConflicts, findNewTunes, importTunes } from "./tunes.js";
 
 /** Rend `false` si la personne a annulé. */
 export async function importCatalogue(received) {
   const conflicts = findConflicts(received);
   // Ce qui vient de moi (fichier, autre profil) garde ses propres répertoires.
   const mustAsk = conflicts.length || received.from;
-  const answer = mustAsk ? await askImport(received, conflicts) : { choices: {} };
+  const answer = mustAsk
+    ? await askImport(received, conflicts, findNewTunes(received, conflicts))
+    : { choices: {} };
   if (!answer) return false;
-  const { choices, isDraft = false, contexts = [] } = answer;
-  runImport({ ...received, isDraft, contexts }, conflicts, choices);
+  const { choices, learning, isDraft = false, contexts = [] } = answer;
+  runImport({ ...received, isDraft, contexts, learning }, conflicts, choices);
   return true;
 }
 

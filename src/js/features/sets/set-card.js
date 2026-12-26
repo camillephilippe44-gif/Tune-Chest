@@ -4,6 +4,7 @@ import { displayTitle, findTune, getSets } from "../../bridges/common.js";
 import { isWideLayout } from "../../bridges/catalog.js";
 import { getRhythmColor } from "../../bridges/tune.js";
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
+import { listTunesToLearn } from "../../shared/tunes-to-learn.js";
 import { contextPanel, openOnly, openSets, toggle } from "./card-state.js";
 import { countBars, getCategory, getCategoryLabel } from "./category.js";
 import { openSetTraining, playReminder } from "./playback.js";
@@ -26,6 +27,8 @@ export function createSetCard(set, index, scoreDrawings, { isOpen, isSelected = 
   refs.name.textContent = set.name;
   if (!set.priv) refs.lock.remove();
   refs.meta.textContent = `${getCategoryLabel(category)} · ${countBars(set.ids)} mes.`;
+  const toLearnCount = listTunesToLearn(set).length;
+  setTextOrRemove(refs.learning, toLearnCount ? `📚 ${toLearnCount}` : "");
   refs.tunes.append(...set.ids.map(createTuneName));
   fillContextTags(refs.contexts, set.ctx);
   card.classList.toggle("op", isOpen);
@@ -43,6 +46,7 @@ function createTuneName(id, position) {
   refs.position.textContent = position + 1;
   refs.title.textContent = displayTitle(tune ? tune.title : "?");
   setTextOrRemove(refs.key, tune?.key && tune.key !== "?" ? getKeyLabel(tune) : "");
+  if (!tune?.learn) refs.learning.remove();
   return row;
 }
 

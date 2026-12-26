@@ -21,11 +21,13 @@ export function describeImport(counts) {
 }
 
 /** Depuis la page d'un autre musicien, où l'on importe un morceau à la fois. */
-function showShortReport({ tunes, isDraft }, { added, versions, updated, sets, alreadyThere }) {
+function showShortReport({ tunes, isDraft }, counts) {
+  const { added, toLearn, versions, updated, sets, alreadyThere } = counts;
   const hasChanged = Boolean(added || versions || updated || sets);
   const parts = [
     added &&
       `${added} ${plural(added, "morceau", "morceaux")} ${plural(added, "importé", "importés")}`,
+    toLearn && `${toLearn} à apprendre`,
     versions && `${versions} ${plural(versions, "version ajoutée", "versions ajoutées")}`,
     updated && `${updated} mis à jour`,
     sets && `${sets} ${plural(sets, "suite", "suites")}`,

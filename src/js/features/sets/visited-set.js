@@ -40,7 +40,7 @@ function createCard(visited, redraw) {
   const { card, ...refs } = render("set").refs;
   const found = tunes.filter(Boolean);
   const scoreDrawings = [];
-  for (const element of [refs.check, refs.number, refs.lock]) element.remove();
+  for (const element of [refs.check, refs.number, refs.lock, refs.learning]) element.remove();
   setCssVariables(card, { "--rc": getRhythmColor(set.cat) });
   refs.name.textContent = set.name;
   const barCount = found.reduce((total, { bars }) => total + (bars || 0), 0);
@@ -68,6 +68,7 @@ function createCard(visited, redraw) {
 function createTuneName(tune, index, isOwned) {
   const { row, ...refs } = render("set-tune-name").refs;
   refs.position.textContent = index + 1;
+  refs.learning.remove();
   refs.title.textContent = tune ? displayTitle(tune.title) : "?";
   setTextOrRemove(refs.key, tune?.key && tune.key !== "?" ? getKeyLabel(tune) : "");
   if (!tune) return row;

@@ -17,6 +17,14 @@
         <div class="ssl">Répertoires (facultatif)</div>
         <div class="row import-contexts" data-ref="contexts"></div>
       </div>
+      <div data-ref="newPart">
+        <div class="ssl">Morceaux que tu n’as pas</div>
+        <p class="mut import-intro">Coche ceux que tu veux mettre dans 📚 À apprendre.</p>
+        <div data-ref="newTunes"></div>
+        <div class="row">
+          <button data-ref="learnAll">📚 Tout cocher / décocher</button>
+        </div>
+      </div>
       <div data-ref="conflictPart">
         <div class="ssl">Morceaux que tu as déjà</div>
         <p class="mut import-intro">
@@ -36,6 +44,13 @@
       </div>
     </div>
   </div>
+</template>
+
+<template id="new-tune">
+  <label class="import-new" data-ref="row">
+    <input type="checkbox" class="sw" data-ref="box" />
+    <span class="notr" data-ref="title"></span>
+  </label>
 </template>
 
 <template id="conflict">

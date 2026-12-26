@@ -1,6 +1,7 @@
 /** Liste des suites, rangées par rythme. */
 import { setCssVariables } from "../../shared/dom.js";
 import { last } from "../../shared/lists.js";
+import { listTunesToLearn } from "../../shared/tunes-to-learn.js";
 import { isWideLayout } from "../../bridges/catalog.js";
 import { findTune, getActiveTab, getSets } from "../../bridges/common.js";
 import { getRhythmColor, matchesQuery, rankRhythm } from "../../bridges/tune.js";
@@ -71,6 +72,7 @@ function findSets() {
     index,
     titles: set.ids.map((id) => findTune(id)?.title || ""),
     barCount: countBars(set.ids),
+    toLearnCount: listTunesToLearn(set).length,
   }));
   const inView = entries.filter(({ set }) => isInView(set));
   const found = new Set(filterSets(inView, filters, matchesQuery));
@@ -100,7 +102,8 @@ function createGroups(entries, createCards) {
     const category = getCategory(entry.set);
     groups.set(category, [...(groups.get(category) || []), entry]);
   }
-  const areAllOpen = Boolean(filters.text || filters.context) || groups.size === 1;
+  const areAllOpen =
+    Boolean(filters.text || filters.context || filters.learning) || groups.size === 1;
   return [...groups].sort(compareGroups).flatMap(([category, grouped]) => {
     const isOpen =
       areAllOpen || openGroups.has(category) || grouped.some(({ index }) => isEdited(index));
