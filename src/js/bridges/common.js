@@ -109,7 +109,7 @@ export const addSong = ({ title, sub, ctx: contexts, ty, r }) =>
 /** Paroles mises en forme, grille, tonalité… : tout ce qui accompagne le texte d'une chanson. */
 export const copySongDetails = (song) => app.copySongDetails(song);
 /** Rend `true` si la chanson a été ajoutée ou complétée. */
-export const importSong = (song) => Boolean(app.importSong(song));
+export const importSong = (song, options) => Boolean(app.importSong(song, options));
 export const getCeilidhPrograms = () => app.listCeilidhPrograms();
 
 // Partitions, grilles et suites : outils de l'import

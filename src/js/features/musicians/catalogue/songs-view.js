@@ -38,12 +38,15 @@ function createSong(song) {
   const isMine = getSongs().some(
     ({ title }) => normalizeTitle(title) === normalizeTitle(song.title),
   );
-  (isMine ? refs.add : refs.owned).remove();
-  refs.add.addEventListener("click", () => {
-    const isNew = importSong(song);
-    saveData();
-    toast(isNew ? "📥 Ajoutée à tes chansons" : "Déjà chez toi", song.title);
-    card.replaceWith(createSong(song));
-  });
+  for (const button of isMine ? [refs.add, refs.learn] : [refs.owned]) button.remove();
+  refs.add.addEventListener("click", () => add("📥 Ajoutée à tes chansons"));
+  refs.learn.addEventListener("click", () => add("📚 À apprendre", { isToLearn: true }));
   return card;
+
+  function add(message, options) {
+    const isNew = importSong(song, options);
+    saveData();
+    toast(isNew ? message : "Déjà chez toi", song.title);
+    card.replaceWith(createSong(song));
+  }
 }

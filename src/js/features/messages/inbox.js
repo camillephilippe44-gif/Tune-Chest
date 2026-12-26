@@ -3,7 +3,6 @@ import { getActiveTab, getMyId, isSignedIn, refreshNavigation } from "../../brid
 import { listInvitations } from "../../bridges/messages.js";
 import { countReceivedRequests, loadFriends } from "../../bridges/musicians.js";
 import { fetchReceivedShares, fetchUnreadIds } from "./store.js";
-import { render } from "./templates.js";
 
 const START_DELAY_MS = 5000;
 const PERIOD_MS = 60000;
@@ -47,15 +46,8 @@ export function forgetInbox() {
   showCount();
 }
 
-/** Pastille 💬 en haut de l'écran, sur l'onglet et sur l'icône de l'appli. */
+/** Pastille en haut de l'écran, sur l'onglet (navigation/) et sur l'icône de l'appli. */
 export function showCount() {
-  const button = document.getElementById("imb");
-  if (button) {
-    const { content, refs } = render("count");
-    if (inbox.count) refs.count.textContent = inbox.count;
-    else refs.count.remove();
-    button.replaceChildren(content);
-  }
   if (getMyId()) showOnAppIcon(inbox.count);
   refreshNavigation();
 }

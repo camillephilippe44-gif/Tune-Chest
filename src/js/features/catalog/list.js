@@ -9,7 +9,6 @@ import { groupTunes, sortTunes } from "./grouping.js";
 import { drawPreviews } from "./previews.js";
 import { redrawList } from "./redraw.js";
 import { drawOpenScore } from "./score-panel.js";
-import { drawSetsToLearn } from "./sets-to-learn.js";
 import { createSelectableCard, isSelecting, setShownTunes } from "./selection.js";
 import { splitStyles } from "./styles.js";
 import { render } from "./templates.js";
@@ -26,7 +25,6 @@ export function drawList() {
   const list = document.getElementById("list");
   const tab = getActiveTab();
   forgetOpenScore();
-  if (tab === "learn") drawSetsToLearn(document.getElementById("setsToLearn"));
   if (tab === "learn" && !getTunes().some(({ learn }) => learn)) {
     list.replaceChildren(createMessage(NOTHING_TO_LEARN));
     return;

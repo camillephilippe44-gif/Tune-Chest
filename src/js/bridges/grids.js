@@ -97,7 +97,7 @@ export function offerUndo(text, onUndo, duration) {
 export function redrawCurrentScreen() {
   const tab = getActiveTab();
   if (tab === "grid") app.showGridScreen();
-  else if (tab === "songs") app.showSongsScreen();
+  else if (tab === "songs" || tab === "learnsongs") app.showSongsScreen();
   else if (tab === "cat" || tab === "learn") redrawTuneList();
   else redrawSongScreens(tab);
 }

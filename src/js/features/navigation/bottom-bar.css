@@ -84,33 +84,8 @@
 /* Bouton rond au centre : autant de place à gauche qu'à droite */
 #tbar .bar-side {
   display: flex;
-  flex: 4 1 0;
+  flex: 3 1 0;
   align-items: flex-end;
   justify-content: space-around;
   min-width: 0;
-}
-
-/* Téléphone : boutons serrés, chacun à la largeur de son nom, pour que tous tiennent */
-@media (max-width: 559px) {
-  #tbar.has-center {
-    padding-right: 1px;
-    padding-left: 1px;
-  }
-
-  #tbar.has-center button {
-    flex: 0 0 auto;
-    min-width: 8.2vw;
-    font-size: clamp(7px, 2.1vw, 9.5px);
-    font-weight: 500;
-  }
-
-  #tbar .is-main i {
-    width: clamp(40px, 11.2vw, 44px);
-    height: clamp(40px, 11.2vw, 44px);
-  }
-
-  #tbar.has-center .bar-side svg {
-    width: 22px;
-    height: 22px;
-  }
 }

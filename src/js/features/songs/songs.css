@@ -240,3 +240,16 @@ button.is-filled::after {
 .song-picker-footer button {
   width: 100%;
 }
+
+.songs-intro {
+  margin-top: 0;
+}
+
+.song-learned {
+  flex: none;
+}
+
+.song-learning {
+  margin-left: 4px;
+  color: var(--ac);
+}

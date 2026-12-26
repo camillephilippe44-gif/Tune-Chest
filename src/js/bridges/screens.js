@@ -5,6 +5,8 @@ const SCREENS = {
   // Répertoire
   cat: () => app.showCatalog(),
   learn: () => app.showCatalog(),
+  learnsets: () => app.showSetsToLearn(),
+  learnsongs: () => app.showSongsScreen(),
   rev: () => app.showReviewScreen(),
   sets: () => app.showSetsScreen(),
   newset: () => app.showSetsScreen(),

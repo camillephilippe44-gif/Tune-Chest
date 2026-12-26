@@ -105,8 +105,11 @@ export const packSong = (song) =>
     notes: song.notes || undefined,
   });
 
-/** Ajoute une chanson reçue si on ne l'a pas déjà avec ses paroles ou sa grille. Rend 1 ou 0. */
-export function importSong(received) {
+/**
+ * Ajoute une chanson reçue si on ne l'a pas déjà avec ses paroles ou sa grille. Rend 1 ou 0.
+ * `isToLearn` : la mettre aussi dans « À apprendre ».
+ */
+export function importSong(received, { isToLearn = false } = {}) {
   if (!received?.title) return 0;
   const title = normalizeTitle(received.title);
   const known = getSongs().find((song) => normalizeTitle(song.title) === title);
@@ -116,6 +119,7 @@ export function importSong(received) {
   const details = copy({ ...copyDetails(received), notes: received.notes });
   for (const [name, value] of Object.entries(details)) if (value != null) song[name] = value;
   if (received.ltx) song.ltx = received.ltx;
+  if (isToLearn) song.learn = true;
   return 1;
 }
 

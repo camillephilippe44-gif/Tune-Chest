@@ -1,31 +1,26 @@
-/** En haut de « À apprendre » : les suites dont il reste des morceaux à apprendre. */
-import { displayTitle, getSets, openSet } from "../../bridges/common.js";
+/** « À apprendre », partie Suites : les suites dont il reste des morceaux à apprendre. */
+import { displayTitle, getSets, openSet, showScreen } from "../../bridges/common.js";
 import { listTunesToLearn } from "../../shared/tunes-to-learn.js";
 import { render } from "./templates.js";
 
-/** Avec plus de suites, la rubrique est repliée : les morceaux restent visibles dessous. */
-const MOST_UNFOLDED = 3;
-/** Choix de la personne ; `null` : selon le nombre de suites. */
-let isOpen = null;
+const NOTHING_TO_LEARN =
+  "Aucune suite à apprendre pour l’instant. Une suite arrive ici dès qu’un de ses morceaux est" +
+  " dans « À apprendre ».";
 
-export function drawSetsToLearn(container) {
+export function drawSetsToLearn() {
   const found = getSets()
     .map((set, index) => ({ set, index, tunes: listTunesToLearn(set) }))
     .filter(({ set, tunes }) => tunes.length && !set.draft)
     .sort((a, b) => a.set.name.localeCompare(b.set.name));
-  if (!found.length) {
-    container.replaceChildren();
-    return;
-  }
-  const isUnfolded = isOpen ?? found.length <= MOST_UNFOLDED;
-  const { content, refs } = render("sets-to-learn");
-  refs.count.textContent = found.length;
-  refs.header.classList.toggle("open", isUnfolded);
-  refs.header.addEventListener("click", () => {
-    isOpen = !isUnfolded;
-    drawSetsToLearn(container);
-  });
-  container.replaceChildren(content, ...(isUnfolded ? found.map(createCard) : []));
+  const list = document.createElement("div");
+  list.append(...(found.length ? found.map(createCard) : [createEmptyMessage()]));
+  showScreen(list);
+}
+
+function createEmptyMessage() {
+  const { content, refs } = render("message");
+  refs.text.textContent = NOTHING_TO_LEARN;
+  return content;
 }
 
 function createCard({ set, index, tunes }) {

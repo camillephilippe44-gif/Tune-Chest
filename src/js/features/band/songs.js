@@ -25,7 +25,12 @@ export function createSongs(band, refresh) {
       return;
     }
     openSongChoice((song) => {
-      band.songs.push({ ...copyData(song), id: createRandomId("g"), ctx: [] });
+      band.songs.push({
+        ...copyData(song),
+        id: createRandomId("g"),
+        ctx: [],
+        learn: undefined,
+      });
       saveData();
       refresh();
     });

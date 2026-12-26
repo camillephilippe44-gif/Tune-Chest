@@ -35,26 +35,26 @@ function openMenu(isOpen) {
   drawNavigation();
 }
 
-/** Bouton de la barre : un onglet, le menu, ou un groupe rouvert sur son dernier sous-onglet. */
+/** Bouton de la barre : un onglet, le menu, les outils ou la Communauté. */
 function useBar(id) {
-  if (id === "more") {
-    openMenu(!isMenuOpen());
-    return;
-  }
-  const lastSubTab = state.lastSubTabs[id];
-  if (!lastSubTab) {
-    goTo(id);
-    return;
-  }
-  const subTabs = listSubTabs(id, getShownSpace()).map(([tab]) => tab);
-  goTo(subTabs.includes(lastSubTab) ? lastSubTab : subTabs[0]);
+  if (id === "more") openMenu(!isMenuOpen());
+  else if (id === "comm") openCommunity();
+  else goTo(id === "tools" ? listSubTabs("tools", getShownSpace())[0][0] : id);
+}
+
+/** Rouvre la Communauté sur son dernier onglet. */
+function openCommunity() {
+  const { lastCommunityTab } = state;
+  const tabs = listSubTabs("comm", getShownSpace()).map(([tab]) => tab);
+  goTo(tabs.includes(lastCommunityTab) ? lastCommunityTab : tabs[0]);
 }
 
 mountBottomBar(useBar);
 mountMenu({ onToggle: openMenu, onTab: goTo, onSpace: goToSpace });
 mountHeader({
   onAppName: () => openMenu(true),
-  onMessages: () => goTo("inb"),
+  onCommunity: (hasMessages) => (hasMessages ? goTo("inb") : openCommunity()),
+  onTitleLink: goTo,
   onSubTab(tab) {
     if (tab !== state.tab) goTo(tab);
   },

@@ -4,7 +4,7 @@ import { getActiveTab, saveData } from "../../bridges/common.js";
 import { redrawSongScreens } from "../../bridges/songs.js";
 import { openLyricsEditor } from "./editor/lyrics-editor.js";
 import { updateInSetlists } from "./library.js";
-import { showSongs } from "./screen.js";
+import { isSongsTab, showSongs } from "./screen.js";
 import { fillLinks } from "./song-links.js";
 import { render } from "./templates.js";
 import { setOwnCapoFret } from "./view-settings.js";
@@ -31,7 +31,7 @@ export function openSongInfo(song, { isNew = false } = {}) {
 }
 
 function redrawScreen() {
-  if (getActiveTab() === "songs") showSongs();
+  if (isSongsTab()) showSongs();
   else redrawSongScreens(getActiveTab());
 }
 

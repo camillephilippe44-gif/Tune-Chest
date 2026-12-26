@@ -46,6 +46,6 @@ function createButton({ id, label, icon, isMain, isSelected }, counts) {
   button.classList.toggle("on", isSelected);
   name.textContent = label;
   if (icon) button.prepend(createIcon(icon));
-  addCount(button, id === "comm" ? counts.inb : counts[id]);
+  addCount(button, id === "comm" ? counts.inb : 0);
   return button;
 }

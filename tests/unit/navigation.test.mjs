@@ -5,6 +5,7 @@ import {
   findSubTabs,
   findTabName,
   findTitle,
+  findTitleLink,
   listBar,
   listMenu,
   listSubTabs,
@@ -13,7 +14,7 @@ import {
 const ids = (tabs) => tabs.map(([id]) => id);
 const bar = (options) =>
   listBar({ space: "s", isTester: false, tab: "cat", isMenuOpen: false, ...options });
-const selected = (options) => bar(options).find(({ isSelected }) => isSelected).id;
+const selected = (options) => bar(options).find(({ isSelected }) => isSelected)?.id;
 
 test("chaque onglet appartient à un espace, ou à tous", () => {
   assert.equal(findSpace("bda", "s"), "b");
@@ -24,15 +25,17 @@ test("chaque onglet appartient à un espace, ou à tous", () => {
 });
 
 test("sous-onglets : une session ouverte reste dans « Sessions / concerts »", () => {
-  assert.equal(findSubTabs("met"), "tools");
+  assert.equal(findSubTabs("met", "s"), "tools");
+  assert.equal(findSubTabs("dic", "s"), null);
+  assert.equal(findSubTabs("dic", "b"), "tools");
   assert.equal(findSubTabs("ses"), "comm");
   assert.equal(findSubTabs("rec"), "add");
   assert.equal(findSubTabs("cat"), null);
 });
 
 test("ni Aléatoire ni sessions hors de l'espace Session", () => {
-  assert.deepEqual(ids(listSubTabs("tools", "s")), ["rnd", "met", "tun", "dic"]);
-  assert.deepEqual(ids(listSubTabs("tools", "b")), ["met", "tun", "dic"]);
+  assert.deepEqual(ids(listSubTabs("tools", "s")), ["tun", "met", "rnd"]);
+  assert.deepEqual(ids(listSubTabs("tools", "b")), ["dic", "tun", "met"]);
   assert.deepEqual(ids(listSubTabs("comm", "e")), ["mus", "inb"]);
 });
 
@@ -49,6 +52,11 @@ test("un seul bouton de la barre est marqué", () => {
   assert.equal(selected({ tab: "met" }), "tools");
   assert.equal(selected({ tab: "dic" }), "dic");
   assert.equal(selected({ tab: "songs" }), "songs");
+  assert.equal(selected({ tab: "learn" }), "cat");
+  assert.equal(selected({ tab: "learnsets" }), "sets");
+  assert.equal(selected({ tab: "learnsongs" }), "songs");
+  assert.equal(selected({ tab: "mus" }), undefined);
+  assert.equal(selected({ space: "b", tab: "mus" }), "comm");
   assert.equal(selected({ tab: "newset" }), "add");
   assert.equal(selected({ tab: "grid" }), "more");
   assert.equal(selected({ tab: "cat", isMenuOpen: true }), "more");
@@ -58,9 +66,23 @@ test("un seul bouton de la barre est marqué", () => {
 
 test("titres : vides pour les écrans qui ont le leur", () => {
   assert.equal(findTitle("cat"), "🎶 Mes morceaux");
-  assert.equal(findTitle("sets"), "");
+  assert.equal(findTitle("sets"), "📑 Mes suites");
+  assert.equal(findTitle("learnsongs"), "📚 À apprendre");
+  assert.equal(findTitle("dic", "s"), "🔴 Dictaphone");
   assert.equal(findTitle("met"), "");
   assert.equal(findTitle("bda"), "");
   assert.equal(findTabName("bda"), "📅 Agenda");
   assert.equal(findTabName("inconnu"), undefined);
+});
+
+test("« À apprendre » : chaque liste ouvre sa partie, qui ramène à la liste", () => {
+  for (const [list, learning] of [
+    ["cat", "learn"],
+    ["sets", "learnsets"],
+    ["songs", "learnsongs"],
+  ]) {
+    assert.equal(findTitleLink(list).tab, learning);
+    assert.equal(findTitleLink(learning).tab, list);
+  }
+  assert.equal(findTitleLink("grid"), null);
 });

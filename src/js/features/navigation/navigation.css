@@ -185,6 +185,17 @@ h1 > span {
   margin-top: 8px;
 }
 
+/* Nombre en attente : à côté de l'icône, sans ligne de plus */
+#vseg .seg button {
+  position: relative;
+}
+
+#vseg .nb {
+  position: absolute;
+  top: 3px;
+  left: calc(50% + 12px);
+}
+
 /* Titre */
 #vt {
   display: flex;
@@ -200,4 +211,36 @@ h1 > span {
 
 #vt:empty {
   display: none;
+}
+
+.title-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 7px 13px;
+  border-radius: 20px;
+  color: var(--act);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Communauté : bulle et nombre rouge quand un message attend */
+#imb.on {
+  color: var(--act);
+}
+
+#imb .nb {
+  position: absolute;
+  top: 1px;
+  right: -1px;
+  min-width: 17px;
+  padding: 0 4px;
+  background: #e02424;
+  box-shadow: 0 0 0 2px var(--bg);
+  color: #fff;
+  font-size: 11px;
+  line-height: 17px;
 }

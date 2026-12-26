@@ -1,6 +1,6 @@
 /** Carte d'une chanson et ses boutons : les mêmes dans Chansons, Live, setlists et Groupe. */
 import { setCssVariables } from "../../shared/dom.js";
-import { confirmAction, notify } from "../../bridges/common.js";
+import { confirmAction, notify, saveData, toast } from "../../bridges/common.js";
 import { moveToBandTrash, openActionSheet, openSongGrid } from "../../bridges/songs.js";
 import { openLyricsEditor } from "./editor/lyrics-editor.js";
 import { copyToOwnSongs, deleteSong, describeSong, findBand, isOwnSong } from "./library.js";
@@ -14,18 +14,34 @@ import { render } from "./templates.js";
 import { GRID, LYRICS, SCORE } from "./view-settings.js";
 import { openSongView } from "./view/song-view.js";
 
-/** `onChange` redessine l'écran qui contient la carte. */
-export function createSongCard(song, onChange) {
+/** `onChange` redessine l'écran qui contient la carte ; `showsLearned` : bouton « Je la connais ». */
+export function createSongCard(song, onChange, { showsLearned = false } = {}) {
   const { content, refs } = render("song-card");
   setCssVariables(refs.card, { "--rc": getSongColor(song) });
   refs.title.textContent = song.title;
   refs.details.textContent = describeSong({ ...song, auth: "" }) || "\u00a0";
   if (song.pub) refs.more.append(" 🌍");
+  if (!song.learn || !isOwnSong(song)) refs.learning.remove();
   refs.actions.prepend(createSongButtons(song, onChange));
+  if (showsLearned) refs.summary.after(createLearnedButton(song, onChange));
   refs.open.addEventListener("click", () => openSongView(song, { isFullScreen: true, onChange }));
   refs.summary.addEventListener("click", () => openSongView(song, { onChange }));
   refs.more.addEventListener("click", () => openMenu(song, onChange));
   return content;
+}
+
+function createLearnedButton(song, onChange) {
+  const { learned } = render("song-learned").refs;
+  learned.addEventListener("click", () => toggleLearning(song, onChange));
+  return learned;
+}
+
+function toggleLearning(song, onChange) {
+  if (song.learn) delete song.learn;
+  else song.learn = true;
+  saveData();
+  onChange();
+  toast(song.learn ? "📚 À apprendre" : "📚 Retiré de « À apprendre »", song.title);
 }
 
 /** Boutons « Paroles » et « Grille », cochés quand il y en a. Ils montrent, ou créent ce qui manque. */
@@ -59,7 +75,13 @@ function openMenu(song, onChange) {
       notify(`« ${song.title} » copiée dans 🎵 Chansons.`);
     },
   };
+  const learning = {
+    label: song.learn ? "✓ Je la connais" : "📚 À apprendre",
+    detail: song.learn ? "La retirer de « À apprendre »" : "La retrouver dans « À apprendre »",
+    action: () => toggleLearning(song, onChange),
+  };
   openActionSheet(song.title, [
+    ...(isOwnSong(song) ? [learning] : []),
     {
       label: "✏️ Infos",
       detail: "Titre, artiste, tonalité, capo, liens, notes",

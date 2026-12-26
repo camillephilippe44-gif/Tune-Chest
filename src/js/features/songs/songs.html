@@ -1,8 +1,7 @@
 <!-- Onglet Chansons : liste, carte d'une chanson, boutons des accords. notr : texte jamais traduit. -->
 <template id="songs">
   <div class="card">
-    <b>🎵 Chansons</b>
-    <p class="mut">
+    <p class="mut songs-intro">
       Les paroles de tes chansons, avec les accords sur les mots, une grille d’accords et les infos
       utiles. Touche ⛶ pour l’afficher tout de suite en plein écran.
     </p>
@@ -15,6 +14,19 @@
       />
       <button class="p songs-new" data-ref="create">＋ Nouvelle</button>
     </div>
+  </div>
+  <div data-ref="list"></div>
+</template>
+
+<!-- Partie Chansons de « À apprendre » -->
+<template id="songs-to-learn">
+  <div class="row">
+    <input
+      class="songs-search"
+      placeholder="Rechercher une chanson…"
+      autocomplete="off"
+      data-ref="search"
+    />
   </div>
   <div data-ref="list"></div>
 </template>
@@ -45,7 +57,10 @@
         ⛶
       </button>
       <div class="tcx" data-ref="summary">
-        <div class="tct" data-ref="title"></div>
+        <div class="tct">
+          <span data-ref="title"></span>
+          <span class="song-learning" title="À apprendre" data-ref="learning">📚</span>
+        </div>
         <div class="tcm" data-ref="details"></div>
       </div>
     </div>
@@ -60,6 +75,10 @@
       </button>
     </div>
   </div>
+</template>
+
+<template id="song-learned">
+  <button class="song-learned" data-ref="learned">✓ Je la connais</button>
 </template>
 
 <template id="song-buttons">

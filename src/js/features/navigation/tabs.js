@@ -15,10 +15,22 @@ const COMMUNITY = [
   ["inb", "💬 Messages"],
 ];
 const TOOLS = [
-  ["rnd", "🎲 Aléatoire"],
-  ["met", "⏱️ Métronome"],
-  ["tun", "🎚️ Accordeur"],
   ["dic", "🔴 Dictaphone"],
+  ["tun", "🎚️ Accordeur"],
+  ["met", "⏱️ Métronome"],
+  ["rnd", "🎲 Aléatoire"],
+];
+/** « À apprendre » : un seul espace, montré par morceaux, suites ou chansons. */
+const LEARNING = [
+  ["learn", "🎶 Morceaux"],
+  ["learnsets", "📑 Suites"],
+  ["learnsongs", "📝 Chansons"],
+];
+/** Chaque liste et la partie « À apprendre » qui lui répond. */
+const LEARNING_LINKS = [
+  { list: "cat", learning: "learn", name: "Mes morceaux" },
+  { list: "sets", learning: "learnsets", name: "Mes suites" },
+  { list: "songs", learning: "learnsongs", name: "Mes chansons" },
 ];
 const ACTIONS = [
   ["add", "＋ Ajouter un morceau"],
@@ -51,9 +63,11 @@ export const TESTER_TABS = ["kelly", "live"];
 /** Propres à l'espace Session. */
 const SESSION_TABS = ["rnd", "agd"];
 /** Onglets de l'espace Session retrouvés en y revenant. */
-export const REMEMBERED_SESSION_TABS = REPERTOIRE.map(([id]) => id);
+export const REMEMBERED_SESSION_TABS = [...REPERTOIRE, ...LEARNING].map(([id]) => id);
 /** Écrans qui écrivent eux-mêmes leur titre. */
-const TITLED_TABS = ["grid", "sets", "disco"];
+const TITLED_TABS = ["grid", "disco"];
+/** Titres différents du nom de l'onglet. */
+const TITLES = { sets: "📑 Mes suites", dic: "🔴 Dictaphone" };
 /** Écrans ouverts depuis un autre onglet, qui reste marqué. */
 const PARENT_TABS = { ses: "agd", off: "agd" };
 
@@ -64,16 +78,28 @@ const keepAvailable = (tabs, space, isTester) =>
 
 /** Nom d'un onglet avec son symbole, ou rien s'il n'existe pas. */
 export function findTabName(id) {
-  const tabs = [REPERTOIRE, COMMUNITY, ACTIONS, TOOLS, ADD, BAND, TEACHING].flat();
+  const tabs = [REPERTOIRE, COMMUNITY, ACTIONS, TOOLS, ADD, BAND, TEACHING, LEARNING].flat();
   return tabs.find(([tabId]) => tabId === id)?.[1];
 }
 
 /** Titre écrit en haut de l'écran, avec son symbole ; vide si l'écran a déjà le sien. */
-export function findTitle(id) {
-  if (TITLED_TABS.includes(id) || findSubTabs(id)) return "";
+export function findTitle(id, space) {
+  const group = findSubTabs(id, space);
+  if (group === "learn") return "📚 À apprendre";
+  if (TITLED_TABS.includes(id) || group) return "";
+  if (TITLES[id]) return TITLES[id];
   const personalBandTabs = BAND.filter(([tabId]) => !tabId.startsWith("bd"));
   const tabs = [...REPERTOIRE, ...ACTIONS, ...personalBandTabs];
   return tabs.find(([tabId]) => tabId === id)?.[1] || "";
+}
+
+/** Bouton à côté du titre, entre une liste et sa partie « À apprendre » : `{ tab, name, isBack }`. */
+export function findTitleLink(id) {
+  const link = LEARNING_LINKS.find(({ list, learning }) => id === list || id === learning);
+  if (!link) return null;
+  return id === link.list
+    ? { tab: link.learning, name: "À apprendre", isBack: false }
+    : { tab: link.list, name: link.name, isBack: true };
 }
 
 /** Espace auquel un onglet appartient : `s`, `b`, `e`, ou `null` s'il est commun à tous. */
@@ -83,9 +109,13 @@ export function findSpace(id, currentSpace) {
   return has(TEACHING, id) ? "e" : null;
 }
 
-/** Groupe d'onglets montré en haut de l'écran : `tools`, `comm` ou `add` ; `null` sans groupe. */
-export function findSubTabs(id) {
-  if (has(TOOLS, id)) return "tools";
+/**
+ * Groupe d'onglets montré en haut de l'écran : `tools`, `comm`, `add` ou `learn` ; `null` sans
+ * groupe. Dans l'espace Session, le dictaphone a son propre bouton : il n'est plus dans Outils.
+ */
+export function findSubTabs(id, space) {
+  if (has(LEARNING, id)) return "learn";
+  if (has(TOOLS, id)) return id === "dic" && space === "s" ? null : "tools";
   if (has(COMMUNITY, getMarkedTab(id))) return "comm";
   return has(ADD, id) ? "add" : null;
 }
@@ -93,8 +123,8 @@ export const getMarkedTab = (id) => PARENT_TABS[id] || id;
 
 /** Onglets d'un groupe, `[id, nom]`, dans l'espace affiché. */
 export function listSubTabs(group, space) {
-  const tabs = { tools: TOOLS, comm: COMMUNITY, add: ADD }[group];
-  return keepAvailable(tabs, space, true);
+  const tabs = { tools: TOOLS, comm: COMMUNITY, add: ADD, learn: LEARNING }[group];
+  return keepAvailable(tabs, space, true).filter(([id]) => findSubTabs(id, space) === group);
 }
 
 /** Menu : `[{ title, tabs: [[id, nom]] }]`. */
@@ -122,12 +152,10 @@ const BARS = {
   s: [
     { id: "cat", label: "Morceaux", icon: "music" },
     { id: "sets", label: "Suites", icon: "sets" },
-    { id: "learn", label: "Apprendre", icon: "book" },
     { id: "songs", label: "Chansons", icon: "text" },
     { id: "add", label: "Ajouter", isMain: true },
     { id: "dic", label: "Dictaphone", icon: "record" },
     { id: "tools", label: "Outils", icon: "wrench" },
-    COMMUNITY_BUTTON,
     MENU_BUTTON,
   ],
   b: [
@@ -149,12 +177,19 @@ const BARS = {
   ],
 };
 
-/** Boutons de la barre du bas ; `isSelected` : celui de l'onglet affiché, sinon « Menu ». */
+/**
+ * Boutons de la barre du bas ; `isSelected` : celui de l'onglet affiché, sinon « Menu ». La
+ * Communauté sans bouton dans la barre est marquée en haut de l'écran (header.js).
+ */
 export function listBar({ space, isTester, tab, isMenuOpen }) {
   const buttons = BARS[space].filter(({ id }) => isTester || !TESTER_TABS.includes(id));
-  const barTab = tab === "setlist" ? "bds" : tab;
-  const wanted = [barTab, tab, findSubTabs(tab)];
+  const group = findSubTabs(tab, space);
+  const list = LEARNING_LINKS.find(({ learning }) => learning === tab)?.list;
+  const barTab = tab === "setlist" ? "bds" : list;
+  const wanted = [barTab, tab, group];
   const current = buttons.find(({ id }) => wanted.includes(id));
-  const selected = isMenuOpen || !current ? MENU_BUTTON : current;
+  const isMarkedOnTop = group === "comm" && !buttons.includes(COMMUNITY_BUTTON);
+  const other = isMarkedOnTop ? null : MENU_BUTTON;
+  const selected = isMenuOpen ? MENU_BUTTON : current || other;
   return buttons.map((button) => ({ ...button, isSelected: button === selected }));
 }

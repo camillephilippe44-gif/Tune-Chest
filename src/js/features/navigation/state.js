@@ -31,15 +31,15 @@ const lastTabs = readLastTabs();
 export const state = {
   tab: "cat",
   space: read("tc_space") || SESSION,
-  /** Dernier onglet ouvert dans chaque groupe de sous-onglets. */
-  lastSubTabs: { tools: read("tc_toolt") || "rnd", comm: read("tc_comt") || "mus" },
+  /** Dernier onglet ouvert dans la Communauté. */
+  lastCommunityTab: read("tc_comt") || "mus",
 };
 
 export const getLastTab = (space) => lastTabs[space] || FIRST_TABS[space];
 
-export function rememberSubTab(group, tab) {
-  state.lastSubTabs[group] = tab;
-  write(group === "tools" ? "tc_toolt" : "tc_comt", tab);
+export function rememberCommunityTab(tab) {
+  state.lastCommunityTab = tab;
+  write("tc_comt", tab);
 }
 
 export function setSpace(space) {
