@@ -1,10 +1,12 @@
 /** Un morceau de la suite dépliée : sa partition, et la façon dont il enchaîne sur le suivant. */
 import { displayTitle, findTune, notify } from "../../bridges/common.js";
-import { drawClickableScore, drawScore, editExcerpt } from "../../bridges/sets.js";
+import { drawClickableScore, drawScore, editExcerpt, openActionSheet } from "../../bridges/sets.js";
 import { getHeaders, getMelody, splitLastBar, takeOpening } from "./abc-text.js";
 import { fullScores, toggle } from "./card-state.js";
 import {
   hasEnding,
+  isLastBarKept,
+  keepLastBar,
   readEnding,
   resetEnding,
   setExtraBarCount,
@@ -55,13 +57,18 @@ export function drawTuneScore(element, tune, isFull) {
 
 function fillEnding({ edit, extraBars, reset }, set, tune, isLast) {
   const isChanged = hasEnding(set, tune.id);
-  edit.textContent = `✏️ ${isLast ? "Fin" : "Transition"}`;
+  const isKept = !isLast && isLastBarKept(set, tune.id);
+  edit.textContent = isLast ? "✏️ Fin" : "✏️ Transition";
+  if (isKept) edit.textContent = "✓ Dernière mesure gardée";
   edit.title = isLast
     ? "Modifier la dernière mesure de la suite"
-    : "Modifier la dernière mesure pour enchaîner sur le morceau suivant" +
-      " (seulement dans cette suite)";
+    : "Choisir comment enchaîner sur le morceau suivant (seulement dans cette suite)";
   edit.classList.toggle("p", isChanged);
-  edit.addEventListener("click", () => editEnding(set, tune, isLast));
+  edit.classList.toggle("is-kept", isKept);
+  edit.addEventListener("click", () => {
+    if (isLast) editEnding(set, tune, isLast);
+    else chooseTransition(set, tune);
+  });
 
   if (isLast) {
     extraBars.value = readEnding(set, tune.id).extraBars.length;
@@ -69,15 +76,35 @@ function fillEnding({ edit, extraBars, reset }, set, tune, isLast) {
   } else {
     extraBars.remove();
   }
-  if (!isChanged) {
+  if (!isChanged && !isKept) {
     reset.remove();
     return;
   }
   reset.addEventListener("click", () => {
     resetEnding(set, tune.id);
     saveAndRedraw();
-    notify("Fin d’origine rétablie.");
+    notify(isKept ? "Choix annulé." : "Fin d’origine rétablie.");
   });
+}
+
+/** Garder la mélodie du morceau jusqu'au bout, ou écrire une transition. */
+function chooseTransition(set, tune) {
+  openActionSheet(`Transition · ${displayTitle(tune.title)}`, [
+    {
+      label: "✓ Garder la dernière mesure du morceau",
+      detail: "Pas de transition : on enchaîne avec la mélodie d’origine.",
+      action() {
+        keepLastBar(set, tune.id);
+        saveAndRedraw();
+        notify("✓ Dernière mesure du morceau gardée pour enchaîner.");
+      },
+    },
+    {
+      label: "✏️ Écrire une transition",
+      detail: "Change la dernière mesure, seulement dans cette suite.",
+      action: () => editEnding(set, tune, false),
+    },
+  ]);
 }
 
 function editEnding(set, tune, isLast) {
@@ -97,6 +124,8 @@ function editEnding(set, tune, isLast) {
         notify("Mesure vide : rien enregistré.");
         return;
       }
+      // Rien de changé : c'est aussi un choix.
+      if (!isLast && !hasEnding(set, tune.id)) keepLastBar(set, tune.id);
       saveAndRedraw();
       notify("Enregistré dans la suite (le morceau n’est pas modifié).");
     },

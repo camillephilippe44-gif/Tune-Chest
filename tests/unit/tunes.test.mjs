@@ -116,7 +116,7 @@ test("catalogue visible : ni privé, ni brouillon, ni morceau à apprendre", () 
     ],
   );
   assert.deepEqual(shown.sets, [
-    { name: "Montrée", ids: ["5", "1"], hid: 2, cat: "reel", tr: undefined },
+    { name: "Montrée", ids: ["5", "1"], hid: 2, cat: "reel", tr: undefined, kb: undefined },
   ]);
   assert.ok(!("learn" in shown.tunes[1]));
   assert.deepEqual(shown.songs, ["Montrée"]);

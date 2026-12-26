@@ -1,6 +1,7 @@
 /**
  * Fin d'un morceau dans une suite : dernière mesure réécrite pour enchaîner, et mesures ajoutées.
  * Elle est enregistrée dans la suite (`set.tr[morceau]`), sous la forme « mesure‖ajout | ajout ».
+ * Dans `set.kb`, les morceaux marqués 1 : la personne a choisi d'enchaîner sur la dernière mesure d'origine.
  */
 import { getMelody, listBars, splitLastBar, takeOpening } from "./abc-text.js";
 
@@ -25,20 +26,34 @@ export function readEnding(set, tuneId) {
 export function writeEnding(set, tuneId, { lastBar, extraBars }) {
   const key = String(tuneId);
   const text = lastBar + (extraBars.length ? SEPARATOR + extraBars.join(" | ") : "");
-  const endings = { ...set.tr };
-  if (text) endings[key] = text;
-  else delete endings[key];
-  if (Object.keys(endings).length) set.tr = endings;
-  else delete set.tr;
+  setForTune(set, "tr", key, text);
+  if (lastBar) setForTune(set, "kb", key, 0);
+}
+/** Une valeur vide, et une liste vide, ne sont pas gardées. */
+function setForTune(set, field, key, value) {
+  const { [key]: _previous, ...values } = set[field] || {};
+  if (value) values[key] = value;
+  if (Object.keys(values).length) set[field] = values;
+  else delete set[field];
 }
 
-export const resetEnding = (set, tuneId) =>
+/** Choisit d'enchaîner sur la dernière mesure du morceau, sans la changer. */
+export function keepLastBar(set, tuneId) {
+  resetEnding(set, tuneId);
+  setForTune(set, "kb", String(tuneId), 1);
+}
+export const isLastBarKept = (set, tuneId) => Boolean(set.kb?.[String(tuneId)]);
+
+/** Oublie la fin réécrite, ou le choix de garder celle du morceau. */
+export function resetEnding(set, tuneId) {
   writeEnding(set, tuneId, { lastBar: "", extraBars: [] });
+  setForTune(set, "kb", String(tuneId), 0);
+}
 export const hasEnding = (set, tuneId) => Boolean(set.tr?.[String(tuneId)]);
 
-/** Fins à garder quand les morceaux de la suite changent. */
-export function keepEndings(set, ids) {
-  const kept = Object.entries(set.tr || {}).filter(([key]) => ids.some((id) => String(id) === key));
+/** Fins (`tr`) ou choix (`kb`) à garder quand les morceaux de la suite changent. */
+export function keepForTunes(values, ids) {
+  const kept = Object.entries(values || {}).filter(([key]) => ids.some((id) => String(id) === key));
   return kept.length ? Object.fromEntries(kept) : undefined;
 }
 

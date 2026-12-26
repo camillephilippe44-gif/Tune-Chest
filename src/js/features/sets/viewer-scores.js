@@ -7,7 +7,7 @@ import { playTunes } from "../../bridges/common.js";
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
 import { takeOpening } from "./abc-text.js";
 import { toggle } from "./card-state.js";
-import { getPreview } from "./ending.js";
+import { getPreview, isLastBarKept } from "./ending.js";
 import { findLargestScale } from "./layout.js";
 import { muteChords, OPENING_PAUSE } from "./playback.js";
 import { createMessage, render } from "./templates.js";
@@ -131,6 +131,7 @@ function createBlock(viewer, tune, index) {
   refs.title.textContent = `${index + 1}. ${displayTitle(tune.title)}`;
   refs.key.textContent = getKeyLabel(tune);
   for (const element of [refs.capo, refs.edit, refs.grid]) element.remove();
+  if (!isEndingKept(viewer, tune)) refs.kept.remove();
   if (!tune.abc) {
     refs.missing.textContent = "Pas de partition.";
     refs.listen.remove();
@@ -142,10 +143,14 @@ function createBlock(viewer, tune, index) {
   return { block, score: refs.score };
 }
 
-function drawOpening({ set }, tune, element, options) {
-  const { abc, endingBarCount } = getPreview(set, tune);
+/** Après le dernier morceau, rien à enchaîner. */
+const isEndingKept = ({ set, tunes }, tune) =>
+  tune !== tunes[tunes.length - 1] && isLastBarKept(set, tune.id);
+
+function drawOpening(viewer, tune, element, options) {
+  const { abc, endingBarCount } = getPreview(viewer.set, tune);
   drawScore(element, abc, { ...options, add_classes: true });
-  highlightEnding(element, endingBarCount);
+  highlightEnding(element, endingBarCount, isEndingKept(viewer, tune));
 }
 
 function handleClick(viewer, event) {

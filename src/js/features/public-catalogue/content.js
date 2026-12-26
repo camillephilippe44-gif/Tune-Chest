@@ -28,6 +28,7 @@ export function buildPublicCatalogue(catalogue, tools) {
         hid: set.ids.filter((id) => !ids.has(String(id))).length || undefined,
         cat: tools.getCategory(set),
         tr: set.tr || undefined,
+        kb: set.kb || undefined,
       })),
     ctx,
     songs: songs.filter((song) => song.pub).map(tools.packSong),

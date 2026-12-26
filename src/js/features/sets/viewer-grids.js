@@ -66,7 +66,7 @@ function createBlock(tune, index, fontSize, close) {
     close();
     openGridEditor(tune.id);
   });
-  for (const element of [refs.listen, refs.score]) element.remove();
+  for (const element of [refs.listen, refs.score, refs.kept]) element.remove();
   if (grid) {
     refs.grid.replaceWith(createGrid(grid, fontSize));
     refs.missing.remove();

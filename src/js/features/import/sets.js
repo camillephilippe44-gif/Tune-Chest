@@ -38,13 +38,14 @@ function toSet(received, ids, tuneIds, from) {
     t: Date.now(),
     ctx: Array.isArray(received.ctx) ? received.ctx : [],
     tr: translateIds(received.tr, tuneIds, "string"),
+    kb: translateIds(received.kb, tuneIds, "number"),
     sp: translateIds(received.sp, tuneIds, "number"),
     num: Number(received.num) > 0 ? Number(received.num) : undefined,
     from: from || received.from || undefined,
   };
 }
 
-/** Transitions et vitesses, rangées par numéro de morceau : chaque numéro est remplacé par le mien. */
+/** Transitions, choix et vitesses, rangées par numéro de morceau : chaque numéro est remplacé par le mien. */
 function translateIds(received, tuneIds, type) {
   const entries = Object.entries(received || {})
     .filter(([id, value]) => tuneIds[id] != null && typeof value === type)

@@ -11,7 +11,9 @@ import {
   applyEnding,
   getPreview,
   hasEnding,
-  keepEndings,
+  isLastBarKept,
+  keepForTunes,
+  keepLastBar,
   readEnding,
   resetEnding,
   setExtraBarCount,
@@ -96,10 +98,25 @@ test("fin réécrite : une mesure identique à celle du morceau n'est pas enregi
   assert.equal(writeEditedEnding(set, TUNE, " | "), false);
 });
 
+test("dernière mesure gardée : un choix visible, que la musique ne change pas", () => {
+  const set = {};
+  writeEnding(set, 7, { lastBar: "F4 E4", extraBars: [] });
+  keepLastBar(set, 7);
+  assert.deepEqual(set, { kb: { 7: 1 } });
+  assert.equal(isLastBarKept(set, 7), true);
+  assert.equal(applyEnding(set, TUNE), TUNE.abc);
+  // Écrire une transition, ou revenir en arrière, annule ce choix.
+  writeEnding(set, 7, { lastBar: "F4 E4", extraBars: [] });
+  assert.equal(isLastBarKept(set, 7), false);
+  keepLastBar(set, 7);
+  resetEnding(set, 7);
+  assert.deepEqual(set, {});
+});
+
 test("fins gardées seulement pour les morceaux encore dans la suite", () => {
   const set = { tr: { 7: "A8", 8: "B8" } };
-  assert.deepEqual(keepEndings(set, [8, 9]), { 8: "B8" });
-  assert.equal(keepEndings(set, [9]), undefined);
+  assert.deepEqual(keepForTunes(set.tr, [8, 9]), { 8: "B8" });
+  assert.equal(keepForTunes(set.tr, [9]), undefined);
 });
 
 const ENTRIES = [

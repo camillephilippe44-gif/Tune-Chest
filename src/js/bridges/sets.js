@@ -10,6 +10,9 @@ export {
   getDefaultView as getDefaultScoreView,
 } from "../shared/score-view/view-mode.js";
 
+/** Menu en bas de l'écran : `actions` : `[{ label, detail, action }]`. */
+export const openActionSheet = (title, actions) => app.grids.openActionSheet(title, actions);
+
 // Bases de morceaux et de disques
 export async function hasTuneDatabase() {
   try {

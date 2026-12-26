@@ -1,4 +1,7 @@
-/** Surligne en bleu, sur l'aperçu dessiné, la fin du morceau, après une double barre orange. */
+/**
+ * Surligne en bleu, sur l'aperçu dessiné, la fin du morceau, après une double barre orange ; en vert
+ * si la personne a choisi de garder la dernière mesure telle quelle.
+ */
 
 const SVG = "http://www.w3.org/2000/svg";
 const NOTES = '[class*="abcjs-n"],[class*="abcjs-rest"],[class*="abcjs-bar"],[class*="abcjs-beam"]';
@@ -14,7 +17,7 @@ function getLine(element, missing) {
 }
 
 /** Les `barCount` dernières mesures : tout ce qui suit la barre d'avant, ligne par ligne. */
-export function highlightEnding(element, barCount) {
+export function highlightEnding(element, barCount, isKept = false) {
   const svg = element.querySelector("svg");
   if (!barCount || !svg?.getScreenCTM()) return;
   const bars = [...svg.querySelectorAll(BAR)].filter((bar) => !bar.parentNode.closest(BAR));
@@ -36,7 +39,9 @@ export function highlightEnding(element, barCount) {
     if (!highlighted.length) continue;
     const startsAtBar =
       line === startLine && highlighted.some(({ left }) => left >= startBox.right - 1);
-    drawBackground(svg, highlighted, listBoxes(onLine), startsAtBar ? startBox.right : undefined);
+    const left = startsAtBar ? startBox.right : undefined;
+    const background = drawBackground(svg, highlighted, listBoxes(onLine), left);
+    background.classList.toggle("is-kept", isKept);
   }
 }
 
@@ -60,4 +65,5 @@ function drawBackground(svg, widthBoxes, heightBoxes, left) {
   background.setAttribute("height", bottomRight.y - topLeft.y);
   background.setAttribute("rx", 4);
   svg.prepend(background);
+  return background;
 }

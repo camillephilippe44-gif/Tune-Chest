@@ -14,7 +14,7 @@ export function importTunes(tunes, sets, from) {
     v: 2,
     from,
     tunes: tunes.map(withoutPersonalNotes),
-    sets: sets.map(({ name, ids, cat, tr }) => ({ name, ids, cat, ctx: [], tr })),
+    sets: sets.map(({ name, ids, cat, tr, kb }) => ({ name, ids, cat, ctx: [], tr, kb })),
     onImported: refreshAtSamePlace,
   });
 }

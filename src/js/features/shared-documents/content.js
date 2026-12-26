@@ -26,6 +26,7 @@ const copySet = (set) => ({
   ids: set.ids.map(String),
   cat: getSetCategory(set),
   tr: set.tr || undefined,
+  kb: set.kb || undefined,
 });
 
 const copySong = (song) => ({

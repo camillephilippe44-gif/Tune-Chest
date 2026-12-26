@@ -37,6 +37,7 @@ function writeBackup({ tunes, sets }) {
       ids: set.ids.map(String),
       ctx: set.ctx || [],
       tr: set.tr || undefined,
+      kb: set.kb || undefined,
       sp: set.sp || undefined,
       num: set.num || undefined,
       uid: getSetId(set),

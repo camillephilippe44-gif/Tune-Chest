@@ -11,7 +11,7 @@ import {
   listTunes,
   shareContexts,
 } from "./category.js";
-import { keepEndings } from "./ending.js";
+import { keepForTunes } from "./ending.js";
 import { scrollToSet } from "./redraw.js";
 import { listIdsToPublish, publishTunes } from "./visibility.js";
 
@@ -126,7 +126,8 @@ function createSet(previous, number) {
     ctx: [...ctx],
     num: num > 0 ? num : undefined,
     priv: isPrivate ? 1 : undefined,
-    tr: previous && keepEndings(previous, ids),
+    tr: keepForTunes(previous?.tr, ids),
+    kb: keepForTunes(previous?.kb, ids),
   };
   // Une donnée vide n'est pas enregistrée : la synchro la verrait comme un changement.
   return Object.fromEntries(Object.entries(set).filter(([, value]) => value !== undefined));
