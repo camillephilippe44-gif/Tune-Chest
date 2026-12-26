@@ -207,6 +207,21 @@ function nameParts(parts, measures) {
 }
 export const getLetter = (index) => String.fromCharCode(65 + (index % LETTERS));
 
+const VOICE = /^(?:V:|\[V:)\s*([^\s\]]+)/;
+/** Les autres voix deviennent des espaces : les positions des notes ne changent pas. */
+export function keepFirstVoice(abc) {
+  const headEnd = getHeadEnd(abc);
+  let first = null;
+  let current = null;
+  const lines = abc.slice(headEnd).split("\n");
+  const kept = lines.map((line) => {
+    current = VOICE.exec(line)?.[1] ?? current;
+    first ??= current;
+    return current === first ? line : " ".repeat(line.length);
+  });
+  return abc.slice(0, headEnd) + kept.join("\n");
+}
+
 /** Débuts de parties écrits au milieu d'une ligne de musique. */
 function listInsideStarts(abc) {
   const { parts, measures } = readParts(abc);
@@ -221,7 +236,7 @@ function listInsideStarts(abc) {
 }
 export const hasPartInsideLine = (abc) => listInsideStarts(abc).length > 0;
 
-/** Va à la ligne au début de chaque partie. Des paroles suivent leur ligne : elle reste entière. */
+/** Va à la ligne au début de chaque partie. Avec des paroles ou plusieurs voix : inchangé. */
 export function startPartsOnNewLine(abc) {
   if (/^[Vw]:/m.test(abc)) return abc;
   return listInsideStarts(abc).reduceRight(

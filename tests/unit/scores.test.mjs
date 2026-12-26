@@ -23,7 +23,7 @@ const { addAfterSelection, deleteSelection, insertNote } = await load("editor/op
 const bars = await load("editor/operations/bars");
 const { deletePart, renamePart, togglePart } = await load("editor/operations/parts");
 const { describeUnrolling, unrollRepeats } = await load("editor/operations/unroll-repeats");
-const { hasPartInsideLine, readParts, startPartsOnNewLine } =
+const { hasPartInsideLine, keepFirstVoice, readParts, startPartsOnNewLine } =
   await import("../../src/js/shared/abc/parts.js");
 const { countEmptyBars, deleteBar, removeEmptyBars } = await load("editor/operations/delete-bar");
 const { copySelection, pasteNotes } = await load("editor/operations/clipboard");
@@ -513,4 +513,18 @@ test("carte d'un morceau : chaque partie commence sur sa ligne", () => {
   assert.equal(startPartsOnNewLine(changed), changed);
   const sung = `${inside}w:la la\n`;
   assert.equal(startPartsOnNewLine(sung), sung);
+});
+
+test("plusieurs voix : les parties sont celles de la première, sans décaler le texte", () => {
+  const part = (note) => `|:${`${note}8|`.repeat(8).slice(0, -1)}:|`;
+  const abc = `M:4/4\nL:1/8\nK:D\nV:1\n${part("A")}\nV:2\n${part("D")}\nV:1\n${part("d")}\nV:2\n${part("F")}\n`;
+  const kept = keepFirstVoice(abc);
+  assert.equal(kept.length, abc.length);
+  assert.deepEqual(
+    readParts(kept).parts.map(({ name, barCount }) => name + barCount),
+    ["A8", "B8"],
+  );
+  assert.equal(kept.indexOf("d8"), abc.indexOf("d8"));
+  const single = "K:D\nA8|B8|";
+  assert.equal(keepFirstVoice(single), single);
 });

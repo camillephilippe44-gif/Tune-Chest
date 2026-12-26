@@ -1,4 +1,6 @@
 /** Accolades A, A′, B… dessinées sur une partition d'abcjs : éditeur et carte d'un morceau. */
+import { last } from "../lists.js";
+
 const SVG = "http://www.w3.org/2000/svg";
 /** Étiquette de la lettre, en points de l'écran ; petite sur la carte d'un morceau. */
 const TAB = { width: 24, height: 22 };
@@ -15,6 +17,7 @@ export const showPartName = (name) => name.replace(/'/g, "′");
 /**
  * `score` : `{ parts, measures }` de `readParts`. `notes` : `[{ start, textStart, shapes }]`.
  * `isLine` : accolades au-dessus de la musique. `margin` : place à gauche, hors du dessin.
+ * `isSmall` : carte d'un morceau ; une partie qui commence au milieu d'une ligne y a sa lettre.
  * Rend `[{ part, label }]`.
  */
 export function drawPartBraces(svg, { parts, measures }, notes, options = {}) {
@@ -26,11 +29,16 @@ export function drawPartBraces(svg, { parts, measures }, notes, options = {}) {
   const { left, top } = svg.getBoundingClientRect();
   const place = { left: left - margin, top, tab: isSmall ? SMALL_TAB : TAB };
   const labels = [];
+  let previousArea = null;
   for (const part of parts) {
     const start = measures[part.first].contentStart;
     const end = measures[part.last].end;
     const partNotes = notes.filter((note) => note.textStart >= start && note.start < end);
     const areas = readAreas(partNotes, staves);
+    if (!areas.length) continue;
+    const isInside = isSmall && areas[0].staff === previousArea?.staff;
+    previousArea = last(areas);
+    if (isInside) layer.append(drawInside(part, areas.shift(), place));
     if (!areas.length) continue;
     const label = (isLine ? drawAbove : drawBeside)(part, areas, place);
     layer.append(label);
@@ -69,7 +77,7 @@ function readAreas(notes, staves) {
       getDistance(other) < getDistance(best) ? other : best,
     );
     const { shown } = staff;
-    const area = areas.get(staff) || { top: shown.top, bottom: shown.bottom, left, right };
+    const area = areas.get(staff) || { staff, top: shown.top, bottom: shown.bottom, left, right };
     area.left = Math.min(area.left, left);
     area.right = Math.max(area.right, right);
     areas.set(staff, area);
@@ -94,6 +102,24 @@ function drawBeside({ name }, areas, { left, tab }) {
     path: `M${x + HOOK} ${top}H${x}V${y - half}` + `M${x} ${y + half}V${bottom}H${x + HOOK}`,
     tab,
     touchArea: { x: left, y: top, width: tab.width + 4, height: bottom - top },
+  });
+}
+
+/** Partie qui commence au milieu d'une ligne : sa lettre, posée sur la barre d'avant. */
+function drawInside({ name }, { left, top }, { tab }) {
+  const x = left - tab.width / 2;
+  const y = top - tab.height / 2;
+  return createLabel(name, {
+    x,
+    y,
+    tab,
+    path: `M${x} ${y}V${top + HOOK}`,
+    touchArea: {
+      x: x - tab.width / 2,
+      y: y - tab.height / 2,
+      width: tab.width,
+      height: tab.height,
+    },
   });
 }
 

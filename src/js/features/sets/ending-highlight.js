@@ -1,17 +1,8 @@
-/** Surligne en bleu, sur une partition dessinée, la fin particulière à la suite. */
-import { listBars } from "./abc-text.js";
+/** Surligne en bleu, sur l'aperçu dessiné, la fin du morceau, après une double barre orange. */
 
 const SVG = "http://www.w3.org/2000/svg";
 const NOTES = '[class*="abcjs-n"],[class*="abcjs-rest"],[class*="abcjs-bar"],[class*="abcjs-beam"]';
 const BAR = '[class*="abcjs-bar"]';
-
-/** `ending` : `{ lastBar, extra }`, voir ending.js. */
-export function highlightEnding(element, { lastBar, extra }) {
-  const svg = element.querySelector("svg");
-  if (!svg?.getScreenCTM()) return;
-  if (lastBar) highlightLastBar(svg, lastBar);
-  if (extra) highlightLastLine(svg);
-}
 
 const isVisible = ({ width, height }) => width > 0 || height > 0;
 const listBoxes = (elements) =>
@@ -22,10 +13,12 @@ function getLine(element, missing) {
   return match ? Number(match[1]) : missing;
 }
 
-/** Tout ce qui suit la barre d'avant la dernière mesure, ligne par ligne. */
-function highlightLastBar(svg, lastBar) {
+/** Les `barCount` dernières mesures : tout ce qui suit la barre d'avant, ligne par ligne. */
+export function highlightEnding(element, barCount) {
+  const svg = element.querySelector("svg");
+  if (!barCount || !svg?.getScreenCTM()) return;
   const bars = [...svg.querySelectorAll(BAR)].filter((bar) => !bar.parentNode.closest(BAR));
-  const start = bars[bars.length - 1 - Math.max(1, listBars(lastBar).length)];
+  const start = bars[bars.length - 1 - barCount];
   if (!start) return;
   start.classList.add("dbo");
   const startBox = start.getBoundingClientRect();
@@ -45,16 +38,6 @@ function highlightLastBar(svg, lastBar) {
       line === startLine && highlighted.some(({ left }) => left >= startBox.right - 1);
     drawBackground(svg, highlighted, listBoxes(onLine), startsAtBar ? startBox.right : undefined);
   }
-}
-
-/** Les mesures ajoutées occupent la dernière ligne, seules. */
-function highlightLastLine(svg) {
-  const elements = [...svg.querySelectorAll(`${NOTES},[class*="abcjs-staff"]`)];
-  const lastLine = Math.max(...elements.map((element) => getLine(element, -1)));
-  const onLine = elements.filter((element) => getLine(element, -1) === lastLine);
-  const isStaff = (element) => /abcjs-staff/.test(element.getAttribute("class"));
-  const boxes = listBoxes(onLine);
-  if (boxes.length) drawBackground(svg, listBoxes(onLine.filter((item) => !isStaff(item))), boxes);
 }
 
 /** Fond bleu : large comme `widthBoxes`, haut comme `heightBoxes` (coordonnées de l'écran). */

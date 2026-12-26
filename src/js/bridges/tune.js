@@ -49,7 +49,8 @@ export function renderPlayableScore(element, abc, options = {}) {
 let openScore = null;
 /** Partition de la carte ouverte : accords de la grille et tablature choisie compris. */
 export function renderOpenScore(element, tune) {
-  const shown = app.grids.getDisplayedAbc(tune);
+  // Fins de ligne de Windows : abcjs les compte autrement, les accolades se décaleraient.
+  const shown = app.grids.getDisplayedAbc(tune).replace(/\r\n?/g, "\n");
   // Annotée avant les accolades : ses lignes ne bougent plus, le stylet suit leur place.
   const lines = app.ink.keepsLines(tune) ? shown : startPartsOnNewLine(shown);
   const abc = app.tablature.addButtonNumbers(lines);

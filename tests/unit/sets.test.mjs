@@ -64,11 +64,20 @@ test("fin d'un morceau : écrite, lue, puis remise comme dans le morceau", () =>
   assert.deepEqual(set.tr, { 7: "F4 E4‖G8 | A8" });
   assert.deepEqual(readEnding(set, 7).extraBars, ["G8", "A8"]);
   assert.match(applyEnding(set, TUNE), /F4 E4 :\|\nG8 \| A8 \|\]$/);
-  assert.match(getPreview(set, TUNE), /F4 E4 \|\]\nG8 \| A8 \|\]$/);
+  assert.match(getPreview(set, TUNE).abc, /A2FA dAFA\|\| F4 E4 \|\nG8 \| A8 \|\]$/);
+  assert.equal(getPreview(set, TUNE).endingBarCount, 3);
   assert.equal(hasEnding(set, 7), true);
   resetEnding(set, 7);
   assert.equal("tr" in set, false);
   assert.equal(applyEnding(set, TUNE), TUNE.abc);
+});
+
+test("aperçu : toujours la dernière mesure du morceau, même sans transition", () => {
+  const { abc, endingBarCount } = getPreview({}, TUNE);
+  assert.match(abc, /A2FA dAFA\|\| F4 D4 \|\]$/);
+  assert.equal(endingBarCount, 1);
+  const oneBar = { id: 1, abc: `${HEADERS}\nA8|]` };
+  assert.equal(getPreview({}, oneBar).endingBarCount, 0);
 });
 
 test("mesures en plus : la dernière mesure est répétée, puis retirée", () => {

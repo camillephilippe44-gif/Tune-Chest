@@ -7,7 +7,7 @@ import { playTunes } from "../../bridges/common.js";
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
 import { takeOpening } from "./abc-text.js";
 import { toggle } from "./card-state.js";
-import { getPreview, hasEnding, readEnding } from "./ending.js";
+import { getPreview } from "./ending.js";
 import { findLargestScale } from "./layout.js";
 import { muteChords, OPENING_PAUSE } from "./playback.js";
 import { createMessage, render } from "./templates.js";
@@ -143,8 +143,9 @@ function createBlock(viewer, tune, index) {
 }
 
 function drawOpening({ set }, tune, element, options) {
-  drawScore(element, getPreview(set, tune), { ...options, add_classes: true });
-  if (hasEnding(set, tune.id)) highlightEnding(element, readEnding(set, tune.id));
+  const { abc, endingBarCount } = getPreview(set, tune);
+  drawScore(element, abc, { ...options, add_classes: true });
+  highlightEnding(element, endingBarCount);
 }
 
 function handleClick(viewer, event) {

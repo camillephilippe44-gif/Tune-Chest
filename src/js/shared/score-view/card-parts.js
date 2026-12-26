@@ -2,19 +2,17 @@
  * Accolades A, A′, B… à gauche de la partition d'une carte. Elles occupent une marge, hors du
  * dessin : les annotations au stylet, posées sur le dessin, restent sur leurs notes.
  */
-import { hasPartInsideLine, readParts } from "../abc/parts.js";
+import { keepFirstVoice, readParts } from "../abc/parts.js";
 import { drawPartBraces } from "./part-braces.js";
 
 const HAS_PARTS = "has-part-braces";
 /** Largeur de la marge, la même que dans part-braces.css. */
 const MARGIN = 23;
-const SEVERAL_VOICES = /^V:/m;
 
 /** Garde les accolades à leur place quand la partition s'affiche ou change de taille. */
 export function showCardParts(element, visual, abc) {
-  // Deux parties sur une même ligne : leurs accolades se couvriraient.
-  if (!visual || SEVERAL_VOICES.test(abc) || hasPartInsideLine(abc)) return;
-  const score = readParts(abc);
+  if (!visual) return;
+  const score = readParts(keepFirstVoice(abc));
   const notes = readNotes(visual, abc);
   if (!score.parts.length || !notes.length) return;
   element.classList.add(HAS_PARTS);

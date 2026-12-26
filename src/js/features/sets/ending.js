@@ -2,10 +2,12 @@
  * Fin d'un morceau dans une suite : dernière mesure réécrite pour enchaîner, et mesures ajoutées.
  * Elle est enregistrée dans la suite (`set.tr[morceau]`), sous la forme « mesure‖ajout | ajout ».
  */
-import { listBars, splitLastBar, takeOpening } from "./abc-text.js";
+import { getMelody, listBars, splitLastBar, takeOpening } from "./abc-text.js";
 
 const SEPARATOR = "‖";
 const MAX_EXTRA_BARS = 4;
+/** Mesures du début montrées avant la fin, dans l'aperçu. */
+const OPENING_BARS = 3;
 const BAR_LINES = /\s*(?::*\|+:*|\|\])\s*/;
 const removeSpaces = (text) => text.replace(/\s+/g, "");
 const closeScore = (abc, bars) => `${abc.replace(/\s*$/, "")}\n${bars} |]`;
@@ -70,11 +72,19 @@ export function applyEnding(set, tune) {
   return extra ? closeScore(score, extra) : score;
 }
 
-/** Aperçu : les premières mesures, puis la fin si elle est particulière à la suite. */
+/**
+ * Aperçu : les premières mesures, puis toujours la fin du morceau, réécrite ou non pour la suite.
+ * Rend `{ abc, endingBarCount }` : le nombre de mesures de la fin, à montrer en bleu.
+ */
 export function getPreview(set, tune) {
-  const { lastBar, extra } = readEnding(set, tune.id);
-  const opening = lastBar
-    ? `${takeOpening(tune.abc, 3).replace(/\|\]\s*$/, "||")} ${lastBar} |]`
-    : takeOpening(tune.abc);
-  return extra ? closeScore(opening, extra) : opening;
+  const { lastBar, extraBars } = readEnding(set, tune.id);
+  const last = lastBar || splitLastBar(tune.abc)?.bar;
+  const openingCount = Math.min(OPENING_BARS, listBars(getMelody(tune.abc)).length - 1);
+  if (!last || openingCount < 1) return { abc: takeOpening(tune.abc), endingBarCount: 0 };
+  const opening = takeOpening(tune.abc, openingCount).replace(/\|\]\s*$/, "||");
+  const extra = extraBars.length ? ` |\n${extraBars.join(" | ")}` : "";
+  return {
+    abc: `${opening} ${last}${extra} |]`,
+    endingBarCount: Math.max(1, listBars(last).length) + extraBars.length,
+  };
 }
