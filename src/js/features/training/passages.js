@@ -8,9 +8,9 @@ const WAITING_LAST = "Touche maintenant la dernière note.";
 
 /**
  * `drawn` : morceaux dessinés ; `onChoose(passage)` : `{ piece, start, end }`, ou `null` pour tout ;
- * `say` : écrit ce qu'il faut faire.
+ * `onStart(note)` : première note touchée ; `say` : écrit ce qu'il faut faire.
  */
-export function createPassageChoice(container, drawn, { onChoose, say }) {
+export function createPassageChoice(container, drawn, { onChoose, onStart, say }) {
   let chosen = null;
   /** `null`, ou le choix en cours : `{ first: null | { piece, time } }`. */
   let waiting = null;
@@ -46,6 +46,7 @@ export function createPassageChoice(container, drawn, { onChoose, say }) {
         return true;
       }
       waiting = { first: { piece, time } };
+      onStart({ piece, ...createPassage(drawn[piece].moments, drawn[piece].length, time, time) });
       say(WAITING_LAST);
       return true;
     },

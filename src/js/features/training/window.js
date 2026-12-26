@@ -36,13 +36,14 @@ export function openTrainingWindow(title, pieces) {
   const isSet = pieces.length > 1;
   const drawn = pieces.map((piece, index) => drawPiece(refs.scores, piece, isSet && index + 1));
   const say = (text) => (refs.status.textContent = text);
+  const colorPassage = (passage) =>
+    drawn.forEach((piece, index) => showPassage(piece, passage?.piece === index ? passage : null));
   const passages = createPassageChoice(refs.passages, drawn, {
     say,
+    onStart: colorPassage,
     onChoose(passage) {
       stopPlayback();
-      drawn.forEach((piece, index) =>
-        showPassage(piece, passage?.piece === index ? passage : null),
-      );
+      colorPassage(passage);
       refs.timesLine.hidden = Boolean(passage);
     },
   });

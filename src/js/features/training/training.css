@@ -46,6 +46,7 @@
   font-size: var(--fs-s, 12.5px);
 }
 .training-paper {
+  box-sizing: border-box;
   padding: 4px;
   border: 1px solid #d9d2c7;
   border-radius: 12px;
