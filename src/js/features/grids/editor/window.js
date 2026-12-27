@@ -202,15 +202,21 @@ function drawVersion(editorWindow, session, { tune, grid, index }) {
   player.followWith((time, score) => {
     if (view.follow(time, score)) barLine.show();
   });
+  const barTools = mountBarTools(refs.barTools, editor);
   draws.push(
     () => drawStatus(refs, editor),
-    mountBarTools(refs.barTools, editor),
+    barTools.draw,
     view.draw,
     barLine.draw,
     mountPanel(refs, editor, editorWindow),
     player.showLabel,
   );
-  watchKeyboard({ dialog, ...refs }, editor, { signal, player });
+  watchKeyboard({ dialog, ...refs }, editor, {
+    signal,
+    player,
+    useBarTool: barTools.use,
+    save: editorWindow.save,
+  });
 
   document.body.append(dialog);
   editor.redraw();

@@ -96,6 +96,7 @@ function createGroupHeader(label, tuneCount, { isOpen, color, onToggle }) {
   if (color) setCssVariables(header, { "--rc": color });
   if (onToggle) {
     header.classList.add("t");
+    header.tabIndex = 0;
     header.classList.toggle("open", isOpen);
     header.addEventListener("click", onToggle);
   } else {

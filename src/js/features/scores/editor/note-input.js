@@ -14,8 +14,8 @@ const VOLUME = 0.22;
  * à vide de l'instrument, s'il a un manche.
  */
 export function createNoteInput(session, speaker, settings, strings) {
-  /** `string` : numéro de la corde touchée. `isExact` : la note est celle entendue, même altérée. */
-  function insertMidi(midi, { isReplacing, string, isExact }) {
+  /** `string` : numéro de la corde touchée. La note écrite est celle entendue, même après un dièse. */
+  function insertMidi(midi, { isReplacing, string }) {
     const { score } = session;
     speaker.play([midi], VOLUME);
     const written = fromMidi(midi, score.signature);
@@ -24,7 +24,7 @@ export function createNoteInput(session, speaker, settings, strings) {
     const result = isReplacing
       ? replacePitch(score, written)
       : insertNote(score, { ...written, fraction: settings.length, name });
-    if (isExact && result?.abc != null) {
+    if (result?.abc != null) {
       const followUps = result.followUps || [];
       result.followUps = [...followUps, keepPitches(score, midi, { isReplacing })];
     }
@@ -40,7 +40,7 @@ export function createNoteInput(session, speaker, settings, strings) {
       }),
     /** Chiffre tapé sur une corde de la tablature. */
     insertFret: (string, fret, { isReplacing }) =>
-      insertMidi(strings[string] + fret, { isReplacing, string, isExact: true }),
+      insertMidi(strings[string] + fret, { isReplacing, string }),
     touch(event) {
       const key = event.target.closest("[data-midi]");
       if (!key) return;

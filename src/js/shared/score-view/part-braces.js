@@ -12,6 +12,7 @@ const MIN_BRANCH = 5;
 const TOUCH_WIDTH = 40;
 const LAYER = "part-labels";
 const TABLATURE_ONLY = ".is-tablature-only";
+const TAB_NUMBER = ".abcjs-tabNumber";
 
 export const showPartName = (name) => name.replace(/'/g, "′");
 /** « Accolade A′ », ou « Accolade sans lettre ». */
@@ -53,18 +54,21 @@ export function drawPartBraces(svg, { parts, measures }, notes, options = {}) {
 }
 
 /**
- * Portées de la première voix : `{ middle, shown }`, sa hauteur et ce qui se voit à l'écran — la
- * tablature du dessous quand la portée est cachée.
+ * Portées de la première voix : `{ middle, shown }`, sa hauteur et ce qui se voit à l'écran — avec
+ * la tablature du dessous, ou elle seule quand la portée est cachée.
  */
 function listStaves(svg) {
   const all = [...svg.querySelectorAll(".abcjs-staff")];
   const isTablature = (staff) => staff.classList.contains("abcjs-v1");
-  const tablatures = svg.closest(TABLATURE_ONLY) ? all.filter(isTablature) : [];
+  const tablatures = svg.querySelector(TAB_NUMBER) ? all.filter(isTablature) : [];
+  const isStaffHidden = Boolean(svg.closest(TABLATURE_ONLY));
   return all
     .filter((staff) => !isTablature(staff))
     .map((staff, index) => {
       const place = staff.getBoundingClientRect();
-      const shown = tablatures[index]?.getBoundingClientRect() || place;
+      const tablature = tablatures[index]?.getBoundingClientRect() || place;
+      const { top } = isStaffHidden ? tablature : place;
+      const shown = { top, bottom: tablature.bottom };
       return { middle: (place.top + place.bottom) / 2, shown };
     });
 }

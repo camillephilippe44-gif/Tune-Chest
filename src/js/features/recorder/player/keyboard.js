@@ -1,5 +1,5 @@
 /** Raccourcis de l'onglet Dictaphone : espace, flèches, A et B. */
-import { isTyping } from "../../../shared/keyboard.js";
+import { isPressingButton, isTyping } from "../../../shared/keyboard.js";
 import { getActiveTab } from "../../../bridges/common.js";
 import { getCurrentPlayer } from "./current.js";
 
@@ -7,7 +7,7 @@ const SKIP_SECONDS = 5;
 
 export function mountPlayerShortcuts() {
   document.addEventListener("keydown", (event) => {
-    if (getActiveTab() !== "dic" || isTyping(event)) return;
+    if (getActiveTab() !== "dic" || isTyping(event) || isPressingButton(event)) return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     const player = getCurrentPlayer();
     if (!player) return;

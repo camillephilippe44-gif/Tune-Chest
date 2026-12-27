@@ -9,6 +9,7 @@ const render = loadTemplates(html);
 
 const MIN_QUERY_LENGTH = 2;
 const TYPING_PAUSE_MS = 120;
+const RESULT_STEPS = { ArrowDown: 1, ArrowUp: -1 };
 
 let closeCurrentPanel = null;
 
@@ -23,13 +24,21 @@ function openPanel() {
   const { panel, input, results } = refs;
   let typingTimer = 0;
 
-  const closeOnEscape = (event) => {
-    if (event.key !== "Escape") return;
-    event.preventDefault();
-    close();
+  const readKey = (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    } else if (event.key in RESULT_STEPS) {
+      event.preventDefault();
+      goToResult(results, input, RESULT_STEPS[event.key]);
+    } else if (event.key === "Enter" && event.target === input) {
+      event.preventDefault();
+      refresh();
+      results.querySelector("button")?.click();
+    }
   };
   const close = () => {
-    document.removeEventListener("keydown", closeOnEscape, true);
+    document.removeEventListener("keydown", readKey, true);
     clearTimeout(typingTimer);
     panel.remove();
     closeCurrentPanel = null;
@@ -42,7 +51,7 @@ function openPanel() {
   };
   const refresh = () => showResults(results, input.value.trim(), choose);
 
-  document.addEventListener("keydown", closeOnEscape, true);
+  document.addEventListener("keydown", readKey, true);
   refs.close.addEventListener("click", close);
   input.addEventListener("input", () => {
     clearTimeout(typingTimer);
@@ -54,6 +63,13 @@ function openPanel() {
   refresh();
   // Tout de suite : après un délai, l'iPhone n'ouvrirait pas le clavier.
   input.focus();
+}
+
+/** ↑ ↓ passent d'un résultat à l'autre ; avant le premier, on revient au champ. */
+function goToResult(results, input, step) {
+  const places = [input, ...results.querySelectorAll("button")];
+  const index = Math.max(0, places.indexOf(document.activeElement));
+  places[Math.min(places.length - 1, Math.max(0, index + step))].focus();
 }
 
 function showResults(container, typedText, choose) {

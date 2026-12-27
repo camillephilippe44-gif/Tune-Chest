@@ -1,6 +1,8 @@
 /** Mode Live : la setlist en grand, page par page, l'écran toujours allumé. */
 import { setCssVariables } from "../../../shared/dom.js";
 import { fitLines, listFittedLines } from "../fit-lines.js";
+import { hasModifier, isPressingButton } from "../../../shared/keyboard.js";
+import { turnPage } from "../../../shared/turn-page.js";
 import { render } from "../templates.js";
 import { createAutoScroll } from "./auto-scroll.js";
 import { createPage, listPages } from "./live-pages.js";
@@ -108,10 +110,28 @@ export function openLive(setlist) {
     scrollToPage(Math.max(0, Math.min(pages.length - 1, currentPage + step)));
   }
 
-  function handleKey({ key }) {
-    if (key === "ArrowRight") move(1);
-    else if (key === "ArrowLeft") move(-1);
-    else if (key === "Escape") close();
+  function handleKey(event) {
+    if (hasModifier(event) || isPressingButton(event)) return;
+    const actions = {
+      ArrowRight: () => move(1),
+      ArrowLeft: () => move(-1),
+      PageDown: () => turn(1),
+      PageUp: () => turn(-1),
+      " ": () => turn(event.shiftKey ? -1 : 1),
+      "+": () => resize(SIZE_STEP),
+      "-": () => resize(-SIZE_STEP),
+      Escape: close,
+    };
+    const action = actions[event.key];
+    if (!action) return;
+    event.preventDefault();
+    action();
+  }
+
+  /** Espace, ou pédale tourne-page : la suite de la chanson, puis la chanson suivante. */
+  function turn(direction) {
+    const page = refs.pages.children[currentPage];
+    if (!turnPage(page, direction)) move(direction);
   }
 
   function close() {

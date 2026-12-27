@@ -1,5 +1,6 @@
 /** Fenêtre où l'on modifie directement le texte ABC de la partition. */
 import { setCssVariables } from "../../../shared/dom.js";
+import { hasCommand } from "../../../shared/keyboard.js";
 import { readSettingText, writeSettingText } from "../../../shared/storage.js";
 import { render } from "./templates.js";
 
@@ -86,6 +87,14 @@ export function openAbcText(abc, { confirm }) {
     refs.window.addEventListener("click", (event) => {
       const button = event.target.closest("[data-action]");
       if (button) actions[button.dataset.action](button);
+    });
+    refs.window.addEventListener("keydown", (event) => {
+      const isApplied = event.key === "Enter" && hasCommand(event);
+      if (event.key !== "Escape" && !isApplied) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (isApplied) actions.apply();
+      else actions.close();
     });
   });
 }

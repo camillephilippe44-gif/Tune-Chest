@@ -2,6 +2,7 @@
 import { provide } from "../../bridges/registry.js";
 import { createResampler, createWavBlob } from "./audio-samples.js";
 import { stopMetronome } from "./metronome.js";
+import { mountMetronomeKeys } from "./metronome-keys.js";
 import { showMetronomeScreen } from "./metronome-screen.js";
 import {
   addMicrophoneListener,
@@ -45,6 +46,8 @@ provide({
     createWavBlob,
   },
 });
+
+mountMetronomeKeys();
 
 /** Arrête les outils en marche quand on change d'onglet. */
 function stopOtherTools(newTab) {

@@ -36,7 +36,7 @@ export function selectNextBar(score, direction) {
   return selectAt(score, findBar(score, first - 1).first);
 }
 
-function getRange(score) {
+export function getRange(score) {
   const selected = listSelectedNotes(score);
   const first = findNoteIndex(score.notes, selected[0].start);
   return { first, last: first + selected.length - 1 };

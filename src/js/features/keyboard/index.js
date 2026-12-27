@@ -1,15 +1,33 @@
 /** Raccourcis du clavier, sur ordinateur. Les éditeurs et les fenêtres pour jouer ont les leurs. */
 import { provide } from "../../bridges/registry.js";
-import { findTopWindow, isTyping } from "../../shared/keyboard.js";
+import {
+  findTopWindow,
+  hasCommand,
+  hasModifier,
+  isPressingButton,
+  isTyping,
+} from "../../shared/keyboard.js";
+import { clickFocused, keepFocusInWindow } from "./focus.js";
 import { toggleHelp } from "./help.js";
+import { readScrollKey } from "./reading-keys.js";
+import { readSetListKey } from "./set-list.js";
 import { readTuneListKey } from "./tune-list.js";
 
 const SEARCH_FIELDS = ["search", "text"];
 const WITH_OWN_SHORTCUTS = ".score-editor, .grid-editor, #svmod, .training-window";
 const CLOSE_BUTTONS = '[aria-label="Fermer"], .xb';
 
-document.addEventListener("keydown", (event) => {
-  if (event.defaultPrevented || document.querySelector(".score-editor")) return;
+// Sur `window` : les écrans, qui écoutent `document`, répondent d'abord.
+window.addEventListener("keydown", (event) => {
+  if (event.defaultPrevented) return;
+  if (event.key === "Tab") {
+    keepFocusInWindow(event);
+    return;
+  }
+  if (clickFocused(event) || isPressingButton(event)) return;
+  if (document.querySelector(".score-editor")) return;
+  readScrollKey(event);
+  if (event.defaultPrevented) return;
   if (event.key === "Escape") closeWhatIsOpen(event);
   else if (!isTyping(event) && !document.querySelector(WITH_OWN_SHORTCUTS)) readShortcut(event);
 });
@@ -32,13 +50,12 @@ function closeWhatIsOpen(event) {
 
 function readShortcut(event) {
   const { key } = event;
-  const hasCommand = event.metaKey || event.ctrlKey;
-  const isSearch = hasCommand ? key.toLowerCase() === "k" : key === "/";
+  const isSearch = hasCommand(event) ? key.toLowerCase() === "k" : key === "/";
   if (isSearch) {
     focusSearch(event);
     return;
   }
-  if (hasCommand || event.altKey) return;
+  if (hasModifier(event)) return;
   if (key === "?") {
     event.preventDefault();
     toggleHelp();
@@ -46,7 +63,10 @@ function readShortcut(event) {
   }
   if (findTopWindow()) return;
   if (/^[1-9]$/.test(key)) pressBarButton(event, Number(key));
-  else readTuneListKey(event);
+  else {
+    readTuneListKey(event);
+    readSetListKey(event);
+  }
 }
 
 function focusSearch(event) {

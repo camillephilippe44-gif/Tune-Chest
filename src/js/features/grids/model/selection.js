@@ -22,6 +22,16 @@ export function selectRange(selection, from, to) {
   });
 }
 
+/** Étend la suite d'une mesure ou plus, ou la réduit si l'on revient vers la première choisie. */
+export function extendSelection(selection, step, barCount) {
+  const { current, range } = selection;
+  const anchor = range ? (range.anchor ?? range.first) : current;
+  let cursor = current;
+  if (range) cursor = anchor === range.first ? range.last : range.first;
+  selectRange(selection, anchor, Math.max(0, Math.min(barCount - 1, cursor + step)));
+  if (selection.range) selection.range.anchor = anchor;
+}
+
 export function selectBlock(selection, barCount) {
   const first = Math.floor(selection.current / BLOCK_SIZE) * BLOCK_SIZE;
   selectRange(selection, first, Math.min(barCount, first + BLOCK_SIZE) - 1);

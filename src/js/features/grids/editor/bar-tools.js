@@ -8,7 +8,7 @@ import { preferences } from "./preferences.js";
 
 const writePlural = (count) => (count > 1 ? "s" : "");
 
-/** Rend la fonction qui redessine les outils. */
+/** Rend `{ draw, use }` ; `use("copy")` utilise un outil, comme son bouton. */
 export function mountBarTools(container, editor) {
   const { grid, selection } = editor;
   const tools = {
@@ -24,10 +24,16 @@ export function mountBarTools(container, editor) {
     remove,
     propose: editor.regenerate,
   };
-  return () => {
+  return { draw, use };
+
+  function draw() {
     const isOpen = preferences.areBarToolsOpen || selection.range || selection.isExtending;
     container.replaceChildren(...(isOpen ? [createTools()] : []));
-  };
+  }
+  async function use(name) {
+    await tools[name]();
+    editor.redraw();
+  }
 
   function createTools() {
     const { content, refs } = render("bar-tools");
@@ -45,11 +51,8 @@ export function mountBarTools(container, editor) {
     refs.paste.classList.toggle("p", copied > 0);
     refs.propose.textContent = `✨ ${count}`;
     if (!range) for (const button of [refs.single, refs.propose]) button.remove();
-    for (const [name, use] of Object.entries(tools)) {
-      refs[name].addEventListener("click", async () => {
-        await use();
-        editor.redraw();
-      });
+    for (const name of Object.keys(tools)) {
+      refs[name].addEventListener("click", () => use(name));
     }
     return content;
   }
@@ -66,6 +69,10 @@ export function mountBarTools(container, editor) {
 
   function paste() {
     const { bars } = clipboard;
+    if (!bars.length) {
+      notify("Rien à coller : copie d’abord une mesure.");
+      return;
+    }
     const [start] = editor.listSelected();
     pasteBars(grid, bars, start);
     selectBar(selection, start);

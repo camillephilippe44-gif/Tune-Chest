@@ -1,9 +1,16 @@
 /** Raccourcis du clavier : la plupart appuient sur un bouton de l'éditeur. */
 import { getPitch, isSounding, listHeads } from "../abc/notes.js";
 import { DEGREE_COUNT, findNearest, LETTERS } from "../../../../shared/abc/pitches.js";
-import { getSelectedIndex, readNoteAt } from "../abc/score.js";
-import { extendSelection, selectAll, selectAt, selectNextNote } from "../operations/navigation.js";
+import { getSelectedIndex, readNoteAt, warn } from "../abc/score.js";
+import {
+  extendSelection,
+  getRange,
+  selectAll,
+  selectAt,
+  selectNextNote,
+} from "../operations/navigation.js";
 import { moveNote } from "../operations/pitch.js";
+import { hasCommand, isPressingButton } from "../../../../shared/keyboard.js";
 import { isHelpOpen, showShortcuts } from "./help.js";
 import { findTabAction, readDigit } from "./tablature-keys.js";
 
@@ -54,6 +61,7 @@ export function watchKeyboard(session, editor, { insertPitch, tabCursor }) {
 
   function readKey(event) {
     if (document.querySelector(ABC_TEXT) || event.target.matches?.(FIELDS)) return;
+    if (event.defaultPrevented || isPressingButton(event)) return;
     if (isHelpOpen() && event.key !== "Escape" && event.key !== "?") return;
     const action = findAction(event);
     if (!action) return;
@@ -64,7 +72,7 @@ export function watchKeyboard(session, editor, { insertPitch, tabCursor }) {
   function findAction(event) {
     const { key, shiftKey, altKey } = event;
     const name = key.length === 1 ? key.toLowerCase() : key;
-    if (event.metaKey || event.ctrlKey) return findCommand(name, shiftKey);
+    if (hasCommand(event)) return findCommand(name, shiftKey);
     const digit = readDigit(event);
     if (tabCursor?.isOn) {
       if (altKey && digit) return findLengthAction(digit);
@@ -101,6 +109,11 @@ export function watchKeyboard(session, editor, { insertPitch, tabCursor }) {
       return () => select(selectAll(session.score, message));
     }
     if (name in DIRECTIONS) return () => moveSelected(DIRECTIONS[name] * DEGREE_COUNT);
+    // Un texte choisi à la souris, comme un message : le navigateur le copie.
+    if (name === "c" && String(getSelection())) return null;
+    if (name === "c") return () => useClipboard("copy");
+    if (name === "x") return cut;
+    if (name === "v") return () => useClipboard("paste", isShifted ? "after" : "replace");
     return name in COMMANDS ? () => press(...COMMANDS[name]) : null;
   }
 
@@ -117,8 +130,27 @@ export function watchKeyboard(session, editor, { insertPitch, tabCursor }) {
 
   function press(action, value) {
     document.activeElement?.blur();
+    findButton(action, value)?.click();
+  }
+  function findButton(action, value) {
     const valueSelector = value == null ? "" : `[data-value="${value}"]`;
-    editor.querySelector(`[data-action="${action}"]${valueSelector}`)?.click();
+    return editor.querySelector(`[data-action="${action}"]${valueSelector}`);
+  }
+
+  /** Copier, couper ou coller ; si ce n'est pas possible, on dit pourquoi. */
+  function useClipboard(action, value) {
+    if (session.score.selection && !findButton(action, value)?.disabled) press(action, value);
+    else if (session.score.selection)
+      session.apply(warn("Rien à coller : copie d’abord des notes."));
+    else session.apply(warn("Choisis d’abord une note : clique dessus, ou utilise ← →."));
+  }
+
+  /** La note qui suit est choisie : on peut coller tout de suite, ou continuer. */
+  function cut() {
+    const hadSelection = Boolean(session.score.selection);
+    const index = hadSelection ? getRange(session.score).first : 0;
+    useClipboard("cut");
+    if (hadSelection && !session.score.selection) select(selectAt(session.score, index));
   }
 
   function select(result) {

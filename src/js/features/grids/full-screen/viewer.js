@@ -26,6 +26,7 @@ import {
   playWithChords,
   setLooping,
 } from "../../../bridges/grids.js";
+import { isPressingButton } from "../../../shared/keyboard.js";
 import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
 import { transposeChord } from "../../../shared/music/chord-names.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
@@ -228,6 +229,7 @@ function openWindow(dialog, { draw, togglePlayback }) {
     timer = setTimeout(draw, REDRAW_DELAY);
   };
   const readKey = (event) => {
+    if (isPressingButton(event)) return;
     if (event.key !== " " || event.target.matches?.(FIELDS)) return;
     event.preventDefault();
     togglePlayback();

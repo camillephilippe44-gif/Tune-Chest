@@ -54,7 +54,12 @@
 <template id="repertoire-tune">
   <div class="card repertoire-item" data-ref="card">
     <div class="session-tune-line">
-      <span class="t session-grow repertoire-title" translate="no" data-ref="title"></span>
+      <span
+        class="t session-grow repertoire-title"
+        translate="no"
+        data-ref="title"
+        tabindex="0"
+      ></span>
       <span class="tag" data-ref="tonality"></span>
       <button aria-label="Retirer" title="Retirer du répertoire" data-ref="remove">✕</button>
     </div>
@@ -110,7 +115,7 @@
 </template>
 
 <template id="picked-set">
-  <div class="card repertoire-item is-choice" translate="no" data-ref="card">
+  <div class="card repertoire-item is-choice" translate="no" data-ref="card" tabindex="0">
     <b data-ref="name"></b>
     <div class="mut session-small" data-ref="tunes"></div>
   </div>

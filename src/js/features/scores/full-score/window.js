@@ -2,7 +2,7 @@
 import { loadTemplates } from "../../../shared/dom.js";
 import { displayTitle, findTune, stopPlayback } from "../../../bridges/common.js";
 import { playWithScore, preparePlayback, updateWakeLock } from "../../../bridges/scores.js";
-import { isTyping } from "../../../shared/keyboard.js";
+import { hasModifier, isPressingButton, isTyping } from "../../../shared/keyboard.js";
 import { togglePlayback } from "../../../bridges/tune.js";
 import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
 import { rememberDrawnScore } from "../../../shared/score-view/drawn-scores.js";
@@ -98,6 +98,8 @@ export function openFullScore(tuneId) {
   }
   function readKey(event) {
     const { key } = event;
+    // ⌘ + et ⌘ − agrandissent la page du navigateur.
+    if (hasModifier(event) || isPressingButton(event)) return;
     if (key === "Escape") {
       // Prévient les raccourcis généraux (js/features/keyboard/) que c'est fait.
       event.preventDefault();
