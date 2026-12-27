@@ -11,6 +11,7 @@ La sécurité de l'appli repose sur Supabase : la clé présente dans le code es
 | `2026-12-27-protection.sql` | Propriétaire des partages verrouillé, suppression de son compte (`tc_delete_account`). Appliqué le 27/12/2026 ; `schema.sql` reste à regénérer. |
 | `2026-12-27-remplacants.sql` | Table `band_guests` : un remplaçant reçoit la copie d'un seul concert (`tc_guest_answer` pour répondre). Appliqué le 27/12/2026 ; `schema.sql` reste à regénérer. |
 | `2026-12-27-messages.sql` | Corriger un message envoyé (`tc_edit_message`, `messages.edited_at`) ; le destinataire ne change que « lu ». Appliqué le 27/12/2026 ; `schema.sql` reste à regénérer. |
+| `2026-12-27-place.sql` | Moins de sauvegardes par compte (`tc_prune`), statistiques allégées (`tc_ping`). **À appliquer** ; `schema.sql` sera à regénérer. |
 
 ## Mettre à jour `schema.sql`
 

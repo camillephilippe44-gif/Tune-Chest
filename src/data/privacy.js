@@ -42,7 +42,8 @@ même sans compte, et avec ton compte si tu es connecté. Tu peux couper les sta
 </ul>`],
   ["Où, et combien de temps", `<p>La base de données est hébergée par Supabase, à Londres (Royaume-Uni).</p><ul>
 <li><b>Compte, catalogue, messages et groupes</b> : tant que tu ne les supprimes pas.</li>
-<li><b>Sauvegardes en ligne</b> : les 10 dernières, plus une par jour sur 30 jours.</li>
+<li><b>Sauvegardes en ligne</b> : les 3 dernières, plus une par jour sur
+7 jours et une par semaine sur 8 semaines.</li>
 <li><b>Erreurs</b> : 30 jours.</li>
 <li><b>Statistiques</b> : environ 13 mois.</li>
 </ul>`],
@@ -106,7 +107,8 @@ account, and with your account if you are signed in. You can turn statistics off
 </ul>`],
   ["Where, and for how long", `<p>The database is hosted by Supabase, in London (United Kingdom).</p><ul>
 <li><b>Account, catalogue, messages and bands</b>: until you delete them.</li>
-<li><b>Online backups</b>: the last 10, plus one a day for 30 days.</li>
+<li><b>Online backups</b>: the last 3, plus one a day for 7 days and one a week for
+8 weeks.</li>
 <li><b>Errors</b>: 30 days.</li>
 <li><b>Statistics</b>: about 13 months.</li>
 </ul>`],

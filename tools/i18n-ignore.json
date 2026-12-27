@@ -843,5 +843,11 @@
   "translate(ligne)",
   "L’appli des sessions de musique irlandaise : morceaux, partitions, suites, accords.",
   "Retrouver un morceau, garder ses partitions, préparer ses suites. Gratuit et sans pub.",
-  "Réponds dans ReelMate → 💬 Messages : tu y trouveras aussi la setlist. ${address}"
+  "Réponds dans ReelMate → 💬 Messages : tu y trouveras aussi la setlist. ${address}",
+  "Catalogues gardés illisibles",
+  "Catalogues non effacés",
+  "Catalogues non gardés",
+  "Dernière sauvegarde inconnue",
+  "select=user_id,pseudo,updated_at&user_id=neq.${myId}",
+  "tunechest-catalogues-amis"
 ]

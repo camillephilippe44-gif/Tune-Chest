@@ -3,7 +3,7 @@
  * même sans réseau.
  */
 import { getMyId } from "../../../bridges/common.js";
-import { openStore } from "../../../shared/open-store.js";
+import { openStore } from "../../../services/open-store.js";
 import { fetchCatalogue, fetchCatalogueDate } from "../store.js";
 
 const run = openStore("tunechest-abonnements", "catalogues");

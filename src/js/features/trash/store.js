@@ -10,7 +10,7 @@ import {
   saveData,
   writeStored,
 } from "../../bridges/common.js";
-import { openStore } from "../../shared/open-store.js";
+import { openStore } from "../../services/open-store.js";
 import { findDeleted, keepRecent, listMissing, putBack } from "./entries.js";
 
 const run = openStore("tunechest-corbeille", "entries");

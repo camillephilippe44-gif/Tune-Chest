@@ -12,6 +12,8 @@ const FORMAT = { app: "tune-chest-full", v: 3 };
 /** Les changements qui se suivent partent ensemble. */
 const UPLOAD_DELAY_MS = 2 * 60 * 1000;
 const LISTED_BACKUPS = 40;
+/** Avec la synchro, le compte a déjà la dernière version : une copie de temps en temps suffit. */
+const MIN_INTERVAL_MS = 3 * 60 * 60 * 1000;
 
 /** Tout ce que l'appli garde pour ce compte : catalogue de chaque profil, langue et favoris. */
 export function buildFullBackup() {
@@ -62,7 +64,20 @@ export async function uploadChanges() {
   if (!account?.auto || isUploading) return false;
   const backup = buildFullBackup();
   if (!countAll(backup, "tunes") || getBackupHash(backup) === account.h) return false;
+  if (account.sync && (await hasRecentBackup())) return false;
   return upload(backup, account);
+}
+
+/** Une copie récente existe, peut-être envoyée par un autre appareil du compte. */
+async function hasRecentBackup() {
+  try {
+    const query = "select=created_at&order=created_at.desc&limit=1";
+    const [latest] = (await requestServer(`${TABLE}?${query}`)) || [];
+    return Boolean(latest) && Date.now() - Date.parse(latest.created_at) < MIN_INTERVAL_MS;
+  } catch (error) {
+    console.warn("Dernière sauvegarde inconnue", error);
+    return false;
+  }
 }
 
 /** Envoie une sauvegarde tout de suite. Rend `true` si elle est partie. */
@@ -81,6 +96,18 @@ function cancelTimer() {
 const countAll = ({ profiles }, name) =>
   profiles.reduce((total, { S: catalogue }) => total + (catalogue?.[name] || []).length, 0);
 
+/** Le catalogue ouvert, S, est aussi dans la liste des profils : inutile de l'envoyer deux fois. */
+export function packBackup({ S: catalogue, ...backup }) {
+  const isListed = backup.profiles.some(({ id }) => id === backup.cur);
+  return isListed ? backup : { ...backup, S: catalogue };
+}
+/** Remet S à sa place ; les anciennes sauvegardes l'ont déjà. */
+export function unpackBackup(backup) {
+  if (!backup || backup.S) return backup;
+  const current = backup.profiles?.find(({ id }) => id === backup.cur);
+  return current ? { ...backup, S: current.S } : backup;
+}
+
 async function upload(backup, account) {
   isUploading = true;
   // Calculée avant l'envoi : le catalogue peut changer pendant.
@@ -90,7 +117,7 @@ async function upload(backup, account) {
       method: "POST",
       headers: { Prefer: "return=minimal" },
       body: JSON.stringify({
-        data: backup,
+        data: packBackup(backup),
         nt: countAll(backup, "tunes"),
         ns: countAll(backup, "sets"),
         dev: getDeviceKind(),
@@ -115,5 +142,5 @@ export async function listOnlineBackups() {
 
 export async function fetchOnlineBackup(id) {
   const rows = await requestServer(`${TABLE}?select=data&id=eq.${encodeURIComponent(id)}`);
-  return rows?.[0]?.data;
+  return unpackBackup(rows?.[0]?.data);
 }

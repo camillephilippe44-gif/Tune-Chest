@@ -3,6 +3,7 @@ import { app } from "./registry.js";
 import { getToken, setAccount, updateAccount } from "../services/account.js";
 import { forgetPseudo } from "../services/members.js";
 import { REALTIME_URL, SERVER_KEY, SERVER_URL } from "../services/server-address.js";
+import { forgetSharedCatalogues } from "../services/shared-catalogues.js";
 
 export { getAccount, rememberSession } from "../services/account.js";
 export {
@@ -43,6 +44,7 @@ export async function forgetAccount() {
   app.deviceSync.forgetBase();
   forgetPseudo();
   app.forgetMusicians();
+  await forgetSharedCatalogues();
   app.forgetSessions();
   app.inbox.forget();
   app.guestConcerts.forget();

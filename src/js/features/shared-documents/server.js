@@ -8,11 +8,21 @@ const NO_ANSWER = { Prefer: "return=minimal" };
 const callFunction = (path, parameters) =>
   requestServer(path, { method: "POST", body: JSON.stringify(parameters) });
 
-/** `{ rev, data, updated_at, updated_by, owner }`, ou rien si le partage n'existe plus. */
-export async function fetchDocument(id) {
-  const columns = "rev,data,updated_at,updated_by,owner";
+const INFORMATION = "rev,updated_at,updated_by,owner";
+
+async function readDocument(id, columns) {
   const [document] = (await requestServer(`${DOCUMENTS}?select=${columns}&id=eq.${id}`)) || [];
   return document;
+}
+
+/** `{ rev, data, updated_at, updated_by, owner }`, ou rien si le partage n'existe plus. */
+export const fetchDocument = (id) => readDocument(id, `${INFORMATION},data`);
+
+/** Pareil, mais sans `data` si `knownRevision` est la dernière : rien de lourd à télécharger. */
+export async function fetchDocumentIfChanged(id, knownRevision) {
+  if (knownRevision === undefined) return fetchDocument(id);
+  const information = await readDocument(id, INFORMATION);
+  return !information || information.rev === knownRevision ? information : fetchDocument(id);
 }
 /** Rend l'identifiant du nouveau partage. */
 export const createDocument = (kind, title, data) =>

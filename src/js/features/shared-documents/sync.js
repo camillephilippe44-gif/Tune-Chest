@@ -16,7 +16,7 @@ import { copyData } from "../../shared/lists.js";
 import { isBusy } from "../../shared/busy.js";
 import { readContent, writeContent } from "./content.js";
 import { agree, getServerTitle, getWords } from "./kinds.js";
-import { fetchDocument, pushDocument } from "./server.js";
+import { fetchDocumentIfChanged, pushDocument } from "./server.js";
 
 const START_DELAY_MS = 3000;
 const PERIOD_MS = 45000;
@@ -79,7 +79,7 @@ async function syncOne(shared) {
   let hasChanged = false;
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const { shb: base } = shared;
-    const remote = await fetchDocument(shared.sh.id);
+    const remote = await fetchDocumentIfChanged(shared.sh.id, base?.rev);
     // La personne a pu se mettre à écrire pendant la réponse du serveur.
     if (isBeingEdited(shared)) return hasChanged;
     // Copie : ce que la personne écrit pendant l'envoi partira la fois suivante.
