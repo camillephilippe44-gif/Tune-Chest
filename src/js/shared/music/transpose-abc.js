@@ -162,10 +162,24 @@ export function transposeAbc(abc, target, writtenKey = "") {
 /** Tonalité corrigée dans l'appli ; celle de l'ABC si c'est la même, ou si elle est inconnue. */
 function readCorrectedKey(name, key) {
   const corrected = readKeyLine(`K:${name}`);
-  const isSame = getPitchClass(corrected || key) === getPitchClass(key);
-  if (!corrected || (isSame && corrected.modeFifths === key.modeFifths)) return key;
+  if (!corrected) return key;
+  const isSame = getPitchClass(corrected) === getPitchClass(key);
+  if (isSame && corrected.modeFifths === key.modeFifths) return key;
   return { ...corrected, ending: corrected.ending.trim().replace("maj", "") };
 }
+
+/** Récrit la partition avec l'armure de `name` (« Bb maj ») : les notes entendues restent. */
+export function respellAbc(abc, name) {
+  const lines = abc.replace(/\r/g, "").split("\n");
+  const keyIndex = lines.findIndex((line) => line.startsWith("K:"));
+  const key = keyIndex < 0 ? null : readKeyLine(lines[keyIndex]);
+  const start = key && readCorrectedKey(name, key);
+  if (start === key) return abc;
+  const { changeKey, transposeLine } = createTransposition(0);
+  lines[keyIndex] = changeKey(key, nameTonic(start), start);
+  return lines.map((line, index) => (index > keyIndex ? transposeLine(line) : line)).join("\n");
+}
+const nameTonic = ({ letter, alteration }) => letter + ({ 1: "#", [-1]: "b" }[alteration] || "");
 
 /** « E min » deux demi-tons plus haut : « F# min ». Une tonalité inconnue reste telle quelle. */
 export function transposeKeyName(name, semitones) {
@@ -197,7 +211,7 @@ function createTransposition(semitones) {
     if (!key) {
       throw new Error("Changement de tonalité non standard : transposition impossible.");
     }
-    return changeKey(key);
+    return changeKey(key, semitones ? undefined : nameTonic(key));
   }
 
   function transposeLine(line) {
@@ -214,7 +228,7 @@ function createTransposition(semitones) {
 
   function transposeChord(chord) {
     const match = CHORD.exec(chord);
-    if (!match || !CHORD_TYPE.test(match[3])) return chord;
+    if (!semitones || !match || !CHORD_TYPE.test(match[3])) return chord;
     const [, letter, sign, type, bassLetter, bassSign] = match;
     const names = current.hasFlats ? FLATS : SHARPS;
     const move = (from, fromSign) =>

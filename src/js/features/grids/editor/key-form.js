@@ -2,6 +2,7 @@
 import { addOptions, selectValue } from "../../../shared/dom.js";
 import { saveData, toast } from "../../../bridges/common.js";
 import { listModes, listTonics } from "../../../bridges/grids.js";
+import { writeKeys } from "../../../shared/music/abc-fields.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { render } from "../templates.js";
 import { preferences } from "./preferences.js";
@@ -25,6 +26,7 @@ export function mountKeyForm(refs, tune, onChange) {
     );
   };
   const change = () => {
+    writeKeys(tune);
     saveData();
     draw();
     onChange();

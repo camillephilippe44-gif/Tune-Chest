@@ -12,7 +12,11 @@ const getFingerprint = (abc) => hashText(normalizeAbc(abc));
 export function correctScore(tune, abc) {
   const isCorrected = normalizeAbc(tune.abc) !== normalizeAbc(abc);
   tune.abc = abc;
-  if (isCorrected) tune.cor = getFingerprint(abc);
+  if (isCorrected) signCorrection(tune);
+}
+
+export function signCorrection(tune) {
+  tune.cor = getFingerprint(tune.abc);
 }
 
 export const isCorrected = ({ cor: fingerprint, abc }) =>

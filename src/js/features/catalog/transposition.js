@@ -2,6 +2,7 @@
 import { addOptions } from "../../shared/dom.js";
 import { getTunes, normalizeTitle, notify, toast } from "../../bridges/common.js";
 import { parseTune } from "../../bridges/tune.js";
+import { writeKeys } from "../../shared/music/abc-fields.js";
 import { TONICS, transposeAbc, transposeKeyName } from "../../shared/music/transpose-abc.js";
 import { closePanel } from "./card-state.js";
 import { describeInterval, splitKey } from "./keys.js";
@@ -108,4 +109,5 @@ function copyParts({ parts, bars, pk: partKeys }, copy, semitones) {
   if (parts) copy.parts = parts;
   if (bars) copy.bars = bars;
   if (partKeys) copy.pk = partKeys.map((key) => key && transposeKeyName(key, semitones));
+  writeKeys(copy);
 }

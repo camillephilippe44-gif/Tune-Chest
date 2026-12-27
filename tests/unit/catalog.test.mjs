@@ -125,3 +125,45 @@ test("transposer part de la tonalité corrigée dans l'appli, pas de celle de l'
   assert.equal(transposeKeyName("E min", 2), "F# min");
   assert.equal(transposeKeyName("", 2), "");
 });
+
+test("fiche et ABC : rythme, compositeur et tonalités restent ensemble", async () => {
+  const { readChangedFields, setComposer, setRhythm, writeKeys } =
+    await import("../../src/js/shared/music/abc-fields.js");
+  const { readMelody } = await import("../../src/js/shared/music/abc-melody.js");
+  const { readTunes } = await import("../../src/js/core/tunes/read-tunes.js");
+  const music = '"Gm"B2 dB fBeB|"A#"c2 ^ec g_cec||\n[K:Dmix]f2 df bfcf|g4 z4|]';
+  const abc = `X:1\nT:Essai\nR:jig\nM:4/4\nL:1/8\nK:Gm\n${music}`;
+  const tune = { title: "Essai", rhythm: "jig", key: "Bb maj", parts: 2, abc };
+  setRhythm(tune, "reel");
+  setComposer(tune, "Ed Reavy");
+  writeKeys(tune);
+  // Même armure : seule la ligne K: change.
+  assert.equal(tune.abc, `X:1\nT:Essai\nR:reel\nM:4/4\nL:1/8\nC:Ed Reavy\nK:Bb\n${music}`);
+  // Autre armure : les notes entendues restent les mêmes.
+  const heard = readMelody(tune.abc.replace(/\[K.*/s, "")).pitches;
+  Object.assign(tune, { key: "D maj", pk: ["", "A mix"] });
+  writeKeys(tune);
+  assert.match(tune.abc, /^%keys: D maj \/ A mix\nK:D$/m);
+  assert.match(tune.abc, /"Gm"_B2 dB =fB_eB\|"A#"=c2 \^ec/);
+  assert.ok(tune.abc.includes("[K:Dmix]f2 df bfcf"));
+  assert.deepEqual(readMelody(tune.abc.replace(/\[K.*/s, "")).pitches, heard);
+  // L'import retrouve tout.
+  const [read] = readTunes(tune.abc, () => null);
+  assert.deepEqual(
+    [read.key, read.pk, read.rhythm, read.comp],
+    ["D maj", ["", "A mix"], "reel", "Ed Reavy"],
+  );
+  // Texte changé à la main : la fiche suit, sauf ce qui n'a pas changé.
+  const former = tune.abc;
+  tune.abc = former
+    .replace("K:D\n", "K:Edor\n")
+    .replace(/^%keys.*\n/m, "")
+    .replace("R:reel", "R:Polka");
+  readChangedFields(tune, former);
+  assert.deepEqual(
+    [tune.key, tune.pk, tune.rhythm, tune.title],
+    ["E dor", undefined, "polka", "Essai"],
+  );
+  setComposer(tune, "");
+  assert.doesNotMatch(tune.abc, /^C:/m);
+});

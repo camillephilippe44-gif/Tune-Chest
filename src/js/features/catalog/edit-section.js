@@ -11,6 +11,7 @@ import {
 } from "../../bridges/common.js";
 import { editScore } from "../../bridges/tune.js";
 import { addOptions, selectValue } from "../../shared/dom.js";
+import { setRhythm, writeKeys } from "../../shared/music/abc-fields.js";
 import { hasWrittenChords, removeWrittenChords } from "../../shared/music/written-chords.js";
 import { isPanelOpen, isSectionOpen, togglePanel } from "./card-state.js";
 import { createComposerField } from "./composer-field.js";
@@ -72,10 +73,11 @@ function fillShape(refs, tune) {
 
   const setKey = (note, scale) => {
     tune.key = note === UNKNOWN_KEY ? UNKNOWN_KEY : `${note} ${scale}`;
+    writeKeys(tune);
   };
   const onChange = (field, change) =>
     field.addEventListener("change", () => apply(() => change(field.value)));
-  onChange(refs.rhythm, (rhythm) => (tune.rhythm = rhythm));
+  onChange(refs.rhythm, (rhythm) => setRhythm(tune, rhythm));
   onChange(refs.tonic, (note) => setKey(note, mode));
   onChange(refs.mode, (scale) => setKey(tonic, scale));
   onChange(refs.parts, (count) => (tune.parts = Number(count) || 0));

@@ -1,5 +1,6 @@
 /** Tonalité de chaque partie, quand le morceau en change en cours de route. */
 import { addOptions } from "../../shared/dom.js";
+import { writeKeys } from "../../shared/music/abc-fields.js";
 import { isPanelOpen, togglePanel } from "./card-state.js";
 import { changePartKey, splitKey } from "./keys.js";
 import { KEY_NOTES, MODES } from "./labels.js";
@@ -47,6 +48,7 @@ function createPartKey(tune, index, apply) {
       const keys = changePartKey(tune.pk, index, newKey);
       if (keys) Object.assign(tune, { pk: keys, parts: countParts(tune) });
       else delete tune.pk;
+      writeKeys(tune);
     });
   refs.tonic.addEventListener("change", () => {
     const note = refs.tonic.value;

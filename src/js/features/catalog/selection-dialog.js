@@ -12,6 +12,7 @@ import { redrawScreen, saveAndRedraw } from "./redraw.js";
 import { removeTunes } from "./remove-tune.js";
 import { listStyles } from "./styles.js";
 import { render } from "./templates.js";
+import { setRhythm } from "../../shared/music/abc-fields.js";
 import { listRepertoires } from "../../shared/repertoires.js";
 
 const setNumber = (name) => (tune, value) => {
@@ -24,7 +25,7 @@ const CHOICES = [
     name: "Rythme",
     list: () => listRhythms().map((rhythm) => [rhythm, rhythm]),
     apply: (tune, rhythm) => {
-      tune.rhythm = rhythm;
+      setRhythm(tune, rhythm);
     },
   },
   {

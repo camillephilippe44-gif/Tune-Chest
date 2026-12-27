@@ -34,15 +34,17 @@ function readTune(abc, collection, readGrid) {
   const size = countPartsAndBars(abc);
   const composer = readComposer(abc);
   const grid = readGrid(abc);
+  const key = normalizeKey(readField(abc, "K"));
   return {
     id: Date.now() + Math.random(),
     title: cleanTitle(readField(abc, "T")) || "Sans titre",
     rhythm: readRhythm(abc, size.bars),
-    key: normalizeKey(readField(abc, "K")),
+    key,
     abc,
     src: readSource(abc, collection),
     ...(composer && { comp: composer }),
     ...size,
+    ...readPartKeys(abc, key, size.parts),
     ...(grid && { grid }),
   };
 }
@@ -70,9 +72,19 @@ export function normalizeKey(key) {
   if (!match) return "?";
   const [, tonic, writtenMode] = match;
   const mode = writtenMode.toLowerCase();
-  const isMinor = mode === "m" || mode.startsWith("min");
+  const isMinor = mode === "m" || /^(min|aeo)/.test(mode);
   const name = MODES.find((known) => mode.startsWith(known)) || (isMinor ? "min" : "maj");
   return `${tonic[0].toUpperCase()}${tonic.slice(1)} ${name}`;
+}
+
+/** Tonalités des parties, notées « %keys: Bb maj / F maj » : `{ pk, parts }`, ou rien. */
+export function readPartKeys(abc, mainKey, parts = 0) {
+  const match = /^%keys:[ \t]*(.+)$/m.exec(abc);
+  if (!match) return {};
+  const keys = match[1].split("/").map(normalizeKey);
+  const partKeys = keys.map((key, part) => (part && key !== mainKey && key !== "?" ? key : ""));
+  if (!partKeys.some(Boolean)) return {};
+  return { pk: partKeys, parts: Math.max(parts, keys.length) };
 }
 
 /** Compositeur écrit dans la ligne C: ; vide pour un air traditionnel. */
