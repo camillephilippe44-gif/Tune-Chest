@@ -150,10 +150,26 @@
 }
 
 .messages-time {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  justify-content: flex-end;
   margin-top: 2px;
   font-size: 10px;
   text-align: right;
   opacity: 0.7;
+}
+
+/* Petit à l'œil, mais facile à toucher */
+.messages-bubble .messages-menu {
+  margin: -8px -9px -8px 0;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1;
+  white-space: normal;
 }
 
 .card.messages-writer {
@@ -183,6 +199,33 @@
 .messages-writer > .mut {
   margin-top: 4px;
   font-size: var(--fs-s, 12.5px);
+}
+
+.messages-smileys {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 2px;
+  max-height: 176px;
+  margin-top: 6px;
+  overflow-y: auto;
+}
+
+.messages-smileys[hidden] {
+  display: none;
+}
+
+.messages-smileys button {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 24px;
+}
+
+/* Message fait seulement de quelques smileys */
+.messages-bubble .is-only-smileys {
+  font-size: 34px;
+  line-height: 1.2;
 }
 
 /* Musiciens bloqués */

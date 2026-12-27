@@ -17,9 +17,11 @@ import {
   loadProfiles,
   setConversation,
 } from "../../bridges/messages.js";
+import { createMessageEditing } from "./message-editing.js";
+import { mountSmileyPanel } from "./smiley-panel.js";
 import { blockMusician, sendMessage } from "./store.js";
 import { render } from "./templates.js";
-import { refreshThread } from "./thread-items.js";
+import { MENU_EVENT, refreshThread } from "./thread-items.js";
 import { mountTopicBar } from "./topic-bar.js";
 import { writeTopic } from "./topics.js";
 
@@ -66,17 +68,26 @@ function fillHeader(refs) {
     .catch((error) => console.warn("Profil non chargé", error));
 }
 
-function mountActions({ thread, back, block, text, send }, showMessages) {
+function mountActions(refs, showMessages) {
+  const { thread, back, block, text, send } = refs;
+  mountSmileyPanel(refs);
+  const editing = createMessageEditing(refs, () => refreshThread(thread));
   const leave = () => {
     clearInterval(timer);
     setConversation(null);
     showMessages();
   };
-  const sendText = () => sendWrittenText(thread, text, send);
+  const sendText = () => sendWrittenText(refs, editing);
   back.addEventListener("click", leave);
   block.addEventListener("click", () => blockAfterConfirmation(leave));
   send.addEventListener("click", sendText);
+  thread.addEventListener(MENU_EVENT, ({ detail: message }) => editing.openMenu(message));
   text.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && editing.isEditing()) {
+      event.preventDefault();
+      editing.cancel();
+      return;
+    }
     if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return;
     event.preventDefault();
     sendText();
@@ -96,13 +107,16 @@ async function blockAfterConfirmation(leave) {
   }
 }
 
-async function sendWrittenText(thread, text, send) {
+async function sendWrittenText({ thread, text, send }, editing) {
   const body = text.value.trim();
   if (!body || send.disabled) return;
   send.disabled = true;
   try {
-    await sendMessage(thread.dataset.user, writeTopic(getConversation().topic, body));
-    text.value = "";
+    if (editing.isEditing()) await editing.save(body);
+    else {
+      await sendMessage(thread.dataset.user, writeTopic(getConversation().topic, body));
+      text.value = "";
+    }
     await refreshThread(thread);
   } catch (error) {
     notify(describeError(error));

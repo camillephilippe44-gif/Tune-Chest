@@ -17,8 +17,10 @@ import {
 } from "./store.js";
 import { render } from "./templates.js";
 import { chooseTopic } from "./topic-bar.js";
-import { getTopic, keepTopic, readTopic } from "./topics.js";
+import { getTopic, hasOnlySmileys, keepTopic, readTopic } from "./topics.js";
 
+/** Événement envoyé par une bulle : `detail` est mon message, à corriger ou à supprimer. */
+export const MENU_EVENT = "message-menu";
 const INBOX_DELAY_MS = 1500;
 
 /** Relit la conversation ; ne redessine que si quelque chose a changé. */
@@ -36,7 +38,7 @@ export async function refreshThread(thread) {
   const all = mergeThread(messages, shares);
   const { topic = "" } = getConversation() || {};
   const items = keepTopic(all, topic);
-  const key = [topic, ...items.map(({ id }) => id)].join();
+  const key = [topic, ...items.map(({ id, edited_at: date }) => id + (date || ""))].join();
   if (!thread.isConnected || thread.dataset.shown === key) return;
   thread.dataset.shown = key;
   drawItems(thread, items, topic);
@@ -55,7 +57,11 @@ function drawItems(thread, items, topic) {
     return;
   }
   thread.replaceChildren(...items.map((item) => createItem(item)));
-  last(thread.children).scrollIntoView({ block: "end" });
+  // Un message corrigé ou supprimé ne fait pas perdre sa place.
+  const latestId = last(items).id;
+  const isNew = !thread.dataset.ids?.split(",").includes(latestId);
+  thread.dataset.ids = items.map(({ id }) => id).join();
+  if (isNew) last(thread.children).scrollIntoView({ block: "end" });
 }
 
 function showNote(thread, text) {
@@ -70,9 +76,23 @@ function createItem(item) {
   refs.bubble.classList.toggle("is-mine", isMine);
   refs.date.textContent = formatDate(item.created_at);
   if (item.isShare) fillShare(refs, item, isMine);
-  else refs.body.textContent = readTopic(item.body).text;
+  else fillMessage(refs, item, isMine);
   fillTopic(refs.topic, getTopic(item));
   return content;
+}
+
+function fillMessage({ body, edited, menu }, message, isMine) {
+  const { text } = readTopic(message.body);
+  body.textContent = text;
+  body.classList.toggle("is-only-smileys", hasOnlySmileys(text));
+  if (!message.edited_at) edited.remove();
+  if (!isMine) {
+    menu.remove();
+    return;
+  }
+  menu.addEventListener("click", () => {
+    menu.dispatchEvent(new CustomEvent(MENU_EVENT, { bubbles: true, detail: message }));
+  });
 }
 
 /** Étiquette du morceau : la toucher montre seulement ce qu'on s'est dit dessus. */

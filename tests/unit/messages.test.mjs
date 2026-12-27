@@ -66,3 +66,28 @@ test("un message peut parler d'un morceau", async () => {
   assert.deepEqual(keepTopic(items, "The Kesh"), [items[0], share]);
   assert.equal(keepTopic(items, "").length, 3);
 });
+
+test("message corrigé : la demande faite au serveur, et l'explication s'il n'est pas prêt", async () => {
+  const { editMessage } = await import("../../src/js/features/messages/store.js");
+  const { setAccount } = await import("../../src/js/services/account.js");
+  setAccount({ at: "JETON", rt: "R1", uid: "moi", exp: Date.now() + 3600e3 });
+  const asked = [];
+  let answer = { ok: true, status: 204, text: async () => "" };
+  globalThis.fetch = async (address, { method, body }) => {
+    asked.push([address.split("/rest/v1/")[1], method, JSON.parse(body)]);
+    return answer;
+  };
+  await editMessage("m1", "Salut !");
+  const sent = { message_id: "m1", new_body: "Salut !" };
+  assert.deepEqual(asked, [["rpc/tc_edit_message", "POST", sent]]);
+  const missing = JSON.stringify({ code: "PGRST202", message: "Could not find the function" });
+  answer = { ok: false, status: 404, text: async () => missing };
+  await assert.rejects(editMessage("m1", "Salut !"), /ne permet pas encore/);
+});
+
+test("seuls un à trois smileys s'affichent en grand", async () => {
+  const { hasOnlySmileys } = await import("../../src/js/features/messages/topics.js");
+  for (const text of ["👍", "❤️", "🎻🎸 🥁", "👍🏽"]) assert.equal(hasOnlySmileys(text), true, text);
+  for (const text of ["Ok 👍", "👍👍👍👍", "12", ""])
+    assert.equal(hasOnlySmileys(text), false, text);
+});

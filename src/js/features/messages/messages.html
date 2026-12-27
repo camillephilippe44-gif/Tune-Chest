@@ -48,7 +48,7 @@
       <span class="tag messages-unread" data-ref="unread"></span>
       <span class="mut messages-date" data-ref="date"></span>
     </div>
-    <div class="mut messages-one-line messages-latest" translate="no" data-ref="latest"></div>
+    <div class="mut messages-one-line messages-latest notr" translate="no" data-ref="latest"></div>
   </div>
 </template>
 
@@ -71,13 +71,19 @@
       <button data-ref="openScore">🎼 Partition</button>
       <button data-ref="closeTopic">Tout voir</button>
     </div>
+    <div class="messages-topic-bar" data-ref="editBar">
+      <b class="messages-one-line">✏️ Modifier le message</b>
+      <button data-ref="cancelEdit">Annuler</button>
+    </div>
     <div class="row">
       <button title="Parler d’un morceau" aria-label="Parler d’un morceau" data-ref="chooseTopic">
         🎵
       </button>
+      <button title="Smileys" aria-label="Smileys" class="notr" data-ref="smileys">🙂</button>
       <textarea rows="2" maxlength="2000" placeholder="Ton message…" data-ref="text"></textarea>
       <button class="p" data-ref="send">Envoyer</button>
     </div>
+    <div class="messages-smileys notr" data-ref="smileyPanel"></div>
     <div class="mut">
       Pour lui envoyer un morceau ou une suite : bouton 📤 du morceau → « Envoyer à un utilisateur
       ».
@@ -85,11 +91,24 @@
   </div>
 </template>
 
+<template id="smiley"><button data-ref="button"></button></template>
+
 <template id="message">
   <div class="messages-bubble" data-ref="bubble">
     <button class="messages-topic" translate="no" data-ref="topic"></button>
-    <span translate="no" data-ref="body"></span>
-    <div class="messages-time" data-ref="date"></div>
+    <span class="notr" translate="no" data-ref="body"></span>
+    <div class="messages-time">
+      <span data-ref="edited">modifié ·</span>
+      <span data-ref="date"></span>
+      <button
+        class="messages-menu"
+        title="Modifier ou supprimer"
+        aria-label="Modifier ou supprimer ce message"
+        data-ref="menu"
+      >
+        ⋯
+      </button>
+    </div>
   </div>
 </template>
 

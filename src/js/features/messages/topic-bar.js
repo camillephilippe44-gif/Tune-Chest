@@ -8,6 +8,9 @@ import { isSameTopic, writeTopic } from "./topics.js";
 const MAX_LENGTH = 2000;
 let redraw = () => {};
 
+/** Longueur permise pour un message sur ce morceau. */
+export const getMaxLength = (topic) => MAX_LENGTH - writeTopic(topic, "").length;
+
 /** `onChange` : la conversation est à relire. */
 export function mountTopicBar(refs, onChange) {
   redraw = () => {
@@ -35,7 +38,7 @@ function drawBar({ topicBar, topic: label, openScore, chooseTopic: button, text 
   button.hidden = Boolean(topic);
   label.textContent = `🎵 ${topic}`;
   openScore.hidden = !findScore();
-  text.maxLength = MAX_LENGTH - writeTopic(topic, "").length;
+  text.maxLength = getMaxLength(topic);
 }
 
 /** Le morceau, s'il est dans mon catalogue avec sa partition. */

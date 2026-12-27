@@ -2,6 +2,9 @@
 import { getMyId, requestServer } from "../../bridges/common.js";
 
 const MESSAGES = "/rest/v1/messages";
+const EDIT_MESSAGE = "/rest/v1/rpc/tc_edit_message";
+/** Réponse du serveur quand la fonction n'est pas installée. */
+const UNKNOWN_FUNCTION = "PGRST202";
 const SHARES = "/rest/v1/shares";
 const BLOCKS = "/rest/v1/blocks";
 const MEMBERS = "/rest/v1/members";
@@ -29,9 +32,8 @@ export function fetchLatestMessages() {
 
 /** Messages échangés avec un musicien, du plus ancien au plus récent. */
 export function fetchMessagesWith(userId) {
-  const columns = "id,from_user,body,created_at,read_at";
   const order = `order=created_at.asc&limit=${THREAD_COUNT}`;
-  return read(`${MESSAGES}?select=${columns}&${betweenMeAnd(userId)}&${order}`);
+  return read(`${MESSAGES}?select=*&${betweenMeAnd(userId)}&${order}`);
 }
 
 /** Morceaux et suites échangés avec un musicien, pas encore ajoutés ni ignorés. */
@@ -48,6 +50,18 @@ function betweenMeAnd(userId) {
 }
 
 export const sendMessage = (userId, body) => write(MESSAGES, "POST", { to_user: userId, body });
+
+export const deleteMessage = (id) => write(`${MESSAGES}?id=eq.${id}`, "DELETE");
+
+/** Change le texte d'un message que j'ai envoyé (supabase/2026-12-27-messages.sql). */
+export async function editMessage(id, body) {
+  try {
+    await write(EDIT_MESSAGE, "POST", { message_id: id, new_body: body });
+  } catch (error) {
+    if (error.code !== UNKNOWN_FUNCTION) throw error;
+    throw new Error("Le serveur ne permet pas encore de modifier un message.");
+  }
+}
 
 export function markAsRead(userId) {
   const received = `to_user=eq.${getMyId()}&from_user=eq.${userId}&read_at=is.null`;
