@@ -34,6 +34,15 @@ export async function searchPlaces(text) {
   return [...places.values()].slice(0, MAX_PLACES);
 }
 
+/** Adresses françaises en clair, la plus proche du texte d'abord. */
+export async function searchFrenchAddresses(text) {
+  const { features = [] } = await read("/geocodage/search", {
+    q: text.slice(0, 200),
+    limit: MAX_PLACES,
+  });
+  return features.map(({ properties }) => properties.label);
+}
+
 function toPlace({ properties, geometry }) {
   const { label, type, postcode } = properties;
   const name = type === "municipality" && postcode ? `${label} (${postcode.slice(0, 2)})` : label;

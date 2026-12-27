@@ -42,14 +42,14 @@ function mountReset(refs, band, close) {
   }
   refs.reset.addEventListener("click", async () => {
     const question = band.sh
-      ? "Remettre les comptes à zéro, pour tous les membres du groupe ?"
-      : "Remettre les comptes de ce groupe à zéro ?";
-    const notice = "Pour revenir en arrière : 🗑 Lignes retirées, en bas des comptes.";
+      ? "Remettre les frais à zéro, pour tous les membres du groupe ?"
+      : "Remettre les frais de ce groupe à zéro ?";
+    const notice = "Pour revenir en arrière : 🗑 Lignes retirées, en bas des frais.";
     if (!(await confirmAction(`${translate(question)}\n\n${translate(notice)}`))) return;
     resetAccounts(band);
     saveData();
     close();
-    toast("🧹 Comptes remis à zéro", band.name);
+    toast("🧹 Frais remis à zéro", band.name);
   });
 }
 

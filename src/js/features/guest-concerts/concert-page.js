@@ -1,6 +1,7 @@
 /** Page d'un concert reçu : tout se lit, seules les notes personnelles s'écrivent. */
 import { openDialog, setTextOrRemove } from "../../shared/dom.js";
-import { formatLongDay } from "../../bridges/common.js";
+import { getDestination, listConcertDetails } from "../../core/concerts.js";
+import { formatLongDay, translate } from "../../bridges/common.js";
 import { addToPhoneCalendar } from "../../bridges/guest-concerts.js";
 import { openLink } from "../../bridges/songs.js";
 import { describeKind } from "./concerts.js";
@@ -24,12 +25,15 @@ export function openConcert(id, onClose) {
   setTextOrRemove(refs.title, event.ti && ` · ${event.ti}`);
   refs.date.textContent = formatLongDay(event.d) + (event.h ? ` · ${event.h}` : "");
   setTextOrRemove(refs.place, event.lieu && `📍 ${event.lieu}`);
+  setTextOrRemove(refs.address, event.adr);
+  setTextOrRemove(refs.schedule, listConcertDetails(event, translate).join("\n"));
   setTextOrRemove(refs.info, event.info);
   if (!event.opt) refs.option.remove();
   if (!hasChanged(concert)) refs.changed.remove();
   markAsSeen(concert);
 
-  if (event.lieu) refs.route.href = ROUTE + encodeURIComponent(event.lieu);
+  const destination = getDestination(event);
+  if (destination) refs.route.href = ROUTE + encodeURIComponent(destination);
   else refs.route.remove();
   refs.calendar.addEventListener("click", () => addToPhoneCalendar(band, event));
   if (!folder) refs.folder.remove();

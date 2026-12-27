@@ -246,8 +246,8 @@ test("la remise à zéro garde les articles, et s'annule d'un geste", async () =
     vnt: [{ id: "v1", q: { p1: 4 }, m: { l: 6000 } }],
     res: [{ id: "r1", c: 5000 }],
   });
-  reset.resetAccounts(band);
-  assert.equal(reset.countAccounts(band), 0);
+  reset.resetAccounts(band, true);
+  assert.equal(reset.countAccounts(band, true), 0);
   assert.equal(treasury.countStock(band, "p1"), 0);
   assert.equal(treasury.sumReserves(band), 0);
   assert.equal(band.prd[0].x, undefined);
@@ -256,4 +256,13 @@ test("la remise à zéro garde les articles, et s'annule d'un geste", async () =
   reset.cancelReset(last);
   assert.equal(treasury.countStock(band, "p1"), 6);
   assert.equal(expenses.listOpenExpenses(band).length, 4);
+});
+
+test("ventes et réserves masquées : la remise à zéro des frais n'y touche pas", async () => {
+  const reset = await import(`${accounts}/reset.js`);
+  const band = createBand({ fr: createExpenses(), res: [{ id: "r1", c: 5000 }] });
+  assert.equal(reset.countAccounts(band, false), 4);
+  reset.resetAccounts(band, false);
+  assert.equal(expenses.listOpenExpenses(band).length, 0);
+  assert.equal(treasury.sumReserves(band), 5000);
 });

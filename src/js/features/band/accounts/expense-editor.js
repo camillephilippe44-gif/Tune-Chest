@@ -77,7 +77,8 @@ export function openExpenseEditor(band, expense, { eventId }, refresh) {
   function useEvent(event) {
     if (!event) return;
     refs.day.value = event.d;
-    if (event.lieu && !trip.getValues().to) trip.suggestArrival(event.lieu);
+    const arrival = event.adr || event.lieu;
+    if (arrival && !trip.getValues().to) trip.suggestArrival(arrival);
   }
 
   function showKind(chosen) {

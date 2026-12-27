@@ -26,9 +26,6 @@
   align-items: flex-start;
   gap: 8px;
 }
-.agenda-place {
-  display: inline-block;
-}
 .agenda-info {
   white-space: pre-wrap;
 }

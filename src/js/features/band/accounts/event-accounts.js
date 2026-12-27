@@ -11,12 +11,14 @@ import { describeEvent } from "./parts.js";
 import { listActive } from "./records.js";
 import { openSaleEditor } from "./sale-editor.js";
 import { createSaleLine } from "./sales-screen.js";
+import { HAS_TREASURY } from "./shown-parts.js";
 import { INCOME, summarizeEvent } from "./treasury.js";
 
 export function openEventAccounts(band, event, refresh) {
   const { refs } = render("event-accounts");
   const close = openDialog(refs.dialog, refresh);
   refs.close.addEventListener("click", close);
+  if (!HAS_TREASURY) hideTreasury(refs);
   refs.event.textContent = describeEvent(event);
   const context = { eventId: event.id };
   const fee = { k: INCOME, n: translate("Cachet"), d: event.d, ev: event.id };
@@ -31,11 +33,12 @@ export function openEventAccounts(band, event, refresh) {
       refs[name].textContent = formatAmount(summary[name]);
     }
     const ofEvent = (records) => listActive(records).filter(({ ev }) => ev === event.id);
+    const ofTreasury = (records) => (HAS_TREASURY ? ofEvent(records) : []);
     refs.lines.replaceChildren(
-      ...ofEvent(band.cpt).map((entry) =>
+      ...ofTreasury(band.cpt).map((entry) =>
         createEntryLine(entry, () => openEntryEditor(band, entry, {}, draw)),
       ),
-      ...ofEvent(band.vnt).map((sale) =>
+      ...ofTreasury(band.vnt).map((sale) =>
         createSaleLine(band, sale, () => openSaleEditor(band, sale, {}, draw)),
       ),
       ...ofEvent(band.fr).map((expense) =>
@@ -43,4 +46,10 @@ export function openEventAccounts(band, event, refresh) {
       ),
     );
   }
+}
+
+/** Seulement les frais de la date. */
+function hideTreasury({ dialog, title }) {
+  title.textContent = "💶 Frais";
+  for (const element of dialog.querySelectorAll("[data-treasury]")) element.hidden = true;
 }

@@ -1,10 +1,12 @@
 /** Contact d'une date, sur sa carte : appeler, écrire, itinéraire. */
+import { getDestination } from "../../../core/concerts.js";
 import { findEventContact } from "./send-sheet.js";
 import { toMailLink, toMapLink, toPhoneLink } from "./links.js";
 
 export function showEventContact(refs, band, event) {
   const contact = findEventContact(band, event);
-  const address = contact?.adr || event.lieu;
+  // L'adresse du concert d'abord : celle du contact peut être son bureau.
+  const address = (event.adr && getDestination(event)) || contact?.adr || event.lieu;
   if (contact) refs.contactName.textContent = contact.n;
   else refs.contactNameLine.remove();
   setLink(refs.call, contact?.tel && toPhoneLink(contact.tel));

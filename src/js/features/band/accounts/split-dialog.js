@@ -8,6 +8,7 @@ import { applySplit, cancelSplit, listExpensesOf, sumDue } from "./expenses.js";
 import { formatAmount } from "./money.js";
 import { fillReserveChoice } from "./parts.js";
 import { createRecord, listActive, removeRecord } from "./records.js";
+import { HAS_TREASURY } from "./shown-parts.js";
 
 export function openSplitDialog(band, shares, refresh) {
   const { refs } = render("split-dialog");
@@ -15,7 +16,7 @@ export function openSplitDialog(band, shares, refresh) {
   refs.close.addEventListener("click", close);
   showShares(refs, shares);
   fillReserveChoice(refs.reserve, band);
-  if (!listActive(band.res).length) refs.payment.remove();
+  if (!HAS_TREASURY || !listActive(band.res).length) refs.payment.remove();
   refs.confirm.addEventListener("click", () => {
     const split = createRecord({ d: getCurrentDay(), t: shares });
     if (refs.reserve.value) split.res = refs.reserve.value;

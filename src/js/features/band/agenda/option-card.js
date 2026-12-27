@@ -3,6 +3,7 @@ import { setTextOrRemove } from "../../../shared/dom.js";
 import { confirmAction, saveData, toast, translate } from "../../../bridges/common.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
 import { openActionSheet } from "../../../bridges/songs.js";
+import { describeWhere } from "../../../core/concerts.js";
 import { DATE_CHOSEN, logActivity, OPTION } from "../activity.js";
 import { findEventContact } from "../contacts/send-sheet.js";
 import { listHolders } from "../members.js";
@@ -16,7 +17,7 @@ import { deletePoll } from "./poll-menu.js";
 
 export function showOptionDetails(refs, band, option) {
   const contact = findEventContact(band, option);
-  const place = option.lieu && `📍 ${option.lieu}`;
+  const place = describeWhere(option) && `📍 ${describeWhere(option)}`;
   setTextOrRemove(refs.where, [place, contact && `📇 ${contact.n}`].filter(Boolean).join(" · "));
   setTextOrRemove(refs.info, option.info);
   if (option.rem) refs.substitutes.textContent = option.rem;

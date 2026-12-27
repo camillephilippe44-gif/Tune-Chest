@@ -75,6 +75,10 @@ button.account-product {
   font-variant-numeric: tabular-nums;
 }
 
+.account-summary[hidden] {
+  display: none;
+}
+
 /* Frais regroupés : l'en-tête se déplie */
 button.expense-group {
   width: 100%;
@@ -96,6 +100,10 @@ button.expense-group {
   flex-wrap: wrap;
   gap: 6px;
   margin: 4px 0;
+}
+.account-parts[hidden],
+.account-places:empty {
+  display: none;
 }
 .account-place {
   padding: 5px 10px;

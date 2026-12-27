@@ -1,7 +1,7 @@
 /**
  * Copie d'un seul concert, la seule chose qu'un remplaçant reçoit du groupe. Calcul pur, testé.
  *
- * `{ v, band: nom, ev: { id, ty, d, h, ti, lieu, info, opt }, fol: dossier des enregistrements,
+ * `{ v, band: nom, ev: { id, ty, d, h, ti, lieu, adr, info, opt… }, fol: dossier des enregistrements,
  * sls: [{ id, n: nom, ok, it: titres }], gone }`. Un titre : `{ id, k, t, s, r, who, txt, tu:
  * morceaux, nt: note, g: grille, l: liens, so: chanson }`.
  *
@@ -12,7 +12,9 @@ import { copyData } from "../../../shared/lists.js";
 import { describeSetItems, getSetRhythm, hasSheet, listSetTitles } from "../repertoire/sets.js";
 
 const FORMAT = 1;
-const EVENT_FIELDS = ["id", "ty", "d", "h", "ti", "lieu", "info", "opt"];
+const EVENT_FIELDS = ["id", "ty", "d", "h", "ti", "lieu", "info", "opt"].concat(
+  ["hg", "hb", "dur", "ses", "adr"], // Horaires, temps de jeu et adresse : core/concerts.js
+);
 const TUNE_FIELDS = ["title", "rhythm", "key", "pk", "abc", "grid"];
 const HEADING = "t";
 const SONG = "c";

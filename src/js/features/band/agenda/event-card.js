@@ -1,9 +1,11 @@
 /** Carte d'une répétition ou d'un concert : date, lieu, qui vient, notes de répétition. */
 import { setTextOrRemove } from "../../../shared/dom.js";
-import { formatLongDay, openBandSetlist, saveData } from "../../../bridges/common.js";
+import { formatLongDay, openBandSetlist, saveData, translate } from "../../../bridges/common.js";
+import { listConcertDetails } from "../../../core/concerts.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
 import { openEventAccounts } from "../accounts/event-accounts.js";
 import { formatAmount } from "../accounts/money.js";
+import { HAS_TREASURY } from "../accounts/shown-parts.js";
 import { summarizeEvent } from "../accounts/treasury.js";
 import { openChecklist } from "../checklists/checklist-dialog.js";
 import { describeProgress, listEventChecklists } from "../checklists/checklists.js";
@@ -25,8 +27,9 @@ export function createEventCard(band, event, refresh) {
   refs.type.textContent = describeEventType(event);
   if (event.ti) refs.type.after(` · ${event.ti}`);
   refs.date.textContent = `📅 ${formatLongDay(event.d)}${event.h ? ` · ${event.h}` : ""}`;
-  if (event.lieu) refs.place.textContent = `📍 ${event.lieu}`;
-  else refs.placeLine.remove();
+  setTextOrRemove(refs.place, event.lieu && `📍 ${event.lieu}`);
+  setTextOrRemove(refs.address, event.adr);
+  setTextOrRemove(refs.schedule, listConcertDetails(event, translate).join("\n"));
   setTextOrRemove(refs.info, event.info);
   setTextOrRemove(refs.answers, describeAnswers(event));
   if (event.rem) refs.substitutes.textContent = event.rem;
@@ -49,13 +52,19 @@ export function createEventCard(band, event, refresh) {
   showEventContact(refs, band, event);
   if (event.ty !== CONCERT) refs.sendSheet.remove();
   refs.sendSheet.addEventListener("click", () => openSendSheet(band, event, refresh));
-  const { count, rest } = summarizeEvent(band, event.id);
-  if (count) refs.accounts.textContent = `💶 Bilan : ${formatAmount(rest)}`;
+  showAmount(refs.accounts, summarizeEvent(band, event.id));
   refs.accounts.addEventListener("click", () => openEventAccounts(band, event, refresh));
   showSetlists(refs, band, event, refresh);
   showNotes(refs, band, event.nt);
   mountAnswers(refs, content, event, refresh);
   return content;
+}
+
+/** Total des frais de la date, ou son bilan si la compta est montrée. */
+function showAmount(button, { count, rest, expenses }) {
+  if (HAS_TREASURY) {
+    button.textContent = count ? `💶 Bilan : ${formatAmount(rest)}` : "💶 Bilan";
+  } else if (expenses) button.textContent = `💶 Frais : ${formatAmount(expenses)}`;
 }
 
 /** Un bouton par setlist prévue pour ce concert, et par liste à cocher. */

@@ -11,9 +11,17 @@ import { renewChangedDates } from "./options.js";
 import { announceOption } from "./option-message.js";
 import { cleanDates } from "./polls.js";
 import { mountProposedDates } from "./proposed-dates.js";
+import { mountVenueFields } from "./venue-fields.js";
 
 /** Nom enregistré → champ de la fenêtre. */
-const FIELDS = { ti: "title", lieu: "place", info: "info", ct: "contact", rem: "substitutes" };
+const FIELDS = {
+  ti: "title",
+  lieu: "place",
+  adr: "address",
+  info: "info",
+  ct: "contact",
+  rem: "substitutes",
+};
 
 /** Modifie `option`, ou en crée une. */
 export function openOptionEditor(band, option, refresh) {
@@ -27,6 +35,7 @@ export function openOptionEditor(band, option, refresh) {
   if (!contacts.length) refs.contactField.hidden = true;
   for (const [name, field] of Object.entries(FIELDS)) refs[field].value = option?.[name] || "";
   selectValue(refs.contact, option?.ct);
+  mountVenueFields(refs, band);
   const showCalendars = mountCalendarLinks(refs.calendars, band);
   const proposed = mountProposedDates(refs.dates, refs.addDate, {
     initialDates: option?.o,

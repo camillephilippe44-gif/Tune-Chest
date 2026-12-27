@@ -1,4 +1,5 @@
 /** Message prêt à envoyer à un remplaçant. Calcul pur, testé. */
+import { describeWhere, listConcertDetails } from "../../../core/concerts.js";
 
 /**
  * `day` : jour en clair ; `replaced` : musiciens absents ; `copy` : voir concert-copy.js.
@@ -12,7 +13,8 @@ export function writeCallMessage({ copy, day, replaced, address }) {
   const lines = [
     `🎻 ${band} : peux-tu remplacer${absent} pour ${what} du ${day}${sure} ?`,
     event.ti,
-    event.lieu && `📍 ${event.lieu}`,
+    ...listConcertDetails(event),
+    describeWhere(event) && `📍 ${describeWhere(event)}`,
     event.info,
     folder && `🎧 Enregistrements : ${folder}`,
     ...(address ? [] : setlists.flatMap(writeSetlist)),

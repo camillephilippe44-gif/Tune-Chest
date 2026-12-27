@@ -6,16 +6,17 @@ import { createMessage, render } from "../templates.js";
 import { formatAmount } from "./money.js";
 import { isActive, restoreRecord } from "./records.js";
 import { cancelReset, isReset, listResets } from "./reset.js";
+import { HAS_TREASURY } from "./shown-parts.js";
 import { sumSale } from "./treasury.js";
 
 /** Listes des comptes : nom enregistré, symbole, et comment lire la somme. */
-export const ACCOUNT_LISTS = [
-  { name: "fr", icon: "🚗" },
+const TREASURY_LISTS = [
   { name: "vnt", icon: "💿", getAmount: sumSale },
   { name: "prd", icon: "📦", getAmount: () => null },
   { name: "cpt", icon: "📒" },
   { name: "res", icon: "👛" },
 ];
+export const ACCOUNT_LISTS = [{ name: "fr", icon: "🚗" }, ...(HAS_TREASURY ? TREASURY_LISTS : [])];
 
 /** Bouton « Lignes retirées », seulement s'il y en a : rend une liste vide ou d'un élément. */
 export function mountRemovedButton(band, lists, onClose) {

@@ -7,6 +7,7 @@ import split from "./accounts/split.html";
 import treasury from "./accounts/treasury.html";
 import agenda from "./agenda/agenda.html";
 import agendaDialogs from "./agenda/dialogs.html";
+import optionDialogs from "./agenda/option-dialogs.html";
 import screens from "./band.html";
 import checklists from "./checklists/checklists.html";
 import contacts from "./contacts/contacts.html";
@@ -20,6 +21,7 @@ import substitutes from "./substitutes/substitutes.html";
 export const render = loadTemplates(
   [screens, agenda, agendaDialogs, repertoire, setPage, setlists, proposals]
     .concat(
+      optionDialogs,
       expenses,
       expenseList,
       split,

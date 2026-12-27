@@ -29,7 +29,9 @@ export const describeEventTarget = (event) => ({
 export function describeOptionTarget(option, date) {
   const event = { id: date.id, ty: CONCERT, d: date.d, opt: 1 };
   if (date.h) event.h = date.h;
-  for (const name of ["ti", "lieu", "info", "fol"]) if (option[name]) event[name] = option[name];
+  for (const name of ["ti", "lieu", "adr", "info", "fol"]) {
+    if (option[name]) event[name] = option[name];
+  }
   const absent = Object.entries(option.v || {})
     .filter(([, votes]) => votes[date.id] === NO)
     .map(([name]) => name);

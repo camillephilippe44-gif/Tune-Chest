@@ -37,13 +37,10 @@
     <div class="agenda-event-header">
       <div class="band-grow">
         <b data-ref="type"></b>
-        <div class="band-medium">
-          <span data-ref="date"></span>
-          <span data-ref="placeLine">
-            &#32;·&#32;
-            <span class="agenda-place" data-ref="place"></span>
-          </span>
-        </div>
+        <div class="band-medium" data-ref="date"></div>
+        <div class="band-medium" translate="no" data-ref="place"></div>
+        <div class="mut band-medium" translate="no" data-ref="address"></div>
+        <div class="band-medium agenda-info" translate="no" data-ref="schedule"></div>
         <div class="mut band-medium agenda-info" data-ref="info"></div>
         <div class="mut band-small agenda-answers" data-ref="answers"></div>
         <div class="band-small" data-ref="substitutesLine">
@@ -100,7 +97,7 @@
     </div>
     <div class="row" data-ref="setlists"></div>
     <div class="row agenda-my-answer">
-      <button data-ref="accounts">💶 Bilan</button>
+      <button data-ref="accounts">💶 Frais</button>
       <button data-ref="sendSheet">📄 Fiche technique</button>
       <a class="contact-link" data-ref="call">📞 Appeler</a>
       <a class="contact-link" data-ref="write">✉️ Écrire</a>

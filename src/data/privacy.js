@@ -1,6 +1,6 @@
 /* Page « Confidentialité », en français et en anglais : `[titre, texte HTML]`.
  À relire à chaque nouvelle donnée envoyée au serveur ou à un autre service ; tenir PRIVACY_DATE à jour. */
-export const PRIVACY_DATE = "2026-12-27";
+export const PRIVACY_DATE = "2026-12-28";
 
 export const PRIVACY = [
   ["En bref", `<ul>
@@ -49,7 +49,8 @@ même sans compte, et avec ton compte si tu es connecté. Tu peux couper les sta
 </ul>`],
   ["Les autres services", `<p>Certaines fonctions interrogent un autre service, qui reçoit alors ta
 recherche et ton adresse internet :</p><ul>
-<li><b>Adresses, cartes et distances</b> : IGN, Base Adresse Nationale, OpenStreetMap.</li>
+<li><b>Adresses, salles, cartes et distances</b> : IGN, Base Adresse Nationale, OpenStreetMap,
+Photon (Komoot).</li>
 <li><b>Morceaux, paroles et pochettes</b> : The Session, GitHub, LRCLIB, MusicBrainz, Cover Art Archive.</li>
 <li><b>Liens et vidéos</b> : YouTube, Spotify, SoundCloud, Google Drive, Google Agenda, DuckDuckGo
 pour les icônes.</li>
@@ -114,7 +115,8 @@ account, and with your account if you are signed in. You can turn statistics off
 </ul>`],
   ["Other services", `<p>Some features ask another service, which then receives your search and your
 internet address:</p><ul>
-<li><b>Addresses, maps and distances</b>: IGN, Base Adresse Nationale, OpenStreetMap.</li>
+<li><b>Addresses, venues, maps and distances</b>: IGN, Base Adresse Nationale, OpenStreetMap,
+Photon (Komoot).</li>
 <li><b>Tunes, lyrics and covers</b>: The Session, GitHub, LRCLIB, MusicBrainz, Cover Art Archive.</li>
 <li><b>Links and videos</b>: YouTube, Spotify, SoundCloud, Google Drive, Google Calendar, DuckDuckGo for
 icons.</li>

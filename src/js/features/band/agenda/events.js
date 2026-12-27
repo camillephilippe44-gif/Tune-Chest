@@ -1,7 +1,7 @@
 /**
  * Dates du groupe. Calcul pur, testé par tests/unit/band.test.mjs.
  * Une date : `{ id, ty: r | c, d: jour, h: heure, ti, lieu, info,
- * rem: remplaçants, rsvp: { pseudo: 0 | 1 }, nt }`.
+ * rem: remplaçants, rsvp: { pseudo: 0 | 1 }, nt }`, et les horaires de core/concerts.js.
  */
 export const REHEARSAL = "r";
 export const CONCERT = "c";

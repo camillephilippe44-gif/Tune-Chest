@@ -18,15 +18,51 @@
           <input type="date" class="agenda-field" data-ref="day" />
         </label>
         <label class="mut">
-          Heure
+          <span data-ref="hourName">Heure</span>
           <input type="time" class="agenda-field" data-ref="hour" />
         </label>
       </div>
       <div data-ref="calendars"></div>
+      <div data-ref="concertPart">
+        <div class="row">
+          <label class="mut">
+            Get-in
+            <input type="time" class="agenda-field" data-ref="getIn" />
+          </label>
+          <label class="mut">
+            Balances
+            <input type="time" class="agenda-field" data-ref="soundcheck" />
+          </label>
+        </div>
+        <label class="mut">
+          Temps de jeu
+          <input class="agenda-field" placeholder="ex. 1 h 30, 2 × 45 min" data-ref="duration" />
+        </label>
+        <label class="task-filter">
+          <input type="checkbox" data-ref="hasSession" />
+          Session après le concert
+        </label>
+      </div>
       <label class="mut">
         Lieu
-        <input class="agenda-field" data-ref="place" />
+        <input
+          class="agenda-field"
+          placeholder="Nom de la salle, et la ville pour la trouver"
+          autocomplete="off"
+          data-ref="place"
+        />
       </label>
+      <div class="account-places" data-ref="placeChoices"></div>
+      <label class="mut">
+        Adresse
+        <input
+          class="agenda-field"
+          placeholder="Numéro, rue, ville"
+          autocomplete="off"
+          data-ref="address"
+        />
+      </label>
+      <div class="account-places" data-ref="addressChoices"></div>
       <label class="mut" data-ref="contactField">
         Contact
         <select class="agenda-field" data-ref="contact">
@@ -43,7 +79,7 @@
       </label>
       <button class="band-wide" data-ref="callSubstitute">🔄 Appeler un remplaçant</button>
       <label class="mut">
-        Infos (adresse, matériel, programme…)
+        Infos (matériel, programme…)
         <textarea class="agenda-field" rows="3" data-ref="info"></textarea>
       </label>
       <div class="row">
@@ -154,85 +190,4 @@
       ✕
     </button>
   </div>
-</template>
-
-<template id="option-editor">
-  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
-    <div class="sheet">
-      <div class="row band-dialog-header">
-        <b class="band-grow">⏳ Concert en option</b>
-        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
-      </div>
-      <p class="mut band-small band-dialog-help">
-        Pas encore confirmé par l’organisateur : note la date, ou toutes celles qu’il propose.
-        Chaque musicien dit s’il est disponible, puis tu valides le concert.
-      </p>
-      <label class="mut">
-        Titre (facultatif)
-        <input class="agenda-field" data-ref="title" />
-      </label>
-      <label class="mut">
-        Lieu
-        <input class="agenda-field" data-ref="place" />
-      </label>
-      <label class="mut" data-ref="contactField">
-        Contact
-        <select class="agenda-field" data-ref="contact">
-          <option value="">Aucun</option>
-        </select>
-      </label>
-      <div class="mut agenda-dates-title">Dates possibles</div>
-      <div data-ref="dates"></div>
-      <div class="row"><button data-ref="addDate">＋ Une autre date</button></div>
-      <div data-ref="calendars"></div>
-      <label class="mut">
-        Remplaçants (facultatif)
-        <input
-          class="agenda-field"
-          placeholder="ex. Paul à la place de Léa"
-          data-ref="substitutes"
-        />
-      </label>
-      <label class="mut">
-        Infos (adresse, matériel, programme…)
-        <textarea class="agenda-field" rows="2" data-ref="info"></textarea>
-      </label>
-      <div class="row"><button class="p" data-ref="save">Enregistrer</button></div>
-    </div>
-  </div>
-</template>
-<template id="option-message">
-  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
-    <div class="sheet">
-      <div class="row band-dialog-header">
-        <b class="band-grow" data-ref="title">📣 Prévenir les musiciens</b>
-        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
-      </div>
-      <p class="mut band-small band-dialog-help" data-ref="help">
-        L’option est dans l’agenda de tous les membres. Pour qu’ils y pensent, envoie-leur ce
-        message dans votre conversation habituelle.
-      </p>
-      <textarea class="agenda-field" rows="7" aria-label="Message" data-ref="text"></textarea>
-      <div class="row"><button class="p" data-ref="send">📤 Envoyer</button></div>
-    </div>
-  </div>
-</template>
-
-<template id="calendar-links">
-  <div class="agenda-calendars">
-    <div class="band-small">📅 Voir les agendas de chacun</div>
-    <div class="account-places" data-ref="links"></div>
-    <div class="band-small" translate="no" data-ref="legend"></div>
-    <div class="mut band-small" data-ref="missing"></div>
-    <div class="mut band-small">
-      S’ouvre dans Google Agenda, à cette date. Tu y vois seulement les agendas partagés avec ton
-      compte Google.
-    </div>
-  </div>
-</template>
-<template id="calendar-link">
-  <a class="contact-link agenda-calendar-link" target="_blank" rel="noopener" data-ref="link">
-    📅
-    <span data-ref="day"></span>
-  </a>
 </template>

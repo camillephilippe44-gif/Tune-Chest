@@ -10,9 +10,21 @@ import { describeEventTarget, findTarget } from "../substitutes/substitutes.js";
 import { mountChoice } from "../choice.js";
 import { mountCalendarLinks } from "./calendar-links.js";
 import { addToPhoneCalendar } from "./phone-calendar.js";
+import { mountVenueFields } from "./venue-fields.js";
 import { CONCERT, DEFAULT_HOURS, EVENT_TYPES, getCurrentDay, REHEARSAL } from "./events.js";
 
-const OPTIONAL_FIELDS = ["ti", "lieu", "info", "h", "ct", "rem"];
+/** Nom enregistré → champ de la fenêtre. */
+const TEXT_FIELDS = {
+  ti: "title",
+  h: "hour",
+  hg: "getIn",
+  hb: "soundcheck",
+  dur: "duration",
+  lieu: "place",
+  adr: "address",
+  info: "info",
+  rem: "substitutes",
+};
 
 /**
  * Modifie `event`, ou crée une date de ce type si `event` est vide ; `suggestion` : jour et lieu déjà
@@ -26,13 +38,11 @@ export function openEventEditor(band, event, type, refresh, suggestion = {}) {
   const { refs } = render("event-editor");
   const close = openDialog(refs.dialog);
   refs.heading.textContent = EVENT_TYPES[initialType];
-  const typeChoice = mountChoice(refs.type, initialType, updateCalendars);
-  refs.title.value = edited.ti || "";
+  const typeChoice = mountChoice(refs.type, initialType, showType);
   refs.day.value = edited.d;
-  refs.hour.value = edited.h || "";
-  refs.place.value = edited.lieu || "";
-  refs.info.value = edited.info || "";
-  refs.substitutes.value = edited.rem || "";
+  for (const [name, field] of Object.entries(TEXT_FIELDS)) refs[field].value = edited[name] || "";
+  refs.hasSession.checked = Boolean(edited.ses);
+  mountVenueFields(refs, band);
 
   const contacts = listActive(band.ctc);
   addOptions(
@@ -45,13 +55,21 @@ export function openEventEditor(band, event, type, refresh, suggestion = {}) {
   const showCalendars = mountCalendarLinks(refs.calendars, band);
   refs.day.addEventListener("input", updateCalendars);
   refs.day.addEventListener("change", updateCalendars);
-  updateCalendars();
+  showType();
 
   refs.cancel.addEventListener("click", close);
   refs.save.addEventListener("click", save);
   refs.saveToCalendar.addEventListener("click", () => {
     if (save()) addToPhoneCalendar(band, edited);
   });
+
+  /** Get-in, balances et temps de jeu : seulement pour un concert. */
+  function showType() {
+    const isConcert = typeChoice.getValue() === CONCERT;
+    refs.concertPart.hidden = !isConcert;
+    refs.hourName.textContent = isConcert ? "Heure du concert" : "Heure";
+    updateCalendars();
+  }
 
   /** Seulement pour un concert. */
   function updateCalendars() {
@@ -67,14 +85,14 @@ export function openEventEditor(band, event, type, refresh, suggestion = {}) {
     Object.assign(edited, {
       ty: typeChoice.getValue(),
       d: refs.day.value,
-      h: refs.hour.value,
-      ti: refs.title.value.trim(),
-      lieu: refs.place.value.trim(),
-      info: refs.info.value.trim(),
       ct: refs.contact.value,
-      rem: refs.substitutes.value.trim(),
+      ses: refs.hasSession.checked ? 1 : 0,
     });
-    for (const name of OPTIONAL_FIELDS) if (!edited[name]) delete edited[name];
+    for (const [name, field] of Object.entries(TEXT_FIELDS))
+      edited[name] = refs[field].value.trim();
+    for (const name of [...Object.keys(TEXT_FIELDS), "ct", "ses"]) {
+      if (!edited[name]) delete edited[name];
+    }
     if (isNew) band.ev.push(edited);
     updateLinkedSetlists(band, edited);
     finish();

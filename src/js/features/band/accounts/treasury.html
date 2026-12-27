@@ -154,20 +154,20 @@
   <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
     <div class="sheet">
       <div class="row band-dialog-header">
-        <b class="band-grow">💶 Bilan</b>
+        <b class="band-grow" data-ref="title">💶 Bilan</b>
         <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
       </div>
       <p class="mut band-dialog-help" data-ref="event"></p>
       <div class="card">
-        <div class="account-summary">
+        <div class="account-summary" data-treasury>
           <span>Cachet et recettes</span>
           <span data-ref="income"></span>
         </div>
-        <div class="account-summary">
+        <div class="account-summary" data-treasury>
           <span>Ventes</span>
           <span data-ref="sales"></span>
         </div>
-        <div class="account-summary">
+        <div class="account-summary" data-treasury>
           <span>Dépenses</span>
           <span data-ref="spent"></span>
         </div>
@@ -175,14 +175,14 @@
           <span>Frais des musiciens</span>
           <span data-ref="expenses"></span>
         </div>
-        <div class="account-summary is-total">
+        <div class="account-summary is-total" data-treasury>
           <b>Il reste</b>
           <b data-ref="rest"></b>
         </div>
       </div>
       <div class="row">
-        <button data-ref="addFee">＋ Cachet</button>
-        <button data-ref="addSale">＋ Vente</button>
+        <button data-treasury data-ref="addFee">＋ Cachet</button>
+        <button data-treasury data-ref="addSale">＋ Vente</button>
         <button data-ref="addExpense">＋ Frais</button>
       </div>
       <div data-ref="lines"></div>

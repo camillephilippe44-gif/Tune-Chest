@@ -2,7 +2,7 @@
  * Concerts en option : l'organisateur n'a pas encore confirmé, et chacun dit s'il est disponible.
  * Calcul pur, testé par tests/unit/band.test.mjs.
  *
- * C'est un sondage de dates marqué `opt: 1`, avec en plus `lieu`, `info`, `ct` (contact) et `rem`
+ * C'est un sondage de dates marqué `opt: 1`, avec en plus `lieu`, `adr`, `info`, `ct` (contact) et `rem`
  * (remplaçants) : une version plus ancienne de l'appli le montre donc comme un sondage, jamais comme
  * un concert sûr.
  */
@@ -38,7 +38,7 @@ export function toConcert(option, date) {
     .filter(([, answer]) => answer === YES || answer === NO)
     .map(([name, answer]) => [name, answer === YES ? COMING : ABSENT]);
   const concert = { id: date.id, ty: CONCERT, d: date.d, h: date.h || DEFAULT_HOURS[CONCERT] };
-  for (const name of ["ti", "lieu", "info", "ct", "rem", "fol"])
+  for (const name of ["ti", "lieu", "adr", "info", "ct", "rem", "fol"])
     if (option[name]) concert[name] = option[name];
   const calls = (option.cal || []).filter(({ ev: eventId }) => eventId === date.id);
   if (calls.length) concert.cal = calls;

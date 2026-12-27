@@ -1,4 +1,5 @@
 /** Une date du groupe au format iCalendar (.ics), lu par l'agenda des téléphones. Calcul pur. */
+import { describeWhere, listConcertDetails } from "../../../core/concerts.js";
 import { CONCERT } from "./events.js";
 
 /** L'appli ne demande pas l'heure de fin. */
@@ -9,6 +10,8 @@ const DAY_MS = 24 * HOUR_MS;
 const LONGEST_LINE = 74;
 
 export function writeCalendarFile(event, bandName, now = new Date()) {
+  const where = describeWhere(event);
+  const details = [...listConcertDetails(event), event.info].filter(Boolean).join("\n");
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -20,8 +23,8 @@ export function writeCalendarFile(event, bandName, now = new Date()) {
     `DTSTAMP:${formatMoment(now)}Z`,
     ...listTimes(event),
     `SUMMARY:${escapeText(describeTitle(event, bandName))}`,
-    event.lieu && `LOCATION:${escapeText(event.lieu)}`,
-    event.info && `DESCRIPTION:${escapeText(event.info)}`,
+    where && `LOCATION:${escapeText(where)}`,
+    details && `DESCRIPTION:${escapeText(details)}`,
     "END:VEVENT",
     "END:VCALENDAR",
   ];
