@@ -1,5 +1,6 @@
 /** Moteur du métronome : programme les clics un peu à l'avance, pour un tempo exact. */
 import { preparePlayback } from "../../bridges/audio.js";
+import { holdScreen } from "../../bridges/scores.js";
 import { settings } from "./metronome-settings.js";
 import { createClicker } from "./metronome-sound.js";
 import { MUTED, STRONG } from "./tempo.js";
@@ -18,7 +19,6 @@ let nextBeat = 0;
 let pendingBeats = [];
 let timer = 0;
 let frame = 0;
-let wakeLock = null;
 let listeners = { onBeat() {}, onStateChange() {} };
 
 /** `onBeat(temps)` à chaque battement, `onStateChange()` au départ et à l'arrêt. */
@@ -42,7 +42,7 @@ export async function startMetronome() {
   cancelAnimationFrame(frame);
   showBeats();
   listeners.onStateChange();
-  keepScreenOn();
+  holdScreen("metronome", true);
 }
 
 export function stopMetronome() {
@@ -51,8 +51,7 @@ export function stopMetronome() {
   clearInterval(timer);
   cancelAnimationFrame(frame);
   context.suspend().catch(() => {});
-  wakeLock?.release().catch(() => {});
-  wakeLock = null;
+  holdScreen("metronome", false);
   listeners.onStateChange();
 }
 
@@ -70,16 +69,6 @@ function resumeContext() {
     clicker = createClicker(context);
   }
   return context.resume().catch(() => {});
-}
-
-async function keepScreenOn() {
-  try {
-    const lock = await navigator.wakeLock.request("screen");
-    if (running) wakeLock = lock;
-    else lock.release();
-  } catch {
-    // Appareil sans cette fonction, ou batterie faible : le métronome marche quand même.
-  }
 }
 
 function scheduleBeats() {

@@ -44,6 +44,8 @@ export function playWithScore(tune, visual, time = FROM_START) {
 export const redrawTunes = () => app.drawTuneList();
 /** À appeler quand une fenêtre pour jouer s'ouvre ou se ferme (js/features/wake-lock/). */
 export const updateWakeLock = () => app.updateWakeLock();
+/** Garde l'écran allumé sans fenêtre ouverte : `reason` le demande tant que `isHeld` est vrai. */
+export const holdScreen = (reason, isHeld) => app.holdScreen(reason, isHeld);
 /** Écarte les accords écrits qui se touchent (js/features/grids/). */
 export const alignChords = (root) => app.grids.alignChords(root);
 /** Mélodie d'une chanson, reprise d'un brouillon. */
