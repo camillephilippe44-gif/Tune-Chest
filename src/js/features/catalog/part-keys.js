@@ -1,19 +1,34 @@
 /** Tonalité de chaque partie, quand le morceau en change en cours de route. */
 import { addOptions } from "../../shared/dom.js";
+import { isPanelOpen, togglePanel } from "./card-state.js";
 import { changePartKey, splitKey } from "./keys.js";
 import { KEY_NOTES, MODES } from "./labels.js";
+import { redrawList } from "./redraw.js";
 import { render } from "./templates.js";
 
+const PANEL = "keys";
+const MIN_PARTS = 2;
 const toOption = (value) => ({ value, label: value });
 
-export function fillPartKeys({ partKeys, partKeysTitle }, tune, apply) {
-  const count = Number(tune.parts) || 0;
-  if (count < 2) partKeysTitle.remove();
-  const rows = Array.from({ length: Math.max(0, count - 1) }, (_, index) =>
+export function fillPartKeys(refs, tune, apply) {
+  if (!tune.pk && !isPanelOpen(PANEL, tune)) {
+    refs.partKeysTitle.remove();
+    refs.partKeys.remove();
+    refs.addKey.addEventListener("click", () => {
+      togglePanel(PANEL, tune);
+      redrawList();
+    });
+    return;
+  }
+  refs.addKeyRow.remove();
+  const rows = Array.from({ length: countParts(tune) - 1 }, (_, index) =>
     createPartKey(tune, index + 1, apply),
   );
-  partKeys.replaceWith(...rows);
+  refs.partKeys.replaceWith(...rows);
 }
+
+/** Une deuxième tonalité suppose au moins deux parties. */
+const countParts = ({ parts }) => Math.max(MIN_PARTS, Number(parts) || 0);
 
 function createPartKey(tune, index, apply) {
   const { content, refs } = render("part-key");
@@ -21,7 +36,7 @@ function createPartKey(tune, index, apply) {
   const { mode } = splitKey(key);
   const tonic = key.split(" ")[0];
   refs.part.textContent = `Partie ${index + 1}`;
-  addOptions(refs.tonic, [{ value: "", label: "= partie 1" }, ...KEY_NOTES.map(toOption)]);
+  addOptions(refs.tonic, [{ value: "", label: "= partie 1" }, ...listNotes(tonic).map(toOption)]);
   addOptions(refs.mode, MODES.map(toOption));
   refs.tonic.value = tonic;
   refs.mode.value = mode;
@@ -30,7 +45,7 @@ function createPartKey(tune, index, apply) {
   const change = (newKey) =>
     apply(() => {
       const keys = changePartKey(tune.pk, index, newKey);
-      if (keys) tune.pk = keys;
+      if (keys) Object.assign(tune, { pk: keys, parts: countParts(tune) });
       else delete tune.pk;
     });
   refs.tonic.addEventListener("change", () => {
@@ -41,3 +56,7 @@ function createPartKey(tune, index, apply) {
   refs.mode.addEventListener("change", () => change(`${tonic} ${refs.mode.value}`));
   return content;
 }
+
+/** La note actuelle est toujours proposée, même si elle est inhabituelle (« G# »). */
+const listNotes = (tonic) =>
+  !tonic || KEY_NOTES.includes(tonic) ? KEY_NOTES : [...KEY_NOTES, tonic];

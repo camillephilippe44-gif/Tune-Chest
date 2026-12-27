@@ -13,7 +13,7 @@ export const openSections = {
 export const openGroups = new Set();
 
 /** Petits panneaux : un seul morceau à la fois. `null` : fermé. */
-const panels = { level: null, set: null, transpose: null };
+const panels = { level: null, set: null, transpose: null, keys: null };
 
 export const isPanelOpen = (name, tune) => panels[name] === String(tune.id);
 export function togglePanel(name, tune) {

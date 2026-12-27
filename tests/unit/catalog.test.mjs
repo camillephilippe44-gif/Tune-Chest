@@ -106,3 +106,22 @@ test("sur iPhone, un lien s'ouvre dans l'appli du site", () => {
     "https://www.youtube.com/results?search_query=Beno%C3%AEt%20Volant%20Kesh",
   );
 });
+
+test("transposer part de la tonalité corrigée dans l'appli, pas de celle de l'ABC", async () => {
+  const { transposeAbc, transposeKeyName } =
+    await import("../../src/js/shared/music/transpose-abc.js");
+  const transpose = (abcKey, goal, key) =>
+    transposeAbc(`X:1\nK:${abcKey}\nB2 dB fBdB|`, goal, key).abc.split("\n").slice(1).join("\n");
+  const toG = { tonic: "G" };
+  // Même armure (sol mineur, si bémol majeur) : les notes descendent d'une tierce mineure.
+  assert.equal(transpose("Gm", toG, "Bb maj"), "K:G\nG2 BG dGBG|");
+  assert.equal(transpose("Bb", toG, "Bb maj"), "K:G\nG2 BG dGBG|");
+  assert.equal(transpose("Gm", { semi: -3 }, "Bb maj"), "K:G\nG2 BG dGBG|");
+  // Autre armure : les notes entendues (si, ré, fa dièse) descendent d'autant.
+  assert.equal(transpose("G", toG, "Bb maj"), "K:G\n^G2 BG ^dGBG|");
+  // Tonalité inconnue : celle de l'ABC.
+  assert.equal(transpose("Bb", toG, "?"), "K:G\nG2 BG dGBG|");
+  assert.equal(transpose("Edor", { tonic: "A" }, "E dor"), "K:Ador\ne2 ge bege|");
+  assert.equal(transposeKeyName("E min", 2), "F# min");
+  assert.equal(transposeKeyName("", 2), "");
+});

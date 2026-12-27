@@ -137,23 +137,40 @@ function findLetterShift(key, target, semitones) {
 /**
  * `target` : `{ tonic: "G" }`, ou `{ semi: 2 }` en demi-tons. Rend `{ abc, s }`, `s` étant
  * l'intervalle en demi-tons. Lance une erreur, à montrer, si c'est impossible.
+ * writtenKey : la tonalité du morceau (« Bb maj »), peut-être corrigée dans l'appli. L'intervalle
+ * se compte à partir d'elle ; les notes se lisent toujours avec l'armure écrite dans l'ABC.
  */
-export function transposeAbc(abc, target) {
+export function transposeAbc(abc, target, writtenKey = "") {
   const lines = abc.replace(/\r/g, "").split("\n");
   const keyIndex = lines.findIndex((line) => line.startsWith("K:"));
   if (keyIndex < 0) throw new Error("Pas de tonalité (K:) dans l’ABC.");
   const key = readKeyLine(lines[keyIndex]);
   if (!key) throw new Error("Tonalité non standard : transposition impossible.");
   const { tonic } = target;
-  const semitones = tonic ? measureInterval(key, tonic) : Number(target.semi) || 0;
+  const start = readCorrectedKey(writtenKey, key);
+  const semitones = tonic ? measureInterval(start, tonic) : Number(target.semi) || 0;
   if (!semitones && !tonic) throw new Error("Choisis un intervalle différent de zéro.");
 
   const transposition = createTransposition(semitones);
-  lines[keyIndex] = transposition.changeKey(key, tonic);
+  lines[keyIndex] = transposition.changeKey(key, tonic, start);
   for (let index = keyIndex + 1; index < lines.length; index++) {
     lines[index] = transposition.transposeLine(lines[index]);
   }
   return { abc: lines.join("\n"), s: semitones };
+}
+
+/** Tonalité corrigée dans l'appli ; celle de l'ABC si c'est la même, ou si elle est inconnue. */
+function readCorrectedKey(name, key) {
+  const corrected = readKeyLine(`K:${name}`);
+  const isSame = getPitchClass(corrected || key) === getPitchClass(key);
+  if (!corrected || (isSame && corrected.modeFifths === key.modeFifths)) return key;
+  return { ...corrected, ending: corrected.ending.trim().replace("maj", "") };
+}
+
+/** « E min » deux demi-tons plus haut : « F# min ». Une tonalité inconnue reste telle quelle. */
+export function transposeKeyName(name, semitones) {
+  const key = readKeyLine(`K:${name}`);
+  return key ? findTargetKey(key, semitones).name + key.ending : name;
 }
 
 /** Retient la tonalité en cours, et les altérations déjà écrites dans la mesure. */
@@ -165,15 +182,15 @@ function createTransposition(semitones) {
   };
   startBar();
 
-  function changeKey(key, tonic) {
-    const target = findTargetKey(key, semitones, tonic);
+  function changeKey(key, tonic, start = key) {
+    const target = findTargetKey(start, semitones, tonic);
     current = {
       letterShift: target.letterShift,
       hasFlats: target.fifths < 0,
       source: getSignature(key.fifths),
       target: getSignature(target.fifths),
     };
-    return `K:${target.name}${key.ending}`;
+    return `K:${target.name}${start.ending}`;
   }
   function changeKeyInTune(text) {
     const key = readKeyLine(text);

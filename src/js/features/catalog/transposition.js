@@ -2,7 +2,7 @@
 import { addOptions } from "../../shared/dom.js";
 import { getTunes, normalizeTitle, notify, toast } from "../../bridges/common.js";
 import { parseTune } from "../../bridges/tune.js";
-import { TONICS, transposeAbc } from "../../shared/music/transpose-abc.js";
+import { TONICS, transposeAbc, transposeKeyName } from "../../shared/music/transpose-abc.js";
 import { closePanel } from "./card-state.js";
 import { describeInterval, splitKey } from "./keys.js";
 import { saveAndRedraw } from "./redraw.js";
@@ -57,9 +57,11 @@ function addTransposedCopy(tune, target) {
     return;
   }
   let copy;
+  let transposed;
   try {
     const goal = kind === "t" ? { tonic: value } : { semi: Number(value) };
-    copy = parseTune(transposeAbc(tune.abc, goal).abc);
+    transposed = transposeAbc(tune.abc, goal, tune.key);
+    copy = parseTune(transposed.abc);
   } catch (error) {
     notify(error.message);
     return;
@@ -73,6 +75,7 @@ function addTransposedCopy(tune, target) {
     return;
   }
   copyDetails(tune, copy);
+  copyParts(tune, copy, transposed.s);
   getTunes().push(copy);
   closePanel("transpose");
   saveAndRedraw();
@@ -98,4 +101,11 @@ function copyDetails(tune, copy) {
     comp: tune.comp || "",
   });
   if (tune.src === undefined) delete copy.src;
+}
+
+/** Parties et mesures corrigées à la main, et tonalité de chaque partie. */
+function copyParts({ parts, bars, pk: partKeys }, copy, semitones) {
+  if (parts) copy.parts = parts;
+  if (bars) copy.bars = bars;
+  if (partKeys) copy.pk = partKeys.map((key) => key && transposeKeyName(key, semitones));
 }

@@ -132,6 +132,13 @@
         <select aria-label="Mode" data-ref="mode"></select>
       </label>
     </div>
+    <div class="row" data-ref="addKeyRow">
+      <button data-ref="addKey">＋ Ajouter une 2ᵉ tonalité</button>
+    </div>
+    <div class="mut tune-part-keys-title" data-ref="partKeysTitle">
+      Tonalité par partie (vide = même tonalité que la partie 1) :
+    </div>
+    <div data-ref="partKeys"></div>
     <div class="row">
       <label class="mut">
         Parties
@@ -161,10 +168,6 @@
         </label>
       </div>
     </div>
-    <div class="mut tune-part-keys-title" data-ref="partKeysTitle">
-      Tonalité par partie (vide = même tonalité que la partie 1) :
-    </div>
-    <div data-ref="partKeys"></div>
     <div class="row" data-ref="scoreActions">
       <button class="p" data-ref="editScore">✏️ Corriger la partition</button>
       <button data-ref="recount">↺ Recalculer</button>
@@ -201,7 +204,7 @@
     <button class="p" data-ref="confirm">Créer la copie</button>
   </div>
   <p class="mut">
-    Crée une copie du morceau transposée (même titre). L’original reste inchangé. Les morceaux qui
-    changent de tonalité en cours de route se transposent par intervalle.
+    Crée une copie du morceau transposée (même titre). L’original reste inchangé. Vérifie d’abord la
+    tonalité affichée plus haut : le calcul part d’elle.
   </p>
 </template>
