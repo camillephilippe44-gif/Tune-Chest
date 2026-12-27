@@ -2,6 +2,8 @@
 import { app } from "./registry.js";
 import { getFullName } from "./common.js";
 
+/** Longueur acceptée par le serveur. */
+const MAX_LENGTH = 2000;
 let conversation = null;
 /** Conversation ouverte : `{ id, p: pseudo }`, ou `null` pour la liste. */
 export const getConversation = () => conversation;
@@ -24,6 +26,12 @@ export async function loadSpaceMembers(space) {
   const members = documents.flatMap(({ sh: sharing }) => app.knownBandMembers[sharing.id] || []);
   return new Set(members.map(({ user_id: userId }) => userId));
 }
+
+/** Prévient un ami par un message, donc par une notification ; sinon, il verra dans l'appli. */
+export const sendMessageToFriend = (userId, text) =>
+  app
+    .sendMessage(userId, text.slice(0, MAX_LENGTH))
+    .catch((error) => console.warn("Message non envoyé", error));
 
 // Boîte de réception
 /** Un lien ou un code ReelMate, collé depuis un message. */

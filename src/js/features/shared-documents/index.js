@@ -8,7 +8,8 @@ import { joinSharing } from "./join.js";
 import { describeInvitationKind } from "./kinds.js";
 import { openMembers } from "./members-dialog.js";
 import { findInPools } from "./pool.js";
-import { fetchInvitations, removeMember } from "./server.js";
+import { filterMusicians, splitQuery } from "./musician-search.js";
+import { fetchInvitations, removeMember, searchMusicians } from "./server.js";
 import { createSharingBar } from "./sharing-bar.js";
 import { startSharing } from "./start-sharing.js";
 import { scheduleSharedSync, startSharedSync, syncAll } from "./sync.js";
@@ -24,6 +25,7 @@ provide({
     findSong: (id) => findInPools(listPoolOwners(), "c", id),
     findTune: (id) => findInPools(listPoolOwners(), "t", id),
     openMembers,
+    searchMusicians: findMusicians,
     startSharing,
     syncAll,
   },
@@ -35,6 +37,12 @@ provide({
     refuse: ({ doc_id: id }) => removeMember(id, getMyId()),
   },
 });
+
+async function findMusicians(query) {
+  const words = splitQuery(query);
+  if (!words.length) return [];
+  return filterMusicians(await searchMusicians(words[0]), words, [{ user_id: getMyId() }]);
+}
 
 /** Un groupe qui n'est que sur l'appareil peut aussi avoir des morceaux joints. */
 const listPoolOwners = () => [...listShared(), ...getBands()];

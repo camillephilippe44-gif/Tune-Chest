@@ -6,6 +6,7 @@ import { drawBlockedMusicians } from "./blocked.js";
 import { showConversations } from "./conversations.js";
 import { checkInbox, countWaiting, forgetInbox, showCount, startInbox } from "./inbox.js";
 import { openSendDialog } from "./send/send-dialog.js";
+import { sendMessage } from "./store.js";
 import { showThread } from "./thread.js";
 
 function showMessages() {
@@ -22,6 +23,7 @@ function openConversation(userId, pseudo) {
 provide({
   showMessagesScreen: showMessages,
   openConversation,
+  sendMessage,
   drawBlockedMusicians,
   // Autres écrans, par js/bridges/account.js et legacy-songs.js
   inbox: {

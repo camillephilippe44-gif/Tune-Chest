@@ -28,15 +28,20 @@ export function renewChangedDates(dates, previousDates, createId) {
   });
 }
 
-/** Concert validé : les réponses « Oui » et « Non » deviennent « je viens » et « absent ». */
-export function toConcert(option, date, id) {
+/**
+ * Concert validé : les réponses « Oui » et « Non » deviennent « je viens » et « absent ». Il garde
+ * l'identifiant de la date : les remplaçants déjà appelés le restent.
+ */
+export function toConcert(option, date) {
   const answers = Object.entries(option.v || {})
     .map(([name, votes]) => [name, votes[date.id]])
     .filter(([, answer]) => answer === YES || answer === NO)
     .map(([name, answer]) => [name, answer === YES ? COMING : ABSENT]);
-  const concert = { id, ty: CONCERT, d: date.d, h: date.h || DEFAULT_HOURS[CONCERT] };
-  for (const name of ["ti", "lieu", "info", "ct", "rem"])
+  const concert = { id: date.id, ty: CONCERT, d: date.d, h: date.h || DEFAULT_HOURS[CONCERT] };
+  for (const name of ["ti", "lieu", "info", "ct", "rem", "fol"])
     if (option[name]) concert[name] = option[name];
+  const calls = (option.cal || []).filter(({ ev: eventId }) => eventId === date.id);
+  if (calls.length) concert.cal = calls;
   if (answers.length) concert.rsvp = Object.fromEntries(answers);
   return concert;
 }

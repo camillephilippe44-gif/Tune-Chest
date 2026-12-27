@@ -22,6 +22,9 @@ export const syncSharedDocuments = () => app.sharedDocuments.syncAll();
 export const startSharing = (shared) => app.sharedDocuments.startSharing(shared);
 export const openMembers = (shared, onChange) => app.sharedDocuments.openMembers(shared, onChange);
 
+/** Musiciens qui ont un compte : `[{ user_id, pseudo, prenom, nom }]`, sans moi. */
+export const searchMusicians = (query) => app.sharedDocuments.searchMusicians(query);
+
 /** Bandeau « Travailler à plusieurs » ou « Setlist partagée », et ses boutons. */
 export const createSharingBar = (shared, actions) =>
   app.sharedDocuments.createSharingBar(shared, actions);

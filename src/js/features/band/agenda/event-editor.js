@@ -5,6 +5,8 @@ import { createId } from "../../../bridges/sharing.js";
 import { render } from "../templates.js";
 import { forgetEvent, updateLinkedSetlists } from "../setlists/versions.js";
 import { listActive } from "../accounts/records.js";
+import { openCallDialog } from "../substitutes/call-dialog.js";
+import { describeEventTarget, findTarget } from "../substitutes/substitutes.js";
 import { mountChoice } from "../choice.js";
 import { mountCalendarLinks } from "./calendar-links.js";
 import { addToPhoneCalendar } from "./phone-calendar.js";
@@ -74,6 +76,12 @@ export function openEventEditor(band, event, type, refresh) {
     finish();
     return true;
   }
+
+  if (isNew || edited.d < getCurrentDay()) refs.callSubstitute.remove();
+  refs.callSubstitute.addEventListener("click", () => {
+    const getTarget = () => findTarget(band, edited.id) || describeEventTarget(edited);
+    if (save()) openCallDialog(band, getTarget, refresh);
+  });
 
   if (isNew) refs.remove.remove();
   refs.remove.addEventListener("click", async () => {

@@ -2,7 +2,7 @@
 import { setTextOrRemove } from "../../../shared/dom.js";
 import { saveData, translate } from "../../../bridges/common.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
-import { listPseudos } from "../members.js";
+import { listHolders } from "../members.js";
 import { render } from "../templates.js";
 import { describePollDate } from "./poll-dates.js";
 import { deletePoll, openPollMenu } from "./poll-menu.js";
@@ -44,7 +44,7 @@ function createOpenPoll(band, poll, refresh) {
   const bestScore = Math.max(0, ...dates.map(({ id }) => countVotes(poll, id).score));
   refs.dates.append(...dates.map(createDate));
   const voters = Object.keys(poll.v || {});
-  const waiting = listPseudos(band).filter((name) => !voters.includes(name));
+  const waiting = listHolders(band).filter((name) => !voters.includes(name));
   if (waiting.length) refs.waitingNames.textContent = waiting.join(", ");
   else refs.waiting.remove();
   return content;
@@ -76,6 +76,8 @@ function createOpenPoll(band, poll, refresh) {
     else {
       parts.everyone.remove();
       parts.validation.remove();
+      parts.callLine.remove();
+      parts.callButton.remove();
     }
     return line;
   }

@@ -82,31 +82,42 @@
         <b class="band-grow" translate="no" data-ref="name"></b>
         <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
       </div>
+      <div class="seg substitute-role" data-ref="role">
+        <button data-choice="h">🎻 Titulaire</button>
+        <button data-choice="s">🔄 Remplaçant</button>
+      </div>
+      <p class="mut band-small account-help" data-ref="memberNote">
+        Il est encore membre du groupe : il voit donc tout, y compris les comptes. Pour qu’il ne
+        voie que ses concerts, retire-le dans ⋯ → Gérer les membres.
+      </p>
       <label class="mut">
         Instruments
         <input class="agenda-field" placeholder="ex. violon, chant" data-ref="instruments" />
       </label>
-      <label class="mut">
-        Départ habituel
-        <input class="agenda-field" placeholder="Ville ou adresse" data-ref="home" />
-      </label>
-      <div class="account-places" data-ref="homePlaces"></div>
-      <label class="mut">
-        Agenda Google (facultatif)
-        <input
-          class="agenda-field"
-          type="email"
-          autocapitalize="off"
-          placeholder="ex. adresse Gmail de l’agenda"
-          data-ref="calendar"
-        />
-      </label>
-      <p class="mut band-small account-help">
-        Pour voir les agendas de chacun en choisissant la date d’un concert. L’adresse de ton agenda
-        principal est ton adresse Gmail. Partage-le d’abord avec les autres musiciens, sur
-        ordinateur : Google Agenda → ⋮ à côté de l’agenda → Paramètres et partage. « Disponibilité
-        seulement » suffit.
-      </p>
+      <div data-ref="holderFields">
+        <label class="mut">
+          Départ habituel
+          <input class="agenda-field" placeholder="Ville ou adresse" data-ref="home" />
+        </label>
+        <div class="account-places" data-ref="homePlaces"></div>
+        <label class="mut">
+          Agenda Google (facultatif)
+          <input
+            class="agenda-field"
+            type="email"
+            autocapitalize="off"
+            placeholder="Adresse Gmail ou ID de l’agenda"
+            data-ref="calendar"
+          />
+        </label>
+        <p class="mut band-small account-help">
+          Pour voir les agendas de chacun en choisissant la date d’un concert. Choisis celui que tu
+          veux montrer : les autres restent invisibles. Sur ordinateur, dans Google Agenda : ⋮ à
+          côté de l’agenda → Paramètres et partage. Partage-le avec tes musiciens (« Disponibilité
+          seulement » suffit), puis copie l’« ID de l’agenda », plus bas. Celui de l’agenda
+          principal est ton adresse Gmail.
+        </p>
+      </div>
       <div class="row">
         <button class="p" data-ref="save">Enregistrer</button>
         <button

@@ -5,6 +5,7 @@ import { listMusicians } from "../accounts/expenses.js";
 import { setCurrency } from "../accounts/money.js";
 import { openMusiciansDialog } from "../accounts/musicians-dialog.js";
 import { listPseudos } from "../members.js";
+import { listSubstitutes } from "../substitutes/substitutes.js";
 import { render } from "../templates.js";
 import { mountChoiceList } from "./choice-list.js";
 import { CURRENCIES, getCurrency } from "./settings.js";
@@ -25,7 +26,9 @@ export function openBandSettings(band, refresh) {
   showMusicians();
 
   function showMusicians() {
-    refs.names.textContent = listMusicians(band, listPseudos(band)).join(", ");
+    const substitutes = listSubstitutes(band).map(({ id }) => `🔄 ${id}`);
+    const names = [...listMusicians(band, listPseudos(band)), ...substitutes];
+    refs.names.textContent = names.join(", ");
   }
 }
 

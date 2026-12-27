@@ -4,11 +4,16 @@ import { toast, toastWarning } from "../../../bridges/common.js";
 import { render } from "../templates.js";
 import { describePollDate } from "./poll-dates.js";
 
-export function announceOption(band, option) {
+export const announceOption = (band, option) => openMessage(writeMessage(band, option));
+
+/** Message à relire puis à envoyer ; `title` et `help` remplacent ceux d'une option. */
+export function openMessage(text, { title, help } = {}) {
   const { refs } = render("option-message");
+  if (title) refs.title.textContent = title;
+  if (help) refs.help.textContent = help;
   const close = openDialog(refs.dialog);
   refs.close.addEventListener("click", close);
-  refs.text.value = writeMessage(band, option);
+  refs.text.value = text;
   refs.send.addEventListener("click", async () => {
     if (await sendText(refs.text.value)) close();
   });

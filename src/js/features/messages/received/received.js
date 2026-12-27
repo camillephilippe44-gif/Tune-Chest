@@ -7,6 +7,7 @@ import {
   notify,
   openAccount,
 } from "../../../bridges/common.js";
+import { createGuestConcerts } from "../../../bridges/guest-concerts.js";
 import { getKnownPseudo } from "../../../bridges/account.js";
 import {
   describeInvitation,
@@ -24,6 +25,7 @@ import { render } from "../templates.js";
 
 export function createReceived() {
   const { content, refs } = render("received");
+  refs.guestConcerts.replaceWith(createGuestConcerts({ onlyInvited: true }));
   refs.paste.addEventListener("click", pasteLink);
   drawReceived(refs.list);
   return content;

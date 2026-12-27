@@ -1,6 +1,7 @@
 /** Agenda : sessions, concerts ou carte. */
 import { addOptions, selectValue } from "../../../shared/dom.js";
 import { describeError, isSignedIn, showScreen } from "../../../bridges/common.js";
+import { createGuestConcerts } from "../../../bridges/guest-concerts.js";
 import { openSessionEditor } from "../page/editor.js";
 import { COUNTRIES, getDivision } from "../places.js";
 import { isActiveAnnouncement } from "../schedule.js";
@@ -39,6 +40,7 @@ export async function showAgenda(showSessions) {
   fillPlace(refs, { redraw, onChange: agenda.view === MAP ? () => {} : drawList });
   if (agenda.view === MAP) refs.options.remove();
   else fillOptions(refs, drawList);
+  content.prepend(createGuestConcerts());
   showScreen(content);
   if (agenda.view === MAP) {
     showMap(refs.list, openSession);

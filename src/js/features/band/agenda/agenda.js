@@ -8,6 +8,7 @@ import { openOptionEditor } from "./option-editor.js";
 import { createPollCard } from "./poll-card.js";
 import { openPollEditor } from "./poll-editor.js";
 import { formatShortDay } from "../../../bridges/common.js";
+import { createGuestConcerts } from "../../../bridges/guest-concerts.js";
 import { updateView, view } from "../store.js";
 import { createMessage, render } from "../templates.js";
 
@@ -22,6 +23,7 @@ export function createAgenda(band, refresh) {
   refs.newOption.addEventListener("click", () => openOptionEditor(band, null, refresh));
   refs.newPoll.addEventListener("click", () => openPollEditor(band, refresh));
   refs.contacts.addEventListener("click", () => openContactsDialog(band, refresh));
+  refs.guestConcerts.replaceWith(createGuestConcerts());
   const openPollsFirst = (a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0);
   const polls = [...band.polls].sort(openPollsFirst);
   refs.polls.append(...polls.map((poll) => createPollCard(band, poll, refresh)));

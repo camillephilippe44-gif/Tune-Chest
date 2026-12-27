@@ -9,6 +9,7 @@ import {
 } from "../../bridges/common.js";
 import { getKnownPseudo } from "../../bridges/account.js";
 import { listShared, saveSharedOnly } from "../../bridges/sharing.js";
+import { updateSubstituteCopies } from "../../bridges/band.js";
 import { isBandTab, isCourseTab } from "../../bridges/songs.js";
 import { isSameData, mergeChanges } from "../../shared/merge.js";
 import { copyData } from "../../shared/lists.js";
@@ -56,6 +57,7 @@ export async function syncAll() {
     for (const shared of listShared()) {
       if (await syncOne(shared)) hasChanged = true;
     }
+    await updateSubstituteCopies();
   } catch (error) {
     // Pas de connexion : ce sera pour la prochaine fois.
     console.warn("Partages non synchronisés", error);

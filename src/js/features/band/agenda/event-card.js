@@ -10,6 +10,8 @@ import { describeProgress, listEventChecklists } from "../checklists/checklists.
 import { showEventContact } from "../contacts/event-contact.js";
 import { openSendSheet } from "../contacts/send-sheet.js";
 import { getBands } from "../store.js";
+import { showCalls } from "../substitutes/call-line.js";
+import { describeEventTarget, findTarget } from "../substitutes/substitutes.js";
 import { render } from "../templates.js";
 import { openEventEditor } from "./event-editor.js";
 import { answerEvent, CONCERT, describeEventType, getCurrentDay, listAnswers } from "./events.js";
@@ -29,6 +31,14 @@ export function createEventCard(band, event, refresh) {
   setTextOrRemove(refs.answers, describeAnswers(event));
   if (event.rem) refs.substitutes.textContent = event.rem;
   else refs.substitutesLine.remove();
+
+  if (event.d < getCurrentDay()) {
+    refs.callLine.remove();
+    refs.callButton.remove();
+  } else {
+    const getTarget = () => findTarget(band, event.id) || describeEventTarget(event);
+    showCalls(refs, band, getTarget, refresh);
+  }
 
   if (event.d > getCurrentDay() && !event.nt) refs.editNotes.remove();
   refs.editNotes.classList.toggle("sgok", Boolean(event.nt));

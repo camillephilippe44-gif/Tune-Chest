@@ -1,0 +1,125 @@
+<!-- Gabarits des concerts où l'on remplace un musicien. -->
+<template id="guest-concert">
+  <div class="card guest-concert">
+    <div>
+      <b>🔄 Remplacement</b>
+      &#32;·&#32;
+      <b translate="no" data-ref="band"></b>
+      <span class="tag" data-ref="changed">🔔 Modifié</span>
+    </div>
+    <div>
+      <span data-ref="kind"></span>
+      &#32;·&#32;
+      <span data-ref="date"></span>
+    </div>
+    <div translate="no" data-ref="place"></div>
+    <div class="mut" data-ref="callerLine">
+      <b translate="no" data-ref="caller"></b>
+      &#32;
+      <span>te demande si tu peux remplacer un musicien.</span>
+    </div>
+    <div class="mut" data-ref="state"></div>
+    <div class="row">
+      <button class="p" data-ref="accept">✅ Disponible</button>
+      <button data-ref="open">📋 Voir le concert</button>
+      <button data-ref="refuse">❌ Pas disponible</button>
+      <button data-ref="remove">🗑 Retirer de ma liste</button>
+    </div>
+  </div>
+</template>
+
+<template id="past-concerts">
+  <details class="guest-past">
+    <summary>Anciens remplacements</summary>
+    <div data-ref="concerts"></div>
+  </details>
+</template>
+
+<template id="concert-page">
+  <div class="overlay sheet-backdrop guest-page" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b translate="no" data-ref="band"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div>
+        <b data-ref="kind"></b>
+        <b translate="no" data-ref="title"></b>
+        <span class="tag" data-ref="changed">🔔 Modifié depuis ta dernière visite</span>
+      </div>
+      <div class="guest-date" data-ref="date"></div>
+      <div translate="no" data-ref="place"></div>
+      <div data-ref="option">⏳ Pas encore confirmé par l’organisateur</div>
+      <div class="guest-info" translate="no" data-ref="info"></div>
+      <div class="row">
+        <a class="guest-link" target="_blank" rel="noopener" data-ref="route">🗺 Itinéraire</a>
+        <button data-ref="calendar">📅 Ajouter à mon agenda</button>
+      </div>
+      <button class="p guest-wide" data-ref="folder">🎧 Écouter les enregistrements</button>
+      <label class="mut">
+        📝
+        <span>Mes notes (toi seul les vois)</span>
+        <textarea rows="2" data-ref="note"></textarea>
+      </label>
+      <p class="mut" data-ref="noSetlist">Pas encore de setlist pour ce concert.</p>
+      <div data-ref="setlists"></div>
+    </div>
+  </div>
+</template>
+
+<template id="guest-setlist">
+  <div class="guest-setlist">
+    <b class="guest-setlist-name">
+      📋
+      <span translate="no" data-ref="name"></span>
+    </b>
+    <div class="mut" data-ref="preparing">En préparation : elle peut encore changer.</div>
+    <div data-ref="items"></div>
+  </div>
+</template>
+
+<template id="guest-heading">
+  <div class="guest-heading" translate="no">
+    <b data-ref="title"></b>
+    <div class="mut" data-ref="reminder"></div>
+  </div>
+</template>
+
+<template id="guest-item">
+  <details class="guest-item" data-ref="item">
+    <summary>
+      <span class="guest-number" data-ref="number"></span>
+      <span class="guest-item-text">
+        <b translate="no" data-ref="title"></b>
+        <span class="mut" translate="no" data-ref="details"></span>
+        <span class="guest-reminder" translate="no" data-ref="reminder"></span>
+        <span class="mut" translate="no" data-ref="mine"></span>
+      </span>
+    </summary>
+    <div data-ref="content"></div>
+    <textarea rows="2" placeholder="Ma note" aria-label="Ma note" data-ref="note"></textarea>
+  </details>
+</template>
+
+<template id="guest-item-content">
+  <div class="row" data-ref="links"></div>
+  <div class="guest-info" translate="no" data-ref="arrangement"></div>
+  <div class="mut" translate="no" data-ref="instruments"></div>
+  <button class="guest-wide" data-ref="song">🎵 Paroles et accords</button>
+  <div data-ref="tunes"></div>
+  <div class="guest-sheet" data-ref="sheet"></div>
+</template>
+
+<template id="guest-tune">
+  <div class="guest-tune">
+    <b translate="no" data-ref="title"></b>
+    &#32;
+    <span class="mut" translate="no" data-ref="details"></span>
+    <div class="row">
+      <button data-ref="showScore">🎼 Partition</button>
+      <button data-ref="play">▶ Écouter</button>
+      <button data-ref="grid">🎸 Grille</button>
+    </div>
+    <div class="guest-score" hidden data-ref="score"></div>
+  </div>
+</template>

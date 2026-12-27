@@ -10,6 +10,7 @@
     <button id="bdpln" data-ref="newPoll">📊 Sondage de dates</button>
     <button data-ref="contacts">📇 Contacts et fiches</button>
   </div>
+  <div data-ref="guestConcerts"></div>
   <div data-ref="polls"></div>
   <div class="card agenda-review" data-ref="review">
     <b>🔁 À revoir</b>
@@ -50,6 +51,12 @@
           <span>Remplaçants :</span>
           &#32;
           <span translate="no" data-ref="substitutes"></span>
+        </div>
+        <div class="band-small" data-ref="callLine">
+          🔄
+          <span>Appelés :</span>
+          &#32;
+          <span translate="no" data-ref="calls"></span>
         </div>
       </div>
       <button
@@ -106,6 +113,7 @@
       <button data-answer="1">✅ Je viens</button>
       <button data-answer="0">❌ Absent</button>
     </div>
+    <button class="agenda-call-button" data-ref="callButton">🔄 Appeler un remplaçant</button>
   </div>
 </template>
 
@@ -164,6 +172,13 @@
       <button data-answer="0">❌ Non</button>
     </div>
     <div class="mut band-small agenda-answers" translate="no" data-ref="voters"></div>
+    <div class="band-small" data-ref="callLine">
+      🔄
+      <span>Appelés :</span>
+      &#32;
+      <span translate="no" data-ref="calls"></span>
+    </div>
+    <button class="agenda-call-button" data-ref="callButton">🔄 Appeler un remplaçant</button>
     <div class="band-small" data-ref="everyone">🎉 Tout le monde est disponible.</div>
     <div class="row agenda-my-answer" data-ref="validation">
       <button data-ref="validate">🎤 Valider ce concert</button>

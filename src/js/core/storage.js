@@ -96,6 +96,9 @@ export const TC_KEYS = {
   // Groupe
   tc_bdv: "vue de l’agenda du groupe",
   tc_bdm: "membres des groupes (cache)",
+  tc_bdg: "remplaçants appelés (cache)",
+  tc_gcv: "concerts où je remplace un musicien (cache)",
+  tc_gcs: "concerts où je remplace un musicien : dernière version vue",
   // retours, erreurs, statistiques
   tc_errq: "erreurs en attente d’envoi",
   tc_fbq: "retours en attente d’envoi",

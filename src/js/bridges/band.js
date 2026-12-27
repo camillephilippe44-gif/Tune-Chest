@@ -5,6 +5,9 @@ import { app } from "./registry.js";
 /** Recadrage au doigt. Rend l'image (texte data:), ou rien si la personne annule. */
 export const cropImage = (file) => app.cropPhoto(file);
 
+/** Envoie aux remplaçants la nouvelle version de leurs concerts. */
+export const updateSubstituteCopies = () => app.updateSubstituteCopies();
+
 export const editNewSong = (song) => app.openSongInfo(song, { isNew: true });
 
 // Grille libre d'un set (js/features/free-sheet/)

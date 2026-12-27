@@ -45,6 +45,7 @@ export async function forgetAccount() {
   app.forgetMusicians();
   app.forgetSessions();
   app.inbox.forget();
+  app.guestConcerts.forget();
 }
 
 // Synchro et sauvegarde en ligne

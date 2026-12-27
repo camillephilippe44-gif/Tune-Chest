@@ -1,9 +1,11 @@
-/** Musiciens des frais : en ajouter un qui n'a pas de compte, ou l'écarter de la répartition. */
+/** Musiciens du groupe : titulaires, qui comptent dans les frais, et remplaçants. */
 import { openDialog, setTextOrRemove } from "../../../shared/dom.js";
 import { saveData } from "../../../bridges/common.js";
 import { listPseudos } from "../members.js";
 import { render } from "../templates.js";
 import { openMusicianEditor } from "../settings/musician-editor.js";
+import { mountSubstituteSearch } from "../substitutes/search.js";
+import { listSubstitutes } from "../substitutes/substitutes.js";
 import { findMusician, listMusicians } from "./expenses.js";
 
 export function openMusiciansDialog(band, refresh) {
@@ -14,13 +16,15 @@ export function openMusiciansDialog(band, refresh) {
   refs.name.addEventListener("keydown", (event) => {
     if (event.key === "Enter") add();
   });
+  mountSubstituteSearch(refs, band, draw);
   draw();
 
   function add() {
     const name = refs.name.value.trim();
     if (!name) return;
     if (!listMusicians(band, listPseudos(band)).includes(name)) {
-      getSettings(band, name);
+      // Un remplaçant ajouté ici devient titulaire.
+      delete getSettings(band, name).sub;
       saveData();
     }
     refs.name.value = "";
@@ -29,14 +33,21 @@ export function openMusiciansDialog(band, refresh) {
 
   function draw() {
     refs.musicians.replaceChildren(...listMusicians(band, listPseudos(band)).map(createRow));
+    refs.substitutes.replaceChildren(...listSubstitutes(band).map(({ id }) => createRow(id)));
   }
 
   function createRow(name) {
     const { content, refs: row } = render("musician-row");
     const settings = findMusician(band, name);
     row.name.textContent = name;
-    const home = settings?.dep && `🏠 ${settings.dep.n}`;
-    setTextOrRemove(row.details, [settings?.ins, home].filter(Boolean).join(" · "));
+    if (settings?.sub) row.isIncluded.remove();
+    const home = !settings?.sub && settings?.dep && `🏠 ${settings.dep.n}`;
+    setTextOrRemove(
+      row.details,
+      [settings?.ins, home, settings?.sub && settings.uid && "📱 ReelMate"]
+        .filter(Boolean)
+        .join(" · "),
+    );
     row.edit.addEventListener("click", () =>
       openMusicianEditor(band, getSettings(band, name), draw),
     );

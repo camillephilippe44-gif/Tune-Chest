@@ -41,6 +41,7 @@
           data-ref="substitutes"
         />
       </label>
+      <button class="band-wide" data-ref="callSubstitute">🔄 Appeler un remplaçant</button>
       <label class="mut">
         Infos (adresse, matériel, programme…)
         <textarea class="agenda-field" rows="3" data-ref="info"></textarea>
@@ -204,10 +205,10 @@
   <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
     <div class="sheet">
       <div class="row band-dialog-header">
-        <b class="band-grow">📣 Prévenir les musiciens</b>
+        <b class="band-grow" data-ref="title">📣 Prévenir les musiciens</b>
         <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
       </div>
-      <p class="mut band-small band-dialog-help">
+      <p class="mut band-small band-dialog-help" data-ref="help">
         L’option est dans l’agenda de tous les membres. Pour qu’ils y pensent, envoie-leur ce
         message dans votre conversation habituelle.
       </p>

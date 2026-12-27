@@ -6,7 +6,7 @@
  * aller-retour), `km` (en tout) et `r` (centimes du kilomètre). `rp` : répartition qui l'a soldé.
  * `band.frd` : répartitions `{ id, d, at, by, t: [{ n: qui, c: total, due }], res: réserve }`.
  * `band.mus` : `{ id: nom, ins: instruments, dep: départ habituel, gc: agenda Google, off }` ;
- * `off` : 1 s'il ne compte pas dans la répartition.
+ * `off` : 1 s'il ne compte pas dans la répartition ; `sub` : 1 pour un remplaçant, jamais compté.
  */
 import { addUp } from "./money.js";
 import { listActive, sortByDay } from "./records.js";
@@ -24,10 +24,10 @@ export const listExpensesOf = (band, splitId) =>
 
 export const findMusician = (band, name) => band.mus?.find(({ id }) => id === name);
 
-/** Membres du groupe et musiciens ajoutés à la main, sans doublon. */
+/** Titulaires : membres du groupe et musiciens ajoutés à la main, sans doublon ni remplaçant. */
 export function listMusicians(band, pseudos) {
   const added = listActive(band.mus).map(({ id }) => id);
-  return [...new Set([...pseudos, ...added])];
+  return [...new Set([...pseudos, ...added])].filter((name) => !findMusician(band, name)?.sub);
 }
 
 /**

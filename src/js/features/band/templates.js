@@ -14,10 +14,11 @@ import setPage from "./set-page/set-page.html";
 import proposals from "./setlists/proposals.html";
 import setlists from "./setlists/setlists.html";
 import settings from "./settings/settings.html";
+import substitutes from "./substitutes/substitutes.html";
 
 export const render = loadTemplates(
   [screens, agenda, agendaDialogs, repertoire, setPage, setlists, proposals]
-    .concat(expenses, split, sales, treasury, contacts, checklists, settings)
+    .concat(expenses, split, sales, treasury, contacts, checklists, settings, substitutes)
     .join(""),
 );
 

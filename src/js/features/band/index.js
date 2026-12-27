@@ -4,6 +4,8 @@ import { moveToBin } from "./bin.js";
 import { knownMembers, loadMembers } from "./members.js";
 import { describeSetItems, findBandSet, getSetName, getSetRhythm } from "./repertoire/sets.js";
 import { showBand } from "./screen.js";
+import { addToPhoneCalendar } from "./agenda/phone-calendar.js";
+import { updateSubstituteCopies } from "./substitutes/update-copies.js";
 import { openStoreDialog } from "./setlists/store-setlist.js";
 import { findBandItem, getBands, isBandTab, updateView, view } from "./store.js";
 
@@ -18,6 +20,8 @@ provide({
   knownBandMembers: knownMembers,
   isBandTab,
   loadBandMembers: loadMembers,
+  updateSubstituteCopies,
+  addToPhoneCalendar,
   findBandItem,
   findBandSet: (id) => findBandSet(getBands(), id),
   getBandSetName: getSetName,

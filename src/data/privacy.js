@@ -27,6 +27,8 @@ leurs messages et leurs participants.</li>
 <li><b>Tes amis</b> : ton catalogue, si tu le laisses visible.</li>
 <li><b>Les membres d’un groupe</b> : tout ce qui est noté dans ce groupe, y compris l’argent. Les autres
 groupes n’y ont pas accès.</li>
+<li><b>Un remplaçant</b> : seulement le concert où il est appelé (date, lieu, infos, setlist et musiques).
+Jamais l’argent ni les contacts.</li>
 <li><b>Toi et ton correspondant</b> : vos messages privés.</li>
 <li><b>Les responsables de ReelMate</b> : les catalogues visibles, les retours, les erreurs et les
 statistiques. L’appli ne leur montre ni tes messages privés, ni les données de tes groupes.</li>
@@ -90,6 +92,8 @@ and who takes part.</li>
 <li><b>Your friends</b>: your catalogue, if you leave it visible.</li>
 <li><b>Members of a band</b>: everything noted in that band, including money. Other bands cannot see
 it.</li>
+<li><b>A stand-in</b>: only the gig they are called for (date, place, details, setlist and its music). Never
+the money or the contacts.</li>
 <li><b>You and the person you write to</b>: your private messages.</li>
 <li><b>The ReelMate team</b>: visible catalogues, feedback, errors and statistics. The app shows them
 neither your private messages nor your bands’ data.</li>

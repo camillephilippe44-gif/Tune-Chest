@@ -97,6 +97,20 @@
         <input class="band-grow" placeholder="Musicien sans compte" data-ref="name" />
         <button class="band-fixed" data-ref="add">Ajouter</button>
       </div>
+      <p class="account-title"><b>🔄 Remplaçants</b></p>
+      <p class="mut band-small account-help">
+        Un remplaçant voit seulement les concerts où tu l’appelles. Il ne compte ni dans les frais,
+        ni dans les réponses attendues.
+      </p>
+      <div data-ref="substitutes"></div>
+      <input
+        class="agenda-field"
+        placeholder="Ajouter : son pseudo ReelMate, ou son nom"
+        aria-label="Ajouter un remplaçant"
+        autocomplete="off"
+        data-ref="search"
+      />
+      <div data-ref="found"></div>
     </div>
   </div>
 </template>

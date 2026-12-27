@@ -1,5 +1,6 @@
 /** Ce qui attend la personne : messages non lus, morceaux reçus, invitations, demandes d'amis. */
 import { getActiveTab, getMyId, isSignedIn, refreshNavigation } from "../../bridges/common.js";
+import { countGuestInvitations } from "../../bridges/guest-concerts.js";
 import { listInvitations } from "../../bridges/messages.js";
 import { countReceivedRequests, loadFriends } from "../../bridges/musicians.js";
 import { fetchReceivedShares, fetchUnreadIds } from "./store.js";
@@ -21,13 +22,15 @@ export async function checkInbox() {
   if (!isSignedIn() || !getMyId()) return;
   try {
     const shares = await fetchReceivedShares();
-    const [invitations, unreadIds] = await Promise.all([
+    const [invitations, unreadIds, guestCount] = await Promise.all([
       listInvitations(),
       fetchUnreadIds().catch(() => []),
+      countGuestInvitations(),
       loadFriends(),
     ]);
     inbox.shares = shares;
-    inbox.count = shares.length + invitations.length + unreadIds.length + countReceivedRequests();
+    const invitationCount = invitations.length + guestCount;
+    inbox.count = shares.length + invitationCount + unreadIds.length + countReceivedRequests();
     showCount();
   } catch (error) {
     console.warn("Boîte de réception non relue", error);

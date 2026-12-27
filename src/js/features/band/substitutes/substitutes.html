@@ -1,0 +1,82 @@
+<!-- Gabarits des remplaçants : les appeler, et suivre leurs réponses. -->
+<template id="call-dialog">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">🔄 Appeler un remplaçant</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="band-medium" translate="no" data-ref="event"></div>
+      <div class="band-medium" data-ref="absentLine">
+        ❌
+        <span>Absent :</span>
+        &#32;
+        <span translate="no" data-ref="absent"></span>
+      </div>
+      <p class="mut band-small band-dialog-help">
+        Il verra seulement ce concert : date, lieu, infos et setlist, avec les liens
+        d’enregistrements des sets. Jamais les comptes, les contacts ni les autres dates.
+      </p>
+      <div data-ref="calls"></div>
+      <div data-ref="others"></div>
+      <label class="mut">
+        Ajouter un remplaçant
+        <input
+          class="agenda-field"
+          placeholder="Son pseudo ReelMate, ou son nom"
+          autocomplete="off"
+          data-ref="search"
+        />
+      </label>
+      <div data-ref="found"></div>
+      <label class="mut">
+        Dossier des enregistrements (facultatif)
+        <input
+          class="agenda-field"
+          type="url"
+          inputmode="url"
+          placeholder="Lien Google Drive, Dropbox…"
+          autocapitalize="off"
+          autocomplete="off"
+          data-ref="folder"
+        />
+      </label>
+    </div>
+  </div>
+</template>
+
+<template id="call">
+  <div class="card substitute-call">
+    <div class="substitute-line">
+      <b class="band-grow" translate="no" data-ref="name"></b>
+      <span class="band-medium" data-ref="state"></span>
+    </div>
+    <div class="row" data-ref="noted">
+      <button data-answer="1">✅ Disponible</button>
+      <button data-answer="0">❌ Pas disponible</button>
+    </div>
+    <div class="row">
+      <button data-ref="write">📤 Lui écrire</button>
+      <button class="band-danger" data-ref="cancel">Annuler</button>
+    </div>
+  </div>
+</template>
+
+<template id="substitute">
+  <div class="card substitute-line">
+    <span class="band-line-text">
+      <b translate="no" data-ref="name"></b>
+      <span class="mut band-small account-details" translate="no" data-ref="details"></span>
+    </span>
+    <button class="p" data-ref="call"></button>
+  </div>
+</template>
+
+<template id="substitute-choice">
+  <button class="substitute-choice" data-ref="add">
+    ＋&#32;
+    <b translate="no" data-ref="name"></b>
+    &#32;
+    <span class="mut" data-ref="details"></span>
+  </button>
+</template>

@@ -2,6 +2,7 @@
 import { addOptions } from "../../shared/dom.js";
 import { getActiveTab, notify, saveData, showScreen } from "../../bridges/common.js";
 import { fetchMyPseudo, getMyPseudo, syncSharedDocuments } from "../../bridges/sharing.js";
+import { createGuestConcerts } from "../../bridges/guest-concerts.js";
 import { createAccounts } from "./accounts/accounts.js";
 import { createActivityLine, findLatestActivity } from "./activity.js";
 import { createAgenda } from "./agenda/agenda.js";
@@ -17,6 +18,7 @@ import { getCurrency } from "./settings/settings.js";
 import { createSetPage } from "./set-page/set-page.js";
 import { createSetlists } from "./setlists/list.js";
 import { showOpenSetlist } from "./setlists/page.js";
+import { loadCalls } from "./substitutes/known-calls.js";
 import { createBand, getBands, isBandTab, normalizeBand, updateView, view } from "./store.js";
 import { createTasks } from "./tasks.js";
 import { render } from "./templates.js";
@@ -77,6 +79,7 @@ function createWelcome() {
     createBand(name);
     showBand();
   });
+  content.append(createGuestConcerts());
   return content;
 }
 
@@ -126,9 +129,17 @@ function fillNews(refs, band) {
 
 /** Membres et pseudo : l'écran est redessiné s'ils ont changé. */
 async function refreshFromServer(band) {
-  loadMembers(band, () => {
+  const redraw = () => {
     if (isBandTab() && !document.querySelector(OPEN_WINDOW)) showBand();
-  });
+  };
+  loadMembers(band, redraw);
+  if (view.v === "a") {
+    // Sans connexion, ou avant l'ouverture du service : la dernière liste connue reste affichée.
+    loadCalls(band).then(
+      (hasChanged) => hasChanged && redraw(),
+      () => {},
+    );
+  }
   if (getMyPseudo()) return;
   const pseudo = await fetchMyPseudo();
   if (pseudo && isBandTab() && view.v === "t") showBand();

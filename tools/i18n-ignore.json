@@ -826,5 +826,16 @@
   "🧪 ${deviceCount} appareil${plural} trouvé${plural}, mais Apple a refusé l’envoi : ${reasons || \"raison inconnue\"}${advice}",
   "🧪 Aucun appareil abonné pour ce compte.",
   "🧪 Erreur ${status || \"\"} de la fonction tc-push : ${detail}${advice[status] || \"\"}",
-  "🧪 Notification envoyée à ${sent} appareil${sent > 1 ? \"s\" : \"\"} sur ${deviceCount}."
+  "🧪 Notification envoyée à ${sent} appareil${sent > 1 ? \"s\" : \"\"} sur ${deviceCount}.",
+  "Message non envoyé",
+  "Remplaçants non mis à jour",
+  "Remplaçants non relus",
+  "Remplacements non relus",
+  "id,event_id,guest,guest_pseudo,status",
+  "id,status,data,created_by,created_pseudo",
+  "onAdded(musicien)",
+  "${isAvailable ? \"✅ Je suis disponible\" : \"❌ Je ne suis pas disponible\"} pour remplacer dans ${data.band}, le ${day}.",
+  "🎧 Enregistrements : ${folder}",
+  "🎻 ${band} : peux-tu remplacer${absent} pour ${what} du ${day}${sure} ?",
+  "Réponds dans ReelMate → 💬 Messages : tu y trouveras aussi la setlist. ${address}"
 ]

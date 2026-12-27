@@ -181,3 +181,10 @@ input.agenda-field {
 .contact-link.agenda-calendar-link {
   flex: 0 1 auto;
 }
+
+/* Remplaçants d'une date */
+.agenda-call-button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+}

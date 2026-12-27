@@ -29,6 +29,10 @@ export async function loadMembers(band, onChange = () => {}) {
   }
 }
 
+/** Ceux dont on attend une réponse : les membres, sans un remplaçant qui serait resté membre. */
+export const listHolders = (band) =>
+  listPseudos(band).filter((name) => !band.mus?.some(({ id, sub }) => id === name && sub));
+
 /** Pseudos des membres, dont le mien. */
 export function listPseudos(band) {
   const pseudos = getMembers(band)

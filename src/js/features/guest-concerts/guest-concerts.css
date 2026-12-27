@@ -1,0 +1,126 @@
+/* Concerts où l'on remplace un musicien : cartes et page en lecture seule */
+.card.guest-concert {
+  border-color: var(--ac);
+}
+.guest-concert .row > button,
+.guest-page .row > button {
+  min-height: 44px;
+}
+.guest-past {
+  margin: 10px 0;
+}
+.guest-past > summary {
+  min-height: 44px;
+  padding: 10px 0;
+}
+/* Sous une chanson ou une grille ouverte d'ici ; au-dessus de la barre du bas. */
+.guest-page {
+  z-index: 65;
+}
+body:has(#zply) .guest-page .sheet {
+  padding-bottom: calc(var(--zplh, 0px) + 20px);
+}
+.guest-date {
+  margin-top: 6px;
+  font-size: var(--fs-l, 17px);
+}
+.guest-info {
+  margin: 6px 0;
+  white-space: pre-wrap;
+}
+.guest-link {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+.guest-wide {
+  width: 100%;
+  min-height: 44px;
+  margin: 6px 0;
+}
+.guest-page textarea {
+  width: 100%;
+  margin-top: 6px;
+}
+
+/* Setlist */
+.guest-setlist {
+  margin-top: 16px;
+}
+.guest-setlist-name {
+  font-size: var(--fs-l, 17px);
+}
+.guest-heading {
+  margin: 14px 0 4px;
+}
+.guest-item {
+  margin: 6px 0;
+  padding: 0 10px;
+  border: 1px solid var(--bd);
+  border-left: 5px solid var(--rc, var(--bd));
+  border-radius: 8px;
+}
+.guest-item[open] {
+  padding-bottom: 10px;
+}
+.guest-item > summary {
+  display: flex;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 0;
+  list-style: none;
+  cursor: pointer;
+}
+.guest-item > summary::-webkit-details-marker {
+  display: none;
+}
+.guest-item > summary::after {
+  flex: none;
+  color: var(--mut);
+  content: "▾";
+}
+.guest-item[open] > summary::after {
+  content: "▴";
+}
+.guest-number {
+  flex: none;
+  min-width: 1.5em;
+  color: var(--mut);
+  text-align: right;
+}
+.guest-item-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.guest-item-text > .mut,
+.guest-reminder {
+  display: block;
+}
+.guest-reminder {
+  color: var(--play);
+}
+.guest-tune {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bd);
+}
+.guest-score {
+  margin-top: 6px;
+  border-radius: 8px;
+  background: #fff;
+  color: #000;
+}
+.guest-score[hidden] {
+  display: none;
+}
+.guest-sheet {
+  margin-top: 8px;
+}

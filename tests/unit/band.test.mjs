@@ -186,8 +186,8 @@ const options = await import(`${band}/agenda/options.js`);
 test("une option validée devient un concert, avec les réponses de chacun", () => {
   const votes = { A: { d1: 2 }, B: { d1: 0, d2: 2 }, C: { d1: 1 } };
   const option = { opt: 1, by: "A", ti: "Fest-noz", lieu: "Salle", ct: "c1", v: votes };
-  assert.deepEqual(options.toConcert(option, { id: "d1", d: "2027-05-01" }, "e1"), {
-    id: "e1",
+  assert.deepEqual(options.toConcert(option, { id: "d1", d: "2027-05-01" }), {
+    id: "d1",
     ty: "c",
     d: "2027-05-01",
     h: "20:30",

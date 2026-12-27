@@ -1,0 +1,20 @@
+/* Remplaçants : fenêtre d'appel et ajout d'un musicien */
+.substitute-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.substitute-line > button {
+  flex: none;
+}
+.card.substitute-line,
+.card.substitute-call {
+  margin: 6px 0;
+}
+.substitute-choice {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 4px 0;
+  text-align: left;
+}
