@@ -1,16 +1,14 @@
-/** Bouton du profil, en haut à droite, et petite photo ronde des profils. */
-import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
+/** Bouton du profil, en haut à droite (sa photo, sans le nom), et petite photo ronde des profils. */
+import { setCssVariables } from "../../shared/dom.js";
 import { getCurrentProfile } from "../../bridges/profiles.js";
 import { render } from "./templates.js";
 
-const BUTTON_PHOTO_SIZE = 22;
+const BUTTON_PHOTO_SIZE = 28;
 
 export function showProfileButton() {
   const { content, refs } = render("profile-button");
   const profile = getCurrentProfile();
   if (profile?.photo) refs.icon.replaceWith(createProfilePhoto(profile, BUTTON_PHOTO_SIZE));
-  refs.name.textContent = profile ? profile.name : "Moi";
-  setTextOrRemove(refs.ownAccount, profile?.acct && "🔑");
   document.getElementById("prof").replaceChildren(content);
 }
 

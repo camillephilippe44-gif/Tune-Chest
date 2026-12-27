@@ -1,20 +1,5 @@
 /* Profils et recadrage de photo */
 
-#prof {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.profile-button-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.profile-button-key {
-  font-size: var(--fs-xs, 11.5px);
-}
-
 .profile-photo {
   display: inline-flex;
   flex: none;
@@ -201,11 +186,4 @@
 .crop-zoom {
   width: 100%;
   margin: 14px 0 8px;
-}
-
-/* Téléphone : la photo ou l'icône suffit, pour laisser sa place au nom de l'appli */
-@media (max-width: 420px) {
-  .profile-button-name {
-    display: none;
-  }
 }

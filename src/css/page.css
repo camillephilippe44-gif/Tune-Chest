@@ -140,17 +140,6 @@ h1 small {
   line-height: 1.05;
 }
 
-#prof {
-  flex: none;
-  max-width: 118px;
-  padding: 5px 10px;
-  overflow: hidden;
-  border-radius: 20px;
-  font-size: var(--fs-l);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .hbt {
   flex: none;
   width: 42px;
@@ -181,9 +170,16 @@ h1 small {
     width: 36px;
     height: 40px;
   }
+}
 
-  #prof {
-    padding: 5px 8px;
+/* Très petit téléphone : le nom de l'appli sans son logo, pour ne pas toucher les icônes */
+@media (max-width: 355px) {
+  .app-name {
+    font-size: 19px;
+  }
+
+  .app-name > img {
+    display: none;
   }
 }
 
