@@ -1,0 +1,41 @@
+<!-- Fenêtre « Supprimer mon compte » -->
+<template id="delete-account">
+  <div class="overlay sheet-backdrop account-dialog delete-account" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>Supprimer mon compte</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p>C’est définitif : personne ne pourra récupérer ces données.</p>
+      <ul>
+        <li>
+          Effacés du serveur : ton profil, tes sauvegardes en ligne, tes messages, tes amis et ton
+          catalogue visible.
+        </li>
+        <li>Gardés sur cet appareil : tes morceaux, tes suites et tes enregistrements.</li>
+        <li>
+          Tes groupes, partages et sessions passent au membre le plus ancien. Sans autre membre, ils
+          sont effacés du serveur.
+        </li>
+        <li>Ce que tu as noté dans un groupe (frais, réponses…) y reste pour les autres.</li>
+      </ul>
+      <label>
+        <span>Pour confirmer, écris l’adresse de ce compte :</span>
+        <b class="notr" data-ref="address"></b>
+        <input
+          type="email"
+          inputmode="email"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          data-ref="email"
+        />
+      </label>
+      <p class="mut account-message" role="status" data-ref="message"></p>
+      <div class="row">
+        <button data-ref="cancel">Annuler</button>
+        <button class="account-delete" disabled data-ref="confirm">Supprimer définitivement</button>
+      </div>
+    </div>
+  </div>
+</template>

@@ -1,6 +1,6 @@
 /** Compte connecté : synchro, sauvegarde en ligne, profil public, notifications. */
 import { setTextOrRemove } from "../../shared/dom.js";
-import { confirmAction, notify } from "../../bridges/common.js";
+import { confirmAction, notify, openPrivacy } from "../../bridges/common.js";
 import {
   disableSync,
   drawBlockedMusicians,
@@ -14,6 +14,7 @@ import {
   uploadBackup,
 } from "../../bridges/account.js";
 import { formatDateTime } from "./dates.js";
+import { openAccountDeletion } from "./delete-account.js";
 import { showOnlineBackups } from "./online-backups.js";
 import { drawProfileForm } from "./profile-form.js";
 import { disablePush } from "./push.js";
@@ -32,6 +33,8 @@ export function drawAccountPanel(panel, account, message = "") {
   refs.presence.checked = isPresenceShared();
   refs.presence.addEventListener("change", () => sharePresence(refs.presence.checked));
   refs.signOut.addEventListener("click", () => signOut(panel));
+  refs.privacy.addEventListener("click", openPrivacy);
+  refs.deleteAccount.addEventListener("click", () => openAccountDeletion(account, panel.redraw));
   panel.container.replaceChildren(content);
 
   drawProfileForm(refs.profileForm, {

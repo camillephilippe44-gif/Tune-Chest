@@ -1,5 +1,5 @@
 /** Connexion au compte : une adresse email, puis le code reçu. Pas de mot de passe. */
-import { describeError } from "../../bridges/common.js";
+import { describeError, openPrivacy } from "../../bridges/common.js";
 import {
   getAccount,
   hasOwnAccount,
@@ -27,6 +27,7 @@ export function drawSignIn(panel, account) {
   if (!hasOwnAccount()) refs.otherAddress.remove();
   if (!account?.dead) refs.expired.remove();
   refs.email.value = account?.email || "";
+  refs.privacy.addEventListener("click", openPrivacy);
   refs.send.addEventListener("click", async () => {
     const email = refs.email.value.trim().toLowerCase();
     if (!EMAIL_PATTERN.test(email)) {

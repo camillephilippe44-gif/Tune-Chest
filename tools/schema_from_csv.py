@@ -6,7 +6,7 @@ import csv, re, sys, os, datetime
 src = sys.argv[1]
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "supabase", "schema.sql")
 TIT = {"1": "Tables", "2": "Contraintes", "3": "Index", "4": "Sécurité par ligne (RLS)", "5": "Règles d'accès",
-       "6": "Fonctions", "7": "Déclencheurs", "8": "Droits des rôles de l'API"}
+       "6": "Fonctions", "7": "Déclencheurs", "8": "Droits des rôles de l'API", "9": "Droits limités à certaines colonnes"}
 def clean(t):
     t = re.sub(r"('x-tc-secret',\s*')[^']+(')", r"\1<SECRET : voir Supabase>\2", t)
     t = re.sub(r"sb_secret_[A-Za-z0-9_\-]+", "<SECRET>", t)

@@ -3,6 +3,22 @@
  Ordre conservé : à longueur égale, il décide de l'ordre des remplacements partiels.
  Vérification : python3 tools/i18n_check.py (0 texte à traduire). */
 export const EN2={
+"🔒 Ce que l’appli garde, et qui le voit":"🔒 What the app keeps, and who sees it",
+"Ce que l’appli garde, et qui le voit":"What the app keeps, and who sees it",
+"🔒 Confidentialité":"🔒 Privacy",
+"Confidentialité":"Privacy",
+"Supprimer mon compte":"Delete my account",
+"Supprimer définitivement":"Delete for good",
+"Suppression…":"Deleting…",
+"Compte supprimé":"Account deleted",
+"Ton catalogue reste sur cet appareil.":"Your catalogue stays on this device.",
+"C’est définitif : personne ne pourra récupérer ces données.":"This is final: nobody will be able to get this data back.",
+"Effacés du serveur : ton profil, tes sauvegardes en ligne, tes messages, tes amis et ton catalogue visible.":"Deleted from the server: your profile, online backups, messages, friends and visible catalogue.",
+"Gardés sur cet appareil : tes morceaux, tes suites et tes enregistrements.":"Kept on this device: your tunes, sets and recordings.",
+"Tes groupes, partages et sessions passent au membre le plus ancien. Sans autre membre, ils sont effacés du serveur.":"Your bands, shares and sessions go to the longest-standing member. With no other member, they are deleted from the server.",
+"Ce que tu as noté dans un groupe (frais, réponses…) y reste pour les autres.":"What you noted in a band (expenses, answers…) stays there for the others.",
+"Pour confirmer, écris l’adresse de ce compte :":"To confirm, type this account’s address:",
+"Suppression pas encore disponible : rien n’a été effacé. Écris-nous par 💬 Signaler un bug.":"Deletion isn’t available yet: nothing was deleted. Write to us through 💬 Report a bug.",
 "Remplaçants (facultatif)":"Stand-ins (optional)",
 "Remplaçants :":"Stand-ins:",
 "ex. Paul à la place de Léa":"e.g. Paul instead of Léa",
@@ -31,7 +47,7 @@ export const EN2={
 "ex. adresse Gmail de l’agenda":"e.g. the calendar’s Gmail address",
 "Écris une adresse d’agenda, par exemple prenom@gmail.com.":"Type a calendar address, for example name@gmail.com.",
 "S’ouvre dans Google Agenda, à cette date. Tu y vois seulement les agendas partagés avec ton compte Google.":"Opens in Google Calendar, on that date. You only see calendars shared with your Google account.",
-"Pour voir les agendas de chacun en choisissant la date d’un concert. Partage d’abord le tien avec les autres musiciens dans Google Agenda : « disponibilité seulement » suffit.":"To see everyone’s calendars when choosing a gig’s date. First share yours with the other musicians in Google Calendar: “free/busy only” is enough.",
+"Pour voir les agendas de chacun en choisissant la date d’un concert. L’adresse de ton agenda principal est ton adresse Gmail. Partage-le d’abord avec les autres musiciens, sur ordinateur : Google Agenda → ⋮ à côté de l’agenda → Paramètres et partage. « Disponibilité seulement » suffit.":"To see everyone’s calendars when choosing a gig date. The address of your main calendar is your Gmail address. First share it with the other musicians, on a computer: Google Calendar → ⋮ next to the calendar → Settings and sharing. “Free/busy only” is enough.",
 "Abonnement":"Subscription",
 "Péage":"Toll",
 "Stationnement":"Parking",
@@ -4776,5 +4792,6 @@ export const EN2={
 ["^Profil « (.+) »$","Profile “$1”"],
 ["^Revenir à la sauvegarde du (.+) \\((\\d+) morceaux, (\\d+) suites\\) \\? Le catalogue actuel sera remplacé\\.$","Go back to the backup from $1 ($2 tunes, $3 sets)? The current catalogue will be replaced."],
 ["^(.*) · (\\d+) mes\\. · grille (\\d+)$","$1 · $2 bars · grid $3"],
-["^· grille (\\d+)$","· grid $1"]
+["^· grille (\\d+)$","· grid $1"],
+["^Rien n’a été effacé\\. (.+)$","Nothing was deleted. $1"]
 ].map(([r,e])=>{try{return[new RegExp(r),e]}catch(x){return null}}).filter(Boolean);

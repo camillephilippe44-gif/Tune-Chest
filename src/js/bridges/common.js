@@ -168,6 +168,7 @@ export const getSpace = () => app.activeSpace;
 export const findTabName = (id) => app.navigation.findTabName(id);
 
 /** Boîte à retours : signaler un bug, proposer une idée. */
+export const openPrivacy = () => app.openPrivacy();
 export const openFeedback = () => app.openFeedbackForm();
 
 // Messages, dates et langue

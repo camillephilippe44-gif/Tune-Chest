@@ -50,5 +50,13 @@ select ord, name, ddl from (
   from information_schema.role_table_grants
   where table_schema = 'public' and grantee in ('anon', 'authenticated')
   group by table_name, grantee
+  union all
+  -- droits limités à certaines colonnes
+  select 9, c.relname || '.' || a.attname,
+    'grant ' || p.privilege_type || ' (' || quote_ident(a.attname) || ') on public.' || quote_ident(c.relname)
+      || ' to ' || p.grantee::regrole || ';'
+  from pg_class c join pg_attribute a on a.attrelid = c.oid and a.attacl is not null and not a.attisdropped
+  cross join lateral aclexplode(a.attacl) p
+  where c.relnamespace = 'public'::regnamespace and p.grantee::regrole::text in ('anon', 'authenticated')
 ) x
 order by ord, name;

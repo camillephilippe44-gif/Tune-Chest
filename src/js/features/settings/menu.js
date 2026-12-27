@@ -3,6 +3,7 @@ import {
   goToTab,
   openFeedback,
   openHelp,
+  openPrivacy,
   redrawTuneList,
   scrollToTop,
   getLanguage,
@@ -122,6 +123,7 @@ function mountLinks() {
     instopen: () => goToTab("inst"),
     dbopen: openDatabases,
     fbopen: openFeedback,
+    privopen: openPrivacy,
     hlpopen() {
       openHelp();
       scrollToTop();

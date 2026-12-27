@@ -22,6 +22,7 @@ import "./features/navigation/index.js";
 import "./features/welcome/index.js";
 import "./features/install/index.js";
 import "./features/help/index.js";
+import "./features/privacy/index.js";
 import "./features/tablature/index.js";
 import "./features/review/index.js";
 import "./features/catalog/index.js";

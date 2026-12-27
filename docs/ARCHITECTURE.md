@@ -74,7 +74,7 @@ Le modèle à suivre est [`features/random/`](../src/js/features/random/). Règl
 | **Groupe et enseignement** | `band/` agenda, tâches, répertoire du groupe, setlists (`band/setlists/` : versions et propositions), comptes (`band/accounts/` : frais, ventes, compta, réserves), `band/settings/` (tarifs, devise, types de frais), `band/contacts/`, `band/checklists/` · `teach/` élèves et cours · `shared-documents/` travail à plusieurs |
 | **Communauté** | `musicians/` · `friends/` · `friend-updates/` versions modifiées par les amis · `other-versions/` versions des autres musiciens · `sessions/` sessions et concerts · `messages/` conversations, reçus, envoi · `share/` liens et QR codes · `exchange/` liens reçus, répertoire publié · `presence/` musiciens connectés · `public-catalogue/` catalogue visible (`schedule.js` : quand publier ; `publish.js` : envoi) |
 | **Son** | `recorder/` dictaphone · `recognition/` reconnaître un morceau · `tools/` métronome, accordeur, micro partagé |
-| **Compte** | `settings/` menu ⚙, compte, profils, notifications · `device-sync/` synchro entre appareils · `roles/` droits des musiciens · `admin/` retours, erreurs, statistiques |
+| **Compte** | `settings/` menu ⚙, compte (et sa suppression), profils, notifications · `privacy/` page Confidentialité (textes dans `data/privacy.js`) · `device-sync/` synchro entre appareils · `roles/` droits des musiciens · `admin/` retours, erreurs, statistiques |
 
 Le premier commentaire de chaque `index.js` dit ce que fait l'écran. Les onglets et leur place : `navigation/tabs.js` ; la fonction qui dessine chacun : `bridges/screens.js`.
 

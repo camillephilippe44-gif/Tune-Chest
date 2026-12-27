@@ -1,0 +1,23 @@
+<!-- Page « Confidentialité » -->
+<template id="privacy">
+  <div class="overlay sheet-backdrop privacy" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>🔒 Confidentialité</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="notr" data-ref="sections"></div>
+      <p class="mut">
+        <span>Dernière mise à jour :</span>
+        <span class="notr" data-ref="date"></span>
+      </p>
+    </div>
+  </div>
+</template>
+
+<template id="privacy-section">
+  <section class="privacy-section">
+    <h3 data-ref="title"></h3>
+    <div data-ref="body"></div>
+  </section>
+</template>

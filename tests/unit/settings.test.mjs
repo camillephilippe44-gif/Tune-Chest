@@ -1,6 +1,7 @@
 /** Réglages : test de notification, recadrage de photo (src/js/features/settings/). */
 import assert from "node:assert/strict";
 import test from "node:test";
+import { PRIVACY, PRIVACY_EN } from "../../src/data/privacy.js";
 import { describeTuneCounts } from "../../src/js/features/settings/public-counts.js";
 import { CropFrame } from "../../src/js/features/settings/crop-frame.js";
 import {
@@ -8,6 +9,8 @@ import {
   describeTestResult,
   readReport,
 } from "../../src/js/features/settings/push-test.js";
+
+import { describeFailure, isSameEmail } from "../../src/js/features/settings/delete-account.js";
 
 const answer = (report) => ({ status: 200, content: JSON.stringify(report) });
 
@@ -65,4 +68,21 @@ test("catalogue visible : ce que les autres voient ou non", () => {
     " · 2 morceaux visibles · non visibles : 1 brouillon, 1 à apprendre, 1 privé",
   );
   assert.deepEqual(describeTuneCounts({ tunes: [{}] }), [" · 1 morceau visible"]);
+});
+
+test("supprimer son compte demande son adresse exacte", () => {
+  assert.equal(isSameEmail(" Lea@Exemple.fr ", "lea@exemple.fr"), true);
+  assert.equal(isSameEmail("lea@exemple", "lea@exemple.fr"), false);
+  assert.equal(isSameEmail("", ""), false);
+});
+
+test("une suppression ratée dit que rien n'a été effacé", () => {
+  assert.match(describeFailure({ status: 404 }), /pas encore disponible : rien n’a été effacé/);
+  assert.match(describeFailure({ status: 500, message: "panne" }), /^Rien n’a été effacé\. /);
+});
+
+test("la page Confidentialité a les mêmes parties dans les deux langues", () => {
+  assert.equal(PRIVACY.length, PRIVACY_EN.length);
+  const countItems = ([, body]) => body.split("<li>").length;
+  assert.deepEqual(PRIVACY.map(countItems), PRIVACY_EN.map(countItems));
 });

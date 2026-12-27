@@ -43,6 +43,7 @@
   </div>
   <div data-ref="codeForm"></div>
   <p class="mut account-message" data-ref="message"></p>
+  <button class="account-link" data-ref="privacy">🔒 Ce que l’appli garde, et qui le voit</button>
 </template>
 
 <template id="sign-in-code">
@@ -106,6 +107,12 @@
     <button class="account-button" data-ref="signOut">Se déconnecter</button>
   </div>
   <p class="mut account-message" data-ref="message"></p>
+  <div class="account-end">
+    <button class="account-link" data-ref="privacy">🔒 Ce que l’appli garde, et qui le voit</button>
+    <button class="account-link account-delete" data-ref="deleteAccount">
+      Supprimer mon compte
+    </button>
+  </div>
 </template>
 
 <template id="backups-loading">

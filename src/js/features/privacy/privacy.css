@@ -1,0 +1,27 @@
+/* Page « Confidentialité », ouverte aussi par-dessus la fenêtre du compte (z-index 60) */
+.privacy {
+  z-index: 65;
+}
+
+.privacy-section {
+  font-size: var(--fs-l, 15px);
+  line-height: 1.5;
+}
+
+.privacy-section h3 {
+  margin: 18px 0 6px;
+  font-size: 17px;
+}
+
+.privacy-section p {
+  margin: 0 0 8px;
+}
+
+.privacy-section ul {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+
+.privacy-section li {
+  margin: 4px 0;
+}

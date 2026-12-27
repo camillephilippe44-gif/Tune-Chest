@@ -93,6 +93,52 @@
   padding: 3px 10px;
 }
 
+/* Confidentialité et suppression du compte */
+.account-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 14px;
+}
+
+.account-link {
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--mut);
+  font-size: var(--fs-m, 13.5px);
+  text-decoration: underline;
+}
+
+.account-dialog .account-delete {
+  color: var(--danger);
+}
+
+.delete-account {
+  z-index: 62;
+}
+
+.delete-account ul {
+  padding-left: 20px;
+}
+
+.delete-account li {
+  margin: 6px 0;
+}
+
+.delete-account label > b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.delete-account input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 6px;
+}
+
 /* Profil public */
 .account-photo {
   display: flex;
