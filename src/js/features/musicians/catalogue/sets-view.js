@@ -1,8 +1,10 @@
 /** Suites d'un musicien, avec leurs partitions, à regarder et à écouter avant de les importer. */
+import { getMyId } from "../../../bridges/common.js";
 import { describeMusician } from "../../../bridges/messages.js";
 import { showVisitedSet } from "../../../bridges/musicians.js";
 import { importTunes } from "../importing/import-tunes.js";
 import { visit } from "../state.js";
+import { createSubscribeButton } from "../subscriptions/subscribe-button.js";
 import { createNote, render } from "../templates.js";
 import { findKnownTune } from "./own-tunes.js";
 import { createSearchField, matchesSearch } from "./search-field.js";
@@ -21,6 +23,9 @@ export function showSets(container, context) {
     list.replaceChildren();
     fillList(list, entries, context);
   };
+  if (context.musician.user_id !== getMyId()) {
+    container.append(createSubscribeButton(context.musician));
+  }
   container.append(createSearchField("Rechercher une suite ou un morceau…", drawList), list);
   drawList();
 }

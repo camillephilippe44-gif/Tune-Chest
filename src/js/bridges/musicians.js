@@ -68,5 +68,11 @@ export const prepareVisitedSong = (song) => app.visitSong(song);
 /** Carte d'une de ses suites, avec ses partitions (js/features/sets/visited-set.js). */
 export const showVisitedSet = (container, visited) => app.showVisitedSet(container, visited);
 
+/** Suites rangées par rythme : des couples « rythme, éléments » ; et le titre d'un groupe. */
+export const groupSetsByCategory = (entries, readCategory) =>
+  app.groupSetsByCategory(entries, readCategory);
+export const createSetGroupHeader = (category, count, isOpen, onToggle) =>
+  app.createSetGroupHeader(category, count, isOpen, onToggle);
+
 /** Ouvre la fenêtre d'import ; `onImported` est appelée quand elle a fini. */
 export const openImport = (catalogue) => app.importCatalogue(catalogue);

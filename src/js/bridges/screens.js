@@ -10,6 +10,7 @@ const SCREENS = {
   rev: () => app.showReviewScreen(),
   sets: () => app.showSetsScreen(),
   newset: () => app.showSetsScreen(),
+  subs: () => app.showSubscribedSets(),
   rep: () => app.showRepertoiresScreen(),
   disco: () => app.showDiscScreen(),
   grid: () => app.showGridScreen(),

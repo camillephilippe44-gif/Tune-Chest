@@ -1,24 +1,21 @@
 /** Liste des suites, rangées par rythme. */
-import { setCssVariables } from "../../shared/dom.js";
 import { last } from "../../shared/lists.js";
 import { listTunesToLearn } from "../../shared/tunes-to-learn.js";
 import { isWideLayout } from "../../bridges/catalog.js";
 import { findTune, getActiveTab, getSets } from "../../bridges/common.js";
-import { getRhythmColor, matchesQuery, rankRhythm } from "../../bridges/tune.js";
+import { matchesQuery } from "../../bridges/tune.js";
 import { openGroups, openOnly, openSets, toggle } from "./card-state.js";
-import { MEDLEY, UNKNOWN, countBars, getCategory } from "./category.js";
+import { countBars, getCategory } from "./category.js";
 import { findEditedIndex } from "./draft.js";
 import { isInView, showDrafts } from "./drafts.js";
 import { createEditor } from "./editor.js";
 import { filterSets, sortSets } from "./filters.js";
 import { filters } from "./filter-panel.js";
+import { createGroupHeader, groupByCategory } from "./groups.js";
 import { redrawList, redrawScreen, scrollToSet } from "./redraw.js";
 import { drawSelectionBar, isSelecting, setShownSets } from "./selection.js";
 import { createSetCard } from "./set-card.js";
-import { createMessage, render } from "./templates.js";
-
-/** Les medleys viennent après tous les rythmes. */
-const MEDLEY_RANK = 40;
+import { createMessage } from "./templates.js";
 
 export function drawList() {
   const list = document.getElementById("slist");
@@ -97,40 +94,18 @@ function createInlineEditor(index) {
 }
 
 function createGroups(entries, createCards) {
-  const groups = new Map();
-  for (const entry of entries) {
-    const category = getCategory(entry.set);
-    groups.set(category, [...(groups.get(category) || []), entry]);
-  }
+  const groups = groupByCategory(entries, ({ set }) => getCategory(set));
   const areAllOpen =
-    Boolean(filters.text || filters.context || filters.learning) || groups.size === 1;
-  return [...groups].sort(compareGroups).flatMap(([category, grouped]) => {
+    Boolean(filters.text || filters.context || filters.learning) || groups.length === 1;
+  return groups.flatMap(([category, grouped]) => {
     const isOpen =
       areAllOpen || openGroups.has(category) || grouped.some(({ index }) => isEdited(index));
-    const header = createHeader(category, grouped.length, isOpen);
+    const header = createGroupHeader(category, grouped.length, isOpen, () => {
+      toggle(openGroups, category);
+      redrawList();
+    });
     return [header, ...(isOpen ? grouped.flatMap(createCards) : [])];
   });
-}
-
-const rank = (category) => (category === MEDLEY ? MEDLEY_RANK : rankRhythm(category));
-const compareGroups = ([a], [b]) => rank(a) - rank(b) || a.localeCompare(b);
-
-function getGroupLabel(category) {
-  if (category === MEDLEY) return "Medleys";
-  return category === UNKNOWN ? "Rythme non précisé" : `Suites de ${category}`;
-}
-
-function createHeader(category, setCount, isOpen) {
-  const { header, label, count } = render("group").refs;
-  setCssVariables(header, { "--rc": getRhythmColor(category) });
-  header.classList.toggle("open", isOpen);
-  label.textContent = getGroupLabel(category);
-  count.textContent = setCount;
-  header.addEventListener("click", () => {
-    toggle(openGroups, category);
-    redrawList();
-  });
-  return header;
 }
 
 /** Carte d'une suite, son groupe déplié au besoin (index alphabétique). `null` si un filtre la cache. */

@@ -3,8 +3,8 @@ import { getActiveTab, openTab, stopPlayback } from "../../../bridges/common.js"
 import { openImport } from "../../../bridges/musicians.js";
 
 const REDRAW_DELAY_MS = 120;
-/** Onglets qui montrent les morceaux d'autres musiciens : musiciens, répertoires d'une session. */
-const TABS = ["mus", "ses", "off"];
+/** Onglets qui montrent les morceaux d'autres musiciens. */
+const TABS = ["mus", "ses", "off", "subs"];
 
 /** `from` : de qui ils viennent, écrit sur chaque morceau. */
 export function importTunes(tunes, sets, from) {

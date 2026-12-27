@@ -71,7 +71,7 @@ export const REMEMBERED_SESSION_TABS = [...REPERTOIRE, ...LEARNING].map(([id]) =
 /** Écrans qui écrivent eux-mêmes leur titre. */
 const TITLED_TABS = ["grid", "disco"];
 /** Titres différents du nom de l'onglet. */
-const TITLES = { sets: "📑 Mes suites", dic: "🔴 Dictaphone" };
+const TITLES = { sets: "📑 Mes suites", subs: "📑 Suites", dic: "🔴 Dictaphone" };
 /** Écrans ouverts depuis un autre onglet, qui reste marqué. */
 const PARENT_TABS = { ses: "agd", off: "agd", wri: "add" };
 
@@ -150,6 +150,8 @@ export function listMenu(space, isTester) {
   ];
 }
 
+/** Écrans sans bouton à eux dans la barre du bas → bouton marqué. */
+const BAR_TABS = { setlist: "bds", subs: "sets" };
 const COMMUNITY_BUTTON = { id: "comm", label: "Communauté", icon: "people" };
 const MENU_BUTTON = { id: "more", label: "Menu", icon: "menu" };
 const BARS = {
@@ -189,7 +191,7 @@ export function listBar({ space, isTester, tab, isMenuOpen }) {
   const buttons = BARS[space].filter(({ id }) => isTester || !TESTER_TABS.includes(id));
   const group = findSubTabs(tab, space);
   const list = LEARNING_LINKS.find(({ learning }) => learning === tab)?.list;
-  const barTab = tab === "setlist" ? "bds" : list;
+  const barTab = BAR_TABS[tab] || list;
   const wanted = [barTab, tab, group];
   const current = buttons.find(({ id }) => wanted.includes(id));
   const isMarkedOnTop = group === "comm" && !buttons.includes(COMMUNITY_BUTTON);

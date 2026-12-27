@@ -92,6 +92,7 @@
 @import "../js/features/shared-documents/shared-documents.css";
 @import "../js/features/musicians/musicians.css";
 @import "../js/features/musicians/catalogue/catalogue.css";
+@import "../js/features/musicians/subscriptions/subscriptions.css";
 @import "../js/features/sessions/sessions.css";
 @import "../js/features/sessions/agenda/agenda.css";
 @import "../js/features/sessions/agenda/map.css";

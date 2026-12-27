@@ -70,6 +70,9 @@ export const showGridCursor = (root, tune, score, time) =>
     partCount: tune.parts,
   }).element;
 
+/** Mes suites, ou celles d'un musicien auquel je suis abonné (js/features/musicians/). */
+export const createSubscriptionBar = () => app.createSubscriptionBar();
+
 // Suites, pour l'onglet Répertoires (js/features/sets/)
 export const showSets = () => app.showSetsScreen();
 export const countSetBars = ({ ids }) => app.countSetBars(ids);

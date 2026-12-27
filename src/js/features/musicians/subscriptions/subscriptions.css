@@ -1,0 +1,45 @@
+/* Abonnements : rangée en haut de l'onglet Suites */
+.subscriptions {
+  display: flex;
+  gap: 6px;
+  margin: 2px -14px 8px;
+  padding: 2px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.subscriptions::-webkit-scrollbar {
+  display: none;
+}
+.subscription {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 5px 13px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.subscription.on {
+  border-color: var(--ac);
+  background: var(--soft);
+  color: var(--act);
+  font-weight: 700;
+}
+.subscription-add {
+  color: var(--act);
+}
+
+.subscribed-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 4px 2px 0;
+}
+.subscribed-header .mut {
+  font-size: var(--fs-s, 12.5px);
+}
+.subscribed-header button {
+  flex: none;
+}

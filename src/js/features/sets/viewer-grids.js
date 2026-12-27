@@ -1,5 +1,5 @@
 /** Grilles d'accords de la suite, aussi grandes que l'écran le permet, suivies pendant la lecture. */
-import { getGrids, notify } from "../../bridges/common.js";
+import { findTune, getGrids, notify } from "../../bridges/common.js";
 import {
   clearGridCursor,
   createGrid,
@@ -62,6 +62,8 @@ function createBlock(tune, index, fontSize, close) {
   refs.key.textContent = getKeyLabel(tune);
   if (grid?.capo) refs.capo.textContent = ` · capo ${grid.capo}`;
   else refs.capo.remove();
+  // Les grilles d'un autre musicien se regardent seulement.
+  if (findTune(tune.id) !== tune) refs.edit.remove();
   refs.edit.addEventListener("click", () => {
     close();
     openGridEditor(tune.id);

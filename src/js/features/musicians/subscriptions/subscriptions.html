@@ -1,0 +1,51 @@
+<!-- Abonnements aux suites d'autres musiciens. translate="no" : nom de personne, jamais traduit. -->
+<template id="subscription-bar">
+  <div class="subscriptions" role="group" aria-label="Suites de…" data-ref="bar">
+    <button class="subscription" data-ref="own">Mes suites</button>
+    <button
+      class="subscription subscription-add"
+      aria-label="S’abonner aux suites d’un ami"
+      title="S’abonner aux suites d’un ami"
+      data-ref="add"
+    >
+      ＋
+      <span data-ref="addLabel">S’abonner à un ami</span>
+    </button>
+  </div>
+</template>
+
+<template id="subscription-choice">
+  <button class="subscription" data-ref="choice">
+    <span data-ref="avatar"></span>
+    <span translate="no" data-ref="pseudo"></span>
+  </button>
+</template>
+
+<template id="subscribe">
+  <div class="row" data-ref="row"><button data-ref="button"></button></div>
+</template>
+
+<template id="subscribed-sets">
+  <div data-ref="bar"></div>
+  <div class="subscribed-header">
+    <span class="mut" data-ref="updated"></span>
+    <button class="lnk" data-ref="leave">Se désabonner</button>
+  </div>
+  <div data-ref="list"><p class="mut">Chargement…</p></div>
+</template>
+
+<template id="subscribed-list">
+  <div class="srow">
+    <span class="sq">
+      <input
+        data-clearable
+        aria-label="Chercher une suite ou un morceau"
+        placeholder="Suite ou morceau…"
+        autocomplete="off"
+        data-ref="search"
+      />
+    </span>
+  </div>
+  <div class="lbar"><span class="mut sets-count" data-ref="count"></span></div>
+  <div data-ref="groups"></div>
+</template>

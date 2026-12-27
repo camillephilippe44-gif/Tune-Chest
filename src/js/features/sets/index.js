@@ -16,6 +16,7 @@ import { isInView } from "./drafts.js";
 import { editSet, startSet } from "./draft.js";
 import { drawExportCard } from "./export-card.js";
 import { renameFilteredContext } from "./filter-panel.js";
+import { createGroupHeader, groupByCategory } from "./groups.js";
 import { drawList, revealSet } from "./list.js";
 import { hasWrittenChords, listScores, listTuneChords, muteChords } from "./playback.js";
 import { setDrawings } from "./redraw.js";
@@ -40,6 +41,8 @@ provide({
   renameFilteredContext,
   openSetViewer: openViewer,
   showVisitedSet,
+  groupSetsByCategory: groupByCategory,
+  createSetGroupHeader: createGroupHeader,
   shareSet,
   drawExportCard,
 

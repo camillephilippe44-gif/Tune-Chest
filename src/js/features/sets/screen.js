@@ -1,5 +1,6 @@
 /** Onglets Suites et Nouvelle suite : éditeur, filtres et liste. */
 import { getActiveTab, getSets, showScreen, stopPlayback } from "../../bridges/common.js";
+import { createSubscriptionBar } from "../../bridges/sets.js";
 import { getDraft, isEditingSet } from "./draft.js";
 import { areDraftsShown, fillDraftsButton, isInView, showDrafts } from "./drafts.js";
 import { createEditor } from "./editor.js";
@@ -17,6 +18,7 @@ export function drawSets() {
   // Une suite qu'on commence ira avec les autres, pas dans les brouillons.
   if (isStartingSet()) showDrafts(false);
   fillDraftsButton(refs.drafts);
+  if (getActiveTab() !== "newset") refs.musicians.append(createSubscriptionBar());
   fillEditor(refs);
   fillFilters(refs);
   const count = getSets().filter(isInView).length;

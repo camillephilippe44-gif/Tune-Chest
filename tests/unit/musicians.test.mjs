@@ -13,6 +13,7 @@ import {
   listInfoChanges,
 } from "../../src/js/features/musicians/importing/info-changes.js";
 import { buildSections } from "../../src/js/features/musicians/sections.js";
+import { findSets, linkTunes } from "../../src/js/features/musicians/subscriptions/find-sets.js";
 import { getFirstLetter } from "../../src/js/shared/letter-bar/letters.js";
 
 const NOW = Date.parse("2026-12-23T10:00:00");
@@ -172,4 +173,37 @@ test("suites en commun : les mêmes morceaux, quel que soit leur ordre", async (
   assert.equal(describeTitles([1, 2], mine), describeTitles(["a", "b"], theirs));
   assert.notEqual(describeTitles([1], mine), describeTitles(["a", "b"], theirs));
   assert.notEqual(describeTitles([1, 9], mine), describeTitles([1], mine));
+});
+
+test("abonnement : suites reliées à leurs morceaux, par ordre alphabétique", () => {
+  const entries = linkTunes({
+    tunes: [{ id: "1", title: "The Banshee" }],
+    sets: [
+      { name: "Suite 10", ids: ["1", "9"] },
+      { name: "Suite 2", ids: [1] },
+    ],
+  });
+  assert.deepEqual(
+    entries.map(({ set, tunes }) => [set.name, ...tunes.map((tune) => tune?.title)]),
+    [
+      ["Suite 2", "The Banshee"],
+      ["Suite 10", "The Banshee", undefined],
+    ],
+  );
+  assert.deepEqual(linkTunes({}), []);
+});
+
+test("abonnement : recherche par nom de suite ou par morceau", () => {
+  const entries = linkTunes({
+    tunes: [{ id: "1", title: "The Banshee" }],
+    sets: [
+      { name: "Bal", ids: ["1"] },
+      { name: "Session", ids: ["9"] },
+    ],
+  });
+  const search = (text) =>
+    findSets(entries, text, (value) => value.toLowerCase()).map(({ set }) => set.name);
+  assert.deepEqual(search("BANSH"), ["Bal"]);
+  assert.deepEqual(search("sess"), ["Session"]);
+  assert.deepEqual(search(""), ["Bal", "Session"]);
 });

@@ -50,7 +50,9 @@ function createCard(visited, redraw) {
   refs.contexts.remove();
   fillButtons(refs, { set, found, state, redraw });
   if (state.isOpen) {
-    const { details, list, train } = render("visited-set-details").refs;
+    const { details, list, train, grids } = render("visited-set-details").refs;
+    grids.addEventListener("click", () => showViewer({ set, tunes: found }, "grids"));
+    if (!found.some(hasGrid)) grids.remove();
     train.addEventListener("click", () => openSetTraining(set, found));
     if (!found.some(({ abc }) => abc)) train.parentElement.remove();
     const showTune = (tune, index) => createTune(tune, index, { state, redraw, scoreDrawings });

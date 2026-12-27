@@ -8,6 +8,9 @@ import { quitSelection } from "./catalogue/selection.js";
 import { importTunes } from "./importing/import-tunes.js";
 import { showList } from "./list.js";
 import { forgetEverything, listState, visit } from "./state.js";
+import { createSubscriptionBar } from "./subscriptions/bar.js";
+import { forgetSubscribedCatalogues } from "./subscriptions/cache.js";
+import { showSubscribedSets } from "./subscriptions/screen.js";
 
 /** Liste à montrer à la prochaine arrivée dans l'onglet. */
 let nextRelation = "all";
@@ -45,9 +48,15 @@ provide({
   // Appelés par js/features/navigation/.
   showMusiciansScreen: showMusicians,
   prepareMusicians: prepareNavigation,
+  showSubscribedSets,
+  // Appelé par l'onglet Suites.
+  createSubscriptionBar,
   // Appelés par js/bridges/common.js et legacy-account.js.
   openMusicianRequests: openRequests,
-  forgetMusicians: forgetEverything,
+  forgetMusicians() {
+    forgetEverything();
+    forgetSubscribedCatalogues();
+  },
   // Utilisés par les sessions, le Groupe et les invitations.
   importMusicianTunes: importTunes,
   indexOwnTunes,
