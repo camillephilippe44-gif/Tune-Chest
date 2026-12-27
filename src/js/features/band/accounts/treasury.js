@@ -1,7 +1,8 @@
 /**
  * Ventes, stocks, compta et réserves. Calcul pur, testé par tests/unit/band-accounts.test.mjs.
  *
- * `band.prd` : articles `{ id, n: nom, t: cd | ts | nu | o, p: prix }`.
+ * `band.prd` : articles `{ id, n: nom, t: cd | ts | nu | pk | o, p: prix }` ;
+ *   un pack (`pk`) a aussi `cd` et `ts` : combien il contient de CD et de t-shirts.
  * `band.stk` : entrées et sorties de stock, hors ventes `{ id, p: article, q: quantité, d, n }`.
  * `band.vnt` : ventes `{ id, n, d, ev, q: { article: vendus et donnés }, m: { moyen: centimes },
  *   to: { moyen: réserve } }`.
@@ -22,21 +23,34 @@ export const PRODUCT_TYPES = [
   ["cd", "💿 CD"],
   ["ts", "👕 T-shirt"],
   ["nu", "🎧 Numérique"],
+  ["pk", "🎁 Pack"],
   ["o", "📦 Autre"],
 ];
-/** Une vente numérique ne vide aucun stock. */
-export const hasStock = ({ t: type }) => type !== "nu";
+/** Une vente numérique ou un pack ne vide aucun stock : les articles du pack se comptent à part. */
+export const hasStock = ({ t: type }) => type !== "nu" && type !== "pk";
+export const isPack = ({ t: type }) => type === "pk";
 
 export const INCOME = "in";
 export const EXPENSE = "out";
 export const TRANSFER = "mv";
 
 export const sumSale = ({ m: amounts = {} }) => addUp(Object.values(amounts));
-export const countItems = ({ q: quantities = {} }) => addUp(Object.values(quantities));
+/** Articles partis ; un pack n'en est pas un, ses articles sont déjà comptés. */
+export function countItems({ q: quantities = {} }, products = []) {
+  const packs = products.filter(isPack).map(({ id }) => id);
+  return addUp(Object.keys(quantities).map((id) => (packs.includes(id) ? 0 : quantities[id])));
+}
 
 /** Ce que vaudraient les articles partis, au prix de vente : les dons font la différence. */
-export const computeListPrice = (products, quantities) =>
-  addUp(products.map(({ id, p: price = 0 }) => price * (quantities[id] || 0)));
+export function computeListPrice(products, quantities) {
+  const getPrice = (type) =>
+    Math.max(0, ...products.filter(({ t }) => t === type).map(({ p: price = 0 }) => price));
+  // Ses articles sont comptés à l'unité : un pack n'ajoute que sa remise.
+  const getDiscount = ({ p: price = 0, cd = 0, ts = 0 }) =>
+    price - cd * getPrice("cd") - ts * getPrice("ts");
+  const getValue = (product) => (isPack(product) ? getDiscount(product) : product.p || 0);
+  return addUp(products.map((product) => getValue(product) * (quantities[product.id] || 0)));
+}
 
 export const countSold = (band, productId) =>
   addUp(listActive(band.vnt).map(({ q: quantities }) => quantities?.[productId]));

@@ -5,7 +5,7 @@ import { formatAmount, parseAmount, toField, addUp } from "./money.js";
 import { fillEventChoice, fillReserveChoice, openForm } from "./parts.js";
 import { changeRecord, createRecord, isActive, listActive } from "./records.js";
 import { getTypeIcon } from "./sales-screen.js";
-import { computeListPrice, PAYMENTS } from "./treasury.js";
+import { computeListPrice, isPack, PAYMENTS } from "./treasury.js";
 
 export function openSaleEditor(band, sale, { eventId }, refresh) {
   const { refs } = render("sale-editor");
@@ -19,6 +19,7 @@ export function openSaleEditor(band, sale, { eventId }, refresh) {
   // Un article retiré depuis reste visible dans ses anciennes ventes.
   const products = band.prd.filter((product) => isActive(product) || quantities[product.id]);
   refs.products.append(...products.map(createQuantity));
+  if (!products.some(isPack)) refs.packHelp.remove();
   const previous = sale?.to || findLastReserves(band);
   const payments = [];
   for (const payment of PAYMENTS) payments.push(createPayment(payment));

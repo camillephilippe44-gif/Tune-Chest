@@ -1,9 +1,10 @@
 /** Page « Réglages du groupe » : musiciens, frais, devise et coordonnées. */
 import { addOptions, openDialog, selectValue } from "../../../shared/dom.js";
-import { getLocale, saveData } from "../../../bridges/common.js";
+import { confirmAction, getLocale, saveData, toast, translate } from "../../../bridges/common.js";
 import { listMusicians } from "../accounts/expenses.js";
 import { setCurrency } from "../accounts/money.js";
 import { openMusiciansDialog } from "../accounts/musicians-dialog.js";
+import { countAccounts, resetAccounts } from "../accounts/reset.js";
 import { listPseudos } from "../members.js";
 import { listSubstitutes } from "../substitutes/substitutes.js";
 import { render } from "../templates.js";
@@ -24,12 +25,31 @@ export function openBandSettings(band, refresh) {
   mountCurrency(refs.currency, band, rates.draw);
   mountDetails(refs, band);
   showMusicians();
+  mountReset(refs, band, close);
 
   function showMusicians() {
     const substitutes = listSubstitutes(band).map(({ id }) => `🔄 ${id}`);
     const names = [...listMusicians(band, listPseudos(band)), ...substitutes];
     refs.names.textContent = names.join(", ");
   }
+}
+
+function mountReset(refs, band, close) {
+  if (!countAccounts(band)) {
+    refs.resetPart.remove();
+    return;
+  }
+  refs.reset.addEventListener("click", async () => {
+    const question = band.sh
+      ? "Remettre les comptes à zéro, pour tous les membres du groupe ?"
+      : "Remettre les comptes de ce groupe à zéro ?";
+    const notice = "Pour revenir en arrière : 🗑 Lignes retirées, en bas des comptes.";
+    if (!(await confirmAction(`${translate(question)}\n\n${translate(notice)}`))) return;
+    resetAccounts(band);
+    saveData();
+    close();
+    toast("🧹 Comptes remis à zéro", band.name);
+  });
 }
 
 function mountCurrency(select, band, onChange) {

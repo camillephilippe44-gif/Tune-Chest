@@ -205,3 +205,55 @@ test("un fichier de groupe donne un nouveau groupe, à mon pseudo", async () => 
   ]);
   assert.equal(file.band.fr[0].w, "Ana");
 });
+
+test("l'argent reçu d'un organisateur baisse le total du musicien", () => {
+  const refund = { id: "r", w: "B", k: expenses.REFUND, c: -4000 };
+  const band = createBand({ fr: [...createExpenses(), refund] });
+  assert.deepEqual(listDue(expenses.computeShares(band, NAMES)), [0, 10, 20, 0]);
+});
+
+test("un pack applique sa remise, sans compter ses articles deux fois", () => {
+  const products = [
+    { id: "a", t: "cd", p: 1500 },
+    { id: "b", t: "cd", p: 1500 },
+    { id: "s", t: "ts", p: 2000 },
+    { id: "duo", t: "pk", p: 2500, cd: 2 },
+    { id: "fan", t: "pk", p: 3000, cd: 1, ts: 1 },
+  ];
+  const quantities = { a: 3, b: 1, s: 1, duo: 1, fan: 1 };
+  // Un duo (25 €), un CD et t-shirt (30 €), et un CD seul (15 €).
+  assert.equal(treasury.computeListPrice(products, quantities), 7000);
+  assert.equal(treasury.countItems({ q: quantities }, products), 5);
+  assert.equal(treasury.hasStock(products[3]), false);
+});
+
+test("compléter un groupe n'ajoute pas deux fois la même ligne", async () => {
+  const { completeBand, readBandFile } = await import("../../src/js/features/band/band-file.js");
+  const received = readBandFile({ band: { name: "X", res: [{ id: "1", c: 100 }] } });
+  const band = createBand({ name: "Mon groupe", res: [{ id: "0", c: 50 }] });
+  assert.equal(completeBand(band, received), 1);
+  assert.equal(completeBand(band, received), 0);
+  assert.equal(band.name, "Mon groupe");
+  assert.equal(treasury.sumReserves(band), 150);
+});
+
+test("la remise à zéro garde les articles, et s'annule d'un geste", async () => {
+  const reset = await import(`${accounts}/reset.js`);
+  const band = createBand({
+    fr: [...createExpenses(), { id: "old", w: "A", c: 900, x: { by: "A", at: "2026-01-01" } }],
+    prd: [{ id: "p1", t: "cd", p: 1500 }],
+    stk: [{ id: "s1", p: "p1", q: 10 }],
+    vnt: [{ id: "v1", q: { p1: 4 }, m: { l: 6000 } }],
+    res: [{ id: "r1", c: 5000 }],
+  });
+  reset.resetAccounts(band);
+  assert.equal(reset.countAccounts(band), 0);
+  assert.equal(treasury.countStock(band, "p1"), 0);
+  assert.equal(treasury.sumReserves(band), 0);
+  assert.equal(band.prd[0].x, undefined);
+  const [last] = reset.listResets(band);
+  assert.equal(last.records.length, 7);
+  reset.cancelReset(last);
+  assert.equal(treasury.countStock(band, "p1"), 6);
+  assert.equal(expenses.listOpenExpenses(band).length, 4);
+});

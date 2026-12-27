@@ -100,6 +100,7 @@
       <div class="seg account-choice" data-ref="kind">
         <button data-choice="t">🚗 Trajet</button>
         <button data-choice="o">🧾 Autre frais</button>
+        <button data-choice="r">💶 Argent reçu</button>
       </div>
       <div class="row">
         <label class="mut">
@@ -150,10 +151,14 @@
       </div>
       <div data-ref="other">
         <label class="mut">
-          Montant (avec un − s’il a déjà été remboursé)
+          Montant
           <input class="agenda-field" placeholder="ex. 12,50" data-ref="amount" />
         </label>
         <div class="account-places" data-ref="types"></div>
+        <p class="mut band-small account-help" data-ref="refundHelp">
+          Frais remboursés par un organisateur ou une production : la somme est retirée du total de
+          ce musicien. S’ils sont plusieurs à en recevoir, ajoute une ligne pour chacun.
+        </p>
       </div>
       <label class="mut">
         Commentaire

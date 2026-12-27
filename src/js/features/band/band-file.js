@@ -1,6 +1,6 @@
 /**
- * Fichier d'un groupe : `{ app, v, me: nom sous lequel je suis noté, band }`. Il crée toujours un
- * nouveau groupe, gardé sur l'appareil tant qu'on n'y invite personne ; il ne remplace rien.
+ * Fichier d'un groupe : `{ app, v, me: nom sous lequel je suis noté, band }`. Il crée un groupe,
+ * ou complète les comptes d'un groupe existant ; il ne remplace rien.
  * Calcul pur, testé par tests/unit/band-accounts.test.mjs.
  */
 const FORMAT = "tune-chest-band";
@@ -27,4 +27,17 @@ export function readBandFile({ me, band: received }, pseudo) {
   rename(band.mus, "id");
   for (const { t: shares = [] } of band.frd) rename(shares, "n");
   return band;
+}
+
+/** Ajoute les lignes du fichier que le groupe n'a pas déjà. Rend leur nombre. */
+export function completeBand(band, received) {
+  let count = 0;
+  for (const name of LISTS) {
+    band[name] ??= [];
+    const known = new Set(band[name].map(({ id }) => id));
+    const added = received[name].filter(({ id }) => !known.has(id));
+    band[name].push(...added);
+    count += added.length;
+  }
+  return count;
 }

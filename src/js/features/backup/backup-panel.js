@@ -1,12 +1,12 @@
 /** Fenêtre Sauvegardes : enregistrer, restaurer, copies automatiques de l'appareil. */
 import { loadTemplates } from "../../shared/dom.js";
 import {
-  addBandFromFile,
   confirmAction,
   getSets,
   getTunes,
   notify,
   openAccount,
+  openBandFile,
   toast,
 } from "../../bridges/common.js";
 import { getLastBackupDate, parseBackup, restoreBackup, saveBackupFile } from "./backup-file.js";
@@ -44,7 +44,7 @@ export function openBackupPanel() {
   });
   refs.file.addEventListener("change", () => {
     const [file] = refs.file.files;
-    if (file) restoreFromFile(file);
+    if (file) restoreFromFile(file, close);
   });
 
   showState();
@@ -62,20 +62,13 @@ function describeState() {
   return `${counts} Dernière sauvegarde : ${day}${warning}`;
 }
 
-async function restoreFromFile(file) {
+async function restoreFromFile(file, close) {
   const { backup, bandFile, error } = parseBackup(await file.text());
   if (error) notify(error);
-  else if (bandFile) await addBand(bandFile);
-  else if (await confirmAction(describeReplacement(backup))) restoreBackup(backup);
-}
-
-/** Un groupe s'ajoute aux autres : rien n'est remplacé. */
-async function addBand(bandFile) {
-  const { name } = bandFile.band;
-  const question = `Ajouter le groupe « ${name} » ? Rien d’autre ne change dans l’appli.`;
-  if (!(await confirmAction(question))) return;
-  addBandFromFile(bandFile);
-  toast("👥 Groupe ajouté", name);
+  else if (bandFile) {
+    close();
+    openBandFile(bandFile);
+  } else if (await confirmAction(describeReplacement(backup))) restoreBackup(backup);
 }
 
 function describeReplacement({ profiles, S: saved }) {

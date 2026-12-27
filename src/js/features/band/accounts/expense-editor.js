@@ -11,6 +11,7 @@ import {
   listMusicians,
   listRecentPlaces,
   OTHER,
+  REFUND,
   TRIP,
 } from "./expenses.js";
 import { mountRates, mountTypes } from "./expense-choices.js";
@@ -32,7 +33,7 @@ export function openExpenseEditor(band, expense, { eventId }, refresh) {
   fillEventChoice(refs.event, band, expense?.ev || eventId);
   refs.day.value = expense?.d || getCurrentDay();
   refs.comment.value = expense?.n || "";
-  refs.amount.value = expense?.k === OTHER ? toField(expense.c) : "";
+  refs.amount.value = isAmount(expense) ? toField(readAmount(expense)) : "";
 
   const getHome = () => findMusician(band, refs.who.value)?.dep;
   const trip = mountTrip(refs, {
@@ -75,7 +76,9 @@ export function openExpenseEditor(band, expense, { eventId }, refresh) {
 
   function showKind(chosen) {
     refs.trip.hidden = chosen !== TRIP;
-    refs.other.hidden = chosen !== OTHER;
+    refs.other.hidden = chosen === TRIP;
+    refs.types.hidden = chosen !== OTHER;
+    refs.refundHelp.hidden = chosen !== REFUND;
   }
 
   function showCost() {
@@ -94,11 +97,12 @@ export function openExpenseEditor(band, expense, { eventId }, refresh) {
     };
     if (!common.w) return "Choisis le musicien.";
     if (!common.d) return "Choisis la date.";
-    if (common.k === OTHER) {
+    if (common.k !== TRIP) {
       const amount = parseAmount(refs.amount.value);
       if (!amount) return "Écris le montant.";
       const noTrip = { fm: null, to: null, rt: null, km: null, r: null };
-      return { ...common, ...noTrip, c: amount };
+      const cost = common.k === REFUND ? -Math.abs(amount) : amount;
+      return { ...common, ...noTrip, c: cost };
     }
     const { from, to, isReturn, km } = trip.getValues();
     if (!(km > 0)) return "Écris les kilomètres.";
@@ -107,6 +111,10 @@ export function openExpenseEditor(band, expense, { eventId }, refresh) {
     return { ...common, fm: from, to, rt: isReturn ? 1 : null, km, r: centsPerKm, c: cost };
   }
 }
+
+const isAmount = (expense) => Boolean(expense) && expense.k !== TRIP;
+/** Une somme reçue s'écrit sans signe. */
+const readAmount = ({ k: kind, c: amount }) => (kind === REFUND ? -amount : amount);
 
 /** Retient le départ habituel d'un musicien. */
 function saveHome(band, name, place) {

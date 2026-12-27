@@ -198,6 +198,34 @@
   </span>
 </template>
 
+<!-- Comptes reçus dans un fichier -->
+<template id="band-file">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">📥 Ajouter des comptes</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p>
+        <span>Fichier :</span>
+        &#32;
+        <b translate="no" data-ref="name"></b>
+      </p>
+      <label class="mut">
+        Les ranger dans
+        <select class="agenda-field" data-ref="target">
+          <option value="">＋ Un nouveau groupe</option>
+        </select>
+      </label>
+      <p class="mut band-small band-dialog-help" data-ref="sharedNotice">
+        Ce groupe est partagé : tous ses membres verront ces comptes.
+      </p>
+      <p class="mut band-small band-dialog-help">Rien n’est remplacé ni supprimé.</p>
+      <div class="row"><button class="p" data-ref="confirm">Ajouter</button></div>
+    </div>
+  </div>
+</template>
+
 <!-- Corbeille du groupe -->
 <template id="bin-dialog">
   <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">

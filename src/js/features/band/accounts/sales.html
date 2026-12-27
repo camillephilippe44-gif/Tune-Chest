@@ -52,11 +52,21 @@
           <input class="agenda-field" inputmode="decimal" placeholder="ex. 15" data-ref="price" />
         </label>
       </div>
+      <div class="row" data-ref="packFields">
+        <label class="mut">
+          CD dans le pack
+          <input class="agenda-field" type="number" inputmode="numeric" data-ref="cdCount" />
+        </label>
+        <label class="mut">
+          T-shirts dans le pack
+          <input class="agenda-field" type="number" inputmode="numeric" data-ref="shirtCount" />
+        </label>
+      </div>
       <label class="mut" data-ref="stockField">
         Stock compté aujourd’hui
         <input class="agenda-field" type="number" inputmode="numeric" data-ref="stock" />
       </label>
-      <p class="mut band-small account-help">
+      <p class="mut band-small account-help" data-ref="stockHelp">
         Chaque vente s’en déduit toute seule. Après une nouvelle commande, écris le nouveau total.
       </p>
       <div class="row">
@@ -98,6 +108,9 @@
       </div>
       <p class="mut account-title">Articles partis, vendus ou donnés</p>
       <div data-ref="products"></div>
+      <p class="mut band-small account-help" data-ref="packHelp">
+        Pour un pack, compte aussi ses CD et ses t-shirts : le pack applique seulement la remise.
+      </p>
       <p class="mut band-small account-help">
         <span>Au prix de vente :</span>
         &#32;

@@ -4,7 +4,15 @@ import { createLine, formatRecordDay } from "./parts.js";
 import { openProductEditor } from "./product-editor.js";
 import { listActive, sortByDay } from "./records.js";
 import { openSaleEditor } from "./sale-editor.js";
-import { countItems, countSold, countStock, hasStock, PRODUCT_TYPES, sumSale } from "./treasury.js";
+import {
+  countItems,
+  countSold,
+  countStock,
+  hasStock,
+  isPack,
+  PRODUCT_TYPES,
+  sumSale,
+} from "./treasury.js";
 import { addUp } from "./money.js";
 import { createMessage, render } from "../templates.js";
 
@@ -30,7 +38,9 @@ export function createSales(band, refresh) {
   );
   refs.sales.append(
     ...(sales.length
-      ? sales.map((sale) => createSaleLine(sale, () => openSaleEditor(band, sale, {}, refresh)))
+      ? sales.map((sale) =>
+          createSaleLine(band, sale, () => openSaleEditor(band, sale, {}, refresh)),
+        )
       : [createMessage(NO_SALE)]),
   );
   refs.total.textContent = formatAmount(addUp(sales.map(sumSale)));
@@ -47,15 +57,15 @@ function createProduct(band, product, refresh) {
     const stock = countStock(band, product.id);
     refs.stock.textContent = stock;
     refs.stock.classList.toggle("is-low", stock <= LOW_STOCK);
-  } else refs.stock.textContent = "∞";
+  } else refs.stock.textContent = isPack(product) ? "" : "∞";
   refs.line.addEventListener("click", () => openProductEditor(band, product, refresh));
   return content;
 }
 
-export const createSaleLine = (sale, onOpen) =>
+export const createSaleLine = (band, sale, onOpen) =>
   createLine({
     title: `💿 ${sale.n || "Vente"}`,
-    details: [formatRecordDay(sale), `${countItems(sale)} articles partis`],
+    details: [formatRecordDay(sale), `${countItems(sale, band.prd)} articles partis`],
     amount: sumSale(sale),
     onOpen,
   });

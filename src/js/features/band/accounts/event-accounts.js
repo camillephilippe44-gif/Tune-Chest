@@ -36,7 +36,7 @@ export function openEventAccounts(band, event, refresh) {
         createEntryLine(entry, () => openEntryEditor(band, entry, {}, draw)),
       ),
       ...ofEvent(band.vnt).map((sale) =>
-        createSaleLine(sale, () => openSaleEditor(band, sale, {}, draw)),
+        createSaleLine(band, sale, () => openSaleEditor(band, sale, {}, draw)),
       ),
       ...ofEvent(band.fr).map((expense) =>
         createExpenseLine(expense, () => openExpenseEditor(band, expense, {}, draw)),

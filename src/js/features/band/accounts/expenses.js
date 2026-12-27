@@ -1,7 +1,7 @@
 /**
  * Frais des musiciens et leur répartition. Calcul pur, testé par tests/unit/band-accounts.test.mjs.
  *
- * `band.fr` : `{ id, w: qui, d: jour, k: t (trajet) | o (autre), c: centimes, n: commentaire, ev,
+ * `band.fr` : `{ id, w: qui, d: jour, k: t (trajet) | o (autre) | r (reçu), c: centimes, n: commentaire, ev,
  * rp }` ; un trajet a aussi `fm` et `to` (`{ n: nom, c: [longitude, latitude] }`), `rt` (1 =
  * aller-retour), `km` (en tout) et `r` (centimes du kilomètre). `rp` : répartition qui l'a soldé.
  * `band.frd` : répartitions `{ id, d, at, by, t: [{ n: qui, c: total, due }], res: réserve }`.
@@ -13,6 +13,8 @@ import { listActive, sortByDay } from "./records.js";
 
 export const TRIP = "t";
 export const OTHER = "o";
+/** Argent reçu d'un organisateur : une somme négative, qui baisse le total du musicien. */
+export const REFUND = "r";
 
 /** `rate` : centimes du kilomètre, d'après les réglages du groupe (settings/settings.js). */
 export const computeTripCost = (km, rate) => Math.round(km * rate);
