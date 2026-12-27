@@ -178,3 +178,30 @@ test("deux membres qui changent les tarifs en même temps ne créent pas de doub
     ],
   );
 });
+
+test("un fichier de groupe donne un nouveau groupe, à mon pseudo", async () => {
+  const { isBandFile, readBandFile } = await import("../../src/js/features/band/band-file.js");
+  const file = {
+    app: "tune-chest-band",
+    me: "Ana",
+    band: {
+      name: " Essai ",
+      sh: { id: "autre" },
+      fr: [
+        { id: "1", w: "Ana", c: 500 },
+        { id: "2", w: "Bob", c: 300 },
+      ],
+      mus: [{ id: "Ana" }, { id: "Bob" }],
+    },
+  };
+  assert.ok(isBandFile(file));
+  assert.ok(!isBandFile({ app: "tune-chest-full", S: { tunes: [] } }));
+  const band = readBandFile(file, "ana35");
+  assert.equal(band.name, "Essai");
+  assert.equal(band.sh, undefined);
+  assert.deepEqual(expenses.computeShares(band, ["ana35", "Bob"]), [
+    { n: "ana35", c: 500, due: 200 },
+    { n: "Bob", c: 300, due: 0 },
+  ]);
+  assert.equal(file.band.fr[0].w, "Ana");
+});

@@ -1,6 +1,7 @@
 /** Fenêtre Sauvegardes : enregistrer, restaurer, copies automatiques de l'appareil. */
 import { loadTemplates } from "../../shared/dom.js";
 import {
+  addBandFromFile,
   confirmAction,
   getSets,
   getTunes,
@@ -62,9 +63,19 @@ function describeState() {
 }
 
 async function restoreFromFile(file) {
-  const { backup, error } = parseBackup(await file.text());
+  const { backup, bandFile, error } = parseBackup(await file.text());
   if (error) notify(error);
+  else if (bandFile) await addBand(bandFile);
   else if (await confirmAction(describeReplacement(backup))) restoreBackup(backup);
+}
+
+/** Un groupe s'ajoute aux autres : rien n'est remplacé. */
+async function addBand(bandFile) {
+  const { name } = bandFile.band;
+  const question = `Ajouter le groupe « ${name} » ? Rien d’autre ne change dans l’appli.`;
+  if (!(await confirmAction(question))) return;
+  addBandFromFile(bandFile);
+  toast("👥 Groupe ajouté", name);
 }
 
 function describeReplacement({ profiles, S: saved }) {

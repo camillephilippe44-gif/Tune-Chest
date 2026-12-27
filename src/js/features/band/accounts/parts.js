@@ -20,7 +20,14 @@ export function createLine({ title, details = [], amount, onOpen }) {
   return content;
 }
 
-export const formatRecordDay = ({ d: day }) => (day ? formatShortDay(day) : "");
+/** L'année est écrite dès que ce n'est plus celle en cours. */
+export function formatRecordDay({ d: day }) {
+  if (!day) return "";
+  const year = day.slice(0, 4);
+  return year === getCurrentDay().slice(0, 4)
+    ? formatShortDay(day)
+    : `${formatShortDay(day)} ${year}`;
+}
 
 export function describeEvent(event) {
   const name = event.ti || event.lieu || describeEventType(event).replace(/^\S+\s/, "");

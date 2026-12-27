@@ -1,6 +1,7 @@
 /** Fichier de sauvegarde complète : écriture, lecture, date de la dernière sauvegarde. */
 import {
   buildFullBackup,
+  isBandFile,
   readStored,
   restoreFullBackup,
   writeStored,
@@ -22,7 +23,10 @@ export async function saveBackupFile() {
 /** Date de la dernière sauvegarde faite depuis cet appareil ; 0 s'il n'y en a pas. */
 export const getLastBackupDate = () => Number(readStored(STORAGE_NAME)) || 0;
 
-/** Lit un fichier. Rend `{ backup }`, ou `{ error }` avec un message à afficher. */
+/**
+ * Lit un fichier. Rend `{ backup }`, `{ bandFile }` pour un groupe seul, ou `{ error }` avec un
+ * message à afficher.
+ */
 export function parseBackup(text) {
   let backup;
   try {
@@ -30,6 +34,7 @@ export function parseBackup(text) {
   } catch {
     return { error: "Fichier illisible." };
   }
+  if (isBandFile(backup)) return { bandFile: backup };
   if (backup?.app !== FORMAT || !Array.isArray(backup.S?.tunes)) {
     return { error: "Ce n’est pas une sauvegarde complète de ReelMate." };
   }

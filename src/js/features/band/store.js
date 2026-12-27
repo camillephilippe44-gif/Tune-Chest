@@ -60,6 +60,15 @@ export function createBand(name) {
   saveData();
 }
 
+/** Ajoute un groupe lu dans un fichier, et l'affiche. */
+export function addBand(band) {
+  const bands = getBands();
+  normalizeBand(band);
+  bands.push(band);
+  updateView({ c: bands.length - 1, v: "m" });
+  saveData();
+}
+
 export function deleteBand(band) {
   getData().bands = getBands().filter((other) => other !== band);
   updateView({ c: 0 });

@@ -167,6 +167,10 @@ export const getSpace = () => app.activeSpace;
 /** Nom d'un onglet avec son symbole, ou rien s'il n'existe pas. */
 export const findTabName = (id) => app.navigation.findTabName(id);
 
+/** Fichier d'un groupe seul : le reconnaître, puis l'ajouter aux groupes. */
+export const isBandFile = (file) => app.isBandFile(file);
+export const addBandFromFile = (file) => app.addBandFromFile(file);
+
 /** Boîte à retours : signaler un bug, proposer une idée. */
 export const openPrivacy = () => app.openPrivacy();
 export const openFeedback = () => app.openFeedbackForm();

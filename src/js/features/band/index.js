@@ -1,5 +1,7 @@
 /** Espace 👥 Groupe : agenda, tâches, répertoire, setlists et comptes, partagés entre les membres. */
 import { provide } from "../../bridges/registry.js";
+import { getMyPseudo } from "../../bridges/sharing.js";
+import { isBandFile, readBandFile } from "./band-file.js";
 import { moveToBin } from "./bin.js";
 import { knownMembers, loadMembers } from "./members.js";
 import { describeSetItems, findBandSet, getSetName, getSetRhythm } from "./repertoire/sets.js";
@@ -7,7 +9,7 @@ import { showBand } from "./screen.js";
 import { addToPhoneCalendar } from "./agenda/phone-calendar.js";
 import { updateSubstituteCopies } from "./substitutes/update-copies.js";
 import { openStoreDialog } from "./setlists/store-setlist.js";
-import { findBandItem, getBands, isBandTab, updateView, view } from "./store.js";
+import { addBand, findBandItem, getBands, isBandTab, updateView, view } from "./store.js";
 
 provide({
   // Appelée par js/bridges/screens.js : onglets « bda », « bdt », « bdr », « bds » et « bdm ».
@@ -31,4 +33,7 @@ provide({
   moveToBandTrash: moveToBin,
   /** Range une setlist personnelle dans un groupe. */
   storeSetlistInBand: openStoreDialog,
+  // Fichier d'un groupe, choisi dans ⚙️ → Sauvegardes
+  isBandFile,
+  addBandFromFile: (file) => addBand(readBandFile(file, getMyPseudo())),
 });
