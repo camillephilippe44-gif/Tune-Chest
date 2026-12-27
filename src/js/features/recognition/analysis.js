@@ -1,31 +1,37 @@
-/** Analyse d'un enregistrement : ses notes, sa tonalité, et les morceaux qui lui ressemblent. */
+/** Analyse d'un enregistrement : ses notes, ou les morceaux qui lui ressemblent. */
 import { keepMelody } from "../../shared/audio/band-filter.js";
-import { findMelodicWindow } from "../../shared/audio/melodic-window.js";
 import { ANALYSIS_RATE } from "./audio/decode.js";
-import { estimateKeys } from "./audio/key-estimate.js";
 import { findNotes } from "./audio/note-segments.js";
 import { trackPitch } from "./audio/pitch-track.js";
 import { hasSeveralPlayers } from "./audio/several-players.js";
-import { findMelody } from "./melody/search.js";
 import { findTunes } from "./session/find.js";
 import { prepareBase } from "./session/tune-base.js";
 import { getPoolSignature, loadTunePool } from "./tune-pool.js";
 import { writeAbc } from "./transcription/abc.js";
 
 const LONGEST_SECONDS = 60;
-const PITCH_SHARE = 0.3;
-export const FEWEST_NOTES = 6;
+/** Le morceau entier, avec ses reprises. */
+export const LONGEST_TUNE_SECONDS = 180;
 /** Notes demandées pour transcrire un passage d'un enregistrement du dictaphone. */
 const FEWEST_NOTES_IN_PASSAGE = 12;
 
 /**
  * `samples` à 16 000 Hz ; `onProgress(part, message)`.
- * Rend `{ notes, keys, results, poolSize, isByMelody }`.
+ * Rend `{ results, poolSize }`, ou `{ notes }` pour écrire une partition.
  */
 export function analyze(samples, options, onProgress) {
-  const start = samples.subarray(0, LONGEST_SECONDS * ANALYSIS_RATE);
-  if (options.isTranscribing) return analyzeMelody(start, options, onProgress);
-  return analyzeSound(start, options, onProgress);
+  const { isTranscribing } = options;
+  const longest = isTranscribing ? LONGEST_TUNE_SECONDS : LONGEST_SECONDS;
+  const start = samples.subarray(0, longest * ANALYSIS_RATE);
+  return isTranscribing
+    ? listenToTune(start, onProgress)
+    : analyzeSound(start, options, onProgress);
+}
+
+async function listenToTune(samples, onProgress) {
+  const onListened = (part) => onProgress(part, "Analyse des notes…");
+  const { notes } = await listenToNotes(samples, onListened);
+  return { notes };
 }
 
 /**
@@ -43,7 +49,7 @@ async function listenToNotes(samples, onProgress) {
 /** Cherche le morceau dans le son entier : marche aussi à plusieurs. */
 async function analyzeSound(samples, { rhythm, key }, onProgress) {
   onProgress(0, "Analyse des notes…");
-  const { notes, isSession } = await listenToNotes(samples);
+  const { isSession } = await listenToNotes(samples);
   const pool = await loadTunePool();
   const results = await findTunesInPool(
     samples,
@@ -52,32 +58,7 @@ async function analyzeSound(samples, { rhythm, key }, onProgress) {
     { rhythm, key, isSlow: !isSession },
     onProgress,
   );
-  return {
-    notes,
-    keys: estimateKeys(notes),
-    results,
-    poolSize: pool.length,
-    isByMelody: false,
-  };
-}
-
-/** Écrit d'abord les notes, puis cherche un morceau qui leur ressemble. */
-async function analyzeMelody(samples, { rhythm, key }, onProgress) {
-  const { notes, isSession } = await listenToNotes(samples, (part) =>
-    onProgress(part * PITCH_SHARE, "Analyse des notes…"),
-  );
-  if (notes.length < FEWEST_NOTES) return { notes, keys: [], results: [], isByMelody: true };
-
-  const keys = estimateKeys(notes);
-  const pool = await loadTunePool();
-  const message = `Comparaison avec ${pool.length} morceaux…`;
-  const results = await findMelody(
-    notes.map((note) => note.p),
-    pool,
-    { rhythm, key, keys, from: isSession ? findMelodicWindow(notes) : 0 },
-    (part) => onProgress(PITCH_SHARE + part * (1 - PITCH_SHARE), message),
-  );
-  return { notes, keys, results, poolSize: pool.length, isByMelody: true };
+  return { results, poolSize: pool.length };
 }
 
 /** Rend `[{ t: morceau, pct, shift }]`, du plus au moins ressemblant. */

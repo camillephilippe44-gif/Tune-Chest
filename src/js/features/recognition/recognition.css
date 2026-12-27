@@ -1,16 +1,17 @@
 /* Écran Reconnaître (🎙) */
 
 .recognition-transcribing {
-  display: flex;
-  gap: 8px;
-  align-items: center;
   border: 2px solid var(--ac);
 }
-.recognition-transcribing > div {
-  flex: 1 1 auto;
-  font-size: var(--fs-l, 15px);
+.recognition-transcribing ol {
+  margin: 6px 0 0;
+  padding-left: 20px;
 }
-.recognition-transcribing > button {
+.recognition-bars {
+  align-items: center;
+  justify-content: center;
+}
+.recognition-bars button {
   flex: none;
 }
 

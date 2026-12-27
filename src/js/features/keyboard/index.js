@@ -15,6 +15,7 @@ import { readTuneListKey } from "./tune-list.js";
 
 const SEARCH_FIELDS = ["search", "text"];
 const WITH_OWN_SHORTCUTS = ".score-editor, .grid-editor, #svmod, .training-window";
+const OPEN_MENU = ".navo #nav";
 const CLOSE_BUTTONS = '[aria-label="Fermer"], .xb';
 
 // Sur `window` : les écrans, qui écoutent `document`, répondent d'abord.
@@ -42,7 +43,8 @@ function closeWhatIsOpen(event) {
     menu.hidden = true;
     return;
   }
-  const button = findTopWindow()?.querySelector(CLOSE_BUTTONS);
+  const openWindow = findTopWindow() || document.querySelector(OPEN_MENU);
+  const button = openWindow?.querySelector(CLOSE_BUTTONS);
   if (!button) return;
   button.click();
   event.preventDefault();

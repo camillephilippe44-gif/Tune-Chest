@@ -14,7 +14,6 @@ import {
   toast,
 } from "../../../bridges/common.js";
 import { saveSongScore } from "../../../bridges/scores.js";
-import { stopTranscription } from "../../../bridges/search.js";
 import { parseTune, recomputeStats } from "../../../bridges/tune.js";
 import { readChangedFields } from "../../../shared/music/abc-fields.js";
 import { correctScore } from "../../../shared/music/corrections.js";
@@ -98,7 +97,6 @@ function resumeNewTune({ title = NO_TITLE, abc, k: kind }) {
     getTunes().push(tune);
     saveData();
     refreshNavigation();
-    stopTranscription();
     notify(`📝 « ${tune.title} » est enregistré en brouillon.`);
     toast("📝 Brouillon enregistré", `${tune.title} · Mes morceaux → Brouillons`);
   };

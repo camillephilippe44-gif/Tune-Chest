@@ -10,7 +10,7 @@ import { createStopRule } from "../../src/js/features/recognition/recording/stop
 import { findTunes } from "../../src/js/features/recognition/session/find.js";
 import { prepareBase } from "../../src/js/features/recognition/session/tune-base.js";
 import { describeShift } from "../../src/js/features/recognition/shift.js";
-import { writeAbc } from "../../src/js/features/recognition/transcription/abc.js";
+import { transcribe, writeAbc } from "../../src/js/features/recognition/transcription/abc.js";
 import { readMelody } from "../../src/js/shared/music/abc-melody.js";
 import { countFifths, parseKey, readSignature } from "../../src/js/shared/music/keys.js";
 
@@ -108,14 +108,55 @@ test("tonalité probable", () => {
   assert.equal(describeKey(best), "D majeur");
 });
 
-test("partition écrite : mesures, liaisons, altérations hors de la gamme", () => {
+test("partition écrite : mesures, altérations hors de la gamme, dernière note tenue", () => {
   const notes = [62, 64, 66, 67, 69, 71, 73, 74, 76, 65].map((p, index) => ({
     p,
     t: index * 0.2,
     d: 0.2,
   }));
   const abc = writeAbc(notes, { rhythm: "reel", key: { note: 2, mode: "maj" } });
-  assert.equal(abc.split("\n").slice(5).join("\n"), "K:Dmaj\nDEFG ABcd | e=F |]");
+  assert.equal(abc.split("\n").slice(5).join("\n"), "K:Dmaj\n| DEFG ABcd | e =F7 |]");
+});
+
+const JIG = "B2G AGE|GED G2d|edB dgb|age dBA|B2G AGE|GED G2d|edB dBA|BGG G3|";
+/** Notes telles que le micro les entend : tempo qui ralentit, durées un peu irrégulières. */
+function hear(music, { seed = 3, meter = "6/8" } = {}) {
+  const random = createRandom(seed);
+  const { pitches, durations } = readMelody(`X:1\nM:${meter}\nL:1/8\nK:Gmaj\n${music}`);
+  let time = 0;
+  return pitches.map((p, index) => {
+    const d = durations[index] * (0.2 + index * 0.0003) * (0.95 + 0.1 * random());
+    const note = { p, t: time, d: d * 0.9 };
+    time += d;
+    return note;
+  });
+}
+const G_MAJOR = { note: 7, mode: "maj" };
+const getMusicLines = (abc) => abc.split("\n").slice(6).join(" ");
+
+test("partition écrite : une partie jouée deux fois s'écrit avec une reprise", () => {
+  const abc = writeAbc(hear(JIG + JIG), { rhythm: "jig", key: G_MAJOR });
+  assert.equal(
+    getMusicLines(abc),
+    "|: B2G AGE | GED G2d | edB dgb | age dBA | B2G AGE | GED G2d | edB dBA | BGG G3 :|",
+  );
+});
+
+test("partition écrite : une petite note d'ornement ne s'écrit pas", () => {
+  const notes = hear(JIG);
+  const [first] = notes;
+  notes.unshift({ p: first.p + 3, t: first.t, d: 0.04 });
+  first.t += 0.045;
+  const abc = writeAbc(notes, { rhythm: "jig", key: G_MAJOR });
+  assert.match(getMusicLines(abc), /^\| B2G AGE \| GED/);
+});
+
+test("partition écrite : barres décalées à la main, rythme deviné", () => {
+  const notes = hear(JIG);
+  const guessed = transcribe(notes);
+  assert.deepEqual([guessed.rhythm, guessed.firstPosition], ["jig", 0]);
+  const moved = transcribe(notes, { rhythm: "jig", key: G_MAJOR, firstPosition: 4 });
+  assert.match(getMusicLines(moved.abc), /^BG\| AGE GED/);
 });
 
 test("recherche par la mélodie : le bon morceau, même joué plus haut", async () => {

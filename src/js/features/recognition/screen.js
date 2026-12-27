@@ -1,8 +1,12 @@
-/** Écran Reconnaître : on joue ou on importe un son, l'appli cherche le morceau. */
+/**
+ * Écrans « Reconnaître » (on joue, l'appli cherche le morceau) et « Écrire une partition » (on joue,
+ * l'appli écrit) : le même enregistreur.
+ */
 import { addOptions, selectValue, updateCssVariables } from "../../shared/dom.js";
 import { describeMicrophoneError, idleMicrophone } from "../../bridges/audio.js";
 import { listBlankRhythms } from "../../bridges/search.js";
 import { showScreen, stopPlayback } from "../../bridges/common.js";
+import { LONGEST_TUNE_SECONDS } from "./analysis.js";
 import { processFile, processRecording } from "./process.js";
 import {
   cancelRecording,
@@ -12,8 +16,9 @@ import {
   stopRecording,
 } from "./recording/recorder.js";
 import { createResults } from "./results.js";
-import { hasCountdown, recognition, setCountdown, stopTranscription } from "./state.js";
+import { hasCountdown, recognition, setCountdown, setTranscribing, UNKNOWN } from "./state.js";
 import { render } from "./templates.js";
+import { createTranscription } from "./transcription/card.js";
 import { mountVideoLink } from "./video/video-link.js";
 
 const RECORD = "⏺ Enregistrer";
@@ -25,6 +30,9 @@ const KEYS = [
   ...["E dor", "A dor", "D dor", "G dor"],
   ...["A mix", "D mix", "G mix"],
 ];
+const PLAY_A_LITTLE =
+  "Enregistrement… joue au moins 10 secondes (arrêt auto après 3 s de silence).";
+const PLAY_ALL = "Enregistrement… joue tout le morceau (arrêt auto après 3 s de silence).";
 const LEVEL_SCALE = 6;
 /** Volume en dessous duquel le micro n'a pas entendu la vidéo. */
 const LOWEST_VIDEO_LEVEL = 0.004;
@@ -35,18 +43,21 @@ const VIDEO_NOT_HEARD =
 /** Éléments de l'écran affiché : un enregistrement en cours continue si on change d'onglet. */
 let refs = null;
 
-export function showRecognitionScreen() {
+export const showRecognitionScreen = () => showRecorder(false);
+export const showTranscriptionScreen = () => showRecorder(true);
+
+function showRecorder(isTranscribing) {
+  if (setTranscribing(isTranscribing)) cancelRecording();
   const { content, refs: newRefs } = render("screen");
   refs = newRefs;
-  if (!recognition.isTranscribing) refs.transcribing.remove();
-  refs.leaveTranscription.addEventListener("click", () => {
-    stopTranscription();
-    showRecognitionScreen();
-  });
+  const useless = isTranscribing ? [refs.advice, refs.videoAdvice] : [refs.transcribing];
+  for (const element of useless) element.remove();
   fillChoices();
   fillRecorder();
-  const { link, linkMessage: message, video: player } = refs;
-  mountVideoLink({ link, message, player }, recordVideo);
+  if (!isTranscribing) {
+    const { link, linkMessage: message, video: player } = refs;
+    mountVideoLink({ link, message, player }, recordVideo);
+  }
   showScreen(content);
   if (recognition.analysis) showResults();
 }
@@ -56,16 +67,40 @@ function fillChoices() {
   countdown.checked = hasCountdown();
   countdown.addEventListener("change", () => setCountdown(countdown.checked));
   const toOption = (value) => ({ value, label: value });
+  if (recognition.isTranscribing) askForChoices();
   addOptions(rhythm, listBlankRhythms().map(toOption));
   addOptions(key, KEYS.map(toOption));
   selectValue(rhythm, recognition.rhythm);
   selectValue(key, recognition.key);
   rhythm.addEventListener("change", () => {
     recognition.rhythm = rhythm.value;
+    writeAgain();
   });
   key.addEventListener("change", () => {
     recognition.key = key.value;
+    writeAgain();
   });
+}
+
+/** Pour une partition, on demande le rythme et la tonalité avant d'écouter. */
+function askForChoices() {
+  const { rhythm, key } = refs;
+  rhythm.options[0].textContent = "Rythme ?";
+  key.options[0].textContent = "Tonalité ?";
+  for (const select of [rhythm, key]) {
+    addOptions(select, [{ value: UNKNOWN, label: "Je ne sais pas" }]);
+  }
+}
+function hasChoices() {
+  const { isTranscribing, rhythm, key } = recognition;
+  if (!isTranscribing || (rhythm && key)) return true;
+  say("Choisis d’abord le rythme et la tonalité, ou « Je ne sais pas ».");
+  (rhythm ? refs.key : refs.rhythm).focus();
+  return false;
+}
+/** Le rythme ou la tonalité a changé : les mêmes notes s'écrivent autrement. */
+function writeAgain() {
+  if (recognition.isTranscribing && recognition.analysis) showResults();
 }
 
 function fillRecorder() {
@@ -73,12 +108,15 @@ function fillRecorder() {
   refs.record.addEventListener("click", () => {
     if (isPreparing()) cancelRecording();
     else if (isRecording()) stopRecording();
-    else if (!recognition.isBusy) startRecording();
+    else if (!recognition.isBusy && hasChoices()) startRecording();
   });
   refs.cancel.addEventListener("click", cancelRecording);
   refs.file.addEventListener("change", async () => {
     const [file] = refs.file.files;
-    if (!file) return;
+    if (!file || !hasChoices()) {
+      refs.file.value = "";
+      return;
+    }
     say("Lecture du fichier…");
     const bytes = await file.arrayBuffer();
     refs.file.value = "";
@@ -105,7 +143,8 @@ const display = {
 };
 
 function showResults() {
-  const { content, afterShown } = createResults(recognition.analysis);
+  const create = recognition.isTranscribing ? createTranscription : createResults;
+  const { content, afterShown } = create(recognition.analysis);
   refs.results.replaceChildren(content);
   afterShown();
 }
@@ -153,14 +192,17 @@ async function startRecording({
         onStart() {
           wasStarted = true;
           showButtons();
-          say("Enregistrement… joue au moins 10 secondes (arrêt auto après 3 s de silence).");
+          say(recognition.isTranscribing ? PLAY_ALL : PLAY_A_LITTLE);
         },
         onLevel(level, seconds) {
           showLevel(level, seconds);
           onLevel(level);
         },
       },
-      { hasCountdown: withCountdown },
+      {
+        hasCountdown: withCountdown,
+        longest: recognition.isTranscribing ? LONGEST_TUNE_SECONDS : undefined,
+      },
     );
   } catch (error) {
     showButtons();

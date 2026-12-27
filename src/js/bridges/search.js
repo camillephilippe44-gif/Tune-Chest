@@ -54,8 +54,8 @@ export const drawFoundTunes = (container, listRecords) =>
   app.databases.createTuneList(container, listRecords).draw();
 
 // Reconnaissance (js/features/recognition/)
-export const startTranscription = () => app.recognition.startTranscription();
-export const stopTranscription = () => app.recognition.stopTranscription();
+/** Écran « Écrire une partition » : on joue, l'appli écrit. */
+export const startTranscription = () => app.goToTab("wri");
 
 // Autres musiciens
 export const isConnected = () => Boolean(getOpenAccount() && navigator.onLine);

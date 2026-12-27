@@ -73,7 +73,7 @@ const TITLED_TABS = ["grid", "disco"];
 /** Titres différents du nom de l'onglet. */
 const TITLES = { sets: "📑 Mes suites", dic: "🔴 Dictaphone" };
 /** Écrans ouverts depuis un autre onglet, qui reste marqué. */
-const PARENT_TABS = { ses: "agd", off: "agd" };
+const PARENT_TABS = { ses: "agd", off: "agd", wri: "add" };
 
 const has = (tabs, id) => tabs.some(([tabId]) => tabId === id);
 const isInSpace = (space, id) => space === "s" || !SESSION_TABS.includes(id);
@@ -121,7 +121,7 @@ export function findSubTabs(id, space) {
   if (has(LEARNING, id)) return "learn";
   if (has(TOOLS, id)) return id === "dic" && space === "s" ? null : "tools";
   if (has(COMMUNITY, getMarkedTab(id))) return "comm";
-  return has(ADD, id) ? "add" : null;
+  return has(ADD, getMarkedTab(id)) ? "add" : null;
 }
 export const getMarkedTab = (id) => PARENT_TABS[id] || id;
 

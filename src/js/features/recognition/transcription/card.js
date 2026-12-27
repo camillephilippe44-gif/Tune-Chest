@@ -1,4 +1,4 @@
-/** Carte « Créer la partition » : écrit les notes entendues, à corriger dans l'éditeur. */
+/** Partition écrite d'après les notes entendues, à corriger dans l'éditeur. */
 import { openVersionEditor } from "../../../bridges/recorder.js";
 import { parseAbc } from "../../../bridges/search.js";
 import {
@@ -8,45 +8,54 @@ import {
   notify,
   playTunes,
   refreshNavigation,
+  renderScore,
   saveData,
   toast,
 } from "../../../bridges/common.js";
 import { MODE_SHIFTS, parseKey } from "../../../shared/music/keys.js";
-import { recognition, stopTranscription } from "../state.js";
+import { recognition, UNKNOWN } from "../state.js";
 import { render } from "../templates.js";
-import { writeAbc } from "./abc.js";
+import { transcribe } from "./abc.js";
+import { getMeter } from "./meters.js";
 
 const MODES = ["maj", "min", "dor", "mix"];
-const SCROLL_DELAY_MS = 60;
+const FEWEST_NOTES = 6;
 
-/** Rend `{ content, open }` ; `open()` écrit la partition et la montre. */
-export function createTranscription(notes) {
+/** Rend `{ content, afterShown }` ; `afterShown()` dessine la partition, une fois à l'écran. */
+export function createTranscription({ notes }) {
+  if (notes.length < FEWEST_NOTES)
+    return { content: render("too-few-notes").content, afterShown() {} };
   const { content, refs } = render("transcription");
-  const { card } = refs;
-  const write = () => refs.score.replaceChildren(createScore(notes));
-  refs.create.addEventListener("click", write);
+  const isKnown = recognition.rhythm !== UNKNOWN;
+  let written = null;
+
+  const write = (firstPosition) => {
+    written = transcribe(notes, {
+      rhythm: isKnown ? recognition.rhythm : undefined,
+      key: readChosenKey(recognition.key),
+      firstPosition,
+    });
+    renderScore(refs.score, removeTitle(written.abc));
+  };
+  const moveBars = (step) => {
+    const { length } = getMeter(written.rhythm);
+    write((written.firstPosition - step + length) % length);
+  };
+  refs.summary.textContent = `${notes.length} notes entendues`;
+  refs.left.addEventListener("click", () => moveBars(-1));
+  refs.right.addEventListener("click", () => moveBars(1));
+  refs.play.addEventListener("click", () => playTunes([written.abc]));
+  refs.correct.addEventListener("click", () => correct(written.abc));
   return {
     content,
-    open() {
+    afterShown() {
       write();
-      setTimeout(
-        () => card.scrollIntoView({ block: "start", behavior: "smooth" }),
-        SCROLL_DELAY_MS,
-      );
+      refs.card.scrollIntoView({ block: "start", behavior: "smooth" });
     },
   };
 }
 
-function createScore(notes) {
-  const { content, refs } = render("transcribed-score");
-  refs.abc.value = writeAbc(notes, {
-    rhythm: recognition.rhythm || undefined,
-    key: readChosenKey(recognition.key),
-  });
-  refs.play.addEventListener("click", () => playTunes([refs.abc.value]));
-  refs.correct.addEventListener("click", () => correct(refs.abc.value));
-  return content;
-}
+const removeTitle = (abc) => abc.replace(/^T:.*\n/m, "");
 
 /** « E dor » → `{ note: 4, mode: "dor" }` ; rien si la tonalité est à deviner. */
 function readChosenKey(key) {
@@ -73,7 +82,6 @@ function saveDraft(title, abc) {
   getTunes().push(tune);
   saveData();
   refreshNavigation();
-  stopTranscription();
   notify(`📝 « ${tune.title} » est enregistré en brouillon.`);
   toast("📝 Brouillon enregistré", `${tune.title} · Mes morceaux → Brouillons`);
 }

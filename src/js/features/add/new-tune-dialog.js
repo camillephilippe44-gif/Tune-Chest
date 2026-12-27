@@ -14,7 +14,6 @@ import {
   listBlankRhythms,
   openNewScoreEditor,
   parseAbc,
-  stopTranscription,
 } from "../../bridges/search.js";
 import { render } from "./templates.js";
 
@@ -62,7 +61,6 @@ async function saveDraft(title, abc) {
   getTunes().push(tune);
   saveData();
   refreshNavigation();
-  stopTranscription();
   notify(`📝 « ${tune.title} » est enregistré en brouillon.`);
   toast("📝 Brouillon enregistré", `${tune.title} · Mes morceaux → Brouillons`);
 }

@@ -1,6 +1,6 @@
 /** Arrêt automatique de l'enregistrement : après un silence, ou quand il est assez long. */
 
-const LONGEST_SECONDS = 60;
+export const LONGEST_SECONDS = 60;
 const SHORTEST_SECONDS = 8;
 const SILENCE_SECONDS = 3.5;
 /** Son : au-dessus de ce volume, et d'une part du plus fort entendu récemment. */
@@ -10,14 +10,14 @@ const HEARD_LEVEL = 0.01;
 /** Le plus fort entendu s'oublie peu à peu. */
 const FADE = 0.999;
 
-/** Rend une fonction `shouldStop(level, seconds)` : volume et temps écoulé. */
-export function createStopRule() {
+/** Rend une fonction `shouldStop(level, seconds)` : volume et temps écoulé ; `longest` en secondes. */
+export function createStopRule(longest = LONGEST_SECONDS) {
   let loudest = 0;
   let lastSound = 0;
   return function shouldStop(level, seconds) {
     loudest = Math.max(loudest * FADE, level);
     if (level > Math.max(LOWEST_LEVEL, LOUDEST_SHARE * loudest)) lastSound = seconds;
     const isSilent = loudest > HEARD_LEVEL && seconds - lastSound > SILENCE_SECONDS;
-    return seconds >= LONGEST_SECONDS || (isSilent && seconds >= SHORTEST_SECONDS);
+    return seconds >= longest || (isSilent && seconds >= SHORTEST_SECONDS);
   };
 }

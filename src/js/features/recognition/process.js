@@ -39,7 +39,7 @@ async function recognize(recorded, from, display) {
     display.say("Enregistrement trop court (10 s minimum conseillées).");
     return;
   }
-  await proposeDownload(display);
+  if (!recognition.isTranscribing) await proposeDownload(display);
   const start = Math.floor(from * ANALYSIS_RATE);
   const end = from ? start + PASSAGE_SECONDS * ANALYSIS_RATE : recorded.length;
   const samples = recorded.subarray(start, end);
@@ -49,11 +49,14 @@ async function recognize(recorded, from, display) {
   }
   const { rhythm, key, isTranscribing } = recognition;
   const options = { rhythm, key, isTranscribing };
-  recognition.analysis = await analyze(samples, options, (part, message) => {
+  const analysis = await analyze(samples, options, (part, message) => {
     display.showProgress(part);
     if (message) display.say(message);
   });
   display.say("");
+  // On a pu passer à l'autre écran pendant l'analyse.
+  if (recognition.isTranscribing !== isTranscribing) return;
+  recognition.analysis = analysis;
   display.showResults();
 }
 

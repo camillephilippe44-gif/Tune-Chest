@@ -1,19 +1,14 @@
-/** Résultats de l'analyse : morceaux trouvés, puis partition écrite d'après les notes. */
+/** Morceaux trouvés d'après un enregistrement. */
 import { drawFoundTunes } from "../../bridges/search.js";
 import { findTune, getTunes } from "../../bridges/common.js";
-import { FEWEST_NOTES } from "./analysis.js";
-import { describeKey } from "./audio/key-estimate.js";
 import { describeShift } from "./shift.js";
-import { recognition } from "./state.js";
 import { render } from "./templates.js";
-import { createTranscription } from "./transcription/card.js";
 
 /** Ressemblance à partir de laquelle un morceau est reconnu, puis fiable. */
 const RECOGNIZED = 33;
 const RELIABLE = 50;
 const LOWEST_OTHER = 20;
 const MAX_FOUND = 5;
-const MAX_BY_MELODY = 10;
 
 const TRY_AGAIN =
   "Réessaie pendant 30 secondes du même morceau, à un tempo régulier, " +
@@ -21,34 +16,24 @@ const TRY_AGAIN =
 
 /** Rend `{ content, afterShown }` ; `afterShown()` finit le dessin, une fois à l'écran. */
 export function createResults(analysis) {
-  const { notes, isByMelody } = analysis;
-  const hasNotes = notes.length >= FEWEST_NOTES;
-  if (!hasNotes && isByMelody) {
-    return { content: render("too-few-notes").content, afterShown() {} };
-  }
   const { content, refs } = render("results");
   const results = selectResults(analysis);
-  refs.summary.textContent = isByMelody ? describeNotes(analysis) : describePool(analysis);
+  const { poolSize } = analysis;
+  refs.summary.textContent = poolSize ? `comparé à ${poolSize} morceaux` : "";
   const list = createList(refs.card, results, analysis);
-  const transcription = hasNotes ? createTranscription(notes) : null;
-  if (transcription) content.append(transcription.content);
-
   return {
     content,
     afterShown() {
       if (list) drawFoundTunes(list, () => results.map(toRecord));
-      if (recognition.isTranscribing) transcription?.open();
     },
   };
 }
 
-const isRecognized = ({ isByMelody, results: [first] }) => isByMelody || first?.pct >= RECOGNIZED;
+const isRecognized = ({ results: [first] }) => first?.pct >= RECOGNIZED;
 
 function selectResults(analysis) {
-  const { isByMelody, results } = analysis;
-  if (isByMelody) return results.slice(0, MAX_BY_MELODY);
   const isUnsure = !isRecognized(analysis);
-  return results
+  return analysis.results
     .slice(0, MAX_FOUND)
     .filter(({ pct }, index) => isUnsure || index === 0 || pct >= LOWEST_OTHER);
 }
@@ -63,7 +48,7 @@ function createList(card, results, analysis) {
   const wasRecognized = isRecognized(analysis);
   if (!wasRecognized) {
     add("not-found").advice.textContent = TRY_AGAIN;
-  } else if (!analysis.isByMelody && results[0].pct < RELIABLE) {
+  } else if (results[0].pct < RELIABLE) {
     add("not-sure");
   }
   if (!results.length) {
@@ -74,17 +59,6 @@ function createList(card, results, analysis) {
   const list = document.createElement("div");
   card.append(list);
   return list;
-}
-
-const describePool = ({ poolSize }) => (poolSize ? `comparé à ${poolSize} morceaux` : "");
-
-function describeNotes({ poolSize, notes, keys }) {
-  const end = notes[notes.length - 1];
-  const speed = (notes.length / (end.t + end.d - notes[0].t)).toFixed(1);
-  const [first, second] = keys.map(describeKey);
-  const compared = poolSize ? `${describePool({ poolSize })} · ` : "";
-  const key = `${first} (ou ${second})`;
-  return `${compared}${notes.length} notes · tonalité probable : ${key} · ${speed} notes/s`;
 }
 
 /** Morceau trouvé, présenté comme un résultat de l'onglet Ajouter. */

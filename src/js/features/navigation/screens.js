@@ -14,7 +14,7 @@ import { drawNavigation } from "./draw.js";
 import { state } from "./state.js";
 
 /** Écrans où l'on reprend une partition laissée en cours d'écriture. */
-const DRAFT_TABS = ["cat", "add", "rec"];
+const DRAFT_TABS = ["cat", "add", "rec", "wri"];
 
 export function showCurrentScreen() {
   countUse(`t:${state.tab}`);

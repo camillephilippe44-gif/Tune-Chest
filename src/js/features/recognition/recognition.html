@@ -2,18 +2,18 @@
 
 <template id="screen">
   <div class="card recognition-transcribing" data-ref="transcribing">
-    <div>
-      <b>✍ Créer la partition d’un morceau</b>
-      <br />
-      <span class="mut">
-        Joue le morceau (une voix, pas trop vite) : il sera transcrit en partition, à corriger puis
-        à garder en brouillon.
-      </span>
-    </div>
-    <button aria-label="Quitter ce mode" data-ref="leaveTranscription">✕</button>
+    <b>✍ Écrire une partition à partir d’un enregistrement</b>
+    <ol class="mut">
+      <li>Choisis le rythme et la tonalité : la partition sera bien plus juste.</li>
+      <li>
+        Joue tout le morceau, seul, simplement et bien régulier. Joue chaque partie deux fois :
+        l’appli compare les deux passages.
+      </li>
+      <li>Vérifie la partition, puis garde-la en brouillon.</li>
+    </ol>
   </div>
   <div class="card recognition-recorder">
-    <div class="mut recognition-advice">
+    <div class="mut recognition-advice" data-ref="advice">
       <p>Joue au moins 10 secondes : l’appli s’adapte toute seule.</p>
       <p>
         <b>🎻 Seul :</b>
@@ -26,7 +26,7 @@
         <span>plutôt 20 à 40 secondes, téléphone tourné vers les mélodistes.</span>
       </p>
     </div>
-    <details class="mut recognition-advice">
+    <details class="mut recognition-advice" data-ref="videoAdvice">
       <summary>🎬 Un morceau entendu dans une vidéo ?</summary>
       <p>
         <b>Facebook, Instagram, YouTube…</b>
@@ -134,19 +134,17 @@
 
 <template id="transcription">
   <div class="card" data-ref="card">
-    <b>✍ Pas trouvé ? Créer la partition</b>
-    <p class="mut">Transcrit l’enregistrement en ABC (à corriger ensuite dans l’éditeur).</p>
-    <div class="row">
-      <button class="p" data-ref="create">✍ Créer la partition</button>
+    <b>🎼 Partition</b>
+    <p class="mut" data-ref="summary"></p>
+    <div class="recognition-score notr" data-ref="score"></div>
+    <div class="row recognition-bars">
+      <button aria-label="Barres de mesure vers la gauche" data-ref="left">◀</button>
+      <span class="mut">Décaler les barres de mesure</span>
+      <button aria-label="Barres de mesure vers la droite" data-ref="right">▶</button>
     </div>
-    <div data-ref="score"></div>
-  </div>
-</template>
-
-<template id="transcribed-score">
-  <textarea class="recognition-abc" data-ref="abc"></textarea>
-  <div class="row recognition-buttons">
-    <button data-ref="play">▶ Écouter</button>
-    <button class="p" data-ref="correct">Corriger et créer</button>
+    <div class="row recognition-buttons">
+      <button data-ref="play">▶ Écouter</button>
+      <button class="p" data-ref="correct">Corriger et créer</button>
+    </div>
   </div>
 </template>

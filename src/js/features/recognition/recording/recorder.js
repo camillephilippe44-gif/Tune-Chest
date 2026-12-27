@@ -34,7 +34,7 @@ const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, mill
  * `listener` : `{ onReady(), onCount(nombre), onStart(), onLevel(volume, secondes) }`.
  * Rend les échantillons à 16 000 Hz, ou `null` si la personne annule. Échoue sans micro.
  */
-export async function record(listener, { hasCountdown }) {
+export async function record(listener, { hasCountdown, longest }) {
   state = PREPARING;
   try {
     await openMicrophone();
@@ -51,7 +51,7 @@ export async function record(listener, { hasCountdown }) {
   state = RECORDING;
   setTimeout(updateWakeLock, WAKE_LOCK_DELAY_MS);
   listener.onStart();
-  const samples = await capture(listener);
+  const samples = await capture(listener, longest);
   setTimeout(updateWakeLock, WAKE_LOCK_DELAY_MS);
   return samples;
 }
@@ -68,9 +68,9 @@ async function countDown({ onCount }) {
   await wait(START_DELAY_MS);
 }
 
-function capture({ onLevel }) {
+function capture({ onLevel }, longest) {
   const resample = createResampler(ANALYSIS_RATE);
-  const shouldStop = createStopRule();
+  const shouldStop = createStopRule(longest);
   const startedAt = Date.now();
   const blocks = [];
   let frame = 0;

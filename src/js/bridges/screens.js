@@ -20,6 +20,7 @@ const SCREENS = {
   add: () => app.showAddScreen(),
   newsong: () => app.showNewSongScreen(),
   rec: () => app.showRecognitionScreen(),
+  wri: () => app.showTranscriptionScreen(),
   inst: () => app.showInstallScreen(),
   help: () => app.showHelpScreen(),
   rnd: () => app.showRandomScreen(),
