@@ -127,6 +127,13 @@ test("trouve la plus grande taille, et le meilleur nombre de colonnes", () => {
   assert.equal(layout.columns, 2);
 });
 
+test("plein écran : une ligne n'est coupée que si le texte serait illisible", () => {
+  const measure = (wholeSize) => (columns, keepsLines) =>
+    keepsLines ? { size: wholeSize, cutLines: 0 } : { size: 20, cutLines: 0.1 };
+  assert.equal(chooseLayout(measure(12)).keepsLines, true);
+  assert.equal(chooseLayout(measure(5)).keepsLines, false);
+});
+
 test("un trait suit la taille du texte, et la gomme le retrouve", () => {
   const box = { left: 100, top: 50, width: 20 };
   const pen = { clientX: 110, clientY: 60, pointerType: "pen", pressure: 0.5 };

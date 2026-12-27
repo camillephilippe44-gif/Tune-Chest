@@ -1,5 +1,5 @@
 /** Chanson en plein écran : tout tient sans défiler, avec le texte le plus grand possible. */
-import { setCssVariables } from "../../../shared/dom.js";
+import { setCssVariables, updateCssVariables } from "../../../shared/dom.js";
 import { fitGrids } from "../../../bridges/songs.js";
 import { createLyrics } from "../lyrics-view.js";
 import { createSongGrid } from "../song-grid.js";
@@ -42,6 +42,7 @@ export function openFullScreen(container, song, part, onClose = () => {}) {
   function fit() {
     fitPage(screen, page);
     fitGrids(screen);
+    centerPage(page);
   }
 
   function fitLater() {
@@ -89,7 +90,20 @@ function fitPage(screen, page) {
     page.classList.add("keeps-lines");
     return { size, cutLines: lines.filter(isWiderThanBox).length / lines.length };
   });
-  page.classList.remove("keeps-lines");
+  page.classList.toggle("keeps-lines", layout.keepsLines);
   setLayout(layout.columns, layout.size);
   screen.classList.remove("is-measuring");
+}
+
+/** Place la chanson au milieu de la hauteur, quand elle ne la remplit pas. */
+function centerPage(page) {
+  updateCssVariables(page, { "--page-offset": "" });
+  const written = [...page.querySelectorAll(":not(:has(*), .lyrics-gap, .lyrics-traces)")]
+    .map((element) => element.getBoundingClientRect())
+    .filter(({ width, height }) => width && height);
+  if (!written.length) return;
+  const { top, bottom } = page.getBoundingClientRect();
+  const above = Math.min(...written.map((box) => box.top)) - top;
+  const below = bottom - Math.max(...written.map((box) => box.bottom));
+  updateCssVariables(page, { "--page-offset": `${(below - above) / 2}px` });
 }
