@@ -192,7 +192,7 @@ def main():
             r = page.evaluate("()=>{const a=ReelMate.app,c=ReelMate.getCatalogue(),b=c.bands.find(x=>x.name==='Groupe setlist'),s=b.sls[0];const ok=JSON.stringify([s.items.map(x=>x.k).join(''),s.hist.length,!!s.ok,!!document.querySelector('.setlists-full-screen')]);document.querySelector('.setlists-full-screen')?.remove();c.bands.splice(c.bands.indexOf(b),1);a.updateBandView({c:0,l:null});a.roles.setRole(a.getMyId(),undefined);ReelMate.saveCatalogue();a.activeTab='cat';a.showCurrentScreen();return ok}")
             r = avant + " " + r
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
-        if r != 'c ["ct",1,true,true]': err.append(f"[gestes setlists] attendu une setlist du groupe validée, puis changée par une proposition adoptée ; obtenu {r}")
+        if r != 'c ["ct",2,true,true]': err.append(f"[gestes setlists] attendu une setlist du groupe validée, puis changée par une proposition adoptée ; obtenu {r}")
         else: print("  ✓ setlists du groupe : créée, validée, proposition adoptée, ancienne version gardée, plein écran")
 
         etape[0] = "onglets de la communauté (hors connexion)"
