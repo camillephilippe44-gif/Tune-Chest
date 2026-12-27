@@ -1,4 +1,4 @@
-/** Liste modifiable des réglages : tarifs au kilomètre (`tar`) ou types de frais (`tfr`). */
+/** Liste modifiable des réglages : tarifs au kilomètre (`tar`) types de frais (`tfr`) ou thèmes (`tan`). */
 import { saveData, toastWarning, translate } from "../../../bridges/common.js";
 import { createId } from "../../../bridges/sharing.js";
 import { getCurrencySymbol, toField } from "../accounts/money.js";

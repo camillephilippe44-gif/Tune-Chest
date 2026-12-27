@@ -2,7 +2,8 @@
  * Réglages propres à un groupe, partagés entre ses membres. Calcul pur, testé.
  *
  * `band.tar` : tarifs au kilomètre `{ id, n: nom, r: centimes du kilomètre }` ; `band.tfr` : types
- * de frais `{ id, n }` ; `band.dev` : devise ; `band.inf` : `{ ml, tel, web, adm: facturation }`.
+ * de frais `{ id, n }` ; `band.tan` : thèmes des frais annexes `{ id, n }` ;
+ * `band.dev` : devise ; `band.inf` : `{ ml, tel, web, adm: facturation }`.
  * Un groupe qui n'a rien réglé garde les valeurs de départ, qui ne sont pas enregistrées.
  */
 export const DEFAULT_CURRENCY = "EUR";
@@ -19,10 +20,16 @@ const DEFAULT_TYPES = [
   { id: "f3", n: "Repas" },
   { id: "f4", n: "Abonnement" },
 ];
-const DEFAULTS = { tar: DEFAULT_RATES, tfr: DEFAULT_TYPES };
+const DEFAULT_THEMES = [
+  { id: "a1", n: "Site internet" },
+  { id: "a2", n: "Abonnements" },
+  { id: "a3", n: "Matériel" },
+  { id: "a4", n: "Communication" },
+];
+const DEFAULTS = { tar: DEFAULT_RATES, tfr: DEFAULT_TYPES, tan: DEFAULT_THEMES };
 
 export const getCurrency = (band) => band.dev || DEFAULT_CURRENCY;
-/** `name` : `tar` ou `tfr`. */
+/** `name` : `tar`, `tfr` ou `tan`. */
 export const listChoices = (band, name) => band[name] || DEFAULTS[name];
 
 /** Liste à modifier : les valeurs de départ y sont recopiées la première fois. */
@@ -42,10 +49,12 @@ export function listRates(band, usedRate) {
   return [...rates, { id: "old", n: "Tarif de ce trajet", r: usedRate }];
 }
 
-export const listTypeNames = (band) =>
-  listChoices(band, "tfr")
+const listNames = (band, name) =>
+  listChoices(band, name)
     .map(({ n }) => n)
     .filter(Boolean);
+export const listTypeNames = (band) => listNames(band, "tfr");
+export const listThemeNames = (band) => listNames(band, "tan");
 
 /** Tarif au kilomètre : « 0,529 » → 52,9 centimes ; `null` si ce n'en est pas un. */
 export function parseRate(text) {

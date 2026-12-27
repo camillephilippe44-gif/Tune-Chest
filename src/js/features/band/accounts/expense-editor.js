@@ -16,7 +16,8 @@ import {
 } from "./expenses.js";
 import { mountRates, mountTypes } from "./expense-choices.js";
 import { formatAmount, parseAmount, toField } from "./money.js";
-import { fillEventChoice, openForm } from "./parts.js";
+import { openForm } from "./parts.js";
+import { mountPurpose } from "./purpose-field.js";
 import { changeRecord, createRecord } from "./records.js";
 import { mountTrip } from "./trip-fields.js";
 
@@ -30,7 +31,6 @@ export function openExpenseEditor(band, expense, { eventId }, refresh) {
     names.map((name) => ({ value: name, label: name })),
   );
   selectValue(refs.who, expense?.w || getMyPseudo());
-  fillEventChoice(refs.event, band, expense?.ev || eventId);
   refs.day.value = expense?.d || getCurrentDay();
   refs.comment.value = expense?.n || "";
   refs.amount.value = isAmount(expense) ? toField(readAmount(expense)) : "";
@@ -50,8 +50,15 @@ export function openExpenseEditor(band, expense, { eventId }, refresh) {
   refs.who.addEventListener("change", () => {
     if (!expense) trip.setFrom(getHome());
   });
-  refs.event.addEventListener("change", useEvent);
-  if (eventId) useEvent();
+  const purpose = mountPurpose(refs, band, {
+    eventId: expense?.ev || eventId,
+    theme: expense?.th,
+    getSuggestion: () => ({ d: refs.day.value, lieu: trip.getValues().to?.n }),
+    onChange: useEvent,
+  });
+  refs.day.addEventListener("change", () => purpose.suggestForDay(refs.day.value));
+  if (eventId) useEvent(purpose.getEvent());
+  else if (!expense) purpose.suggestForDay(refs.day.value);
   showKind(kind.getValue());
   showCost();
 
@@ -67,8 +74,7 @@ export function openExpenseEditor(band, expense, { eventId }, refresh) {
   });
 
   /** La date et le lieu viennent de l'agenda. */
-  function useEvent() {
-    const event = band.ev.find(({ id }) => id === refs.event.value);
+  function useEvent(event) {
     if (!event) return;
     refs.day.value = event.d;
     if (event.lieu && !trip.getValues().to) trip.suggestArrival(event.lieu);
@@ -92,7 +98,7 @@ export function openExpenseEditor(band, expense, { eventId }, refresh) {
       k: kind.getValue(),
       w: refs.who.value,
       d: refs.day.value,
-      ev: refs.event.value,
+      ...purpose.getValues(),
       n: refs.comment.value.trim(),
     };
     if (!common.w) return "Choisis le musicien.";

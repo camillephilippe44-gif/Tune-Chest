@@ -1,5 +1,6 @@
 /** Gabarits de l'espace Groupe, et les petits morceaux communs à plusieurs écrans. */
 import { loadTemplates } from "../../shared/dom.js";
+import expenseList from "./accounts/expense-list.html";
 import expenses from "./accounts/expenses.html";
 import sales from "./accounts/sales.html";
 import split from "./accounts/split.html";
@@ -18,7 +19,17 @@ import substitutes from "./substitutes/substitutes.html";
 
 export const render = loadTemplates(
   [screens, agenda, agendaDialogs, repertoire, setPage, setlists, proposals]
-    .concat(expenses, split, sales, treasury, contacts, checklists, settings, substitutes)
+    .concat(
+      expenses,
+      expenseList,
+      split,
+      sales,
+      treasury,
+      contacts,
+      checklists,
+      settings,
+      substitutes,
+    )
     .join(""),
 );
 

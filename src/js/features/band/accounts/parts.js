@@ -1,7 +1,13 @@
 /** Petits morceaux communs aux écrans des comptes : lignes, listes de choix, suppression. */
 import { openDialog, addOptions, selectValue } from "../../../shared/dom.js";
-import { confirmAction, formatShortDay, toastWarning, saveData } from "../../../bridges/common.js";
-import { describeEventType, listEvents, getCurrentDay } from "../agenda/events.js";
+import {
+  confirmAction,
+  formatShortDay,
+  toastWarning,
+  translate,
+  saveData,
+} from "../../../bridges/common.js";
+import { CONCERT, describeEventType, listEvents, getCurrentDay } from "../agenda/events.js";
 import { render } from "../templates.js";
 import { formatAmount } from "./money.js";
 import { listActive, removeRecord } from "./records.js";
@@ -31,7 +37,14 @@ export function formatRecordDay({ d: day }) {
 
 export function describeEvent(event) {
   const name = event.ti || event.lieu || describeEventType(event).replace(/^\S+\s/, "");
-  return `${formatShortDay(event.d)} · ${name}`;
+  return `${formatRecordDay(event)} · ${name}`;
+}
+
+/** À quoi se rattache un frais, d'après `createLinkReader` ; vide pour un trajet sans lien. */
+export function describeLink({ event, name, day }) {
+  if (event) return `${event.ty === CONCERT ? "🎤" : "🎶"} ${describeEvent(event)}`;
+  if (day) return "";
+  return `📎 ${translate(name || "Autres frais")}`;
 }
 
 /** Dates de l'agenda : les plus proches d'aujourd'hui d'abord, passées comprises. */

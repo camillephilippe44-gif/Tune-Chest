@@ -77,6 +77,7 @@
     <div class="row"><button class="sf" data-ref="split">🤝 Répartir</button></div>
   </div>
   <div class="row"><button data-ref="start">🏁 Partir de nos totaux actuels</button></div>
+  <p class="mut account-title">Détail des frais</p>
   <div data-ref="expenses"></div>
   <p class="mut account-title" data-ref="historyTitle">Anciennes répartitions</p>
   <div data-ref="history"></div>
@@ -102,6 +103,16 @@
         <button data-choice="o">🧾 Autre frais</button>
         <button data-choice="r">💶 Argent reçu</button>
       </div>
+      <label class="mut">
+        Pour quoi ?
+        <select class="agenda-field" data-ref="purpose">
+          <option value="">Rien de précis</option>
+          <option value="new-c">＋ Nouveau concert…</option>
+          <option value="new-r">＋ Nouvelle répétition…</option>
+          <optgroup label="Frais annexes" data-ref="purposeThemes"></optgroup>
+          <optgroup label="Concerts et répétitions" data-ref="purposeEvents"></optgroup>
+        </select>
+      </label>
       <div class="row">
         <label class="mut">
           Musicien
@@ -112,12 +123,6 @@
           <input type="date" class="agenda-field" data-ref="day" />
         </label>
       </div>
-      <label class="mut">
-        Date de l’agenda (facultatif)
-        <select class="agenda-field" data-ref="event">
-          <option value="">Aucune</option>
-        </select>
-      </label>
       <div data-ref="trip">
         <label class="mut">
           Départ

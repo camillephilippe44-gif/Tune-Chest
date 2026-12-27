@@ -75,6 +75,21 @@ button.account-product {
   font-variant-numeric: tabular-nums;
 }
 
+/* Frais regroupés : l'en-tête se déplie */
+button.expense-group {
+  width: 100%;
+  text-align: left;
+}
+.expense-group.open .ch {
+  transform: rotate(90deg);
+}
+.expense-group .account-details {
+  font-weight: 400;
+}
+.expense-group-items {
+  margin: 0 0 12px 12px;
+}
+
 /* Fenêtres */
 .account-places {
   display: flex;

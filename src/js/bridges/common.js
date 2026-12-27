@@ -193,6 +193,8 @@ export const translate = (text) => app.translation.translate(text);
 /** Jour « 2026-12-25 » → « vendredi 25 décembre 2026 ». */
 export const formatLongDay = (day) =>
   formatDay(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+/** Jour « 2026-12-25 » → « décembre 2026 ». */
+export const formatMonth = (day) => formatDay(day, { month: "long", year: "numeric" });
 /** Jour « 2026-12-25 » → « ven. 25 déc. ». */
 export const formatShortDay = (day) =>
   formatDay(day, { weekday: "short", day: "numeric", month: "short" });

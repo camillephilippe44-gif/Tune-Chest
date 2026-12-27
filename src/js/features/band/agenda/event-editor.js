@@ -14,10 +14,14 @@ import { CONCERT, DEFAULT_HOURS, EVENT_TYPES, getCurrentDay, REHEARSAL } from ".
 
 const OPTIONAL_FIELDS = ["ti", "lieu", "info", "h", "ct", "rem"];
 
-/** Modifie `event`, ou crée une date de ce type si `event` est vide. */
-export function openEventEditor(band, event, type, refresh) {
+/**
+ * Modifie `event`, ou crée une date de ce type si `event` est vide ; `suggestion` : jour et lieu déjà
+ * connus d'une nouvelle date.
+ */
+export function openEventEditor(band, event, type, refresh, suggestion = {}) {
   const isNew = !event;
-  const edited = event || { id: createId(), d: getCurrentDay(), h: DEFAULT_HOURS[type] };
+  const newEvent = { d: getCurrentDay(), h: DEFAULT_HOURS[type], ...suggestion };
+  const edited = event || { id: createId(), ...newEvent };
   const initialType = type === CONCERT ? CONCERT : REHEARSAL;
   const { refs } = render("event-editor");
   const close = openDialog(refs.dialog);

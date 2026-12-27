@@ -22,6 +22,7 @@ export function openBandSettings(band, refresh) {
   refs.musicians.addEventListener("click", () => openMusiciansDialog(band, showMusicians));
   const rates = mountChoiceList(band, "tar", refs.rates, refs.addRate);
   mountChoiceList(band, "tfr", refs.types, refs.addType);
+  mountChoiceList(band, "tan", refs.themes, refs.addTheme);
   mountCurrency(refs.currency, band, rates.draw);
   mountDetails(refs, band);
   showMusicians();

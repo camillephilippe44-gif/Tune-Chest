@@ -1,5 +1,5 @@
 /** Comptes → Frais : totaux de chacun, répartition, derniers frais et anciennes répartitions. */
-import { createExpenseLine } from "./expense-line.js";
+import { createExpenseList } from "./expense-list.js";
 import { createLine } from "./parts.js";
 import { openExpenseEditor } from "./expense-editor.js";
 import { computeShares, listMusicians, listOpenExpenses, sumDue } from "./expenses.js";
@@ -29,9 +29,8 @@ export function createExpenses(band, refresh) {
   if (expenses.length || band.frd.length) refs.start.remove();
   refs.start.addEventListener("click", () => openStartDialog(band, names, refresh));
 
-  const toLine = (expense) =>
-    createExpenseLine(expense, () => openExpenseEditor(band, expense, {}, refresh));
-  refs.expenses.append(...(expenses.length ? expenses.map(toLine) : [createMessage(NO_EXPENSE)]));
+  const hasExpenses = listActive(band.fr).length > 0;
+  refs.expenses.append(hasExpenses ? createExpenseList(band, refresh) : createMessage(NO_EXPENSE));
 
   const splits = sortByDay(listActive(band.frd));
   if (!splits.length) refs.historyTitle.remove();

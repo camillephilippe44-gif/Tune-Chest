@@ -1,0 +1,103 @@
+<!-- Liste des frais : filtres et groupes -->
+<template id="expense-list">
+  <div class="srow">
+    <select class="band-grow" aria-label="Musicien" data-ref="who">
+      <option value="">Tous les musiciens</option>
+    </select>
+    <button class="fbtn" data-ref="showFilters">
+      <span>⚙ Filtres</span>
+      &#32;
+      <span data-ref="filterCount"></span>
+    </button>
+  </div>
+  <div class="fpan" data-ref="panel">
+    <div class="row">
+      <input
+        class="agenda-field"
+        type="search"
+        aria-label="Chercher dans les frais"
+        placeholder="Lieu, commentaire…"
+        autocomplete="off"
+        data-ref="text"
+      />
+    </div>
+    <div class="row">
+      <select aria-label="Regroupement" data-ref="grouping">
+        <option value="e">Grouper : concert ou répétition</option>
+        <option value="w">Grouper : musicien</option>
+        <option value="m">Grouper : mois</option>
+        <option value="l">Sans groupe</option>
+      </select>
+    </div>
+    <div class="row">
+      <select aria-label="Rattachés à" data-ref="link">
+        <option value="">Concerts, répétitions et annexes</option>
+        <option value="concert">🎤 Concerts</option>
+        <option value="rehearsal">🎶 Répétitions</option>
+        <option value="theme">📎 Frais annexes</option>
+        <option value="none">À relier</option>
+      </select>
+    </div>
+    <div class="row">
+      <select aria-label="Sorte de frais" data-ref="kind">
+        <option value="">Tous les types</option>
+        <option value="t">🚗 Trajets</option>
+        <option value="o">🧾 Autres frais</option>
+        <option value="r">💶 Argent reçu</option>
+      </select>
+      <select aria-label="Période" data-ref="period">
+        <option value="">Toutes les dates</option>
+      </select>
+    </div>
+    <div class="row">
+      <select aria-label="Répartition" data-ref="status">
+        <option value="">À répartir</option>
+        <option value="settled">Déjà répartis</option>
+        <option value="all">Répartis ou non</option>
+      </select>
+    </div>
+    <button class="lnk" data-ref="clear">✕ Effacer les filtres</button>
+  </div>
+  <div class="lbar">
+    <span class="mut" aria-live="polite" data-ref="count"></span>
+    <button class="lnk" data-ref="toggleAll"></button>
+  </div>
+  <div data-ref="list"></div>
+</template>
+
+<template id="expense-group">
+  <button class="gh expense-group" data-ref="header">
+    <span class="ch">▸</span>
+    <span class="band-line-text">
+      <b data-ref="title"></b>
+      <span class="mut band-small account-details" translate="no" data-ref="shares"></span>
+    </span>
+    <span class="account-amount" data-ref="total"></span>
+  </button>
+  <div class="expense-group-items" data-ref="items">
+    <button class="lnk" data-ref="link">🔗 Relier à un concert ou une répétition</button>
+  </div>
+</template>
+
+<template id="expense-link">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">🔗 Relier ces frais</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut band-small band-dialog-help" data-ref="count"></p>
+      <label class="mut">
+        Pour quoi ?
+        <select class="agenda-field" data-ref="purpose">
+          <option value="">Rien de précis</option>
+          <option value="new-c">＋ Nouveau concert…</option>
+          <option value="new-r">＋ Nouvelle répétition…</option>
+          <optgroup label="Frais annexes" data-ref="purposeThemes"></optgroup>
+          <optgroup label="Concerts et répétitions" data-ref="purposeEvents"></optgroup>
+        </select>
+      </label>
+      <div class="row"><button class="p" data-ref="save">Enregistrer</button></div>
+    </div>
+  </div>
+</template>
