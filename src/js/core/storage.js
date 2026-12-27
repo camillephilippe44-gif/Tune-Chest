@@ -99,6 +99,8 @@ export const TC_KEYS = {
   tc_bdg: "remplaçants appelés (cache)",
   tc_gcv: "concerts où je remplace un musicien (cache)",
   tc_gcs: "concerts où je remplace un musicien : dernière version vue",
+  // musiciens
+  tc_abor: "abonnements : derniers musiciens consultés",
   // retours, erreurs, statistiques
   tc_errq: "erreurs en attente d’envoi",
   tc_fbq: "retours en attente d’envoi",

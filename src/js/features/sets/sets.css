@@ -171,7 +171,8 @@ body:has(#ssbar) {
 
 /* Modification : le formulaire tient à la carte de sa suite. */
 #slist [data-set-index] {
-  scroll-margin-top: 72px;
+  /* Sous « Mes suites / Abonnements », qui reste en haut. */
+  scroll-margin-top: 66px;
 }
 .set-editor.is-inline {
   margin: -4px 0 12px 12px;

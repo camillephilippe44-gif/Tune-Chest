@@ -24,7 +24,7 @@ export async function showSubscribedSets() {
     return;
   }
   const { content, refs } = render("subscribed-sets");
-  refs.bar.append(createSubscriptionBar());
+  refs.bar.replaceWith(createSubscriptionBar());
   refs.leave.addEventListener("click", () => leave(musician));
   showScreen(content);
   await load(refs, musician);

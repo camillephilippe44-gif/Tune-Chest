@@ -1,23 +1,41 @@
-/* Abonnements : rangée en haut de l'onglet Suites */
+/* Abonnements : en haut de l'onglet Suites, reste visible quand la liste défile */
 .subscriptions {
+  position: sticky;
+  top: var(--st);
+  z-index: 5;
   display: flex;
   gap: 6px;
-  margin: 2px -14px 8px;
-  padding: 2px 14px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  margin: 0 -14px 4px;
+  padding: 6px 14px;
+  background: var(--bg);
+  /*
+   * Cache aussi la liste sous l'encoche, plus haute que ces boutons : il faut deux ombres. Le haut
+   * de l'écran, lui, passe par-dessus.
+   */
+  box-shadow:
+    0 calc(-0.5 * var(--st)) 0 var(--bg),
+    0 calc(-1 * var(--st)) 0 var(--bg);
 }
-.subscriptions::-webkit-scrollbar {
-  display: none;
+/* Deux colonnes (css/page.css) : la liste défile dans <main>, dont la marge compte déjà. */
+@media (min-width: 1100px) {
+  html.wide main:has(#v:not(.onlyed) #slist .card.tc) .subscriptions {
+    top: -12px;
+  }
+}
+main:has(.subscriptions) > :is(.hdr, #vt) {
+  position: relative;
+  z-index: 6;
 }
 .subscription {
   display: flex;
-  flex: none;
+  flex: 1 1 0;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  min-height: 40px;
-  padding: 5px 13px;
-  border-radius: 20px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 5px 10px;
+  border-radius: 21px;
   white-space: nowrap;
 }
 .subscription.on {
@@ -26,7 +44,38 @@
   color: var(--act);
   font-weight: 700;
 }
-.subscription-add {
+.subscription-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Fenêtre de choix */
+.subscription-dialog {
+  z-index: 79;
+}
+.subscription-search {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* La fenêtre garde sa taille pendant une recherche. */
+.subscription-results {
+  min-height: 50vh;
+}
+.subscription-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 7px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--bd);
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.subscription-row.on {
+  background: var(--soft);
   color: var(--act);
 }
 

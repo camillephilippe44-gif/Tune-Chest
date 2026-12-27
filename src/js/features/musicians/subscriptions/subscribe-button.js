@@ -1,7 +1,7 @@
 /** « S'abonner à ses suites », dans le catalogue d'un musicien. */
 import { toast } from "../../../bridges/common.js";
 import { render } from "../templates.js";
-import { showSetsOf } from "./bar.js";
+import { showSetsOf } from "./list-dialog.js";
 import { isSubscribed, subscribe } from "./store.js";
 
 export function createSubscribeButton(musician) {

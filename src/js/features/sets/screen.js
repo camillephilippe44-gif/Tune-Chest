@@ -18,7 +18,8 @@ export function drawSets() {
   // Une suite qu'on commence ira avec les autres, pas dans les brouillons.
   if (isStartingSet()) showDrafts(false);
   fillDraftsButton(refs.drafts);
-  if (getActiveTab() !== "newset") refs.musicians.append(createSubscriptionBar());
+  if (getActiveTab() === "newset") refs.musicians.remove();
+  else refs.musicians.replaceWith(createSubscriptionBar());
   fillEditor(refs);
   fillFilters(refs);
   const count = getSets().filter(isInView).length;

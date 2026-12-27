@@ -13,6 +13,7 @@ import {
   listInfoChanges,
 } from "../../src/js/features/musicians/importing/info-changes.js";
 import { buildSections } from "../../src/js/features/musicians/sections.js";
+import { arrangeSubscriptions } from "../../src/js/features/musicians/subscriptions/arrange.js";
 import { findSets, linkTunes } from "../../src/js/features/musicians/subscriptions/find-sets.js";
 import { getFirstLetter } from "../../src/js/shared/letter-bar/letters.js";
 
@@ -206,4 +207,21 @@ test("abonnement : recherche par nom de suite ou par morceau", () => {
   assert.deepEqual(search("BANSH"), ["Bal"]);
   assert.deepEqual(search("sess"), ["Session"]);
   assert.deepEqual(search(""), ["Bal", "Session"]);
+});
+
+test("abonnements : par ordre alphabétique, derniers consultés rappelés dans une longue liste", () => {
+  const arrange = (subscriptions, search = "") =>
+    arrangeSubscriptions(subscriptions, {
+      search,
+      recentIds: ["m3", "parti"],
+      normalize: (text) => text.toLowerCase(),
+      getFullName: (id) => (id === "m2" ? "Yann Martin" : ""),
+    }).map(({ title, musicians }) => [title, musicians.map(({ name }) => name).join(" ")]);
+  const some = ["Zoé", "élodie", "Bob"].map((name, index) => ({ id: `m${index + 1}`, name }));
+  assert.deepEqual(arrange(some), [["", "Bob élodie Zoé"]]);
+  assert.deepEqual(arrange(some, "martin"), [["", "élodie"]]);
+  assert.deepEqual(arrange(some, "xyz"), []);
+  const many = [...some, ...Array.from({ length: 6 }, (_, i) => ({ id: `n${i}`, name: `n${i}` }))];
+  assert.deepEqual(arrange(many)[0], ["Derniers consultés", "Bob"]);
+  assert.equal(arrange(many)[1][0], "Tous");
 });

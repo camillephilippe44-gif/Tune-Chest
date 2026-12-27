@@ -2,22 +2,51 @@
 <template id="subscription-bar">
   <div class="subscriptions" role="group" aria-label="Suites de…" data-ref="bar">
     <button class="subscription" data-ref="own">Mes suites</button>
-    <button
-      class="subscription subscription-add"
-      aria-label="S’abonner aux suites d’un ami"
-      title="S’abonner aux suites d’un ami"
-      data-ref="add"
-    >
-      ＋
-      <span data-ref="addLabel">S’abonner à un ami</span>
+    <button class="subscription" data-ref="others">
+      <span data-ref="avatar"></span>
+      <span class="subscription-name" translate="no" data-ref="pseudo"></span>
+      <span data-ref="title">Abonnements</span>
+      <span class="mut" data-ref="count"></span>
+      <span data-ref="first">＋ S’abonner à un ami</span>
+      <span aria-hidden="true" data-ref="arrow">▾</span>
     </button>
   </div>
 </template>
 
-<template id="subscription-choice">
-  <button class="subscription" data-ref="choice">
+<template id="subscription-list">
+  <div
+    class="overlay sheet-backdrop subscription-dialog"
+    role="dialog"
+    aria-modal="true"
+    data-ref="dialog"
+  >
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>Abonnements</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="row">
+        <input
+          class="subscription-search"
+          aria-label="Chercher un musicien"
+          placeholder="Chercher un musicien…"
+          autocomplete="off"
+          data-ref="search"
+        />
+      </div>
+      <button class="lnk" data-ref="add">＋ S’abonner à un ami</button>
+      <div class="subscription-results" data-ref="results"></div>
+    </div>
+  </div>
+</template>
+
+<template id="subscription-row">
+  <button class="subscription-row" data-ref="row">
     <span data-ref="avatar"></span>
-    <span translate="no" data-ref="pseudo"></span>
+    <span class="musician-body" translate="no">
+      <b data-ref="pseudo"></b>
+      <span class="mut" data-ref="fullName"></span>
+    </span>
   </button>
 </template>
 
