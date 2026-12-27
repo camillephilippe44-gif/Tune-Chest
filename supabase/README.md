@@ -8,8 +8,8 @@ La sécurité de l'appli repose sur Supabase : la clé présente dans le code es
 | `schema.sql` | Photo du schéma réel, issue de cet export (à regénérer après chaque changement fait dans Supabase). Secrets masqués. |
 | `SECURITE.md` | Relecture de sécurité du 21/12/2026 : ce qui va bien, ce qui a été corrigé, les points connus. |
 | `2026-12-21-securite.sql` | Corrections issues de cette relecture (appliquées dans Supabase le 21/12/2026). |
-| `2026-12-27-protection.sql` | Propriétaire des partages verrouillé, suppression de son compte (`tc_delete_account`). **À appliquer**, puis regénérer `schema.sql`. |
-| `2026-12-27-remplacants.sql` | Table `band_guests` : un remplaçant reçoit la copie d'un seul concert (`tc_guest_answer` pour répondre). **À appliquer**, puis regénérer `schema.sql`. |
+| `2026-12-27-protection.sql` | Propriétaire des partages verrouillé, suppression de son compte (`tc_delete_account`). Appliqué le 27/12/2026 ; `schema.sql` reste à regénérer. |
+| `2026-12-27-remplacants.sql` | Table `band_guests` : un remplaçant reçoit la copie d'un seul concert (`tc_guest_answer` pour répondre). Appliqué le 27/12/2026 ; `schema.sql` reste à regénérer. |
 
 ## Mettre à jour `schema.sql`
 

@@ -16,13 +16,13 @@ Faite sur `schema.sql` (export du 21/12/2026) et par des appels à l'API avec la
 1. **Droit TRUNCATE** (vider une table entière) accordé par défaut aux visiteurs et aux comptes. L'API ne l'expose pas, mais ce droit est retiré par précaution.
 2. **Sessions** : la règle de modification (`with check (true)`) laissait un co-administrateur changer le créateur (`created_by`) d'une session, puis la supprimer. Le créateur est maintenant verrouillé, sauf pour l'administrateur de l'appli.
 
-## Relecture du 27/12/2026 : `2026-12-27-protection.sql` (à appliquer)
+## Relecture du 27/12/2026 : `2026-12-27-protection.sql` (appliqué le 27/12/2026)
 
 1. **Partages** : la règle de modification laissait un membre changer le propriétaire (`owner`) d'un groupe, puis le supprimer. Le propriétaire est verrouillé.
 2. **Invitations** : seul l'état (`status`) d'une ligne de `doc_members` peut être modifié. L'export ne montrait pas les droits par colonne : il les liste maintenant.
 3. **Suppression de compte** : `tc_delete_account()` confie les partages et les sessions au membre le plus ancien, puis efface le compte et ses données. L'administrateur ne peut pas supprimer le sien.
 
-**Remplaçants** (`2026-12-27-remplacants.sql`, à appliquer) : un remplaçant n'est pas membre du groupe. Il lit seulement ses lignes de `band_guests` (la copie d'un concert) et répond par `tc_guest_answer()`. Les membres écrivent la copie, jamais la réponse. Auteur et pseudos viennent du serveur ; un musicien bloqué ne peut pas inviter.
+**Remplaçants** (`2026-12-27-remplacants.sql`, appliqué le 27/12/2026) : un remplaçant n'est pas membre du groupe. Il lit seulement ses lignes de `band_guests` (la copie d'un concert) et répond par `tc_guest_answer()`. Les membres écrivent la copie, jamais la réponse. Auteur et pseudos viennent du serveur ; un musicien bloqué ne peut pas inviter.
 
 Lecture des données d'un groupe : son propriétaire et ses membres seulement, sans exception pour l'administrateur de l'appli. Qui a accès au tableau de bord Supabase peut en revanche tout lire : limiter ces accès. La page « Confidentialité » (`src/data/privacy.js`) le dit ; la tenir à jour avec le serveur.
 
