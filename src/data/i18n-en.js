@@ -1034,6 +1034,8 @@ export const EN2={
 "📥 Collé après la sélection.":"📥 Pasted after the selection.",
 "📋 Copier":"📋 Copy",
 "Copie ce message :":"Copy this message:",
+"Morceaux et disques : The Session":"Tunes and albums: The Session",
+"Base de données thesession.org, sous licence ODbL":"thesession.org database, under the ODbL licence",
 "Message copié":"Message copied",
 "L’icône ReelMate apparaît alors avec tes autres applis. Bonne session !":"The ReelMate icon then appears with your other apps. Have a good session!",
 "ReelMate, l’appli des sessions de musique irlandaise":"ReelMate, the app for Irish music sessions",
