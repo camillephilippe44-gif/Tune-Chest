@@ -13,8 +13,9 @@ function showMessages() {
   return getConversation() ? showThread(showMessages) : showConversations(openConversation);
 }
 
-function openConversation(userId, pseudo) {
-  setConversation({ id: userId, p: pseudo });
+/** `topic` : morceau dont on veut parler. */
+function openConversation(userId, pseudo, topic = "") {
+  setConversation({ id: userId, p: pseudo, topic });
   openTab("inb");
   scrollToTop();
 }

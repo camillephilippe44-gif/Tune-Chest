@@ -50,3 +50,19 @@ test("seuls les messages reçus et non lus comptent", () => {
   const messages = [message("bob", "moi", "17", false), message("moi", "bob", "18", false)];
   assert.equal(countUnreadFrom(messages, "bob"), 1);
 });
+
+test("un message peut parler d'un morceau", async () => {
+  const { getTopic, keepTopic, readTopic, summarize, writeTopic } =
+    await import("../../src/js/features/messages/topics.js");
+  const body = writeTopic("🎵 The Kesh", "Prêt pour ce soir ?\nOui !");
+  assert.equal(body, "🎵 #The Kesh\nPrêt pour ce soir ?\nOui !");
+  assert.deepEqual(readTopic(body), { topic: "The Kesh", text: "Prêt pour ce soir ?\nOui !" });
+  assert.equal(writeTopic("", "Salut"), "Salut");
+  assert.deepEqual(readTopic("Salut\n🎵 #Non"), { topic: "", text: "Salut\n🎵 #Non" });
+  assert.equal(summarize(writeTopic("Kesh", "Ok")), "🎵 Kesh · Ok");
+  const share = { isShare: true, label: "Kesh, The" };
+  const items = [{ body }, { body: "Salut" }, share];
+  assert.equal(getTopic(items[1]), "");
+  assert.deepEqual(keepTopic(items, "The Kesh"), [items[0], share]);
+  assert.equal(keepTopic(items, "").length, 3);
+});

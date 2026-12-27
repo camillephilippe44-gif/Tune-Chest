@@ -16,6 +16,8 @@ import {
   markAsRead,
 } from "./store.js";
 import { render } from "./templates.js";
+import { chooseTopic } from "./topic-bar.js";
+import { getTopic, keepTopic, readTopic } from "./topics.js";
 
 const INBOX_DELAY_MS = 1500;
 
@@ -31,17 +33,25 @@ export async function refreshThread(thread) {
     delete thread.dataset.shown;
     return;
   }
-  const items = mergeThread(messages, shares);
-  const key = items.map(({ id }) => id).join();
+  const all = mergeThread(messages, shares);
+  const { topic = "" } = getConversation() || {};
+  const items = keepTopic(all, topic);
+  const key = [topic, ...items.map(({ id }) => id)].join();
   if (!thread.isConnected || thread.dataset.shown === key) return;
   thread.dataset.shown = key;
-  drawItems(thread, items);
-  await readNewMessages(messages, userId);
+  drawItems(thread, items, topic);
+  // Un message non lu sur autre chose reste à lire.
+  const shown = new Set(items.map(({ id }) => id));
+  const hidden = messages.filter(({ id }) => !shown.has(id));
+  if (!countUnreadFrom(hidden, userId)) await readNewMessages(messages, userId);
 }
 
-function drawItems(thread, items) {
+function drawItems(thread, items, topic) {
   if (!items.length) {
-    showNote(thread, "Pas encore de message. Dis bonjour !");
+    const note = topic
+      ? "Pas encore de message sur ce morceau."
+      : "Pas encore de message. Dis bonjour !";
+    showNote(thread, note);
     return;
   }
   thread.replaceChildren(...items.map((item) => createItem(item)));
@@ -60,8 +70,19 @@ function createItem(item) {
   refs.bubble.classList.toggle("is-mine", isMine);
   refs.date.textContent = formatDate(item.created_at);
   if (item.isShare) fillShare(refs, item, isMine);
-  else refs.body.textContent = item.body;
+  else refs.body.textContent = readTopic(item.body).text;
+  fillTopic(refs.topic, getTopic(item));
   return content;
+}
+
+/** Étiquette du morceau : la toucher montre seulement ce qu'on s'est dit dessus. */
+function fillTopic(button, topic) {
+  if (!topic || getConversation()?.topic) {
+    button.remove();
+    return;
+  }
+  button.textContent = `🎵 ${topic}`;
+  button.addEventListener("click", () => chooseTopic(topic));
 }
 
 function fillShare({ summary, add }, share, isMine) {

@@ -12,10 +12,11 @@ import {
   toast,
 } from "../../../bridges/common.js";
 import { loadPseudo } from "../../../bridges/account.js";
-import { loadProfiles } from "../../../bridges/messages.js";
+import { loadProfiles, sendMessageToFriend } from "../../../bridges/messages.js";
 import { canSeeCatalogue, loadFriends } from "../../../bridges/musicians.js";
 import { fetchMusicians, sendShare } from "../store.js";
 import { render } from "../templates.js";
+import { writeTopic } from "../topics.js";
 
 const AVATAR_SIZE = 32;
 
@@ -39,7 +40,10 @@ export async function openSendDialog(content, label, onSent = () => {}) {
     refs.send.disabled = true;
     refs.status.textContent = "Envoi…";
     try {
-      await sendShare(state.chosen.user_id, { content, label, message: refs.message.value.trim() });
+      const message = refs.message.value.trim();
+      await sendShare(state.chosen.user_id, { content, label, message });
+      // Gardé dans la conversation, même quand le morceau est ajouté : on peut y répondre.
+      if (message) sendMessageToFriend(state.chosen.user_id, writeTopic(label, message));
       close();
       onSent();
       toast(`📤 Envoyé à ${state.chosen.pseudo}`, label);

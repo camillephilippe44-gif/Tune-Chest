@@ -13,7 +13,9 @@ export const getInstruments = (userId) =>
     .filter(Boolean)
     .map((name) => name[0].toUpperCase() + name.slice(1));
 export const isOnline = (userId) => app.presence.isOnline(userId);
-export const openConversation = (userId, pseudo) => app.openConversation(userId, pseudo);
+/** `topic` : morceau dont on veut parler. */
+export const openConversation = (userId, pseudo, topic) =>
+  app.openConversation(userId, pseudo, topic);
 
 // Amis (js/features/friends/)
 export const areFriendsLoaded = () => app.friendships.ok;

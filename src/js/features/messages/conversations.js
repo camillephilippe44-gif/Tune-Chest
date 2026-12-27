@@ -22,6 +22,7 @@ import { groupByMusician } from "./grouping.js";
 import { createReceived } from "./received/received.js";
 import { fetchBlockedIds, fetchLatestMessages, fetchPseudos } from "./store.js";
 import { render } from "./templates.js";
+import { summarize } from "./topics.js";
 
 const AVATAR_SIZE = 34;
 
@@ -97,7 +98,7 @@ function createRow({ userId, pseudo, latest, unread }, openConversation) {
   setTextOrRemove(refs.fullName, fullName && ` · ${fullName}`);
   setTextOrRemove(refs.unread, unread);
   refs.date.textContent = formatTimeAgo(latest.created_at);
-  refs.latest.textContent = `${isMine ? "Toi : " : ""}${latest.body}`;
+  refs.latest.textContent = `${isMine ? "Toi : " : ""}${summarize(latest.body)}`;
   if (unread) setCssVariables(refs.row, { "--rc": "var(--ac)" });
   refs.row.addEventListener("click", () => openConversation(userId, pseudo));
   return content;

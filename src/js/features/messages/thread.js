@@ -20,6 +20,8 @@ import {
 import { blockMusician, sendMessage } from "./store.js";
 import { render } from "./templates.js";
 import { refreshThread } from "./thread-items.js";
+import { mountTopicBar } from "./topic-bar.js";
+import { writeTopic } from "./topics.js";
 
 const AVATAR_SIZE = 32;
 const REFRESH_MS = 8000;
@@ -44,6 +46,7 @@ export async function showThread(showMessages) {
   refs.thread.dataset.user = userId;
   fillHeader(refs);
   mountActions(refs, showMessages);
+  mountTopicBar(refs, () => refreshThread(refs.thread));
   showScreen(content);
   startRefreshing(refs.thread);
   await refreshThread(refs.thread);
@@ -98,7 +101,7 @@ async function sendWrittenText(thread, text, send) {
   if (!body || send.disabled) return;
   send.disabled = true;
   try {
-    await sendMessage(thread.dataset.user, body);
+    await sendMessage(thread.dataset.user, writeTopic(getConversation().topic, body));
     text.value = "";
     await refreshThread(thread);
   } catch (error) {

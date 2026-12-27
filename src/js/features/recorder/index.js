@@ -17,6 +17,7 @@ import { openBottomPlayer } from "./player/bottom-player.js";
 import { pauseCurrentPlayer } from "./player/current.js";
 import { mountPlayerShortcuts } from "./player/keyboard.js";
 import { preparePlaybackSession } from "./player/sound/audio-session.js";
+import { pickTune } from "./recognition/tune-picker.js";
 import { enableAutomaticScan, isAutomaticScanOn } from "./recognition/scan-store.js";
 import { watchScans } from "./screen/recognition-row.js";
 import { redrawRecorder, showRecorder } from "./screen/screen.js";
@@ -50,6 +51,7 @@ provide({
     listRecordings,
     openRecording,
     pause: pauseCurrentPlayer,
+    pickTune,
   },
   // Session audio de l'iPhone (js/bridges/audio.js).
   preparePlaybackSession,

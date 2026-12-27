@@ -18,10 +18,12 @@ import {
   listInvitations,
   refuseInvitation,
 } from "../../../bridges/messages.js";
+import { openConversation } from "../../../bridges/musicians.js";
 import { getCurrentProfile } from "../../../bridges/profiles.js";
 import { checkInbox, getReceivedShares } from "../inbox.js";
 import { deleteShare, fetchSharePayload } from "../store.js";
 import { render } from "../templates.js";
+import { getTopic } from "../topics.js";
 
 export function createReceived() {
   const { content, refs } = render("received");
@@ -105,6 +107,9 @@ function createShare(share, redraw) {
   refs.details.textContent = ` · ${describeShare(share)}`;
   setTextOrRemove(refs.message, share.msg && `« ${share.msg} »`);
   refs.add.addEventListener("click", () => tryTo(() => addShare(share), redraw));
+  refs.reply.addEventListener("click", () =>
+    openConversation(share.from_user, share.from_pseudo, getTopic({ ...share, isShare: true })),
+  );
   refs.ignore.addEventListener("click", async () => {
     const sharing = `« ${share.label || "ce partage"} » de ${share.from_pseudo || "?"}`;
     if (!(await confirmAction(`Ignorer ${sharing} ? Il sera supprimé.`))) return;

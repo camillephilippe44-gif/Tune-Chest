@@ -5,7 +5,7 @@ import { getFullName } from "./common.js";
 /** Longueur acceptée par le serveur. */
 const MAX_LENGTH = 2000;
 let conversation = null;
-/** Conversation ouverte : `{ id, p: pseudo }`, ou `null` pour la liste. */
+/** Conversation ouverte : `{ id, p: pseudo, topic: morceau dont on parle }`, ou `null` pour la liste. */
 export const getConversation = () => conversation;
 export function setConversation(opened) {
   conversation = opened;
@@ -16,6 +16,9 @@ export { isNameLoaded, loadMembers as loadProfiles } from "../services/members.j
 export const describeMusician = (userId, pseudo) => getFullName(userId) || pseudo || "?";
 /** Fenêtre de choix d'un ami ; `onChoice({ user_id, pseudo })`. */
 export const chooseFriend = (title, onChoice) => app.pickMusician(title, onChoice, null, true);
+
+/** Fenêtre de choix d'un morceau : `{ title… }`, ou `null`. */
+export const pickTune = () => app.recorder.pickTune();
 
 /** Musiciens des groupes (ou des cours) partagés de l'espace affiché. */
 export async function loadSpaceMembers(space) {
