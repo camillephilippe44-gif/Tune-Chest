@@ -1,7 +1,14 @@
 /** Onglet Setlists : la liste, ou la setlist ouverte. */
 import { formatTimeAgo } from "../../shared/dates.js";
-import { confirmAction, getSetlists, notify, saveData, showScreen } from "../../bridges/common.js";
-import { countItems } from "../../bridges/setlists.js";
+import {
+  confirmAction,
+  getSetlists,
+  goToTab,
+  notify,
+  saveData,
+  showScreen,
+} from "../../bridges/common.js";
+import { countItems, storeInBand } from "../../bridges/setlists.js";
 import { syncSharedDocuments } from "../../bridges/sharing.js";
 import { createEditor } from "./editor.js";
 import { duplicateSetlist } from "./items.js";
@@ -27,13 +34,7 @@ function draw() {
 function createList() {
   const { content, refs } = render("list");
   refs.setlists.append(...getSetlists().map(createCard));
-  refs.create.addEventListener("click", () => {
-    const setlists = getSetlists();
-    const name = refs.name.value.trim() || `Setlist ${setlists.length + 1}`;
-    setlists.push({ id: Date.now(), name, info: "", items: [], t: Date.now() });
-    saveData();
-    open(setlists.length - 1);
-  });
+  refs.bands.addEventListener("click", () => goToTab("bds"));
   return content;
 }
 
@@ -61,6 +62,7 @@ function createCard(setlist, index) {
     saveData();
     draw();
   });
+  refs.store.addEventListener("click", () => storeInBand(setlist, draw));
   refs.remove.addEventListener("click", () => removeSetlist(setlist));
   return content;
 }

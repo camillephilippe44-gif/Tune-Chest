@@ -2,7 +2,7 @@
 """Test de fumée de ReelMate : ouvre l'appli dans un navigateur sans écran et vérifie qu'elle ne plante pas.
 Scénario (données fictives, aucun appel à Supabase) :
   1. ouverture sans erreur ;  2. chaque écran de l'appli ;  3. création d'un morceau, rechargement, il est toujours là ;
-  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori), création d'une suite, éditeur de partition (note montée, enregistrée) partition plein écran, nouvelle chanson affichée en grand, groupe créé avec une tâche, élève créé avec un cours, setlist créée et ouverte en plein écran, onglets de la communauté, métronome et accordeur, import au dictaphone, recherche et réglage d'un morceau du catalogue, ajout d'un morceau en ABC, séance du jour, recherche dans l'aide, réglages, profils et compte, amis, boîte à retours, recherche globale, Aléatoire, corbeille et sauvegarde ;  5. hors ligne : l'appli s'ouvre depuis le cache.
+  4. grille d'accords (éditeur + plein écran), gestes dans l'éditeur (saisie, ajout de mesure, réglage), éditeur de diagramme et ses gestes (cases, nom automatique, favori), création d'une suite, éditeur de partition (note montée, enregistrée) partition plein écran, nouvelle chanson affichée en grand, groupe créé avec une tâche, élève créé avec un cours, setlist de groupe créée et ouverte en plein écran, onglets de la communauté, métronome et accordeur, import au dictaphone, recherche et réglage d'un morceau du catalogue, ajout d'un morceau en ABC, séance du jour, recherche dans l'aide, réglages, profils et compte, amis, boîte à retours, recherche globale, Aléatoire, corbeille et sauvegarde ;  5. hors ligne : l'appli s'ouvre depuis le cache.
 Usage : python3 tests/smoke.py [dossier]   (dossier assemblé par tools/build.mjs, dist par défaut)
 Prérequis (CI seulement, rien n'est publié avec l'appli) : pip install playwright && python3 -m playwright install chromium
 En local avec Chrome déjà installé : SMOKE_CHANNEL=chrome python3 tests/smoke.py"""
@@ -176,16 +176,24 @@ def main():
         if r != '[true,["Cours du test"],true]': err.append(f"[gestes enseignement] attendu un élève créé avec un cours visible ; obtenu {r}")
         else: print("  ✓ enseignement : nouvel élève, nouveau cours, affichage")
 
-        etape[0] = "gestes dans l'onglet Setlists"
+        etape[0] = "gestes dans les setlists du groupe"
         try:
-            page.evaluate("()=>{ReelMate.app.roles.setRole(ReelMate.app.getMyId(),{beta:1});ReelMate.app.activeTab='setlist';ReelMate.app.showCurrentScreen()}"); page.wait_for_timeout(300)
-            page.fill("#v [data-ref=name]", "Setlist du test"); page.click("#v [data-ref=create]"); page.wait_for_timeout(300)
-            page.click("#v [data-ref=addNote]"); page.wait_for_timeout(300)
+            page.evaluate("()=>{const a=ReelMate.app,c=ReelMate.getCatalogue();a.roles.setRole(a.getMyId(),{beta:1});(c.bands??=[]).push({band:1,name:'Groupe setlist',ev:[],todo:[],songs:[{id:'gs1',title:'Chanson du groupe',ctx:[]}],sl:[]});a.updateBandView({c:c.bands.length-1,l:null,lp:null});a.activeTab='bds';a.showCurrentScreen()}"); page.wait_for_timeout(300)
+            page.fill("#v [data-ref=newName]", "Setlist du test"); page.click("#v [data-ref=create]"); page.wait_for_timeout(300)
+            page.click("#v [data-ref=fromBand]"); page.click(".band-picker [data-ref=add]"); page.click(".band-picker [data-ref=done]"); page.wait_for_timeout(300)
+            page.click("#v [data-ref=validate]"); page.wait_for_timeout(300)
+            page.click("#v [data-ref=propose]"); page.wait_for_timeout(300)
+            page.click("#v [data-ref=note]"); page.wait_for_timeout(300)
+            page.click("#v [data-ref=send]"); page.wait_for_timeout(300)
+            avant = page.evaluate("()=>ReelMate.getCatalogue().bands.find(b=>b.name==='Groupe setlist').sls[0].items.map(x=>x.k).join('')")
+            page.click(".band-proposal-card [data-ref=open]"); page.wait_for_timeout(300)
+            page.click("#v [data-ref=adopt]"); page.wait_for_timeout(300)
             page.evaluate("()=>document.querySelector('#v [data-ref=fullScreen]').click()"); page.wait_for_timeout(300)
-            r = page.evaluate("()=>{const L=(ReelMate.getCatalogue().setlists||[]).find(x=>x.name==='Setlist du test');const ok=JSON.stringify([!!L,L?L.items.map(x=>x.k):null,!!document.querySelector('.setlists-full-screen')]);document.querySelector('.setlists-full-screen')?.remove();if(L)ReelMate.getCatalogue().setlists.splice(ReelMate.getCatalogue().setlists.indexOf(L),1);ReelMate.app.openSetlist(-1);ReelMate.app.roles.setRole(ReelMate.app.getMyId(),undefined);ReelMate.saveCatalogue();ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();return ok}")
+            r = page.evaluate("()=>{const a=ReelMate.app,c=ReelMate.getCatalogue(),b=c.bands.find(x=>x.name==='Groupe setlist'),s=b.sls[0];const ok=JSON.stringify([s.items.map(x=>x.k).join(''),s.hist.length,!!s.ok,!!document.querySelector('.setlists-full-screen')]);document.querySelector('.setlists-full-screen')?.remove();c.bands.splice(c.bands.indexOf(b),1);a.updateBandView({c:0,l:null});a.roles.setRole(a.getMyId(),undefined);ReelMate.saveCatalogue();a.activeTab='cat';a.showCurrentScreen();return ok}")
+            r = avant + " " + r
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
-        if r != '[true,["t"],true]': err.append(f"[gestes setlists] attendu une setlist créée avec une pause, ouverte en plein écran ; obtenu {r}")
-        else: print("  ✓ setlists : nouvelle setlist, pause ajoutée, plein écran")
+        if r != 'c ["ct",1,true,true]': err.append(f"[gestes setlists] attendu une setlist du groupe validée, puis changée par une proposition adoptée ; obtenu {r}")
+        else: print("  ✓ setlists du groupe : créée, validée, proposition adoptée, ancienne version gardée, plein écran")
 
         etape[0] = "onglets de la communauté (hors connexion)"
         try:

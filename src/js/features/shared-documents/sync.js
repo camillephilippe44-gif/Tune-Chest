@@ -27,6 +27,9 @@ const TABS = ["setlist", "live", "kelly"];
 /** Le groupe n'est pas remplacé pendant que l'on écrit dedans. */
 const BAND_EDITORS = "#gmod, .free-window.is-editing, .lyrics-editor";
 
+/** Setlist d'un groupe ouverte : elle n'est pas remplacée pendant qu'on écrit ou qu'on choisit. */
+const BAND_SETLIST = ".band-setlist-page";
+
 let timer = null;
 let isSyncing = false;
 
@@ -51,7 +54,6 @@ export async function syncAll() {
   let hasChanged = false;
   try {
     for (const shared of listShared()) {
-      if (shared.band && document.querySelector(BAND_EDITORS)) continue;
       if (await syncOne(shared)) hasChanged = true;
     }
   } catch (error) {
@@ -63,16 +65,23 @@ export async function syncAll() {
   if (hasChanged && isShown() && !isBusy()) refreshCurrentTab();
 }
 
+const isBeingEdited = ({ band }) => band && document.querySelector(BAND_EDITORS);
+/** Ce que la personne écrit peut partir, mais rien ne doit être remplacé sous ses doigts. */
+const canReceive = ({ band }) => !(band && document.querySelector(BAND_SETLIST) && isBusy());
+
 const isShown = () => TABS.includes(getActiveTab()) || isBandTab() || isCourseTab();
 
 /** Rend `true` si les autres ont changé quelque chose. */
 async function syncOne(shared) {
-  if (!isSignedIn()) return false;
+  if (!isSignedIn() || isBeingEdited(shared)) return false;
   let hasChanged = false;
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-    const local = readContent(shared);
     const { shb: base } = shared;
     const remote = await fetchDocument(shared.sh.id);
+    // La personne a pu se mettre à écrire pendant la réponse du serveur.
+    if (isBeingEdited(shared)) return hasChanged;
+    // Copie : ce que la personne écrit pendant l'envoi partira la fois suivante.
+    const local = copyData(readContent(shared));
     if (!remote) {
       keepAsPersonalCopy(shared);
       return false;
@@ -84,11 +93,14 @@ async function syncOne(shared) {
     });
 
     const isLatest = base?.rev === remote.rev;
+    if (!isLatest && !canReceive(shared)) return hasChanged;
     if (isLatest && isSameData(local, base.data)) return hasChanged;
     const merged = isLatest ? local : mergeChanges(base?.data, local, remote.data);
     if (!isSameData(merged, local)) {
       writeContent(shared, merged);
       hasChanged = true;
+      // Tout de suite : l'écran ouvert modifierait sinon des objets qui viennent d'être remplacés.
+      if (document.querySelector(BAND_SETLIST)) refreshCurrentTab();
     }
     if (!isLatest && isSameData(merged, remote.data)) {
       rememberBase(shared, remote.rev, merged);

@@ -1,0 +1,125 @@
+/* Setlists du groupe : liste, setlist ouverte, propositions, anciennes versions */
+
+.card.band-setlist-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  width: 100%;
+  color: var(--fg);
+  text-align: left;
+}
+.band-setlist-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.band-setlist-badges > .tag {
+  margin: 0;
+}
+.band-setlist-validated {
+  color: var(--ok);
+}
+.band-setlist-proposals {
+  background: var(--soft);
+  color: var(--act);
+  font-weight: 700;
+}
+
+.band-setlist-bar {
+  justify-content: space-between;
+}
+.band-setlist-bar > button {
+  flex: none;
+}
+.band-setlist-name {
+  font-weight: 700;
+  font-size: 18px;
+}
+.band-setlist-state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+  margin: 8px 2px;
+}
+.band-setlist-date > input {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  appearance: none;
+}
+
+/* Setlist validée : une ligne par titre */
+.band-setlist-line {
+  display: flex;
+  gap: 10px;
+  margin: 4px 0;
+  padding: 8px 10px;
+  border-left: 5px solid var(--rc, var(--bd));
+  border-radius: 8px;
+  background: var(--card);
+}
+.band-setlist-line.is-note {
+  border-left-style: dashed;
+  font-style: italic;
+}
+.band-setlist-number {
+  flex: none;
+  min-width: 1.5em;
+  color: var(--mut);
+  text-align: right;
+}
+.band-setlist-details,
+.band-setlist-reminder {
+  display: block;
+}
+.band-setlist-reminder {
+  color: var(--play);
+}
+.band-setlist-done {
+  flex: none;
+  margin: 0;
+  padding: 8px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Propositions */
+.card.band-proposal-card {
+  border-color: var(--ac);
+}
+.band-proposal-message {
+  margin: 8px 0 4px;
+  font-size: var(--fs-l, 15px);
+}
+
+/* Ce qui change */
+.band-change {
+  --change: transparent;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 2px 0;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--change) 14%, transparent);
+}
+.band-change-icon {
+  flex: none;
+  min-width: 1.5em;
+  text-align: center;
+}
+.band-change.is-added {
+  --change: var(--ok);
+}
+.band-change.is-removed {
+  --change: var(--danger);
+}
+.band-change.is-removed > .band-line-text {
+  text-decoration: line-through;
+}
+.band-change.is-moved,
+.band-change.is-changed {
+  --change: var(--play);
+}

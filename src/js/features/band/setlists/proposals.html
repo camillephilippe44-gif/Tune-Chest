@@ -1,0 +1,163 @@
+<!-- Propositions de changement et anciennes versions d'une setlist du groupe. -->
+
+<!-- Propositions -->
+<template id="proposal-card">
+  <div class="card band-line band-proposal-card">
+    <div class="band-line-text">
+      <b>
+        💡
+        <span>Proposition</span>
+        &#32;
+        <span translate="no" data-ref="author"></span>
+      </b>
+      <div class="mut band-small" data-ref="date"></div>
+      <div class="notr" data-ref="message"></div>
+      <div class="band-small notr" data-ref="agreements"></div>
+    </div>
+    <button class="p" data-ref="open">Voir</button>
+  </div>
+</template>
+
+<template id="proposal-draft">
+  <div class="band-setlist-page">
+    <div class="row"><button data-ref="back">← Retour à la setlist</button></div>
+    <div class="card band-proposal-card">
+      <b>✏️ Ma proposition</b>
+      <div class="notr" data-ref="original"></div>
+      <p class="mut">
+        Change ce que tu veux : la setlist du groupe ne bouge pas. Les autres ne verront ta
+        proposition que quand tu l’enverras.
+      </p>
+    </div>
+    <div data-ref="fields"></div>
+    <div class="card">
+      <label class="mut">
+        Un mot pour le groupe (facultatif)
+        <textarea class="band-wide" rows="2" data-ref="message"></textarea>
+      </label>
+      <div class="row">
+        <button class="p" data-ref="send">💡 Envoyer au groupe</button>
+        <button class="band-danger band-fixed" data-ref="remove">Abandonner</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="proposal">
+  <div class="band-setlist-page">
+    <div class="row"><button data-ref="back">← Retour à la setlist</button></div>
+    <div class="card band-proposal-card">
+      <b>
+        💡
+        <span>Proposition</span>
+        &#32;
+        <span translate="no" data-ref="author"></span>
+      </b>
+      <div class="mut band-small" data-ref="date"></div>
+      <div class="notr" data-ref="original"></div>
+      <p class="band-proposal-message notr" data-ref="message"></p>
+      <div class="band-small notr" data-ref="agreements"></div>
+    </div>
+    <div class="card" data-ref="changes"></div>
+    <div data-ref="replies"></div>
+    <div class="card" data-ref="decision">
+      <div class="row" data-ref="discussion">
+        <button data-ref="agree">👍 D’accord</button>
+        <button data-ref="reply">💬 Répondre</button>
+      </div>
+      <div class="row"><button class="p" data-ref="adopt">✅ Adopter ce changement</button></div>
+      <div class="row">
+        <button data-ref="keepApart">📋 En faire une autre setlist</button>
+      </div>
+      <div class="row">
+        <button data-ref="edit">✏️ Modifier</button>
+        <button data-ref="dismiss">Écarter</button>
+      </div>
+    </div>
+    <div class="card band-line" data-ref="closed">
+      <div class="band-line-text">
+        <b data-ref="outcome"></b>
+        <div class="mut band-small" translate="no" data-ref="decider"></div>
+      </div>
+      <button data-ref="reopen">↩ Rouvrir</button>
+    </div>
+  </div>
+</template>
+
+<template id="proposal-reply">
+  <div class="card band-proposal-reply">
+    <b translate="no" data-ref="author"></b>
+    <span class="mut band-small" data-ref="date"></span>
+    <div class="notr" data-ref="text"></div>
+  </div>
+</template>
+
+<!-- Ce qui change entre deux versions -->
+<template id="changes">
+  <div class="band-changes" data-ref="changes"></div>
+</template>
+
+<template id="change-line">
+  <div class="band-change" data-ref="line">
+    <span class="band-change-icon" data-ref="icon"></span>
+    <span class="band-line-text notr">
+      <span data-ref="title"></span>
+      <span class="band-small band-setlist-reminder" data-ref="reminder"></span>
+    </span>
+    <span class="band-small" data-ref="label"></span>
+  </div>
+</template>
+
+<template id="change-field">
+  <div class="band-change is-changed">
+    <span class="band-line-text">
+      <span data-ref="field"></span>
+      :
+      <s class="notr" data-ref="before"></s>
+      →
+      <b class="notr" data-ref="after"></b>
+    </span>
+  </div>
+</template>
+
+<!-- Anciennes versions -->
+<template id="setlist-history">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">🕘 Anciennes versions</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div data-ref="versions"></div>
+      <b data-ref="closedTitle">💡 Propositions terminées</b>
+      <div data-ref="closed"></div>
+    </div>
+  </div>
+</template>
+
+<template id="setlist-version">
+  <div class="card">
+    <b data-ref="reason"></b>
+    <div class="mut band-small">
+      <span translate="no" data-ref="author"></span>
+      &#32;
+      <span data-ref="date"></span>
+    </div>
+    <details data-ref="details">
+      <summary>Voir ce qui a changé</summary>
+      <div data-ref="changes"></div>
+    </details>
+    <div class="row"><button data-ref="restore">↩ Reprendre cette version</button></div>
+  </div>
+</template>
+
+<template id="closed-proposal">
+  <div class="card band-line">
+    <div class="band-line-text">
+      <span translate="no" data-ref="author"></span>
+      &#32;
+      <span class="mut band-small" data-ref="date"></span>
+    </div>
+    <button data-ref="open">Voir</button>
+  </div>
+</template>

@@ -1,14 +1,16 @@
 /**
- * Contenu d'une setlist de concert : `items`, où `k` vaut `s` (suite), `m` (morceau), `c` (chanson)
- * ou `t` (titre de partie). `nm` et `nsub` remplacent le titre et le détail affichés.
+ * Contenu d'une setlist de concert : ses éléments (items), chacun avec sa nature (k).
+ * Suite (s), morceau (m), chanson (c), set du groupe (z) ou titre de partie (t).
+ * Les champs nm et nsub remplacent le titre et le détail affichés.
  */
 import { findTune, getSets, guessSetCategory } from "../../bridges/common.js";
 import { categoryLabel, rhythmColor } from "../../bridges/setlists.js";
-import { findSharedSet } from "../../bridges/songs.js";
+import { findBandSet, findSharedSet } from "../../bridges/songs.js";
 import { copyDetails, findSharedOrOwnSong, TUNE_TYPE } from "./library.js";
 
 const SET = "s";
 const TUNE = "m";
+export const BAND_SET = "z";
 export const SONG = "c";
 export const HEADING = "t";
 /** Titre d'une suite qui n'existe plus. */
@@ -44,6 +46,7 @@ export function getItemColor(item) {
   if (item.k === HEADING) return COLORS.neutral;
   if (item.k === TUNE) return rhythmColor(findTune(item.tid)?.rhythm);
   if (item.k === SONG) return getSongColor(item);
+  if (item.k === BAND_SET) return rhythmColor(findBandSet(item.z)?.rhythm);
   const set = findItemSet(item);
   return set ? rhythmColor(guessSetCategory(set.ids)) : COLORS.neutral;
 }
@@ -51,7 +54,7 @@ export function getItemColor(item) {
 export function countItems({ items }) {
   const count = (test) => items.filter(test).length;
   return {
-    s: count(({ k }) => k === SET),
+    s: count(({ k }) => k === SET || k === BAND_SET),
     m: count((item) => item.k === TUNE || isSongTune(item)),
     c: count((item) => item.k === SONG && !isSongTune(item)),
   };
@@ -76,7 +79,7 @@ export function describeItems({ items }) {
 
 function describeItem(item) {
   if (item.k === SONG) return describeSongItem(item);
-  const details = item.k === TUNE ? describeTuneItem(item) : describeSetItem(item);
+  const details = (DESCRIPTIONS[item.k] || describeSetItem)(item);
   const hasOwnDetail = item.nsub != null && item.nsub !== "";
   return {
     title: item.nm || details.title,
@@ -111,6 +114,16 @@ function describeSetItem(item) {
   };
 }
 
+/** Le nom reste écrit si le groupe a retiré ce set. */
+function describeBandSetItem({ z: id, n: name }) {
+  const set = findBandSet(id);
+  if (!set) return { title: name || DELETED_SET, sub: "", tag: "" };
+  const titles = set.titles === set.name ? "" : set.titles;
+  return { title: set.name, sub: titles, tag: set.rhythm ? categoryLabel(set.rhythm) : "" };
+}
+
+const DESCRIPTIONS = { [TUNE]: describeTuneItem, [BAND_SET]: describeBandSetItem };
+
 export function writeAsText(setlist) {
   const event = describeEvent(setlist);
   const title = `🎤 ${setlist.name}${event ? ` — ${event}` : ""}`;
@@ -140,9 +153,19 @@ export const packSetlist = ({ name, date, lieu, info, items }) => ({
   items: items.map(packItem),
 });
 
+/** Hors du groupe, son set n'est plus qu'un titre. */
+function packBandSet(item) {
+  const { title, sub } = describeItem(item);
+  return { k: SONG, ty: TUNE_TYPE, title, sub, ...pick(item, ["who", "txt"]) };
+}
+
+const pick = (item, names) =>
+  Object.fromEntries(names.filter((name) => item[name]).map((name) => [name, item[name]]));
+
 function packItem(item) {
-  const packed = { k: item.k };
-  for (const field of PACKED_FIELDS) if (item[field]) packed[field] = item[field];
+  if (item.k === BAND_SET) return packBandSet(item);
+
+  const packed = { k: item.k, ...pick(item, PACKED_FIELDS) };
   if (item.k === SET) {
     ensureUid(findItemSet(item) || {});
     packed.u = item.u;

@@ -60,6 +60,21 @@ function createCollector(previous, { findTune, findSet, findSong }) {
   };
 }
 
+/**
+ * Lot commun à toutes les setlists d'un groupe, leurs versions et leurs propositions. `binned` :
+ * setlists dans la corbeille.
+ */
+export function fillBandPool(band, binned, catalog) {
+  const setlists = [...(band.sls || []), ...binned];
+  if (!setlists.length && !band.pool) return;
+  const items = setlists.flatMap((setlist) => [
+    ...setlist.items,
+    ...(setlist.hist || []).flatMap(({ c: content }) => content.items),
+    ...(setlist.props || []).flatMap((proposal) => [...proposal.items, ...proposal.base.items]),
+  ]);
+  band.pool = createSetlistPool({ items, pool: band.pool }, catalog);
+}
+
 /** Cherche dans les lots de plusieurs partages. */
 export function findInPools(shared, type, id) {
   for (const { pool } of shared) {

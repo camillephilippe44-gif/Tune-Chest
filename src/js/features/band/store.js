@@ -10,6 +10,7 @@ const VIEW_KEY = "tc_bdv";
  * `r` partie du répertoire (u sets, m morceaux, c chansons, k en commun), `s` set ouvert,
  * `past` dates passées montrées, `mine` seulement mes tâches,
  * `off` musiciens écartés et `min` nombre voulu dans « En commun », `fs` taille des grilles.
+ * Setlists : l (celle qui est ouverte), lp (la proposition ouverte), pl (les passées montrées).
  */
 export const view = { c: 0, v: "a", past: 0, mine: 0, ...readSetting(VIEW_KEY, {}) };
 
@@ -18,8 +19,11 @@ export function updateView(changes) {
   writeSetting(VIEW_KEY, view);
 }
 
-/** Listes d'un groupe : dates, tâches, chansons, setlists, morceaux, anciennes suites, sets, sondages. */
-const LISTS = ["ev", "todo", "songs", "sl", "rt", "rs", "zs", "polls"];
+/**
+ * Listes d'un groupe : dates, tâches, chansons, setlists, morceaux, anciennes suites, sets, sondages,
+ * setlists (`sl` : anciennes setlists partagées à part, avec leurs propres invitations).
+ */
+const LISTS = ["ev", "todo", "songs", "sl", "rt", "rs", "zs", "polls", "sls"];
 
 export const getBands = () => getCollection("bands");
 export const isBandTab = () => /^(band|bd[atcrs])$/.test(getActiveTab());

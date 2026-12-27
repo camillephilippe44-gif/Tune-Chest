@@ -1,7 +1,8 @@
 /** Carte d'une répétition ou d'un concert : date, lieu, qui vient, notes de répétition. */
 import { setTextOrRemove } from "../../../shared/dom.js";
-import { formatLongDay, saveData } from "../../../bridges/common.js";
+import { formatLongDay, openBandSetlist, saveData } from "../../../bridges/common.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
+import { getBands } from "../store.js";
 import { render } from "../templates.js";
 import { openEventEditor } from "./event-editor.js";
 import { answerEvent, CONCERT, describeEventType, getCurrentDay, listAnswers } from "./events.js";
@@ -26,9 +27,22 @@ export function createEventCard(band, event, refresh) {
   refs.edit.addEventListener("click", () => openEventEditor(band, event, event.ty, refresh));
   if (event.d < getCurrentDay()) refs.phoneCalendar.remove();
   refs.addToCalendar.addEventListener("click", () => addToPhoneCalendar(band, event));
+  showSetlists(refs, band, event);
   showNotes(refs, band, event.nt);
   mountAnswers(refs, content, event, refresh);
   return content;
+}
+
+/** Un bouton par setlist prévue pour ce concert. */
+function showSetlists(refs, band, event) {
+  const setlists = band.sls.filter(({ ev: eventId }) => eventId === event.id);
+  if (!setlists.length) refs.setlists.remove();
+  for (const { id, name } of setlists) {
+    const { content, refs: row } = render("event-setlist");
+    row.open.textContent = `📋 ${name}`;
+    row.open.addEventListener("click", () => openBandSetlist(getBands().indexOf(band), id));
+    refs.setlists.append(content);
+  }
 }
 
 function describeAnswers(event) {

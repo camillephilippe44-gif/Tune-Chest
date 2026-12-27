@@ -48,7 +48,7 @@ const BAND = [
   ["bdt", "✅ Tâches"],
   ["bdr", "🎶 Répertoire du groupe"],
   ["bds", "🎤 Setlists du groupe"],
-  ["setlist", "📋 Toutes mes setlists"],
+  ["setlist", "📋 Setlists hors groupe"],
   ["live", "🎬 Live"],
   ["songs", "🎵 Mes chansons"],
   ["kelly", "💃 Céilí"],

@@ -16,6 +16,7 @@ import {
   getSongs,
   getTunes,
   openBandAgenda,
+  openBandSetlist,
   openBandSets,
   openBandTunes,
   openHelp,
@@ -105,7 +106,18 @@ function searchBands(query) {
     ...searchBandSets(band, index, query),
     ...searchBandTunes(band, index, query),
     ...searchBandEvents(band, index, query),
+    ...searchBandSetlists(band, index, query),
   ]);
+}
+
+function searchBandSetlists(band, bandIndex, query) {
+  return (band.sls || [])
+    .filter(({ name, lieu }) => anyMatches([name, lieu], query))
+    .map(({ id, name, date }) => ({
+      label: name,
+      detail: joinDetails(`📋 ${translate("Setlist")} · ${band.name || ""}`, date),
+      open: () => openBandSetlist(bandIndex, id),
+    }));
 }
 
 function searchBandSets(band, bandIndex, query) {

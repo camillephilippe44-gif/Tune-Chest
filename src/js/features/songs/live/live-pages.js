@@ -1,10 +1,11 @@
 /** Pages du Live : sommaire, une page par chanson, morceau ou suite. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { displayTitle, findTune, translate } from "../../../bridges/common.js";
-import { createCellGrid } from "../../../bridges/songs.js";
+import { createCellGrid, createFreeSheet, findBandSet } from "../../../bridges/songs.js";
 import { createChordControls } from "../chord-controls.js";
 import { createLyrics } from "../lyrics-view.js";
 import {
+  BAND_SET,
   DELETED_SET,
   describeEvent,
   describeItems,
@@ -43,10 +44,16 @@ export function createPage(setlist, pages, index, { goToPage, redraw }) {
   }
   refs.content.append(
     createTitle(item, line, pages.length - 1),
-    ...(item.k === SONG ? createSongContent(item, redraw) : createTunesContent(setlist, item)),
+    ...createItemContent(setlist, item, redraw),
     createNext(pages[index + 1]),
   );
   return content;
+}
+
+function createItemContent(setlist, item, redraw) {
+  if (item.k === SONG) return createSongContent(item, redraw);
+  if (item.k === BAND_SET) return createBandSetContent(item);
+  return createTunesContent(setlist, item);
 }
 
 const getTitle = ({ title }) => (title === DELETED_SET ? translate(title) : title);
@@ -148,6 +155,30 @@ function createTunesContent(setlist, item) {
   const sharedTunes = (setlist.sh && setlist.pool?.t) || {};
   const tunes = ids.map((id) => sharedTunes[String(id)] || findTune(id)).filter(Boolean);
   return tunes.length ? tunes.map(createTune) : [createMessage("Rien à afficher.")];
+}
+
+/** Set du groupe : sa note, puis sa grille libre ou celles de ses morceaux. */
+function createBandSetContent({ z: id }) {
+  const set = findBandSet(id);
+  if (!set) return [createMessage("Rien à afficher.")];
+  const content = set.note ? [createOwnText(set.note)] : [];
+  if (set.sheet) {
+    const holder = document.createElement("div");
+    holder.className = "live-grid zgv";
+    setCssVariables(holder, { "font-size": `${getGridSize()}px` });
+    holder.append(createFreeSheet(set.sheet, NO_SHIFT));
+    return [...content, holder];
+  }
+  if (set.tunes.length) return [...content, ...set.tunes.map(createTune)];
+  return [...content, createMessage("Rien à afficher.")];
+}
+
+/** Texte écrit par une personne : il n'est pas traduit. */
+function createOwnText(text) {
+  const { content, refs } = render("live-message");
+  refs.message.classList.add("notr");
+  refs.message.textContent = text;
+  return content;
 }
 
 function createTune(tune) {

@@ -5,6 +5,8 @@ export const SET = "s";
 export const TUNE = "m";
 export const SONG = "c";
 export const NOTE = "t";
+/** Set du répertoire d'un groupe. */
+export const BAND_SET = "z";
 
 /** Échange un élément avec son voisin (`step` : -1 monte, 1 descend). Rend `false` au bord. */
 export function shiftItem(items, index, step) {

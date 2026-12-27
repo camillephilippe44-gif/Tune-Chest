@@ -60,10 +60,10 @@ export function startSet(tuneIds) {
   app.startSet(tuneIds);
 }
 
-/** Morceau d'une setlist partagée, ou chanson : ce qui n'est pas dans Mes morceaux. */
+/** Morceau d'un groupe ou d'une setlist partagée, ou chanson : ce qui n'est pas dans Mes morceaux. */
 export function findOutsideCatalog(id) {
-  const { setlists, kelly, studs } = getData();
-  const hasShared = [setlists, kelly, studs].some((items) => items?.length);
+  const { setlists, kelly, studs, bands } = getData();
+  const hasShared = [setlists, kelly, studs, bands].some((items) => items?.length);
   const shared = hasShared && app.sharedDocuments.findTune(id);
   if (shared) return shared;
   if (!id.startsWith("g")) return undefined;

@@ -5,8 +5,12 @@ import agendaDialogs from "./agenda/dialogs.html";
 import screens from "./band.html";
 import repertoire from "./repertoire/repertoire.html";
 import setPage from "./set-page/set-page.html";
+import proposals from "./setlists/proposals.html";
+import setlists from "./setlists/setlists.html";
 
-export const render = loadTemplates(screens + agenda + agendaDialogs + repertoire + setPage);
+export const render = loadTemplates(
+  screens + agenda + agendaDialogs + repertoire + setPage + setlists + proposals,
+);
 
 /** Message quand une liste est vide, ou pendant un chargement. */
 export function createMessage(text) {

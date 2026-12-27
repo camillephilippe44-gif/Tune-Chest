@@ -1,0 +1,171 @@
+<!-- Setlists du groupe. notr et translate="no" : texte écrit par une personne, jamais traduit. -->
+
+<template id="band-setlists">
+  <div class="card">
+    <b>🎤 Setlists du groupe</b>
+    <p class="mut">
+      Tout le groupe prépare la setlist ensemble. Une fois validée, elle ne change plus par surprise
+      : chacun propose ses idées.
+    </p>
+    <div class="row">
+      <input
+        class="band-grow"
+        placeholder="Nom (ex. Concert du 12 mars)"
+        aria-label="Nom de la nouvelle setlist"
+        data-ref="newName"
+      />
+      <button class="p band-fixed" data-ref="create">Créer</button>
+    </div>
+    <div class="row" data-ref="personalRow">
+      <button data-ref="personal">📋 Mes setlists hors groupe</button>
+    </div>
+  </div>
+  <div data-ref="former"></div>
+  <div data-ref="upcoming"></div>
+  <div class="row" data-ref="pastRow"><button data-ref="togglePast"></button></div>
+  <div data-ref="past"></div>
+</template>
+
+<template id="band-setlist-card">
+  <button class="card band-setlist-card" data-ref="card">
+    <b class="notr" data-ref="name"></b>
+    <span class="mut band-small notr" data-ref="event"></span>
+    <span class="band-setlist-badges">
+      <span class="tag" data-ref="count"></span>
+      <span class="tag band-setlist-validated" data-ref="validated">✅ Validée</span>
+      <span class="tag" data-ref="preparing">✏️ En préparation</span>
+      <span class="tag band-setlist-proposals" data-ref="proposals"></span>
+      <span class="tag" data-ref="draft">✏️ Ma proposition à finir</span>
+    </span>
+    <span class="mut band-small" data-ref="change">
+      <span>modifiée par</span>
+      &#32;
+      <span translate="no" data-ref="author"></span>
+      &#32;
+      <span data-ref="date"></span>
+    </span>
+  </button>
+</template>
+
+<template id="former-setlist">
+  <div class="card band-line">
+    <div class="band-line-text">
+      <b class="notr" data-ref="name"></b>
+      <div class="mut band-small">Ancienne setlist partagée à part</div>
+    </div>
+    <button class="p" data-ref="store">Ranger ici</button>
+    <span class="mut band-small" data-ref="waiting">invitation dans 💬 Messages</span>
+    <button aria-label="Retirer de la liste" title="Retirer de la liste" data-ref="remove">
+      ✕
+    </button>
+  </div>
+</template>
+
+<!-- Setlist ouverte -->
+<template id="band-setlist">
+  <div class="band-setlist-page">
+    <div class="row band-setlist-bar">
+      <button data-ref="back">← Setlists</button>
+      <button
+        class="band-fixed"
+        aria-label="Autres actions"
+        title="Autres actions"
+        data-ref="options"
+      >
+        ⋯
+      </button>
+    </div>
+    <div class="card" data-ref="summary">
+      <b class="band-setlist-name notr" data-ref="name"></b>
+      <div class="mut notr" data-ref="event"></div>
+    </div>
+    <p class="band-setlist-state" data-ref="preparing">
+      <b>✏️ En préparation</b>
+      <span class="mut band-small">Tout le groupe peut la modifier.</span>
+    </p>
+    <p class="band-setlist-state" data-ref="validated">
+      <b class="band-setlist-validated">✅ Validée</b>
+      <span class="mut band-small" translate="no" data-ref="validator"></span>
+    </p>
+    <div class="row">
+      <button class="p" data-ref="live">🎬 Mode concert</button>
+      <button data-ref="fullScreen">⛶ Plein écran</button>
+    </div>
+    <div class="row"><button data-ref="propose">✏️ Proposer un changement</button></div>
+    <div data-ref="proposals"></div>
+    <div data-ref="fields"></div>
+    <div class="card" data-ref="validation">
+      <p class="mut">
+        La setlist est prête ? Valide-la : elle ne changera plus que par des propositions, que le
+        groupe adopte ou non.
+      </p>
+      <div class="row"><button class="p" data-ref="validate">✅ Valider la setlist</button></div>
+    </div>
+  </div>
+</template>
+
+<!-- Ce qui se modifie, dans une setlist ou une proposition -->
+<template id="setlist-fields">
+  <div class="card">
+    <input
+      class="band-setlist-name band-wide"
+      aria-label="Nom de la setlist"
+      placeholder="Nom de la setlist"
+      data-ref="name"
+    />
+    <div class="row" data-ref="eventRow">
+      <select class="band-grow" aria-label="Concert de l’agenda" data-ref="event">
+        <option value="">📅 Lier à un concert de l’agenda…</option>
+      </select>
+    </div>
+    <div class="row band-setlist-date" data-ref="dateRow">
+      <input type="date" aria-label="Date" data-ref="date" />
+      <input placeholder="Lieu" aria-label="Lieu" data-ref="place" />
+    </div>
+    <div class="row">
+      <button class="p" data-ref="fromBand">＋ Répertoire</button>
+      <button data-ref="ownTunes">＋ Mes morceaux</button>
+    </div>
+    <div class="row">
+      <button data-ref="song">🎵 Chanson</button>
+      <button data-ref="note">📝 Note</button>
+    </div>
+  </div>
+  <div data-ref="items"></div>
+  <p class="mut" data-ref="empty">Setlist vide. Ajoute des sets, des morceaux ou des chansons.</p>
+</template>
+
+<template id="setlist-line">
+  <div class="band-setlist-line notr" data-ref="line">
+    <span class="band-setlist-number" data-ref="number"></span>
+    <span class="band-line-text">
+      <b data-ref="title"></b>
+      <span class="mut band-small band-setlist-details" data-ref="details"></span>
+      <span class="band-small band-setlist-reminder" data-ref="reminder"></span>
+    </span>
+  </div>
+</template>
+
+<template id="repertoire-picker">
+  <div class="overlay sheet-backdrop band-dialog band-picker" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">Répertoire du groupe</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="seg band-picker-kinds" data-ref="kinds">
+        <button data-choice="z">Sets</button>
+        <button data-choice="m">Morceaux</button>
+        <button data-choice="c">Chansons</button>
+      </div>
+      <input
+        class="band-search"
+        placeholder="Rechercher un titre…"
+        aria-label="Rechercher un titre"
+        data-ref="search"
+      />
+      <div class="band-picker-choices" data-ref="choices"></div>
+      <div class="row band-setlist-done"><button class="p" data-ref="done">Terminé</button></div>
+    </div>
+  </div>
+</template>

@@ -64,6 +64,30 @@ export const listSetTitles = (band, set) =>
 export const getSetName = (band, set) =>
   set.name || listSetTitles(band, set) || translate("Set sans nom");
 
+/** Set de l'un des groupes, prêt à montrer dans une setlist ; `null` s'il n'existe plus. */
+export function findBandSet(bands, id) {
+  for (const band of bands) {
+    const set = band.zs?.find((other) => other.id === id);
+    if (set) return describeSet(band, set);
+  }
+  return null;
+}
+
+function describeSet(band, set) {
+  const rhythm = getSetRhythm(band, set);
+  const tunes = describeSetItems(band, set).map(
+    ({ tune, title, key, rhythm: tuneRhythm }) => tune || { title, key, rhythm: tuneRhythm },
+  );
+  return {
+    name: getSetName(band, set),
+    titles: listSetTitles(band, set),
+    rhythm: rhythm === UNKNOWN ? "" : rhythm,
+    tunes,
+    sheet: hasSheet(set) ? set.g : null,
+    note: set.nt || "",
+  };
+}
+
 /** Rythme du set : celui choisi à la main, sinon celui de ses morceaux. */
 export function getSetRhythm(band, set) {
   if (set.rh) return set.rh;

@@ -3,6 +3,7 @@ import { openDialog } from "../../../shared/dom.js";
 import { confirmAction, notify, saveData } from "../../../bridges/common.js";
 import { createId } from "../../../bridges/sharing.js";
 import { render } from "../templates.js";
+import { forgetEvent, updateLinkedSetlists } from "../setlists/versions.js";
 import { mountChoice } from "../choice.js";
 import { addToPhoneCalendar } from "./phone-calendar.js";
 import { CONCERT, DEFAULT_HOURS, EVENT_TYPES, getCurrentDay, REHEARSAL } from "./events.js";
@@ -46,6 +47,7 @@ export function openEventEditor(band, event, type, refresh) {
     });
     for (const name of OPTIONAL_FIELDS) if (!edited[name]) delete edited[name];
     if (isNew) band.ev.push(edited);
+    updateLinkedSetlists(band, edited);
     finish();
     return true;
   }
@@ -54,6 +56,7 @@ export function openEventEditor(band, event, type, refresh) {
   refs.remove.addEventListener("click", async () => {
     if (!(await confirmAction("Supprimer cette date ?"))) return;
     band.ev = band.ev.filter((other) => other !== edited);
+    forgetEvent(band, edited);
     finish();
   });
 

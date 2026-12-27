@@ -30,3 +30,18 @@ export const showBandTogether = () => updateBandView({ r: "c", s: null });
 export const updateBandView = (changes) => app.updateBandView(changes);
 export const getBandSetRhythm = (band, set) => app.getBandSetRhythm(band, set);
 export const listBandSetKeys = (band, set) => app.listBandSetKeys(band, set);
+
+// Setlists d'un groupe (js/features/setlists/)
+/** Cartes des titres d'une setlist : ordre, réglages, retrait. */
+export const createSetlistItems = (setlist, refresh) =>
+  app.setlistTools.createItems(setlist, refresh);
+/** Referme les réglages et le déplacement en cours. */
+export const resetSetlistItems = () => app.setlistTools.resetItems();
+export const addSetlistNote = (setlist, refresh) => app.setlistTools.addNote(setlist, refresh);
+/** Mes suites et mes morceaux, à cocher. */
+export const openOwnTunesPicker = (setlist, onClose) =>
+  app.setlistTools.openPicker(setlist, onClose);
+export const openSetlistFullScreen = (setlist) => app.setlistTools.openFullScreen(setlist);
+export const exportSetlistPdf = (setlist) => app.setlistTools.exportPdf(setlist);
+export const shareSetlistText = (setlist) => app.setlistTools.shareText(setlist);
+export const sendSetlistToApp = (setlist) => app.setlistTools.sendToApp(setlist);

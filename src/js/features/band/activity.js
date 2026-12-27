@@ -12,14 +12,32 @@ export const REMOVED = "x";
 export const RESTORED = "r";
 export const POLL_CREATED = "p";
 export const DATE_CHOSEN = "d";
+export const CREATED = "n";
+export const VALIDATED = "v";
+export const CHANGE_PROPOSED = "q";
+export const CHANGE_ADOPTED = "w";
 /** Sujet d'une ligne du fil qui n'est pas dans la corbeille. */
 export const POLL = "p";
 
 const SENTENCES = {
-  [REMOVED]: { c: "a retiré la chanson", s: "a retiré le set", m: "a retiré le morceau" },
-  [RESTORED]: { c: "a restauré la chanson", s: "a restauré le set", m: "a restauré le morceau" },
+  [REMOVED]: {
+    c: "a retiré la chanson",
+    s: "a retiré le set",
+    m: "a retiré le morceau",
+    l: "a retiré la setlist",
+  },
+  [RESTORED]: {
+    c: "a restauré la chanson",
+    s: "a restauré le set",
+    m: "a restauré le morceau",
+    l: "a restauré la setlist",
+  },
   [POLL_CREATED]: { [POLL]: "a lancé un sondage de dates" },
   [DATE_CHOSEN]: { [POLL]: "a retenu la date" },
+  [CREATED]: { l: "a créé la setlist" },
+  [VALIDATED]: { l: "a validé la setlist" },
+  [CHANGE_PROPOSED]: { l: "a proposé un changement pour" },
+  [CHANGE_ADOPTED]: { l: "a adopté un changement pour" },
 };
 
 /** `action` : l'une des constantes ci-dessus ; `binId` : élément de la corbeille concerné. */
@@ -47,5 +65,5 @@ export function createActivityLine(entry) {
 
 function getIcon({ a: action, k: kind }) {
   if (kind === POLL) return "📊";
-  return action === RESTORED ? "↩" : "🗑";
+  return { [REMOVED]: "🗑", [RESTORED]: "↩" }[action] || "📋";
 }

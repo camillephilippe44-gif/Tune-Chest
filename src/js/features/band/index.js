@@ -2,8 +2,9 @@
 import { provide } from "../../bridges/registry.js";
 import { moveToBin } from "./bin.js";
 import { knownMembers, loadMembers } from "./members.js";
-import { describeSetItems, getSetName, getSetRhythm } from "./repertoire/sets.js";
+import { describeSetItems, findBandSet, getSetName, getSetRhythm } from "./repertoire/sets.js";
 import { showBand } from "./screen.js";
+import { openStoreDialog } from "./setlists/store-setlist.js";
 import { findBandItem, getBands, isBandTab, updateView, view } from "./store.js";
 
 provide({
@@ -18,9 +19,12 @@ provide({
   isBandTab,
   loadBandMembers: loadMembers,
   findBandItem,
+  findBandSet: (id) => findBandSet(getBands(), id),
   getBandSetName: getSetName,
   getBandSetRhythm: getSetRhythm,
   listBandSetKeys: (band, set) => describeSetItems(band, set).map(({ key }) => key),
-  /** `kind` : `c` chanson, `s` set, `m` morceau. */
+  /** `kind` : `c` chanson, `s` set, `m` morceau, `l` setlist. */
   moveToBandTrash: moveToBin,
+  /** Range une setlist personnelle dans un groupe. */
+  storeSetlistInBand: openStoreDialog,
 });

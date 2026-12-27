@@ -34,3 +34,5 @@ export const createSongButtons = (song, onChange) => app.createSongButtons(song,
 /** Ouvre le mode Live (concert). */
 export const openLive = (setlist) => app.openLive(setlist);
 export const rewindLive = () => app.rewindLive();
+/** Demande dans quel groupe ranger une setlist personnelle. */
+export const storeInBand = (setlist, onStored) => app.storeSetlistInBand(setlist, onStored);

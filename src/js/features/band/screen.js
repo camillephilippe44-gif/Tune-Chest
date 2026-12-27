@@ -12,7 +12,8 @@ import { createBandPhoto } from "./photo.js";
 import { convertArrangements } from "./repertoire/arrangements.js";
 import { createRepertoire } from "./repertoire/repertoire.js";
 import { createSetPage } from "./set-page/set-page.js";
-import { createSetlists } from "./setlists.js";
+import { createSetlists } from "./setlists/list.js";
+import { showOpenSetlist } from "./setlists/page.js";
 import { createBand, getBands, isBandTab, normalizeBand, updateView, view } from "./store.js";
 import { createTasks } from "./tasks.js";
 import { render } from "./templates.js";
@@ -41,6 +42,13 @@ export function showBand() {
   if (openedSet) {
     showScreen(createSetPage(band, openedSet, showBand));
     return;
+  }
+  if (view.v === "s") {
+    const page = showOpenSetlist(band, showBand);
+    if (page) {
+      showScreen(page);
+      return;
+    }
   }
   const screen = createHeader(band, bands);
   screen.append((PARTS[view.v] || createSetlists)(band, showBand));
@@ -73,7 +81,7 @@ function createHeader(band, bands) {
     );
     refs.choice.value = view.c;
     refs.choice.addEventListener("change", () => {
-      updateView({ c: Number(refs.choice.value) });
+      updateView({ c: Number(refs.choice.value), l: null, lp: null });
       showBand();
     });
   } else {

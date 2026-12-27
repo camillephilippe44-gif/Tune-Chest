@@ -32,9 +32,8 @@ export function findSong(id) {
   return findSharedSong(id);
 }
 
-/** Chanson d'une setlist : la sienne, ou celle de la setlist partagée. */
-export const findSharedOrOwnSong = (id) =>
-  getSongs().find((song) => song.id === id) || (id != null ? findSharedSong(id) : undefined);
+/** Chanson d'une setlist : la sienne, celle d'un groupe, ou celle de la setlist partagée. */
+export const findSharedOrOwnSong = (id) => (id != null ? findSong(id) : undefined);
 
 /** Copie temporaire d'une chanson publique. */
 export function visitSong(content) {

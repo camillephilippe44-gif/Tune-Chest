@@ -13,16 +13,18 @@ const KEPT_DURATION_MS = 90 * 24 * 3600 * 1000;
 export const SONG = "c";
 export const SET = "s";
 export const TUNE = "m";
+export const SETLIST = "l";
 
 const KINDS = {
   [SONG]: { list: "songs", icon: "🎵" },
   [SET]: { list: "zs", icon: "🎤" },
   [TUNE]: { list: "rt", icon: "🎶" },
+  [SETLIST]: { list: "sls", icon: "📋" },
 };
 
 export const getKindIcon = (kind) => KINDS[kind].icon;
 export const getItemName = (band, { k: kind, it: item }) =>
-  kind === SET ? getSetName(band, item) : item.title || "?";
+  kind === SET ? getSetName(band, item) : item.title || item.name || "?";
 
 export function moveToBin(band, kind, item) {
   const { list } = KINDS[kind];

@@ -132,6 +132,11 @@ function openBandRepertoire(bandIndex, view) {
   Object.assign(app.bandView, { c: bandIndex, r: view });
   app.goToTab("bdr");
 }
+/** Ouvre une setlist d'un groupe. */
+export function openBandSetlist(bandIndex, id) {
+  app.updateBandView({ c: bandIndex, l: id, lp: null });
+  app.goToTab("bds");
+}
 export function openBandAgenda(bandIndex) {
   app.bandView.c = bandIndex;
   app.goToTab("bda");

@@ -4,7 +4,19 @@
  * Sans base (premier échange), rien n'est jamais considéré comme supprimé.
  */
 
-export const isSameData = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** Même contenu ; l'ordre des clés d'un objet ne compte pas, car le serveur ne le garde pas. */
+export function isSameData(a, b) {
+  if (a === b) return true;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((value, index) => isSameData(value, b[index]));
+  }
+  if (!isObject(a) || !isObject(b)) return false;
+  const keys = listKeys(a);
+  return keys.length === listKeys(b).length && keys.every((key) => isSameData(a[key], b[key]));
+}
+/** Une valeur `undefined` n'est pas enregistrée : elle compte comme absente. */
+const listKeys = (object) => Object.keys(object).filter((key) => object[key] !== undefined);
+
 export const isObject = (value) =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value);
 
@@ -67,13 +79,15 @@ function indexItems(list) {
   return items;
 }
 
-/** Garde l'ordre de cet appareil ; ce qui ne vient que du serveur est mis à la fin. */
+/** Garde l'ordre de cet appareil, sauf si seul l'autre côté a déplacé quelque chose. */
 function mergeNamedItems(base, local, remote) {
   const before = indexItems(base);
   const here = indexItems(local);
   const there = indexItems(remote);
   const merged = [];
-  for (const key of new Set([...here.keys(), ...there.keys()])) {
+  const isOrderFromServer = hasMoved(before, there) && !hasMoved(before, here);
+  const keys = isOrderFromServer ? joinKeys(there, here, before) : joinKeys(here, there, before);
+  for (const key of keys) {
     if (here.has(key) && there.has(key)) {
       merged.push(mergeChanges(before.get(key), here.get(key), there.get(key)));
       continue;
@@ -82,6 +96,28 @@ function mergeNamedItems(base, local, remote) {
     if (!isDeleted(before.has(key), before.get(key), item)) merged.push(item);
   }
   return merged;
+}
+
+/** Ce qui était déjà là est-il dans un autre ordre ? */
+function hasMoved(before, items) {
+  const known = [...before.keys()].filter((key) => items.has(key));
+  const current = [...items.keys()].filter((key) => before.has(key));
+  return known.some((key, index) => key !== current[index]);
+}
+
+/** Clés de `main`, et celles de `other` seulement, placées après la même voisine. */
+function joinKeys(main, other, before) {
+  const keys = [...main.keys()];
+  let previous = null;
+  for (const key of other.keys()) {
+    if (!main.has(key)) {
+      let index = before.size ? keys.indexOf(previous) + 1 : keys.length;
+      while (index < keys.length && !other.has(keys[index])) index++;
+      keys.splice(index, 0, key);
+    }
+    previous = key;
+  }
+  return keys;
 }
 
 // Listes de textes ou de nombres, sans répétition

@@ -1,15 +1,18 @@
 /** Réglages d'un élément : nom affiché, présentateur, pense-bête, répertoires de la chanson. */
 import { findTune, openSong, saveData } from "../../bridges/common.js";
 import { createSongButtons, getItemSet, getItemSong } from "../../bridges/setlists.js";
-import { NOTE, SET, SONG, TUNE } from "./items.js";
+import { BAND_SET, NOTE, SET, SONG, TUNE } from "./items.js";
 import { render } from "./templates.js";
 import { listRepertoires } from "../../shared/repertoires.js";
+
+/** Ils gardent leur nom d'origine, et peuvent en avoir un autre dans la setlist. */
+const NAMED_KINDS = [SET, TUNE, BAND_SET];
 
 export function createItemDetails(item, refresh) {
   const { content, refs } = render("details");
   bindField(refs.presenter, item, "who");
   bindField(refs.reminder, item, "txt");
-  if (item.k === SET || item.k === TUNE) refs.specific.append(createNaming(item));
+  if (NAMED_KINDS.includes(item.k)) refs.specific.append(createNaming(item));
   else refs.specific.append(...createTitleFields(item, refresh));
   return content;
 }

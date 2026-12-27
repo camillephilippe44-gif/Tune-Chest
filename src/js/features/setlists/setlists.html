@@ -3,18 +3,12 @@
 <!-- Liste des setlists -->
 <template id="list">
   <div class="card">
-    <b>🎤 Setlists de concert</b>
+    <b>📋 Setlists hors groupe</b>
     <p class="mut">
-      Compose l'ordre du concert avec tes suites (choisies par répertoire) et des chansons. Les
-      numéros suivent l'ordre automatiquement. Plein écran, impression et partage inclus.
+      Les setlists se préparent maintenant dans un groupe. Celles-ci n’y sont pas encore : range-les
+      dans le groupe de ton choix. Pour jouer tout seul, crée par exemple un groupe « Solo ».
     </p>
-  </div>
-  <div class="card">
-    <b>＋ Nouvelle setlist</b>
-    <div class="row">
-      <input class="setlists-grow" placeholder="Nom (ex. Concert du 12 mars)" data-ref="name" />
-      <button class="p" data-ref="create">Créer</button>
-    </div>
+    <div class="row"><button class="p" data-ref="bands">🎤 Setlists du groupe</button></div>
   </div>
   <div data-ref="setlists"></div>
 </template>
@@ -31,6 +25,7 @@
       <button data-ref="duplicate">Dupliquer</button>
       <button data-ref="remove">Supprimer</button>
     </div>
+    <div class="row"><button data-ref="store">👥 Ranger dans un groupe</button></div>
   </div>
 </template>
 

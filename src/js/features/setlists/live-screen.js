@@ -2,6 +2,7 @@
 import {
   addSong,
   askText,
+  getBands,
   getSetlists,
   getSongs,
   normalizeTitle,
@@ -22,7 +23,7 @@ export function showLiveScreen() {
 }
 
 function mountLauncher({ launcher, setlist, start, noSetlist }) {
-  const setlists = getSetlists();
+  const setlists = listSetlists();
   if (!setlists.length) {
     launcher.remove();
     return;
@@ -41,6 +42,12 @@ function mountLauncher({ launcher, setlist, start, noSetlist }) {
     openLive(setlists[Number(setlist.value)]);
   });
 }
+
+/** Celles des groupes d'abord. */
+const listSetlists = () => [
+  ...getBands().flatMap(({ sls: setlists = [] }) => setlists),
+  ...getSetlists(),
+];
 
 function mountSongs({ filter, newSong, songs, noSong }) {
   const draw = () => {

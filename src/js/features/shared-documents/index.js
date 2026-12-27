@@ -1,8 +1,8 @@
 /** Travail à plusieurs : setlists, programmes de céilí, groupes et cours partagés entre musiciens. */
 import { provide } from "../../bridges/registry.js";
 import { onCatalogueSaved } from "../../services/catalogue.js";
-import { getMyId, isSignedIn } from "../../bridges/common.js";
-import { listShared, listSharedSetlists } from "../../bridges/sharing.js";
+import { getBands, getMyId, isSignedIn } from "../../bridges/common.js";
+import { listShared } from "../../bridges/sharing.js";
 import { copyTune } from "./content.js";
 import { joinSharing } from "./join.js";
 import { describeInvitationKind } from "./kinds.js";
@@ -20,9 +20,9 @@ provide({
   sharedDocuments: {
     copyTune,
     createSharingBar,
-    findSet: (uid) => findInPools(listSharedSetlists(), "s", uid),
-    findSong: (id) => findInPools(listSharedSetlists(), "c", id),
-    findTune: (id) => findInPools(listShared(), "t", id),
+    findSet: (uid) => findInPools(listPoolOwners(), "s", uid),
+    findSong: (id) => findInPools(listPoolOwners(), "c", id),
+    findTune: (id) => findInPools(listPoolOwners(), "t", id),
     openMembers,
     startSharing,
     syncAll,
@@ -35,6 +35,9 @@ provide({
     refuse: ({ doc_id: id }) => removeMember(id, getMyId()),
   },
 });
+
+/** Un groupe qui n'est que sur l'appareil peut aussi avoir des morceaux joints. */
+const listPoolOwners = () => [...listShared(), ...getBands()];
 
 /** Invitations pas encore acceptées ; vide sans compte ou sans connexion. */
 async function listInvitations() {

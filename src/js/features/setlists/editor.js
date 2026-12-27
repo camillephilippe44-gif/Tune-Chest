@@ -86,13 +86,7 @@ function mountActions(refs, setlist, refresh) {
   const onClick = (button, action) => button.addEventListener("click", action);
   onClick(refs.addTunes, () => openPicker(setlist, refresh));
   onClick(refs.addSong, () => openSongPicker(setlist, refresh));
-  onClick(refs.addNote, () => {
-    setlist.items.push({ k: NOTE, title: "Pause" });
-    saveData();
-    resetItems();
-    state.editedIndex = setlist.items.length - 1;
-    refresh();
-  });
+  onClick(refs.addNote, () => addNote(setlist, refresh));
   onClick(refs.live, () => openLive(setlist));
   onClick(refs.fullScreen, () => openFullScreen(setlist));
   onClick(refs.exportPdf, () => exportPdf(setlist));
@@ -100,8 +94,17 @@ function mountActions(refs, setlist, refresh) {
   onClick(refs.sendToApp, () => sendToApp(setlist));
 }
 
+/** Ajoute une note, ouverte pour écrire son texte. */
+export function addNote(setlist, refresh) {
+  setlist.items.push({ k: NOTE, title: "Pause" });
+  saveData();
+  resetItems();
+  state.editedIndex = setlist.items.length - 1;
+  refresh();
+}
+
 /** Cartes des éléments ; pendant un déplacement, un bouton « Placer ici » entre chacune. */
-function createItems(setlist, refresh) {
+export function createItems(setlist, refresh) {
   const lines = describeItems(setlist);
   const cards = setlist.items.flatMap((item, index) => [
     ...createPlaceButton(setlist, index, refresh),

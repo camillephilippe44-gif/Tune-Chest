@@ -136,38 +136,6 @@
 </template>
 
 <!-- Setlists -->
-<template id="setlists">
-  <div class="card">
-    <b>🎤 Setlists du groupe</b>
-    <p class="mut">
-      Choisis une de tes setlists : tous les membres du groupe reçoivent une invitation (💬
-      Messages) et la modifient avec toi.
-    </p>
-    <div class="row"><button data-ref="all">📋 Toutes mes setlists</button></div>
-    <div class="row" data-ref="sharing">
-      <select class="band-grow" aria-label="Setlist" data-ref="choice">
-        <option value="">Choisir une setlist…</option>
-      </select>
-      <button class="p band-fixed" data-ref="share">Partager</button>
-    </div>
-    <p class="mut" data-ref="inviteFirst">
-      Invite d’abord les musiciens du groupe (bouton en haut).
-    </p>
-  </div>
-  <i data-ref="setlists"></i>
-</template>
-
-<template id="shared-setlist">
-  <div class="card band-line">
-    <b class="band-line-text" data-ref="name"></b>
-    <button class="p" data-ref="open">Ouvrir</button>
-    <span class="mut band-small" data-ref="waiting">invitation dans 💬 Messages</span>
-    <button aria-label="Retirer de la liste" title="Retirer de la liste" data-ref="remove">
-      ✕
-    </button>
-  </div>
-</template>
-
 <!-- Options du groupe -->
 <template id="band-options">
   <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">

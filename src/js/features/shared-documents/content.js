@@ -3,8 +3,11 @@ import { getSets, getSongs, getTunes, copySongDetails } from "../../bridges/comm
 import { getPublicGrid } from "../../bridges/grids.js";
 import { getSetCategory } from "../../bridges/setlists.js";
 import { copyData } from "../../shared/lists.js";
-import { getKind, SETLIST } from "./kinds.js";
-import { fillPool } from "./pool.js";
+import { BAND, getKind, SETLIST } from "./kinds.js";
+import { fillBandPool, fillPool } from "./pool.js";
+
+/** Nature d'une setlist dans la corbeille d'un groupe. */
+const BINNED_SETLIST = "l";
 
 /** Copie d'un morceau à joindre à un partage : sans notes personnelles. */
 export const copyTune = (tune) => ({
@@ -49,9 +52,13 @@ function copyIfFound(items, isWanted, copy) {
   return found && copy(found);
 }
 
+const listBinnedSetlists = ({ bin = [] }) =>
+  bin.filter(({ k: kind }) => kind === BINNED_SETLIST).map(({ it: setlist }) => setlist);
+
 /** Contenu à envoyer. */
 export function readContent(shared) {
-  fillPool(shared, catalog);
+  if (getKind(shared) === BAND) fillBandPool(shared, listBinnedSetlists(shared), catalog);
+  else fillPool(shared, catalog);
   if (getKind(shared) === SETLIST) {
     const { name, date = "", lieu = "", info = "", items, pool } = shared;
     return { name, date, lieu, info, items, pool };
