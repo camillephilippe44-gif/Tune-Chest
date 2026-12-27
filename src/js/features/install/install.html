@@ -24,9 +24,24 @@
     <img class="install-qr" src="qr.svg" alt="QR code vers ReelMate" />
     <p class="mut install-url" data-ref="url"></p>
     <div class="row install-actions">
-      <button data-ref="copy">📋 Copier le lien</button>
-      <button data-ref="share">📤 Envoyer le lien</button>
+      <button data-ref="copyLink">🔗 Copier le lien</button>
     </div>
+  </div>
+
+  <div class="card">
+    <b>💬 Présenter ReelMate</b>
+    <p class="mut install-status">
+      Un message tout prêt, avec le lien et l’installation : WhatsApp, email, SMS…
+    </p>
+    <div class="row">
+      <button class="p" data-ref="share">📤 Envoyer</button>
+      <button data-ref="copy">📋 Copier</button>
+      <a class="btn alt" data-ref="email">✉️ Email</a>
+    </div>
+    <details>
+      <summary class="mut">Voir le message</summary>
+      <p class="install-message" translate="no" data-ref="message"></p>
+    </details>
   </div>
 
   <div class="card" data-ref="thisDevice"></div>

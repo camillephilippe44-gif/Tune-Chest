@@ -98,6 +98,11 @@
   margin: 6px 0 0;
 }
 
+.install-message {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 .install-now {
   width: 100%;
   margin-top: 8px;

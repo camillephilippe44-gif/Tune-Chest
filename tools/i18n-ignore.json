@@ -839,5 +839,6 @@
   "🎻 ${band} : peux-tu remplacer${absent} pour ${what} du ${day}${sure} ?",
   "Enchaînements illisibles",
   "getName(piste)",
+  "translate(ligne)",
   "Réponds dans ReelMate → 💬 Messages : tu y trouveras aussi la setlist. ${address}"
 ]
