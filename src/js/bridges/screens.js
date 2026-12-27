@@ -37,6 +37,7 @@ const SCREENS = {
   bdr: () => app.showBandScreen(),
   bdt: () => app.showBandScreen(),
   bds: () => app.showBandScreen(),
+  bdm: () => app.showBandScreen(),
   setlist: () => app.showSetlistsScreen(),
   live: () => app.showLiveScreen(),
   kelly: () => app.showCeilidhScreen(),

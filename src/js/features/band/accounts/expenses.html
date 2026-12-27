@@ -1,0 +1,189 @@
+<!-- Gabarits des comptes du groupe : cadre, frais et répartition. -->
+
+<template id="accounts">
+  <div class="seg account-parts" data-ref="parts">
+    <button data-choice="f">Frais</button>
+    <button data-choice="v">Ventes</button>
+    <button data-choice="c">Compta</button>
+    <button data-choice="r">Réserves</button>
+  </div>
+  <i data-ref="screen"></i>
+  <i data-ref="removed"></i>
+</template>
+
+<template id="removed-button">
+  <div class="row"><button class="band-small-button" data-ref="open"></button></div>
+</template>
+
+<template id="account-line">
+  <button class="card account-line" data-ref="line">
+    <span class="band-line-text">
+      <b data-ref="title"></b>
+      <span class="mut band-small account-details" data-ref="details"></span>
+    </span>
+    <span class="account-amount" data-ref="amount"></span>
+  </button>
+</template>
+
+<template id="removed-dialog">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">🗑 Lignes retirées</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut band-small band-dialog-help">
+        Elles ne comptent plus dans les totaux. Chaque membre peut les remettre.
+      </p>
+      <div data-ref="items"></div>
+    </div>
+  </div>
+</template>
+
+<template id="removed-line">
+  <div class="card band-line">
+    <div class="band-line-text">
+      <b data-ref="name"></b>
+      <div class="mut band-small">
+        <span>retiré par</span>
+        &#32;
+        <span translate="no" data-ref="author"></span>
+        &#32;·&#32;
+        <span data-ref="date"></span>
+      </div>
+    </div>
+    <button class="p" data-ref="restore">↩ Restaurer</button>
+  </div>
+</template>
+
+<!-- Frais -->
+<template id="expenses">
+  <div class="row">
+    <button class="p" data-ref="add">＋ Ajouter un frais</button>
+    <button class="band-fixed" data-ref="musicians">👥 Musiciens</button>
+  </div>
+  <div class="card">
+    <div class="account-share mut band-small">
+      <span>Musicien</span>
+      <span>Total</span>
+      <span>À recevoir</span>
+    </div>
+    <div data-ref="shares"></div>
+    <div class="account-share is-total">
+      <b>À répartir</b>
+      <span></span>
+      <b data-ref="total"></b>
+    </div>
+    <div class="row"><button class="sf" data-ref="split">🤝 Répartir</button></div>
+  </div>
+  <div class="row"><button data-ref="start">🏁 Partir de nos totaux actuels</button></div>
+  <div data-ref="expenses"></div>
+  <p class="mut account-title" data-ref="historyTitle">Anciennes répartitions</p>
+  <div data-ref="history"></div>
+</template>
+
+<template id="expense-share">
+  <div class="account-share">
+    <span translate="no" data-ref="name"></span>
+    <span class="mut" data-ref="total"></span>
+    <b data-ref="due"></b>
+  </div>
+</template>
+
+<template id="expense-editor">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">Frais</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="seg account-choice" data-ref="kind">
+        <button data-choice="t">🚗 Trajet</button>
+        <button data-choice="o">🧾 Autre frais</button>
+      </div>
+      <div class="row">
+        <label class="mut">
+          Musicien
+          <select class="agenda-field" translate="no" data-ref="who"></select>
+        </label>
+        <label class="mut">
+          Date
+          <input type="date" class="agenda-field" data-ref="day" />
+        </label>
+      </div>
+      <label class="mut">
+        Date de l’agenda (facultatif)
+        <select class="agenda-field" data-ref="event">
+          <option value="">Aucune</option>
+        </select>
+      </label>
+      <div data-ref="trip">
+        <label class="mut">
+          Départ
+          <input class="agenda-field" placeholder="Ville ou adresse" data-ref="from" />
+        </label>
+        <div class="account-places" data-ref="fromPlaces"></div>
+        <label class="mut">
+          Arrivée
+          <input class="agenda-field" placeholder="Ville ou adresse" data-ref="to" />
+        </label>
+        <div class="account-places" data-ref="toPlaces"></div>
+        <div class="seg account-choice" data-ref="direction">
+          <button data-choice="1">→ Aller</button>
+          <button data-choice="2">⇄ Aller-retour</button>
+        </div>
+        <label class="mut">
+          Kilomètres en tout
+          <input class="agenda-field" inputmode="decimal" data-ref="km" />
+        </label>
+        <p class="mut band-small account-help" aria-live="polite" data-ref="distanceHelp"></p>
+        <div class="seg account-choice" data-ref="rate">
+          <button data-choice="20">
+            <span>1 ou 2 personnes</span>
+            <small>0,20 €/km</small>
+          </button>
+          <button data-choice="25">
+            <span>3 et +, sono, camion</span>
+            <small>0,25 €/km</small>
+          </button>
+        </div>
+        <label class="task-filter">
+          <input type="checkbox" data-ref="isHome" />
+          Retenir ce départ pour ce musicien
+        </label>
+        <p class="account-cost">
+          <span>Frais du trajet :</span>
+          &#32;
+          <b data-ref="cost"></b>
+        </p>
+      </div>
+      <label class="mut" data-ref="other">
+        Montant en euros (avec un − s’il a déjà été remboursé)
+        <input class="agenda-field" placeholder="ex. 12,50" data-ref="amount" />
+      </label>
+      <label class="mut">
+        Commentaire
+        <input
+          class="agenda-field"
+          placeholder="ex. sandwichs, horodateur, abonnement"
+          data-ref="comment"
+        />
+      </label>
+      <div class="row">
+        <button class="p" data-ref="save">Enregistrer</button>
+        <button
+          class="band-danger band-fixed"
+          aria-label="Supprimer"
+          title="Supprimer"
+          data-ref="remove"
+        >
+          🗑
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="place-choice">
+  <button class="account-place" translate="no" data-ref="choose"></button>
+</template>

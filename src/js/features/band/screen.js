@@ -2,6 +2,7 @@
 import { addOptions } from "../../shared/dom.js";
 import { getActiveTab, notify, saveData, showScreen } from "../../bridges/common.js";
 import { fetchMyPseudo, getMyPseudo, syncSharedDocuments } from "../../bridges/sharing.js";
+import { createAccounts } from "./accounts/accounts.js";
 import { createActivityLine, findLatestActivity } from "./activity.js";
 import { createAgenda } from "./agenda/agenda.js";
 import { emptyOldBin, restoreFromBin } from "./bin.js";
@@ -20,11 +21,17 @@ import { render } from "./templates.js";
 
 /** Fenêtres qui restent ouvertes : l'écran n'est pas redessiné derrière elles. */
 const OPEN_WINDOW = ".overlay, #shmmod";
-const PARTS = { a: createAgenda, t: createTasks, r: createRepertoire, s: createSetlists };
+const PARTS = {
+  a: createAgenda,
+  t: createTasks,
+  r: createRepertoire,
+  s: createSetlists,
+  m: createAccounts,
+};
 
 export function showBand() {
   const tab = getActiveTab();
-  if (/^bd[atrs]$/.test(tab)) view.v = tab[2];
+  if (/^bd[atrsm]$/.test(tab)) view.v = tab[2];
   syncSharedDocuments();
   const bands = getBands();
   if (view.c >= bands.length) view.c = 0;

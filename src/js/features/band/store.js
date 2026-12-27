@@ -6,10 +6,11 @@ const VIEW_KEY = "tc_bdv";
 
 /**
  * Vue en cours, gardée sur l'appareil. Noms courts, déjà enregistrés sur les appareils :
- * `c` position du groupe, `v` écran (a agenda, t tâches, r répertoire, s setlists),
+ * `c` position du groupe, `v` écran (a agenda, t tâches, r répertoire, s setlists, m comptes),
  * `r` partie du répertoire (u sets, m morceaux, c chansons, k en commun), `s` set ouvert,
  * `past` dates passées montrées, `mine` seulement mes tâches,
  * `off` musiciens écartés et `min` nombre voulu dans « En commun », `fs` taille des grilles.
+ * `m` partie des comptes (f frais, v ventes, c compta, r réserves).
  * Setlists : l (celle qui est ouverte), lp (la proposition ouverte), pl (les passées montrées).
  */
 export const view = { c: 0, v: "a", past: 0, mine: 0, ...readSetting(VIEW_KEY, {}) };
@@ -21,12 +22,16 @@ export function updateView(changes) {
 
 /**
  * Listes d'un groupe : dates, tâches, chansons, setlists, morceaux, anciennes suites, sets, sondages,
+ * comptes (voir accounts/expenses.js et accounts/treasury.js),
  * setlists (`sl` : anciennes setlists partagées à part, avec leurs propres invitations).
  */
-const LISTS = ["ev", "todo", "songs", "sl", "rt", "rs", "zs", "polls", "sls"];
+const LISTS = ["ev", "todo", "songs", "sl", "rt", "rs", "zs", "polls", "sls"].concat(
+  ["fr", "frd", "mus", "prd", "stk", "vnt", "cpt", "res"], // Comptes
+  ["ctc", "fic", "chk"], // Contacts, fiches techniques, listes à cocher
+);
 
 export const getBands = () => getCollection("bands");
-export const isBandTab = () => /^(band|bd[atcrs])$/.test(getActiveTab());
+export const isBandTab = () => /^(band|bd[atcrsm])$/.test(getActiveTab());
 
 /** Morceau ou chanson de l'un des groupes. */
 export function findBandItem(id) {

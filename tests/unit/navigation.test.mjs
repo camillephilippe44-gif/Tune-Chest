@@ -56,7 +56,9 @@ test("un seul bouton de la barre est marqué", () => {
   assert.equal(selected({ tab: "learnsets" }), "sets");
   assert.equal(selected({ tab: "learnsongs" }), "songs");
   assert.equal(selected({ tab: "mus" }), undefined);
-  assert.equal(selected({ space: "b", tab: "mus" }), "comm");
+  assert.equal(selected({ space: "b", tab: "mus" }), undefined);
+  assert.equal(selected({ space: "e", tab: "mus" }), "comm");
+  assert.equal(selected({ space: "b", tab: "bdm" }), "bdm");
   assert.equal(selected({ tab: "newset" }), "add");
   assert.equal(selected({ tab: "grid" }), "more");
   assert.equal(selected({ tab: "cat", isMenuOpen: true }), "more");

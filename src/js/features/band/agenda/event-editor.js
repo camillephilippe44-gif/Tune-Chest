@@ -1,14 +1,15 @@
 /** Fenêtre d'une répétition ou d'un concert. */
-import { openDialog } from "../../../shared/dom.js";
+import { addOptions, openDialog, selectValue } from "../../../shared/dom.js";
 import { confirmAction, notify, saveData } from "../../../bridges/common.js";
 import { createId } from "../../../bridges/sharing.js";
 import { render } from "../templates.js";
 import { forgetEvent, updateLinkedSetlists } from "../setlists/versions.js";
+import { listActive } from "../accounts/records.js";
 import { mountChoice } from "../choice.js";
 import { addToPhoneCalendar } from "./phone-calendar.js";
 import { CONCERT, DEFAULT_HOURS, EVENT_TYPES, getCurrentDay, REHEARSAL } from "./events.js";
 
-const OPTIONAL_FIELDS = ["ti", "lieu", "info", "h"];
+const OPTIONAL_FIELDS = ["ti", "lieu", "info", "h", "ct"];
 
 /** Modifie `event`, ou crée une date de ce type si `event` est vide. */
 export function openEventEditor(band, event, type, refresh) {
@@ -24,6 +25,14 @@ export function openEventEditor(band, event, type, refresh) {
   refs.hour.value = edited.h || "";
   refs.place.value = edited.lieu || "";
   refs.info.value = edited.info || "";
+
+  const contacts = listActive(band.ctc);
+  addOptions(
+    refs.contact,
+    contacts.map(({ id, n: name }) => ({ value: id, label: name })),
+  );
+  selectValue(refs.contact, edited.ct);
+  if (!contacts.length) refs.contactField.remove();
 
   refs.cancel.addEventListener("click", close);
   refs.save.addEventListener("click", save);
@@ -44,6 +53,7 @@ export function openEventEditor(band, event, type, refresh) {
       ti: refs.title.value.trim(),
       lieu: refs.place.value.trim(),
       info: refs.info.value.trim(),
+      ct: refs.contact.value,
     });
     for (const name of OPTIONAL_FIELDS) if (!edited[name]) delete edited[name];
     if (isNew) band.ev.push(edited);

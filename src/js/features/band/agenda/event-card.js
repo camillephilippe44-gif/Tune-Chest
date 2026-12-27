@@ -2,6 +2,13 @@
 import { setTextOrRemove } from "../../../shared/dom.js";
 import { formatLongDay, openBandSetlist, saveData } from "../../../bridges/common.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
+import { openEventAccounts } from "../accounts/event-accounts.js";
+import { formatAmount } from "../accounts/money.js";
+import { summarizeEvent } from "../accounts/treasury.js";
+import { openChecklist } from "../checklists/checklist-dialog.js";
+import { describeProgress, listEventChecklists } from "../checklists/checklists.js";
+import { showEventContact } from "../contacts/event-contact.js";
+import { openSendSheet } from "../contacts/send-sheet.js";
 import { getBands } from "../store.js";
 import { render } from "../templates.js";
 import { openEventEditor } from "./event-editor.js";
@@ -27,20 +34,33 @@ export function createEventCard(band, event, refresh) {
   refs.edit.addEventListener("click", () => openEventEditor(band, event, event.ty, refresh));
   if (event.d < getCurrentDay()) refs.phoneCalendar.remove();
   refs.addToCalendar.addEventListener("click", () => addToPhoneCalendar(band, event));
-  showSetlists(refs, band, event);
+  showEventContact(refs, band, event);
+  if (event.ty !== CONCERT) refs.sendSheet.remove();
+  refs.sendSheet.addEventListener("click", () => openSendSheet(band, event, refresh));
+  const { count, rest } = summarizeEvent(band, event.id);
+  if (count) refs.accounts.textContent = `💶 Bilan : ${formatAmount(rest)}`;
+  refs.accounts.addEventListener("click", () => openEventAccounts(band, event, refresh));
+  showSetlists(refs, band, event, refresh);
   showNotes(refs, band, event.nt);
   mountAnswers(refs, content, event, refresh);
   return content;
 }
 
-/** Un bouton par setlist prévue pour ce concert. */
-function showSetlists(refs, band, event) {
+/** Un bouton par setlist prévue pour ce concert, et par liste à cocher. */
+function showSetlists(refs, band, event, refresh) {
+  const checklists = listEventChecklists(band, event.id);
   const setlists = band.sls.filter(({ ev: eventId }) => eventId === event.id);
-  if (!setlists.length) refs.setlists.remove();
+  if (!setlists.length && !checklists.length) refs.setlists.remove();
   for (const { id, name } of setlists) {
     const { content, refs: row } = render("event-setlist");
     row.open.textContent = `📋 ${name}`;
     row.open.addEventListener("click", () => openBandSetlist(getBands().indexOf(band), id));
+    refs.setlists.append(content);
+  }
+  for (const list of checklists) {
+    const { content, refs: row } = render("event-setlist");
+    row.open.textContent = `☑️ ${list.n} ${describeProgress(list)}`;
+    row.open.addEventListener("click", () => openChecklist(band, list, refresh));
     refs.setlists.append(content);
   }
 }

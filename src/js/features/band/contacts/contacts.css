@@ -1,0 +1,19 @@
+/* Contacts du groupe : liens qui ressemblent aux boutons d'à côté */
+.contact-link {
+  display: inline-flex;
+  flex: 1 1 auto;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 10px;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--fg);
+  text-decoration: none;
+}
+.contact-link.is-main {
+  border-color: var(--ac);
+  background: var(--ac);
+  color: var(--on);
+}

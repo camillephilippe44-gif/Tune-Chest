@@ -1,0 +1,127 @@
+<!-- Gabarits des contacts et des fiches techniques du groupe. -->
+<template id="contacts-dialog">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">📇 Contacts et fiches techniques</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div data-ref="contacts"></div>
+      <div class="row"><button class="p" data-ref="addContact">＋ Contact</button></div>
+      <p class="mut account-title">Fiches techniques</p>
+      <div data-ref="sheets"></div>
+      <div class="row"><button data-ref="addSheet">＋ Fiche technique</button></div>
+      <div data-ref="removed"></div>
+    </div>
+  </div>
+</template>
+<template id="contact-editor">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">📇 Contact</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <label class="mut">
+        Nom
+        <input class="agenda-field" data-ref="name" />
+      </label>
+      <label class="mut">
+        Rôle
+        <input class="agenda-field" placeholder="ex. organisatrice, salle, son" data-ref="role" />
+      </label>
+      <div class="row">
+        <label class="mut">
+          Téléphone
+          <input class="agenda-field" type="tel" data-ref="phone" />
+        </label>
+        <label class="mut">
+          E-mail
+          <input class="agenda-field" type="email" data-ref="mail" />
+        </label>
+      </div>
+      <label class="mut">
+        Adresse
+        <input class="agenda-field" data-ref="address" />
+      </label>
+      <label class="mut">
+        Note
+        <textarea class="agenda-field" rows="2" data-ref="note"></textarea>
+      </label>
+      <div class="row">
+        <button class="p" data-ref="save">Enregistrer</button>
+        <button
+          class="band-danger band-fixed"
+          aria-label="Supprimer"
+          title="Supprimer"
+          data-ref="remove"
+        >
+          🗑
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+<template id="sheet-editor">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">📄 Fiche technique</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <label class="mut">
+        Nom
+        <input class="agenda-field" placeholder="ex. quartet, version acoustique" data-ref="name" />
+      </label>
+      <label class="mut">
+        Lien du PDF
+        <input class="agenda-field" type="url" placeholder="https://" data-ref="link" />
+      </label>
+      <p class="mut band-small account-help">
+        Dépose le PDF sur Google Drive ou Dropbox, puis partage-le avec « Tous les utilisateurs
+        disposant du lien » : sans cela, l’organisateur ne pourra pas l’ouvrir.
+      </p>
+      <p class="account-help" data-ref="viewLine">
+        <a target="_blank" rel="noopener" data-ref="view">Voir la fiche</a>
+      </p>
+      <div class="row">
+        <button class="p" data-ref="save">Enregistrer</button>
+        <button
+          class="band-danger band-fixed"
+          aria-label="Supprimer"
+          title="Supprimer"
+          data-ref="remove"
+        >
+          🗑
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+<template id="send-sheet">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">📄 Envoyer la fiche technique</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div data-ref="sheets"></div>
+      <label class="mut">
+        E-mail
+        <input class="agenda-field" type="email" data-ref="mail" />
+      </label>
+      <p class="mut band-small account-help">
+        Le mail s’ouvre tout prêt dans ton appli de messagerie : relis-le, puis envoie-le.
+      </p>
+      <div class="row">
+        <a class="contact-link is-main" data-ref="write">✉️ Préparer le mail</a>
+      </div>
+    </div>
+  </div>
+</template>
+<template id="sheet-choice">
+  <label class="card band-line">
+    <input type="checkbox" data-ref="isChosen" />
+    <span class="band-line-text" translate="no" data-ref="name"></span>
+  </label>
+</template>

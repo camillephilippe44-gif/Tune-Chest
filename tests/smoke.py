@@ -195,6 +195,16 @@ def main():
         if r != 'c ["ct",2,true,true]': err.append(f"[gestes setlists] attendu une setlist du groupe validée, puis changée par une proposition adoptée ; obtenu {r}")
         else: print("  ✓ setlists du groupe : créée, validée, proposition adoptée, ancienne version gardée, plein écran")
 
+        etape[0] = "gestes dans les comptes du groupe"
+        try:
+            page.evaluate("()=>{const a=ReelMate.app,c=ReelMate.getCatalogue();a.roles.setRole(a.getMyId(),{beta:1});(c.bands??=[]).push({band:1,name:'Groupe comptes',ev:[],todo:[],songs:[],sl:[],mus:[{id:'A'},{id:'B'}]});a.updateBandView({c:c.bands.length-1,l:null,lp:null});a.activeTab='bdm';a.showCurrentScreen()}"); page.wait_for_timeout(300)
+            page.click("#v [data-ref=start]"); page.fill(".band-dialog [data-ref=amount] >> nth=0", "70"); page.fill(".band-dialog [data-ref=amount] >> nth=1", "50"); page.click(".band-dialog [data-ref=save]"); page.wait_for_timeout(300)
+            page.click("#v [data-ref=split]"); page.click(".band-dialog [data-ref=confirm]"); page.wait_for_timeout(300)
+            r = page.evaluate("()=>{const a=ReelMate.app,c=ReelMate.getCatalogue(),b=c.bands.find(x=>x.name==='Groupe comptes');const ok=JSON.stringify([b.fr.length,b.frd.length,b.frd[0].t.map(x=>x.due)]);c.bands.splice(c.bands.indexOf(b),1);a.updateBandView({c:0,l:null});a.roles.setRole(a.getMyId(),undefined);ReelMate.saveCatalogue();a.activeTab='cat';a.showCurrentScreen();return ok}")
+        except Exception as e: r = "ERR " + str(e).splitlines()[0]
+        if r != '[2,1,[2000,0]]': err.append(f"[gestes comptes] attendu deux totaux de départ puis une répartition 20 € / 0 € ; obtenu {r}")
+        else: print("  ✓ comptes du groupe : totaux de départ, répartition, historique")
+
         etape[0] = "onglets de la communauté (hors connexion)"
         try:
             r = page.evaluate("async()=>{const o=[];for(const t of ['mus','ses','agd','inb']){ReelMate.app.activeTab=t;ReelMate.app.showCurrentScreen();await new Promise(z=>setTimeout(z,300));o.push(document.getElementById('v').innerText.trim().length>20)}ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();return JSON.stringify(o)}")

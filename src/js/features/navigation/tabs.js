@@ -48,6 +48,7 @@ const BAND = [
   ["bdt", "✅ Tâches"],
   ["bdr", "🎶 Répertoire du groupe"],
   ["bds", "🎤 Setlists du groupe"],
+  ["bdm", "💶 Comptes"],
   ["setlist", "📋 Setlists hors groupe"],
   ["live", "🎬 Live"],
   ["songs", "🎵 Mes chansons"],
@@ -166,8 +167,8 @@ const BARS = {
     { id: "bdt", label: "Tâches", icon: "task" },
     { id: "bdr", label: "Répertoire", icon: "music" },
     { id: "bds", label: "Setlists", icon: "list" },
+    { id: "bdm", label: "Comptes", icon: "coins" },
     { id: "live", label: "Live", icon: "screen" },
-    COMMUNITY_BUTTON,
     MENU_BUTTON,
   ],
   e: [

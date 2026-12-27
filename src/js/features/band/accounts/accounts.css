@@ -1,0 +1,116 @@
+/* Comptes du groupe : frais, ventes, compta, réserves */
+.account-parts,
+.account-choice {
+  margin: 8px 0;
+}
+.account-choice small {
+  display: block;
+  font-size: var(--fs-xs, 11.5px);
+  font-weight: 400;
+}
+button.account-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  text-align: left;
+}
+.account-details {
+  display: block;
+}
+.account-amount {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.account-amount.is-negative {
+  color: var(--danger);
+}
+.account-title {
+  margin: 14px 0 4px;
+}
+.account-help {
+  margin: 4px 0;
+}
+.account-cost {
+  margin: 8px 0;
+}
+
+/* Tableaux : musicien, total, à recevoir ; article, partis, stock */
+.account-share,
+.account-product {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(84px, auto);
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--bd);
+  font-variant-numeric: tabular-nums;
+}
+.account-share > :not(:first-child),
+.account-product > :not(:first-child) {
+  text-align: right;
+}
+.account-share.is-total,
+.account-summary.is-total {
+  border-top: 1px solid var(--bd);
+  border-bottom: 0;
+}
+button.account-product {
+  width: 100%;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.account-product .is-low {
+  color: var(--danger);
+}
+.account-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fenêtres */
+.account-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0;
+}
+.account-place {
+  padding: 5px 10px;
+  text-align: left;
+}
+.account-quantity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+.account-quantity > span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.account-quantity > b {
+  min-width: 26px;
+  text-align: center;
+}
+.account-payment {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  align-items: end;
+  gap: 8px;
+  margin: 4px 0;
+}
+.account-start {
+  display: grid;
+  grid-template-columns: 1fr 130px;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+}

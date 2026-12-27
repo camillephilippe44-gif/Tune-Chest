@@ -1,0 +1,146 @@
+<!-- Gabarits des ventes et du stock. -->
+
+<template id="sales">
+  <div class="row">
+    <button class="p" data-ref="addSale">＋ Vente</button>
+    <button data-ref="addProduct">＋ Article</button>
+  </div>
+  <div class="card">
+    <div class="account-product mut band-small">
+      <span>Article</span>
+      <span>Partis</span>
+      <span>Stock</span>
+    </div>
+    <div data-ref="products"></div>
+  </div>
+  <p class="mut account-title" data-ref="totalLine">
+    <span>Ventes :</span>
+    &#32;
+    <b data-ref="total"></b>
+  </p>
+  <div data-ref="sales"></div>
+</template>
+<template id="product">
+  <button class="account-product" data-ref="line">
+    <span>
+      <b translate="no" data-ref="name"></b>
+      &#32;
+      <span class="mut band-small" data-ref="price"></span>
+    </span>
+    <span data-ref="sold"></span>
+    <b data-ref="stock"></b>
+  </button>
+</template>
+<template id="product-editor">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">📦 Article</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <label class="mut">
+        Nom
+        <input class="agenda-field" placeholder="ex. premier album, t-shirt M" data-ref="name" />
+      </label>
+      <div class="row">
+        <label class="mut">
+          Sorte
+          <select class="agenda-field" data-ref="type"></select>
+        </label>
+        <label class="mut">
+          Prix
+          <input class="agenda-field" inputmode="decimal" placeholder="ex. 15" data-ref="price" />
+        </label>
+      </div>
+      <label class="mut" data-ref="stockField">
+        Stock compté aujourd’hui
+        <input class="agenda-field" type="number" inputmode="numeric" data-ref="stock" />
+      </label>
+      <p class="mut band-small account-help">
+        Chaque vente s’en déduit toute seule. Après une nouvelle commande, écris le nouveau total.
+      </p>
+      <div class="row">
+        <button class="p" data-ref="save">Enregistrer</button>
+        <button
+          class="band-danger band-fixed"
+          aria-label="Supprimer"
+          title="Supprimer"
+          data-ref="remove"
+        >
+          🗑
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+<template id="sale-editor">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">💿 Vente</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <label class="mut">
+        Date de l’agenda (facultatif)
+        <select class="agenda-field" data-ref="event">
+          <option value="">Aucune</option>
+        </select>
+      </label>
+      <div class="row">
+        <label class="mut">
+          Nom
+          <input class="agenda-field" placeholder="ex. Fest-noz de Lorient" data-ref="name" />
+        </label>
+        <label class="mut">
+          Date
+          <input class="agenda-field" type="date" data-ref="day" />
+        </label>
+      </div>
+      <p class="mut account-title">Articles partis, vendus ou donnés</p>
+      <div data-ref="products"></div>
+      <p class="mut band-small account-help">
+        <span>Au prix de vente :</span>
+        &#32;
+        <b data-ref="listPrice"></b>
+      </p>
+      <p class="mut account-title">Argent reçu, et où il va</p>
+      <div data-ref="payments"></div>
+      <p class="account-cost">
+        <span>Total reçu :</span>
+        &#32;
+        <b data-ref="received"></b>
+      </p>
+      <div class="row">
+        <button class="p" data-ref="save">Enregistrer</button>
+        <button
+          class="band-danger band-fixed"
+          aria-label="Supprimer"
+          title="Supprimer"
+          data-ref="remove"
+        >
+          🗑
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="sale-quantity">
+  <div class="account-quantity">
+    <span translate="no" data-ref="name"></span>
+    <button aria-label="Un de moins" data-ref="less">−</button>
+    <b data-ref="count"></b>
+    <button aria-label="Un de plus" data-ref="more">＋</button>
+  </div>
+</template>
+<template id="sale-payment">
+  <div class="account-payment">
+    <label class="mut">
+      <span data-ref="name"></span>
+      <input class="agenda-field" inputmode="decimal" placeholder="0,00" data-ref="amount" />
+    </label>
+    <select class="agenda-field" aria-label="Réserve" data-ref="reserve">
+      <option value="">Aucune réserve</option>
+    </select>
+  </div>
+</template>

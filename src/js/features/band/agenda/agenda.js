@@ -1,4 +1,5 @@
 /** Agenda du groupe : répétitions, concerts, sondages de dates. */
+import { openContactsDialog } from "../contacts/contacts-dialog.js";
 import { getCurrentDay, listEvents } from "./events.js";
 import { createEventCard } from "./event-card.js";
 import { openEventEditor } from "./event-editor.js";
@@ -18,6 +19,7 @@ export function createAgenda(band, refresh) {
     button.addEventListener("click", () => openEventEditor(band, null, type, refresh));
   }
   refs.newPoll.addEventListener("click", () => openPollEditor(band, refresh));
+  refs.contacts.addEventListener("click", () => openContactsDialog(band, refresh));
   const openPollsFirst = (a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0);
   const polls = [...band.polls].sort(openPollsFirst);
   refs.polls.append(...polls.map((poll) => createPollCard(band, poll, refresh)));

@@ -1,4 +1,4 @@
-/** Espace 👥 Groupe : agenda, tâches, répertoire et setlists, partagés entre les membres. */
+/** Espace 👥 Groupe : agenda, tâches, répertoire, setlists et comptes, partagés entre les membres. */
 import { provide } from "../../bridges/registry.js";
 import { moveToBin } from "./bin.js";
 import { knownMembers, loadMembers } from "./members.js";
@@ -8,7 +8,7 @@ import { openStoreDialog } from "./setlists/store-setlist.js";
 import { findBandItem, getBands, isBandTab, updateView, view } from "./store.js";
 
 provide({
-  // Appelée par js/bridges/screens.js : onglets « bda », « bdt », « bdr » et « bds ».
+  // Appelée par js/bridges/screens.js : onglets « bda », « bdt », « bdr », « bds » et « bdm ».
   showBandScreen: showBand,
 
   // Navigation, communauté, recherche et travail à plusieurs

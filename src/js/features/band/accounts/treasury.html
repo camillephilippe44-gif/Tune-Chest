@@ -1,0 +1,191 @@
+<!-- Gabarits de la compta, des réserves et du bilan d'une date. -->
+
+<template id="ledger">
+  <div class="row"><button class="p" data-ref="add">＋ Ajouter une ligne</button></div>
+  <div data-ref="waitingPart">
+    <p class="mut account-title">En cours</p>
+    <div class="card">
+      <div class="account-summary">
+        <span>À recevoir</span>
+        <b data-ref="toReceive"></b>
+      </div>
+      <div class="account-summary">
+        <span>À payer</span>
+        <b data-ref="toPay"></b>
+      </div>
+    </div>
+    <div data-ref="waiting"></div>
+  </div>
+  <p class="mut account-title" data-ref="settledTitle">Réglé</p>
+  <div data-ref="settled"></div>
+</template>
+<template id="entry-editor">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">📒 Compta</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="seg account-choice" data-ref="kind">
+        <button data-choice="in">⬆️ Recette</button>
+        <button data-choice="out">⬇️ Dépense</button>
+        <button data-choice="mv">🔁 Virement</button>
+      </div>
+      <label class="mut">
+        De quoi s’agit-il ?
+        <input
+          class="agenda-field"
+          placeholder="ex. cachet, pressage, nom de domaine"
+          data-ref="name"
+        />
+      </label>
+      <div class="row">
+        <label class="mut">
+          Montant
+          <input class="agenda-field" inputmode="decimal" placeholder="0,00" data-ref="amount" />
+        </label>
+        <label class="mut">
+          Date
+          <input class="agenda-field" type="date" data-ref="day" />
+        </label>
+      </div>
+      <label class="mut">
+        <span data-ref="reserveName"></span>
+        <select class="agenda-field" data-ref="reserve">
+          <option value="">Aucune réserve</option>
+        </select>
+      </label>
+      <label class="mut" data-ref="secondReserveField">
+        Vers la réserve
+        <select class="agenda-field" data-ref="secondReserve">
+          <option value="">Aucune réserve</option>
+        </select>
+      </label>
+      <div data-ref="details">
+        <label class="mut">
+          Date de l’agenda (facultatif)
+          <select class="agenda-field" data-ref="event">
+            <option value="">Aucune</option>
+          </select>
+        </label>
+        <label class="mut">
+          Avec qui (facultatif)
+          <input class="agenda-field" placeholder="Qui a payé, ou qui doit" data-ref="who" />
+        </label>
+        <label class="task-filter">
+          <input type="checkbox" data-ref="isSettled" />
+          Réglé
+        </label>
+      </div>
+      <div class="row">
+        <button class="p" data-ref="save">Enregistrer</button>
+        <button
+          class="band-danger band-fixed"
+          aria-label="Supprimer"
+          title="Supprimer"
+          data-ref="remove"
+        >
+          🗑
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="reserves">
+  <div class="row"><button class="p" data-ref="add">＋ Réserve</button></div>
+  <div class="card" data-ref="totalLine">
+    <div class="account-summary">
+      <b>Total du groupe</b>
+      <b data-ref="total"></b>
+    </div>
+  </div>
+  <div data-ref="reserves"></div>
+</template>
+<template id="reserve-editor">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">👛 Réserve</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="seg account-choice" data-ref="kind">
+        <button data-choice="l">💶 Espèces</button>
+        <button data-choice="q">🧾 Chèques</button>
+        <button data-choice="c">🏦 Compte</button>
+      </div>
+      <label class="mut">
+        Nom
+        <input class="agenda-field" placeholder="ex. caisse des concerts, PayPal" data-ref="name" />
+      </label>
+      <label class="mut">
+        Chez qui (facultatif)
+        <input class="agenda-field" data-ref="holder" />
+      </label>
+      <div class="row">
+        <label class="mut">
+          Somme comptée aujourd’hui
+          <input class="agenda-field" inputmode="decimal" placeholder="0,00" data-ref="amount" />
+        </label>
+        <label class="mut" data-ref="checks">
+          Nombre de chèques
+          <input class="agenda-field" type="number" inputmode="numeric" data-ref="checkCount" />
+        </label>
+      </div>
+      <p class="mut band-small account-help">
+        Les ventes, la compta et les répartitions la changent ensuite toutes seules. Compte utilisé
+        par plusieurs groupes ? Écris seulement la part de ce groupe.
+      </p>
+      <div class="row">
+        <button class="p" data-ref="save">Enregistrer</button>
+        <button
+          class="band-danger band-fixed"
+          aria-label="Supprimer"
+          title="Supprimer"
+          data-ref="remove"
+        >
+          🗑
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+<template id="event-accounts">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">💶 Bilan</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut band-dialog-help" data-ref="event"></p>
+      <div class="card">
+        <div class="account-summary">
+          <span>Cachet et recettes</span>
+          <span data-ref="income"></span>
+        </div>
+        <div class="account-summary">
+          <span>Ventes</span>
+          <span data-ref="sales"></span>
+        </div>
+        <div class="account-summary">
+          <span>Dépenses</span>
+          <span data-ref="spent"></span>
+        </div>
+        <div class="account-summary">
+          <span>Frais des musiciens</span>
+          <span data-ref="expenses"></span>
+        </div>
+        <div class="account-summary is-total">
+          <b>Il reste</b>
+          <b data-ref="rest"></b>
+        </div>
+      </div>
+      <div class="row">
+        <button data-ref="addFee">＋ Cachet</button>
+        <button data-ref="addSale">＋ Vente</button>
+        <button data-ref="addExpense">＋ Frais</button>
+      </div>
+      <div data-ref="lines"></div>
+    </div>
+  </div>
+</template>
