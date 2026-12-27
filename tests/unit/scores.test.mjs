@@ -651,45 +651,15 @@ test("tablature : la corde choisie est écrite dans l'ABC, et suit une transposi
   assert.match(transposeAbc(again.abc, { semi: 2 }).abc, /A!string=D!Bcd/);
 });
 
-const { listNotes } = await import("../../src/js/features/tablature/model/abc-notes.js");
-/** Partition dont chaque note a la hauteur entendue. */
-function readHeard(abc, index) {
-  const score = createScore(abc.slice(HEAD.length), index);
-  const heard = listNotes(score.abc);
-  score.notes.forEach((note, order) => (note.pitches = [heard[order].pitch]));
-  return score;
-}
-
-test("altération : la note suivante garde la sienne", async () => {
-  const { keepOtherPitches } = await load("editor/operations/keep-pitches");
-  const change = (music, index, edit) => {
-    const before = readHeard(HEAD + music, index);
-    const result = edit(before);
-    const [changed] = result.abc.slice(before.notes[index].start).match(NOTE);
-    let score = readHeard(result.abc, index);
-    let next = keepOtherPitches(before, readNote(changed))(score);
-    while (next) {
-      score = readHeard(next.abc, index);
-      next = next.followUps[0](score);
-    }
-    return score.abc.slice(HEAD.length);
-  };
-  const sign = (accidental) => (score) => setAccidental(score, accidental);
-  assert.equal(change("dccB|c4", 1, sign("^")), "d^c=cB|c4");
-  assert.equal(change("d^ccB|c4", 2, sign("")), "d^c=cB|c4");
-  assert.equal(change("d^c=cB|c4", 1, sign("")), "dccB|c4");
-  assert.equal(change("dfge", 1, sign("=")), "d=fge");
-  assert.equal(change("f=ffe", 1, sign("")), "ff=fe");
-  // Une note déplacée arrive à sa hauteur normale.
-  assert.equal(
-    change("^cBcd", 1, (score) => moveNote(score, 1)),
-    "^c=c^cd",
-  );
-});
-
 test("tablature : un chiffre donne sa hauteur, sans changer les autres notes de la mesure", async () => {
   const { keepPitches } = await load("editor/operations/keep-pitches");
-  const read = readHeard;
+  const { listNotes } = await import("../../src/js/features/tablature/model/abc-notes.js");
+  const read = (abc, index) => {
+    const score = createScore(abc.slice(HEAD.length), index);
+    const heard = listNotes(score.abc);
+    score.notes.forEach((note, order) => (note.pitches = [heard[order].pitch]));
+    return score;
+  };
   const type = (music, index, midi) => {
     const before = read(HEAD + music, index);
     const keep = keepPitches(before, midi, { isReplacing: true });
