@@ -6,6 +6,7 @@ export const openSections = {
   edit: new Set(),
   links: new Set(),
   versions: new Set(),
+  discs: new Set(),
 };
 
 /** Groupes dépliés, sous la forme `regroupement|nom`. */

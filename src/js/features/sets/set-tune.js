@@ -1,5 +1,6 @@
 /** Un morceau de la suite dépliée : sa partition, et la façon dont il enchaîne sur le suivant. */
 import { displayTitle, findTune, notify } from "../../bridges/common.js";
+import { createTuneDiscsButton } from "../../bridges/discography.js";
 import { drawClickableScore, drawScore, editExcerpt, openActionSheet } from "../../bridges/sets.js";
 import { getHeaders, getMelody, splitLastBar, takeOpening } from "./abc-text.js";
 import { fullScores, toggle } from "./card-state.js";
@@ -34,6 +35,7 @@ export function createSetTune(set, index, position, scoreDrawings) {
     redrawList();
   };
   refs.toggle.addEventListener("click", toggleScore);
+  if (fullScores.has(key)) content.append(createTuneDiscsButton(tune));
   if (!tune.abc) {
     for (const element of [refs.play, refs.score, refs.ending]) element.remove();
     return content;

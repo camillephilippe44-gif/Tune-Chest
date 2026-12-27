@@ -1,6 +1,7 @@
 /** Suite d'un autre musicien, montrée comme les miennes avant de l'importer. */
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { displayTitle, stopPlayback } from "../../bridges/common.js";
+import { createTuneDiscsButton } from "../../bridges/discography.js";
 import { createGridMark } from "../../bridges/musicians.js";
 import { getRhythmColor, hasGrid } from "../../bridges/tune.js";
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
@@ -117,6 +118,7 @@ function createTune(tune, index, { state, redraw, scoreDrawings }) {
     toggle(state.fullScores, index);
     redraw();
   };
+  if (isFull) content.append(createTuneDiscsButton(tune));
   refs.arrow.textContent = isFull ? "▴" : "▾";
   refs.toggle.addEventListener("click", toggleScore);
   refs.score.addEventListener("click", toggleScore);

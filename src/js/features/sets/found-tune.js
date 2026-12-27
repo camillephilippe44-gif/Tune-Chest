@@ -1,6 +1,7 @@
 /** Morceau trouvé par la recherche de l'éditeur : l'écouter, voir sa partition, l'ajouter. */
 import { addOptions, setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { displayTitle, playTunes, stopPlayback } from "../../bridges/common.js";
+import { createTuneDiscsButton } from "../../bridges/discography.js";
 import { getRhythmColor, togglePlayback } from "../../bridges/tune.js";
 import { render } from "./templates.js";
 
@@ -38,7 +39,8 @@ export function createFoundTune({ tune, versions, state, sets = [], getAbc, onAd
     stopPlayback();
     onAdd();
   });
-  if (!state.isPreviewOpen) refs.score.remove();
+  if (state.isPreviewOpen) card.append(createTuneDiscsButton(tune));
+  else refs.score.remove();
   return { card, score: state.isPreviewOpen ? refs.score : null };
 }
 

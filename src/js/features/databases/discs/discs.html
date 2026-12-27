@@ -99,31 +99,53 @@
   </div>
 </template>
 
+<!-- Disques d'un morceau : bouton, rubrique et lignes -->
+<template id="tune-discs-toggle">
+  <div class="tune-discs-box" data-ref="box">
+    <button class="tune-discs-button" data-ref="button">
+      <span>💿 Discographie</span>
+      &#32;
+      <span data-ref="arrow"></span>
+    </button>
+    <div data-ref="panel"></div>
+  </div>
+</template>
+
 <template id="tune-discs">
-  <div class="overlay sheet-backdrop database-dialog" data-ref="dialog">
-    <div class="sheet">
-      <div class="row sheet-header">
-        <b data-ref="title"></b>
-        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
-      </div>
-      <div class="mut" data-ref="discs">Recherche…</div>
-      <div class="row">
-        <a class="btn alt" target="_blank" rel="noopener" data-ref="link">
-          Ouvrir sur The Session ↗ (onglet Recordings)
-        </a>
-      </div>
+  <div class="sect tune-discs" data-ref="section">
+    <div class="tune-discs-header">
+      <b>💿 Discographie</b>
+      <span class="mut" data-ref="count"></span>
+      <a target="_blank" rel="noopener" data-ref="link">The Session ↗</a>
     </div>
+    <input hidden placeholder="Groupe ou disque…" data-ref="search" />
+    <div data-ref="list"><span class="mut">Recherche…</span></div>
   </div>
 </template>
 
 <template id="tune-disc">
-  <div class="card tune-disc" data-ref="card">
-    <div class="t" data-ref="title"></div>
-    <div class="mut">
-      <span data-ref="artist"></span>
-      &#32;
+  <div class="tune-disc" data-ref="row">
+    <button
+      class="tune-disc-title"
+      title="Ouvrir ce disque"
+      translate="no"
+      data-ref="title"
+    ></button>
+    <button
+      class="tune-disc-artist"
+      title="Tous ses disques"
+      translate="no"
+      data-ref="artist"
+    ></button>
+    <span class="tune-disc-place">
       <span data-ref="track"></span>
-    </div>
-    <a class="mut" target="_blank" rel="noopener" data-ref="link">Chercher ce disque ↗</a>
+      <span hidden data-ref="rankBox">
+        ·
+        <span data-ref="rank"></span>
+      </span>
+    </span>
+    <div class="tune-disc-medley" translate="no" hidden data-ref="medley"></div>
   </div>
 </template>
+
+<template id="tune-discs-more"><button class="tune-discs-more" data-ref="more"></button></template>

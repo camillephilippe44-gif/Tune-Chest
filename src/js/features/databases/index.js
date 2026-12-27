@@ -4,7 +4,7 @@ import { openDatabase } from "../../shared/database.js";
 import { loadAlbums } from "./discs/albums.js";
 import { showDiscScreen } from "./discs/screen.js";
 import { forgetOrigin, openDiscs } from "./discs/state.js";
-import { openTuneDiscs } from "./discs/tune-discs.js";
+import { createTuneDiscs, createTuneDiscsButton } from "./discs/tune-discs.js";
 import { showNeighbours } from "./neighbours.js";
 import { addRecord } from "./results/add-record.js";
 import { createTuneList } from "./results/list.js";
@@ -27,6 +27,8 @@ provide({
   // Pour les autres écrans, par les ponts js/bridges/.
   databases: {
     addRecord,
+    createTuneDiscs,
+    createTuneDiscsButton,
     createTuneList,
     describeDownloadError,
     downloadJson,
@@ -41,7 +43,6 @@ provide({
     mountSearch,
     openDiscs,
     openSessionVersions,
-    openTuneDiscs,
     openWindow: openDatabaseWindow,
     refreshSearch,
     search: async (query, accepts) => searchRecords(await loadAllTunes(), query, { accepts }),

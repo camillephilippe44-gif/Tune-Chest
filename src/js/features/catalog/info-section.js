@@ -7,7 +7,6 @@ import {
   stopPlayback,
   toast,
 } from "../../bridges/common.js";
-import { openDiscography } from "../../bridges/tune.js";
 import { createRepertoireButtons } from "../../shared/repertoires.js";
 import { isPanelOpen, togglePanel } from "./card-state.js";
 import { createComposerField } from "./composer-field.js";
@@ -139,7 +138,6 @@ function fillActions(refs, tune) {
     togglePanel("set", tune);
     redrawList();
   });
-  refs.discography.addEventListener("click", () => openDiscography(String(tune.id)));
   if (isPanelOpen("set", tune) && tune.abc) refs.setChoice.replaceWith(createSetChoice(tune));
   else refs.setChoice.remove();
 }

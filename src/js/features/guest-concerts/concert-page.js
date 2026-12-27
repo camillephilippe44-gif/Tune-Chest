@@ -36,17 +36,17 @@ export function openConcert(id, onClose) {
   refs.folder.addEventListener("click", () => openLink(folder, band));
   mountNote(refs.note, id, GENERAL);
   if (setlists.length) refs.noSetlist.remove();
-  refs.setlists.append(...setlists.map((setlist) => createSetlist(id, setlist)));
+  refs.setlists.append(...setlists.map((setlist) => createSetlist(id, setlist, close)));
 }
 
-function createSetlist(concertId, { n: name, ok: isValidated, it: items }) {
+function createSetlist(concertId, { n: name, ok: isValidated, it: items }, onLeave) {
   const { content, refs } = render("guest-setlist");
   refs.name.textContent = name;
   if (isValidated) refs.preparing.remove();
   let number = 0;
   for (const item of items) {
     if (item.k !== "t") number += 1;
-    refs.items.append(createItem(concertId, item, number));
+    refs.items.append(createItem(concertId, item, { number, onLeave }));
   }
   return content;
 }

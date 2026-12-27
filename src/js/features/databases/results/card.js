@@ -8,8 +8,14 @@ import {
   togglePlayback,
 } from "../../../bridges/tune.js";
 import { openTuneInCatalog } from "../../../bridges/catalog.js";
-import { displayTitle, playTunes, stopPlayback } from "../../../bridges/common.js";
+import {
+  createTempoControl,
+  displayTitle,
+  playTunes,
+  stopPlayback,
+} from "../../../bridges/common.js";
 import { getPopularityIcon } from "../popularity.js";
+import { createTuneDiscsButton } from "../discs/tune-discs.js";
 import { THE_SESSION } from "../tunes.js";
 import { render } from "../templates.js";
 import { addRecord } from "./add-record.js";
@@ -40,7 +46,7 @@ export function createResultCard(row, { tune, isOpen, toggleScore, toggleVersion
   };
   for (const element of [refs.preview, refs.face]) element.addEventListener("click", toggle);
   refs.preview.textContent = isOpen ? "▴" : "👁";
-  if (isOpen) return { card, drawScore: openScore(card, refs.score, record) };
+  if (isOpen) return { card, drawScore: openScore(refs.score, record) };
   refs.score.addEventListener("click", toggle);
   return { card, drawScore: () => drawOpening(refs.score, record) };
 }
@@ -105,8 +111,10 @@ function drawOpening(score, { abc }) {
 }
 
 /** Partition entière, avec le tempo. Rend la fonction qui la dessine. */
-function openScore(card, preview, { abc }) {
+function openScore(preview, { abc, title, key, src, tid }) {
   const { content, refs } = render("open-result");
+  const tsid = src === THE_SESSION ? tid : null;
+  content.append(createTuneDiscsButton({ title, key, tsid }));
   preview.replaceWith(content);
   let visual = null;
   refs.tempo.replaceWith(createTempoControl(abc));

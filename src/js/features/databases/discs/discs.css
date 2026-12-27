@@ -145,6 +145,58 @@
   margin: 0;
 }
 
-.card.tune-disc {
+/* Disques d'un morceau */
+.tune-discs-box {
   margin: 6px 0;
+}
+.tune-discs-button {
+  width: 100%;
+}
+.tune-discs-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.tune-discs-header a {
+  margin-left: auto;
+  font-size: var(--fs-s, 12.5px);
+}
+.tune-disc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--bd);
+}
+.tune-disc .tune-disc-title,
+.tune-disc .tune-disc-artist {
+  flex: 0 1 auto;
+  min-height: 32px;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--ac);
+  text-align: left;
+}
+.tune-disc .tune-disc-title {
+  flex-basis: 100%;
+  font-weight: 700;
+}
+.tune-disc-place {
+  flex-basis: 100%;
+  font-size: var(--fs-s, 12.5px);
+}
+.tune-discs input {
+  box-sizing: border-box;
+  width: 100%;
+}
+.tune-disc-medley {
+  flex-basis: 100%;
+  font-size: var(--fs-s, 12.5px);
+}
+.tune-discs-more {
+  width: 100%;
 }

@@ -2,6 +2,7 @@
 import { setCssVariables } from "../../shared/dom.js";
 import { getActiveTab, stopPlayback } from "../../bridges/common.js";
 import { isWideLayout } from "../../bridges/catalog.js";
+import { createTuneDiscs } from "../../bridges/discography.js";
 import { getRhythmColor, playPreview, togglePlayback } from "../../bridges/tune.js";
 import { createActions } from "./actions.js";
 import { closePanel, isSectionOpen } from "./card-state.js";
@@ -59,6 +60,7 @@ function createSections(tune, card) {
   const isInfoOpen = isSectionOpen("info", tune);
   return [
     isSectionOpen("links", tune) && createLinksSection(tune),
+    isSectionOpen("discs", tune) && createTuneDiscs(tune),
     isSectionOpen("versions", tune) && createVersionsSection(tune),
     isInfoOpen && createInfoSection(tune),
     (isInfoOpen || isSectionOpen("edit", tune)) && createEditSection(tune, card),

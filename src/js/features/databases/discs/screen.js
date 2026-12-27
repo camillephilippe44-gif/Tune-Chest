@@ -1,5 +1,5 @@
 /** Écran Discographie : chercher un groupe ou un disque, puis ouvrir le disque. */
-import { openTab, scrollToTop, showScreen, stopPlayback } from "../../../bridges/common.js";
+import { scrollToTop, showScreen, stopPlayback } from "../../../bridges/common.js";
 import { normalizeTitle } from "../../../bridges/common.js";
 import { createMessage, plural } from "../messages.js";
 import { render } from "../templates.js";
@@ -7,7 +7,7 @@ import { loadSessionTunes } from "../tunes.js";
 import { loadAlbums } from "./albums.js";
 import { createCover, loadCovers } from "./covers.js";
 import { createDiscPage } from "./disc-page.js";
-import { view } from "./state.js";
+import { goBack, view } from "./state.js";
 
 const COVER_SIZE = 48;
 const MAX_DISCS = 60;
@@ -15,7 +15,9 @@ const MIN_LETTERS = 2;
 const RETURN_LABELS = {
   sets: "← Retour à la suite en cours",
   add: "← Retour à la recherche de morceaux",
+  disco: "← Retour au disque précédent",
 };
+const RETURN_TO_TUNE = "← Retour au morceau";
 const NO_DISCS =
   "Pas de discographie en mémoire. Dans « Ajouter un morceau », touche « Mettre à jour " +
   "The Session » (elle charge aussi les disques).";
@@ -76,12 +78,8 @@ function fillReturnButton(button) {
     button.parentElement.remove();
     return;
   }
-  button.textContent = RETURN_LABELS[origin];
-  button.addEventListener("click", () => {
-    Object.assign(view, { origin: null, artist: null });
-    openTab(origin);
-    scrollToTop();
-  });
+  button.textContent = RETURN_LABELS[origin] || RETURN_TO_TUNE;
+  button.addEventListener("click", goBack);
 }
 
 function createList(albums, open) {

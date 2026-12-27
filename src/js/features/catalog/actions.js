@@ -102,6 +102,13 @@ function listActions(tune, card) {
       isOn: isSectionOpen("links", tune),
       onClick: () => showSection("links", tune),
     },
+    {
+      icon: "💿",
+      label: "Disques",
+      title: "Discographie : les disques où ce morceau est joué",
+      isOn: isSectionOpen("discs", tune),
+      onClick: () => showSection("discs", tune),
+    },
     ...(tune.abc ? listScoreActions(tune) : []),
     {
       icon: "🗑",

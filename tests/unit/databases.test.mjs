@@ -8,6 +8,7 @@ const load = (path) => import(`../../src/js/features/databases/${path}`);
 const records = await load("the-session/records.js");
 const { searchRecords } = await load("search/engine.js");
 const albums = await load("discs/albums.js");
+const { findPlace, listDistinctDiscs } = await load("discs/place-on-disc.js");
 const { countNeighbours } = await load("neighbour-counts.js");
 const { unzipTexts } = await load("import/unzip.js");
 
@@ -162,4 +163,26 @@ test("une archive rend le texte des fichiers choisis", async () => {
   const texts = await unzipTexts(archive, (name) => name.endsWith(".abc"));
   assert.deepEqual(texts, ["X:1", "X:2"]);
   await assert.rejects(unzipTexts(new ArrayBuffer(40), () => true));
+});
+
+test("place d'un morceau sur un disque", () => {
+  const track = (tuneId, position, number = "3") => ({ tuneId, position, number, name: tuneId });
+  const tracks = [track("c", 3), track("a", 1), track("b", 2), track("d", 1, "4")];
+  const getName = ({ name }) => name.toUpperCase();
+  assert.deepEqual(findPlace(tracks, "b", "3", getName), {
+    names: ["A", "B", "C"],
+    rank: 2,
+    isOrdered: true,
+  });
+  assert.equal(findPlace(tracks, "d", "4", getName), null, "seul sur sa piste");
+  assert.equal(findPlace(tracks, "a", "", getName), null, "piste inconnue");
+  const unordered = [track("a", 0), track("b", 0)];
+  assert.equal(findPlace(unordered, "a", "3", getName).isOrdered, false);
+});
+
+test("un même disque n'est montré qu'une fois par piste", () => {
+  const disc = { artist: "Lúnasa", title: "Sé", number: "2" };
+  const discs = [disc, { ...disc }, { ...disc, number: "5" }, { ...disc, artist: "Altan" }];
+  const shown = listDistinctDiscs(discs).map(({ artist, number }) => `${artist} ${number}`);
+  assert.deepEqual(shown, ["Altan 2", "Lúnasa 2", "Lúnasa 5"]);
 });

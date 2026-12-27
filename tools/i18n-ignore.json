@@ -837,5 +837,7 @@
   "${isAvailable ? \"✅ Je suis disponible\" : \"❌ Je ne suis pas disponible\"} pour remplacer dans ${data.band}, le ${day}.",
   "🎧 Enregistrements : ${folder}",
   "🎻 ${band} : peux-tu remplacer${absent} pour ${what} du ${day}${sure} ?",
+  "Enchaînements illisibles",
+  "getName(piste)",
   "Réponds dans ReelMate → 💬 Messages : tu y trouveras aussi la setlist. ${address}"
 ]

@@ -153,7 +153,6 @@ export const linkGridToTune = (id) => app.grids.linkGridToTune(id);
 export const openSessionVersions = (id) => app.databases.openSessionVersions(id);
 export const openFriendVersions = (id) => app.otherVersions.openVersions(id);
 export const openFriendGrids = (id) => app.otherVersions.openGrids(id);
-export const openDiscography = (id) => app.databases.openTuneDiscs(id);
 
 // Catalogues des amis
 /** Catalogues partagés : `[{ userId, name, pseudo, tunes }]`. */

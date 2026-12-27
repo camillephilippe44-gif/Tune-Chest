@@ -1,6 +1,7 @@
 /** Titre d'une setlist reçue : il se déplie pour montrer morceaux, grille, liens et paroles. */
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { displayTitle, openSong, stopPlayback } from "../../bridges/common.js";
+import { createTuneDiscsButton } from "../../bridges/discography.js";
 import {
   isFilledGrid,
   openGridOf,
@@ -20,7 +21,7 @@ const HEADING = "t";
 const SONG = "c";
 const SONG_COLOR = "#ff3b30";
 
-export function createItem(concertId, item, number) {
+export function createItem(concertId, item, { number, onLeave }) {
   if (item.k === HEADING) return createHeading(item);
   const { content, refs } = render("guest-item");
   setCssVariables(refs.item, { "--rc": item.k === SONG ? SONG_COLOR : rhythmColor(item.r) });
@@ -36,7 +37,7 @@ export function createItem(concertId, item, number) {
   // Le contenu n'est préparé qu'à la première ouverture : une setlist peut avoir trente titres.
   refs.item.addEventListener("toggle", () => {
     if (!refs.item.open) stopPlayback();
-    else if (!refs.content.hasChildNodes()) fillContent(refs.content, item);
+    else if (!refs.content.hasChildNodes()) fillContent(refs.content, item, onLeave);
   });
   return content;
 }
@@ -48,7 +49,7 @@ function createHeading({ t: title, who, txt }) {
   return content;
 }
 
-function fillContent(container, item) {
+function fillContent(container, item, onLeave) {
   const { content, refs } = render("guest-item-content");
   refs.links.append(...(item.l || []).map(({ u: link, n: name }) => createLink(link, name)));
   if (!item.l) refs.links.remove();
@@ -56,7 +57,7 @@ function fillContent(container, item) {
   setTextOrRemove(refs.instruments, item.ins && `🎻 ${item.ins}`);
   if (!item.so) refs.song.remove();
   refs.song.addEventListener("click", () => openSong(prepareVisitedSong(item.so)));
-  refs.tunes.append(...(item.tu || []).map(createTune));
+  refs.tunes.append(...(item.tu || []).map((tune) => createTune(tune, onLeave)));
   container.append(content);
   if (!item.g) refs.sheet.remove();
   else {
@@ -73,8 +74,9 @@ function createLink(link, name) {
   return button;
 }
 
-function createTune(tune) {
+function createTune(tune, onLeave) {
   const { content, refs } = render("guest-tune");
+  refs.tune.append(createTuneDiscsButton(tune, { onLeave }));
   refs.title.textContent = displayTitle(tune.title);
   const keys = [tune.key, ...(tune.pk || [])].filter((key) => key && key !== "?");
   setTextOrRemove(

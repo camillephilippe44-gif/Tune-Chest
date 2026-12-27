@@ -2,6 +2,7 @@
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { normalizeTitle, playTunes } from "../../../bridges/common.js";
 import { copyToOwnTunes, editTuneGrid, viewTuneGrid } from "../../../bridges/band.js";
+import { createTuneDiscsButton } from "../../../bridges/discography.js";
 import { openFullScore } from "../../../bridges/sharing.js";
 import { isGridFilled } from "../../../bridges/songs.js";
 import { getRhythmColor, togglePlayback } from "../../../bridges/tune.js";
@@ -57,6 +58,7 @@ export function createTuneList(band, refresh) {
       moveToBin(band, TUNE, tune);
       refresh();
     });
+    parts.card.append(createTuneDiscsButton(tune));
     return parts;
   }
 }

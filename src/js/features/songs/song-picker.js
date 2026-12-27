@@ -1,7 +1,6 @@
 /** Fenêtre qui ajoute des chansons à une setlist : en choisir, ou en créer une. */
 import { addOptions, openDialog } from "../../shared/dom.js";
 import { confirmAction, getSongs, listRhythms, notify, saveData } from "../../bridges/common.js";
-import { listContexts } from "../../bridges/setlists.js";
 import { matchesQuery } from "../../bridges/tune.js";
 import { addSong, deleteSong, TUNE_TYPE } from "./library.js";
 import { SONG } from "./setlist-items.js";
@@ -19,7 +18,7 @@ export function openSongPicker(setlist, onClose) {
 
   addOptions(refs.rhythm, listRhythms().map(toOption));
   for (const select of [refs.context, refs.filter]) {
-    addOptions(select().map(toOption));
+    addOptions(select, listRepertoires().map(toOption));
   }
   refs.filter.addEventListener("change", () => {
     refs.context.value = refs.filter.value === NO_CONTEXT ? "" : refs.filter.value;
