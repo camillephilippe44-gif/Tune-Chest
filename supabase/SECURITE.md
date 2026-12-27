@@ -32,7 +32,7 @@ Lecture des données d'un groupe : son propriétaire et ses membres seulement, s
 - `tc_roles` est lisible par tous (qui est bêta, honoré ou bloqué) : l'appli en a besoin pour afficher les badges.
 - `tc_are_friends` répond « vrai/faux » même à un visiteur : cela ne révèle que l'amitié entre deux identifiants qu'il faudrait déjà connaître.
 - `tc_session_rep` : tout compte connecté peut activer le répertoire d'une session. C'est sans danger : l'option est déjà activée par défaut.
-- Le destinataire d'un message pouvait modifier son texte (la règle « marquer lu » couvre toute la ligne) : `2026-12-27-messages.sql` (**à appliquer**) le limite à `read_at`. L'auteur corrige son message par `tc_edit_message()`.
+- Le destinataire d'un message pouvait modifier son texte (la règle « marquer lu » couvre toute la ligne) : `2026-12-27-messages.sql` (appliqué le 27/12/2026) le limite à `read_at`. L'auteur corrige son message par `tc_edit_message()`.
 
 ## Règles pour les développeurs
 
