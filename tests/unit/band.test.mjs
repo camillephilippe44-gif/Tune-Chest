@@ -180,3 +180,54 @@ test("agenda du téléphone : sans heure, la date prend la journée", () => {
   assert.match(file, /DTSTART;VALUE=DATE:20270228\r\nDTEND;VALUE=DATE:20270301/);
   assert.match(file, /SUMMARY:Concert\r\n/);
 });
+
+const options = await import(`${band}/agenda/options.js`);
+
+test("une option validée devient un concert, avec les réponses de chacun", () => {
+  const votes = { A: { d1: 2 }, B: { d1: 0, d2: 2 }, C: { d1: 1 } };
+  const option = { opt: 1, by: "A", ti: "Fest-noz", lieu: "Salle", ct: "c1", v: votes };
+  assert.deepEqual(options.toConcert(option, { id: "d1", d: "2027-05-01" }, "e1"), {
+    id: "e1",
+    ty: "c",
+    d: "2027-05-01",
+    h: "20:30",
+    ti: "Fest-noz",
+    lieu: "Salle",
+    ct: "c1",
+    rsvp: { A: 1, B: 0 },
+  });
+  assert.deepEqual(options.listUnsure(option, "d1", ["A", "B", "C", "D"]), ["B", "C", "D"]);
+});
+
+test("l'auteur valide l'option, ou un autre membre s'il est parti", () => {
+  assert.equal(options.canValidate({ by: "A" }, "A", ["A", "B"]), true);
+  assert.equal(options.canValidate({ by: "A" }, "B", ["A", "B"]), false);
+  assert.equal(options.canValidate({ by: "A" }, "B", ["B"]), true);
+});
+
+test("changer une date d'une option oublie les réponses données pour l'ancienne", () => {
+  const before = [
+    { id: "d1", d: "2027-05-01" },
+    { id: "d2", d: "2027-05-08" },
+  ];
+  const after = [{ id: "d1", d: "2027-05-02" }, before[1], { id: "d3", d: "2027-05-15" }];
+  const ids = options.renewChangedDates(after, before, () => "new").map(({ id }) => id);
+  assert.deepEqual(ids, ["new", "d2", "d3"]);
+});
+
+const google = await import(`${band}/agenda/google-calendars.js`);
+
+test("les agendas Google de chacun s'ouvrent ensemble, au jour choisi", () => {
+  const mus = [
+    { id: "Ana", gc: "ana@exemple.fr" },
+    { id: "Bob" },
+    { id: "Cléo", gc: "x#y@group.calendar.google.com" },
+  ];
+  const calendars = google.listCalendars({ mus });
+  assert.deepEqual(google.listWithoutCalendar({ mus }, ["Ana", "Bob", "Cléo"]), ["Bob"]);
+  const page = new URL(google.toCalendarsLink(calendars, "2027-05-01", "Europe/Paris"));
+  assert.equal(page.host, "calendar.google.com");
+  assert.deepEqual(page.searchParams.getAll("src"), [mus[0].gc, mus[2].gc]);
+  assert.equal(page.searchParams.get("dates"), "20270501/20270501");
+  assert.equal(google.isCalendarAddress("mon agenda"), false);
+});

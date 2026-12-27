@@ -1,0 +1,121 @@
+<!-- Gabarits des réglages du groupe. -->
+<template id="band-settings">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">⚙️ Réglages du groupe</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut band-small band-dialog-help">
+        <b translate="no" data-ref="name"></b>
+        ·
+        <span>Ces réglages valent pour ce groupe seulement, et pour tous ses membres.</span>
+      </p>
+      <p class="account-title"><b>👥 Musiciens</b></p>
+      <button class="card account-line" data-ref="musicians">
+        <span class="band-line-text" translate="no" data-ref="names"></span>
+        <span>›</span>
+      </button>
+      <p class="account-title"><b>🚗 Tarifs au kilomètre</b></p>
+      <div data-ref="rates"></div>
+      <button class="band-small-button" data-ref="addRate">＋ Ajouter un tarif</button>
+      <p class="mut band-small account-help">
+        Un nouveau tarif vaut pour les prochains trajets. Ceux déjà notés gardent le leur.
+      </p>
+      <p class="account-title"><b>🧾 Types de frais</b></p>
+      <div data-ref="types"></div>
+      <button class="band-small-button" data-ref="addType">＋ Ajouter un type</button>
+      <p class="account-title"><b>💱 Devise</b></p>
+      <select class="agenda-field" aria-label="Devise" data-ref="currency"></select>
+      <p class="mut band-small account-help">
+        Changer de devise ne convertit pas les sommes déjà notées.
+      </p>
+      <p class="account-title"><b>📇 Coordonnées du groupe</b></p>
+      <p class="mut band-small account-help">
+        Le téléphone, l’e-mail et le site s’ajoutent en bas du mail de la fiche technique.
+      </p>
+      <div class="row">
+        <label class="mut">
+          Téléphone
+          <input class="agenda-field" type="tel" data-ref="phone" />
+        </label>
+        <label class="mut">
+          E-mail
+          <input class="agenda-field" type="email" data-ref="mail" />
+        </label>
+      </div>
+      <label class="mut">
+        Site internet
+        <input class="agenda-field" type="url" placeholder="https://" data-ref="site" />
+      </label>
+      <label class="mut">
+        Facturation (visible seulement par le groupe)
+        <textarea
+          class="agenda-field"
+          rows="3"
+          placeholder="ex. association, adresse, SIRET"
+          data-ref="billing"
+        ></textarea>
+      </label>
+    </div>
+  </div>
+</template>
+<template id="choice-row">
+  <div class="settings-row">
+    <input class="band-grow" aria-label="Nom" placeholder="Nom" data-ref="name" />
+    <label class="settings-price" data-ref="price">
+      <input
+        inputmode="decimal"
+        aria-label="Prix du kilomètre"
+        placeholder="0,25"
+        data-ref="rate"
+      />
+      <span class="mut" translate="no" data-ref="unit"></span>
+    </label>
+    <button class="band-fixed" aria-label="Supprimer" title="Supprimer" data-ref="remove">✕</button>
+  </div>
+</template>
+<template id="musician-editor">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow" translate="no" data-ref="name"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <label class="mut">
+        Instruments
+        <input class="agenda-field" placeholder="ex. violon, chant" data-ref="instruments" />
+      </label>
+      <label class="mut">
+        Départ habituel
+        <input class="agenda-field" placeholder="Ville ou adresse" data-ref="home" />
+      </label>
+      <div class="account-places" data-ref="homePlaces"></div>
+      <label class="mut">
+        Agenda Google (facultatif)
+        <input
+          class="agenda-field"
+          type="email"
+          autocapitalize="off"
+          placeholder="ex. adresse Gmail de l’agenda"
+          data-ref="calendar"
+        />
+      </label>
+      <p class="mut band-small account-help">
+        Pour voir les agendas de chacun en choisissant la date d’un concert. Partage d’abord le tien
+        avec les autres musiciens dans Google Agenda : « disponibilité seulement » suffit.
+      </p>
+      <div class="row">
+        <button class="p" data-ref="save">Enregistrer</button>
+        <button
+          class="band-danger band-fixed"
+          aria-label="Supprimer"
+          title="Supprimer"
+          data-ref="remove"
+        >
+          🗑
+        </button>
+      </div>
+    </div>
+  </div>
+</template>

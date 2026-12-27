@@ -4,11 +4,11 @@ import { createLine } from "./parts.js";
 import { openExpenseEditor } from "./expense-editor.js";
 import { computeShares, listMusicians, listOpenExpenses, sumDue } from "./expenses.js";
 import { formatAmount } from "./money.js";
-import { openMusiciansDialog } from "./musicians-dialog.js";
 import { listActive, sortByDay } from "./records.js";
 import { openSplitDialog, openSplitHistory } from "./split-dialog.js";
 import { openStartDialog } from "./start-dialog.js";
 import { formatShortDay } from "../../../bridges/common.js";
+import { openBandSettings } from "../settings/settings-dialog.js";
 import { listPseudos } from "../members.js";
 import { createMessage, render } from "../templates.js";
 
@@ -21,7 +21,7 @@ export function createExpenses(band, refresh) {
   const shares = computeShares(band, names);
 
   refs.add.addEventListener("click", () => openExpenseEditor(band, null, {}, refresh));
-  refs.musicians.addEventListener("click", () => openMusiciansDialog(band, refresh));
+  refs.settings.addEventListener("click", () => openBandSettings(band, refresh));
   refs.shares.append(...shares.map(createShare));
   refs.total.textContent = formatAmount(sumDue(shares));
   refs.split.addEventListener("click", () => openSplitDialog(band, shares, refresh));

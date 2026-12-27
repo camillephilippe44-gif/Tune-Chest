@@ -12,6 +12,8 @@ import { openBandOptions } from "./options-dialog.js";
 import { createBandPhoto } from "./photo.js";
 import { convertArrangements } from "./repertoire/arrangements.js";
 import { createRepertoire } from "./repertoire/repertoire.js";
+import { setCurrency } from "./accounts/money.js";
+import { getCurrency } from "./settings/settings.js";
 import { createSetPage } from "./set-page/set-page.js";
 import { createSetlists } from "./setlists/list.js";
 import { showOpenSetlist } from "./setlists/page.js";
@@ -42,6 +44,7 @@ export function showBand() {
   }
 
   normalizeBand(band);
+  setCurrency(getCurrency(band));
   emptyOldBin(band);
   if (convertArrangements(band)) saveData();
 

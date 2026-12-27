@@ -1,0 +1,59 @@
+/**
+ * Réglages propres à un groupe, partagés entre ses membres. Calcul pur, testé.
+ *
+ * `band.tar` : tarifs au kilomètre `{ id, n: nom, r: centimes du kilomètre }` ; `band.tfr` : types
+ * de frais `{ id, n }` ; `band.dev` : devise ; `band.inf` : `{ ml, tel, web, adm: facturation }`.
+ * Un groupe qui n'a rien réglé garde les valeurs de départ, qui ne sont pas enregistrées.
+ */
+export const DEFAULT_CURRENCY = "EUR";
+export const CURRENCIES = ["EUR", "GBP", "CHF", "USD", "CAD", "AUD", "DKK", "NOK", "SEK", "PLN"];
+
+/** Identifiants fixes : deux membres qui les changent en même temps ne créent pas de doublon. */
+const DEFAULT_RATES = [
+  { id: "t1", n: "1 ou 2 personnes", r: 20 },
+  { id: "t2", n: "3 et +, sono, camion", r: 25 },
+];
+const DEFAULT_TYPES = [
+  { id: "f1", n: "Péage" },
+  { id: "f2", n: "Stationnement" },
+  { id: "f3", n: "Repas" },
+  { id: "f4", n: "Abonnement" },
+];
+const DEFAULTS = { tar: DEFAULT_RATES, tfr: DEFAULT_TYPES };
+
+export const getCurrency = (band) => band.dev || DEFAULT_CURRENCY;
+/** `name` : `tar` ou `tfr`. */
+export const listChoices = (band, name) => band[name] || DEFAULTS[name];
+
+/** Liste à modifier : les valeurs de départ y sont recopiées la première fois. */
+export function editChoices(band, name) {
+  if (!band[name]) band[name] = DEFAULTS[name].map((choice) => ({ ...choice }));
+  return band[name];
+}
+
+/**
+ * Tarifs proposés pour un trajet. `usedRate` : celui d'un trajet déjà noté, gardé même s'il a
+ * changé depuis dans les réglages.
+ */
+export function listRates(band, usedRate) {
+  const complete = listChoices(band, "tar").filter(({ r }) => r > 0);
+  const rates = complete.length ? complete : DEFAULT_RATES;
+  if (!usedRate || rates.some(({ r }) => r === usedRate)) return rates;
+  return [...rates, { id: "old", n: "Tarif de ce trajet", r: usedRate }];
+}
+
+export const listTypeNames = (band) =>
+  listChoices(band, "tfr")
+    .map(({ n }) => n)
+    .filter(Boolean);
+
+/** Tarif au kilomètre : « 0,529 » → 52,9 centimes ; `null` si ce n'en est pas un. */
+export function parseRate(text) {
+  const clean = text.replace(/[\s\u00a0\u202f]|\p{Sc}|\/km/gu, "").replace(",", ".");
+  const rate = Math.round(Number(clean) * 1000) / 10;
+  return rate > 0 && Number.isFinite(rate) ? rate : null;
+}
+
+/** Coordonnées écrites en bas des mails du groupe. */
+export const listContactLines = ({ inf: details = {} }) =>
+  [details.tel, details.ml, details.web].filter(Boolean);

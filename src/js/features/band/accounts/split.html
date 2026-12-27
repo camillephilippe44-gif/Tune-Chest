@@ -66,7 +66,7 @@
       </div>
       <p class="mut band-small band-dialog-help">
         Écris le total de frais de chacun aujourd’hui. Il devient sa première ligne, « Départ ». Il
-        manque quelqu’un ? Ajoute-le d’abord avec 👥 Musiciens.
+        manque quelqu’un ? Ajoute-le d’abord avec ⚙️ Réglages.
       </p>
       <div data-ref="amounts"></div>
       <div class="row"><button class="p" data-ref="save">Enregistrer</button></div>
@@ -102,11 +102,12 @@
 </template>
 
 <template id="musician-row">
-  <label class="card band-line">
-    <input type="checkbox" data-ref="isIncluded" />
+  <div class="card band-line">
+    <input type="checkbox" aria-label="Compte dans la répartition" data-ref="isIncluded" />
     <span class="band-line-text">
       <b translate="no" data-ref="name"></b>
-      <span class="mut band-small account-details" translate="no" data-ref="home"></span>
+      <span class="mut band-small account-details" translate="no" data-ref="details"></span>
     </span>
-  </label>
+    <button aria-label="Modifier" title="Modifier" data-ref="edit">✏️</button>
+  </div>
 </template>

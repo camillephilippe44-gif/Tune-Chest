@@ -6,6 +6,7 @@
     <button class="sf" data-new-event="c">＋ Concert</button>
   </div>
   <div class="row agenda-poll-button">
+    <button data-ref="newOption">⏳ Concert en option</button>
     <button id="bdpln" data-ref="newPoll">📊 Sondage de dates</button>
     <button data-ref="contacts">📇 Contacts et fiches</button>
   </div>
@@ -44,6 +45,12 @@
         </div>
         <div class="mut band-medium agenda-info" data-ref="info"></div>
         <div class="mut band-small agenda-answers" data-ref="answers"></div>
+        <div class="band-small" data-ref="substitutesLine">
+          🔄
+          <span>Remplaçants :</span>
+          &#32;
+          <span translate="no" data-ref="substitutes"></span>
+        </div>
       </div>
       <button
         class="agenda-small-button"
@@ -107,8 +114,7 @@
   <div class="card agenda-poll">
     <div class="agenda-poll-header">
       <b class="band-grow">
-        📊
-        <span>Sondage</span>
+        <span data-ref="kind">📊 Sondage</span>
         <span data-ref="title"></span>
       </b>
       <button
@@ -128,6 +134,14 @@
         &#32;·&#32;
       </span>
       <span data-ref="help"></span>
+    </div>
+    <div class="band-medium" data-ref="where"></div>
+    <div class="mut band-medium agenda-info" data-ref="info"></div>
+    <div class="band-small" data-ref="substitutesLine">
+      🔄
+      <span>Remplaçants :</span>
+      &#32;
+      <span translate="no" data-ref="substitutes"></span>
     </div>
     <div data-ref="dates"></div>
     <div class="mut band-small agenda-waiting" data-ref="waiting">
@@ -150,6 +164,10 @@
       <button data-answer="0">❌ Non</button>
     </div>
     <div class="mut band-small agenda-answers" translate="no" data-ref="voters"></div>
+    <div class="band-small" data-ref="everyone">🎉 Tout le monde est disponible.</div>
+    <div class="row agenda-my-answer" data-ref="validation">
+      <button data-ref="validate">🎤 Valider ce concert</button>
+    </div>
   </div>
 </template>
 

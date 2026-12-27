@@ -27,6 +27,8 @@ export function createEventCard(band, event, refresh) {
   else refs.placeLine.remove();
   setTextOrRemove(refs.info, event.info);
   setTextOrRemove(refs.answers, describeAnswers(event));
+  if (event.rem) refs.substitutes.textContent = event.rem;
+  else refs.substitutesLine.remove();
 
   if (event.d > getCurrentDay() && !event.nt) refs.editNotes.remove();
   refs.editNotes.classList.toggle("sgok", Boolean(event.nt));

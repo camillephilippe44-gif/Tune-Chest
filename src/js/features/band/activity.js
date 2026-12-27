@@ -18,6 +18,7 @@ export const CHANGE_PROPOSED = "q";
 export const CHANGE_ADOPTED = "w";
 /** Sujet d'une ligne du fil qui n'est pas dans la corbeille. */
 export const POLL = "p";
+export const OPTION = "o";
 
 const SENTENCES = {
   [REMOVED]: {
@@ -32,8 +33,8 @@ const SENTENCES = {
     m: "a restauré le morceau",
     l: "a restauré la setlist",
   },
-  [POLL_CREATED]: { [POLL]: "a lancé un sondage de dates" },
-  [DATE_CHOSEN]: { [POLL]: "a retenu la date" },
+  [POLL_CREATED]: { [POLL]: "a lancé un sondage de dates", [OPTION]: "a mis en option un concert" },
+  [DATE_CHOSEN]: { [POLL]: "a retenu la date", [OPTION]: "a validé le concert du" },
   [CREATED]: { l: "a créé la setlist" },
   [VALIDATED]: { l: "a validé la setlist" },
   [CHANGE_PROPOSED]: { l: "a proposé un changement pour" },
@@ -65,5 +66,6 @@ export function createActivityLine(entry) {
 
 function getIcon({ a: action, k: kind }) {
   if (kind === POLL) return "📊";
+  if (kind === OPTION) return "🎤";
   return { [REMOVED]: "🗑", [RESTORED]: "↩" }[action] || "📋";
 }

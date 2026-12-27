@@ -6,6 +6,8 @@ import { listPseudos } from "../members.js";
 import { render } from "../templates.js";
 import { describePollDate } from "./poll-dates.js";
 import { deletePoll, openPollMenu } from "./poll-menu.js";
+import { mountValidation, openOptionMenu, showOptionDetails } from "./option-card.js";
+import { isOption } from "./options.js";
 import { countVotes, describePollType, vote } from "./polls.js";
 
 export function createPollCard(band, poll, refresh) {
@@ -29,8 +31,12 @@ function createOpenPoll(band, poll, refresh) {
   const { content, refs } = render("poll");
   const pseudo = getMyPseudo();
   const dates = poll.o || [];
-  refs.title.textContent = ` · ${translate(describePollType(poll))}${poll.ti ? ` · ${poll.ti}` : ""}`;
-  refs.menu.addEventListener("click", () => openPollMenu(band, poll, refresh));
+  const type = isOption(poll) ? "" : ` · ${translate(describePollType(poll))}`;
+  refs.title.textContent = type + (poll.ti ? ` · ${poll.ti}` : "");
+  if (isOption(poll)) refs.kind.textContent = "⏳ Concert en option";
+  const openMenu = isOption(poll) ? openOptionMenu : openPollMenu;
+  refs.menu.addEventListener("click", () => openMenu(band, poll, refresh));
+  showOptionDetails(refs, band, poll);
   if (poll.by) refs.author.textContent = poll.by;
   else refs.proposedBy.remove();
   refs.help.textContent = pseudo ? "Réponds pour chaque date" : "Choisis ton pseudo pour répondre";
@@ -66,6 +72,11 @@ function createOpenPoll(band, poll, refresh) {
       no.length && `❌ ${no.join(", ")}`,
     ];
     setTextOrRemove(parts.voters, voterGroups.filter(Boolean).join(" · "));
+    if (isOption(poll)) mountValidation(parts, band, poll, date, refresh);
+    else {
+      parts.everyone.remove();
+      parts.validation.remove();
+    }
     return line;
   }
 }

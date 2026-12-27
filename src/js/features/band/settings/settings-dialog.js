@@ -1,0 +1,58 @@
+/** Page « Réglages du groupe » : musiciens, frais, devise et coordonnées. */
+import { addOptions, openDialog, selectValue } from "../../../shared/dom.js";
+import { getLocale, saveData } from "../../../bridges/common.js";
+import { listMusicians } from "../accounts/expenses.js";
+import { setCurrency } from "../accounts/money.js";
+import { openMusiciansDialog } from "../accounts/musicians-dialog.js";
+import { listPseudos } from "../members.js";
+import { render } from "../templates.js";
+import { mountChoiceList } from "./choice-list.js";
+import { CURRENCIES, getCurrency } from "./settings.js";
+
+/** Nom court enregistré → champ de la page. */
+const DETAILS = { ml: "mail", tel: "phone", web: "site", adm: "billing" };
+
+export function openBandSettings(band, refresh) {
+  const { refs } = render("band-settings");
+  const close = openDialog(refs.dialog, refresh);
+  refs.close.addEventListener("click", close);
+  refs.name.textContent = band.name;
+  refs.musicians.addEventListener("click", () => openMusiciansDialog(band, showMusicians));
+  const rates = mountChoiceList(band, "tar", refs.rates, refs.addRate);
+  mountChoiceList(band, "tfr", refs.types, refs.addType);
+  mountCurrency(refs.currency, band, rates.draw);
+  mountDetails(refs, band);
+  showMusicians();
+
+  function showMusicians() {
+    refs.names.textContent = listMusicians(band, listPseudos(band)).join(", ");
+  }
+}
+
+function mountCurrency(select, band, onChange) {
+  const names = new Intl.DisplayNames(getLocale(), { type: "currency" });
+  addOptions(
+    select,
+    CURRENCIES.map((code) => ({ value: code, label: `${code} · ${names.of(code)}` })),
+  );
+  selectValue(select, getCurrency(band));
+  select.addEventListener("change", () => {
+    band.dev = select.value;
+    setCurrency(band.dev);
+    saveData();
+    onChange();
+  });
+}
+
+function mountDetails(refs, band) {
+  for (const [name, field] of Object.entries(DETAILS)) {
+    refs[field].value = band.inf?.[name] || "";
+    refs[field].addEventListener("change", () => {
+      if (!band.inf) band.inf = {};
+      const value = refs[field].value.trim();
+      if (value) band.inf[name] = value;
+      else delete band.inf[name];
+      saveData();
+    });
+  }
+}

@@ -8,12 +8,12 @@ import { render } from "../templates.js";
 import {
   computeTripCost,
   findMusician,
-  LIGHT_RATE,
   listMusicians,
   listRecentPlaces,
   OTHER,
   TRIP,
 } from "./expenses.js";
+import { mountRates, mountTypes } from "./expense-choices.js";
 import { formatAmount, parseAmount, toField } from "./money.js";
 import { fillEventChoice, openForm } from "./parts.js";
 import { changeRecord, createRecord } from "./records.js";
@@ -43,7 +43,8 @@ export function openExpenseEditor(band, expense, { eventId }, refresh) {
     recentPlaces: listRecentPlaces(band),
     onChange: showCost,
   });
-  const rate = mountChoice(refs.rate, String(expense?.r || LIGHT_RATE), showCost);
+  const rate = mountRates(refs.rate, band, expense?.r, showCost);
+  mountTypes(refs.types, band, refs.comment);
   const kind = mountChoice(refs.kind, expense?.k || TRIP, showKind);
   refs.who.addEventListener("change", () => {
     if (!expense) trip.setFrom(getHome());
@@ -79,7 +80,7 @@ export function openExpenseEditor(band, expense, { eventId }, refresh) {
 
   function showCost() {
     const { km } = trip.getValues();
-    const cost = km > 0 ? computeTripCost(km, Number(rate?.getValue() || LIGHT_RATE)) : 0;
+    const cost = km > 0 ? computeTripCost(km, rate.getValue()) : 0;
     refs.cost.textContent = formatAmount(cost);
   }
 
@@ -101,7 +102,7 @@ export function openExpenseEditor(band, expense, { eventId }, refresh) {
     }
     const { from, to, isReturn, km } = trip.getValues();
     if (!(km > 0)) return "Écris les kilomètres.";
-    const centsPerKm = Number(rate.getValue());
+    const centsPerKm = rate.getValue();
     const cost = computeTripCost(km, centsPerKm);
     return { ...common, fm: from, to, rt: isReturn ? 1 : null, km, r: centsPerKm, c: cost };
   }

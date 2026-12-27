@@ -5,6 +5,7 @@ import { askText, confirmAction, describeError, notify, saveData } from "../../b
 import { openMembers, startSharing } from "../../bridges/sharing.js";
 import { getMembers, loadMembers } from "./members.js";
 import { choosePhoto, createBandPhoto } from "./photo.js";
+import { openBandSettings } from "./settings/settings-dialog.js";
 import { createBand, deleteBand } from "./store.js";
 import { render } from "./templates.js";
 
@@ -24,6 +25,7 @@ export function openBandOptions(band, refresh) {
 
   refs.close.addEventListener("click", close);
   const actions = {
+    settings: () => openBandSettings(band, refresh),
     addMember: () => manageMembers(band, refresh),
     manage: () => manageMembers(band, refresh),
     changePhoto: () => choosePhoto(band, refresh),

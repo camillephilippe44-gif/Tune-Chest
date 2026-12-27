@@ -6,10 +6,11 @@ import { render } from "../templates.js";
 import { forgetEvent, updateLinkedSetlists } from "../setlists/versions.js";
 import { listActive } from "../accounts/records.js";
 import { mountChoice } from "../choice.js";
+import { mountCalendarLinks } from "./calendar-links.js";
 import { addToPhoneCalendar } from "./phone-calendar.js";
 import { CONCERT, DEFAULT_HOURS, EVENT_TYPES, getCurrentDay, REHEARSAL } from "./events.js";
 
-const OPTIONAL_FIELDS = ["ti", "lieu", "info", "h", "ct"];
+const OPTIONAL_FIELDS = ["ti", "lieu", "info", "h", "ct", "rem"];
 
 /** Modifie `event`, ou crée une date de ce type si `event` est vide. */
 export function openEventEditor(band, event, type, refresh) {
@@ -19,12 +20,13 @@ export function openEventEditor(band, event, type, refresh) {
   const { refs } = render("event-editor");
   const close = openDialog(refs.dialog);
   refs.heading.textContent = EVENT_TYPES[initialType];
-  const typeChoice = mountChoice(refs.type, initialType);
+  const typeChoice = mountChoice(refs.type, initialType, updateCalendars);
   refs.title.value = edited.ti || "";
   refs.day.value = edited.d;
   refs.hour.value = edited.h || "";
   refs.place.value = edited.lieu || "";
   refs.info.value = edited.info || "";
+  refs.substitutes.value = edited.rem || "";
 
   const contacts = listActive(band.ctc);
   addOptions(
@@ -34,11 +36,21 @@ export function openEventEditor(band, event, type, refresh) {
   selectValue(refs.contact, edited.ct);
   if (!contacts.length) refs.contactField.remove();
 
+  const showCalendars = mountCalendarLinks(refs.calendars, band);
+  refs.day.addEventListener("input", updateCalendars);
+  refs.day.addEventListener("change", updateCalendars);
+  updateCalendars();
+
   refs.cancel.addEventListener("click", close);
   refs.save.addEventListener("click", save);
   refs.saveToCalendar.addEventListener("click", () => {
     if (save()) addToPhoneCalendar(band, edited);
   });
+
+  /** Seulement pour un concert. */
+  function updateCalendars() {
+    showCalendars(typeChoice.getValue() === CONCERT ? [refs.day.value] : []);
+  }
 
   /** Rend `false` s'il manque la date. */
   function save() {
@@ -54,6 +66,7 @@ export function openEventEditor(band, event, type, refresh) {
       lieu: refs.place.value.trim(),
       info: refs.info.value.trim(),
       ct: refs.contact.value,
+      rem: refs.substitutes.value.trim(),
     });
     for (const name of OPTIONAL_FIELDS) if (!edited[name]) delete edited[name];
     if (isNew) band.ev.push(edited);

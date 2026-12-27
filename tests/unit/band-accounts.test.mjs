@@ -29,8 +29,8 @@ test("une somme se lit avec virgule, espaces ou signe", () => {
 });
 
 test("un trajet coûte 0,20 € ou 0,25 € du kilomètre", () => {
-  assert.equal(expenses.computeTripCost(264, expenses.LIGHT_RATE), 5280);
-  assert.equal(expenses.computeTripCost(673, expenses.LOADED_RATE), 16825);
+  assert.equal(expenses.computeTripCost(264, 20), 5280);
+  assert.equal(expenses.computeTripCost(673, 25), 16825);
 });
 
 test("répartition : le total le plus bas est retiré à tout le monde", () => {
@@ -136,5 +136,45 @@ test("un frais ajouté ailleurs pendant une répartition reste à répartir", ()
   assert.deepEqual(
     expenses.listOpenExpenses(merged).map(({ id }) => id),
     ["f9"],
+  );
+});
+
+const settings = await import("../../src/js/features/band/settings/settings.js");
+
+test("chaque groupe a ses tarifs, et un trajet noté garde le sien", () => {
+  const band = createBand({});
+  assert.deepEqual(
+    settings.listRates(band).map(({ r }) => r),
+    [20, 25],
+  );
+  assert.equal(band.tar, undefined);
+  settings.editChoices(band, "tar")[0].r = 31.5;
+  assert.deepEqual(
+    settings.listRates(band, 20).map(({ r }) => r),
+    [31.5, 25, 20],
+  );
+  assert.equal(settings.listRates(createBand({}))[0].r, 20);
+  assert.equal(settings.listRates(createBand({ tar: [] })).length, 2);
+});
+
+test("un tarif au kilomètre peut avoir trois décimales", () => {
+  assert.equal(settings.parseRate("0,529 €"), 52.9);
+  assert.equal(settings.parseRate("0.25"), 25);
+  for (const text of ["", "zéro", "-1", "0"]) assert.equal(settings.parseRate(text), null);
+  assert.equal(expenses.computeTripCost(100, 52.9), 5290);
+});
+
+test("deux membres qui changent les tarifs en même temps ne créent pas de doublon", () => {
+  const [local, remote] = [createBand({}), createBand({})];
+  settings.editChoices(local, "tar")[0].r = 30;
+  settings.editChoices(remote, "tar").push({ id: "n", n: "Moto", r: 15 });
+  const merged = mergeChanges(createBand({}), local, remote);
+  assert.deepEqual(
+    merged.tar.map(({ id, r }) => [id, r]),
+    [
+      ["t1", 30],
+      ["t2", 25],
+      ["n", 15],
+    ],
   );
 });

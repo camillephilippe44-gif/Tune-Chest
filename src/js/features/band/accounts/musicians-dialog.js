@@ -3,6 +3,7 @@ import { openDialog, setTextOrRemove } from "../../../shared/dom.js";
 import { saveData } from "../../../bridges/common.js";
 import { listPseudos } from "../members.js";
 import { render } from "../templates.js";
+import { openMusicianEditor } from "../settings/musician-editor.js";
 import { findMusician, listMusicians } from "./expenses.js";
 
 export function openMusiciansDialog(band, refresh) {
@@ -34,7 +35,11 @@ export function openMusiciansDialog(band, refresh) {
     const { content, refs: row } = render("musician-row");
     const settings = findMusician(band, name);
     row.name.textContent = name;
-    setTextOrRemove(row.home, settings?.dep && `🏠 ${settings.dep.n}`);
+    const home = settings?.dep && `🏠 ${settings.dep.n}`;
+    setTextOrRemove(row.details, [settings?.ins, home].filter(Boolean).join(" · "));
+    row.edit.addEventListener("click", () =>
+      openMusicianEditor(band, getSettings(band, name), draw),
+    );
     row.isIncluded.checked = !settings?.off;
     row.isIncluded.addEventListener("change", () => {
       const changed = getSettings(band, name);
@@ -49,5 +54,8 @@ export function openMusiciansDialog(band, refresh) {
 /** Réglages d'un musicien, créés au besoin. */
 function getSettings(band, name) {
   if (!findMusician(band, name)) band.mus.push({ id: name });
-  return findMusician(band, name);
+  const musician = findMusician(band, name);
+  // Un musicien retiré qu'on ajoute de nouveau retrouve ses réglages.
+  delete musician.x;
+  return musician;
 }

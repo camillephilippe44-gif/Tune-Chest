@@ -4,6 +4,7 @@ import { getCurrentDay, listEvents } from "./events.js";
 import { createEventCard } from "./event-card.js";
 import { openEventEditor } from "./event-editor.js";
 import { describeNotes, findLatestNotes, TO_REVIEW } from "./notes.js";
+import { openOptionEditor } from "./option-editor.js";
 import { createPollCard } from "./poll-card.js";
 import { openPollEditor } from "./poll-editor.js";
 import { formatShortDay } from "../../../bridges/common.js";
@@ -18,6 +19,7 @@ export function createAgenda(band, refresh) {
     const type = button.dataset.newEvent;
     button.addEventListener("click", () => openEventEditor(band, null, type, refresh));
   }
+  refs.newOption.addEventListener("click", () => openOptionEditor(band, null, refresh));
   refs.newPoll.addEventListener("click", () => openPollEditor(band, refresh));
   refs.contacts.addEventListener("click", () => openContactsDialog(band, refresh));
   const openPollsFirst = (a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0);

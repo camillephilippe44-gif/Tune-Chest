@@ -1,0 +1,28 @@
+/* Réglages du groupe : une ligne par tarif ou type de frais */
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+.settings-row > input {
+  min-width: 0;
+}
+.settings-price {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.settings-price input {
+  width: 68px;
+  text-align: right;
+}
+.account-rates {
+  flex-wrap: wrap;
+}
+.account-rates button {
+  flex: 1 1 45%;
+  white-space: normal;
+}

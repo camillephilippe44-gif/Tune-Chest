@@ -3,6 +3,7 @@ import { openDialog } from "../../../shared/dom.js";
 import { formatLongDay, toastWarning } from "../../../bridges/common.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
 import { listActive } from "../accounts/records.js";
+import { listContactLines } from "../settings/settings.js";
 import { render } from "../templates.js";
 import { openContactsDialog } from "./contacts-dialog.js";
 import { toMailLink, writeSheetMail } from "./links.js";
@@ -48,6 +49,7 @@ export function openSendSheet(band, event, refresh) {
       sheets: sheets.filter((sheet) => chosen.has(sheet)),
       event: { day: formatLongDay(event.d), place: event.lieu },
       author: getMyPseudo(),
+      details: listContactLines(band),
     });
     refs.write.href = toMailLink(refs.mail.value.trim(), mail);
   }

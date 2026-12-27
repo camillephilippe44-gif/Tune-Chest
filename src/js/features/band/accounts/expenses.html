@@ -60,7 +60,7 @@
 <template id="expenses">
   <div class="row">
     <button class="p" data-ref="add">＋ Ajouter un frais</button>
-    <button class="band-fixed" data-ref="musicians">👥 Musiciens</button>
+    <button class="band-fixed" data-ref="settings">⚙️ Réglages</button>
   </div>
   <div class="card">
     <div class="account-share mut band-small">
@@ -137,16 +137,7 @@
           <input class="agenda-field" inputmode="decimal" data-ref="km" />
         </label>
         <p class="mut band-small account-help" aria-live="polite" data-ref="distanceHelp"></p>
-        <div class="seg account-choice" data-ref="rate">
-          <button data-choice="20">
-            <span>1 ou 2 personnes</span>
-            <small>0,20 €/km</small>
-          </button>
-          <button data-choice="25">
-            <span>3 et +, sono, camion</span>
-            <small>0,25 €/km</small>
-          </button>
-        </div>
+        <div class="seg account-choice account-rates" data-ref="rate"></div>
         <label class="task-filter">
           <input type="checkbox" data-ref="isHome" />
           Retenir ce départ pour ce musicien
@@ -157,10 +148,13 @@
           <b data-ref="cost"></b>
         </p>
       </div>
-      <label class="mut" data-ref="other">
-        Montant en euros (avec un − s’il a déjà été remboursé)
-        <input class="agenda-field" placeholder="ex. 12,50" data-ref="amount" />
-      </label>
+      <div data-ref="other">
+        <label class="mut">
+          Montant (avec un − s’il a déjà été remboursé)
+          <input class="agenda-field" placeholder="ex. 12,50" data-ref="amount" />
+        </label>
+        <div class="account-places" data-ref="types"></div>
+      </div>
       <label class="mut">
         Commentaire
         <input
@@ -186,4 +180,14 @@
 
 <template id="place-choice">
   <button class="account-place" translate="no" data-ref="choose"></button>
+</template>
+
+<template id="rate-choice">
+  <button data-ref="choose">
+    <span data-ref="name"></span>
+    <small data-ref="price"></small>
+  </button>
+</template>
+<template id="type-choice">
+  <button class="account-place" data-ref="choose"></button>
 </template>

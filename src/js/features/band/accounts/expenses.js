@@ -5,17 +5,16 @@
  * rp }` ; un trajet a aussi `fm` et `to` (`{ n: nom, c: [longitude, latitude] }`), `rt` (1 =
  * aller-retour), `km` (en tout) et `r` (centimes du kilomètre). `rp` : répartition qui l'a soldé.
  * `band.frd` : répartitions `{ id, d, at, by, t: [{ n: qui, c: total, due }], res: réserve }`.
- * `band.mus` : `{ id: nom, dep: départ habituel, off: 1 s'il ne compte pas dans la répartition }`.
+ * `band.mus` : `{ id: nom, ins: instruments, dep: départ habituel, gc: agenda Google, off }` ;
+ * `off` : 1 s'il ne compte pas dans la répartition.
  */
 import { addUp } from "./money.js";
 import { listActive, sortByDay } from "./records.js";
 
 export const TRIP = "t";
 export const OTHER = "o";
-/** Centimes du kilomètre : jusqu'à deux personnes ; à partir de trois, avec la sono, en camion. */
-export const LIGHT_RATE = 20;
-export const LOADED_RATE = 25;
 
+/** `rate` : centimes du kilomètre, d'après les réglages du groupe (settings/settings.js). */
 export const computeTripCost = (km, rate) => Math.round(km * rate);
 
 /** Frais qui n'ont pas encore été répartis. */

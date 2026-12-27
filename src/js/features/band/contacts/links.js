@@ -19,7 +19,7 @@ export function readWebLink(text) {
 }
 
 /** Mail prêt à envoyer. `event` : `{ day: jour en clair, place }`, ou rien. */
-export function writeSheetMail({ bandName, contactName, sheets, event, author }) {
+export function writeSheetMail({ bandName, contactName, sheets, event, author, details = [] }) {
   const concert = event ? ` pour le concert du ${event.day}` : "";
   const place = event?.place ? ` (${event.place})` : "";
   const title = sheets.length > 1 ? "les fiches techniques" : "la fiche technique";
@@ -34,6 +34,7 @@ export function writeSheetMail({ bandName, contactName, sheets, event, author })
     "",
     "À bientôt,",
     author ? `${author}, pour ${bandName}` : bandName,
+    ...details,
   ];
   const subject = `Fiche technique · ${bandName}${event ? ` · ${event.day}` : ""}`;
   return { subject, body: body.join("\r\n") };

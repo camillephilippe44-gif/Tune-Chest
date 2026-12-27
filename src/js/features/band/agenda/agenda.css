@@ -167,3 +167,17 @@ input.agenda-field {
   flex: 0 1 96px;
   min-width: 0;
 }
+
+/* Agendas Google des musiciens, sous la date qu'on choisit */
+.agenda-calendars {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+}
+.agenda-calendars[hidden] {
+  display: none;
+}
+.contact-link.agenda-calendar-link {
+  flex: 0 1 auto;
+}
