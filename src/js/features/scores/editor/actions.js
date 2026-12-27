@@ -122,7 +122,10 @@ export function createActions(session, refs, tools) {
         session.apply(warn("Touche d’abord la note où coller."));
         return;
       }
-      session.apply(pasteNotes(score, settings.copied, place));
+      const result = pasteNotes(score, settings.copied, place);
+      // Une fois collées, les notes copiées ne sont plus en violet ; elles restent en mémoire.
+      if (result?.abc != null) session.copiedRange = null;
+      session.apply(result);
     },
 
     chooseBrace: tools.braceChoice.toggle,

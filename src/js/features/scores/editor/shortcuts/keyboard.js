@@ -5,6 +5,7 @@ import { getSelectedIndex, readNoteAt } from "../abc/score.js";
 import { extendSelection, selectAll, selectAt, selectNextNote } from "../operations/navigation.js";
 import { moveNote } from "../operations/pitch.js";
 import { isHelpOpen, showShortcuts } from "./help.js";
+import { findTabAction, readDigit } from "./tablature-keys.js";
 
 const FIELDS = "input, textarea, select, [contenteditable]";
 const ABC_TEXT = ".abc-text";
@@ -43,8 +44,11 @@ const LENGTHS = ["1/1", "1/2", "1/4", "1/8", "1/16"];
 /** Signes qui demandent la touche Alt sur certains claviers. */
 const ALT_SIGNS = /^[~|#]$/;
 
-/** `insertPitch(degré, isReplacing)` écrit une note. Rend la fonction qui arrête l'écoute. */
-export function watchKeyboard(session, editor, { insertPitch }) {
+/**
+ * `insertPitch(degré, isReplacing)` écrit une note ; `tabCursor` : curseur de la tablature, s'il y en
+ * a une. Rend la fonction qui arrête l'écoute.
+ */
+export function watchKeyboard(session, editor, { insertPitch, tabCursor }) {
   document.addEventListener("keydown", readKey);
   return () => document.removeEventListener("keydown", readKey);
 
@@ -61,10 +65,15 @@ export function watchKeyboard(session, editor, { insertPitch }) {
     const { key, shiftKey, altKey } = event;
     const name = key.length === 1 ? key.toLowerCase() : key;
     if (event.metaKey || event.ctrlKey) return findCommand(name, shiftKey);
+    const digit = readDigit(event);
+    if (tabCursor?.isOn) {
+      if (altKey && digit) return findLengthAction(digit);
+      const action = findTabAction(event, tabCursor);
+      if (action) return action;
+    }
     if (altKey && !ALT_SIGNS.test(key)) return null;
     if (name === "Escape") return findEscapeAction();
     if (/^[a-g]$/.test(name)) return () => insertPitch(findPitch(name), shiftKey);
-    const digit = /^(?:Digit|Numpad)([1-5])$/.exec(event.code)?.[1];
     const actions = {
       ArrowLeft: () => goToNote(-1, shiftKey),
       ArrowRight: () => goToNote(1, shiftKey),
@@ -77,7 +86,12 @@ export function watchKeyboard(session, editor, { insertPitch }) {
     if (name in actions) return actions[name];
     if (name in DIRECTIONS) return () => moveSelected(DIRECTIONS[name]);
     if (name in BUTTONS) return () => press(...BUTTONS[name]);
-    return digit ? () => press("setLength", LENGTHS[digit - 1]) : null;
+    return findLengthAction(digit);
+  }
+
+  function findLengthAction(digit) {
+    const length = LENGTHS[digit - 1];
+    return length ? () => press("setLength", length) : null;
   }
 
   function findCommand(name, isShifted) {

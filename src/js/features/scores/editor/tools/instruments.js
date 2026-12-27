@@ -2,6 +2,7 @@
 import { setCssVariables } from "../../../../shared/dom.js";
 import { getLanguage } from "../../../../bridges/common.js";
 import { getTabInstrument } from "../../../../bridges/scores.js";
+import { STRINGS } from "../../../../shared/abc/strings.js";
 import { render } from "../templates.js";
 
 const OCTAVE = 12;
@@ -13,14 +14,6 @@ const MARKED_FRETS = [3, 5, 7, 9, 12];
 const THIN_STRING = 1;
 const THICKNESS_RANGE = 1.6;
 
-/** Cordes à vide de chaque instrument, de la plus aiguë à la plus grave. */
-const STRINGS = {
-  man: [76, 69, 62, 55],
-  bjo: [76, 69, 62, 55],
-  bzk: [74, 69, 62, 55],
-  gtr: [76, 71, 67, 62, 57, 52],
-  dad: [74, 69, 67, 62, 57, 50],
-};
 const NAMES = {
   fr: ["Do", "Do♯", "Ré", "Ré♯", "Mi", "Fa", "Fa♯", "Sol", "Sol♯", "La", "La♯", "Si"],
   en: ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"],

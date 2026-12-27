@@ -25,6 +25,7 @@ import { createPlayer, showTempo } from "./playback.js";
 import { createSession } from "./session.js";
 import { watchKeyboard } from "./shortcuts/keyboard.js";
 import { createSpeaker } from "./speaker.js";
+import { createTabCursor } from "./tablature/cursor.js";
 import { render } from "./templates.js";
 import { showCheck } from "./tools/check-view.js";
 import { fillFretboard, fillPiano, getStrings } from "./tools/instruments.js";
@@ -41,9 +42,12 @@ const HELP = {
   score:
     "Touche une note pour la sélectionner. Fais-la glisser : vers le haut ou le bas pour changer " +
     "la hauteur, à gauche ou à droite pour la déplacer.",
+  scoreAndTablature:
+    "Touche une note pour la sélectionner et fais-la glisser pour la changer ; ou touche la " +
+    "tablature pour y écrire directement les chiffres au clavier.",
   tablature:
-    "Touche un chiffre pour choisir la note, puis une case du manche (TAB) en bas pour la " +
-    "changer (✏️ Remplacer) ou en ajouter une (＋ Ajouter).",
+    "Touche un chiffre, puis tape la case au clavier, ou touche le manche (TAB) en bas pour " +
+    "changer la note (✏️ Remplacer) ou en ajouter une (＋ Ajouter).",
   empty:
     "Partition vide : choisis une durée, puis joue les notes sur le clavier 🎹. Les barres de " +
     "mesure se placent toutes seules.",
@@ -78,6 +82,7 @@ export function openScoreEditor(tuneId, options = null) {
   const refresh = () => {
     refreshToolbar(session, refs, settings);
     showScale(session.score, refs, strings);
+    tabCursor?.refresh();
   };
   const session = createSession({
     abc: tune.abc.replace(/\r/g, "").replace(OLD_VARIATIONS, ""),
@@ -106,8 +111,11 @@ export function openScoreEditor(tuneId, options = null) {
   });
   session.isLine = readSettingText(VIEW_KEY) === "line";
   const braceChoice = createBraceChoice(session, { label: refs.braceLabel, refresh, say });
-  const gestures = watchGestures(session, refs, { say, speaker, braceChoice });
-  const noteInput = createNoteInput(session, speaker, settings);
+  const noteInput = createNoteInput(session, speaker, settings, strings);
+  const tabCursor =
+    strings &&
+    createTabCursor(session, refs, { strings, noteInput, say, isAlways: isTablatureOnly() });
+  const gestures = watchGestures(session, refs, { say, speaker, braceChoice, tabCursor });
   const panels = createPanels(refs, settings);
 
   function goToNote({ start }) {
@@ -165,10 +173,14 @@ export function openScoreEditor(tuneId, options = null) {
   }
   refs.piano.addEventListener("click", noteInput.touch);
   refs.fretboard?.addEventListener("click", noteInput.touch);
-  const stopKeyboard = watchKeyboard(session, refs.editor, noteInput);
+  const stopKeyboard = watchKeyboard(session, refs.editor, {
+    insertPitch: noteInput.insertPitch,
+    tabCursor,
+  });
   document.addEventListener("visibilitychange", wakeUp);
 
-  say(isTablatureOnly() ? HELP.tablature : HELP.score);
+  const helpWithStaff = strings ? HELP.scoreAndTablature : HELP.score;
+  say(isTablatureOnly() ? HELP.tablature : helpWithStaff);
   panels.showFirstPanel({
     isEmpty: Boolean(options?.blank) && !hasNotes(session.score.abc),
     isTablature: isTablatureOnly(),

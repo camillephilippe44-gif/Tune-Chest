@@ -17,6 +17,7 @@ import {
   selectNote,
   warn,
 } from "../abc/score.js";
+import { setStringMark } from "../../../../shared/abc/strings.js";
 import { regroup } from "./grouping.js";
 
 /** `change` reçoit la note lue ; il rend la note changée, un avertissement (`warn`), ou rien. */
@@ -69,11 +70,16 @@ export const setAccidental = (score, accidental) =>
       : warn("Altération : sélectionne une note simple."),
   );
 
-/** Remplace la note choisie ; si plusieurs le sont, la première, puis la suite reste choisie. */
-export function replacePitch(score, { accidental, pitch }) {
+/**
+ * Remplace la note choisie ; si plusieurs le sont, la première, puis la suite reste choisie.
+ * `openString` : corde à écrire pour la tablature (shared/abc/strings.js).
+ */
+export function replacePitch(score, { accidental, pitch, openString }) {
   if (!score.selection) return warn("Touche d’abord la note à remplacer.");
-  const change = (note) =>
-    changeHeads(note, score.head ?? 0, (one) => withPitch(one, pitch, accidental));
+  const change = (note) => {
+    const changed = changeHeads(note, score.head ?? 0, (one) => withPitch(one, pitch, accidental));
+    return { ...changed, prefix: setStringMark(note.prefix, isChord(note) ? null : openString) };
+  };
   if (!score.selection.isRange) return editNote(score, change);
 
   const selected = listSelectedNotes(score);

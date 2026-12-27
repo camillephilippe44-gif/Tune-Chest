@@ -4,6 +4,7 @@ import { getTablatureOptions, isTablatureOnly, isWhistle } from "../choice.js";
 import { drawFingerings } from "./fingerings.js";
 import { linkTabNumbers } from "./tab-numbers.js";
 import { hideStaves } from "./tablature-only.js";
+import { moveToWrittenStrings } from "./written-strings.js";
 
 /** `target` : élément, identifiant, ou « * » pour lire la partition sans la dessiner. */
 export function drawScore(target, abc, options) {
@@ -12,7 +13,10 @@ export function drawScore(target, abc, options) {
     return drawTablatureOnly(element, abc, options);
   }
   const tunes = renderAbc(target, abc, options);
-  if (element && options?.tablature) improve(element, linkTabNumbers);
+  if (element && options?.tablature) {
+    moveToWrittenStrings(tunes[0], abc);
+    improve(element, linkTabNumbers);
+  }
   if (element && isWhistle()) improve(element, drawFingerings);
   return tunes;
 }
@@ -23,6 +27,7 @@ const isMeasuring = (element) => getComputedStyle(element).visibility === "hidde
 function drawTablatureOnly(element, abc, options) {
   const allOptions = { ...options, add_classes: true, ...getTablatureOptions() };
   const tunes = renderAbc(element, abc, allOptions);
+  moveToWrittenStrings(tunes[0], abc);
   if (improve(element, hideStaves)) return tunes;
   // La zone n'est pas encore affichée : rien ne peut être mesuré. On attend qu'elle le soit.
   const observer = new ResizeObserver(() => {

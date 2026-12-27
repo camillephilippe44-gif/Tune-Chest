@@ -2,6 +2,7 @@
 import { fromFraction, getUnit, isSameLength } from "../../../../shared/abc/lengths.js";
 import { getEndSpace, isChord, isRest, removeTexts, writeHead } from "../abc/notes.js";
 import { writePitch } from "../../../../shared/abc/pitches.js";
+import { setStringMark } from "../../../../shared/abc/strings.js";
 import {
   getSelectedIndex,
   getWrittenLength,
@@ -40,10 +41,12 @@ function writeSameNote(note) {
 
 /**
  * Note jouée au clavier : ajoutée après la note choisie, ou à la fin. Une barre est ajoutée quand la
- * mesure est complète. `fraction` : durée, en fraction de ronde ; `name` : nom à afficher.
+ * mesure est complète. `fraction` : durée, en fraction de ronde ; `name` : nom à afficher ;
+ * `openString` : corde à écrire pour la tablature (shared/abc/strings.js).
  */
-export function insertNote(score, { accidental, pitch, fraction, name }) {
-  const text = accidental + writePitch(pitch) + fromFraction(fraction, getUnit(score.abc));
+export function insertNote(score, { accidental, pitch, fraction, name, openString }) {
+  const length = fromFraction(fraction, getUnit(score.abc));
+  const text = setStringMark("", openString) + accidental + writePitch(pitch) + length;
   const place = findInsertion(score, fraction);
   const start = place.position + place.space.length;
   return {

@@ -630,3 +630,98 @@ test("accolade sans lettre", async () => {
   assert.match(music, /^P:%\n/);
   assert.deepEqual(listBraces(music), ["% 0-7"]);
 });
+
+test("tablature : la corde choisie est écrite dans l'ABC, et suit une transposition", async () => {
+  const strings = await import("../../src/js/shared/abc/strings.js");
+  const { transposeAbc } = await import("../../src/js/shared/music/transpose-abc.js");
+  const mandolin = strings.STRINGS.man;
+  assert.equal(strings.getStringToWrite(mandolin, 69, 1), null);
+  assert.equal(strings.getStringToWrite(mandolin, 69, 2), 62);
+  assert.equal(strings.setStringMark("~", 55), "~!string=G,!");
+  assert.equal(strings.setStringMark("~!string=G,!"), "~");
+  assert.equal(strings.readStringMark("!string=G,!A"), 55);
+  assert.equal(strings.findString(mandolin, 69, 62), 2);
+  assert.equal(strings.findString(mandolin, 60, 62), 3);
+  assert.equal(strings.findString(mandolin, 50), -1);
+
+  const score = createScore("GABc d2", 1);
+  const replaced = replacePitch(score, { ...fromMidi(69, { F: 1 }), openString: 62 });
+  assert.equal(getMusic(replaced), "G!string=D!ABc d2");
+  const again = createScore("G!string=D!ABc d2");
+  assert.match(transposeAbc(again.abc, { semi: 2 }).abc, /A!string=D!Bcd/);
+});
+
+test("tablature : un chiffre donne sa hauteur, sans changer les autres notes de la mesure", async () => {
+  const { keepPitches } = await load("editor/operations/keep-pitches");
+  const { listNotes } = await import("../../src/js/features/tablature/model/abc-notes.js");
+  const read = (abc, index) => {
+    const score = createScore(abc.slice(HEAD.length), index);
+    const heard = listNotes(score.abc);
+    score.notes.forEach((note, order) => (note.pitches = [heard[order].pitch]));
+    return score;
+  };
+  const type = (music, index, midi) => {
+    const before = read(HEAD + music, index);
+    const keep = keepPitches(before, midi, { isReplacing: true });
+    let score = read(replacePitch(before, fromMidi(midi, before.signature)).abc, index);
+    let next = keep(score);
+    while (next) {
+      score = read(next.abc, index);
+      next = next.followUps[0](score);
+    }
+    return score.abc.slice(HEAD.length);
+  };
+  assert.equal(type("^cBcd", 2, 72), "^cB=cd");
+  assert.equal(type("^cBcd", 0, 74), "dB^cd");
+  assert.equal(type("GABc", 1, 71), "GBBc");
+});
+
+test("tablature : deux chiffres tapés vite donnent une seule case", async () => {
+  const { createFretTyping } = await load("editor/tablature/fret-typing");
+  const typing = createFretTyping();
+  assert.deepEqual(typing.read(1, "a", 0), { fret: 1, isNext: false });
+  typing.follow("b");
+  assert.deepEqual(typing.read(2, "b", 300), { fret: 12, isNext: true });
+  assert.deepEqual(typing.read(3, "b", 5000), { fret: 3, isNext: false });
+  assert.deepEqual(typing.read(5, "b", 5100), { fret: 5, isNext: false });
+  assert.deepEqual(typing.read(0, "c", 5200), { fret: 0, isNext: false });
+  assert.deepEqual(typing.read(7, "c", 5300), { fret: 7, isNext: false });
+});
+
+test("tablature : touches du clavier, chiffres du haut d'un clavier AZERTY compris", async () => {
+  const { findTabAction } = await load("editor/shortcuts/tablature-keys");
+  const done = [];
+  const names = ["typeDigit", "changeString", "moveToString", "advance", "goBack", "startAdding"];
+  const cursor = Object.fromEntries(
+    names.map((name) => [name, (value) => done.push([name, value])]),
+  );
+  const press = (key, code = key, others = {}) => {
+    const action = findTabAction({ key, code, ...others }, cursor);
+    action?.();
+    return Boolean(action);
+  };
+  assert.ok(press("&", "Digit1"));
+  assert.ok(press("7", "Numpad7"));
+  assert.ok(press("ArrowUp"));
+  assert.ok(press("ArrowDown", "ArrowDown", { shiftKey: true }));
+  assert.ok(!press("t", "KeyT"));
+  assert.ok(!press("z", "KeyZ", { metaKey: true }));
+  assert.deepEqual(done, [
+    ["typeDigit", 1],
+    ["typeDigit", 7],
+    ["changeString", -1],
+    ["moveToString", 1],
+  ]);
+});
+
+test("tablature : corde de chaque note d'une double note", async () => {
+  const { listHeadStrings } = await load("editor/tablature/head-strings");
+  const { STRINGS } = await import("../../src/js/shared/abc/strings.js");
+  const read = (music, pitches) => {
+    const { abc, notes } = createScore(music);
+    return listHeadStrings(abc, { ...notes[0], pitches }, STRINGS.man);
+  };
+  assert.deepEqual(read("[AD]2", [62, 69]), [1, 2]);
+  assert.deepEqual(read("A2", [69]), [1]);
+  assert.deepEqual(read("z2", []), []);
+});

@@ -13,7 +13,7 @@ const IGNORED_CLICK_DELAY = 600;
 /** Une note choisie puis tenue n'est jouée qu'une fois. */
 const HEARD_DELAY = 1500;
 
-export function watchGestures(session, refs, { say, speaker, braceChoice }) {
+export function watchGestures(session, refs, { say, speaker, braceChoice, tabCursor }) {
   const { paper } = refs;
   let lastGesture = 0;
   /** Hauteur du dernier appui : dans une double note, elle dit quelle note est touchée. */
@@ -124,6 +124,11 @@ export function watchGestures(session, refs, { say, speaker, braceChoice }) {
     const note = findNearestNote(session.score.notes, clientX, clientY);
     if (note) braceChoice.touch(note);
   });
+  // Tablature : un clic choisit la note et la corde, même là où il n'y a pas de chiffre.
+  listen(paper, "click", ({ clientX, clientY }) => {
+    if (session.isChoosingBars || Date.now() - lastGesture < IGNORED_CLICK_DELAY) return;
+    tabCursor?.placeAt(clientX, clientY);
+  });
 
   /** Note touchée, signalée par abcjs. */
   function touch(element) {
@@ -132,9 +137,11 @@ export function watchGestures(session, refs, { say, speaker, braceChoice }) {
     const note = findTouchedNote(score, element);
     if (!note) return;
     if (session.isExtending && score.selection) {
+      markGesture();
       session.apply(extendTo(score, score.notes.indexOf(note)));
       return;
     }
+    if (element === note.element) tabCursor?.touchStaff();
     session.apply({ selection: selectNote(note), head: readHead(note, element) });
     hearOnce(note);
     showSelectedNote(session.score);

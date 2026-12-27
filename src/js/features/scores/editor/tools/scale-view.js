@@ -1,7 +1,8 @@
 /** Tonalité en cours : écrite sous le titre, et montrée sur le clavier et le manche. */
 import { getLanguage, translate } from "../../../../bridges/common.js";
 import { findKeyAt, listKeys } from "../abc/keys.js";
-import { findNoteIndex } from "../abc/score.js";
+import { findNoteIndex, getNoteText } from "../abc/score.js";
+import { findString, readStringMark } from "../../../../shared/abc/strings.js";
 
 const OCTAVE = 12;
 
@@ -21,18 +22,17 @@ export function showScale(score, refs, strings) {
     : "";
   const selected =
     selection && !selection.isRange ? notes[findNoteIndex(notes, selection.start)] : null;
+  const openString = selected && readStringMark(getNoteText(abc, selected));
   for (const button of refs.editor.querySelectorAll("[data-midi]")) {
     const midi = Number(button.dataset.midi);
     const isInScale = Boolean(current?.scale.has(midi % OCTAVE));
     button.classList.toggle("in-scale", isInScale);
     button.classList.toggle("is-tonic", isInScale && midi % OCTAVE === current.tonic);
     if (!button.dataset.string) continue;
-    const isWritten = Number(button.dataset.string) === findString(strings, midi);
+    const isWritten = Number(button.dataset.string) === findString(strings, midi, openString);
     button.classList.toggle("current", isWritten && Boolean(selected?.pitches.includes(midi)));
   }
 }
-/** Corde écrite dans la tablature : la plus aiguë qui peut jouer la note. */
-const findString = (strings, midi) => strings.findIndex((openString) => openString <= midi);
 
 function describeKeys(keys, current) {
   if (!keys.length) return [];
