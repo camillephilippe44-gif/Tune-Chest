@@ -2,8 +2,8 @@
  * Version de l'appli, à changer à chaque publication : `VERSION_CODE` est aussi le nom du cache de
  * sw.js, `VERSION_LABEL` le numéro affiché (« 6.9 β1 » dans la version de test).
  */
-export const VERSION_CODE = "tc-v714";
-export const VERSION_LABEL = "6.24 β1";
+export const VERSION_CODE = "tc-v715";
+export const VERSION_LABEL = "6.24";
 
 /** Numéro de chaque version publiée pour tout le monde. */
 export const PUBLIC_VERSIONS = {
@@ -44,4 +44,5 @@ export const PUBLIC_VERSIONS = {
   "tc-v707": "6.21",
   "tc-v710": "6.22",
   "tc-v713": "6.23",
+  "tc-v715": "6.24",
 };
