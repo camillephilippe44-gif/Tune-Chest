@@ -47,6 +47,17 @@
   flex: none;
 }
 
+.recognition-advice input {
+  box-sizing: border-box;
+  width: 100%;
+}
+.recognition-video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 10px;
+}
+
 .recognition-level {
   height: 6px;
   margin: 6px 0;

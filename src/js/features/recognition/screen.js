@@ -1,6 +1,6 @@
 /** Écran Reconnaître : on joue ou on importe un son, l'appli cherche le morceau. */
 import { addOptions, selectValue, updateCssVariables } from "../../shared/dom.js";
-import { describeMicrophoneError } from "../../bridges/audio.js";
+import { describeMicrophoneError, idleMicrophone } from "../../bridges/audio.js";
 import { listBlankRhythms } from "../../bridges/search.js";
 import { showScreen, stopPlayback } from "../../bridges/common.js";
 import { processFile, processRecording } from "./process.js";
@@ -14,6 +14,7 @@ import {
 import { createResults } from "./results.js";
 import { hasCountdown, recognition, setCountdown, stopTranscription } from "./state.js";
 import { render } from "./templates.js";
+import { mountVideoLink } from "./video/video-link.js";
 
 const RECORD = "⏺ Enregistrer";
 const CANCEL = "✕ Annuler";
@@ -25,6 +26,11 @@ const KEYS = [
   ...["A mix", "D mix", "G mix"],
 ];
 const LEVEL_SCALE = 6;
+/** Volume en dessous duquel le micro n'a pas entendu la vidéo. */
+const LOWEST_VIDEO_LEVEL = 0.004;
+const VIDEO_NOT_HEARD =
+  "Le micro n’a pas entendu la vidéo. Monte le son, retire les écouteurs et réessaie, ou " +
+  "enregistre l’écran.";
 
 /** Éléments de l'écran affiché : un enregistrement en cours continue si on change d'onglet. */
 let refs = null;
@@ -39,6 +45,8 @@ export function showRecognitionScreen() {
   });
   fillChoices();
   fillRecorder();
+  const { link, linkMessage: message, video: player } = refs;
+  mountVideoLink({ link, message, player }, recordVideo);
   showScreen(content);
   if (recognition.analysis) showResults();
 }
@@ -102,14 +110,42 @@ function showResults() {
   afterShown();
 }
 
-async function startRecording() {
+/**
+ * `prepare()` ouvre le micro et attend que la vidéo joue ; `shouldStop()` dit qu'elle s'est
+ * arrêtée (video/video-link.js).
+ */
+async function recordVideo({ prepare, shouldStop }) {
+  let loudest = 0;
+  refs.record.disabled = true;
+  const onLevel = (level) => {
+    loudest = Math.max(loudest, level);
+    // Après ce passage : l'enregistreur prévoit encore le suivant.
+    if (shouldStop()) setTimeout(stopRecording, 0);
+  };
+  const isHeard = () => loudest >= LOWEST_VIDEO_LEVEL;
+  await startRecording({ prepare, onLevel, isHeard, withCountdown: false });
+  refs.record.disabled = false;
+  refs.status.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+/** Les réglages ne servent qu'à l'écoute d'une vidéo : voir recordVideo. */
+async function startRecording({
+  prepare = async () => true,
+  onLevel = () => {},
+  isHeard = () => true,
+  withCountdown = hasCountdown(),
+} = {}) {
   stopPlayback();
   recognition.analysis = null;
   refs.results.replaceChildren();
   let samples = null;
   let wasStarted = false;
   try {
-    const options = { hasCountdown: hasCountdown() };
+    if (!(await prepare())) {
+      idleMicrophone();
+      say("");
+      return;
+    }
     samples = await record(
       {
         onReady: showButtons,
@@ -119,9 +155,12 @@ async function startRecording() {
           showButtons();
           say("Enregistrement… joue au moins 10 secondes (arrêt auto après 3 s de silence).");
         },
-        onLevel: showLevel,
+        onLevel(level, seconds) {
+          showLevel(level, seconds);
+          onLevel(level);
+        },
       },
-      options,
+      { hasCountdown: withCountdown },
     );
   } catch (error) {
     showButtons();
@@ -129,7 +168,8 @@ async function startRecording() {
     return;
   }
   showButtons();
-  if (samples) processRecording(samples, display);
+  if (samples && !isHeard()) say(VIDEO_NOT_HEARD);
+  else if (samples) processRecording(samples, display);
   else say(wasStarted ? "Enregistrement annulé." : "");
 }
 

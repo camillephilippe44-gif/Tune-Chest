@@ -161,3 +161,17 @@ test("écart de tonalité expliqué", () => {
   assert.equal(describeShift("D maj", -2), "joué 2 demi-tons plus haut que la version (≈ E maj)");
   assert.equal(describeShift("D maj", 1), "joué un demi-ton plus bas que la version (≈ C# maj)");
 });
+
+test("messages du lecteur YouTube", async () => {
+  const { isYoutubeOrigin, readMessage } =
+    await import("../../src/js/features/recognition/video/youtube-messages.js");
+  const read = (message) => readMessage(JSON.stringify(message));
+  assert.equal(read({ event: "onReady" }), "ready");
+  assert.equal(read({ event: "infoDelivery", info: { playerState: 1 } }), "playing");
+  assert.equal(read({ event: "infoDelivery", info: { currentTime: 3 } }), "ready");
+  assert.equal(read({ event: "onStateChange", info: 0 }), "stopped");
+  assert.equal(read({ event: "onError", info: 150 }), "refused");
+  assert.equal(readMessage("autre chose"), null);
+  assert.ok(isYoutubeOrigin("https://www.youtube-nocookie.com"));
+  assert.ok(!isYoutubeOrigin("https://youtube.com.exemple.fr"));
+});

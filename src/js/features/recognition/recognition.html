@@ -28,13 +28,31 @@
     </div>
     <details class="mut recognition-advice">
       <summary>🎬 Un morceau entendu dans une vidéo ?</summary>
-      <p>Facebook, Instagram, YouTube… sur iPhone, sans haut-parleur ni micro :</p>
+      <p>
+        <b>Facebook, Instagram, YouTube…</b>
+        &#32;
+        <span>: enregistre l’écran de l’iPhone.</span>
+      </p>
       <ol>
         <li>Ouvre le Centre de contrôle et touche ⏺ (enregistrement de l’écran).</li>
         <li>Lance la vidéo, son activé, pendant 20 à 40 secondes, puis arrête.</li>
         <li>Ici, touche 📂 Importer → Photothèque, et choisis cet enregistrement.</li>
       </ol>
       <p>La vidéo reste sur ton appareil : tu peux la supprimer ensuite.</p>
+      <p>
+        <b>Lien YouTube</b>
+        &#32;
+        <span>(à l’essai) : colle le lien, monte le son, sans écouteurs.</span>
+      </p>
+      <input
+        type="url"
+        inputmode="url"
+        placeholder="Lien de la vidéo YouTube"
+        autocomplete="off"
+        data-ref="link"
+      />
+      <div data-ref="video"></div>
+      <p role="status" data-ref="linkMessage"></p>
     </details>
     <label class="mut recognition-countdown">
       <input type="checkbox" class="sw" data-ref="countdown" />
@@ -62,6 +80,17 @@
     <div class="mut recognition-status" data-ref="status"></div>
   </div>
   <div data-ref="results"></div>
+</template>
+
+<template id="video">
+  <iframe
+    class="recognition-video"
+    title="Vidéo"
+    allow="autoplay; encrypted-media; fullscreen"
+    referrerpolicy="strict-origin-when-cross-origin"
+    data-ref="frame"
+  ></iframe>
+  <div class="row"><button class="p" data-ref="listen">🎙 Écouter la vidéo</button></div>
 </template>
 
 <template id="count">
