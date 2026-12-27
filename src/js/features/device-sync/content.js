@@ -10,6 +10,8 @@ import {
   setProfiles,
   storeCatalogue,
 } from "../../bridges/profiles.js";
+import { getData } from "../../bridges/common.js";
+import { captureDeleted } from "../../bridges/trash.js";
 import { readBase } from "./base.js";
 import { moveToMain, packOwnAccount, packProfiles, pickOwnCatalogue } from "./profiles.js";
 
@@ -33,8 +35,15 @@ export function writeContent(content) {
 
 function writeOwnCatalogue(content) {
   const catalogue = pickOwnCatalogue(content, getCurrentProfileId());
-  if (catalogue) replaceCatalogue(catalogue);
+  if (catalogue) replaceKeepingDeleted(catalogue);
   return true;
+}
+
+/** Ce qu'un autre appareil a supprimé va dans la corbeille de celui-ci. */
+function replaceKeepingDeleted(catalogue) {
+  const before = { ...getData() };
+  replaceCatalogue(catalogue);
+  captureDeleted(before);
 }
 
 function writeProfiles({ profiles: received, data }) {
@@ -52,6 +61,6 @@ function writeProfiles({ profiles: received, data }) {
   }
   setProfiles([...profiles, ...withOwnAccount]);
   selectProfile(isCurrentKept ? currentId : profiles[0].id);
-  if (isCurrentKept) replaceCatalogue(data[currentId] || EMPTY_CATALOGUE);
+  if (isCurrentKept) replaceKeepingDeleted(data[currentId] || EMPTY_CATALOGUE);
   return isCurrentKept;
 }

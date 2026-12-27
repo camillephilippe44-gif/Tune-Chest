@@ -2,7 +2,7 @@
  * Copie de secours : le son est écrit sur l'appareil au fur et à mesure. Si l'iPhone ferme l'appli
  * pendant un enregistrement, ce qui a été capté est retrouvé à l'ouverture suivante.
  */
-import { openStore } from "../storage/open-store.js";
+import { openStore } from "../../../shared/open-store.js";
 import { isAbandoned, joinPieces } from "./rescue-pieces.js";
 
 const run = openStore("tunechest-dic-secours", "morceaux");

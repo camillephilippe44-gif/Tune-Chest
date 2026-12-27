@@ -1,12 +1,20 @@
 /** Écran Corbeille : liste, restauration, vidage. */
 import { loadTemplates } from "../../shared/dom.js";
 import { formatTimeAgo } from "../../shared/dates.js";
-import { confirmAction, refreshNavigation, showScreen, toast } from "../../bridges/common.js";
+import {
+  confirmAction,
+  getActiveTab,
+  refreshNavigation,
+  showScreen,
+  toast,
+} from "../../bridges/common.js";
 import { daysLeft, itemName } from "./entries.js";
 import { emptyTrash, getEntries, restore } from "./store.js";
 import html from "./trash.html";
 
 const render = loadTemplates(html);
+
+const TRASH_TAB = "pbin";
 
 const KINDS = {
   tunes: { icon: "🎶", label: "Morceau" },
@@ -14,9 +22,9 @@ const KINDS = {
   songs: { icon: "🎵", label: "Chanson" },
 };
 
-export function showTrashScreen() {
+export async function showTrashScreen() {
   const { content, refs } = render("screen");
-  const entries = getEntries().sort((a, b) => b.at - a.at);
+  const entries = (await getEntries()).sort((a, b) => b.at - a.at);
   refs.entries.replaceWith(...entries.map(createCard));
   if (entries.length) {
     refs.emptyMessage.remove();
@@ -24,7 +32,7 @@ export function showTrashScreen() {
   } else {
     refs.actions.remove();
   }
-  showScreen(content);
+  if (getActiveTab() === TRASH_TAB) showScreen(content);
 }
 
 function createCard(entry) {
@@ -39,8 +47,8 @@ function createCard(entry) {
   return content;
 }
 
-function restoreAndRefresh(id) {
-  const item = restore(id);
+async function restoreAndRefresh(id) {
+  const item = await restore(id);
   if (item) {
     refreshNavigation();
     toast("↩ Restauré", itemName(item));
@@ -51,6 +59,6 @@ function restoreAndRefresh(id) {
 async function confirmEmpty() {
   const question = "Vider la corbeille ? Ces éléments seront effacés pour de bon.";
   if (!(await confirmAction(question))) return;
-  emptyTrash();
+  await emptyTrash();
   showTrashScreen();
 }

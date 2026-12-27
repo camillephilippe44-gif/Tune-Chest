@@ -29,3 +29,8 @@ test("le bandeau dit ce qui a été supprimé", () => {
   assert.deepEqual(describeDeletion("Effacer la note ?"), { title: "Effacé", name: "" });
   assert.deepEqual(describeDeletion("Supprimer «Oh» ?"), { title: "Supprimé", name: "Oh" });
 });
+
+test("le titre du morceau ne compte pas dans la question", () => {
+  assert.equal(isUndoableDeletion("Supprimer le morceau « The Session Reel » ?"), true);
+  assert.equal(isUndoableDeletion("Supprimer la session « Kesh » ?"), false);
+});

@@ -1117,6 +1117,7 @@ export const EN2={
 "modifié ·":"edited ·",
 "Mon message":"My message",
 "Smileys":"Emojis",
+"La corbeille n’a pas pu garder cet élément : touche « Annuler » si tu veux le remettre.":"The bin could not keep this item: tap “Undo” if you want it back.",
 "Message copié":"Message copied",
 "L’icône ReelMate apparaît alors avec tes autres applis. Bonne session !":"The ReelMate icon then appears with your other apps. Have a good session!",
 "ReelMate, l’appli des sessions de musique irlandaise":"ReelMate, the app for Irish music sessions",

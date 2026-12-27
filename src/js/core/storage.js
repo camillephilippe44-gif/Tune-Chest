@@ -9,7 +9,7 @@ export const TC_KEYS = {
   "sessioncat_p_*": "catalogue d’un autre profil",
   sessioncat_pr: "liste des profils et profil en cours (PR)",
   sessioncat_prev: "copie du catalogue avant une restauration (annulation possible)",
-  sessioncat_pbin: "corbeille (éléments supprimés gardés 30 jours)",
+  sessioncat_pbin: "ancienne corbeille, vidée dans la base tunechest-corbeille",
   sessioncat_draft: "brouillon en cours de saisie",
   sessioncat_fv: "favoris du catalogue",
   sessioncat_scan: "reconnaissance des morceaux de chaque enregistrement du dictaphone",

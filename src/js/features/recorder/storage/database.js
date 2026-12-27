@@ -1,5 +1,5 @@
 /** Enregistrements gardés sur cet appareil (IndexedDB). Le reste de l'appli passe par recordings.js. */
-import { openStore } from "./open-store.js";
+import { openStore } from "../../../shared/open-store.js";
 import { copyStoredSounds, markAsStored } from "./stored-sounds.js";
 
 const run = openStore("tunechest-dic", "r");

@@ -30,6 +30,16 @@ export const keepRecent = (entries, now) =>
 export const daysLeft = (entry, now) =>
   Math.max(1, KEPT_DAYS - Math.floor((now - entry.at) / DAY_MS));
 
+/** Entrées à montrer : récentes, et pas revenues dans le catalogue (annulation, autre appareil). */
+export function listMissing(entries, catalogue, now) {
+  const present = new Set(
+    COLLECTIONS.flatMap((name) => (catalogue[name] || []).map((item) => name + itemKey(item))),
+  );
+  return keepRecent(entries, now).filter(
+    ({ k: name, it: item }) => !present.has(name + itemKey(item)),
+  );
+}
+
 /** Remet l'élément dans sa liste, sauf s'il y est déjà. */
 export function putBack(list, item) {
   const key = itemKey(item);

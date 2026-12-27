@@ -39,7 +39,8 @@ function offerUndo(question, before, deletedCount) {
     detail: name,
     onUndo() {
       undoLast = null;
-      restoreCatalogue(JSON.parse(before), deletedCount, trashed);
+      restoreCatalogue(JSON.parse(before), deletedCount);
+      trashed.then(forgetDeleted);
     },
     onExpire() {
       undoLast = null;
@@ -48,10 +49,9 @@ function offerUndo(question, before, deletedCount) {
   undoLast = undo;
 }
 
-function restoreCatalogue(before, deletedCount, trashed) {
+function restoreCatalogue(before, deletedCount) {
   stopPlayback();
   closeWindows();
-  if (trashed.length) forgetDeleted(trashed);
   const data = getData();
   for (const name of Object.keys(data)) delete data[name];
   Object.assign(data, before);

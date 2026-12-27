@@ -2,7 +2,7 @@
  * Formes d'onde déjà calculées : `{ id, dur, peaks, loudness }`. Elles ont leur propre base, pour
  * qu'écouter un enregistrement ne réécrive jamais sa fiche ni son fichier son.
  */
-import { openStore } from "./open-store.js";
+import { openStore } from "../../../shared/open-store.js";
 
 const run = openStore("tunechest-dic-traces", "traces");
 

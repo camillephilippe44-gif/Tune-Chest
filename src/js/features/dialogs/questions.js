@@ -10,9 +10,12 @@ const QUOTED_NAME = /«\s*(.*?)\s*»/;
 /** Le bouton « OK » est rouge. */
 export const isDangerous = (question) => DANGEROUS.test(question);
 
-/** Suppression dans le catalogue de l'appareil : on la fait sans demander, avec « Annuler ». */
+/**
+ * Suppression dans le catalogue de l'appareil : on la fait sans demander, avec « Annuler ».
+ * Le titre cité ne compte pas : « The Session Reel » est un morceau comme un autre.
+ */
 export const isUndoableDeletion = (question) =>
-  DELETION.test(question) && !CANNOT_BE_UNDONE.test(question);
+  DELETION.test(question) && !CANNOT_BE_UNDONE.test(question.replace(QUOTED_NAME, ""));
 
 /** « Retirer « Kesh » de la suite ? » → `{ title: "Retiré", name: "Kesh" }`. */
 export function describeDeletion(question) {
