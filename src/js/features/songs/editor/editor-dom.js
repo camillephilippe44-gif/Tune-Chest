@@ -7,13 +7,13 @@ import { countChords, getPartTitle, normalizeText } from "../song-text.js";
 
 const BLOCK = /^(DIV|P|LI|H\d)$/;
 
-export function drawLines(area, { song, model }, shift) {
+export function drawLines(area, { lyrics, model }, shift) {
   const lines = model.text.split("\n");
   const starts = listLineStarts(lines);
   const longest = Math.max(1, ...lines.map((line) => line.length));
   const context = {
     model,
-    isUnderlined: Boolean(song.lst?.u),
+    isUnderlined: Boolean(lyrics.lst?.u),
     showChord: (chord) => transposeWord(chord, -shift.semitones, shift.spelling),
   };
   area.replaceChildren(
@@ -22,7 +22,7 @@ export function drawLines(area, { song, model }, shift) {
       const alignment = model.alignments[index];
       element.dataset.alignment = alignment || "";
       element.classList.add(
-        ...listAlignmentClasses(alignment || song.lst?.al, line.length, longest),
+        ...listAlignmentClasses(alignment || lyrics.lst?.al, line.length, longest),
       );
       const isTitle = Boolean(getPartTitle(line));
       element.classList.toggle("is-part", isTitle);
@@ -32,15 +32,15 @@ export function drawLines(area, { song, model }, shift) {
       return element;
     }),
   );
-  drawSongFormat(area, song, model.text);
+  drawSongFormat(area, lyrics, model.text);
 }
 
 /** Réglages de toute la chanson. */
-export function drawSongFormat(area, song, text) {
+export function drawSongFormat(area, lyrics, text) {
   area.className = area.classList.contains("is-choosing-chords")
     ? "lyrics-area notr is-choosing-chords"
     : "lyrics-area notr";
-  area.classList.add(...listFormatClasses(song.lst), `ly-lh-${getSongFormat(song).lh}`);
+  area.classList.add(...listFormatClasses(lyrics.lst), `ly-lh-${getSongFormat(lyrics).lh}`);
   area.classList.toggle("is-empty", !text);
 }
 

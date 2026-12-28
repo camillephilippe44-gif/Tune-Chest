@@ -4,6 +4,7 @@
  */
 import { DEFAULTS, getSongFormat, LEFT, LETTER_FORMATS } from "../formats.js";
 import { readLyrics, storeChordsInText, writeLyrics } from "../lyrics-model.js";
+import { getShownLyrics } from "../lyrics-versions.js";
 import { normalizeText } from "../song-text.js";
 
 const MAX_UNDO = 60;
@@ -19,8 +20,10 @@ export class LyricsDocument {
 
   constructor(song, onSave) {
     this.song = song;
+    /** Paroles choisies : la chanson, ou l'une de ses autres paroles (lyrics-versions.js). */
+    this.lyrics = getShownLyrics(song);
     this.onSave = onSave;
-    this.model = storeChordsInText(readLyrics(song));
+    this.model = storeChordsInText(readLyrics(this.lyrics));
     this.moveToEnd();
   }
 
@@ -45,7 +48,7 @@ export class LyricsDocument {
   }
 
   save() {
-    writeLyrics(this.song, this.model);
+    writeLyrics(this.lyrics, this.model);
     this.onSave();
   }
 
@@ -60,8 +63,8 @@ export class LyricsDocument {
     this.#redo = [];
   }
   #takeSnapshot() {
-    const { model, selection, song } = this;
-    return JSON.stringify({ model, selection, format: song.lst || null });
+    const { model, selection, lyrics } = this;
+    return JSON.stringify({ model, selection, format: lyrics.lst || null });
   }
 
   undo() {
@@ -130,7 +133,7 @@ export class LyricsDocument {
 
   /** Réglage en place à l'endroit de la sélection, ou de toute la chanson. */
   getFormat(name) {
-    const songFormat = getSongFormat(this.song);
+    const songFormat = getSongFormat(this.lyrics);
     if (!this.hasSelection || name === LINE_HEIGHT) return songFormat[name];
     const { start, end } = this.selection;
     if (name === ALIGNMENT) {
@@ -151,7 +154,7 @@ export class LyricsDocument {
   }
 
   #formatSong(name, value) {
-    const format = { ...this.song.lst };
+    const format = { ...this.lyrics.lst };
     if (value === DEFAULTS[name]) delete format[name];
     else format[name] = value;
     this.#setSongFormat(format);
@@ -167,12 +170,12 @@ export class LyricsDocument {
     const { first, last } = this.#findLines(start, end);
     const stopsAtLineStart = this.text[end - 1] === "\n";
     const lastLine = Math.max(first, stopsAtLineStart ? last - 1 : last);
-    const alignment = value === (this.song.lst?.al || LEFT) ? "" : value;
+    const alignment = value === (this.lyrics.lst?.al || LEFT) ? "" : value;
     this.model.alignments.fill(alignment, first, lastLine + 1);
   }
 
   #formatSelection(name, value) {
-    const isDefault = value === getSongFormat(this.song)[name];
+    const isDefault = value === getSongFormat(this.lyrics)[name];
     for (let i = this.selection.start; i < this.selection.end; i++) {
       if (this.text[i] === "\n") continue;
       const { formats } = this.model;
@@ -197,8 +200,8 @@ export class LyricsDocument {
   }
 
   #setSongFormat(format) {
-    if (format && Object.keys(format).length) this.song.lst = format;
-    else delete this.song.lst;
+    if (format && Object.keys(format).length) this.lyrics.lst = format;
+    else delete this.lyrics.lst;
   }
 }
 

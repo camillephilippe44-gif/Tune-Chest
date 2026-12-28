@@ -13,6 +13,9 @@ import { openSongInfo } from "./song-info.js";
 import { render } from "./templates.js";
 import { getPlayedSong } from "./transposition.js";
 import { GRID, LYRICS, SCORE } from "./view-settings.js";
+import { openLyricsEditor } from "./editor/lyrics-editor.js";
+import { openVersionsMenu } from "./versions-menu.js";
+import { hasLyrics } from "./lyrics-versions.js";
 import { openSongView } from "./view/song-view.js";
 
 /** `onChange` redessine l'écran qui contient la carte ; `showsLearned` : bouton « Je la connais ». */
@@ -52,10 +55,10 @@ function toggleLearning(song, onChange) {
 /** Boutons « Paroles » et « Grille », cochés quand il y en a. Ils montrent, ou créent ce qui manque. */
 export function createSongButtons(song, onChange) {
   const { content, refs } = render("song-buttons");
-  refs.lyrics.classList.toggle("is-filled", Boolean(song.ltx));
+  refs.lyrics.classList.toggle("is-filled", hasLyrics(song));
   refs.grid.classList.toggle("is-filled", hasGrid(song));
   refs.lyrics.addEventListener("click", () => {
-    if (song.ltx) openSongView(song, { part: LYRICS, onChange });
+    if (hasLyrics(song)) openSongView(song, { part: LYRICS, onChange });
     else findLyrics(song, onChange);
   });
   refs.grid.addEventListener("click", () => {
@@ -100,9 +103,14 @@ function openMenu(song, onChange) {
       action: () => openSongInfo(song),
     },
     {
-      label: song.ltx ? "🔍 Chercher d’autres paroles" : "🔍 Chercher les paroles",
+      label: hasLyrics(song) ? "🔍 Chercher d’autres paroles" : "🔍 Chercher les paroles",
       detail: "Sur internet, avec le choix entre plusieurs versions",
       action: () => findLyrics(song, onChange),
+    },
+    {
+      label: "📝 Plusieurs paroles",
+      detail: "Texte complet, chœurs… : chacun choisit ce qu’il voit",
+      action: () => openVersions(song, onChange),
     },
     {
       label: hasScore(song) ? "🎼 Partition" : "🎼 Ajouter une partition",
@@ -119,6 +127,17 @@ function openMenu(song, onChange) {
       action: () => removeSong(song, band, onChange),
     },
   ]);
+}
+
+function openVersions(song, onChange) {
+  const show = () => openSongView(song, { part: LYRICS, onChange });
+  openVersionsMenu(song, {
+    onChange() {
+      onChange();
+      show();
+    },
+    onWrite: () => openLyricsEditor(song, show),
+  });
 }
 
 /** Montre la partition de la chanson, ou l'écrit s'il n'y en a pas encore. */

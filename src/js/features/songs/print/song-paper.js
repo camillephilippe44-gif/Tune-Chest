@@ -7,6 +7,7 @@ import { render } from "../templates.js";
 import { getPlayedSong, getShift } from "../transposition.js";
 import { findLargestSize } from "../view/text-layout.js";
 import { GRID, LYRICS } from "../view-settings.js";
+import { hasLyrics } from "../lyrics-versions.js";
 import { getPageSize, hasFixedHeight } from "./print-options.js";
 
 const GRID_RATIO = 0.8;
@@ -35,7 +36,7 @@ export function createSongPaper(song, options, { size, keepsLines, heightMargin 
   setTextOrRemove(refs.title, options.ti && song.title);
   setTextOrRemove(refs.details, options.hd && describeSong(getPlayedSong(song)));
   const part = getPrintedPart(song, options);
-  if (part !== GRID && song.ltx) {
+  if (part !== GRID && hasLyrics(song)) {
     const lyrics = createLyrics(song, { shift: getShift(song), areChordsHidden: !options.ch });
     refs.lyrics.replaceWith(lyrics);
   } else refs.lyrics.remove();
@@ -46,8 +47,8 @@ export function createSongPaper(song, options, { size, keepsLines, heightMargin 
 }
 
 function getPrintedPart(song, { w: part }) {
-  if (song.ltx && hasGrid(song)) return part;
-  return song.ltx ? LYRICS : GRID;
+  if (hasLyrics(song) && hasGrid(song)) return part;
+  return hasLyrics(song) ? LYRICS : GRID;
 }
 
 /** Zone cachée où les pages sont mesurées. */

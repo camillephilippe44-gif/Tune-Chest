@@ -141,7 +141,7 @@ export class TextArea {
       return;
     }
     this.doc.save();
-    drawSongFormat(this.element, this.doc.song, this.doc.text);
+    drawSongFormat(this.element, this.doc.lyrics, this.doc.text);
     this.#fitLines();
     this.onChange();
   }

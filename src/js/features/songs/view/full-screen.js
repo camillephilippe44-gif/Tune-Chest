@@ -15,6 +15,7 @@ import {
   LYRICS,
   toggleVerseStarts,
 } from "../view-settings.js";
+import { hasLyrics } from "../lyrics-versions.js";
 import { chooseLayout, findLargestSize } from "./text-layout.js";
 
 const HIDE_DELAY = 2500;
@@ -45,7 +46,7 @@ export function openFullScreen(container, song, part, onClose = () => {}) {
   });
   addEventListener("resize", fitLater);
   showColors();
-  if (part === GRID || !song.ltx) refs.starts.remove();
+  if (part === GRID || !hasLyrics(song)) refs.starts.remove();
   showVerseStarts();
   container.append(screen);
   fit();

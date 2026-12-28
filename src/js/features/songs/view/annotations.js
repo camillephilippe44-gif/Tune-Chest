@@ -21,6 +21,7 @@ import {
 import { saveData } from "../../../bridges/common.js";
 import { isPenKnown } from "../../../shared/ink/known-pen.js";
 import { readLyrics, storeChordsInText } from "../lyrics-model.js";
+import { getShownLyrics } from "../lyrics-versions.js";
 import { getLineMark } from "../song-text.js";
 import { render } from "../templates.js";
 import { createTraceLayer } from "../traces.js";
@@ -91,12 +92,12 @@ export function createAnnotations(view, song, redrawLyrics) {
   }
 
   function setTraces(traces) {
-    if (traces.length) song.lnk = traces;
-    else delete song.lnk;
+    if (traces.length) getShownLyrics(song).lnk = traces;
+    else delete getShownLyrics(song).lnk;
   }
 
   function remember() {
-    undoList.push(song.lnk || []);
+    undoList.push(getShownLyrics(song).lnk || []);
     if (undoList.length > MAX_UNDO) undoList.shift();
   }
 
@@ -144,7 +145,7 @@ export function createAnnotations(view, song, redrawLyrics) {
     }
     const box = layer.getBoundingClientRect();
     const line = Number(word.closest("[data-line]").dataset.line);
-    const { text } = storeChordsInText(readLyrics(song));
+    const { text } = storeChordsInText(readLyrics(getShownLyrics(song)));
     const trace = {
       id: createRandomId("k"),
       c: pen.color,
@@ -182,7 +183,7 @@ export function createAnnotations(view, song, redrawLyrics) {
         addLastPoint(trace.p, toTracePoint(event, box, UNITS), MIN_LAST_STEP);
       }
       remember();
-      setTraces([...(song.lnk || []), trace]);
+      setTraces([...(getShownLyrics(song).lnk || []), trace]);
     }
     gesture = null;
     saveData();
@@ -196,7 +197,7 @@ export function createAnnotations(view, song, redrawLyrics) {
       const { left, top, width } = layer.getBoundingClientRect();
       const area = { left, top, scaleX: width / UNITS, scaleY: width / UNITS };
       for (const path of layer.children) {
-        const trace = song.lnk?.find(({ id }) => id === path.dataset.trace);
+        const trace = getShownLyrics(song).lnk?.find(({ id }) => id === path.dataset.trace);
         if (trace && isTouching(trace.p, event, area)) erased.add(path);
       }
     }
@@ -204,7 +205,7 @@ export function createAnnotations(view, song, redrawLyrics) {
     if (!gesture.hasErased) remember();
     gesture.hasErased = true;
     const ids = [...erased].map((path) => path.dataset.trace);
-    setTraces(song.lnk.filter(({ id }) => !ids.includes(id)));
+    setTraces(getShownLyrics(song).lnk.filter(({ id }) => !ids.includes(id)));
     for (const path of erased) path.remove();
   }
 }

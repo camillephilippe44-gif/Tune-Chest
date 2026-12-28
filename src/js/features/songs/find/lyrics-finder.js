@@ -1,6 +1,7 @@
 /** Fenêtre « Choisir les paroles » : versions trouvées sur internet, à lire avant d'en garder une. */
 import { openDialog, setCssVariables } from "../../../shared/dom.js";
 import { confirmAction, saveData } from "../../../bridges/common.js";
+import { getShownLyrics } from "../lyrics-versions.js";
 import { openLyricsEditor } from "../editor/lyrics-editor.js";
 import { fitLines } from "../fit-lines.js";
 import { updateInSetlists } from "../library.js";
@@ -49,10 +50,11 @@ export function openLyricsFinder(song, { onChosen = () => {}, onChange = () => {
   }
 
   async function choose({ artists, text }) {
-    if (song.ltx && !(await confirmAction("Remplacer les paroles actuelles ?"))) return;
-    song.ltx = text;
-    song.lweb = 1;
-    delete song.lfm;
+    const lyrics = getShownLyrics(song);
+    if (lyrics.ltx && !(await confirmAction("Remplacer les paroles actuelles ?"))) return;
+    lyrics.ltx = text;
+    lyrics.lweb = 1;
+    delete lyrics.lfm;
     if (!song.sub && artists.length) {
       [song.sub] = artists;
       updateInSetlists(song, "sub");

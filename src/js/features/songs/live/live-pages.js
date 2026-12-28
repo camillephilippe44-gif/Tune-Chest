@@ -29,6 +29,7 @@ import { createSongGrid, hasGrid } from "../song-grid.js";
 import { render } from "../templates.js";
 import { getSetShift, getShift } from "../transposition.js";
 import { areChordsHidden } from "../view-settings.js";
+import { hasLyrics } from "../lyrics-versions.js";
 import { liveSettings } from "./live-settings.js";
 
 const GRID_RATIO = 0.85;
@@ -139,7 +140,7 @@ export function createSongContent(item, redraw) {
   if (!song) return [createNoLyrics()];
   const isWithGrid = hasGrid(song);
   const content = [createChordControls(song, redraw) || ""];
-  if (song.ltx) {
+  if (hasLyrics(song)) {
     const holder = document.createElement("div");
     holder.className = "live-lyrics";
     holder.classList.toggle("live-fixed-width", liveSettings.isFixedWidth);
@@ -147,7 +148,7 @@ export function createSongContent(item, redraw) {
     holder.append(createLyrics(song, options));
     content.push(holder);
   } else if (!isWithGrid) content.push(createNoLyrics());
-  if (isWithGrid && !(areChordsHidden(song) && song.ltx)) {
+  if (isWithGrid && !(areChordsHidden(song) && hasLyrics(song))) {
     const holder = document.createElement("div");
     holder.className = "live-grid";
     holder.append(createSongGrid(song, getGridSize()));

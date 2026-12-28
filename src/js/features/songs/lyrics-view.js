@@ -7,6 +7,7 @@ import {
   listFormatClasses,
 } from "./formats.js";
 import { listLineStarts, listRanges, readLyrics, storeChordsInText } from "./lyrics-model.js";
+import { getShownLyrics } from "./lyrics-versions.js";
 import { getLineMark, getPartTitle, isChordLine, listWords, removeChords } from "./song-text.js";
 import { createTraceLayer, groupTraces } from "./traces.js";
 import { toShown, transposeWord } from "./transposition.js";
@@ -15,9 +16,11 @@ import { toShown, transposeWord } from "./transposition.js";
 const EMPTY_WORD = "\u200b";
 const NO_SHIFT = { semitones: 0, spelling: null };
 
+/** Celles que j'ai choisies, si la chanson en a plusieurs. */
 export function createLyrics(song, { shift = NO_SHIFT, areChordsHidden = false } = {}) {
-  const model = storeChordsInText(readLyrics(song));
-  const songFormat = getSongFormat(song);
+  const lyricsShown = getShownLyrics(song);
+  const model = storeChordsInText(readLyrics(lyricsShown));
+  const songFormat = getSongFormat(lyricsShown);
   const lines = model.text.split("\n");
   const context = {
     model,
@@ -26,12 +29,12 @@ export function createLyrics(song, { shift = NO_SHIFT, areChordsHidden = false }
     alignment: songFormat.al,
     isUnderlined: Boolean(songFormat.u),
     longest: findLongest(lines),
-    traces: groupTraces(song.lnk, lines),
+    traces: groupTraces(lyricsShown.lnk, lines),
   };
   const starts = listLineStarts(lines);
   const elements = lines.map((line, index) => createLine(context, line, index, starts[index]));
   const lyrics = createElement("div", ["lyrics", "notr", `ly-lh-${songFormat.lh}`]);
-  lyrics.classList.add(...listFormatClasses(song.lst));
+  lyrics.classList.add(...listFormatClasses(lyricsShown.lst));
   lyrics.classList.toggle("ly-fit", isAllJustified(context, lines));
   lyrics.append(...elements.filter(Boolean));
   markVerseStarts(lyrics);

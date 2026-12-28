@@ -4,6 +4,7 @@
  * `gv` : le musicien dont je regarde la grille. Un `capo` sur le set entier est un ancien réglage :
  * il vaut pour tous ses morceaux tant qu'on n'en change aucun.
  * Mes rappels avant un titre de la setlist : `mySets["item/" + uid] = { nt }`.
+ * Les paroles choisies : `mySets["song/" + id] = { ly }` (features/songs/lyrics-versions.js).
  * C'est dans son catalogue : les autres membres ne le voient pas, ses autres appareils si.
  */
 import { getCatalogue } from "./catalogue.js";

@@ -11,6 +11,7 @@ import {
   readPrintOptions,
   savePrintOptions,
 } from "./print-options.js";
+import { hasLyrics } from "../lyrics-versions.js";
 import { chooseLook, countPages, createMeasuringBench, createSongPaper } from "./song-paper.js";
 
 /** Marge de 12 mm pour 186 mm imprimés. */
@@ -30,8 +31,8 @@ export function openPrintDialog(song) {
   let look = null;
 
   refs.title.textContent = `🖨 ${translate("Imprimer")} · ${song.title}`;
-  if (!song.ltx || !hasGrid(song)) refs.content.remove();
-  if (!song.ltx) refs.chords.remove();
+  if (!hasLyrics(song) || !hasGrid(song)) refs.content.remove();
+  if (!hasLyrics(song)) refs.chords.remove();
   refs.close.addEventListener("click", close);
   bindPrintOptions(refs.dialog, options, (name) => {
     if (name === "pg") options.dz = 0;

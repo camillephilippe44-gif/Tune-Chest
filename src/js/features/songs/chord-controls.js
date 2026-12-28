@@ -4,6 +4,7 @@ import { saveData, translate } from "../../bridges/common.js";
 import { createChordName } from "../../bridges/songs.js";
 import { transposeChord } from "../../shared/music/chord-names.js";
 import { isOwnSong } from "./library.js";
+import { getShownLyrics } from "./lyrics-versions.js";
 import { hasGrid } from "./song-grid.js";
 import { hasChords } from "./song-text.js";
 import { render } from "./templates.js";
@@ -22,7 +23,7 @@ const HIGHEST_CAPO = 11;
 
 /** Rangée complète ; le capo seul sans accord, si on connaît la tonalité ; sinon `null`. */
 export function createChordControls(song, onChange) {
-  const isWithChords = hasChords(song);
+  const isWithChords = hasChords(getShownLyrics(song));
   const isWithGrid = hasGrid(song);
   const { content, refs } = render("chord-controls");
   if (!isWithChords && !isWithGrid) {
