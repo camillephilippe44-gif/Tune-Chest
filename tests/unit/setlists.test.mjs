@@ -6,6 +6,7 @@ import {
   assignPresenterColors,
   splitPresenters,
 } from "../../src/js/shared/transition/presenters.js";
+import { cutTexts } from "../../src/js/features/setlists/one-line.js";
 import { findLargestScale, paginate } from "../../src/js/features/setlists/print/pagination.js";
 import { createImagePdf } from "../../src/js/features/setlists/print/pdf-writer.js";
 
@@ -58,4 +59,12 @@ test("une setlist se partage entre les pages sans couper un titre", () => {
   ]);
   const scale = findLargestScale((candidate) => candidate <= 0.8, { min: 0.2, max: 1.4 });
   assert.ok(scale <= 0.8 && scale > 0.78);
+});
+
+test("une seule ligne : la fin des titres devient « … », sans barre orpheline", () => {
+  const texts = ["Tam Lin /", "Cooley's"];
+  assert.deepEqual(cutTexts(texts, 17), texts);
+  assert.deepEqual(cutTexts(texts, 12), ["Tam Lin /", "Coo…"]);
+  assert.deepEqual(cutTexts(texts, 9), ["Tam Lin…"]);
+  assert.deepEqual(cutTexts(texts, 0), ["…"]);
 });

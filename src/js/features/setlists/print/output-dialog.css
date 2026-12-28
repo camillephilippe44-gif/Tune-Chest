@@ -3,6 +3,10 @@
   /* Au-dessus du plein écran, d'où on l'ouvre */
   z-index: 96;
 }
+.setlist-output .setlists-names {
+  width: 100%;
+  margin: 0 0 10px;
+}
 .setlist-output-pages {
   display: grid;
   gap: 12px;

@@ -207,6 +207,11 @@
       <button data-ref="print">Imprimer</button>
       <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
       <span class="setlists-toolbar-choices">
+        <select class="setlists-names" aria-label="Noms des morceaux" data-ref="names">
+          <option value="">Tous les morceaux</option>
+          <option value="first">Premier morceau seulement</option>
+          <option value="line">Une seule ligne</option>
+        </select>
         <button data-ref="keys">Tonalités</button>
         <button data-ref="capos">Capos</button>
       </span>
@@ -227,9 +232,9 @@
   <div class="setlists-page-line">
     <div class="setlists-page-number" data-ref="number"></div>
     <div class="setlists-page-text">
-      <b data-ref="title"></b>
+      <b class="setlists-page-names" data-ref="title"></b>
       <span data-ref="instruments"></span>
-      <div class="setlists-page-parts" data-ref="parts"></div>
+      <div class="setlists-page-parts setlists-page-names" data-ref="parts"></div>
     </div>
   </div>
 </template>

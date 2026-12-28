@@ -1,7 +1,7 @@
 /** Feuilles A4 d'une setlist : la page du plein écran, agrandie ou réduite, puis dessinée. */
 import { setCssVariables } from "../../../shared/dom.js";
 import { last } from "../../../shared/lists.js";
-import { createPage } from "../page.js";
+import { createPage, fitPage } from "../page.js";
 import { paint } from "./painter.js";
 import { findLargestScale, paginate } from "./pagination.js";
 
@@ -43,7 +43,11 @@ export function createPaper(setlist) {
       findLargestScale((scale) => layOut(scale).length <= pageCount, SCALES),
     /** Une image par feuille. */
     draw(scale, density) {
-      return layOut(scale).map(({ top, first, last: end }) => {
+      // Des titres déjà coupés pour une autre taille retrouvent leur texte entier.
+      fill();
+      const sheets = layOut(scale);
+      fitPage(bench.firstElementChild);
+      return sheets.map(({ top, first, last: end }) => {
         const elements = blocks.slice(first, end + 1).flat();
         return drawSheet(elements, { bench, top, scale, density });
       });

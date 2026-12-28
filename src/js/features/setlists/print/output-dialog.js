@@ -2,8 +2,8 @@
 import { openDialog } from "../../../shared/dom.js";
 import { bindPrintOptions, printPage } from "../../../shared/print/print.js";
 import { translate } from "../../../bridges/common.js";
-import { canUseCapoInSetlist, loadMusicianFirstNames } from "../../../bridges/setlists.js";
-import { mountShownChoice } from "../page.js";
+import { loadMusicianFirstNames } from "../../../bridges/setlists.js";
+import { mountDisplay } from "../display.js";
 import { sharePdf } from "../share.js";
 import { render } from "../templates.js";
 import { createPaper, PREVIEWED, PRINTED, SHEET } from "./paper.js";
@@ -17,10 +17,13 @@ const STEP = 1.08;
 const MAX_STEPS = 12;
 
 /** De base, tout tient sur une page. */
-export function openOutputDialog(setlist, action) {
+export function openOutputDialog(setlist, action, onClose = () => {}) {
   const { refs } = render("setlist-output");
   const paper = createPaper(setlist);
-  const close = openDialog(refs.dialog, () => paper.remove());
+  const close = openDialog(refs.dialog, () => {
+    paper.remove();
+    onClose();
+  });
   const options = { pages: 1, steps: 0 };
   let scale = 1;
 
@@ -34,9 +37,7 @@ export function openOutputDialog(setlist, action) {
     paper.fill();
     draw();
   };
-  mountShownChoice(refs.keys, "key", refill);
-  if (canUseCapoInSetlist(setlist)) mountShownChoice(refs.capos, "capo", refill);
-  else refs.capos.remove();
+  mountDisplay(refs, setlist, refill);
   refs.smaller.addEventListener("click", () => resize(-1));
   refs.larger.addEventListener("click", () => resize(1));
   refs.close.addEventListener("click", close);

@@ -1,18 +1,22 @@
 /** Setlist en plein écran, pour la lire de loin. */
 import { openDialog } from "../../shared/dom.js";
-import { canUseCapoInSetlist, loadMusicianFirstNames } from "../../bridges/setlists.js";
-import { changeTextSize, createPage, mountShownChoice } from "./page.js";
+import { loadMusicianFirstNames } from "../../bridges/setlists.js";
+import { mountDisplay } from "./display.js";
+import { changeTextSize, createPage, fitPage } from "./page.js";
 import { EXPORT, openOutputDialog, PRINT } from "./print/output-dialog.js";
 import { render } from "./templates.js";
 
 export function openFullScreen(setlist) {
   const { refs } = render("full-screen");
-  const close = openDialog(refs.screen);
-  const draw = () => refs.page.replaceChildren(createPage(setlist));
+  const draw = () => {
+    const page = createPage(setlist);
+    refs.page.replaceChildren(page);
+    fitPage(page);
+  };
+  const close = openDialog(refs.screen, () => window.removeEventListener("resize", draw));
+  window.addEventListener("resize", draw);
+  const showDisplay = mountDisplay(refs, setlist, draw);
   draw();
-  mountShownChoice(refs.keys, "key", draw);
-  if (canUseCapoInSetlist(setlist)) mountShownChoice(refs.capos, "capo", draw);
-  else refs.capos.remove();
   loadMusicianFirstNames(setlist).then((hasChanged) => {
     if (hasChanged && refs.screen.isConnected) draw();
   });
@@ -23,7 +27,13 @@ export function openFullScreen(setlist) {
   };
   refs.smaller.addEventListener("click", () => resize(-1));
   refs.bigger.addEventListener("click", () => resize(1));
-  refs.exportPdf.addEventListener("click", () => openOutputDialog(setlist, EXPORT));
-  refs.print.addEventListener("click", () => openOutputDialog(setlist, PRINT));
+  /** L'affichage peut avoir changé dans la fenêtre d'export. */
+  const output = (action) =>
+    openOutputDialog(setlist, action, () => {
+      showDisplay();
+      draw();
+    });
+  refs.exportPdf.addEventListener("click", () => output(EXPORT));
+  refs.print.addEventListener("click", () => output(PRINT));
   refs.close.addEventListener("click", close);
 }
