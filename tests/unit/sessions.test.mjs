@@ -275,3 +275,18 @@ test("répertoire choisi : ajouter sans doublon, retirer avec ses suites", () =>
     sets: [{ ids: ["8"] }],
   });
 });
+
+test("réactions : une par personne, comptées par smiley", async () => {
+  const { countReactions, replaceReaction } =
+    await import("../../src/js/shared/reactions/counts.js");
+  const reactions = [
+    { user_id: "bob", smiley: "👍" },
+    { user_id: "zoé", smiley: "🎻" },
+  ];
+  const changed = replaceReaction(replaceReaction(reactions, "moi", "🎻"), "moi", "👍");
+  assert.deepEqual(countReactions(changed, "moi"), [
+    { smiley: "👍", count: 2, isMine: true },
+    { smiley: "🎻", count: 1, isMine: false },
+  ]);
+  assert.deepEqual(replaceReaction(changed, "moi", null), reactions);
+});

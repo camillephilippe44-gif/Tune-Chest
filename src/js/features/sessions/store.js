@@ -6,6 +6,9 @@ const MEMBERS = "/rest/v1/session_members";
 const ADMINS = "/rest/v1/session_admins";
 const ANSWERS = "/rest/v1/session_rsvp";
 const POSTS = "/rest/v1/session_posts";
+const REACTIONS = "/rest/v1/session_reactions";
+/** Réponse du serveur quand la table des réactions n'est pas installée. */
+const UNKNOWN_RELATION = "PGRST200";
 const REPERTOIRES = "/rest/v1/session_rep";
 const CATALOGUES = "/rest/v1/public_catalogs";
 const MUSICIANS = "/rest/v1/members";
@@ -69,10 +72,17 @@ const replace = (path, body) =>
   write(path, "POST", body, "resolution=merge-duplicates,return=minimal");
 
 // Discussion et annonces
-export function fetchPosts(sessionId) {
+/** `reactions` : `[{ user_id, smiley }]`, absent si le serveur ne les garde pas encore. */
+export async function fetchPosts(sessionId) {
   const columns = "id,user_id,pseudo,body,announce,until,created_at";
-  const order = "order=created_at.asc&limit=200";
-  return read(`${POSTS}?select=${columns}&session_id=eq.${sessionId}&${order}`);
+  const reactions = "reactions:session_reactions(user_id,smiley)";
+  const filter = `session_id=eq.${sessionId}&order=created_at.asc&limit=200`;
+  try {
+    return await read(`${POSTS}?select=${columns},${reactions}&${filter}`);
+  } catch (error) {
+    if (error.code !== UNKNOWN_RELATION) throw error;
+    return read(`${POSTS}?select=${columns}&${filter}`);
+  }
 }
 export function fetchAnnouncements() {
   const columns = "session_id,body,until,created_at,announce";
@@ -83,6 +93,15 @@ export function fetchAnnouncements() {
 export const sendPost = (sessionId, { body, isAnnouncement, until }) =>
   write(POSTS, "POST", { session_id: sessionId, body, announce: isAnnouncement, until });
 export const deletePost = (id) => write(`${POSTS}?id=eq.${id}`, "DELETE");
+
+export const saveMyReaction = (postId, smiley) =>
+  replace(`${REACTIONS}?on_conflict=post_id,user_id`, {
+    post_id: postId,
+    user_id: getMyId(),
+    smiley,
+  });
+export const removeMyReaction = (postId) =>
+  write(`${REACTIONS}?post_id=eq.${postId}&user_id=eq.${getMyId()}`, "DELETE");
 
 // Répertoires
 /** Répertoire choisi : `{ tunes, sets, updatedBy, updatedAt }`. */

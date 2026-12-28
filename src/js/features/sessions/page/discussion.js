@@ -11,6 +11,7 @@ import { findNextDate, isActiveAnnouncement, toDayCode } from "../schedule.js";
 import { agenda } from "../state.js";
 import { deletePost, fetchPosts, sendPost } from "../store.js";
 import { createNote, render } from "../templates.js";
+import { fillPostReactions } from "./post-reactions.js";
 
 /** `announcements` : zone en haut de la page ; `discussion` : zone en bas. */
 export async function showDiscussion(session, { announcements, discussion }) {
@@ -48,6 +49,7 @@ function createAnnouncement(post, session, refresh) {
     refs.until.textContent = ` · jusqu’au ${lastDay}`;
   }
   fillDeleteButton(refs.delete, post, session, refresh);
+  fillPostReactions(refs, post);
   return card;
 }
 
@@ -62,6 +64,7 @@ function createMessage(post, session, refresh) {
   refs.date.textContent = formatMoment(post.created_at);
   if (!post.announce) refs.oldAnnouncement.remove();
   fillDeleteButton(refs.delete, post, session, refresh);
+  fillPostReactions(refs, post);
   return bubble;
 }
 

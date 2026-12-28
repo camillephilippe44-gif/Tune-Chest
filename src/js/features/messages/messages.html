@@ -91,9 +91,6 @@
   </div>
 </template>
 
-<!-- Smileys proposés sous un message reçu -->
-<template id="reactions"><div class="messages-reactions notr" data-ref="choices"></div></template>
-
 <template id="smiley"><button data-ref="button"></button></template>
 
 <template id="message">
@@ -112,7 +109,7 @@
         ⋯
       </button>
       <button
-        class="messages-menu notr"
+        class="reaction-add notr"
         title="Réagir"
         aria-label="Réagir à ce message"
         data-ref="react"
@@ -120,7 +117,7 @@
         🙂
       </button>
     </div>
-    <button class="messages-reaction notr" aria-label="Réaction" data-ref="reaction"></button>
+    <div class="reactions" data-ref="reactions"></div>
   </div>
 </template>
 

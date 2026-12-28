@@ -1,0 +1,64 @@
+/* Réactions à un message : celles qui sont mises, le bouton 🙂 et les smileys proposés */
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+  white-space: normal;
+}
+
+.reactions:empty {
+  display: none;
+}
+
+.reactions button {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 32px;
+  padding: 2px 9px;
+  border: 1px solid var(--bd);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1.3;
+  opacity: 1;
+}
+
+.reactions button[aria-pressed="true"] {
+  border-color: var(--ac);
+}
+
+/* Petit à l'œil, mais facile à toucher */
+button.reaction-add {
+  margin: -8px -9px -8px 0;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1;
+  white-space: normal;
+}
+
+.reaction-choices {
+  display: flex;
+  gap: 2px;
+  margin: 4px -4px 0;
+  white-space: normal;
+}
+
+.reaction-choices button {
+  min-width: 40px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 24px;
+}
+
+.reaction-choices button[aria-pressed="true"] {
+  background: var(--bd);
+}

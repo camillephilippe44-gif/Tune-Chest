@@ -1146,7 +1146,6 @@ export const EN2={
 "Smileys":"Emojis",
 "Réagir":"React",
 "Réagir à ce message":"React to this message",
-"Réaction":"Reaction",
 "La corbeille n’a pas pu garder cet élément : touche « Annuler » si tu veux le remettre.":"The bin could not keep this item: tap “Undo” if you want it back.",
 "🎙 Écrire une partition à partir d’un enregistrement":"🎙 Write a score from a recording",
 "✍ Écrire une partition à partir d’un enregistrement":"✍ Write a score from a recording",
