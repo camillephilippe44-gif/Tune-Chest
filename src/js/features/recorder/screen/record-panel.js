@@ -1,4 +1,5 @@
 /** Haut de l'onglet : bouton rouge, décompte, durée et niveau pendant l'enregistrement. */
+import { toMeterPercent } from "../../../shared/audio/sound-meter.js";
 import { updateCssVariables } from "../../../shared/dom.js";
 import { describeMicrophoneError, getMicrophoneLevel } from "../../../bridges/audio.js";
 import { confirmAction, notify, toast, translate } from "../../../bridges/common.js";
@@ -27,7 +28,6 @@ import { scanRecording } from "../recognition/scan.js";
 import { requestRecording } from "./open-cards.js";
 import { render } from "./templates.js";
 
-const LEVEL_SCALE = 6;
 /** Un essai plus long n'est pas jeté sans confirmation. */
 const PRECIOUS_SECONDS = 20;
 const SHORTEST_SESSION_SECONDS = 25;
@@ -122,8 +122,8 @@ function createRecordingView(redraw) {
   const update = () => {
     refs.cut.hidden = !isMicrophoneCut();
     refs.time.textContent = formatDuration(getElapsedSeconds());
-    const level = Math.min(1, getMicrophoneLevel() * LEVEL_SCALE);
-    updateCssVariables(refs.level, { "--level": `${level * 100}%` });
+    const percent = toMeterPercent(getMicrophoneLevel());
+    updateCssVariables(refs.level, { "--level": `${percent}%` });
   };
   const step = () => {
     if (!refs.time.isConnected || !isRecording()) return;

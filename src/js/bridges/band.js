@@ -12,7 +12,8 @@ export const editNewSong = (song) => app.openSongInfo(song, { isNew: true });
 
 // Grille libre d'un set (js/features/free-sheet/)
 export const openFreeSheet = (setId, isEditing) => app.openFreeSheet(setId, { isEditing });
-export const createSheetPreview = (sheet) => app.createFreeSheet(sheet);
+/** `shift` : écart dû à mon capo (js/bridges/sheet.js). */
+export const createSheetPreview = (sheet, shift) => app.createFreeSheet(sheet, shift);
 export const createSetAttachments = (set) => app.recorder.createAttachments(`z:${set.id}`);
 
 // Morceaux du groupe

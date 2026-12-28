@@ -5,7 +5,7 @@
  * `{ elementId, barIndex, part }`. `state.lastPart` : place du dernier accord écrit.
  */
 import { saveData } from "../../bridges/common.js";
-import { getCapoShift, isKnownKey } from "../../bridges/sheet.js";
+import { getCapoShift, getSetCapoShift, isKnownKey } from "../../bridges/sheet.js";
 import { transposeChord } from "../../shared/music/chord-names.js";
 import { getBeatIndex, isPlayedChord } from "./bars.js";
 import { listBars, removeEmptyBlocks } from "./elements.js";
@@ -67,7 +67,8 @@ export function createEditor(subjectId, isEditing, { onChange, onRecord }) {
 
   /** `{ semitones, spelling }` : écart entre les accords entendus et ceux à jouer. */
   function getShift() {
-    return getCapoShift(findSubject(subjectId)?.song);
+    const { song, capo, keys } = findSubject(subjectId) || {};
+    return capo ? getSetCapoShift(capo, keys[0]) : getCapoShift(song);
   }
   function transpose(chord, direction) {
     const { semitones, spelling } = getShift();

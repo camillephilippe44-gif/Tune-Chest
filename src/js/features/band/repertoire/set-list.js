@@ -1,5 +1,8 @@
 /** Liste des sets du groupe. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
+import { getMyCapo } from "../../../services/my-sets.js";
+import { createInstrumentBadges } from "../../../shared/instruments/badges.js";
+import { followInstruments } from "../../../shared/instruments/instruments.js";
 import { saveData, scrollToTop } from "../../../bridges/common.js";
 import { openFreeSheet } from "../../../bridges/band.js";
 import { categoryLabel, rhythmColor } from "../../../bridges/setlists.js";
@@ -52,9 +55,17 @@ export function createSetList(band, refresh) {
     parts.name.textContent = getSetName(band, set);
     setTextOrRemove(parts.titles, set.name && titles !== set.name && titles);
     setTextOrRemove(parts.rhythm, rhythm !== UNKNOWN && categoryLabel(rhythm));
-    parts.details.append(
-      [describeSetKeys(band, set), formatDuration(set.du), set.ins].filter(Boolean).join(" · "),
-    );
+    const capo = getMyCapo(set.id);
+    const instruments = followInstruments([set.ins])[0];
+    const details = [
+      capo && `Capo ${capo}`,
+      describeSetKeys(band, set, capo),
+      formatDuration(set.du),
+      !instruments && set.ins,
+    ];
+    parts.details.append(details.filter(Boolean).join(" · "));
+    if (instruments) parts.instruments.append(createInstrumentBadges(instruments));
+    else parts.instruments.remove();
     parts.card.addEventListener("click", ({ target }) => {
       if (!target.closest("button")) openSet(set.id);
     });

@@ -1,4 +1,5 @@
 /** Setlist en plein écran, pour la lire de loin. C'est aussi ce que l'appareil imprime. */
+import { createInstrumentBadges } from "../../shared/instruments/badges.js";
 import { openDialog, setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { describeEvent, describeItems } from "../../bridges/setlists.js";
 import { describePresenter, NOTE } from "./items.js";
@@ -30,6 +31,9 @@ function createLine(line) {
   const isNote = line.k === NOTE;
   const { content, refs } = render(isNote ? "page-note" : "page-line");
   if (!isNote) refs.number.textContent = `${line.num}.`;
+  if (!isNote && line.musicians) {
+    refs.instruments.append(createInstrumentBadges(line.musicians));
+  }
   refs.title.textContent = line.title;
   setTextOrRemove(refs.presenter, describePresenter(line));
   return content;

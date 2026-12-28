@@ -61,7 +61,7 @@
     </label>
     <label class="band-instruments">
       <span>Instruments</span>
-      <input placeholder="ex. flûte, guitare DADGAD, bodhrán" data-ref="instruments" />
+      <input placeholder="ex. M / G, ou flûte, guitare DADGAD" data-ref="instruments" />
     </label>
   </div>
 
@@ -107,7 +107,22 @@
   </div>
 
   <div class="card">
-    <b>📝 Notes</b>
+    <b>🔒 Pour moi seul</b>
+    <div class="mut">Les autres membres ne voient ni mon capo ni mes notes.</div>
+    <select class="band-own-capo" aria-label="Mon capo" data-ref="capo">
+      <option value="">Sans capo</option>
+    </select>
+    <textarea
+      class="band-notes"
+      rows="3"
+      placeholder="Mes rappels à moi : accordage, doigtés, départ…"
+      aria-label="Mes notes"
+      data-ref="ownNotes"
+    ></textarea>
+  </div>
+
+  <div class="card">
+    <b>📝 Notes du groupe</b>
     <textarea
       class="band-notes"
       rows="4"
@@ -133,6 +148,7 @@
       <button aria-label="Ajouter une tonalité" title="Ajouter une tonalité" data-ref="addKey">
         ＋
       </button>
+      <span class="band-own-key" translate="no" data-ref="ownKey"></span>
     </div>
   </div>
 </template>

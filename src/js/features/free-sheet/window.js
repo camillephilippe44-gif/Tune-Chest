@@ -161,12 +161,13 @@ export function openFreeSheet(subjectId, { isEditing = false, onClose = () => {}
     if (!state.isEditing) syncSharedDocuments();
   }
 
-  function createBody({ song }) {
+  function createBody({ song, capo }) {
     const { isEditing: isWriting, inkMode, selection } = state;
     const { refs } = render("body");
     const sheet = editor.getSheet();
     const elements = sheet.e;
     if (song && !inkMode && !selection) refs.capo.append(createSongCapo(song, draw));
+    else if (capo) refs.capo.textContent = `Capo ${capo} : les accords sont ceux que tu joues.`;
     else refs.capo.remove();
 
     const isAnnotating = isWriting && inkMode === ANNOTATE;

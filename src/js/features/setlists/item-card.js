@@ -1,4 +1,5 @@
 /** Carte d'un élément de la setlist : titre, déplacement, réglages dépliés. */
+import { createInstrumentBadges } from "../../shared/instruments/badges.js";
 import { confirmAction, saveData } from "../../bridges/common.js";
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { getItemColor } from "../../bridges/setlists.js";
@@ -19,6 +20,8 @@ export function createItemCard({ setlist, item, index, line, refresh }) {
   refs.number.textContent = isNote ? "•" : line.num;
   refs.title.textContent = isNote ? `— ${line.title} —` : line.title;
   setTextOrRemove(refs.tag, line.tag);
+  if (line.musicians) refs.instruments.append(createInstrumentBadges(line.musicians));
+  else refs.instruments.remove();
   setTextOrRemove(refs.subtitle, line.sub);
   setTextOrRemove(refs.presenter, describePresenter(line));
   refs.move.textContent = isMoving ? "✕" : "⇅";

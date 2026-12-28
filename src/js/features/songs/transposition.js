@@ -38,8 +38,12 @@ export function chooseSpelling(keyChord, semitones) {
 }
 
 export function getShift(song) {
-  const semitones = getCapo(song) - getTransposition(song);
-  const spelling = semitones ? chooseSpelling(readKeyChord(song.key), -semitones) : null;
+  return getSetShift(getCapo(song) - getTransposition(song), song.key);
+}
+
+/** Écart pour un capo connu, dans la tonalité `key`. */
+export function getSetShift(semitones, key) {
+  const spelling = semitones ? chooseSpelling(readKeyChord(key), -semitones) : null;
   return { semitones, spelling };
 }
 

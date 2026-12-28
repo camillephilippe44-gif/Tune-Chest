@@ -1,4 +1,6 @@
 /** Tonalités et durées des sets. Calcul pur, testé par tests/unit/band.test.mjs. */
+import { transposeKeyName } from "../../../shared/music/transpose-abc.js";
+
 const SECONDS_IN_MINUTE = 60;
 
 /** « D / Bm » → ["D", "Bm"]. */
@@ -15,6 +17,12 @@ export const joinKeys = (keys) =>
 export const shortenKeys = (keys) =>
   splitKeys(keys)
     .map((key) => key.replace(/ maj$/, "").replace(/ min$/, "m"))
+    .join(" / ");
+
+/** Tonalités jouées avec un capo : « Em / A » au capo 2 → « Dm / G ». */
+export const lowerKeys = (keys, capo) =>
+  splitKeys(shortenKeys(keys))
+    .map((key) => (capo ? transposeKeyName(key, -capo) : key))
     .join(" / ");
 
 /** Durée en secondes → « 4:05 ». */

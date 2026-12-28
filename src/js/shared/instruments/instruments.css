@@ -1,0 +1,29 @@
+/* Pastilles des instruments */
+.instrument-badges {
+  display: inline-flex;
+  gap: 4px;
+  margin: 0 6px;
+  vertical-align: middle;
+}
+.instrument-badge {
+  box-sizing: border-box;
+  min-width: 24px;
+  padding: 1px 6px;
+  border: 1.5px solid currentcolor;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: center;
+}
+.instrument-badge.is-change {
+  border-color: #2f6fd1;
+  background: #2f6fd1;
+  color: #fff;
+}
+.instrument-badge.is-change::before {
+  content: "⇄ ";
+}
+.instrument-changes {
+  margin: 6px 2px;
+}

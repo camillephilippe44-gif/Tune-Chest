@@ -12,6 +12,8 @@ export { formatTypedChord };
 export const findSong = (id) => app.findSong(id);
 export const hasCellGrid = (song) => app.hasCellGrid(song);
 export const convertCellGrid = (grid) => app.convertCellGrid(grid);
+/** Même chose pour un set du groupe : `capo` et tonalité du premier morceau. */
+export const getSetCapoShift = (capo, key) => app.getSetShift(capo, key);
 /** Écart entre les accords entendus et les positions jouées avec le capo : `{ semitones, spelling }`. */
 export const getCapoShift = (song) => (song ? app.getSongShift(song) : { semitones: 0 });
 export const createSongCapo = (song, onChange) => app.createCapoControls(song, onChange);

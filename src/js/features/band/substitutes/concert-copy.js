@@ -8,6 +8,7 @@
  * Elle ne contient ni les comptes, ni les contacts, ni les réponses, ni les propositions. Elle ne
  * dépend que du groupe : tous les titulaires fabriquent exactement la même.
  */
+import { describeWho } from "../../../shared/set-presenter.js";
 import { copyData } from "../../../shared/lists.js";
 import { describeSetItems, getSetRhythm, hasSheet, listSetTitles } from "../repertoire/sets.js";
 
@@ -40,7 +41,7 @@ export function buildConcertCopy(band, { event }, packSong) {
       it: items.map((item, index) => ({
         id: item.uid || String(index),
         k: item.k,
-        who: item.who || undefined,
+        who: describeWho(item) || undefined,
         txt: item.txt || undefined,
         ...describeItem(band, item, packSong),
       })),
@@ -100,7 +101,7 @@ function describeSet(band, item) {
       key: key || undefined,
       rhythm: isKnown(tuneRhythm) ? tuneRhythm : undefined,
     })),
-    ins: set.ins || undefined,
+    ins: item.ins || set.ins || undefined,
     nt: set.nt || undefined,
     g: hasSheet(set) ? set.g : undefined,
     l: set.au?.length ? set.au.map(({ u, n }) => ({ u, n })) : undefined,

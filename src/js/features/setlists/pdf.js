@@ -1,4 +1,5 @@
 /** Setlist en PDF. Mise en page seulement ; l'écriture du fichier est dans pdf-writer.js. */
+import { writeInstruments } from "../../shared/instruments/instruments.js";
 import { describePresenter, NOTE } from "./items.js";
 import { PdfPages } from "./pdf-writer.js";
 
@@ -27,7 +28,8 @@ export function createSetlistPdf({ name, event, lines }) {
       pages.writeParagraph(line.title, ITEM, { indent: TEXT_INDENT });
     } else {
       const label = { text: `${line.num}.`, font: NUMBER, gap: NUMBER_GAP };
-      pages.writeParagraph(line.title, ITEM, { indent: TEXT_INDENT, label });
+      const instruments = line.musicians ? `   [${writeInstruments(line.musicians)}]` : "";
+      pages.writeParagraph(line.title + instruments, ITEM, { indent: TEXT_INDENT, label });
     }
     const presenter = describePresenter(line);
     if (presenter) pages.writeParagraph(presenter, PRESENTER, { indent: TEXT_INDENT });

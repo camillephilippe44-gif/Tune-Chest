@@ -3,7 +3,10 @@
  * Suite (s), morceau (m), chanson (c), set du groupe (z) ou titre de partie (t).
  * Les champs nm et nsub remplacent le titre et le détail affichés.
  */
+import { followInstruments, writeInstruments } from "../../shared/instruments/instruments.js";
+import { describeWho } from "../../shared/set-presenter.js";
 import { SONG_COLOR } from "../../shared/song-color.js";
+import { getMyCapo } from "../../services/my-sets.js";
 import { findTune, getSets, guessSetCategory } from "../../bridges/common.js";
 import { categoryLabel, rhythmColor } from "../../bridges/setlists.js";
 import { findBandSet, findSharedSet } from "../../bridges/songs.js";
@@ -18,7 +21,7 @@ export const HEADING = "t";
 export const DELETED_SET = "(suite supprimée)";
 const UNKNOWN_RHYTHM = "?";
 const COLORS = { neutral: "#8e8e93", unknownTune: "#6b7cff" };
-const PACKED_FIELDS = ["who", "txt", "nm", "nsub", "title", "sub", "ty", "r"];
+const PACKED_FIELDS = ["who", "en", "ins", "txt", "nm", "nsub", "title", "sub", "ty", "r"];
 
 export function ensureUid(set) {
   if (!set.uid) {
@@ -67,11 +70,25 @@ const formatDate = (date) => new Date(`${date}T12:00:00`).toLocaleDateString("fr
 export const describeEvent = ({ date, lieu, info }) =>
   [date && formatDate(date), lieu, info].filter(Boolean).join(" · ");
 
-/** Lignes à afficher : `{ k, num, title, sub, tag, who, txt }`. */
+/** Instruments notés dans la setlist, sinon ceux du set du groupe. */
+const getInstruments = (item) =>
+  item.ins || (item.k === BAND_SET && findBandSet(item.z)?.instruments) || "";
+
+/**
+ * Lignes à afficher : `{ k, num, title, sub, tag, who, txt, musicians, capo }`. `musicians` :
+ * instruments de chacun (shared/instruments/) ; `capo` : le mien, pour moi seul.
+ */
 export function describeItems({ items }) {
+  const followed = followInstruments(items.map(getInstruments));
   let number = 0;
-  return items.map((item) => {
-    const line = { k: item.k, who: item.who || "", txt: item.txt || "" };
+  return items.map((item, index) => {
+    const line = {
+      k: item.k,
+      who: describeWho(item),
+      txt: item.txt || "",
+      musicians: followed[index],
+      capo: item.k === BAND_SET ? getMyCapo(item.z) : 0,
+    };
     if (item.k === HEADING) return { ...line, title: item.title || "" };
     number += 1;
     return { ...line, num: number, ...describeItem(item) };
@@ -131,7 +148,7 @@ export function writeAsText(setlist) {
   return `${title}\n\n${describeItems(setlist).map(writeLine).join("\n")}`;
 }
 
-function writeLine({ k: kind, num, title, sub, tag, who, txt }) {
+function writeLine({ k: kind, num, title, sub, tag, who, txt, musicians }) {
   const singer = who ? `🎙 ${who} ` : "";
   if (kind === HEADING) {
     return `— ${title} —${who || txt ? `\n    ${singer}${txt}` : ""}`;
@@ -142,7 +159,8 @@ function writeLine({ k: kind, num, title, sub, tag, who, txt }) {
   const detail = sub ? `${isSong ? " — " : " : "}${sub}` : "";
   const separator = who && txt ? "— " : "";
   const remark = who || txt ? `\n    ${singer}${separator}${txt}` : "";
-  return `${num}. ${icon}${title}${category}${detail}${remark}`;
+  const instruments = musicians ? ` [${writeInstruments(musicians)}]` : "";
+  return `${num}. ${icon}${title}${category}${detail}${instruments}${remark}`;
 }
 
 /** Setlist prête à envoyer, avec le contenu des chansons. */
@@ -157,7 +175,12 @@ export const packSetlist = ({ name, date, lieu, info, items }) => ({
 /** Hors du groupe, son set n'est plus qu'un titre. */
 function packBandSet(item) {
   const { title, sub } = describeItem(item);
-  return { k: SONG, ty: TUNE_TYPE, title, sub, ...pick(item, ["who", "txt"]) };
+  const instruments = getInstruments(item);
+  return {
+    ...{ k: SONG, ty: TUNE_TYPE, title, sub },
+    ...pick(item, ["who", "en", "txt"]),
+    ...(instruments && { ins: instruments }),
+  };
 }
 
 const pick = (item, names) =>

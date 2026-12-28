@@ -2,7 +2,7 @@
 import { app } from "./registry.js";
 
 // Contenu d'une setlist
-/** Lignes à afficher : `{ k, num, title, sub, tag, who, txt }`. */
+/** Lignes à afficher : `{ k, num, title, sub, tag, who, txt, musicians, capo }`. */
 export const describeItems = (setlist) => app.describeSetlistItems(setlist);
 /** Date, lieu et informations, sur une ligne. */
 export const describeEvent = (setlist) => app.describeSetlistEvent(setlist);

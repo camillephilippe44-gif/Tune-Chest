@@ -91,6 +91,8 @@ La version est écrite **à un seul endroit** : `src/js/version.js`.
 ## État et données
 
 - **Catalogue** (`services/catalogue.js`) : un seul objet par profil (`tunes`, `sets`, `songs`, `setlists`, `bands`, `studs`…), modifié sur place puis enregistré par `saveCatalogue()`. Les écrans qui doivent réagir s'inscrivent avec `onCatalogueSaved`. Une alerte s'affiche si l'appareil est plein (`features/save-alert/`).
+- **Pour moi seul** (`services/my-sets.js`) : capo et notes d'un musicien sur un set du groupe, dans son catalogue (`mySets`), jamais dans le groupe. Les tonalités et accords enregistrés restent ceux qu'on entend ; seul l'affichage suit le capo.
+- **Instruments d'une setlist** (`shared/instruments/`) : lettres écrites dans `ins` (« M / G »), changements calculés à l'affichage.
 - **Réglages** : clés `tc_*` et `sessioncat_*` de `localStorage`. Chacune est déclarée, avec son rôle, dans `core/storage.js` (`TC_KEYS`) ; un test échoue sinon. Leurs noms, comme les champs courts du catalogue, restent tels quels : ils sont sur les appareils et sur le serveur.
 - **Enregistrements** : IndexedDB, dans `features/recorder/storage/`.
 - **Synchro** (`features/device-sync/`) : fusion à trois (`shared/merge.js`), écriture par `tc_sync_push` avec un numéro de révision. Sauvegarde complète 2 min après un changement, 10 gardées par compte.

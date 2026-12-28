@@ -12,9 +12,26 @@ export function createItemDetails(item, refresh) {
   const { content, refs } = render("details");
   bindField(refs.presenter, item, "who");
   bindField(refs.reminder, item, "txt");
+  mountChaining(refs.chained, item, refresh);
+  if (item.k === NOTE) refs.instruments.closest("label").remove();
+  else {
+    bindField(refs.instruments, item, "ins");
+    refs.instruments.addEventListener("change", refresh);
+  }
   if (NAMED_KINDS.includes(item.k)) refs.specific.append(createNaming(item));
   else refs.specific.append(...createTitleFields(item, refresh));
   return content;
+}
+
+/** Enchaîné : pas de pause pour parler. */
+function mountChaining(checkbox, item, refresh) {
+  checkbox.checked = Boolean(item.en);
+  checkbox.addEventListener("change", () => {
+    if (checkbox.checked) item.en = 1;
+    else delete item.en;
+    saveData();
+    refresh();
+  });
 }
 
 /** Enregistre un champ à chaque lettre ; `song` reçoit la même valeur s'il est donné. */

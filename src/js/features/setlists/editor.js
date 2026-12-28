@@ -1,5 +1,6 @@
 /** Setlist ouverte : nom, date, lieu, éléments dans l'ordre, actions. */
 import { addSong, describeError, getSetlists, notify, saveData } from "../../bridges/common.js";
+import { createChangeCount } from "../../shared/instruments/badges.js";
 import {
   countItems,
   describeItems,
@@ -110,7 +111,11 @@ export function createItems(setlist, refresh) {
     ...createPlaceButton(setlist, index, refresh),
     createItemCard({ setlist, item, index, line: lines[index], refresh }),
   ]);
-  return [...cards, ...createPlaceButton(setlist, setlist.items.length, refresh)];
+  return [
+    ...createChangeCount(lines),
+    ...cards,
+    ...createPlaceButton(setlist, setlist.items.length, refresh),
+  ];
 }
 
 function createPlaceButton(setlist, before, refresh) {

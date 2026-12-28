@@ -71,6 +71,7 @@
         <b data-ref="title"></b>
         &#32;
         <span class="tag setlists-item-tag" data-ref="tag"></span>
+        <span data-ref="instruments"></span>
         <div class="mut setlists-item-subtitle" data-ref="subtitle"></div>
         <div class="setlists-small setlists-presenter" data-ref="presenter"></div>
       </div>
@@ -89,9 +90,22 @@
 <template id="details">
   <div class="setlists-details">
     <div data-ref="specific"></div>
+    <label class="setlists-context">
+      <input type="checkbox" data-ref="chained" />
+      Enchaîner
+    </label>
     <label class="mut">
       Qui présente
       <input placeholder="Prénom" data-ref="presenter" />
+    </label>
+    <label class="mut">
+      Instruments
+      <input
+        placeholder="ex. M / G (vide = ceux du set)"
+        autocapitalize="characters"
+        autocomplete="off"
+        data-ref="instruments"
+      />
     </label>
     <label class="mut">
       Pense-bête
@@ -210,6 +224,7 @@
     <div class="setlists-page-number" data-ref="number"></div>
     <div class="setlists-page-text">
       <b data-ref="title"></b>
+      <span data-ref="instruments"></span>
       <div class="setlists-page-presenter" data-ref="presenter"></div>
     </div>
   </div>

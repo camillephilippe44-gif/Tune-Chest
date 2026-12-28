@@ -7,6 +7,7 @@
 @import "./tune-list.css";
 @import "../js/shared/full-viewer.css";
 @import "../js/shared/toast/toast.css";
+@import "../js/shared/instruments/instruments.css";
 @import "../js/shared/score-view/score-view.css";
 @import "../js/shared/score-view/part-braces.css";
 @import "../js/shared/shared.css";

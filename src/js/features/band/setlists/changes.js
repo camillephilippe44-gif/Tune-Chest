@@ -1,4 +1,5 @@
 /** Montre ce qui change entre deux versions d'une setlist. */
+import { describeWho } from "../../../shared/set-presenter.js";
 import { setTextOrRemove } from "../../../shared/dom.js";
 import { formatLongDay } from "../../../bridges/common.js";
 import { describeItems } from "../../../bridges/setlists.js";
@@ -33,9 +34,12 @@ function describeChanges(before, after) {
     status,
     number: status === REMOVED ? null : numbers.get(item),
     title: describeItems({ items: [item] })[0].title,
-    reminder: status === SAME ? "" : [item.who, item.txt].filter(Boolean).join(" / "),
+    reminder: status === SAME ? "" : describeReminder(item),
   }));
 }
+
+const describeReminder = (item) =>
+  [describeWho(item), item.txt, item.ins].filter(Boolean).join(" / ");
 
 function createLine({ status, number, title, reminder }) {
   const { content, refs } = render("change-line");

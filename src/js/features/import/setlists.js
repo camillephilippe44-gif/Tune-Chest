@@ -9,7 +9,7 @@ import {
   normalizeTitle,
 } from "../../bridges/common.js";
 
-const COPIED_FIELDS = ["who", "txt", "nm", "nsub", "title", "sub", "ty", "r"];
+const COPIED_FIELDS = ["who", "en", "ins", "txt", "nm", "nsub", "title", "sub", "ty", "r"];
 const DEFAULT_NAME = "Setlist";
 
 const clone = (value) => JSON.parse(JSON.stringify(value));

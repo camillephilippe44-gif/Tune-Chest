@@ -1,4 +1,7 @@
 /** Pages du Live : sommaire, une page par chanson, morceau ou suite. */
+import { getMyCapo, getMySet } from "../../../services/my-sets.js";
+import { createInstrumentBadges } from "../../../shared/instruments/badges.js";
+import { transposeKeyName } from "../../../shared/music/transpose-abc.js";
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { displayTitle, findTune, translate } from "../../../bridges/common.js";
 import { createCellGrid, createFreeSheet, findBandSet } from "../../../bridges/songs.js";
@@ -17,7 +20,7 @@ import {
 } from "../setlist-items.js";
 import { createSongGrid, hasGrid } from "../song-grid.js";
 import { render } from "../templates.js";
-import { getShift } from "../transposition.js";
+import { getSetShift, getShift } from "../transposition.js";
 import { areChordsHidden } from "../view-settings.js";
 import { liveSettings } from "./live-settings.js";
 
@@ -88,9 +91,15 @@ function createSummaryLine(item, line, page, goToPage) {
   refs.title.textContent = getTitle(line);
   setTextOrRemove(refs.tag, line.tag);
   setTextOrRemove(refs.detail, item.k !== SET && line.sub);
+  fillInstruments(refs.instruments, line);
   fillRemark(refs.remark, line);
   refs.line.addEventListener("click", () => goToPage(page));
   return content;
+}
+
+function fillInstruments(holder, { musicians }) {
+  if (musicians) holder.append(createInstrumentBadges(musicians));
+  else holder.remove();
 }
 
 /** Qui chante ou joue, et la remarque. */
@@ -112,6 +121,7 @@ function createTitle(item, line, count) {
   refs.title.textContent = getTitle(line);
   setTextOrRemove(refs.tag, line.tag);
   setTextOrRemove(refs.artist, item.k === SONG && line.sub);
+  fillInstruments(refs.instruments, line);
   fillRemark(refs.remark, line);
   return content;
 }
@@ -154,22 +164,25 @@ function createTunesContent(setlist, item) {
   const ids = item.k === SET ? findItemSet(item)?.ids || [] : [item.tid];
   const sharedTunes = (setlist.sh && setlist.pool?.t) || {};
   const tunes = ids.map((id) => sharedTunes[String(id)] || findTune(id)).filter(Boolean);
-  return tunes.length ? tunes.map(createTune) : [createMessage("Rien à afficher.")];
+  return tunes.length ? tunes.map((tune) => createTune(tune)) : [createMessage("Rien à afficher.")];
 }
 
 /** Set du groupe : sa note, puis sa grille libre ou celles de ses morceaux. */
 function createBandSetContent({ z: id }) {
   const set = findBandSet(id);
   if (!set) return [createMessage("Rien à afficher.")];
-  const content = set.note ? [createOwnText(set.note)] : [];
+  const { nt: ownNote } = getMySet(id);
+  const capo = getMyCapo(id);
+  const shift = getSetShift(capo, set.tunes[0]?.key);
+  const content = [capo && `Capo ${capo}`, set.note, ownNote].filter(Boolean).map(createOwnText);
   if (set.sheet) {
     const holder = document.createElement("div");
     holder.className = "live-grid zgv";
     setCssVariables(holder, { "font-size": `${getGridSize()}px` });
-    holder.append(createFreeSheet(set.sheet, NO_SHIFT));
+    holder.append(createFreeSheet(set.sheet, shift));
     return [...content, holder];
   }
-  if (set.tunes.length) return [...content, ...set.tunes.map(createTune)];
+  if (set.tunes.length) return [...content, ...set.tunes.map((tune) => createTune(tune, shift))];
   return [...content, createMessage("Rien à afficher.")];
 }
 
@@ -181,14 +194,15 @@ function createOwnText(text) {
   return content;
 }
 
-function createTune(tune) {
+/** `shift` : écart avec les accords entendus, si on joue avec un capo. */
+function createTune(tune, shift = NO_SHIFT) {
   const { content, refs } = render("live-tune");
   const { grid } = tune;
   const isWithGrid = Boolean(grid?.m?.length);
   refs.title.textContent = displayTitle(tune.title);
-  const capo = isWithGrid && grid.capo ? ` · capo ${grid.capo}` : "";
-  refs.details.textContent = (tune.key || "") + capo;
-  if (isWithGrid) refs.grid.replaceWith(createCellGrid(grid, getGridSize(), NO_SHIFT));
+  const capo = isWithGrid && grid.capo && !shift.semitones ? ` · capo ${grid.capo}` : "";
+  refs.details.textContent = transposeKeyName(tune.key || "", -shift.semitones) + capo;
+  if (isWithGrid) refs.grid.replaceWith(createCellGrid(grid, getGridSize(), shift));
   else {
     refs.grid.className = "live-no-grid";
     refs.grid.textContent = "Pas de grille pour ce morceau.";

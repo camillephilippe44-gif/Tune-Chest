@@ -12,7 +12,7 @@ export { isSignedIn as isSignedInToShare } from "./common.js";
 export const listBandsWithSongs = () => app.listBands();
 export const findSharedSong = (id) => app.sharedDocuments.findSong(id) || undefined;
 export const findSharedSet = (uid) => app.sharedDocuments.findSet(uid) || undefined;
-/** Set d'un groupe : `{ name, titles, rhythm, tunes, sheet, note }`. */
+/** Set d'un groupe : `{ name, titles, rhythm, tunes, sheet, note, instruments }`. */
 export const findBandSet = (id) => app.findBandSet(id) || undefined;
 /** Met la chanson dans la corbeille du groupe. */
 export const moveToBandTrash = (band, song) => app.moveToBandTrash(band, "c", song);

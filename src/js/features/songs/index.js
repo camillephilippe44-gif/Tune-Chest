@@ -23,7 +23,7 @@ import { convertCellGrid, hasCellGrid } from "./song-grid.js";
 import { saveSongScore } from "./score/song-score.js";
 import { openSongInfo } from "./song-info.js";
 import { openSongPicker } from "./song-picker.js";
-import { getShift } from "./transposition.js";
+import { getSetShift, getShift } from "./transposition.js";
 import { openSongView } from "./view/song-view.js";
 
 provide({
@@ -46,6 +46,7 @@ provide({
   // Grille d'une chanson (js/features/free-sheet/)
   createCapoControls,
   getSongShift: getShift,
+  getSetShift,
   hasCellGrid,
   convertCellGrid,
 

@@ -592,6 +592,17 @@ export const EN2={
 "Nom du set":"Set name",
 "Ton.":"Key",
 "Instruments":"Instruments",
+"Aucun changement d’instrument":"No instrument change",
+"⇄ 1 changement d’instrument":"⇄ 1 instrument change",
+"Enchaîner":"Straight on",
+"Les autres membres ne voient ni mon capo ni mes notes.":"Other members can’t see my capo or my notes.",
+"Mes rappels à moi : accordage, doigtés, départ…":"My own reminders: tuning, fingering, start…",
+"ex. M / G (vide = ceux du set)":"e.g. M / G (empty = the set’s own)",
+"ex. M / G, ou flûte, guitare DADGAD":"e.g. M / G, or flute, DADGAD guitar",
+"🔒 Pour moi seul":"🔒 Just for me",
+"Mon capo":"My capo",
+"Mes notes":"My notes",
+"📝 Notes du groupe":"📝 Band notes",
 "Grille du set":"The set’s grid",
 "Afficher la grille en grand":"Show the grid full screen",
 "📝 Notes":"📝 Notes",
@@ -5082,5 +5093,8 @@ export const EN2={
 ["^Revenir à la sauvegarde du (.+) \\((\\d+) morceaux, (\\d+) suites\\) \\? Le catalogue actuel sera remplacé\\.$","Go back to the backup from $1 ($2 tunes, $3 sets)? The current catalogue will be replaced."],
 ["^(.*) · (\\d+) mes\\. · grille (\\d+)$","$1 · $2 bars · grid $3"],
 ["^· grille (\\d+)$","· grid $1"],
-["^Rien n’a été effacé\\. (.+)$","Nothing was deleted. $1"]
+["^Rien n’a été effacé\\. (.+)$","Nothing was deleted. $1"],
+["^⇄ (.+) changements d’instrument$","⇄ $1 instrument changes"],
+["^Capo (.+) : les accords sont ceux que tu joues\\.$","Capo $1: chords are the ones you play."],
+["^Enchaîner \\+ (.+)$","Straight on + $1"]
 ].map(([r,e])=>{try{return[new RegExp(r),e]}catch(x){return null}}).filter(Boolean);

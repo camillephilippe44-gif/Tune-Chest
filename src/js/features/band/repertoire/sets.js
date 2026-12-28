@@ -7,7 +7,7 @@
 import { createRandomId } from "../../../shared/ids.js";
 import { copyTuneForSharing, getMyPseudo } from "../../../bridges/sharing.js";
 import { normalizeTitle, translate } from "../../../bridges/common.js";
-import { joinKeys, shortenKeys } from "./keys.js";
+import { joinKeys, lowerKeys } from "./keys.js";
 
 export const UNKNOWN = "?";
 export const MEDLEY = "medley";
@@ -85,6 +85,7 @@ function describeSet(band, set) {
     tunes,
     sheet: hasSheet(set) ? set.g : null,
     note: set.nt || "",
+    instruments: set.ins || "",
   };
 }
 
@@ -104,10 +105,10 @@ function combineRhythms(rhythms) {
   return distinct[0] || UNKNOWN;
 }
 
-/** Tonalités du set, comme « D → G → Em ». */
-export const describeSetKeys = (band, set) =>
+/** Tonalités du set, comme « D → G → Em » ; avec un capo, celles que je joue. */
+export const describeSetKeys = (band, set, capo = 0) =>
   describeSetItems(band, set)
-    .map(({ key }) => shortenKeys(key))
+    .map(({ key }) => lowerKeys(key, capo))
     .filter((key, index, keys) => key && key !== keys[index - 1])
     .join(" → ");
 

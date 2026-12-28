@@ -1,5 +1,6 @@
 /** Une setlist du groupe : libre pendant la préparation, protégée une fois validée. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
+import { createChangeCount, createInstrumentBadges } from "../../../shared/instruments/badges.js";
 import { formatTimeAgo } from "../../../shared/dates.js";
 import {
   exportSetlistPdf,
@@ -110,8 +111,10 @@ function mountValidated(refs, setlist, refresh) {
     saveData();
     showProposal(proposal.id, refresh);
   });
+  const lines = describeItems(setlist);
   refs.fields.append(
-    ...describeItems(setlist).map((line, i) => createLine(line, setlist.items[i])),
+    ...createChangeCount(lines),
+    ...lines.map((line, index) => createLine(line, setlist.items[index])),
   );
 }
 
@@ -122,6 +125,9 @@ function createLine(line, item) {
   refs.line.classList.toggle("is-note", line.k === NOTE);
   refs.number.textContent = line.num || "•";
   refs.title.textContent = line.title;
+  if (line.musicians) refs.instruments.append(createInstrumentBadges(line.musicians));
+  else refs.instruments.remove();
+  setTextOrRemove(refs.capo, line.capo && `Capo ${line.capo}`);
   setTextOrRemove(refs.details, line.sub);
   setTextOrRemove(refs.reminder, [line.who, line.txt].filter(Boolean).join(" / "));
   return content;

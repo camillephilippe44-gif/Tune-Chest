@@ -1,10 +1,11 @@
 /** À quoi appartient une feuille : un set du groupe (`g`), une chanson ou un morceau (`zg`). */
+import { getMyCapo } from "../../services/my-sets.js";
 import { displayTitle, findTune, getBands, getBandSetName } from "../../bridges/common.js";
 import { getBandSetRhythm, listBandSetKeys } from "../../bridges/band.js";
 import { convertCellGrid, findSong, hasCellGrid } from "../../bridges/sheet.js";
 
 /**
- * `{ title, rhythm, keys, holder, field, song }`, ou `null`.
+ * `{ title, rhythm, keys, holder, field, song, capo }`, ou `null`.
  * À relire à chaque fois : la synchro peut remplacer le set ou la chanson pendant l'écriture.
  */
 export function findSubject(id) {
@@ -26,6 +27,7 @@ const describeBandSet = (band, set) => ({
   keys: listBandSetKeys(band, set),
   holder: set,
   field: "g",
+  capo: getMyCapo(set.id),
 });
 
 /** La feuille ; créée vide si besoin. */

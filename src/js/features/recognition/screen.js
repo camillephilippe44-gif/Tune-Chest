@@ -2,6 +2,7 @@
  * Écrans « Reconnaître » (on joue, l'appli cherche le morceau) et « Écrire une partition » (on joue,
  * l'appli écrit) : le même enregistreur.
  */
+import { toMeterPercent } from "../../shared/audio/sound-meter.js";
 import { addOptions, selectValue, updateCssVariables } from "../../shared/dom.js";
 import { describeMicrophoneError, idleMicrophone } from "../../bridges/audio.js";
 import { listBlankRhythms } from "../../bridges/search.js";
@@ -33,7 +34,6 @@ const KEYS = [
 const PLAY_A_LITTLE =
   "Enregistrement… joue au moins 10 secondes (arrêt auto après 3 s de silence).";
 const PLAY_ALL = "Enregistrement… joue tout le morceau (arrêt auto après 3 s de silence).";
-const LEVEL_SCALE = 6;
 /** Volume en dessous duquel le micro n'a pas entendu la vidéo. */
 const LOWEST_VIDEO_LEVEL = 0.004;
 const VIDEO_NOT_HEARD =
@@ -223,8 +223,7 @@ function showCount(number) {
 }
 
 function showLevel(level, seconds) {
-  const percent = Math.min(1, level * LEVEL_SCALE) * 100;
-  updateCssVariables(refs.level, { "--level": `${percent}%` });
+  updateCssVariables(refs.level, { "--level": `${toMeterPercent(level)}%` });
   refs.time.textContent = `${seconds.toFixed(0)} s`;
 }
 
