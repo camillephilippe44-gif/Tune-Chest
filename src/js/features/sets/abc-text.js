@@ -1,4 +1,6 @@
 /** Découpe d'une partition ABC : en-têtes, début, dernière mesure. Aucun accès à l'écran. */
+import { removeLineMarks } from "../../shared/abc/line-marks.js";
+
 const HAS_NOTE = /[A-Ga-gz]/;
 const FIELD = /^[A-Za-z]:/;
 const FINAL_BAR = /^([\s\S]*?)(\|\]|:\|\]?|\|\||\|)$/;
@@ -12,7 +14,7 @@ const splitLines = (abc) =>
     .replace(/\r/g, "")
     .split("\n");
 const findKeyLine = (lines) => lines.findIndex((line) => line.startsWith("K:"));
-const removeComment = (line) => line.replace(/%.*$/, "");
+const removeComment = (line) => removeLineMarks(line.replace(/%.*$/, ""));
 
 /** Mesures qui contiennent des notes ou des silences. */
 export const listBars = (text) =>

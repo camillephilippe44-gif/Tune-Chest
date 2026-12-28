@@ -10,7 +10,7 @@ import { removeChords } from "../song-text.js";
 const LYRICS_LINES = /^w:.*(?:\n|$)/gm;
 const NOT_MUSIC = /^\s*(?:[A-Za-z]:|%|$)/;
 /** Tout ce qui contient des lettres sans être une note : textes, ornements, petites notes, champs. */
-const NOT_NOTES = /%.*$|"[^"]*"|![^!]*!|\{[^}]*\}|\[[A-Za-z]:[^\]]*\]/g;
+const NOT_NOTES = /%.*$|"[^"]*"|![^!\s|]*!|\{[^}]*\}|\[[A-Za-z]:[^\]]*\]/g;
 const CHORD = /\[[^\]\d][^\]]*\]/g;
 const NOTE = /[A-Ga-g]/g;
 const HOLD = "_";

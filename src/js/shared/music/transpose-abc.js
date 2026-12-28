@@ -49,7 +49,7 @@ const TOKENS = new RegExp(
   [
     /%.*/, // commentaire
     /"[^"]*(?:"|$)/, // accord ou indication
-    /![^!]*(?:!|$)|\+[^+]*\+/, // ornement
+    /![^!\s|]*(?:!|$)|\+[^+]*\+/, // ornement
     /\[[A-Za-z]:[^\]]*(?:\]|$)/, // champ, comme [K:G]
     /(?:\^\^|__|\^|_|=)?[A-Ga-g][',]*/, // note
     /./, // barre, durée, espace…

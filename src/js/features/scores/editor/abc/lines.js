@@ -20,7 +20,8 @@ export const getMusic = (abc) =>
     .split("\n")
     .filter((line) => !isFieldLine(line))
     .join(" ");
-export const hasNotes = (abc) => /[A-Ga-gzx]/.test(getMusic(abc).replace(/"[^"]*"|![^!]*!/g, ""));
+export const hasNotes = (abc) =>
+  /[A-Ga-gzx]/.test(getMusic(abc).replace(/"[^"]*"|![^!\s|]*!/g, ""));
 
 /**
  * L'éditeur dessine lui-même le nom des parties (`part-labels.js`) : les lignes `P:` de la musique
@@ -115,7 +116,7 @@ function joinMusicLines(lines) {
 }
 
 /** Textes, ornements et champs à ignorer ; barres de mesure (1) ; notes. */
-const MUSIC = /"[^"]*"|![^!]*!|\[[A-Za-z]:[^\]]*\]|((?:\||:(?=[:|]))[|:\]]*[\d,]*)|[A-Ga-gzx]/g;
+const MUSIC = /"[^"]*"|![^!\s|]*!|\[[A-Za-z]:[^\]]*\]|((?:\||:(?=[:|]))[|:\]]*[\d,]*)|[A-Ga-gzx]/g;
 
 /**
  * Coupe après chaque groupe de 4 mesures. L'espace qui suit la barre laisse sa place au retour à

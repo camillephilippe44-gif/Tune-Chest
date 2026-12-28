@@ -32,7 +32,7 @@ function readMusic(abc) {
     .map((line) => line.replace(/%.*$/, ""))
     .filter((line) => !/^[A-Za-z]:/.test(line))
     .join(" ")
-    .replace(/"[^"]*"|![^!]*!|\{[^}]*\}|\[[A-Za-z]:[^\]]*\]/g, " ")
+    .replace(/"[^"]*"|![^!\s|]*!|\{[^}]*\}|\[[A-Za-z]:[^\]]*\]/g, " ")
     .replace(/\s+/g, " ");
 }
 

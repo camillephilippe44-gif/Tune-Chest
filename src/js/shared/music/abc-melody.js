@@ -47,7 +47,7 @@ const getMusic = (lines) =>
     .map((line) => line.replace(/%.*$/, ""))
     .join(" ")
     .replace(/"[^"]*"/g, "")
-    .replace(/![^!]*!/g, "")
+    .replace(/![^!\s|]*!/g, "")
     .replace(/\+[^+]*\+/g, "")
     .replace(/\{[^}]*\}/g, "")
     .replace(/\[[A-Za-z]:[^\]]*\]/g, "")

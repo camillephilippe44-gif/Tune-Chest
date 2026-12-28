@@ -1,7 +1,7 @@
 /** Structure d'un morceau d'après sa partition : nombre de mesures, et blocs de 8 joués deux fois. */
 import { BLOCK_SIZE, countBlocks, listBlocks, setRepeats } from "./blocks.js";
 
-const IGNORED = /"[^"]*"|![^!]*!|\{[^}]*\}|\[[A-Za-z]:[^\]]*\]/g;
+const IGNORED = /"[^"]*"|![^!\s|]*!|\{[^}]*\}|\[[A-Za-z]:[^\]]*\]/g;
 /** Fin d'une partie : reprise, double barre ou barre finale ; pas la barre d'une 1re fois. */
 const PART_END = /:\|+(?!\s*\[?[12])|\|\||\|\]/g;
 const REPEAT_START = /^\s*(\|\|?:|::|\|:)/;

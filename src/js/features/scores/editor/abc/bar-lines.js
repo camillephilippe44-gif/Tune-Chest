@@ -6,7 +6,7 @@
 const FIELD_LINE = /^\s*(?:[A-Za-z]:|%)/;
 const PART_LINE = /^\s*P:/;
 /** Textes et ornements posés sur la barre ; changements de tonalité ou de chiffrage. */
-const SIGNS = /"[^"]*"|![^!]*!/g;
+const SIGNS = /"[^"]*"|![^!\s|]*!/g;
 const INLINE_FIELDS = /\[[A-Za-z]:[^\]]*\]/g;
 const ENDING = /\[?(\d[\d,.-]*)/;
 

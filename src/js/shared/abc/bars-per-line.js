@@ -2,18 +2,19 @@
  * Remet la musique à un nombre voulu de mesures par ligne, pour le plein écran et l'impression.
  * Chaque partie commence sur une nouvelle ligne ; la levée et la 2e fin ne comptent pas.
  */
+import { removeLineMarks } from "./line-marks.js";
 import { getHeadEnd } from "./measures.js";
 
 const BEFORE_PART = /^(?=P:)/m;
 const PART_NAME = /^P:.*\n/;
 const TOKEN = new RegExp(
   [
-    '"[^"]*"|![^!]*!|\\+[a-z]+\\+|\\{[^}]*\\}|\\[[A-Za-z]:[^\\]]*\\]',
+    '"[^"]*"|![^!\\s|]*!|\\+[a-z]+\\+|\\{[^}]*\\}|\\[[A-Za-z]:[^\\]]*\\]',
     "(::|:*\\|[|\\]:]*(?:\\s*\\[?\\d[\\d,\\-]*(?![\\/\\d]))?|\\[\\|)",
   ].join("|"),
   "g",
 );
-const TEXTS = /"[^"]*"|![^!]*!/g;
+const TEXTS = /"[^"]*"|![^!\s|]*!/g;
 const INLINE_FIELD = /\[[A-Za-z]:[^\]]*\]/g;
 const REPEAT_BAR = /:\||\|\||\|\]|::|\|:/;
 /** Une première mesure plus courte que cela est une levée. */
@@ -50,9 +51,9 @@ export function arrangeBars(abc, barsPerLine) {
   return head + arranged.join("");
 }
 
-/** Sans commentaire ni barre oblique de fin de ligne. */
+/** Sans commentaire, ni barre oblique ou « ! » de fin de ligne. */
 const cleanLine = (line) =>
-  line
+  removeLineMarks(line)
     .replace(/(^|[^\\])%.*$/, "$1")
     .replace(/\\\s*$/, "")
     .trim();
@@ -123,7 +124,7 @@ const findEnding = (barLine) => Number(/(\d)[\d,-]*$/.exec(barLine.trim())?.[1] 
 /** Durée des notes, en unités de la partition ; un accord compte pour sa première note. */
 function measure(notes) {
   const firstNotes = notes
-    .replace(/"[^"]*"|![^!]*!|\{[^}]*\}/g, "")
+    .replace(/"[^"]*"|![^!\s|]*!|\{[^}]*\}/g, "")
     .replace(/\[([^\]:]*)\]/g, (_, chord) => /[\^_=]*[A-Ga-g][,']*[\d/]*/.exec(chord)?.[0] || "");
   let length = 0;
   for (const match of firstNotes.matchAll(/[A-Ga-gzx][,']*(\d*)(\/*)(\d*)/g)) {

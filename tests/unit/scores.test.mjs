@@ -129,6 +129,18 @@ test("n mesures par ligne : la levée et la 2e fin ne comptent pas", () => {
   assert.equal(setBarsPerLine(`${HEAD}ab|cd|\nw:la la`, 2), null);
 });
 
+test("les « ! » de fin de ligne ne font disparaître aucune mesure", () => {
+  const lines = [
+    "K:Edor",
+    "e3d B2dB|A3B A2GF|",
+    "!e3d !trill!B2dB|gefd Beed:||",
+    "!e3d Bdeg|BdAd BEEE|",
+  ];
+  const arranged = setBarsPerLine(lines.join("\n"), 2);
+  assert.equal(arranged.match(/\|+/g).length, 6);
+  assert.deepEqual(arranged.match(/![^!]*!?/g), ["!trill!"]);
+});
+
 test("contrôle des mesures : levée acceptée, mesure trop courte signalée", () => {
   const { abc, notes, meter } = createScore("A|ABcd efga|ABc|b8|");
   const barNotes = [notes.slice(0, 1), notes.slice(1, 9), notes.slice(9, 12), notes.slice(12)];

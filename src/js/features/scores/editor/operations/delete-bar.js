@@ -5,7 +5,7 @@ import { applyEdits, areInSameBar, findBar, getSelectedIndex, warn } from "../ab
 
 /** Barres écrites entre deux notes ; une barre suivie de `|:` ou de `[1` n'en fait qu'une. */
 const BAR_LINE =
-  /"[^"]*"|![^!]*!|\[[A-Za-z]:[^\]]*\]|((?:::|:*\[?\|+\]?:*)(?:[ \t]*\[?\d[\d,.-]*)?)/g;
+  /"[^"]*"|![^!\s|]*!|\[[A-Za-z]:[^\]]*\]|((?:::|:*\[?\|+\]?:*)(?:[ \t]*\[?\d[\d,.-]*)?)/g;
 const OPENING_ONLY = /^(?:\[?\|+:|\[\|)/;
 
 /** Enlève la mesure de la note choisie. */

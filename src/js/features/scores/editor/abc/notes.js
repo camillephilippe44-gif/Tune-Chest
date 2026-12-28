@@ -6,7 +6,7 @@
 import { readPitch, writePitch } from "../../../../shared/abc/pitches.js";
 
 const TEXT = '"[^"]*"';
-const DECORATION = "![^!]*!|\\+[^+]*\\+|[.~HLMOPSTuv]";
+const DECORATION = "![^!\\s|]*!|\\+[^+]*\\+|[.~HLMOPSTuv]";
 const GRACE_NOTES = "\\{[^}]*\\}";
 const GROUP_START = "\\(\\d(?::\\d*){0,2}|\\(";
 const PREFIX = `((?:${TEXT}|${DECORATION}|${GRACE_NOTES}|${GROUP_START})*)`;

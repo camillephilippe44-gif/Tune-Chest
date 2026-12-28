@@ -12,7 +12,7 @@ const QUOTED = /"[^"]*"/g;
 /** À laisser tel quel (ornement, champ, n-olet, numéro de fin) | note, silence ou accord, durée. */
 const TOKEN = new RegExp(
   [
-    "![^!]*!|\\{[^}]*\\}|\\[[A-Za-z]:[^\\]]*\\]|\\(\\d(?::\\d*){0,2}|[|\\[]\\d[\\d,.-]*",
+    "![^!\\s|]*!|\\{[^}]*\\}|\\[[A-Za-z]:[^\\]]*\\]|\\(\\d(?::\\d*){0,2}|[|\\[]\\d[\\d,.-]*",
     "(\\[[^\\]\\d|:][^\\]]*\\]|[\\^_=]*[A-Ga-gxz][,']*)(\\d*(?:/\\d*)*)",
   ].join("|"),
   "g",
