@@ -1,7 +1,7 @@
 <!-- Onglet Chansons : liste, carte d'une chanson, boutons des accords. notr : texte jamais traduit. -->
 <template id="songs">
   <div class="card">
-    <p class="mut songs-intro">
+    <p class="mut songs-intro" data-ref="intro">
       Les paroles de tes chansons, avec les accords sur les mots, une grille d’accords et les infos
       utiles. Touche ⛶ pour l’afficher tout de suite en plein écran.
     </p>
@@ -14,6 +14,13 @@
       />
       <button class="p songs-new" data-ref="create">＋ Nouvelle</button>
     </div>
+    <div
+      class="song-places"
+      role="group"
+      aria-label="Où est la chanson"
+      data-ref="places"
+      hidden
+    ></div>
   </div>
   <div data-ref="list"></div>
 </template>
@@ -35,18 +42,18 @@
   <p class="mut" data-ref="message"></p>
 </template>
 
-<template id="band-heading">
-  <div class="prl mut band-songs-heading">
-    👥
-    <span>Chansons du groupe</span>
-    &#32;
-    <span translate="no" class="notr" data-ref="name"></span>
-  </div>
+<!-- Où est la chanson : chez soi, dans un groupe -->
+<template id="song-places">
+  <div class="song-places" data-ref="places"></div>
+</template>
+
+<template id="song-place">
+  <button data-ref="button"></button>
 </template>
 
 <!-- La même carte partout : Chansons, Live, setlists, Groupe -->
 <template id="song-card">
-  <div class="card tc" data-ref="card">
+  <div class="card tc song-card" data-ref="card">
     <div class="tcr">
       <button
         class="p tcp song-full-button"

@@ -209,3 +209,28 @@ test("paroles trouvées : une version par texte, le bon titre et la plus chanté
     [["Bob", "Cléo"], ["Ana"], ["Zoé"]],
   );
 });
+
+test("une chanson n'est montrée qu'une fois, avec les endroits où elle est", async () => {
+  const { chooseVersion, EVERYWHERE, filterByPlace, groupByTitle, listPlaces, OWN } =
+    await import("../../src/js/features/songs/song-places.js");
+  const own = [{ title: "Wild Rover" }, { title: "Hallelujah", sub: "Cohen" }];
+  const bands = [
+    { id: "a", name: "A", songs: [{ title: "wild rover", sub: "Trad" }, { title: "Zombie" }] },
+    { id: "b", name: "B", songs: [{ title: "Wild Rover" }, { title: "Hallelujah", sub: "Autre" }] },
+  ];
+  const entries = groupByTitle(listPlaces(own, bands));
+  const describe = ({ title, versions }) => [title, ...versions.map(({ place }) => place.id)];
+  assert.deepEqual(entries.map(describe), [
+    ["Hallelujah", OWN],
+    ["Hallelujah", "band-b"],
+    ["Wild Rover", OWN, "band-a", "band-b"],
+    ["Zombie", "band-a"],
+  ]);
+  assert.equal(filterByPlace(entries, EVERYWHERE).length, 4);
+  assert.deepEqual(
+    filterByPlace(entries, "band-a").map(({ title }) => title),
+    ["Wild Rover", "Zombie"],
+  );
+  assert.equal(chooseVersion(entries[2], "band-a").song, bands[0].songs[0]);
+  assert.equal(chooseVersion(entries[2], EVERYWHERE).song, own[0]);
+});

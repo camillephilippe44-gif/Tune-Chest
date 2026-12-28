@@ -1,5 +1,5 @@
 /** Carte d'une chanson et ses boutons : les mêmes dans Chansons, Live, setlists et Groupe. */
-import { setCssVariables } from "../../shared/dom.js";
+import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { confirmAction, notify, saveData, toast } from "../../bridges/common.js";
 import { moveToBandTrash, openActionSheet, openSongGrid } from "../../bridges/songs.js";
 import { openLyricsFinder } from "./find/lyrics-finder.js";
@@ -15,11 +15,15 @@ import { GRID, LYRICS, SCORE } from "./view-settings.js";
 import { openSongView } from "./view/song-view.js";
 
 /** `onChange` redessine l'écran qui contient la carte ; `showsLearned` : bouton « Je la connais ». */
-export function createSongCard(song, onChange, { showsLearned = false } = {}) {
+export const createSongCard = (song, onChange, options) =>
+  buildSongCard(song, onChange, options).content;
+
+/** Rend `{ content, refs }`, pour compléter la carte. */
+export function buildSongCard(song, onChange, { showsLearned = false } = {}) {
   const { content, refs } = render("song-card");
   setCssVariables(refs.card, { "--rc": getSongColor(song) });
   refs.title.textContent = song.title;
-  refs.details.textContent = describeSong({ ...song, auth: "" }) || "\u00a0";
+  setTextOrRemove(refs.details, describeSong({ ...song, auth: "" }));
   if (song.pub) refs.more.append(" 🌍");
   if (!song.learn || !isOwnSong(song)) refs.learning.remove();
   refs.actions.prepend(createSongButtons(song, onChange));
@@ -27,7 +31,7 @@ export function createSongCard(song, onChange, { showsLearned = false } = {}) {
   refs.open.addEventListener("click", () => openSongView(song, { isFullScreen: true, onChange }));
   refs.summary.addEventListener("click", () => openSongView(song, { onChange }));
   refs.more.addEventListener("click", () => openMenu(song, onChange));
-  return content;
+  return { content, refs };
 }
 
 function createLearnedButton(song, onChange) {

@@ -3559,7 +3559,7 @@ export const EN2={
 "Rien trouvé.":"Nothing found.",
 "Tape au moins 2 lettres : morceaux, suites, chansons (et leurs paroles), setlists, répertoire du groupe, aide.":"Type at least 2 letters: tunes, sets, songs (and their lyrics), setlists, band repertoire, help.",
 "💡 Aide":"💡 Help",
-"Chansons du groupe":"Band songs",
+"Où est la chanson":"Where the song is",
 "Adaptées":"Fitted",
 "Très adaptées":"Very fitted",
 "Un peu adaptées":"Slightly fitted",

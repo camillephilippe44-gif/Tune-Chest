@@ -3,6 +3,7 @@
  * Suite (s), morceau (m), chanson (c), set du groupe (z) ou titre de partie (t).
  * Les champs nm et nsub remplacent le titre et le détail affichés.
  */
+import { SONG_COLOR } from "../../shared/song-color.js";
 import { findTune, getSets, guessSetCategory } from "../../bridges/common.js";
 import { categoryLabel, rhythmColor } from "../../bridges/setlists.js";
 import { findBandSet, findSharedSet } from "../../bridges/songs.js";
@@ -16,7 +17,7 @@ export const HEADING = "t";
 /** Titre d'une suite qui n'existe plus. */
 export const DELETED_SET = "(suite supprimée)";
 const UNKNOWN_RHYTHM = "?";
-const COLORS = { neutral: "#8e8e93", unknownTune: "#6b7cff", song: "#ff3b30" };
+const COLORS = { neutral: "#8e8e93", unknownTune: "#6b7cff" };
 const PACKED_FIELDS = ["who", "txt", "nm", "nsub", "title", "sub", "ty", "r"];
 
 export function ensureUid(set) {
@@ -38,7 +39,7 @@ const hasRhythm = ({ r: rhythm }) => Boolean(rhythm) && rhythm !== UNKNOWN_RHYTH
 
 /** Couleur d'une chanson, ou d'un morceau joué sans partition. */
 export function getSongColor(song) {
-  if (song.ty !== TUNE_TYPE) return COLORS.song;
+  if (song.ty !== TUNE_TYPE) return SONG_COLOR;
   return hasRhythm(song) ? rhythmColor(song.r) : COLORS.unknownTune;
 }
 

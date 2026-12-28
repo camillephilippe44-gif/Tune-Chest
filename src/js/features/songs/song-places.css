@@ -1,0 +1,52 @@
+/* Où est la chanson : filtres en haut de la liste, étiquettes sur les cartes */
+.song-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.song-places[hidden] {
+  display: none;
+}
+
+.song-places button {
+  flex: none;
+  max-width: 100%;
+  min-height: 36px;
+  margin: 0;
+  overflow: hidden;
+  padding: 0 13px;
+  border-radius: 18px;
+  font-size: var(--fs-s, 12.5px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.song-places button.on {
+  border-color: transparent;
+  background: var(--soft);
+  color: var(--act);
+  font-weight: 600;
+}
+
+.song-card .song-places {
+  gap: 5px;
+}
+
+.song-card .song-places button {
+  min-height: 32px;
+  padding: 0 10px;
+}
+
+.song-card .song-places button.on {
+  background: color-mix(in srgb, var(--rc) 24%, var(--card));
+  color: var(--fg);
+}
+
+/* Un seul endroit : une simple étiquette */
+.song-card .song-places button:disabled {
+  min-height: 0;
+  padding: 3px 10px;
+  opacity: 1;
+}

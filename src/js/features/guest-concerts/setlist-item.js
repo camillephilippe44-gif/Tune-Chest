@@ -1,4 +1,5 @@
 /** Titre d'une setlist reçue : il se déplie pour montrer morceaux, grille, liens et paroles. */
+import { SONG_COLOR } from "../../shared/song-color.js";
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { displayTitle, openSong, stopPlayback } from "../../bridges/common.js";
 import { createTuneDiscsButton } from "../../bridges/discography.js";
@@ -19,7 +20,6 @@ import { render } from "./templates.js";
 
 const HEADING = "t";
 const SONG = "c";
-const SONG_COLOR = "#ff3b30";
 
 export function createItem(concertId, item, { number, onLeave }) {
   if (item.k === HEADING) return createHeading(item);
