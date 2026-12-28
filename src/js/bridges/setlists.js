@@ -1,5 +1,6 @@
 /** Contenu des setlists et chansons (js/features/songs/). */
 import { app } from "./registry.js";
+import { assignPresenterColors } from "../shared/transition/presenters.js";
 
 // Contenu d'une setlist
 /** Lignes à afficher : `{ k, num, title, sub, tag, who, txt, musicians, capo }`. */
@@ -18,6 +19,17 @@ export const getItemSet = (item) => app.findSetlistItemSet(item);
 export const getItemSong = (item) => app.findSetlistItemSong(item);
 /** Setlist prête à envoyer, avec le texte des chansons. */
 export const packSetlist = (setlist) => app.packSetlist(setlist);
+
+// Qui présente
+const holdsSetlist = (setlist) => (other) => other === setlist || other.props?.includes(setlist);
+/** Musiciens du groupe à qui est la setlist, ou la proposition. */
+export function listSetlistMusicians(setlist) {
+  const band = app.listBands().find(({ sls = [] }) => sls.some(holdsSetlist(setlist)));
+  return band ? app.listBandMusicians(band) : [];
+}
+/** Couleur de chacun dans cette setlist : une fonction qui la donne pour un nom. */
+export const getPresenterColors = (setlist) =>
+  assignPresenterColors(listSetlistMusicians(setlist), setlist.items);
 
 // Suites
 export const getSetUid = (set) => app.ensureUid(set);

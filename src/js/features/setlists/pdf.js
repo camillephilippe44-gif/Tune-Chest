@@ -1,6 +1,6 @@
 /** Setlist en PDF. Mise en page seulement ; l'écriture du fichier est dans pdf-writer.js. */
 import { writeInstruments } from "../../shared/instruments/instruments.js";
-import { describePresenter, NOTE } from "./items.js";
+import { NOTE } from "./items.js";
 import { PdfPages } from "./pdf-writer.js";
 
 const TITLE = { size: 17, bold: true };
@@ -17,6 +17,11 @@ const NUMBER_GAP = 8;
 const SPACE_AFTER_HEADER = 16;
 const SPACE_BEFORE_NOTE = 8;
 const SPACE_AFTER_ITEM = 11;
+const SPACE_AFTER_TRANSITION = 4;
+
+/** « » Enchaîner + Rémi / pense-bête », avant le titre. */
+const describeTransition = ({ isChained, speaker, txt }) =>
+  [[isChained && CHAINED, speaker].filter(Boolean).join(" + "), txt].filter(Boolean).join(" / ");
 
 /** `lines` : éléments décrits par `describeItems`. Rend les octets du fichier. */
 export function createSetlistPdf({ name, event, lines }) {
@@ -26,7 +31,11 @@ export function createSetlistPdf({ name, event, lines }) {
   pages.skip(SPACE_AFTER_HEADER);
 
   for (const line of lines) {
-    if (line.isChained) pages.writeParagraph(CHAINED, PRESENTER, { indent: TEXT_INDENT });
+    const transition = describeTransition(line);
+    if (transition) {
+      pages.writeParagraph(transition, PRESENTER, { indent: TEXT_INDENT });
+      pages.skip(SPACE_AFTER_TRANSITION);
+    }
     if (line.k === NOTE) {
       pages.skip(SPACE_BEFORE_NOTE);
       pages.writeParagraph(line.title, ITEM, { indent: TEXT_INDENT });
@@ -35,8 +44,6 @@ export function createSetlistPdf({ name, event, lines }) {
       const instruments = line.musicians ? `   [${writeInstruments(line.musicians)}]` : "";
       pages.writeParagraph(line.title + instruments, ITEM, { indent: TEXT_INDENT, label });
     }
-    const presenter = describePresenter(line);
-    if (presenter) pages.writeParagraph(presenter, PRESENTER, { indent: TEXT_INDENT });
     pages.skip(SPACE_AFTER_ITEM);
   }
   return pages.toBytes();

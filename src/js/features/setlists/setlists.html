@@ -59,12 +59,7 @@
 </template>
 
 <template id="item">
-  <button
-    class="setlists-chain"
-    title="Enchaîner avec le titre d’avant, sans pause"
-    aria-label="Enchaîner avec le titre d’avant, sans pause"
-    data-ref="chain"
-  ></button>
+  <i data-ref="transition"></i>
   <div class="card setlists-item" data-ref="card">
     <div class="setlists-item-row">
       <button
@@ -75,15 +70,7 @@
       >
         ⠿
       </button>
-      <div class="setlists-item-side">
-        <span class="tag setlists-number" data-ref="number"></span>
-        <button
-          class="setlist-preview-toggle"
-          aria-label="Aperçu"
-          title="Aperçu : partitions, grilles ou paroles"
-          data-ref="toggle"
-        ></button>
-      </div>
+      <span class="setlists-number" data-ref="number"></span>
       <div class="setlists-item-text" data-ref="text">
         <b data-ref="title"></b>
         &#32;
@@ -91,9 +78,14 @@
         <span class="mut setlists-small" translate="no" data-ref="duration"></span>
         <span data-ref="instruments"></span>
         <div class="mut setlists-item-subtitle" data-ref="subtitle"></div>
-        <button class="setlists-small setlists-presenter" data-ref="presenter"></button>
       </div>
       <div class="setlists-item-buttons">
+        <button
+          class="setlist-preview-toggle"
+          aria-label="Aperçu"
+          title="Aperçu : partitions, grilles ou paroles"
+          data-ref="toggle"
+        ></button>
         <button aria-label="Modifier" data-ref="edit">✏️</button>
         <button aria-label="Retirer" data-ref="remove">🗑</button>
       </div>
@@ -106,10 +98,6 @@
   <div class="setlists-details">
     <div data-ref="specific"></div>
     <label class="mut">
-      Qui présente
-      <input placeholder="Prénom" data-field="presenter" data-ref="presenter" />
-    </label>
-    <label class="mut">
       Instruments
       <input
         placeholder="ex. M / G (vide = ceux du set)"
@@ -118,14 +106,9 @@
         data-ref="instruments"
       />
     </label>
-    <i data-ref="times"></i>
     <label class="mut">
-      Pense-bête
-      <textarea
-        rows="3"
-        placeholder="Détails à se rappeler à cet endroit"
-        data-ref="reminder"
-      ></textarea>
+      Durée
+      <i data-ref="duration"></i>
     </label>
   </div>
 </template>
@@ -231,17 +214,12 @@
   </div>
 </template>
 
-<template id="page-chain">
-  <div class="setlists-page-chain">↳ Enchaîner</div>
-</template>
-
 <template id="page-line">
   <div class="setlists-page-line">
     <div class="setlists-page-number" data-ref="number"></div>
     <div class="setlists-page-text">
       <b data-ref="title"></b>
       <span data-ref="instruments"></span>
-      <div class="setlists-page-presenter" data-ref="presenter"></div>
     </div>
   </div>
 </template>
@@ -249,7 +227,6 @@
 <template id="page-note">
   <div class="setlists-page-note">
     <b data-ref="title"></b>
-    <div class="setlists-page-presenter" data-ref="presenter"></div>
   </div>
 </template>
 

@@ -7,14 +7,15 @@ import { confirmAction, saveData } from "../../bridges/common.js";
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { getItemColor } from "../../bridges/setlists.js";
 import { createItemDetails } from "./item-details.js";
-import { describePresenter, moveItem, NOTE } from "./items.js";
+import { moveItem, NOTE } from "./items.js";
 import { canPreview } from "./preview/content.js";
 import { mountPreview } from "./preview/preview.js";
 import { NONE, resetItems, state } from "./state.js";
 import { render } from "./templates.js";
+import { createTransitionBar } from "./transition/bar.js";
 
-/** `line` : ce que l'élément affiche (numéro, titre, détail). */
-export function createItemCard({ setlist, item, index, line, refresh }) {
+/** `line` : ce que l'élément affiche (numéro, titre, détail) ; `getColor` : couleur de qui présente. */
+export function createItemCard({ setlist, item, index, line, getColor, refresh }) {
   const { content, refs } = render("item");
   const isNote = item.k === NOTE;
 
@@ -40,12 +41,9 @@ export function createItemCard({ setlist, item, index, line, refresh }) {
       saveAndRefresh();
     },
   });
-  mountChaining(refs.chain, item, { canChain: index > 0 && !isNote, saveAndRefresh });
-  mountPresenter(refs.presenter, line, () => {
-    state.editedIndex = index;
-    refresh();
-    document.querySelector(".setlists-details [data-field=presenter]")?.focus();
-  });
+  refs.transition.replaceWith(
+    createTransitionBar({ setlist, item, index, line, getColor, refresh }),
+  );
   refs.edit.addEventListener("click", () => {
     const isOpen = state.editedIndex === index;
     resetItems();
@@ -64,7 +62,7 @@ export function createItemCard({ setlist, item, index, line, refresh }) {
     const trigger = refs.text;
     mountPreview(refs.card, { trigger, toggle: refs.toggle, item, itemKey, setlist, refresh });
   } else refs.toggle.remove();
-  if (state.editedIndex === index) refs.card.append(createItemDetails(item, setlist, refresh));
+  if (state.editedIndex === index) refs.card.append(createItemDetails(item, refresh));
   return content;
 }
 
@@ -74,29 +72,4 @@ function fillTitle(refs, { title, titleParts, sub, subParts }, isNote) {
   else refs.title.textContent = isNote ? `— ${title} —` : title;
   if (subParts) refs.subtitle.append(createTitleParts(subParts));
   else setTextOrRemove(refs.subtitle, !titleParts && sub);
-}
-
-/** « ↳ » entre deux titres : on enchaîne sans s'arrêter pour parler. */
-function mountChaining(button, item, { canChain, saveAndRefresh }) {
-  const isChained = Boolean(item.en);
-  if (!canChain && !isChained) {
-    button.remove();
-    return;
-  }
-  button.textContent = isChained ? "↳ Enchaîner" : "↳";
-  button.ariaPressed = String(isChained);
-  button.addEventListener("click", () => {
-    if (isChained) delete item.en;
-    else item.en = 1;
-    saveAndRefresh();
-  });
-}
-
-/** Qui présente et le pense-bête, en bleu ; toucher la ligne ouvre de quoi les écrire. */
-function mountPresenter(button, line, onOpen) {
-  const text = describePresenter(line);
-  button.textContent = text || "Qui présente, infos…";
-  button.classList.toggle("is-empty", !text);
-  button.translate = !text;
-  button.addEventListener("click", onOpen);
 }

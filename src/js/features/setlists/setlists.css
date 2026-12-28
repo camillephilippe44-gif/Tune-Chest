@@ -8,11 +8,6 @@
   font-size: var(--fs-s, 12.5px);
 }
 
-.setlists-presenter,
-.setlists-page-presenter {
-  color: #2f6fd1;
-}
-
 /* Setlist ouverte */
 .card.setlists-header {
   border: 2px solid #1e6fe0;

@@ -1,0 +1,50 @@
+<!-- Entre deux titres : enchaîner, qui présente -->
+<template id="transition-bar">
+  <div class="setlists-transition">
+    <button
+      class="setlists-chain"
+      title="Enchaîner avec le titre d’avant, sans pause"
+      aria-label="Enchaîner avec le titre d’avant, sans pause"
+      data-ref="chain"
+    ></button>
+    <span class="transition-plus" data-ref="plus">+</span>
+    <button class="setlists-presenter" data-ref="presenter"></button>
+  </div>
+</template>
+
+<template id="transition-dialog">
+  <div class="overlay sheet-backdrop" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>Présentation</b>
+        <button class="p" data-ref="done">Terminé</button>
+      </div>
+      <p class="mut">
+        Avant :&#32;
+        <b translate="no" data-ref="title"></b>
+      </p>
+      <label class="setlists-transition-chain" data-ref="chainRow">
+        <input type="checkbox" data-ref="isChained" />
+        ↳ Enchaîner sans pause
+      </label>
+      <p class="mut">Qui présente</p>
+      <div class="setlists-transition-names" data-ref="names"></div>
+      <div class="row">
+        <input class="setlists-grow" placeholder="Autre prénom" data-ref="other" />
+        <button data-ref="add">Ajouter</button>
+      </div>
+      <label class="mut">
+        Infos à dire ou à se rappeler
+        <textarea rows="3" data-ref="notes"></textarea>
+      </label>
+      <label class="mut" data-ref="time">
+        Temps de présentation, en secondes
+        <input type="number" inputmode="numeric" min="0" max="999" data-ref="seconds" />
+      </label>
+    </div>
+  </div>
+</template>
+
+<template id="transition-name">
+  <button class="setlists-transition-name" translate="no" data-ref="name"></button>
+</template>

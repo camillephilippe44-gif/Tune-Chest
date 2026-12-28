@@ -25,3 +25,9 @@ export function measureSetlist(setlist, lines) {
   });
   return { total: played + spoken, spoken, missing };
 }
+
+/** Un champ vidé reprend la durée habituelle ; 0 veut dire « sans présentation ». */
+export function writeSeconds(target, name, text) {
+  if (text.trim() === "") delete target[name];
+  else target[name] = Math.max(0, Math.round(Number(text)) || 0);
+}

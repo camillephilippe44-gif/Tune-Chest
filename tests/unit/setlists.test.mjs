@@ -1,11 +1,11 @@
 /** Setlists : ordre des éléments (items.js) et PDF (pdf.js). */
 import assert from "node:assert/strict";
 import test from "node:test";
+import { duplicateSetlist, moveItem } from "../../src/js/features/setlists/items.js";
 import {
-  describePresenter,
-  duplicateSetlist,
-  moveItem,
-} from "../../src/js/features/setlists/items.js";
+  assignPresenterColors,
+  splitPresenters,
+} from "../../src/js/shared/transition/presenters.js";
 import { wrapText } from "../../src/js/features/setlists/pdf-writer.js";
 import { createSetlistPdf } from "../../src/js/features/setlists/pdf.js";
 
@@ -29,9 +29,13 @@ test("une copie n'est plus partagée, et ne touche pas l'original", () => {
   assert.notEqual(copy.items[0], original.items[0]);
 });
 
-test("présentateur et pense-bête", () => {
-  assert.equal(describePresenter({ speaker: "Ana", txt: "Accorder" }), "Ana / Accorder");
-  assert.equal(describePresenter({ speaker: "", txt: "Accorder" }), "Accorder");
+test("qui présente : prénoms séparés, une couleur différente pour chacun", () => {
+  assert.deepEqual(splitPresenters(" Rémi, Tom + Ana "), ["Rémi", "Tom", "Ana"]);
+  assert.deepEqual(splitPresenters(undefined), []);
+  const getColor = assignPresenterColors(["Tom", "Kam"], [{ who: "Rémi, Tom" }, {}]);
+  assert.equal(new Set(["Kam", "Tom", "Rémi"].map(getColor)).size, 3);
+  const sameBand = assignPresenterColors(["Kam", "Tom"], [{ who: "Rémi" }]);
+  assert.equal(sameBand("Rémi"), getColor("Rémi"));
 });
 
 const readPdf = (setlist) => String.fromCharCode(...createSetlistPdf(setlist));

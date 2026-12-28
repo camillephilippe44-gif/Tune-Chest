@@ -67,21 +67,8 @@
   padding-left: 2.4em;
 }
 
-.setlists-page-chain {
-  margin: -0.4em 0;
-  padding-left: 3em;
-  break-after: avoid;
-  font-size: 0.8em;
-}
-
 .setlists-page-note > b {
   opacity: 0.8;
-}
-
-.setlists-page-presenter {
-  margin-top: 0.15em;
-  font-size: 0.78em;
-  white-space: pre-wrap;
 }
 
 /* Impression : seule la setlist en plein écran est imprimée. */

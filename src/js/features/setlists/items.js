@@ -19,6 +19,3 @@ export function duplicateSetlist(setlist, id) {
   const { sh: _sharing, shb: _sharedBase, ...content } = JSON.parse(JSON.stringify(setlist));
   return { ...content, id, name: `${setlist.name} (copie)` };
 }
-
-/** « Prénom / pense-bête », affiché sous le titre. */
-export const describePresenter = ({ speaker, txt }) => [speaker, txt].filter(Boolean).join(" / ");

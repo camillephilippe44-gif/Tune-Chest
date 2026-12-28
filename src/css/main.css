@@ -10,6 +10,7 @@
 @import "../js/shared/instruments/instruments.css";
 @import "../js/shared/title-parts/title-parts.css";
 @import "../js/shared/duration/duration-field.css";
+@import "../js/shared/transition/transition.css";
 @import "../js/shared/score-view/score-view.css";
 @import "../js/shared/score-view/part-braces.css";
 @import "../js/shared/shared.css";
@@ -134,6 +135,7 @@
 @import "../js/features/setlists/item-card.css";
 @import "../js/features/setlists/preview/preview.css";
 @import "../js/features/setlists/duration/duration.css";
+@import "../js/features/setlists/transition/transition.css";
 @import "../js/features/setlists/full-screen.css";
 @import "../js/features/settings/account.css";
 @import "../js/features/settings/public-catalogue.css";

@@ -5,7 +5,7 @@ import { saveData } from "../../../bridges/common.js";
 import { describeItems } from "../../../bridges/setlists.js";
 import { NOTE } from "../items.js";
 import { render } from "../templates.js";
-import { getPresentation, measureSetlist } from "./total.js";
+import { getPresentation, measureSetlist, writeSeconds } from "./total.js";
 
 /** Rend une liste vide s'il n'y a pas de titre. `isReadOnly` : une setlist validée. */
 export function createDurationSummary(setlist, { isReadOnly = false } = {}) {
@@ -32,9 +32,3 @@ export function createDurationSummary(setlist, { isReadOnly = false } = {}) {
 
 const describeMissing = (count) =>
   count === 1 ? "1 titre n’a pas encore de durée" : `${count} titres n’ont pas encore de durée`;
-
-/** Un champ vidé reprend la durée habituelle ; 0 veut dire « sans présentation ». */
-export function writeSeconds(target, name, text) {
-  if (text.trim() === "") delete target[name];
-  else target[name] = Math.max(0, Math.round(Number(text)) || 0);
-}

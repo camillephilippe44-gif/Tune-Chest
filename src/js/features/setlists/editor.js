@@ -5,6 +5,7 @@ import {
   countItems,
   describeItems,
   getItemSong,
+  getPresenterColors,
   openLive,
   openSongPicker,
 } from "../../bridges/setlists.js";
@@ -107,8 +108,9 @@ export function addNote(setlist, refresh) {
 /** Cartes des éléments, dans l'ordre. */
 export function createItems(setlist, refresh) {
   const lines = describeItems(setlist);
+  const getColor = getPresenterColors(setlist);
   const cards = setlist.items.map((item, index) =>
-    createItemCard({ setlist, item, index, line: lines[index], refresh }),
+    createItemCard({ setlist, item, index, line: lines[index], getColor, refresh }),
   );
   return [...createDurationSummary(setlist), ...createChangeCount(lines), ...cards];
 }

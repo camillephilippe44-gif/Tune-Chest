@@ -1,8 +1,9 @@
 /** Setlist en plein écran, pour la lire de loin. C'est aussi ce que l'appareil imprime. */
 import { createInstrumentBadges } from "../../shared/instruments/badges.js";
 import { openDialog, setCssVariables, setTextOrRemove } from "../../shared/dom.js";
-import { describeEvent, describeItems } from "../../bridges/setlists.js";
-import { describePresenter, NOTE } from "./items.js";
+import { createTransition, hasTransition } from "../../shared/transition/transition.js";
+import { describeEvent, describeItems, getPresenterColors } from "../../bridges/setlists.js";
+import { NOTE } from "./items.js";
 import { exportPdf } from "./share.js";
 import { render } from "./templates.js";
 
@@ -12,9 +13,10 @@ let textSize = 24;
 export function openFullScreen(setlist) {
   const { refs } = render("full-screen");
   const close = openDialog(refs.screen);
+  const getColor = getPresenterColors(setlist);
   refs.name.textContent = setlist.name;
   setTextOrRemove(refs.event, describeEvent(setlist));
-  refs.lines.append(...describeItems(setlist).flatMap(createLine));
+  refs.lines.append(...describeItems(setlist).flatMap((line) => createLine(line, getColor)));
   resize(0);
 
   function resize(change) {
@@ -27,8 +29,8 @@ export function openFullScreen(setlist) {
   refs.close.addEventListener("click", close);
 }
 
-/** « ↳ Enchaîner » s'écrit entre les deux titres. */
-function createLine(line) {
+/** L'enchaînement et qui présente s'écrivent entre les deux titres. */
+function createLine(line, getColor) {
   const isNote = line.k === NOTE;
   const { content, refs } = render(isNote ? "page-note" : "page-line");
   if (!isNote) refs.number.textContent = `${line.num}.`;
@@ -36,6 +38,5 @@ function createLine(line) {
     refs.instruments.append(createInstrumentBadges(line.musicians));
   }
   refs.title.textContent = line.title;
-  setTextOrRemove(refs.presenter, describePresenter(line));
-  return line.isChained ? [render("page-chain").content, content] : [content];
+  return hasTransition(line) ? [createTransition(line, getColor), content] : [content];
 }

@@ -6,9 +6,10 @@ export function createTitleParts(parts) {
   row.translate = false;
   parts.forEach(({ title, key }, index) => {
     const part = createSpan("title-part");
-    part.append(title);
+    // La barre suit le titre : elle ne commence jamais une ligne.
+    part.append(index < parts.length - 1 ? `${title} /` : title);
     if (key) part.append(createSpan("title-part-key", key));
-    row.append(...(index ? [createSpan("title-part-separator", " / ")] : []), part);
+    row.append(...(index ? [" "] : []), part);
   });
   return row;
 }

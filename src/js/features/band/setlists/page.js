@@ -3,6 +3,7 @@ import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { createChangeCount, createInstrumentBadges } from "../../../shared/instruments/badges.js";
 import { createTitleParts } from "../../../shared/title-parts/title-parts.js";
 import { formatDuration } from "../../../shared/duration/duration.js";
+import { createTransition, hasTransition } from "../../../shared/transition/transition.js";
 import { formatTimeAgo } from "../../../shared/dates.js";
 import {
   createSetlistDuration,
@@ -18,6 +19,7 @@ import {
   describeEvent,
   describeItems,
   getItemColor,
+  getPresenterColors,
   openLive,
   rewindLive,
 } from "../../../bridges/setlists.js";
@@ -116,22 +118,24 @@ function mountValidated(refs, setlist, refresh) {
     showProposal(proposal.id, refresh);
   });
   const lines = describeItems(setlist);
+  const getColor = getPresenterColors(setlist);
   refs.fields.append(
     ...createSetlistDuration(setlist),
     ...createChangeCount(lines),
     ...lines.map((line, index) =>
-      createLine(line, setlist.items[index], { setlist, index, refresh }),
+      createLine(line, setlist.items[index], { setlist, index, getColor, refresh }),
     ),
   );
 }
 
 /** Titre de la setlist : elle se lit seulement ; le toucher déplie son aperçu. */
-function createLine(line, item, { setlist, index, refresh }) {
+function createLine(line, item, { setlist, index, getColor, refresh }) {
   const { content, refs } = render("setlist-line");
   setCssVariables(refs.line, { "--rc": getItemColor(item) });
   refs.line.classList.toggle("is-note", line.k === NOTE);
   refs.number.textContent = line.num || "•";
-  if (!line.isChained) refs.chain.remove();
+  if (hasTransition(line)) refs.transition.replaceWith(createTransition(line, getColor));
+  else refs.transition.remove();
   if (line.titleParts) refs.title.append(createTitleParts(line.titleParts));
   else refs.title.textContent = line.title;
   if (line.musicians) refs.instruments.append(createInstrumentBadges(line.musicians));
@@ -140,7 +144,6 @@ function createLine(line, item, { setlist, index, refresh }) {
   setTextOrRemove(refs.capo, line.capo && `Capo ${line.capo}`);
   if (line.subParts) refs.details.append(createTitleParts(line.subParts));
   else setTextOrRemove(refs.details, line.sub);
-  setTextOrRemove(refs.reminder, [line.speaker, line.txt].filter(Boolean).join(" / "));
   if (line.k === NOTE) refs.toggle.remove();
   else {
     const { text: trigger, toggle } = refs;

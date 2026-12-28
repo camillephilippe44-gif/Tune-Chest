@@ -1,0 +1,81 @@
+/** Fenêtre « Présentation » : qui parle avant un titre, quoi dire, combien de temps. */
+import { openDialog, setCssVariables } from "../../../shared/dom.js";
+import { joinPresenters, splitPresenters } from "../../../shared/transition/presenters.js";
+import { saveData } from "../../../bridges/common.js";
+import { getPresenterColors, listSetlistMusicians } from "../../../bridges/setlists.js";
+import { getPresentation, writeSeconds } from "../duration/total.js";
+import { render } from "../templates.js";
+
+export function openTransitionDialog({ setlist, item, line, canChain, onClose }) {
+  const { refs } = render("transition-dialog");
+  const close = openDialog(refs.dialog, onClose);
+  const names = listNames(setlist);
+  refs.done.addEventListener("click", close);
+  refs.title.textContent = line.title;
+  if (!canChain) refs.chainRow.remove();
+  mountTime();
+  refs.isChained.checked = Boolean(item.en);
+  refs.isChained.addEventListener("change", () => {
+    write("en", refs.isChained.checked ? 1 : "");
+    refs.time.hidden = refs.isChained.checked;
+  });
+  refs.notes.value = item.txt || "";
+  refs.notes.addEventListener("input", () => write("txt", refs.notes.value));
+  refs.add.addEventListener("click", addOther);
+  refs.other.addEventListener("keydown", ({ key }) => key === "Enter" && addOther());
+  drawNames();
+
+  function write(field, value) {
+    if (value) item[field] = value;
+    else delete item[field];
+    saveData();
+  }
+
+  function drawNames() {
+    const getColor = getPresenterColors(setlist);
+    refs.names.replaceChildren(...names.map((name) => createName(name, getColor)));
+  }
+
+  function createName(name, getColor) {
+    const { content, refs: row } = render("transition-name");
+    const chosen = splitPresenters(item.who);
+    const isChosen = chosen.includes(name);
+    row.name.textContent = name;
+    row.name.ariaPressed = String(isChosen);
+    setCssVariables(row.name, { "--presenter": getColor(name) });
+    row.name.addEventListener("click", () => {
+      const next = isChosen ? chosen.filter((other) => other !== name) : [...chosen, name];
+      write("who", joinPresenters(next));
+      drawNames();
+    });
+    return content;
+  }
+
+  /** Quelqu'un qui n'est pas membre du groupe dans l'appli. */
+  function addOther() {
+    const added = splitPresenters(refs.other.value);
+    refs.other.value = "";
+    for (const name of added) if (!names.includes(name)) names.push(name);
+    write("who", joinPresenters([...new Set([...splitPresenters(item.who), ...added])]));
+    drawNames();
+  }
+
+  /** Un titre enchaîné n'ajoute pas de temps : on parle sur la musique. */
+  function mountTime() {
+    refs.time.hidden = Boolean(item.en);
+    refs.seconds.placeholder = getPresentation(setlist);
+    refs.seconds.value = item.tr ?? "";
+    refs.seconds.addEventListener("input", () => {
+      writeSeconds(item, "tr", refs.seconds.value);
+      saveData();
+    });
+  }
+}
+
+/** Musiciens du groupe, puis les autres prénoms déjà écrits dans la setlist. */
+const listNames = (setlist) => [
+  ...new Set([
+    ...listSetlistMusicians(setlist),
+    ...setlist.items.flatMap(({ who }) => splitPresenters(who)),
+  ]),
+];

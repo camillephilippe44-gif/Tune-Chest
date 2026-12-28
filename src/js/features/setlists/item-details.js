@@ -1,7 +1,7 @@
-/** Réglages d'un élément : nom affiché, présentateur, pense-bête, répertoires de la chanson. */
+/** Réglages d'un élément : nom affiché, durée, instruments, répertoires de la chanson. */
 import { findTune, openSong, saveData } from "../../bridges/common.js";
 import { createSongButtons, getItemSet, getItemSong } from "../../bridges/setlists.js";
-import { createItemTimes } from "./duration/item-times.js";
+import { createItemDuration } from "./duration/item-duration.js";
 import { BAND_SET, NOTE, SET, SONG, TUNE } from "./items.js";
 import { render } from "./templates.js";
 import { listRepertoires } from "../../shared/repertoires.js";
@@ -9,12 +9,8 @@ import { listRepertoires } from "../../shared/repertoires.js";
 /** Ils gardent leur nom d'origine, et peuvent en avoir un autre dans la setlist. */
 const NAMED_KINDS = [SET, TUNE, BAND_SET];
 
-export function createItemDetails(item, setlist, refresh) {
+export function createItemDetails(item, refresh) {
   const { content, refs } = render("details");
-  bindField(refs.presenter, item, "who");
-  bindField(refs.reminder, item, "txt");
-  refs.presenter.addEventListener("change", refresh);
-  refs.reminder.addEventListener("change", refresh);
   if (item.k === NOTE) refs.instruments.closest("label").remove();
   else {
     bindField(refs.instruments, item, "ins");
@@ -22,7 +18,7 @@ export function createItemDetails(item, setlist, refresh) {
   }
   if (NAMED_KINDS.includes(item.k)) refs.specific.append(createNaming(item));
   else refs.specific.append(...createTitleFields(item, refresh));
-  refs.times.replaceWith(createItemTimes(item, setlist, refresh));
+  refs.duration.replaceWith(createItemDuration(item, refresh));
   return content;
 }
 
