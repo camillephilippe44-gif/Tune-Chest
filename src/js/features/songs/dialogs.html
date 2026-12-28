@@ -14,6 +14,17 @@
         Artiste / groupe
         <input type="text" data-field="sub" />
       </label>
+      <label class="mut song-field" data-ref="singer">
+        Qui chante
+        <input
+          type="text"
+          placeholder="Prénom du chanteur ou de la chanteuse"
+          autocomplete="off"
+          list="song-singers"
+          data-field="lead"
+        />
+        <datalist id="song-singers" data-ref="singers"></datalist>
+      </label>
       <label class="mut song-field">
         Auteur, compositeur
         <input type="text" data-field="auth" />

@@ -10,7 +10,7 @@ import { getMyCapo } from "../../services/my-sets.js";
 import { findTune, getSets, guessSetCategory } from "../../bridges/common.js";
 import { categoryLabel, rhythmColor } from "../../bridges/setlists.js";
 import { findBandSet, findSharedSet } from "../../bridges/songs.js";
-import { copyDetails, findSharedOrOwnSong, TUNE_TYPE } from "./library.js";
+import { copyDetails, describeSinger, findSharedOrOwnSong, TUNE_TYPE } from "./library.js";
 
 const SET = "s";
 const TUNE = "m";
@@ -110,7 +110,7 @@ function describeSongItem(item) {
   const tuneTag = hasRhythm(item) ? item.r : "morceau";
   return {
     title: item.title || "Chanson",
-    sub: item.sub || "",
+    sub: [describeSinger(findItemSong(item)), item.sub].filter(Boolean).join(" · "),
     tag: isSongTune(item) ? tuneTag : "chanson",
   };
 }

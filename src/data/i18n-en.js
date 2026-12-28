@@ -601,6 +601,8 @@ export const EN2={
 "ex. M / G, ou flûte, guitare DADGAD":"e.g. M / G, or flute, DADGAD guitar",
 "🔒 Pour moi seul":"🔒 Just for me",
 "Mon capo":"My capo",
+"Qui chante":"Who sings",
+"Prénom du chanteur ou de la chanteuse":"Lead singer’s first name",
 "Mes notes":"My notes",
 "📝 Notes du groupe":"📝 Band notes",
 "Grille du set":"The set’s grid",

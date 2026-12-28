@@ -10,6 +10,8 @@ export { isSignedIn as isSignedInToShare } from "./common.js";
 
 // Chansons des autres : groupes et setlists partagées
 export const listBandsWithSongs = () => app.listBands();
+/** Noms des musiciens du groupe, sans les remplaçants. */
+export const listBandMusicians = (band) => app.listBandMusicians(band);
 export const findSharedSong = (id) => app.sharedDocuments.findSong(id) || undefined;
 export const findSharedSet = (uid) => app.sharedDocuments.findSet(uid) || undefined;
 /** Set d'un groupe : `{ name, titles, rhythm, tunes, sheet, note, instruments }`. */

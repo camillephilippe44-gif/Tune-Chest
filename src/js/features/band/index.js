@@ -1,9 +1,10 @@
 /** Espace 👥 Groupe : agenda, tâches, répertoire, setlists et comptes, partagés entre les membres. */
 import { provide } from "../../bridges/registry.js";
+import { listMusicians } from "./accounts/expenses.js";
 import { openBandFile } from "./band-file-dialog.js";
 import { isBandFile } from "./band-file.js";
 import { moveToBin } from "./bin.js";
-import { knownMembers, loadMembers } from "./members.js";
+import { knownMembers, listPseudos, loadMembers } from "./members.js";
 import { describeSetItems, findBandSet, getSetName, getSetRhythm } from "./repertoire/sets.js";
 import { showBand } from "./screen.js";
 import { addToPhoneCalendar } from "./agenda/phone-calendar.js";
@@ -21,6 +22,7 @@ provide({
   updateBandView: updateView,
   knownBandMembers: knownMembers,
   isBandTab,
+  listBandMusicians: (band) => listMusicians(band, listPseudos(band)),
   loadBandMembers: loadMembers,
   updateSubstituteCopies,
   addToPhoneCalendar,

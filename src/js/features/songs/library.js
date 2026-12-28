@@ -124,9 +124,10 @@ export function importSong(received, { isToLearn = false } = {}) {
   return 1;
 }
 
-/** Copie d'une chanson du groupe dans ses propres chansons. */
+/** Copie d'une chanson du groupe dans ses propres chansons, sans le chanteur du groupe. */
 export function copyToOwnSongs(song) {
-  getSongs().push({ ...copy(song), id: createRandomId("g"), ctx: [] });
+  const { lead, ...content } = copy(song);
+  getSongs().push({ ...content, id: createRandomId("g"), ctx: [] });
   saveData();
 }
 
@@ -143,8 +144,18 @@ export function getLinks(song) {
   return song.link ? [{ u: song.link }] : [];
 }
 
-/** Une ligne d'infos : artiste, auteur, tonalité, capo, tempo. */
-export const describeSong = ({ sub: artist, auth: author, key, capo, bpm }) =>
-  [artist, author && `✍ ${author}`, key && `🎼 ${key}`, capo && `capo ${capo}`, bpm && `♩ ${bpm}`]
+/** « 🎤 Rémi » : qui chante la chanson dans le groupe. */
+export const describeSinger = ({ lead } = {}) => (lead?.trim() ? `🎤 ${lead.trim()}` : "");
+
+/** Une ligne d'infos : chanteur, artiste, auteur, tonalité, capo, tempo. */
+export const describeSong = ({ lead, sub: artist, auth: author, key, capo, bpm }) =>
+  [
+    describeSinger({ lead }),
+    artist,
+    author && `✍ ${author}`,
+    key && `🎼 ${key}`,
+    capo && `capo ${capo}`,
+    bpm && `♩ ${bpm}`,
+  ]
     .filter(Boolean)
     .join(" · ");

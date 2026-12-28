@@ -1,9 +1,9 @@
 /** Fenêtre « Infos de la chanson » : titre, artiste, tonalité, capo, tempo, liens, notes. */
 import { openDialog } from "../../shared/dom.js";
 import { getActiveTab, saveData } from "../../bridges/common.js";
-import { redrawSongScreens } from "../../bridges/songs.js";
+import { listBandMusicians, redrawSongScreens } from "../../bridges/songs.js";
 import { openLyricsEditor } from "./editor/lyrics-editor.js";
-import { updateInSetlists } from "./library.js";
+import { findBand, updateInSetlists } from "./library.js";
 import { isSongsTab, showSongs } from "./screen.js";
 import { fillLinks } from "./song-links.js";
 import { render } from "./templates.js";
@@ -19,6 +19,7 @@ export function openSongInfo(song, { isNew = false } = {}) {
   const close = openDialog(refs.dialog, redrawScreen);
   refs.heading.textContent = isNew ? "✏️ Nouvelle chanson" : "✏️ Infos de la chanson";
   for (const input of refs.dialog.querySelectorAll("[data-field]")) bindField(input, song);
+  mountSinger(refs, song);
   fillLinks(refs.links, song);
   refs.done.addEventListener("click", close);
   refs.lyrics.addEventListener("click", () => openLyricsEditor(song, close));
@@ -28,6 +29,19 @@ export function openSongInfo(song, { isNew = false } = {}) {
       refs.title.select();
     }, FOCUS_DELAY);
   }
+}
+
+/** Dans un groupe seulement : les prénoms des musiciens sont proposés. */
+function mountSinger(refs, song) {
+  const band = findBand(song);
+  if (band) refs.singers.append(...listBandSingers(band).map((name) => new Option(name, name)));
+  else refs.singer.remove();
+}
+
+/** Musiciens du groupe, et ceux déjà notés sur ses chansons. */
+function listBandSingers(band) {
+  const noted = band.songs.map(({ lead }) => lead?.trim()).filter(Boolean);
+  return [...new Set([...listBandMusicians(band), ...noted])];
 }
 
 function redrawScreen() {
