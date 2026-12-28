@@ -1,14 +1,23 @@
 /** Durée d'une setlist. Calcul pur, testé par tests/unit/setlist-duration.test.mjs. */
-import { NOTE } from "../items.js";
+import { NOTE, SONG } from "../items.js";
 
-const USUAL_PRESENTATION = 15;
+/**
+ * Durées moyennes d'une présentation, en secondes : `pr` avant un morceau, `prs` avant une chanson.
+ * La setlist peut avoir les siennes ; sinon, celles-ci.
+ */
+export const USUAL_PRESENTATIONS = { pr: 30, prs: 120 };
 
-/** Durée moyenne d'une présentation, en secondes ; `pr` : celle choisie pour cette setlist. */
-export const getPresentation = ({ pr: chosen }) => chosen ?? USUAL_PRESENTATION;
+/** Un titre ajouté comme chanson peut être un simple morceau : il a alors le nom de son rythme. */
+const isSung = ({ k: kind, tag = "chanson" }) => kind === SONG && tag === "chanson";
+
+function getPresentation(setlist, line) {
+  const name = isSung(line) ? "prs" : "pr";
+  return setlist[name] ?? USUAL_PRESENTATIONS[name];
+}
 
 /** Sans durée choisie : rien avant le premier titre, ni si on parle sur la musique. */
-export const getUsualPresentation = (setlist, { num, isChained, isOnIntro }) =>
-  num === 1 || isChained || isOnIntro ? 0 : getPresentation(setlist);
+export const getUsualPresentation = (setlist, line) =>
+  line.num === 1 || line.isChained || line.isOnIntro ? 0 : getPresentation(setlist, line);
 
 /**
  * `lines` : les éléments décrits. Rend `{ total, spoken: présentations, missing: titres sans

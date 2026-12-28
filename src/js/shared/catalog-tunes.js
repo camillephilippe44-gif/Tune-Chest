@@ -1,5 +1,6 @@
 /** Range un nouveau morceau dans le catalogue, sans créer de doublon. */
 import { getTunes, normalizeTitle } from "../bridges/common.js";
+import { getNotes } from "./music/abc-notes.js";
 
 const UNKNOWN = "?";
 
@@ -7,8 +8,7 @@ const UNKNOWN = "?";
 export function getSignature({ title, key, abc }) {
   return `${normalizeTitle(title)}${key}${getNotes(abc)}`;
 }
-/** Partition sans numéro ni espaces : pour reconnaître deux partitions identiques. */
-export const getNotes = (abc) => (abc || "").replace(/^[XI]:.*$/gm, "").replace(/\s+/g, "");
+export { getNotes };
 
 export const findByTitle = (title) =>
   getTunes().find((tune) => normalizeTitle(tune.title) === normalizeTitle(title));

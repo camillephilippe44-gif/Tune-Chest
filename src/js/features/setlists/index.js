@@ -1,13 +1,13 @@
 /** Setlists de concert (onglet Setlists) et préparation du mode Live (onglet Live). */
 import { provide } from "../../bridges/registry.js";
 import { goToTab } from "../../bridges/common.js";
+import { createPresentationTimes } from "./duration/presentation-times.js";
 import { createDurationSummary } from "./duration/summary.js";
 import { addNote, createItems } from "./editor.js";
 import { openFullScreen } from "./full-screen.js";
 import { showLiveScreen } from "./live-screen.js";
 import { showSetlistsScreen } from "./screen.js";
 import { mountPreview } from "./preview/preview.js";
-import { openPicker } from "./picker.js";
 import { exportPdf, sendToApp, shareText } from "./share.js";
 import { resetItems, selectSetlist } from "./state.js";
 import { openReminder } from "./transition/reminder.js";
@@ -21,10 +21,10 @@ provide({
     addNote,
     createDurationSummary,
     createItems,
+    createPresentationTimes,
     exportPdf,
     openFullScreen,
     mountPreview,
-    openPicker,
     openReminder,
     resetItems,
     sendToApp,

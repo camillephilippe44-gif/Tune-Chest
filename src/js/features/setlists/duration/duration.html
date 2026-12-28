@@ -9,10 +9,25 @@
       <span>Présentations comprises</span>
       <span translate="no" data-ref="spoken"></span>
     </div>
-    <label class="mut setlist-duration-line" data-ref="average">
-      Présentation entre deux titres, en secondes
-      <input type="number" inputmode="numeric" min="0" max="999" data-ref="presentation" />
-    </label>
     <div class="mut" data-ref="missing"></div>
+  </div>
+</template>
+
+<!-- Durées moyennes des présentations -->
+<template id="presentation-times">
+  <div class="setlist-presentations">
+    <b>Présentation, en moyenne</b>
+    <div class="setlist-duration-line">
+      <span>Avant un morceau</span>
+      <i data-ref="pr"></i>
+    </div>
+    <div class="setlist-duration-line">
+      <span>Avant une chanson</span>
+      <i data-ref="prs"></i>
+    </div>
+    <p class="mut">
+      Une durée écrite entre deux titres de la setlist passe avant. Rien n’est compté avant le
+      premier titre, ni quand on enchaîne ou qu’on parle sur l’intro.
+    </p>
   </div>
 </template>

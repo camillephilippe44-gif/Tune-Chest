@@ -29,6 +29,13 @@ export function listSetlistMusicians(setlist) {
   const band = findSetlistBand(setlist);
   return band ? app.listBandMusicians(band) : [];
 }
+/** Prénom d'un musicien du groupe, sinon son pseudo. */
+export const getMusicianFirstName = (name) => app.getBandFirstName(name);
+/** Demande les prénoms du groupe ; rend vrai s'il y a du nouveau. */
+export async function loadMusicianFirstNames(setlist) {
+  const band = findSetlistBand(setlist);
+  return band ? app.loadBandFirstNames(band) : false;
+}
 /** Faux dans un groupe où aucun de mes instruments ne se joue avec un capo. */
 export function canUseCapoInSetlist(setlist) {
   const band = findSetlistBand(setlist);

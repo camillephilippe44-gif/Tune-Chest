@@ -1,0 +1,56 @@
+/** « ✏️ Modifier » : changer la version que joue le groupe, pour tout le monde. */
+import { saveData, toast, translate } from "../../bridges/common.js";
+import { editBandScore, findBandTune, openActionSheet } from "../../bridges/band-tunes.js";
+import { recomputeStats } from "../../bridges/tune.js";
+import { readChangedFields } from "../music/abc-fields.js";
+import { isSameVersion, keepOldVersion, restoreOldVersion, useVersionOf } from "./band-version.js";
+
+const FOR_EVERYONE = "Pour tout le groupe";
+
+/** `own` : le même morceau dans Mes morceaux, s'il y est. */
+export function openBandVersionMenu({ tuneId, own, onChange }) {
+  const tune = findBandTune(tuneId);
+  const { abc, old } = tune;
+  const actions = [];
+  if (abc) {
+    actions.push({
+      label: "✏️ Modifier la partition du groupe",
+      detail: FOR_EVERYONE,
+      action: () =>
+        editBandScore(tune, (corrected) => change((current) => edit(current, corrected))),
+    });
+  }
+  if (own?.abc && !(abc && isSameVersion(tune, own))) {
+    actions.push({
+      label: "⬆ Mettre ma version dans le groupe",
+      detail: "Celle de Mes morceaux remplace celle du groupe",
+      action: () => change((current) => useVersionOf(current, own)),
+    });
+  }
+  if (old) {
+    actions.push({
+      label: "↩︎ Reprendre la version d’avant",
+      detail: FOR_EVERYONE,
+      action: () => change(restoreOldVersion),
+    });
+  }
+  openActionSheet(tune.title, actions);
+
+  /** Relu à chaque fois : la synchro remplace les objets. */
+  function change(apply) {
+    const current = findBandTune(tuneId);
+    if (!current) return;
+    apply(current);
+    saveData();
+    onChange();
+    toast(translate("🎼 Partition du groupe changée"), current.title);
+  }
+}
+
+function edit(tune, corrected) {
+  const former = tune.abc;
+  keepOldVersion(tune);
+  tune.abc = corrected;
+  readChangedFields(tune, former);
+  recomputeStats(tune);
+}

@@ -109,6 +109,7 @@ function mountValidated(refs, setlist, refresh) {
   refs.validation.remove();
   refs.name.textContent = setlist.name;
   setTextOrRemove(refs.event, describeEvent(setlist));
+  setTextOrRemove(refs.notes, setlist.nt);
   refs.validator.textContent = [author, formatTimeAgo(date)].filter(Boolean).join(" · ");
   const draft = findDraft(setlist, getMyPseudo());
   if (draft) refs.propose.textContent = "✏️ Continuer ma proposition";

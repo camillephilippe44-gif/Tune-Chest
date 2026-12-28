@@ -2,14 +2,14 @@
 import { addOptions, setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { listRhythms, saveData, translate } from "../../../bridges/common.js";
 import { categoryLabel, rhythmColor } from "../../../bridges/setlists.js";
-import { openFullScore } from "../../../bridges/sharing.js";
+import { mountTunePanel } from "../../../shared/tune-panel/tune-panel.js";
 import { getUsedCapo } from "../my-instruments.js";
 import { lowerKeys, shortenKeys, splitKeys } from "../repertoire/keys.js";
 import { describeSetItems, UNKNOWN } from "../repertoire/sets.js";
 import { changeSetTunes } from "../repertoire/tune-instruments.js";
 import { render } from "../templates.js";
 import { createTunePlayers } from "./players.js";
-import { openTuneOptions } from "./tune-options.js";
+import { openTuneOptions, replaceTune } from "./tune-options.js";
 
 export const createSetTunes = (page) =>
   describeSetItems(page.band, page.set).map((entry, index) => createSetTune(page, entry, index));
@@ -18,11 +18,18 @@ function createSetTune(page, entry, index) {
   const { content, refs } = render("set-tune");
   setCssVariables(refs.row, { "--rc": rhythmColor(entry.rhythm || UNKNOWN) });
   refs.title.textContent = entry.title;
-  if (entry.tune?.abc) {
-    refs.title.title = "Voir la partition";
-    refs.title.addEventListener("click", () => openFullScore(entry.tune.id));
-  } else refs.title.disabled = true;
-
+  mountTunePanel({
+    triggers: [refs.open],
+    anchor: refs.line,
+    key: `${page.set.id}/${entry.item.id}`,
+    tuneId: entry.tune?.id,
+    title: entry.title,
+    onChange: page.redraw,
+    onSearch: () => replaceTune(page, entry),
+    onToggle(isOpen) {
+      refs.arrow.textContent = isOpen ? "▴" : "▾";
+    },
+  });
   refs.edit.addEventListener("click", () => openTuneOptions(page, entry));
   refs.up.disabled = !index;
   refs.up.addEventListener("click", () => {

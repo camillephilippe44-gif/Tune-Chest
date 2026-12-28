@@ -3,7 +3,7 @@ import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { playTunes } from "../../../bridges/common.js";
 import { copyToOwnTunes, editTuneGrid, viewTuneGrid } from "../../../bridges/band.js";
 import { createTuneDiscsButton } from "../../../bridges/discography.js";
-import { openFullScore } from "../../../bridges/sharing.js";
+import { mountTunePanel } from "../../../shared/tune-panel/tune-panel.js";
 import { isGridFilled } from "../../../bridges/songs.js";
 import { getRhythmColor, togglePlayback } from "../../../bridges/tune.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
@@ -54,7 +54,6 @@ function createCard(band, tune, refresh) {
   parts.play.addEventListener("click", () => {
     togglePlayback(parts.play, "■", () => playTunes([removeWrittenChords(tune.abc)]));
   });
-  parts.score.addEventListener("click", () => openFullScore(tune.id));
   parts.grid.classList.toggle("sgok", isGridFilled(tune.grid));
   parts.grid.addEventListener("click", () => {
     if (isGridFilled(tune.grid)) viewTuneGrid(tune.id);
@@ -67,6 +66,13 @@ function createCard(band, tune, refresh) {
     refresh();
   });
   parts.card.append(createTuneDiscsButton(tune));
+  mountTunePanel({
+    triggers: tune.abc ? [parts.text, parts.score] : [parts.text],
+    anchor: parts.line,
+    key: tune.id,
+    tuneId: tune.id,
+    onChange: refresh,
+  });
   return parts.card;
 }
 

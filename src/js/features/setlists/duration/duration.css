@@ -12,12 +12,12 @@
 .setlist-duration-line {
   margin-top: 6px;
 }
-.setlist-duration-line > input {
-  flex: none;
-  width: 74px;
-  margin: 0;
-  text-align: center;
-}
 .setlist-duration > div:last-child:not(.setlist-duration-line) {
   margin-top: 6px;
+}
+.setlist-presentations {
+  margin-top: 14px;
+}
+.setlist-presentations > p {
+  margin: 8px 0;
 }

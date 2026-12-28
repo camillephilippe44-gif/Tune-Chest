@@ -180,7 +180,7 @@ def main():
         try:
             page.evaluate("()=>{const a=ReelMate.app,c=ReelMate.getCatalogue();a.roles.setRole(a.getMyId(),{beta:1});(c.bands??=[]).push({band:1,name:'Groupe setlist',ev:[],todo:[],songs:[{id:'gs1',title:'Chanson du groupe',ctx:[]}],sl:[]});a.updateBandView({c:c.bands.length-1,l:null,lp:null});a.activeTab='bds';a.showCurrentScreen()}"); page.wait_for_timeout(300)
             page.fill("#v [data-ref=newName]", "Setlist du test"); page.click("#v [data-ref=create]"); page.wait_for_timeout(300)
-            page.click("#v [data-ref=fromBand]"); page.click(".band-picker [data-ref=add]"); page.click(".band-picker [data-ref=done]"); page.wait_for_timeout(300)
+            page.click("#v [data-ref=add]"); page.click(".band-picker [data-ref=add]"); page.click(".band-picker [data-ref=done]"); page.wait_for_timeout(300)
             page.click("#v [data-ref=validate]"); page.wait_for_timeout(300)
             page.click("#v [data-ref=propose]"); page.wait_for_timeout(300)
             page.click("#v [data-ref=note]"); page.wait_for_timeout(300)

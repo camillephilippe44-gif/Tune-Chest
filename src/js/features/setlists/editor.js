@@ -10,6 +10,7 @@ import {
   openSongPicker,
 } from "../../bridges/setlists.js";
 import { createSharingBar, openMembers, startSharing } from "../../bridges/sharing.js";
+import { createPresentationTimes } from "./duration/presentation-times.js";
 import { createDurationSummary } from "./duration/summary.js";
 import { openFullScreen } from "./full-screen.js";
 import { createItemCard } from "./item-card.js";
@@ -29,6 +30,7 @@ export function createEditor(setlist, refresh) {
   });
   refs.sharing.append(createSharing(setlist, refresh));
   mountDetails(refs, setlist);
+  mountSettings(refs.settings, setlist, refresh);
   mountActions(refs, setlist, refresh);
   refs.items.append(...createItems(setlist, refresh));
   if (setlist.items.length) refs.empty.remove();
@@ -74,6 +76,12 @@ function mountDetails(refs, setlist) {
   bindField(refs.name, setlist, "name");
   bindField(refs.date, setlist, "date");
   bindField(refs.place, setlist, "lieu");
+}
+
+/** Durées moyennes des présentations ; la durée totale suit quand on referme. */
+function mountSettings(settings, setlist, refresh) {
+  settings.append(createPresentationTimes(setlist));
+  settings.addEventListener("toggle", () => settings.open || refresh());
 }
 
 function bindField(input, setlist, name) {

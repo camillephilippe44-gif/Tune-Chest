@@ -23,12 +23,24 @@ test("durées lues et écrites", () => {
   assert.equal(describeLongDuration(0), "0 s");
 });
 
-test("durée totale : 15 secondes de présentation entre les titres, sauf enchaînés", () => {
+test("durée totale : 30 secondes de présentation entre les titres, sauf enchaînés", () => {
   const lines = [title(1, 200), title(2, 100), PAUSE, title(3, 0), title(4, 60, true)];
   const setlist = { items: lines.map(() => ({})) };
-  assert.deepEqual(measureSetlist(setlist, lines), { total: 390, spoken: 30, missing: 1 });
+  assert.deepEqual(measureSetlist(setlist, lines), { total: 420, spoken: 60, missing: 1 });
   const quick = measureSetlist({ ...setlist, pr: 0 }, lines);
   assert.equal(quick.spoken, 0);
+});
+
+test("une chanson se présente plus longtemps, et chaque durée se règle", () => {
+  const song = { k: "c", tag: "chanson", num: 2, duration: 100 };
+  const tuneInSongs = { ...song, tag: "reel" };
+  const spoken = (setlist, line) =>
+    measureSetlist({ items: [{}, {}], ...setlist }, [title(1, 100), line]).spoken;
+  assert.equal(spoken({}, song), 120);
+  assert.equal(spoken({ prs: 90 }, song), 90);
+  assert.equal(spoken({ pr: 10 }, song), 120);
+  assert.equal(spoken({ prs: 90 }, tuneInSongs), 30);
+  assert.equal(spoken({ items: [{}, { tr: 5 }] }, song), 5);
 });
 
 test("une présentation sur l'intro n'ajoute pas de temps, sauf si on lui en donne", () => {

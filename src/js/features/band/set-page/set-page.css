@@ -85,10 +85,9 @@
   background: var(--rc);
   content: "";
 }
-.band-set-tune-title:not(:disabled) {
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--rc) 55%, transparent);
-  text-underline-offset: 3px;
+.band-set-tune-arrow {
+  color: var(--mut);
+  font-style: normal;
 }
 .band-set-tune-details {
   display: flex;

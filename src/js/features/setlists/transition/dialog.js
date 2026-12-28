@@ -40,7 +40,7 @@ export function openTransitionDialog({ setlist, item, line, canChain, onClose })
 
   /** En gris, la durée habituelle : elle dépend de ce qu'on a coché. */
   function showTime() {
-    const played = { num: line.num, isChained: item.en, isOnIntro: item.io };
+    const played = { ...line, isChained: item.en, isOnIntro: item.io };
     refs.seconds.placeholder = getUsualPresentation(setlist, played);
   }
 

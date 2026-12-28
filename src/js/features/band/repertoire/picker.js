@@ -2,25 +2,26 @@
  * Fenêtre qui choisit des morceaux ou des suites : dans ma collection, celle d'un membre, le
  * répertoire du groupe (pour un set), ou partout, avec The Session et les autres bases.
  */
-import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { addOptions, openDialog, setCssVariables } from "../../../shared/dom.js";
 import { getSets, getTunes, normalizeTitle, saveData, translate } from "../../../bridges/common.js";
 import { getRhythmColor } from "../../../bridges/tune.js";
-import { mountTuneChoice } from "../../../bridges/band.js";
 import { createMessage, render } from "../templates.js";
 import { mountChoice } from "../choice.js";
 import { loadCatalogs } from "./catalogs.js";
-import { addBandTune, addSet, findBandTune, MEDLEY, toSetItem, UNKNOWN } from "./sets.js";
+import {
+  describeTune,
+  MAX_SHOWN,
+  MAX_WITH_DATABASES,
+  mergeTunes,
+  mountDatabases,
+} from "./everywhere.js";
+import { addBandTune, addSet, findBandTune, MEDLEY, toSetItem } from "./sets.js";
 
 export const TUNES = "t";
 export const SETS = "s";
 const OWN = "me";
 const BAND = "rt";
 const EVERYWHERE = "all";
-const MAX_SHOWN = 200;
-/** Partout, nos collections laissent vite la place aux bases. */
-const MAX_WITH_DATABASES = 8;
-const TYPING_DELAY_MS = 250;
 
 const TITLES = { [TUNES]: "Ajouter des morceaux", [SETS]: "Créer un set depuis une suite" };
 const ALREADY_THERE = { [TUNES]: "✓ au répertoire", [SETS]: "✓ dans les sets" };
@@ -30,20 +31,24 @@ const ALREADY_THERE = { [TUNES]: "✓ au répertoire", [SETS]: "✓ dans les set
  * sans elle, ils vont dans le répertoire, et une suite devient un nouveau set. `isReplacing` : un
  * seul morceau est choisi, puis la fenêtre se ferme.
  */
-export function openPicker(band, { kind = TUNES, isReplacing = false, onTunes, onClose }) {
+export function openPicker(
+  band,
+  { kind = TUNES, isReplacing = false, query = "", onTunes, onClose },
+) {
   const { refs } = render("picker");
   const close = openDialog(refs.dialog, onClose);
   const collections = { [OWN]: { tunes: getTunes(), sets: getSets() }, [BAND]: { tunes: band.rt } };
   const added = new Set();
   let shownKind = kind;
-  let typingTimer = null;
   const isEverywhere = () => refs.collection.value === EVERYWHERE;
-  const searchDatabases = mountTuneChoice(refs.records, (tune) => {
+  const searchDatabases = mountDatabases(refs, (tune) => {
     const bandTune = addBandTune(band, tune);
     onTunes?.([bandTune]);
     saveData();
     if (isReplacing) close();
   });
+  const drawDatabases = (options) =>
+    searchDatabases(isEverywhere() ? refs.search.value : "", options);
 
   refs.title.textContent = onTunes ? "Ajouter au set" : TITLES[kind];
   if (isReplacing) refs.title.textContent = "Mettre à la place";
@@ -60,14 +65,14 @@ export function openPicker(band, { kind = TUNES, isReplacing = false, onTunes, o
   if (!onTunes) refs.bandChoice.remove();
   if (kind === SETS) refs.everywhere.remove();
   refs.search.addEventListener("input", () => {
-    clearTimeout(typingTimer);
     draw();
-    typingTimer = setTimeout(drawDatabases, TYPING_DELAY_MS);
+    drawDatabases({ isTyping: true });
   });
   refs.collection.addEventListener("change", () => {
     draw();
     drawDatabases();
   });
+  refs.search.value = query;
   draw();
   drawDatabases();
   addMemberCollections();
@@ -84,22 +89,11 @@ export function openPicker(band, { kind = TUNES, isReplacing = false, onTunes, o
     if (isEverywhere() && refs.dialog.isConnected) draw();
   }
 
-  function drawDatabases() {
-    const isSearching = isEverywhere() && refs.search.value.trim() !== "";
-    refs.databases.hidden = !isSearching;
-    searchDatabases(isSearching ? refs.search.value : "");
-  }
-
-  /** Partout : le répertoire du groupe, puis les collections, chaque titre une seule fois. */
+  /** Partout : le répertoire du groupe, puis les collections. */
   function listEverywhere() {
-    const seen = new Set();
     const others = Object.entries(collections).filter(([id]) => id !== BAND);
-    const all = [...(onTunes ? band.rt : []), ...others.flatMap(([, { tunes = [] }]) => tunes)];
-    const isNew = ({ title }) => {
-      const name = normalizeTitle(title);
-      return !seen.has(name) && seen.add(name);
-    };
-    return { tunes: all.filter(isNew) };
+    const lists = others.map(([, { tunes = [] }]) => tunes);
+    return { tunes: mergeTunes([onTunes ? band.rt : [], ...lists]) };
   }
 
   function draw() {
@@ -160,9 +154,7 @@ const findTunes = ({ tunes = [] }, text) =>
     .map((tune) => ({
       source: tune,
       name: tune.title,
-      details: [tune.rhythm !== UNKNOWN && tune.rhythm, getKeyLabel(tune)]
-        .filter(Boolean)
-        .join(" · "),
+      details: describeTune(tune),
       rhythm: tune.rhythm,
       tunes: [tune],
     }));

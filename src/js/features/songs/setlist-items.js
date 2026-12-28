@@ -244,12 +244,12 @@ function writeLine({ k: kind, num, title, sub, tag, who, txt, musicians }) {
 }
 
 /** Setlist prête à envoyer, avec le contenu des chansons. */
-export const packSetlist = ({ name, date, lieu, info, pr, items }) => ({
+export const packSetlist = ({ name, date, lieu, info, pr, prs, items }) => ({
   name,
   date: date || "",
   lieu: lieu || "",
   info: info || "",
-  ...pick({ pr }, ["pr"]),
+  ...pick({ pr, prs }, ["pr", "prs"]),
   items: items.map(packItem),
 });
 

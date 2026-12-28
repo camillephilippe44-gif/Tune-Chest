@@ -8,7 +8,9 @@ import {
   canUseCapoInSetlist,
   describeEvent,
   describeItems,
+  getMusicianFirstName,
   getPresenterColors,
+  loadMusicianFirstNames,
 } from "../../bridges/setlists.js";
 import { NOTE } from "./items.js";
 import { exportPdf } from "./share.js";
@@ -31,6 +33,9 @@ export function openFullScreen(setlist) {
   if (canUseCapoInSetlist(setlist)) mountChoice(refs.capos, "capo");
   else refs.capos.remove();
   resize(0);
+  loadMusicianFirstNames(setlist).then((hasChanged) => {
+    if (hasChanged && refs.screen.isConnected) drawLines();
+  });
 
   function drawLines() {
     const lines = describeItems(setlist);
@@ -71,7 +76,9 @@ function createLine(line, getColor) {
     refs.instruments.append(createInstrumentBadges(line.musicians));
   }
   fillTitle(refs, line);
-  return hasTransition(line) ? [createTransition(line, getColor), content] : [content];
+  return hasTransition(line)
+    ? [createTransition(line, getColor, getMusicianFirstName), content]
+    : [content];
 }
 
 /** Sous chaque morceau ou chanson, ce qu'on a choisi de voir : tonalité jouée, capo. */

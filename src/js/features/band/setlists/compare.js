@@ -8,7 +8,7 @@ export const REMOVED = "removed";
 export const MOVED = "moved";
 export const CHANGED = "changed";
 
-const FIELDS = ["name", "date", "lieu", "pr"];
+const FIELDS = ["name", "date", "lieu", "nt", "pr", "prs"];
 
 /** Champs changés : `[{ field, before, after }]`. */
 export const compareFields = (before, after) =>

@@ -1,0 +1,26 @@
+/* Morceau déplié dans un set ou une setlist */
+.tune-panel {
+  margin: 6px 0 10px;
+}
+/* Une partition se lit toujours en noir sur blanc. */
+.tune-panel-score {
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+}
+.tune-panel-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.tune-panel-buttons > button {
+  min-width: 0;
+  min-height: 42px;
+  margin: 0;
+  padding: 4px 8px;
+}
+.tune-panel-text {
+  margin: 8px 2px 0;
+}

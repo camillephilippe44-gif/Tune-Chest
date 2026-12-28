@@ -8,6 +8,7 @@ import { createActivityLine, findLatestActivity } from "./activity.js";
 import { createAgenda } from "./agenda/agenda.js";
 import { emptyOldBin, restoreFromBin } from "./bin.js";
 import { openBinDialog } from "./bin-dialog.js";
+import { loadFirstNames } from "./first-names.js";
 import { loadMembers } from "./members.js";
 import { openNotepad } from "./notepad/notepad.js";
 import { openBandOptions } from "./options-dialog.js";
@@ -151,6 +152,7 @@ async function refreshFromServer(band) {
     if (isBandTab() && !document.querySelector(OPEN_WINDOW)) showBand();
   };
   loadMembers(band, redraw);
+  loadFirstNames(band);
   if (view.v === "a") {
     // Sans connexion, ou avant l'ouverture du service : la dernière liste connue reste affichée.
     loadCalls(band).then(

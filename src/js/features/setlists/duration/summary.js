@@ -1,32 +1,20 @@
-/** Durée totale de la setlist, et durée moyenne d'une présentation. */
+/** Durée totale de la setlist. */
 import { setTextOrRemove } from "../../../shared/dom.js";
 import { describeLongDuration } from "../../../shared/duration/duration.js";
-import { saveData } from "../../../bridges/common.js";
 import { describeItems } from "../../../bridges/setlists.js";
 import { NOTE } from "../items.js";
 import { render } from "../templates.js";
-import { getPresentation, measureSetlist, writeSeconds } from "./total.js";
+import { measureSetlist } from "./total.js";
 
-/** Rend une liste vide s'il n'y a pas de titre. `isReadOnly` : une setlist validée. */
-export function createDurationSummary(setlist, { isReadOnly = false } = {}) {
+/** Rend une liste vide s'il n'y a pas de titre. */
+export function createDurationSummary(setlist) {
   const lines = describeItems(setlist);
   if (lines.every(({ k: kind }) => kind === NOTE)) return [];
   const { content, refs } = render("setlist-duration");
-  const showTotal = () => {
-    const { total, spoken } = measureSetlist(setlist, lines);
-    refs.total.textContent = describeLongDuration(total);
-    refs.spoken.textContent = describeLongDuration(spoken);
-  };
-  showTotal();
-  const { missing } = measureSetlist(setlist, lines);
+  const { total, spoken, missing } = measureSetlist(setlist, lines);
+  refs.total.textContent = describeLongDuration(total);
+  refs.spoken.textContent = describeLongDuration(spoken);
   setTextOrRemove(refs.missing, missing && describeMissing(missing));
-  if (isReadOnly) refs.average.remove();
-  refs.presentation.value = getPresentation(setlist);
-  refs.presentation.addEventListener("input", () => {
-    writeSeconds(setlist, "pr", refs.presentation.value);
-    saveData();
-    showTotal();
-  });
   return [content];
 }
 

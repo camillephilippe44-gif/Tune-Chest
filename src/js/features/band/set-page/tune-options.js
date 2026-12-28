@@ -8,7 +8,7 @@ import { toSetItem } from "../repertoire/sets.js";
 export function openTuneOptions(page, { item, tune, title }) {
   const actions = [
     { label: "✏️ Changer son nom", detail: "Seulement dans ce set", action: rename },
-    { label: "🔁 Mettre un autre morceau à la place", action: replace },
+    { label: "🔁 Mettre un autre morceau à la place", action: () => replaceTune(page, { item }) },
   ];
   if (tune && item.nm) {
     actions.push({ label: "↩︎ Reprendre son nom d’origine", detail: tune.title, action: reset });
@@ -16,8 +16,7 @@ export function openTuneOptions(page, { item, tune, title }) {
   openActionSheet(title, actions);
 
   /** Le set a pu être remplacé par la synchro depuis l'affichage. */
-  const findItems = () => page.getSet()?.it || [];
-  const findCurrent = () => findItems().find(({ id }) => id === item.id);
+  const findCurrent = () => page.getSet()?.it.find(({ id }) => id === item.id);
 
   async function rename() {
     const answer = await askText("Nom du morceau dans ce set :", title);
@@ -33,21 +32,22 @@ export function openTuneOptions(page, { item, tune, title }) {
     delete current.nm;
     page.redraw();
   }
+}
 
-  /** La tonalité écrite était celle de l'ancien morceau : elle part avec lui. */
-  function replace() {
-    openPicker(page.band, {
-      isReplacing: true,
-      onTunes([chosen]) {
-        const items = findItems();
-        const index = items.findIndex(({ id }) => id === item.id);
-        if (index < 0 || !chosen) return;
-        const { ins: instruments } = items[index];
-        items.splice(index, 1, { ...toSetItem(chosen), ...(instruments && { ins: instruments }) });
-      },
-      onClose: page.redraw,
-    });
-  }
+/** La tonalité écrite était celle de l'ancien morceau : elle part avec lui. */
+export function replaceTune(page, { item, title = "" }) {
+  openPicker(page.band, {
+    isReplacing: true,
+    query: title,
+    onTunes([chosen]) {
+      const items = page.getSet()?.it || [];
+      const index = items.findIndex(({ id }) => id === item.id);
+      if (index < 0 || !chosen) return;
+      const { ins: instruments } = items[index];
+      items.splice(index, 1, { ...toSetItem(chosen), ...(instruments && { ins: instruments }) });
+    },
+    onClose: page.redraw,
+  });
 }
 
 /** Un nom vide, ou celui du répertoire, laisse le nom d'origine. */

@@ -78,6 +78,7 @@
     <div class="card" data-ref="summary">
       <b class="band-setlist-name notr" data-ref="name"></b>
       <div class="mut notr" data-ref="event"></div>
+      <p class="band-setlist-notes" translate="no" data-ref="notes"></p>
     </div>
     <p class="band-setlist-state" data-ref="preparing">
       <b>✏️ En préparation</b>
@@ -113,24 +114,27 @@
       placeholder="Nom de la setlist"
       data-ref="name"
     />
-    <div class="row" data-ref="eventRow">
-      <select class="band-grow" aria-label="Concert de l’agenda" data-ref="event">
-        <option value="">📅 Lier à un concert de l’agenda…</option>
-      </select>
-    </div>
-    <div class="row band-setlist-date" data-ref="dateRow">
-      <input type="date" aria-label="Date" data-ref="date" />
-      <input placeholder="Lieu" aria-label="Lieu" data-ref="place" />
-    </div>
-    <div class="row">
-      <button class="p" data-ref="fromBand">＋ Répertoire</button>
-      <button data-ref="ownTunes">＋ Mes morceaux</button>
-    </div>
-    <div class="row">
-      <button data-ref="song">🎵 Chanson</button>
-      <button data-ref="note">📝 Note</button>
-    </div>
+    <details class="band-setlist-details" data-ref="details">
+      <summary><span class="notr" data-ref="summary">Date, lieu, notes</span></summary>
+      <div class="row" data-ref="eventRow">
+        <select class="band-grow" aria-label="Concert de l’agenda" data-ref="event">
+          <option value="">📅 Lier à un concert de l’agenda…</option>
+        </select>
+      </div>
+      <div class="row band-setlist-date" data-ref="dateRow">
+        <input type="date" aria-label="Date" data-ref="date" />
+        <input placeholder="Lieu" aria-label="Lieu" data-ref="place" />
+      </div>
+      <textarea
+        rows="3"
+        placeholder="Notes pour tout le groupe"
+        aria-label="Notes"
+        data-ref="notes"
+      ></textarea>
+      <i data-ref="times"></i>
+    </details>
   </div>
+  <button class="p band-wide band-setlist-add" data-ref="add">＋ Ajouter</button>
   <div data-ref="items"></div>
   <p class="mut" data-ref="empty">Setlist vide. Ajoute des sets, des morceaux ou des chansons.</p>
 </template>
@@ -160,7 +164,7 @@
   <div class="overlay sheet-backdrop band-dialog band-picker" data-ref="dialog">
     <div class="sheet">
       <div class="row band-dialog-header">
-        <b class="band-grow">Répertoire du groupe</b>
+        <b class="band-grow">Ajouter à la setlist</b>
         <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
       </div>
       <div class="seg band-picker-kinds" data-ref="kinds">
@@ -179,8 +183,17 @@
         <option value="r">Par rythme</option>
         <option value="t">Par type</option>
       </select>
-      <div class="band-picker-choices" data-ref="choices"></div>
-      <div class="row band-setlist-done"><button class="p" data-ref="done">Terminé</button></div>
+      <div class="band-picker-choices">
+        <div data-ref="choices"></div>
+        <div data-ref="databases">
+          <div class="band-picker-heading">The Session et autres bases</div>
+          <div data-ref="records"></div>
+        </div>
+      </div>
+      <div class="row band-setlist-done">
+        <button data-ref="note">📝 Pause ou texte</button>
+        <button class="p" data-ref="done">Terminé</button>
+      </div>
     </div>
   </div>
 </template>

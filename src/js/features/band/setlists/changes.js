@@ -7,7 +7,14 @@ import { describeItems } from "../../../bridges/setlists.js";
 import { render } from "../templates.js";
 import { ADDED, CHANGED, compareFields, compareItems, MOVED, REMOVED, SAME } from "./compare.js";
 
-const FIELD_NAMES = { name: "Nom", date: "Date", lieu: "Lieu", pr: "Présentation" };
+const FIELD_NAMES = {
+  name: "Nom",
+  date: "Date",
+  lieu: "Lieu",
+  nt: "Notes",
+  pr: "Présentation",
+  prs: "Présentation d’une chanson",
+};
 const STATUSES = {
   [SAME]: { icon: "", label: "" },
   [ADDED]: { icon: "＋", label: "ajouté" },
@@ -58,7 +65,7 @@ function createField({ field, before, after }) {
   const { content, refs } = render("change-field");
   const write = (value) => {
     if (value === "") return "—";
-    if (field === "pr") return describeLongDuration(value);
+    if (field === "pr" || field === "prs") return describeLongDuration(value);
     return field === "date" ? formatLongDay(value) : value;
   };
   refs.field.textContent = FIELD_NAMES[field];

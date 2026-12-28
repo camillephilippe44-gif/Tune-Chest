@@ -11,8 +11,11 @@
 
 <template id="preview-tune">
   <div class="setlist-preview-tune">
-    <div class="setlist-preview-title">
-      <b translate="no" data-ref="title"></b>
+    <div class="setlist-preview-title" data-ref="heading">
+      <div role="button" tabindex="0" title="Voir la partition" data-ref="title">
+        <b translate="no" data-ref="name"></b>
+        <span class="mut" data-ref="arrow">▾</span>
+      </div>
       <button class="tg" data-l="▶" aria-label="Écouter" title="Écouter" data-ref="play">▶</button>
     </div>
     <div

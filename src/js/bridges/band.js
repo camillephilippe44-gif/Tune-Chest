@@ -68,18 +68,17 @@ export const createSetlistItems = (setlist, refresh) =>
   app.setlistTools.createItems(setlist, refresh);
 /** Referme les réglages et le déplacement en cours. */
 export const resetSetlistItems = () => app.setlistTools.resetItems();
-/** Durée totale, à lire seulement. */
-export const createSetlistDuration = (setlist) =>
-  app.setlistTools.createDurationSummary(setlist, { isReadOnly: true });
+/** Durée totale. */
+export const createSetlistDuration = (setlist) => app.setlistTools.createDurationSummary(setlist);
+/** Durées moyennes des présentations, à régler. */
+export const createPresentationTimes = (setlist) =>
+  app.setlistTools.createPresentationTimes(setlist);
 /** Mes rappels avant un titre ; ils ne changent pas la setlist du groupe. */
 export const openSetlistReminder = (item, title, onClose) =>
   app.setlistTools.openReminder(item, title, onClose);
 /** Toucher `trigger` déplie, dans `card`, un aperçu de l'élément (paroles, partitions, grilles). */
 export const mountSetlistPreview = (card, options) => app.setlistTools.mountPreview(card, options);
 export const addSetlistNote = (setlist, refresh) => app.setlistTools.addNote(setlist, refresh);
-/** Mes suites et mes morceaux, à cocher. */
-export const openOwnTunesPicker = (setlist, onClose) =>
-  app.setlistTools.openPicker(setlist, onClose);
 export const openSetlistFullScreen = (setlist) => app.setlistTools.openFullScreen(setlist);
 export const exportSetlistPdf = (setlist) => app.setlistTools.exportPdf(setlist);
 export const shareSetlistText = (setlist) => app.setlistTools.shareText(setlist);

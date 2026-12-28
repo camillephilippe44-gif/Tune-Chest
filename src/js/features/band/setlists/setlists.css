@@ -86,6 +86,27 @@
   width: 100%;
   margin: 8px 0 0;
 }
+.band-setlist-details {
+  margin-top: 6px;
+}
+.band-setlist-details > summary {
+  padding: 8px 2px;
+  color: var(--mut);
+  cursor: pointer;
+}
+.band-setlist-details > textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 6px 0 0;
+  font-family: inherit;
+}
+.band-setlist-add {
+  margin: 0 0 10px;
+}
+.band-setlist-notes {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+}
 .band-picker-heading {
   margin: 12px 2px 4px;
   color: var(--mut);

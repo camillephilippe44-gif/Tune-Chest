@@ -138,8 +138,11 @@
 
 <template id="set-tune">
   <div class="band-set-tune" data-ref="row">
-    <div class="band-set-tune-line">
-      <button class="band-set-tune-title" translate="no" data-ref="title"></button>
+    <div class="band-set-tune-line" data-ref="line">
+      <button class="band-set-tune-title" title="Voir la partition" data-ref="open">
+        <span translate="no" data-ref="title"></span>
+        <i class="band-set-tune-arrow" data-ref="arrow">▾</i>
+      </button>
       <button aria-label="Modifier ce morceau" title="Modifier ce morceau" data-ref="edit">
         ✏️
       </button>

@@ -92,10 +92,10 @@
 <!-- Un morceau -->
 <template id="band-tune">
   <div class="card tc" data-ref="card">
-    <div class="tcr">
+    <div class="tcr" data-ref="line">
       <button class="p tg tcp" data-l="▶" aria-label="Écouter" data-ref="play">▶</button>
       <span class="tcp tcp0" data-ref="noScore">♪</span>
-      <div class="tcx">
+      <div class="tcx" role="button" tabindex="0" title="Voir la partition" data-ref="text">
         <div class="tct" data-ref="title"></div>
         <div class="tcm"><span class="tcc" translate="no" data-ref="composer"></span></div>
         <div class="tcm" data-ref="details"></div>

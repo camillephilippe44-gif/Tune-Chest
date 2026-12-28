@@ -4,6 +4,7 @@ import { listMusicians } from "./accounts/expenses.js";
 import { openBandFile } from "./band-file-dialog.js";
 import { isBandFile } from "./band-file.js";
 import { moveToBin } from "./bin.js";
+import { getFirstName, loadFirstNames } from "./first-names.js";
 import { knownMembers, listPseudos, loadMembers } from "./members.js";
 import {
   describeSetItems,
@@ -33,6 +34,8 @@ provide({
   isBandTab,
   listBandMusicians: (band) => listMusicians(band, listPseudos(band)),
   loadBandMembers: loadMembers,
+  getBandFirstName: getFirstName,
+  loadBandFirstNames: loadFirstNames,
   updateSubstituteCopies,
   addToPhoneCalendar,
   findBandItem,

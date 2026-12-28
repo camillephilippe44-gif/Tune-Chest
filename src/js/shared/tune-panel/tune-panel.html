@@ -1,0 +1,18 @@
+<!-- Morceau déplié : sa partition entière, et où aller -->
+<template id="tune-panel">
+  <div class="tune-panel" data-ref="panel">
+    <div class="tune-panel-score" data-abcv="sc" data-ref="score"></div>
+    <p class="mut tune-panel-text" data-ref="noScore">Pas encore de partition.</p>
+    <div class="tune-panel-buttons">
+      <button class="tg" data-l="▶ Écouter" data-ref="play">▶ Écouter</button>
+      <button data-ref="fullScreen">⛶ Plein écran</button>
+      <button data-ref="change">✏️ Modifier</button>
+      <button data-ref="own">🎵 Mes morceaux</button>
+      <button data-ref="copy">⬇ Copier chez moi</button>
+      <button data-ref="search">🔎 Chercher le morceau</button>
+    </div>
+    <p class="mut tune-panel-text" data-ref="difference">
+      Ta version, dans Mes morceaux, n’est pas la même.
+    </p>
+  </div>
+</template>

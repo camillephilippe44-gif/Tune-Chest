@@ -118,7 +118,11 @@
 }
 
 .setlists-page .transition-presenter {
-  padding: 1px 8px;
+  --presenter-text: color-mix(in srgb, var(--presenter) var(--presenter-strength), #fff);
+  padding: 0 8px;
+  border: 1px solid var(--presenter-text);
+  background: transparent;
+  color: var(--presenter-text);
   font-weight: 600;
 }
 
@@ -147,5 +151,9 @@
 
   .setlists-toolbar {
     display: none;
+  }
+
+  .setlists-page .transition-presenter {
+    --presenter-text: var(--presenter);
   }
 }
