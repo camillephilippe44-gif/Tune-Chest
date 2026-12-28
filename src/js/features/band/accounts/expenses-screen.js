@@ -29,8 +29,11 @@ export function createExpenses(band, refresh) {
   if (expenses.length || band.frd.length) refs.start.remove();
   refs.start.addEventListener("click", () => openStartDialog(band, names, refresh));
 
+  const columns = shares.map(({ n: name }) => name);
   const hasExpenses = listActive(band.fr).length > 0;
-  refs.expenses.append(hasExpenses ? createExpenseList(band, refresh) : createMessage(NO_EXPENSE));
+  refs.expenses.append(
+    hasExpenses ? createExpenseList(band, columns, refresh) : createMessage(NO_EXPENSE),
+  );
 
   const splits = sortByDay(listActive(band.frd));
   if (!splits.length) refs.historyTitle.remove();

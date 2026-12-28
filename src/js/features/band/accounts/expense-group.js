@@ -19,6 +19,13 @@ export function createExpenseGroup(band, group, { isOpen, toLine, refresh, onTog
     refs.items.remove();
     return content;
   }
+  refs.items.replaceWith(createGroupItems(band, group, { toLine, refresh }));
+  return content;
+}
+
+/** Frais d'un groupe déplié, et de quoi les relier d'un coup à une date. */
+export function createGroupItems(band, group, { toLine, refresh }) {
+  const { refs } = render("expense-group");
   const canLink = group.kind === DAY || (group.kind === THEME && !group.name);
   if (!canLink) refs.link.remove();
   refs.link.addEventListener("click", () => openLinkDialog(band, group.items, refresh));
@@ -26,7 +33,7 @@ export function createExpenseGroup(band, group, { isOpen, toLine, refresh, onTog
   const items = [...group.items];
   if (group.kind === EVENT || group.kind === DAY) items.sort((a, b) => a.w.localeCompare(b.w));
   refs.items.prepend(...items.map(toLine));
-  return content;
+  return refs.items;
 }
 
 function describeGroup(group) {

@@ -104,13 +104,15 @@
         <button data-choice="r">💶 Argent reçu</button>
       </div>
       <label class="mut">
-        Pour quoi ?
+        Concert ou répétition
         <select class="agenda-field" data-ref="purpose">
-          <option value="">Rien de précis</option>
-          <option value="new-c">＋ Nouveau concert…</option>
-          <option value="new-r">＋ Nouvelle répétition…</option>
-          <optgroup label="Frais annexes" data-ref="purposeThemes"></optgroup>
-          <optgroup label="Concerts et répétitions" data-ref="purposeEvents"></optgroup>
+          <option value="">Aucune date choisie</option>
+          <optgroup label="Dates de l’agenda" data-ref="purposeEvents"></optgroup>
+          <optgroup label="La date n’existe pas encore">
+            <option value="new-c">＋ Nouveau concert…</option>
+            <option value="new-r">＋ Nouvelle répétition…</option>
+          </optgroup>
+          <optgroup label="Sans date : frais annexes" data-ref="purposeThemes"></optgroup>
         </select>
       </label>
       <div class="row">

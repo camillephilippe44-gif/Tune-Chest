@@ -73,6 +73,23 @@ function listShares(expenses) {
   return [...amounts].map(([n, c]) => ({ n, c })).sort((a, b) => a.n.localeCompare(b.n));
 }
 
+/**
+ * Tableau : une ligne par groupe, une somme par musicien de `names`, et les totaux.
+ * Rend `{ rows: [{ group, amounts, total }], totals, total }` ; une case sans frais vaut `null`.
+ */
+export function tabulate(groups, names) {
+  const rows = groups.map((group) => ({
+    group,
+    amounts: names.map((name) => group.shares.find(({ n }) => n === name)?.c ?? null),
+    total: group.total,
+  }));
+  return {
+    rows,
+    totals: names.map((_, index) => addUp(rows.map(({ amounts }) => amounts[index]))),
+    total: addUp(rows.map(({ total }) => total)),
+  };
+}
+
 /** Lieux d'arrivée des trajets, sans doublon : le nom d'un jour sans date d'agenda. */
 export const listDestinations = (expenses) => [
   ...new Set(expenses.map(({ to }) => to?.n).filter(Boolean)),

@@ -11,7 +11,8 @@ const VIEW_KEY = "tc_bdv";
  * `past` dates passées montrées, `mine` seulement mes tâches,
  * `off` musiciens écartés et `min` nombre voulu dans « En commun », `fs` taille des grilles.
  * `m` partie des comptes (f frais, v ventes, c compta, r réserves).
- * eg : façon de regrouper les frais (accounts/expense-groups.js).
+ * Frais : eg (regroupement, accounts/expense-groups.js), et (l liste, t tableau), er (lignes du
+ * tableau : e dates, m mois).
  * Setlists : l (celle qui est ouverte), lp (la proposition ouverte), pl (les passées montrées).
  */
 export const view = { c: 0, v: "a", past: 0, mine: 0, ...readSetting(VIEW_KEY, {}) };

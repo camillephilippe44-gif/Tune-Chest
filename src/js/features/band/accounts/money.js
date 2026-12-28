@@ -23,6 +23,15 @@ export const formatAmount = (cents) =>
     currencyDisplay: "narrowSymbol",
   }).format(cents / 100);
 
+/** Somme dans une case étroite : « 1 234,50 » ou « 35 », sans la devise. */
+export function formatShortAmount(cents) {
+  const digits = cents % 100 ? 2 : 0;
+  return new Intl.NumberFormat(getLocale(), {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(cents / 100);
+}
+
 /** Tarif au kilomètre : « 0,20 €/km », « 0,529 €/km ». */
 export function formatRate(cents) {
   const options = {

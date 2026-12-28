@@ -94,6 +94,100 @@ button.expense-group {
   margin: 0 0 12px 12px;
 }
 
+/* Frais en tableau : la date et le total restent visibles, les musiciens défilent */
+.expense-table {
+  overflow-x: auto;
+  container-type: inline-size;
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  background: var(--card);
+}
+.expense-table table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.expense-table :is(th, td) {
+  padding: 8px 3px;
+  border-bottom: 1px solid var(--bd);
+  background: var(--card);
+  text-align: right;
+}
+.expense-table tr > :first-child {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  width: 82px;
+  min-width: 74px;
+  max-width: 116px;
+  padding-left: 8px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.expense-table .is-total {
+  position: sticky;
+  right: 0;
+  padding-right: 8px;
+  border-left: 1px solid var(--bd);
+  font-weight: 700;
+}
+.expense-table thead th {
+  max-width: 56px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  vertical-align: bottom;
+}
+.expense-table :is(tr.is-open > *, tfoot *, .is-total) {
+  background: var(--soft);
+}
+.expense-table tfoot * {
+  border-bottom: 0;
+  font-weight: 700;
+}
+.expense-table tbody tr {
+  cursor: pointer;
+}
+.expense-table th button {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  text-align: left;
+}
+.expense-table th button > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.expense-table th .mut {
+  font-size: 11px;
+  font-weight: 400;
+}
+.expense-table .expense-table-details > td {
+  max-width: none;
+  padding: 0;
+  cursor: default;
+}
+.expense-table-details > td > div {
+  position: sticky;
+  left: 0;
+  box-sizing: border-box;
+  width: 100cqi;
+  padding: 8px;
+  font-size: var(--fs-m, 13.5px);
+}
+.expense-table-details .expense-group-items {
+  margin: 0;
+}
+.account-choice[hidden] {
+  display: none;
+}
+
 /* Fenêtres */
 .account-places {
   display: flex;

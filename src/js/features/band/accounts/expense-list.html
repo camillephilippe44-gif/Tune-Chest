@@ -1,5 +1,9 @@
 <!-- Liste des frais : filtres et groupes -->
 <template id="expense-list">
+  <div class="seg account-choice" data-ref="display">
+    <button data-choice="l">Liste</button>
+    <button data-choice="t">Tableau</button>
+  </div>
   <div class="srow">
     <select class="band-grow" aria-label="Musicien" data-ref="who">
       <option value="">Tous les musiciens</option>
@@ -21,7 +25,7 @@
         data-ref="text"
       />
     </div>
-    <div class="row">
+    <div class="row" data-ref="groupingRow">
       <select aria-label="Regroupement" data-ref="grouping">
         <option value="e">Grouper : concert ou répétition</option>
         <option value="w">Grouper : musicien</option>
@@ -62,6 +66,10 @@
     <span class="mut" aria-live="polite" data-ref="count"></span>
     <button class="lnk" data-ref="toggleAll"></button>
   </div>
+  <div class="seg account-choice" data-ref="rows">
+    <button data-choice="e">Par date</button>
+    <button data-choice="m">Par mois</button>
+  </div>
   <div data-ref="list"></div>
 </template>
 
@@ -79,6 +87,43 @@
   </div>
 </template>
 
+<!-- Une ligne par date ou par mois, une colonne par musicien. -->
+<template id="expense-table">
+  <div class="expense-table" tabindex="0" role="region" aria-label="Tableau des frais">
+    <table>
+      <thead>
+        <tr data-ref="names">
+          <th scope="col" data-ref="corner"></th>
+        </tr>
+      </thead>
+      <tbody data-ref="rows"></tbody>
+      <tfoot>
+        <tr data-ref="totals">
+          <th scope="row">Total</th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <p class="mut band-small">Touche une ligne pour voir ses frais.</p>
+</template>
+
+<template id="expense-table-row">
+  <tr data-ref="row">
+    <th scope="row">
+      <button data-ref="open">
+        <b data-ref="title"></b>
+        <span class="mut" data-ref="place"></span>
+      </button>
+    </th>
+  </tr>
+</template>
+
+<template id="expense-table-details">
+  <tr class="expense-table-details">
+    <td data-ref="cell"><div data-ref="items"></div></td>
+  </tr>
+</template>
+
 <template id="expense-link">
   <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
     <div class="sheet">
@@ -88,13 +133,15 @@
       </div>
       <p class="mut band-small band-dialog-help" data-ref="count"></p>
       <label class="mut">
-        Pour quoi ?
+        Concert ou répétition
         <select class="agenda-field" data-ref="purpose">
-          <option value="">Rien de précis</option>
-          <option value="new-c">＋ Nouveau concert…</option>
-          <option value="new-r">＋ Nouvelle répétition…</option>
-          <optgroup label="Frais annexes" data-ref="purposeThemes"></optgroup>
-          <optgroup label="Concerts et répétitions" data-ref="purposeEvents"></optgroup>
+          <option value="">Aucune date choisie</option>
+          <optgroup label="Dates de l’agenda" data-ref="purposeEvents"></optgroup>
+          <optgroup label="La date n’existe pas encore">
+            <option value="new-c">＋ Nouveau concert…</option>
+            <option value="new-r">＋ Nouvelle répétition…</option>
+          </optgroup>
+          <optgroup label="Sans date : frais annexes" data-ref="purposeThemes"></optgroup>
         </select>
       </label>
       <div class="row"><button class="p" data-ref="save">Enregistrer</button></div>

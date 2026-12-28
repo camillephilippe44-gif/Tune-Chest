@@ -1,4 +1,7 @@
-/** « Pour quoi ? » : la date de l'agenda ou le thème (site internet…) auquel se rattache un frais. */
+/**
+ * « Concert ou répétition » : la date de l'agenda, ou le frais annexe (site internet…), auquel se
+ * rattache un frais.
+ */
 import { addOptions, selectValue } from "../../../shared/dom.js";
 import { translate } from "../../../bridges/common.js";
 import { CONCERT, getCurrentDay, listEvents, REHEARSAL } from "../agenda/events.js";
