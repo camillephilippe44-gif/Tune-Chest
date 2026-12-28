@@ -7,6 +7,11 @@ export function showReport(received, counts) {
 }
 
 export function describeImport(counts) {
+  // Des chansons seules : ne pas annoncer « 0 morceau, 0 suite ».
+  const hasOnlySongs = counts.songs && !counts.added && !counts.sets && !counts.alreadyThere;
+  if (hasOnlySongs && !counts.versions && !counts.setlists) {
+    return `${counts.songs} chanson(s) ajoutée(s) dans Mes chansons.`;
+  }
   const parts = [
     `${counts.added} ajouté(s)`,
     counts.versions && `${counts.versions} version(s) alternative(s) ajoutée(s)`,

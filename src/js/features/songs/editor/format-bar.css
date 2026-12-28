@@ -117,31 +117,53 @@
   background: currentColor;
 }
 
-/* Clavier ouvert : une seule ligne, qui défile */
+/* Clavier ouvert : tout reste visible, en plus serré */
 .is-above-keyboard .format-bar {
-  flex-wrap: nowrap;
-  padding-bottom: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  gap: 4px;
+  padding-top: 5px;
+  padding-bottom: 5px;
 }
 
-.is-above-keyboard .format-bar > * {
-  flex: none;
-}
-
-.is-above-keyboard .format-bar .seg {
-  order: 9;
-  width: 210px;
+.is-above-keyboard .format-bar .seg button {
+  min-height: 28px;
+  padding: 2px 6px;
 }
 
 .is-above-keyboard .format-bar select {
-  width: 118px;
+  min-height: 34px;
+  padding: 3px 6px;
 }
 
-.is-above-keyboard .format-colors {
-  width: 340px;
+.is-above-keyboard .format-bar .format-group button {
+  width: 36px;
+  min-height: 34px;
 }
 
-.is-above-keyboard .format-late {
-  order: 8;
+.is-above-keyboard .format-bar .format-colors button {
+  height: 32px;
+}
+
+/* Téléphone couché : trop peu de hauteur, une seule ligne qui défile */
+@media (orientation: landscape) and (max-height: 500px) {
+  .is-above-keyboard .format-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .is-above-keyboard .format-bar > * {
+    flex: none;
+  }
+
+  .is-above-keyboard .format-bar .seg {
+    order: 9;
+    width: 210px;
+  }
+
+  .is-above-keyboard .format-bar select {
+    width: 118px;
+  }
+
+  .is-above-keyboard .format-colors {
+    width: 340px;
+  }
 }

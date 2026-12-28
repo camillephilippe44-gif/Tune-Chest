@@ -87,6 +87,10 @@ test("une suite retrouve ses morceaux, et n'est ajoutée qu'une fois", () => {
 });
 
 test("le message ne cite que ce qui a changé", () => {
+  assert.equal(
+    describeImport({ added: 0, sets: 0, songs: 4 }),
+    "4 chanson(s) ajoutée(s) dans Mes chansons.",
+  );
   assert.equal(describeImport({ added: 2, sets: 0 }), "2 ajouté(s), 0 suite(s) importée(s).");
   assert.equal(
     describeImport({ added: 0, versions: 1, sets: 1, songs: 3 }),
