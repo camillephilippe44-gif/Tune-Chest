@@ -18,6 +18,7 @@ export function openNotepad(band, refresh) {
     dropEmptyNotes(band);
     refresh();
   });
+  refs.band.textContent = band.name;
   refs.close.addEventListener("click", close);
   refs.add.addEventListener("click", () => {
     band.nts.push(createRecord({ n: "" }));

@@ -13,7 +13,7 @@ import { findSpace } from "./tabs.js";
 /** Onglets qui ont changé de nom. */
 const RENAMED_TABS = { band: "bda", bdc: "bdr" };
 /** Onglets réservés aux testeurs → onglet montré aux autres. */
-const REPLACED_TABS = { kelly: "cat", live: "setlist" };
+const REPLACED_TABS = { kelly: "cat" };
 
 export function drawNavigation() {
   state.tab = findAllowedTab(state.tab);

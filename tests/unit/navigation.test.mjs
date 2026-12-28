@@ -39,12 +39,15 @@ test("ni Aléatoire ni sessions hors de l'espace Session", () => {
   assert.deepEqual(ids(listSubTabs("comm", "e")), ["mus", "inb"]);
 });
 
-test("Live et Céilí sont réservés aux testeurs", () => {
+test("espace Groupe : ordre des boutons, Live pour tous, Céilí pour les testeurs", () => {
   const bandTabs = (isTester) => ids(listMenu("b", isTester)[0].tabs);
-  assert.ok(bandTabs(true).includes("live"));
-  assert.ok(!bandTabs(false).includes("live"));
+  assert.ok(bandTabs(true).includes("kelly"));
   assert.ok(!bandTabs(false).includes("kelly"));
-  assert.ok(!bar({ space: "b" }).some(({ id }) => id === "live"));
+  assert.ok(bandTabs(false).includes("notepad"));
+  assert.deepEqual(
+    bar({ space: "b" }).map(({ id }) => id),
+    ["bdr", "bds", "live", "bda", "bdm", "bdt", "more"],
+  );
 });
 
 test("un seul bouton de la barre est marqué", () => {

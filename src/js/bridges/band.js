@@ -10,6 +10,9 @@ export const updateSubstituteCopies = () => app.updateSubstituteCopies();
 
 export const editNewSong = (song) => app.openSongInfo(song, { isNew: true });
 
+/** Bloc-notes du groupe affiché ; rend `false` sans groupe. */
+export const openBandNotepad = () => app.openBandNotepad();
+
 // Grille libre d'un set (js/features/free-sheet/)
 /** `id` : un set, ou « set/morceau » pour un seul morceau de ce set. */
 export const openFreeSheet = (id, options) => app.openFreeSheet(id, options);
@@ -64,10 +67,10 @@ export const resetSetlistItems = () => app.setlistTools.resetItems();
 /** Durée totale, à lire seulement. */
 export const createSetlistDuration = (setlist) =>
   app.setlistTools.createDurationSummary(setlist, { isReadOnly: true });
-/** Toucher `trigger` déplie, dans `card`, un aperçu de l'élément (paroles, partitions, grilles). */
 /** Mes rappels avant un titre ; ils ne changent pas la setlist du groupe. */
 export const openSetlistReminder = (item, title, onClose) =>
   app.setlistTools.openReminder(item, title, onClose);
+/** Toucher `trigger` déplie, dans `card`, un aperçu de l'élément (paroles, partitions, grilles). */
 export const mountSetlistPreview = (card, options) => app.setlistTools.mountPreview(card, options);
 export const addSetlistNote = (setlist, refresh) => app.setlistTools.addNote(setlist, refresh);
 /** Mes suites et mes morceaux, à cocher. */

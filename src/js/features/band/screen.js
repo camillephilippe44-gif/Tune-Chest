@@ -34,6 +34,17 @@ const PARTS = {
   m: createAccounts,
 };
 
+/** Bloc-notes du groupe choisi ; rend `false` sans groupe. */
+export function showNotepad() {
+  const band = getBands()[view.c] || getBands()[0];
+  if (!band) return false;
+  normalizeBand(band);
+  openNotepad(band, () => {
+    if (isBandTab(getActiveTab())) showBand();
+  });
+  return true;
+}
+
 export function showBand() {
   const tab = getActiveTab();
   if (/^bd[atrsm]$/.test(tab)) view.v = tab[2];
@@ -102,7 +113,6 @@ function createHeader(band, bands) {
     refs.choice.remove();
     refs.name.textContent = band.name;
   }
-  refs.notepad.addEventListener("click", () => openNotepad(band, showBand));
   refs.options.addEventListener("click", () => openBandOptions(band, showBand));
   fillNews(refs, band);
   return content;

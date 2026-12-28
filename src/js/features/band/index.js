@@ -12,7 +12,7 @@ import {
   getSetName,
   getSetRhythm,
 } from "./repertoire/sets.js";
-import { showBand } from "./screen.js";
+import { showBand, showNotepad } from "./screen.js";
 import { addToPhoneCalendar } from "./agenda/phone-calendar.js";
 import { updateSubstituteCopies } from "./substitutes/update-copies.js";
 import { openStoreDialog } from "./setlists/store-setlist.js";
@@ -21,6 +21,8 @@ import { findBandItem, getBands, isBandTab, updateView, view } from "./store.js"
 provide({
   // Appelée par js/bridges/screens.js : onglets « bda », « bdt », « bdr », « bds » et « bdm ».
   showBandScreen: showBand,
+
+  openBandNotepad: showNotepad,
 
   // Navigation, communauté, recherche et travail à plusieurs
   listBands: getBands,

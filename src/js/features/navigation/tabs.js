@@ -1,5 +1,8 @@
 /** Tous les onglets de l'appli, et leur place dans le menu, la barre du bas et les sous-onglets. */
 
+/** Bloc-notes du groupe : une fenêtre ouverte depuis le menu, pas un écran. */
+export const NOTEPAD = "notepad";
+
 const REPERTOIRE = [
   ["cat", "🎶 Mes morceaux"],
   ["learn", "📚 À apprendre"],
@@ -44,13 +47,14 @@ const ADD = [
   ["newsong", "📝 Chanson"],
 ];
 const BAND = [
-  ["bda", "📅 Agenda"],
-  ["bdt", "✅ Tâches"],
   ["bdr", "🎶 Répertoire du groupe"],
   ["bds", "🎤 Setlists du groupe"],
-  ["bdm", "💶 Frais"],
-  ["setlist", "📋 Setlists hors groupe"],
   ["live", "🎬 Live"],
+  ["bda", "📅 Agenda"],
+  ["bdm", "💶 Frais"],
+  ["bdt", "✅ Tâches"],
+  [NOTEPAD, "📝 Bloc-notes"],
+  ["setlist", "📋 Setlists hors groupe"],
   ["songs", "🎵 Mes chansons"],
   ["kelly", "💃 Céilí"],
 ];
@@ -62,8 +66,8 @@ const TEACHING = [
 
 /** Sessions et concerts : aussi ouverts par leur icône, en haut de l'écran (header.js). */
 export const SESSIONS_TAB = "agd";
-/** Réservés aux testeurs. */
-export const TESTER_TABS = ["kelly", "live"];
+/** Réservé aux testeurs. */
+export const TESTER_TABS = ["kelly"];
 /** Propres à l'espace Session. */
 const SESSION_TABS = ["rnd", "agd"];
 /** Onglets de l'espace Session retrouvés en y revenant. */
@@ -165,12 +169,12 @@ const BARS = {
     MENU_BUTTON,
   ],
   b: [
-    { id: "bda", label: "Agenda", icon: "calendar" },
-    { id: "bdt", label: "Tâches", icon: "task" },
     { id: "bdr", label: "Répertoire", icon: "music" },
     { id: "bds", label: "Setlists", icon: "list" },
-    { id: "bdm", label: "Frais", icon: "coins" },
     { id: "live", label: "Live", icon: "screen" },
+    { id: "bda", label: "Agenda", icon: "calendar" },
+    { id: "bdm", label: "Frais", icon: "coins" },
+    { id: "bdt", label: "Tâches", icon: "task" },
     MENU_BUTTON,
   ],
   e: [

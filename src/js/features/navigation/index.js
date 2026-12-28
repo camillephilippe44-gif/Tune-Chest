@@ -1,5 +1,6 @@
 /** Navigation : onglet affiché, espaces, barre du bas, menu et sous-onglets. */
 import { provide, provideState } from "../../bridges/registry.js";
+import { openBandNotepad } from "../../bridges/band.js";
 import { forgetDiscSearch } from "../../bridges/sets.js";
 import { listScreens, prepareMusicians, quitSetSelection } from "../../bridges/screens.js";
 import { stopPlayback } from "../../bridges/common.js";
@@ -12,7 +13,7 @@ import { closeMenu, isMenuOpen, mountMenu, toggleMenu } from "./menu.js";
 import { showCurrentScreen } from "./screens.js";
 import { scrollToTop } from "./scroll.js";
 import { getLastTab, getShownSpace, setSpace, state } from "./state.js";
-import { findTabName, listSubTabs, SESSIONS_TAB } from "./tabs.js";
+import { findTabName, listSubTabs, NOTEPAD, SESSIONS_TAB } from "./tabs.js";
 
 /** Change d'onglet, et repart du haut de l'écran. */
 function goTo(tab) {
@@ -43,6 +44,13 @@ function openMenu(isOpen) {
   drawNavigation();
 }
 
+/** Bouton du menu : un onglet, ou le bloc-notes du groupe, ouvert par-dessus l'écran. */
+function useMenu(id) {
+  if (id !== NOTEPAD) return chooseTab(id);
+  openMenu(false);
+  if (!openBandNotepad()) chooseTab("bda");
+}
+
 /** Bouton de la barre : un onglet, le menu, les outils ou la Communauté. */
 function useBar(id) {
   if (id === "more") openMenu(!isMenuOpen());
@@ -54,7 +62,7 @@ function useBar(id) {
 const openCommunity = () => chooseTab(listSubTabs("comm", getShownSpace())[0][0]);
 
 mountBottomBar(useBar);
-mountMenu({ onToggle: openMenu, onTab: chooseTab, onSpace: chooseSpace });
+mountMenu({ onToggle: openMenu, onTab: useMenu, onSpace: chooseSpace });
 mountHeader({
   onAppName: () => openMenu(true),
   onSessions: () => chooseTab(SESSIONS_TAB),

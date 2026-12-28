@@ -125,16 +125,6 @@
   width: 100%;
 }
 
-/* Onglet Live */
-.card.setlists-warning {
-  border-color: color-mix(in srgb, #e0a100 34%, var(--bd));
-  background: color-mix(in srgb, #e0a100 5%, var(--card));
-}
-
-.setlists-warning p {
-  margin: 4px 0 0;
-}
-
 /* 16 px au moins : en dessous, l'iPhone zoome quand on touche un champ. */
 .setlists-details input:not([type="checkbox"]),
 .setlists-details textarea {
