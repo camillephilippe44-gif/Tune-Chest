@@ -1,75 +1,19 @@
 /* Carte d'un élément : poignée, titre, enchaînement */
 .card.setlists-item {
   margin: 5px 0;
-  padding: 7px 8px;
+  padding: 6px 8px;
 }
 
 .card.setlists-note {
   border-style: dashed;
 }
 
-.setlists-item-row {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-}
-
-.setlists-number {
-  flex: none;
-  min-width: 1.2em;
-  color: var(--rc, var(--fg));
-  font-size: 22px;
-  font-weight: 800;
-  line-height: 1.1;
-  text-align: center;
-}
-
-.setlists-item-text {
-  flex: 1 1 0;
-  min-width: 0;
-  line-height: 1.25;
-}
-
-.setlists-item-text > b {
-  font-size: var(--fs-l, 15px);
-}
-
-.tag.setlists-item-tag {
-  margin: 0;
-  padding: 0 5px;
-  font-size: var(--fs-xs, 11.5px);
-}
-
-.setlists-item-subtitle {
-  overflow: hidden;
-  font-size: var(--fs-s, 12.5px);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.setlists-item-buttons {
-  display: flex;
-  flex: none;
-  gap: 3px;
-}
-
-.setlists-item-buttons > button {
-  flex: none;
-  width: 35px;
-  margin: 0;
-  height: 36px;
-  min-height: 0;
-  padding: 0;
-  font-size: 17px;
-  line-height: 1;
-}
-
 .setlists-item-row > .setlists-handle {
   flex: none;
   align-self: stretch;
-  width: 30px;
+  width: 26px;
   min-height: 40px;
-  margin: 0 -2px 0 -4px;
+  margin: 0 -4px 0 -5px;
   padding: 0;
   border: 0;
   background: none;

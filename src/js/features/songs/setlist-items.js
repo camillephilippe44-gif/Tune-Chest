@@ -26,6 +26,7 @@ const COLORS = { neutral: "#8e8e93", unknownTune: "#6b7cff" };
 const PACKED_FIELDS = [
   "who",
   "en",
+  "io",
   "ins",
   "txt",
   "nm",
@@ -97,10 +98,11 @@ export const getUsualDuration = (item) =>
   0;
 
 /**
- * Lignes à afficher : `{ k, num, title, sub, tag, who, speaker, isChained, txt, musicians, capo,
- * duration, titleParts, subParts }`. `who` réunit `isChained` et `speaker` ; `musicians` : instruments de
- * chacun (shared/instruments/) ; `capo` : le mien, pour moi seul ; `titleParts` ou `subParts` :
- * morceaux `{ title, key }` dont le titre ou le détail est fait (shared/title-parts/).
+ * Lignes à afficher : `{ k, num, title, sub, tag, who, speaker, isChained, isOnIntro, txt,
+ * musicians, capo, duration, titleParts, subParts }`. `who` réunit `isChained`, `speaker` et
+ * `isOnIntro` ; `musicians` : instruments de chacun (shared/instruments/) ; `capo` : le mien, pour
+ * moi seul ; `titleParts` ou `subParts` : morceaux `{ title, key }` dont le titre ou le détail est
+ * fait (shared/title-parts/).
  */
 export function describeItems({ items }) {
   const followed = followInstruments(items.map(getInstruments));
@@ -111,6 +113,7 @@ export function describeItems({ items }) {
       who: describeWho(item),
       speaker: item.who?.trim() || "",
       isChained: Boolean(item.en),
+      isOnIntro: Boolean(item.io),
       txt: item.txt || "",
       musicians: followed[index],
       capo: item.k === BAND_SET ? getMyCapo(item.z) : 0,
@@ -233,7 +236,7 @@ function packBandSet(item) {
   const instruments = getInstruments(item);
   return {
     ...{ k: SONG, ty: TUNE_TYPE, title, sub },
-    ...pick(item, ["who", "en", "txt", "tr"]),
+    ...pick(item, ["who", "en", "io", "txt", "tr"]),
     ...(getDuration(item) && { du: getDuration(item) }),
     ...(instruments && { ins: instruments }),
   };

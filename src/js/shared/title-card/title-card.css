@@ -1,0 +1,136 @@
+/* Carte d'un titre de setlist : toutes ont la même hauteur */
+.title-card {
+  --card-height: 88px;
+  --side-width: 98px;
+  --hanging: 12px;
+
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  height: var(--card-height);
+}
+.title-card-number {
+  flex: none;
+  min-width: 1.15em;
+  padding: 8px 5px 8px 0;
+  border-right: 1px solid var(--bd);
+  color: var(--fg);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* Titre : la suite d'un titre sur une autre ligne est décalée */
+.title-card-text {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+.title-card-title {
+  width: 100%;
+  max-height: 100%;
+  line-height: 1.2;
+}
+.title-card-name,
+.title-card-detail {
+  padding-left: var(--hanging);
+  text-indent: calc(-1 * var(--hanging));
+}
+.title-card-name {
+  font-size: var(--title-size, 15px);
+  font-weight: 700;
+}
+.title-card-detail {
+  color: var(--mut);
+  font-size: calc(var(--title-size, 15px) * 0.84);
+}
+.title-card-title .title-parts {
+  display: flex;
+  gap: 2px 5px;
+  text-indent: 0;
+}
+.title-card-title .title-part {
+  max-width: none;
+  white-space: nowrap;
+}
+.title-card-title .title-part:first-child {
+  margin-left: calc(-1 * var(--hanging));
+}
+.is-cut > .title-card-title .title-part {
+  max-width: 100%;
+  white-space: normal;
+}
+.is-cut > .title-card-title .title-parts {
+  row-gap: 0;
+}
+.title-card-title .title-part-key {
+  font-size: 0.8em;
+  line-height: 1.1;
+}
+
+/* À droite : type, instruments, durée et boutons */
+.title-card-side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: space-between;
+  align-self: stretch;
+  width: var(--side-width);
+}
+.title-card-type {
+  max-height: 26px;
+  overflow: hidden;
+  color: var(--mut);
+  font-size: 11px;
+  line-height: 13px;
+  text-align: right;
+}
+.title-card-duration {
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.title-card-instruments {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 2px;
+}
+.title-card-instruments > .instrument-badges {
+  gap: 2px;
+  margin: 0;
+}
+.title-card-instruments .instrument-badge {
+  min-width: 18px;
+  padding: 0 3px;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+/* « G→M » dit déjà le changement : pas de seconde flèche, la place est comptée. */
+.title-card-instruments .instrument-badge.has-two::before {
+  content: none;
+}
+.title-card-buttons {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.title-card-buttons > button {
+  flex: none;
+  width: 31px;
+  height: 36px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 17px;
+  line-height: 1;
+}
+.title-card-buttons > .tag {
+  margin: 0 auto 0 0;
+}

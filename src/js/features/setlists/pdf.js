@@ -11,6 +11,7 @@ const PRESENTER = { size: 10.5, bold: false, blue: true };
 
 /** La flèche de l'écran n'existe pas dans les polices du PDF. */
 const CHAINED = "» Enchaîner";
+const ON_INTRO = "Présentation sur l’intro";
 
 const TEXT_INDENT = 34;
 const NUMBER_GAP = 8;
@@ -20,8 +21,10 @@ const SPACE_AFTER_ITEM = 11;
 const SPACE_AFTER_TRANSITION = 4;
 
 /** « » Enchaîner + Rémi / pense-bête », avant le titre. */
-const describeTransition = ({ isChained, speaker, txt }) =>
-  [[isChained && CHAINED, speaker].filter(Boolean).join(" + "), txt].filter(Boolean).join(" / ");
+const describeTransition = ({ isChained, isOnIntro, speaker, txt }) =>
+  [[isChained && CHAINED, speaker, isOnIntro && ON_INTRO].filter(Boolean).join(" + "), txt]
+    .filter(Boolean)
+    .join(" / ");
 
 /** `lines` : éléments décrits par `describeItems`. Rend les octets du fichier. */
 export function createSetlistPdf({ name, event, lines }) {

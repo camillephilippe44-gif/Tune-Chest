@@ -1,10 +1,8 @@
 /** Carte d'un élément de la setlist : enchaînement, titre, déplacement, réglages dépliés. */
 import { watchDragOrder } from "../../shared/drag-order.js";
-import { formatDuration } from "../../shared/duration/duration.js";
-import { createInstrumentBadges } from "../../shared/instruments/badges.js";
-import { createTitleParts } from "../../shared/title-parts/title-parts.js";
+import { fillTitleCard } from "../../shared/title-card/title-card.js";
 import { confirmAction, saveData } from "../../bridges/common.js";
-import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
+import { setCssVariables } from "../../shared/dom.js";
 import { getItemColor } from "../../bridges/setlists.js";
 import { createItemDetails } from "./item-details.js";
 import { moveItem, NOTE } from "./items.js";
@@ -21,12 +19,7 @@ export function createItemCard({ setlist, item, index, line, getColor, refresh }
 
   setCssVariables(refs.card, { "--rc": getItemColor(item) });
   refs.card.classList.toggle("setlists-note", isNote);
-  refs.number.textContent = isNote ? "•" : line.num;
-  fillTitle(refs, line, isNote);
-  setTextOrRemove(refs.tag, line.tag);
-  setTextOrRemove(refs.duration, formatDuration(line.duration));
-  if (line.musicians) refs.instruments.append(createInstrumentBadges(line.musicians));
-  else refs.instruments.remove();
+  fillTitleCard(refs, isNote ? { ...line, title: `— ${line.title} —` } : line);
 
   const saveAndRefresh = () => {
     saveData();
@@ -64,12 +57,4 @@ export function createItemCard({ setlist, item, index, line, getColor, refresh }
   } else refs.toggle.remove();
   if (state.editedIndex === index) refs.card.append(createItemDetails(item, refresh));
   return content;
-}
-
-/** Un set fait de ses morceaux montre la tonalité de chacun. */
-function fillTitle(refs, { title, titleParts, sub, subParts }, isNote) {
-  if (titleParts) refs.title.append(createTitleParts(titleParts));
-  else refs.title.textContent = isNote ? `— ${title} —` : title;
-  if (subParts) refs.subtitle.append(createTitleParts(subParts));
-  else setTextOrRemove(refs.subtitle, !titleParts && sub);
 }

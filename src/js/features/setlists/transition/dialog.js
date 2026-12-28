@@ -14,11 +14,8 @@ export function openTransitionDialog({ setlist, item, line, canChain, onClose })
   refs.title.textContent = line.title;
   if (!canChain) refs.chainRow.remove();
   mountTime();
-  refs.isChained.checked = Boolean(item.en);
-  refs.isChained.addEventListener("change", () => {
-    write("en", refs.isChained.checked ? 1 : "");
-    refs.time.hidden = refs.isChained.checked;
-  });
+  bindChoice(refs.isChained, "en");
+  bindChoice(refs.isOnIntro, "io");
   refs.notes.value = item.txt || "";
   refs.notes.addEventListener("input", () => write("txt", refs.notes.value));
   refs.add.addEventListener("click", addOther);
@@ -29,6 +26,19 @@ export function openTransitionDialog({ setlist, item, line, canChain, onClose })
     if (value) item[field] = value;
     else delete item[field];
     saveData();
+  }
+
+  function bindChoice(input, field) {
+    input.checked = Boolean(item[field]);
+    input.addEventListener("change", () => {
+      write(field, input.checked ? 1 : "");
+      showTime();
+    });
+  }
+
+  /** On parle sur la musique : la présentation n'ajoute pas de temps. */
+  function showTime() {
+    refs.time.hidden = Boolean(item.en || item.io);
   }
 
   function drawNames() {
@@ -60,9 +70,8 @@ export function openTransitionDialog({ setlist, item, line, canChain, onClose })
     drawNames();
   }
 
-  /** Un titre enchaîné n'ajoute pas de temps : on parle sur la musique. */
   function mountTime() {
-    refs.time.hidden = Boolean(item.en);
+    showTime();
     refs.seconds.placeholder = getPresentation(setlist);
     refs.seconds.value = item.tr ?? "";
     refs.seconds.addEventListener("input", () => {

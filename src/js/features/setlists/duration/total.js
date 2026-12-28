@@ -8,8 +8,8 @@ export const getPresentation = ({ pr: chosen }) => chosen ?? USUAL_PRESENTATION;
 
 /**
  * `lines` : les éléments décrits. Rend `{ total, spoken: présentations, missing: titres sans
- * durée }`. On ne présente pas un titre enchaîné, ni le premier, sauf si sa présentation a une
- * durée (`tr`).
+ * durée }`. Un titre enchaîné ou présenté sur l'intro n'ajoute pas de
+ * temps ; le premier non plus, sauf si sa présentation a une durée (`tr`).
  */
 export function measureSetlist(setlist, lines) {
   let spoken = 0;
@@ -19,7 +19,7 @@ export function measureSetlist(setlist, lines) {
     played += line.duration || 0;
     if (line.k === NOTE) return;
     if (!line.duration) missing += 1;
-    if (line.isChained) return;
+    if (line.isChained || line.isOnIntro) return;
     const usual = line.num > 1 ? getPresentation(setlist) : 0;
     spoken += setlist.items[index].tr ?? usual;
   });

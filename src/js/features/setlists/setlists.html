@@ -61,7 +61,7 @@
 <template id="item">
   <i data-ref="transition"></i>
   <div class="card setlists-item" data-ref="card">
-    <div class="setlists-item-row">
+    <div class="title-card setlists-item-row">
       <button
         class="setlists-handle"
         title="Glisse pour déplacer"
@@ -70,24 +70,20 @@
       >
         ⠿
       </button>
-      <span class="setlists-number" data-ref="number"></span>
-      <div class="setlists-item-text" data-ref="text">
-        <b data-ref="title"></b>
-        &#32;
-        <span class="tag setlists-item-tag" data-ref="tag"></span>
-        <span class="mut setlists-small" translate="no" data-ref="duration"></span>
-        <span data-ref="instruments"></span>
-        <div class="mut setlists-item-subtitle" data-ref="subtitle"></div>
-      </div>
-      <div class="setlists-item-buttons">
-        <button
-          class="setlist-preview-toggle"
-          aria-label="Aperçu"
-          title="Aperçu : partitions, grilles ou paroles"
-          data-ref="toggle"
-        ></button>
-        <button aria-label="Modifier" data-ref="edit">✏️</button>
-        <button aria-label="Retirer" data-ref="remove">🗑</button>
+      <span class="title-card-number" data-ref="number"></span>
+      <div class="title-card-text" data-ref="text"></div>
+      <div class="title-card-side">
+        <div data-ref="facts"></div>
+        <div class="title-card-buttons">
+          <button
+            class="setlist-preview-toggle"
+            aria-label="Aperçu"
+            title="Aperçu : partitions, grilles ou paroles"
+            data-ref="toggle"
+          ></button>
+          <button aria-label="Modifier" data-ref="edit">✏️</button>
+          <button aria-label="Retirer" data-ref="remove">🗑</button>
+        </div>
       </div>
     </div>
   </div>

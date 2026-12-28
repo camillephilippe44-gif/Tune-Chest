@@ -1,36 +1,27 @@
 /* Entre deux titres, pendant la préparation */
 .setlists-transition {
   display: flex;
-  gap: 6px;
-  align-items: center;
   justify-content: center;
-  margin: 2px 0;
+  margin: 3px 0;
 }
-.setlists-transition > button {
-  min-height: 36px;
+.setlists-transition > .setlists-transition-open {
+  flex: none;
+  width: auto;
+  min-height: 32px;
   margin: 0;
-  padding: 3px 10px;
-  border: 0;
-  border-radius: 18px;
+  padding: 3px 14px;
+  border: 1px solid var(--bd);
+  border-radius: 999px;
   background: none;
   box-shadow: none;
   color: var(--mut);
-  font-size: var(--fs-m, 13.5px);
+  font-size: var(--fs-s, 12.5px);
   line-height: 1.2;
 }
-.setlists-chain .transition-chain {
-  color: var(--mut);
-}
-.setlists-chain[aria-pressed="true"] .transition-chain {
-  color: var(--play);
-}
-.setlists-transition > .setlists-presenter:not(.is-empty) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 6px;
-  align-items: center;
-  justify-content: center;
-  padding: 3px;
+.setlists-transition > .setlists-transition-open.is-chosen {
+  border-color: transparent;
+  padding: 0 10px;
+  font-size: var(--fs-m, 13.5px);
 }
 
 /* Fenêtre « Présentation » */

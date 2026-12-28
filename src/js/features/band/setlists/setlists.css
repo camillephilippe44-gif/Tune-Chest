@@ -54,10 +54,8 @@
 
 /* Setlist validée : une ligne par titre */
 .band-setlist-line {
-  display: flex;
-  gap: 10px;
   margin: 4px 0;
-  padding: 8px 10px;
+  padding: 6px 8px;
   border-left: 5px solid var(--rc, var(--bd));
   border-radius: 8px;
   background: var(--card);
@@ -66,16 +64,6 @@
   border-left-style: dashed;
   font-style: italic;
 }
-.band-setlist-number {
-  flex: none;
-  min-width: 1.3em;
-  color: var(--rc, var(--mut));
-  font-size: 22px;
-  font-weight: 800;
-  line-height: 1.1;
-  text-align: center;
-}
-.band-setlist-details,
 .band-setlist-reminder {
   display: block;
 }

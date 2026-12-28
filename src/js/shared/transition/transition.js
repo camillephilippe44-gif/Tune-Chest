@@ -1,37 +1,37 @@
-/** Entre deux titres : « ↳ Enchaîner + Rémi », ou seulement qui présente. */
-import { setCssVariables } from "../dom.js";
+/** Entre deux titres : « Enchaîner + Rémi sur l'intro », ou seulement qui présente. */
+import { loadTemplates, setCssVariables } from "../dom.js";
 import { splitPresenters } from "./presenters.js";
+import html from "./transition.html";
 
-const ARROW = "↳";
+const render = loadTemplates(html);
 
-export const hasTransition = ({ isChained, speaker, txt }) => Boolean(isChained || speaker || txt);
+export const hasTransition = ({ isChained, isOnIntro, speaker, txt }) =>
+  Boolean(isChained || isOnIntro || speaker || txt);
 
-/** À lire seulement. `line` : `{ isChained, speaker, txt }`. */
+/** `line` : `{ isChained, isOnIntro, speaker, txt }`. */
 export function createTransition(line, getColor) {
   const row = createPart("div", "transition");
-  if (line.isChained) row.append(createChainLabel());
-  if (line.isChained && line.speaker) row.append(createPart("span", "transition-plus", "+"));
-  row.append(...createPresenters(line, getColor));
+  const presentation = createPresentation(line, getColor);
+  if (line.isChained) row.append(render("transition-chain").content);
+  if (line.isChained && presentation.length) row.append(createPart("span", "transition-plus", "+"));
+  row.append(...presentation);
+  if (line.txt) {
+    const notes = createPart("span", "transition-notes", line.txt);
+    notes.translate = false;
+    row.append(notes);
+  }
   return row;
 }
 
-export function createChainLabel(text = "Enchaîner") {
-  const label = createPart("span", "transition-chain");
-  label.append(createPart("span", "transition-arrow", ARROW));
-  if (text) label.append(createPart("span", "", text));
-  return label;
+/** Une pastille par personne, à sa couleur, puis « sur l'intro ». */
+function createPresentation({ isOnIntro, speaker }, getColor) {
+  const badges = splitPresenters(speaker).map((name) => createBadge(name, getColor));
+  if (!isOnIntro) return badges;
+  const text = badges.length ? "sur l’intro" : "Présentation sur l’intro";
+  return [...badges, createPart("span", "transition-intro", text)];
 }
 
-/** Une pastille par personne, à sa couleur, puis les infos. */
-export function createPresenters({ speaker, txt }, getColor) {
-  const badges = splitPresenters(speaker).map((name) => createPresenterBadge(name, getColor));
-  if (!txt) return badges;
-  const notes = createPart("span", "transition-notes", txt);
-  notes.translate = false;
-  return [...badges, notes];
-}
-
-function createPresenterBadge(name, getColor) {
+function createBadge(name, getColor) {
   const badge = createPart("span", "transition-presenter", name);
   badge.translate = false;
   setCssVariables(badge, { "--presenter": getColor(name) });

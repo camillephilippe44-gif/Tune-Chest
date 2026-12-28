@@ -141,21 +141,23 @@
 
 <template id="setlist-line">
   <i data-ref="transition"></i>
-  <div class="band-setlist-line notr" data-ref="line">
-    <span class="band-setlist-number" data-ref="number"></span>
-    <span class="band-line-text" data-ref="text">
-      <b data-ref="title"></b>
-      <span data-ref="instruments"></span>
-      <span class="mut band-small" translate="no" data-ref="duration"></span>
-      <span class="tag" data-ref="capo"></span>
-      <span class="mut band-small band-setlist-details" data-ref="details"></span>
-    </span>
-    <button
-      class="setlist-preview-toggle"
-      aria-label="Aperçu"
-      title="Aperçu : partitions, grilles ou paroles"
-      data-ref="toggle"
-    ></button>
+  <div class="band-setlist-line" data-ref="line">
+    <div class="title-card">
+      <span class="title-card-number" data-ref="number"></span>
+      <div class="title-card-text notr" data-ref="text"></div>
+      <div class="title-card-side">
+        <div data-ref="facts"></div>
+        <div class="title-card-buttons">
+          <span class="tag" data-ref="capo"></span>
+          <button
+            class="setlist-preview-toggle"
+            aria-label="Aperçu"
+            title="Aperçu : partitions, grilles ou paroles"
+            data-ref="toggle"
+          ></button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 

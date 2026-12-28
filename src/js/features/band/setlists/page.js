@@ -1,8 +1,7 @@
 /** Une setlist du groupe : libre pendant la préparation, protégée une fois validée. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
-import { createChangeCount, createInstrumentBadges } from "../../../shared/instruments/badges.js";
-import { createTitleParts } from "../../../shared/title-parts/title-parts.js";
-import { formatDuration } from "../../../shared/duration/duration.js";
+import { createChangeCount } from "../../../shared/instruments/badges.js";
+import { fillTitleCard } from "../../../shared/title-card/title-card.js";
 import { createTransition, hasTransition } from "../../../shared/transition/transition.js";
 import { formatTimeAgo } from "../../../shared/dates.js";
 import {
@@ -133,22 +132,15 @@ function createLine(line, item, { setlist, index, getColor, refresh }) {
   const { content, refs } = render("setlist-line");
   setCssVariables(refs.line, { "--rc": getItemColor(item) });
   refs.line.classList.toggle("is-note", line.k === NOTE);
-  refs.number.textContent = line.num || "•";
+  fillTitleCard(refs, line);
   if (hasTransition(line)) refs.transition.replaceWith(createTransition(line, getColor));
   else refs.transition.remove();
-  if (line.titleParts) refs.title.append(createTitleParts(line.titleParts));
-  else refs.title.textContent = line.title;
-  if (line.musicians) refs.instruments.append(createInstrumentBadges(line.musicians));
-  else refs.instruments.remove();
-  setTextOrRemove(refs.duration, formatDuration(line.duration));
   setTextOrRemove(refs.capo, line.capo && `Capo ${line.capo}`);
-  if (line.subParts) refs.details.append(createTitleParts(line.subParts));
-  else setTextOrRemove(refs.details, line.sub);
   if (line.k === NOTE) refs.toggle.remove();
   else {
     const { text: trigger, toggle } = refs;
     const itemKey = item.uid || index;
-    mountSetlistPreview(trigger, { trigger, toggle, item, itemKey, setlist, refresh });
+    mountSetlistPreview(refs.line, { trigger, toggle, item, itemKey, setlist, refresh });
   }
   return content;
 }

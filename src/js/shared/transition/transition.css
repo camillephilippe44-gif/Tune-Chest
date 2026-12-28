@@ -15,9 +15,18 @@
   font-weight: 700;
 }
 .transition-arrow {
-  font-size: 1.9em;
-  font-weight: 700;
-  line-height: 0.8;
+  flex: none;
+  width: 1.75em;
+  height: 1.5em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.transition-intro {
+  color: var(--play);
+  font-weight: 600;
 }
 .transition-plus {
   color: var(--mut);

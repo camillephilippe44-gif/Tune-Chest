@@ -14,6 +14,7 @@ function createBadge({ codes, isChange }) {
   const badge = createSpan("instrument-badge", codes.join("→"));
   const names = codes.map(getInstrumentName).join(" → ");
   badge.classList.toggle("is-change", isChanging);
+  badge.classList.toggle("has-two", codes.length > 1);
   badge.title = isChange ? `⇄ ${names}` : names;
   badge.setAttribute("role", "img");
   badge.ariaLabel = badge.title;
