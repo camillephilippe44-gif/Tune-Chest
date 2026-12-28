@@ -1,0 +1,27 @@
+/** Durée d'une setlist. Calcul pur, testé par tests/unit/setlist-duration.test.mjs. */
+import { NOTE } from "../items.js";
+
+const USUAL_PRESENTATION = 15;
+
+/** Durée moyenne d'une présentation, en secondes ; `pr` : celle choisie pour cette setlist. */
+export const getPresentation = ({ pr: chosen }) => chosen ?? USUAL_PRESENTATION;
+
+/**
+ * `lines` : les éléments décrits. Rend `{ total, spoken: présentations, missing: titres sans
+ * durée }`. On ne présente pas un titre enchaîné, ni le premier, sauf si sa présentation a une
+ * durée (`tr`).
+ */
+export function measureSetlist(setlist, lines) {
+  let spoken = 0;
+  let played = 0;
+  let missing = 0;
+  lines.forEach((line, index) => {
+    played += line.duration || 0;
+    if (line.k === NOTE) return;
+    if (!line.duration) missing += 1;
+    if (line.isChained) return;
+    const usual = line.num > 1 ? getPresentation(setlist) : 0;
+    spoken += setlist.items[index].tr ?? usual;
+  });
+  return { total: played + spoken, spoken, missing };
+}

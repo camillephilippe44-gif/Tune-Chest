@@ -9,6 +9,7 @@ import {
   openSongPicker,
 } from "../../bridges/setlists.js";
 import { createSharingBar, openMembers, startSharing } from "../../bridges/sharing.js";
+import { createDurationSummary } from "./duration/summary.js";
 import { openFullScreen } from "./full-screen.js";
 import { createItemCard } from "./item-card.js";
 import { NOTE, SONG } from "./items.js";
@@ -109,5 +110,5 @@ export function createItems(setlist, refresh) {
   const cards = setlist.items.map((item, index) =>
     createItemCard({ setlist, item, index, line: lines[index], refresh }),
   );
-  return [...createChangeCount(lines), ...cards];
+  return [...createDurationSummary(setlist), ...createChangeCount(lines), ...cards];
 }

@@ -9,7 +9,7 @@ import { categoryLabel, rhythmColor } from "../../../bridges/setlists.js";
 import { moveToBin, SET } from "../bin.js";
 import { updateView } from "../store.js";
 import { createMessage, render } from "../templates.js";
-import { formatDuration } from "./keys.js";
+import { describeLongDuration, formatDuration } from "../../../shared/duration/duration.js";
 import { openPicker, SETS } from "./picker.js";
 import {
   addSet,
@@ -35,7 +35,7 @@ export function createSetList(band, refresh) {
   refs.fromSet.addEventListener("click", () => openPicker(band, { kind: SETS, onClose: refresh }));
 
   const total = band.zs.reduce((sum, { du: seconds }) => sum + (seconds || 0), 0);
-  if (total) refs.duration.textContent = formatDuration(total);
+  if (total) refs.duration.textContent = describeLongDuration(total);
   else refs.total.remove();
   const sets = [...band.zs].sort((a, b) => getSetName(band, a).localeCompare(getSetName(band, b)));
   refs.sets.replaceWith(...(sets.length ? sets.map(createCard) : [createMessage(NO_SET)]));

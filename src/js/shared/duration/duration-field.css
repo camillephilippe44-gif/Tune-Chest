@@ -1,0 +1,7 @@
+/* Champ « minutes : secondes » */
+.duration-field {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--fg);
+}

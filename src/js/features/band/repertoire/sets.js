@@ -102,6 +102,7 @@ function describeSet(band, set) {
     rhythms: describeSetItems(band, set).map((described) => described.rhythm),
     tunes,
     sheet: findShownSheet(set, set.id),
+    duration: set.du || 0,
     note: set.nt || "",
     instruments: set.ins || "",
   };

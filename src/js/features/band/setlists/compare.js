@@ -8,14 +8,14 @@ export const REMOVED = "removed";
 export const MOVED = "moved";
 export const CHANGED = "changed";
 
-const FIELDS = ["name", "date", "lieu"];
+const FIELDS = ["name", "date", "lieu", "pr"];
 
 /** Champs changés : `[{ field, before, after }]`. */
 export const compareFields = (before, after) =>
-  FIELDS.filter((field) => (before[field] || "") !== (after[field] || "")).map((field) => ({
+  FIELDS.filter((field) => (before[field] ?? "") !== (after[field] ?? "")).map((field) => ({
     field,
-    before: before[field] || "",
-    after: after[field] || "",
+    before: before[field] ?? "",
+    after: after[field] ?? "",
   }));
 
 /** Titres dans le nouvel ordre, les titres retirés à leur ancienne place : `[{ item, status }]`. */

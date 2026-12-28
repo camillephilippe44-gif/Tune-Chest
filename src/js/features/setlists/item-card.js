@@ -1,5 +1,6 @@
 /** Carte d'un élément de la setlist : enchaînement, titre, déplacement, réglages dépliés. */
 import { watchDragOrder } from "../../shared/drag-order.js";
+import { formatDuration } from "../../shared/duration/duration.js";
 import { createInstrumentBadges } from "../../shared/instruments/badges.js";
 import { createTitleParts } from "../../shared/title-parts/title-parts.js";
 import { confirmAction, saveData } from "../../bridges/common.js";
@@ -22,6 +23,7 @@ export function createItemCard({ setlist, item, index, line, refresh }) {
   refs.number.textContent = isNote ? "•" : line.num;
   fillTitle(refs, line, isNote);
   setTextOrRemove(refs.tag, line.tag);
+  setTextOrRemove(refs.duration, formatDuration(line.duration));
   if (line.musicians) refs.instruments.append(createInstrumentBadges(line.musicians));
   else refs.instruments.remove();
 
@@ -62,7 +64,7 @@ export function createItemCard({ setlist, item, index, line, refresh }) {
     const trigger = refs.text;
     mountPreview(refs.card, { trigger, toggle: refs.toggle, item, itemKey, setlist, refresh });
   } else refs.toggle.remove();
-  if (state.editedIndex === index) refs.card.append(createItemDetails(item, refresh));
+  if (state.editedIndex === index) refs.card.append(createItemDetails(item, setlist, refresh));
   return content;
 }
 

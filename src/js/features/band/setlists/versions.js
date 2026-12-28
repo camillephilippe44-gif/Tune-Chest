@@ -1,7 +1,8 @@
 /**
  * Setlists d'un groupe. Calcul pur, testé par tests/unit/band-setlists.test.mjs.
  *
- * Une setlist : `{ id, name, date, lieu, ev: date de l'agenda, items, by, mod: dernier changement,
+ * Une setlist : `{ id, name, date, lieu, ev: date de l'agenda, items,
+ * pr: durée moyenne d'une présentation, by, mod: dernier changement,
  * ok: validation, hist: versions remplacées, props: propositions }` ; `mod` et `ok` : `{ by, at }`.
  * En préparation, tout le monde la modifie ; validée, elle ne change que par une proposition.
  */
@@ -9,7 +10,7 @@ import { createRandomId } from "../../../shared/ids.js";
 import { copyData, last } from "../../../shared/lists.js";
 import { isSameData, mergeChanges } from "../../../shared/merge.js";
 
-const CONTENT = ["name", "date", "lieu", "ev", "items"];
+const CONTENT = ["name", "date", "lieu", "ev", "pr", "items"];
 const MAX_VERSIONS = 20;
 const MAX_CLOSED_PROPOSALS = 15;
 /** Les changements d'une même personne, à la suite, ne font qu'une version. */
@@ -30,7 +31,8 @@ const createId = () => createRandomId("l");
 /** Copie du nom, de la date, du lieu et des titres. */
 export function takeContent(source) {
   const content = {};
-  for (const name of CONTENT) if (source[name]) content[name] = copyData(source[name]);
+  for (const name of CONTENT)
+    if (source[name] || source[name] === 0) content[name] = copyData(source[name]);
   content.items ??= [];
   return content;
 }

@@ -1,0 +1,31 @@
+<!-- Durée totale de la setlist -->
+<template id="setlist-duration">
+  <div class="card setlist-duration">
+    <div class="setlist-duration-total">
+      <span>⏱ Durée totale</span>
+      <b translate="no" data-ref="total"></b>
+    </div>
+    <div class="mut setlist-duration-line">
+      <span>Présentations comprises</span>
+      <span translate="no" data-ref="spoken"></span>
+    </div>
+    <label class="mut setlist-duration-line" data-ref="average">
+      Présentation entre deux titres, en secondes
+      <input type="number" inputmode="numeric" min="0" max="999" data-ref="presentation" />
+    </label>
+    <div class="mut" data-ref="missing"></div>
+  </div>
+</template>
+
+<template id="setlist-times">
+  <div data-ref="fields">
+    <label class="mut">
+      Durée
+      <i data-ref="duration"></i>
+    </label>
+    <label class="mut" data-ref="speech">
+      Temps de présentation, en secondes
+      <input type="number" inputmode="numeric" min="0" max="999" data-ref="presentation" />
+    </label>
+  </div>
+</template>

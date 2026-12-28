@@ -1,12 +1,13 @@
 /** Montre ce qui change entre deux versions d'une setlist. */
 import { describeWho } from "../../../shared/set-presenter.js";
+import { describeLongDuration } from "../../../shared/duration/duration.js";
 import { setTextOrRemove } from "../../../shared/dom.js";
 import { formatLongDay } from "../../../bridges/common.js";
 import { describeItems } from "../../../bridges/setlists.js";
 import { render } from "../templates.js";
 import { ADDED, CHANGED, compareFields, compareItems, MOVED, REMOVED, SAME } from "./compare.js";
 
-const FIELD_NAMES = { name: "Nom", date: "Date", lieu: "Lieu" };
+const FIELD_NAMES = { name: "Nom", date: "Date", lieu: "Lieu", pr: "Présentation" };
 const STATUSES = {
   [SAME]: { icon: "", label: "" },
   [ADDED]: { icon: "＋", label: "ajouté" },
@@ -55,7 +56,11 @@ function createLine({ status, number, title, reminder }) {
 
 function createField({ field, before, after }) {
   const { content, refs } = render("change-field");
-  const write = (value) => (field === "date" && value ? formatLongDay(value) : value) || "—";
+  const write = (value) => {
+    if (value === "") return "—";
+    if (field === "pr") return describeLongDuration(value);
+    return field === "date" ? formatLongDay(value) : value;
+  };
   refs.field.textContent = FIELD_NAMES[field];
   refs.before.textContent = write(before);
   refs.after.textContent = write(after);

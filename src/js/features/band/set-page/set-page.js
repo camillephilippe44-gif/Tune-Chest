@@ -1,12 +1,12 @@
 /** Page d'un set : tout se modifie sur place, et s'enregistre au fur et à mesure. */
 import { addOptions, setCssVariables } from "../../../shared/dom.js";
+import { createDurationField } from "../../../shared/duration/duration-field.js";
 import { createRandomId } from "../../../shared/ids.js";
 import { listRhythms, saveData, scrollToTop, translate } from "../../../bridges/common.js";
 import { categoryLabel, rhythmColor } from "../../../bridges/setlists.js";
 import { openActionSheet } from "../../../bridges/songs.js";
 import { copyData } from "../../../shared/lists.js";
 import { moveToBin, SET } from "../bin.js";
-import { padSeconds, toMinutes, toSeconds } from "../repertoire/keys.js";
 import { openPicker } from "../repertoire/picker.js";
 import {
   getSetName,
@@ -145,15 +145,9 @@ export function createSetPage(band, set, refresh) {
       change("rh", refs.rhythm.value);
       redraw();
     });
-    if (set.du) {
-      refs.minutes.value = toMinutes(set.du);
-      refs.seconds.value = padSeconds(set.du);
-    }
-    for (const input of [refs.minutes, refs.seconds]) {
-      input.addEventListener("input", () =>
-        change("du", toSeconds(refs.minutes.value, refs.seconds.value)),
-      );
-    }
+    refs.duration.replaceWith(
+      createDurationField(set.du, { onInput: (seconds) => change("du", seconds) }),
+    );
     refs.instruments.value = set.ins || "";
     saveOnInput(refs.instruments, "ins", (text) => text.trim());
   }

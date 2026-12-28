@@ -14,6 +14,7 @@ import {
   ensureUid,
   findItemSet,
   findItemSong,
+  getUsualDuration,
   getItemColor,
   packSetlist,
   writeAsText,
@@ -53,6 +54,7 @@ provide({
 
   // Contenu des setlists (js/bridges/setlists.js)
   describeSetlistItems: describeItems,
+  getUsualItemDuration: getUsualDuration,
   countSetlistItems: countItems,
   describeSetlistEvent: describeEvent,
   writeSetlistAsText: writeAsText,

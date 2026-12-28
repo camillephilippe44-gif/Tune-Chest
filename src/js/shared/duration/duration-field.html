@@ -1,0 +1,24 @@
+<!-- Durée à écrire : minutes et secondes -->
+<template id="duration-field">
+  <span class="duration-field" data-ref="field">
+    <input
+      type="number"
+      inputmode="numeric"
+      min="0"
+      max="99"
+      placeholder="min"
+      aria-label="Minutes"
+      data-ref="minutes"
+    />
+    <b>:</b>
+    <input
+      type="number"
+      inputmode="numeric"
+      min="0"
+      max="59"
+      placeholder="s"
+      aria-label="Secondes"
+      data-ref="seconds"
+    />
+  </span>
+</template>

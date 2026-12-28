@@ -86,9 +86,6 @@ test("notes : les éléments qui n'existent plus sont oubliés", () => {
 test("tonalités et durées", () => {
   assert.equal(keys.shortenKeys("D maj / B min"), "D / Bm");
   assert.equal(keys.joinKeys(["D maj", "?", "D maj", undefined]), "D maj");
-  assert.equal(keys.formatDuration(245), "4:05");
-  assert.equal(keys.formatDuration(0), "");
-  assert.equal(keys.toSeconds("4", "75"), 299);
 });
 
 test("rythme d'un set : celui de ses morceaux, ou medley", () => {

@@ -1,0 +1,23 @@
+/* Durée totale de la setlist */
+.setlist-duration-total,
+.setlist-duration-line {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.setlist-duration-total {
+  font-size: var(--fs-l, 17px);
+}
+.setlist-duration-line {
+  margin-top: 6px;
+}
+.setlist-duration-line > input {
+  flex: none;
+  width: 74px;
+  margin: 0;
+  text-align: center;
+}
+.setlist-duration > div:last-child:not(.setlist-duration-line) {
+  margin-top: 6px;
+}

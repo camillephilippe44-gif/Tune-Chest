@@ -23,7 +23,20 @@ export const DELETED_SET = "(suite supprimée)";
 const UNKNOWN_RHYTHM = "?";
 const MEDLEY = "medley";
 const COLORS = { neutral: "#8e8e93", unknownTune: "#6b7cff" };
-const PACKED_FIELDS = ["who", "en", "ins", "txt", "nm", "nsub", "title", "sub", "ty", "r"];
+const PACKED_FIELDS = [
+  "who",
+  "en",
+  "ins",
+  "txt",
+  "nm",
+  "nsub",
+  "title",
+  "sub",
+  "ty",
+  "r",
+  "du",
+  "tr",
+];
 
 export function ensureUid(set) {
   if (!set.uid) {
@@ -76,9 +89,16 @@ export const describeEvent = ({ date, lieu, info }) =>
 const getInstruments = (item) =>
   item.ins || (item.k === BAND_SET && findBandSet(item.z)?.instruments) || "";
 
+/** En secondes : celle écrite dans la setlist, sinon celle du set ou de la chanson. */
+const getDuration = (item) => item.du || getUsualDuration(item);
+export const getUsualDuration = (item) =>
+  (item.k === BAND_SET && findBandSet(item.z)?.duration) ||
+  (item.k === SONG && findItemSong(item)?.du) ||
+  0;
+
 /**
  * Lignes à afficher : `{ k, num, title, sub, tag, who, speaker, isChained, txt, musicians, capo,
- * titleParts, subParts }`. `who` réunit `isChained` et `speaker` ; `musicians` : instruments de
+ * duration, titleParts, subParts }`. `who` réunit `isChained` et `speaker` ; `musicians` : instruments de
  * chacun (shared/instruments/) ; `capo` : le mien, pour moi seul ; `titleParts` ou `subParts` :
  * morceaux `{ title, key }` dont le titre ou le détail est fait (shared/title-parts/).
  */
@@ -94,6 +114,7 @@ export function describeItems({ items }) {
       txt: item.txt || "",
       musicians: followed[index],
       capo: item.k === BAND_SET ? getMyCapo(item.z) : 0,
+      duration: getDuration(item),
     };
     if (item.k === HEADING) return { ...line, title: item.title || "" };
     number += 1;
@@ -197,11 +218,12 @@ function writeLine({ k: kind, num, title, sub, tag, who, txt, musicians }) {
 }
 
 /** Setlist prête à envoyer, avec le contenu des chansons. */
-export const packSetlist = ({ name, date, lieu, info, items }) => ({
+export const packSetlist = ({ name, date, lieu, info, pr, items }) => ({
   name,
   date: date || "",
   lieu: lieu || "",
   info: info || "",
+  ...pick({ pr }, ["pr"]),
   items: items.map(packItem),
 });
 
@@ -211,13 +233,18 @@ function packBandSet(item) {
   const instruments = getInstruments(item);
   return {
     ...{ k: SONG, ty: TUNE_TYPE, title, sub },
-    ...pick(item, ["who", "en", "txt"]),
+    ...pick(item, ["who", "en", "txt", "tr"]),
+    ...(getDuration(item) && { du: getDuration(item) }),
     ...(instruments && { ins: instruments }),
   };
 }
 
+/** Une présentation de 0 seconde compte aussi. */
+const isWritten = (value) => Boolean(value) || value === 0;
 const pick = (item, names) =>
-  Object.fromEntries(names.filter((name) => item[name]).map((name) => [name, item[name]]));
+  Object.fromEntries(
+    names.filter((name) => isWritten(item[name])).map((name) => [name, item[name]]),
+  );
 
 function packItem(item) {
   if (item.k === BAND_SET) return packBandSet(item);

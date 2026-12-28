@@ -4,6 +4,8 @@ import { app } from "./registry.js";
 // Contenu d'une setlist
 /** Lignes à afficher : `{ k, num, title, sub, tag, who, txt, musicians, capo }`. */
 export const describeItems = (setlist) => app.describeSetlistItems(setlist);
+/** Durée du set ou de la chanson, sans ce que dit la setlist. */
+export const getUsualDuration = (item) => app.getUsualItemDuration(item);
 /** Date, lieu et informations, sur une ligne. */
 export const describeEvent = (setlist) => app.describeSetlistEvent(setlist);
 export const toPlainText = (setlist) => app.writeSetlistAsText(setlist);

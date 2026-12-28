@@ -2,8 +2,10 @@
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { createChangeCount, createInstrumentBadges } from "../../../shared/instruments/badges.js";
 import { createTitleParts } from "../../../shared/title-parts/title-parts.js";
+import { formatDuration } from "../../../shared/duration/duration.js";
 import { formatTimeAgo } from "../../../shared/dates.js";
 import {
+  createSetlistDuration,
   exportSetlistPdf,
   mountSetlistPreview,
   openSetlistFullScreen,
@@ -115,6 +117,7 @@ function mountValidated(refs, setlist, refresh) {
   });
   const lines = describeItems(setlist);
   refs.fields.append(
+    ...createSetlistDuration(setlist),
     ...createChangeCount(lines),
     ...lines.map((line, index) =>
       createLine(line, setlist.items[index], { setlist, index, refresh }),
@@ -133,6 +136,7 @@ function createLine(line, item, { setlist, index, refresh }) {
   else refs.title.textContent = line.title;
   if (line.musicians) refs.instruments.append(createInstrumentBadges(line.musicians));
   else refs.instruments.remove();
+  setTextOrRemove(refs.duration, formatDuration(line.duration));
   setTextOrRemove(refs.capo, line.capo && `Capo ${line.capo}`);
   if (line.subParts) refs.details.append(createTitleParts(line.subParts));
   else setTextOrRemove(refs.details, line.sub);

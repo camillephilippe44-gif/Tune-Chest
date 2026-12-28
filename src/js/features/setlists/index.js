@@ -1,6 +1,7 @@
 /** Setlists de concert (onglet Setlists) et préparation du mode Live (onglet Live). */
 import { provide } from "../../bridges/registry.js";
 import { goToTab } from "../../bridges/common.js";
+import { createDurationSummary } from "./duration/summary.js";
 import { addNote, createItems } from "./editor.js";
 import { openFullScreen } from "./full-screen.js";
 import { showLiveScreen } from "./live-screen.js";
@@ -17,6 +18,7 @@ provide({
   // Setlists d'un groupe (js/bridges/band.js)
   setlistTools: {
     addNote,
+    createDurationSummary,
     createItems,
     exportPdf,
     openFullScreen,

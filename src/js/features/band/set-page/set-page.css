@@ -152,13 +152,6 @@
   margin: 0;
   font-size: 16px;
 }
-.band-duration {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--fg);
-}
-
 /* Grille, enregistrements et notes */
 .band-sheet-preview {
   max-height: 340px;

@@ -1,5 +1,6 @@
 /** Fenêtre « Infos de la chanson » : titre, artiste, tonalité, capo, tempo, liens, notes. */
 import { openDialog } from "../../shared/dom.js";
+import { createDurationField } from "../../shared/duration/duration-field.js";
 import { getActiveTab, saveData } from "../../bridges/common.js";
 import { listBandMusicians, redrawSongScreens } from "../../bridges/songs.js";
 import { openLyricsEditor } from "./editor/lyrics-editor.js";
@@ -20,6 +21,7 @@ export function openSongInfo(song, { isNew = false } = {}) {
   refs.heading.textContent = isNew ? "✏️ Nouvelle chanson" : "✏️ Infos de la chanson";
   for (const input of refs.dialog.querySelectorAll("[data-field]")) bindField(input, song);
   mountSinger(refs, song);
+  mountDuration(refs, song);
   fillLinks(refs.links, song);
   refs.done.addEventListener("click", close);
   refs.lyrics.addEventListener("click", () => openLyricsEditor(song, close));
@@ -29,6 +31,15 @@ export function openSongInfo(song, { isNew = false } = {}) {
       refs.title.select();
     }, FOCUS_DELAY);
   }
+}
+
+function mountDuration(refs, song) {
+  const onInput = (seconds) => {
+    if (seconds) song.du = seconds;
+    else delete song.du;
+    saveData();
+  };
+  refs.duration.replaceWith(createDurationField(song.du, { onInput }));
 }
 
 /** Dans un groupe seulement : les prénoms des musiciens sont proposés. */
