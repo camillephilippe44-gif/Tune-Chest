@@ -82,6 +82,39 @@
   </div>
 </template>
 
+<template id="filter-bar">
+  <div class="recorder-filters">
+    <input
+      type="search"
+      placeholder="Morceau, lieu, musicien…"
+      aria-label="Rechercher dans les enregistrements"
+      data-ref="text"
+    />
+    <select aria-label="Contexte" data-ref="context">
+      <option value="">Tous contextes</option>
+    </select>
+    <select aria-label="Lieu" data-ref="place">
+      <option value="">Tous les lieux</option>
+    </select>
+    <select aria-label="Date" data-ref="period">
+      <option value="">Toutes les dates</option>
+      <option value="7">7 derniers jours</option>
+      <option value="30">30 derniers jours</option>
+    </select>
+    <select aria-label="Trier" data-ref="order">
+      <option value="recent">↓ Plus récents</option>
+      <option value="oldest">↑ Plus anciens</option>
+      <option value="name">Par nom</option>
+      <option value="place">Par lieu</option>
+    </select>
+    <div class="recorder-filter-result" data-ref="result">
+      <span class="mut" data-ref="count"></span>
+      <span class="mut" data-ref="nothing">Aucun enregistrement ne correspond.</span>
+      <button class="lnk" data-ref="clear">✕ Effacer les filtres</button>
+    </div>
+  </div>
+</template>
+
 <template id="compress-all">
   <p class="compress-all"><button data-ref="compressAll"></button></p>
 </template>

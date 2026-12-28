@@ -6,7 +6,7 @@ import { findNotes } from "./audio/note-segments.js";
 import { trackPitch } from "./audio/pitch-track.js";
 import { hasSeveralPlayers } from "./audio/several-players.js";
 import { findTunes } from "./session/find.js";
-import { prepareBase } from "./session/tune-base.js";
+import { buildBase, prepareBase } from "./session/tune-base.js";
 import { getPoolSignature, loadTunePool } from "./tune-pool.js";
 import { writeAbc } from "./transcription/abc.js";
 
@@ -70,6 +70,15 @@ export const findTunesInPool = (samples, pool, options, onProgress) =>
     options,
     onProgress,
   );
+
+/**
+ * Écart entre la partition d'un morceau déjà connu et ce qui est joué, comme `shift` dans
+ * session/find.js. Rend `null` si trop peu de notes sont nettes.
+ */
+export async function findPlayedShift(samples, entry) {
+  const [found] = await findTunes(samples, () => buildBase([entry]));
+  return found ? found.shift : null;
+}
 
 /** Écrit en ABC un passage de session. Rend `null` si trop peu de notes sont nettes. */
 export async function transcribePassage(samples) {

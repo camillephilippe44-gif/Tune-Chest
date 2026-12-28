@@ -14,7 +14,14 @@ let prepared = null;
 
 /** `signature` : change quand un morceau est ajouté ou corrigé. */
 export async function prepareBase(pool, signature, onProgress = () => {}) {
-  if (prepared?.signature === signature) return prepared;
+  if (prepared?.signature !== signature) {
+    prepared = { signature, ...(await buildBase(pool, onProgress)) };
+  }
+  return prepared;
+}
+
+/** Base préparée sans être gardée : pour quelques morceaux seulement. */
+export async function buildBase(pool, onProgress = () => {}) {
   const versions = [];
   for (const [index, tune] of pool.entries()) {
     versions.push(...prepareTune(tune));
@@ -26,13 +33,11 @@ export async function prepareBase(pool, signature, onProgress = () => {}) {
     ({ rank, popularity }) =>
       rank < MAIN_VERSIONS && (popularity > FEWEST_BOOKS_SCORE || versions.length < SMALL_BASE),
   );
-  prepared = {
-    signature,
+  return {
     tunes: new Map(pool.map((tune) => [tune.k, tune])),
     all: indexVersions(versions),
     popular: indexVersions(popular),
   };
-  return prepared;
 }
 
 function prepareTune(tune) {

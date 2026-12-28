@@ -2,6 +2,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { estimateKeys, describeKey } from "../../src/js/features/recognition/audio/key-estimate.js";
+import { findPlayedShift } from "../../src/js/features/recognition/analysis.js";
+import {
+  getPlayedKey,
+  isSameTonic,
+  listKeys,
+} from "../../src/js/features/recorder/recognition/played-key.js";
 import { findNotes } from "../../src/js/features/recognition/audio/note-segments.js";
 import { trackPitch } from "../../src/js/features/recognition/audio/pitch-track.js";
 import { hasSeveralPlayers } from "../../src/js/features/recognition/audio/several-players.js";
@@ -178,6 +184,17 @@ test("reconnaissance d'un son : le bon morceau, et son écart de tonalité", asy
   assert.equal(first.t.k, "t12");
   assert.equal(first.shift, -2);
   assert.ok(first.pct > 50 && first.pct > second.pct);
+});
+
+test("tonalité jouée d'un morceau déjà connu", async () => {
+  const samples = play(TUNES[12].abc, { transpose: 2 });
+  assert.equal(await findPlayedShift(samples, TUNES[12]), -2);
+  assert.equal(await findPlayedShift(new Float32Array(RATE), TUNES[12]), null);
+  assert.equal(getPlayedKey("E min", -2), "F# min");
+  assert.equal(getPlayedKey("D maj", 2), "C maj");
+  assert.ok(isSameTonic("C# min", "Db min") && !isSameTonic("E min", "F# min"));
+  assert.equal(new Set(listKeys("E dor")).size, 12);
+  assert.deepEqual(listKeys("?"), []);
 });
 
 test("reconnaissance : le rythme choisi écarte les autres morceaux", async () => {

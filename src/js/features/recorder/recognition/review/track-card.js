@@ -1,14 +1,21 @@
 /** Une piste détectée : écouter, choisir le bon morceau, dire qui joue. */
 import { addOptions, selectValue } from "../../../../shared/dom.js";
-import { notify, playTunes, renderScore, stopPlayback } from "../../../../bridges/common.js";
+import {
+  findTune,
+  notify,
+  playTunes,
+  renderScore,
+  stopPlayback,
+} from "../../../../bridges/common.js";
 import { getOpeningBars, renderPreview } from "../../../../bridges/tune.js";
 import { removeWrittenChords } from "../../../../shared/music/written-chords.js";
 import { rememberDrawnScore } from "../../../../shared/score-view/drawn-scores.js";
 import { formatDuration } from "../../format.js";
 import { UNKNOWN } from "../segments.js";
+import { writeInKey } from "../add-tune.js";
 import { replaceTitle, transcribePassage } from "../transcription.js";
 import { pickTune } from "../tune-picker.js";
-import { findDatabaseAbc } from "./database-score.js";
+import { createDestination } from "./destination.js";
 import { render } from "./templates.js";
 
 const PICK = "__pick";
@@ -16,12 +23,14 @@ const NEW = "__new";
 const COMPARE_LABEL = "🎼 ▶ Morceau proposé";
 
 /**
- * Rend `{ element, readChoice() }`. `review` : `{ recording, listen(seconde), pauseAudio(),
- * onChange() }`.
+ * Rend `{ element, readChoice() }`. `review` : `{ recording, findEntry(clé), listen(seconde),
+ * pauseAudio(), onChange() }`.
  */
 export function createTrackCard(track, review) {
   const { refs } = render("track");
   const state = { track, refs, review, abc: undefined };
+  state.destination = createDestination(review.recording, track, () => stopTune(state));
+  refs.destination.replaceWith(state.destination.element);
   const link = (review.recording.links || []).find(({ a }) => a === track.a);
 
   refs.listen.textContent = `▶ ${formatDuration(track.a)}`;
@@ -31,7 +40,7 @@ export function createTrackCard(track, review) {
   fillChoices(refs.tune, track.c, link?.k);
   refs.isKept.checked = Boolean(link) || (track.lab !== UNKNOWN && track.c.length > 0);
   mountTrack(state);
-  showChoice(state);
+  showChoice(state, findTune(link?.tid)?.key);
   return { element: refs.card, readChoice: () => readChoice(state) };
 }
 
@@ -58,7 +67,11 @@ function mountTrack(state) {
     previous = refs.tune.value;
     const isNew = previous === NEW;
     refs.isKept.checked = Boolean(isNew ? refs.newTitle.value.trim() : previous);
-    showChoice(state);
+    const choice = refs.tune.selectedOptions[0];
+    showChoice(state).then(() => {
+      // Choisi par son nom : personne n’a encore écouté dans quelle tonalité il est joué.
+      if (choice.dataset.picked) state.destination.hear();
+    });
     if (isNew) refs.newTitle.focus();
     review.onChange();
   });
@@ -78,13 +91,16 @@ async function pickOther({ refs, track }) {
   if (!entry) return false;
   if (!track.c.some(({ k }) => k === entry.k)) {
     track.c.unshift({ k: entry.k, title: entry.title, p: 100, pick: 1 });
-    refs.tune.prepend(new Option(`${entry.title} · choisi`, entry.k));
+    const option = new Option(`${entry.title} · choisi`, entry.k);
+    option.dataset.picked = "1";
+    refs.tune.prepend(option);
   }
   refs.tune.value = entry.k;
   return true;
 }
 
-function showChoice({ refs }) {
+/** `chosenKey` : tonalité du morceau déjà validé pour cette piste. */
+async function showChoice({ refs, review, track, destination }, chosenKey) {
   const { value } = refs.tune;
   const isNew = value === NEW;
   stopComparison(refs);
@@ -92,9 +108,24 @@ function showChoice({ refs }) {
   refs.newTitle.hidden = !isNew;
   refs.togglePreview.hidden = !isNew;
   refs.preview.hidden = true;
+  destination.hide();
+  const entry = !isNew && value ? await review.findEntry(value) : null;
+  if (refs.tune.value !== value) return;
+  destination.show(
+    entry,
+    track.c.find(({ k }) => k === value),
+    chosenKey,
+  );
 }
 
-function readChoice({ refs, track, abc }) {
+/** Le morceau proposé doit être réécouté dans sa nouvelle tonalité. */
+function stopTune({ refs }) {
+  if (!refs.compare.classList.contains("on")) return;
+  stopPlayback();
+  stopComparison(refs);
+}
+
+function readChoice({ refs, track, abc, destination }) {
   const { value } = refs.tune;
   const isNew = value === NEW;
   const known = track.c.find(({ k }) => k === value);
@@ -102,17 +133,17 @@ function readChoice({ refs, track, abc }) {
   if (!refs.isKept.checked || !title) return null;
   const who = refs.who.value.trim();
   const passage = { a: track.a, b: track.b, title, ...(who ? { who } : {}) };
-  return isNew ? { ...passage, isNew, abc } : { ...passage, k: value };
+  return isNew ? { ...passage, isNew, abc } : { ...passage, k: value, ...destination.read() };
 }
 
 // Écouter le morceau proposé, à côté de l'enregistrement
-async function toggleComparison({ refs, review }) {
+async function toggleComparison(state) {
+  const { refs, review } = state;
   if (refs.compare.classList.contains("on")) {
-    stopPlayback();
-    stopComparison(refs);
+    stopTune(state);
     return;
   }
-  const abc = await findDatabaseAbc(refs.tune.value);
+  const abc = await findChosenAbc(state);
   if (!abc) {
     notify("Pas de partition pour ce morceau.");
     return;
@@ -124,6 +155,18 @@ async function toggleComparison({ refs, review }) {
   playTunes([removeWrittenChords(abc)]);
   refs.compare.classList.add("on");
   refs.compare.textContent = "■ Arrêter";
+}
+
+/** Partition du morceau proposé, dans la tonalité choisie. */
+async function findChosenAbc({ refs, review, destination }) {
+  const entry = await review.findEntry(refs.tune.value);
+  if (!entry?.abc) return null;
+  try {
+    return writeInKey(entry, destination.read().key || entry.key);
+  } catch (error) {
+    notify(error.message);
+    return entry.abc;
+  }
 }
 
 export function stopComparison({ compare, opening }) {

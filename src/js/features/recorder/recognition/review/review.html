@@ -8,8 +8,8 @@
         <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
       </div>
       <p class="mut review-help">
-        Vérifie chaque piste (▶ pour écouter), corrige le nom proposé ou décoche-la. Rien n’est
-        changé avant « Valider ».
+        Vérifie chaque piste (▶ pour écouter), corrige le nom proposé ou décoche-la. Choisis la
+        tonalité et où ranger le morceau. Rien n’est changé avant « Valider ».
       </p>
       <p class="mut review-note" data-ref="smallDatabase">
         La base The Session n’étant pas téléchargée, seuls tes morceaux ont été comparés.
@@ -24,7 +24,7 @@
       <div data-ref="details"></div>
       <div class="row">
         <button class="restart" data-ref="restart">↻ Relancer</button>
-        <button class="p" data-ref="validate">✔ Valider</button>
+        <button class="p" data-ref="validate">✔ Valider et importer</button>
       </div>
     </div>
   </div>
@@ -53,6 +53,7 @@
       <button data-ref="compare">🎼 ▶ Morceau proposé</button>
       <span class="mut">pour comparer avec l’enregistrement</span>
     </div>
+    <div data-ref="destination"></div>
     <div class="score review-opening" hidden data-ref="opening"></div>
     <button class="lnk" data-ref="togglePreview">👁 Aperçu de la version (partition + audio)</button>
     <div class="mut" hidden data-ref="preview"></div>
@@ -67,6 +68,22 @@
     <div class="mut review-note" data-ref="uncertain">
       Pas reconnu avec certitude : simples suggestions.
     </div>
+  </div>
+</template>
+
+<!-- Tonalité du morceau, et où le ranger. notr : noms de notes jamais traduits. -->
+<template id="destination">
+  <div class="review-destination" hidden data-ref="destination">
+    <label data-ref="keyField">
+      <span class="mut">Tonalité</span>
+      <select class="notr" data-ref="key"></select>
+    </label>
+    <label data-ref="placeField">
+      <span class="mut">Ranger dans</span>
+      <select data-ref="place"></select>
+    </label>
+    <span class="mut review-known" hidden data-ref="known">✓ Déjà dans À apprendre</span>
+    <button class="lnk" data-ref="hear">👂 Trouver la tonalité jouée</button>
   </div>
 </template>
 

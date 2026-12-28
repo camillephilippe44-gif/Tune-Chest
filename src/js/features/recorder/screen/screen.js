@@ -11,6 +11,7 @@ import { syncCards } from "../devices/sync-cards.js";
 import { formatMegabytes, isWav } from "../format.js";
 import { isScanning } from "../recognition/scan.js";
 import { listRecordingsSafely } from "../storage/recordings.js";
+import { createFilterBar } from "./filter-bar.js";
 import { fillRecordPanel } from "./record-panel.js";
 import { createRecordingCard } from "./recording-card.js";
 import { render } from "./templates.js";
@@ -35,12 +36,12 @@ export async function showRecorder() {
   if (!refs.list.isConnected) return;
   completeAddressesLater(recordings);
   const cards = recordings.map((recording) => createRecordingCard(recording, redrawRecorder));
-  refs.list.replaceChildren(
-    createHeader(recordings),
-    ...cards.map(({ card }) => card),
-    createCompression(recordings),
-    createRemoteList(recordings, redrawRecorder),
-  );
+  const list = document.createElement("div");
+  const others = document.createElement("div");
+  others.append(createCompression(recordings), createRemoteList(recordings, redrawRecorder));
+  const cardsById = new Map(recordings.map(({ id }, index) => [id, cards[index].card]));
+  const filterBar = createFilterBar(recordings, { cards: cardsById, list, others });
+  refs.list.replaceChildren(createHeader(recordings), filterBar, list, others);
   for (const { show } of cards) show();
 }
 

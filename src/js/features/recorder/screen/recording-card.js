@@ -5,14 +5,11 @@ import { describeDetails } from "../details/details-form.js";
 import { openEditDialog } from "../details/edit-dialog.js";
 import { formatDate, formatDuration, formatSize, isAac, isMp3 } from "../format.js";
 import { forgetState } from "../player/state.js";
+import { findOrAddTune } from "../recognition/add-tune.js";
 import { openReview } from "../recognition/review/window.js";
 import { forgetScan } from "../recognition/scan-store.js";
 import { scanRecording, stopScan } from "../recognition/scan.js";
-import {
-  findOrAddTune,
-  linkWholeRecording,
-  removeRecordingFromTunes,
-} from "../recognition/tune-links.js";
+import { linkWholeRecording, removeRecordingFromTunes } from "../recognition/tune-links.js";
 import { pickTune } from "../recognition/tune-picker.js";
 import { deleteRecording } from "../storage/recordings.js";
 import { createLinkedTunes, createRecognitionRow } from "./recognition-row.js";
@@ -120,7 +117,7 @@ function mountRecognition(refs, player, redraw) {
 async function linkByName(recording, redraw) {
   const entry = await pickTune();
   if (!entry) return;
-  const tune = findOrAddTune(entry);
+  const tune = findOrAddTune(entry, { isToLearn: !entry.mine });
   if (!tune) {
     notify("Impossible d’ajouter ce morceau.");
     return;

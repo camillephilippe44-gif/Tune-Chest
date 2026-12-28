@@ -1,9 +1,8 @@
 /** Crée une copie transposée d'un morceau. */
 import { addOptions } from "../../shared/dom.js";
 import { getTunes, normalizeTitle, notify, toast } from "../../bridges/common.js";
-import { parseTune } from "../../bridges/tune.js";
-import { writeKeys } from "../../shared/music/abc-fields.js";
-import { TONICS, transposeAbc, transposeKeyName } from "../../shared/music/transpose-abc.js";
+import { createTransposedCopy } from "../../shared/transposed-copy.js";
+import { TONICS } from "../../shared/music/transpose-abc.js";
 import { closePanel } from "./card-state.js";
 import { describeInterval, splitKey } from "./keys.js";
 import { saveAndRedraw } from "./redraw.js";
@@ -58,25 +57,17 @@ function addTransposedCopy(tune, target) {
     return;
   }
   let copy;
-  let transposed;
   try {
     const goal = kind === "t" ? { tonic: value } : { semi: Number(value) };
-    transposed = transposeAbc(tune.abc, goal, tune.key);
-    copy = parseTune(transposed.abc);
+    copy = createTransposedCopy(tune, goal);
   } catch (error) {
     notify(error.message);
-    return;
-  }
-  if (!copy) {
-    notify("Transposition impossible.");
     return;
   }
   if (getTunes().some((other) => isSameInSameKey(other, tune, copy.key))) {
     notify(`Ce morceau existe déjà en ${copy.key}.`);
     return;
   }
-  copyDetails(tune, copy);
-  copyParts(tune, copy, transposed.s);
   getTunes().push(copy);
   closePanel("transpose");
   saveAndRedraw();
@@ -88,26 +79,3 @@ const isSameInSameKey = (other, tune, key) =>
   normalizeTitle(other.title) === normalizeTitle(tune.title) &&
   other.key === key &&
   other.rhythm === tune.rhythm;
-
-function copyDetails(tune, copy) {
-  Object.assign(copy, {
-    title: tune.title,
-    rhythm: tune.rhythm !== "?" ? tune.rhythm : copy.rhythm,
-    src: tune.src || copy.src,
-    tsid: tune.tsid,
-    pop: tune.pop || 0,
-    diff: tune.diff || 0,
-    sty: tune.sty || "",
-    kl: tune.kl ? 1 : 0,
-    comp: tune.comp || "",
-  });
-  if (tune.src === undefined) delete copy.src;
-}
-
-/** Parties et mesures corrigées à la main, et tonalité de chaque partie. */
-function copyParts({ parts, bars, pk: partKeys }, copy, semitones) {
-  if (parts) copy.parts = parts;
-  if (bars) copy.bars = bars;
-  if (partKeys) copy.pk = partKeys.map((key) => key && transposeKeyName(key, semitones));
-  writeKeys(copy);
-}

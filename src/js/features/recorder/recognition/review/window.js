@@ -1,6 +1,6 @@
 /** Fenêtre de vérification des morceaux reconnus dans un enregistrement. */
 import { openDialog } from "../../../../shared/dom.js";
-import { parseAbc } from "../../../../bridges/search.js";
+import { loadMelodyPool, parseAbc } from "../../../../bridges/search.js";
 import {
   confirmAction,
   displayTitle,
@@ -14,8 +14,8 @@ import { nameWithTitles } from "../names.js";
 import { forgetScan, getScan } from "../scan-store.js";
 import { scanRecording } from "../scan.js";
 import { createRecordedVersion, replaceTitle, transcribePassage } from "../transcription.js";
-import { findOrAddTune, setLinks } from "../tune-links.js";
-import { findDatabaseEntry } from "./database-score.js";
+import { findOrAddTune } from "../add-tune.js";
+import { setLinks } from "../tune-links.js";
 import { render } from "./templates.js";
 import { createTrackCard } from "./track-card.js";
 
@@ -54,9 +54,11 @@ export async function openReview(recording, onDone) {
   refs.validate.addEventListener("click", async () => {
     refs.validate.disabled = true;
     details.readInto(recording);
+    // La tonalité de chaque piste n’est connue qu’une fois les morceaux chargés.
+    await review.findEntry("");
     const choices = readChoices();
     if (choices.some(({ isNew }) => isNew)) refs.validate.textContent = "🎼 Transcription…";
-    await validate(recording, choices, refs.name.value.trim());
+    await validate(review, choices, refs.name.value.trim());
     close();
     onDone();
   });
@@ -90,8 +92,12 @@ function createReview({ tracks, audio }, recording, onChange) {
   const stopComparisons = () => {
     for (const button of tracks.querySelectorAll(".review-compare .on")) button.click();
   };
+  const entries = loadMelodyPool().then((pool) => new Map(pool.map((entry) => [entry.k, entry])));
+  entries.catch((error) => console.warn("Base de morceaux", error));
   return {
     recording,
+    /** Fiche complète d’un morceau proposé : voir recognition/tune-pool.js. */
+    findEntry: async (key) => (await entries.catch(() => new Map())).get(key),
     onChange,
     stopComparisons,
     pauseAudio: () => audio.pause(),
@@ -104,11 +110,13 @@ function createReview({ tracks, audio }, recording, onChange) {
   };
 }
 
-async function validate(recording, choices, name) {
+async function validate({ recording, findEntry }, choices, name) {
   const links = [];
   let newCount = 0;
   for (const choice of choices) {
-    const link = choice.isNew ? await createTune(recording, choice) : await linkTune(choice);
+    const link = choice.isNew
+      ? await createTune(recording, choice)
+      : await linkTune(choice, findEntry);
     if (!link) continue;
     links.push(link);
     if (choice.isNew) newCount++;
@@ -134,9 +142,9 @@ const createLink = ({ a, b, who }, tune, key) => ({
   ...(who ? { who } : {}),
 });
 
-async function linkTune(choice) {
-  const entry = await findDatabaseEntry(choice.k);
-  const tune = entry && findOrAddTune(entry);
+async function linkTune(choice, findEntry) {
+  const entry = await findEntry(choice.k);
+  const tune = entry && findOrAddTune(entry, choice);
   return tune && createLink(choice, tune, choice.k);
 }
 

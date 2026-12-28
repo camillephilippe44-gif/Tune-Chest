@@ -15,6 +15,7 @@ export function requestRecording(id, { startsNow = false } = {}) {
   openIds.add(id);
   request = { id, startsNow };
 }
+export const hasRequest = () => Boolean(request);
 /** Rend la demande qui concerne cet enregistrement, une seule fois. */
 export function takeRequest(id) {
   if (request?.id !== id) return null;

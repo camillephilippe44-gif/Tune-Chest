@@ -24,6 +24,8 @@ export const isBottomPlayerOpen = () => Boolean(document.querySelector("#zply[da
 // Reconnaissance (js/features/recognition/)
 /** `samples` à 16 000 Hz. Rend `[{ t: morceau, pct }]`, du plus au moins ressemblant. */
 export const findTunesInAudio = (samples, pool) => app.recognition.findTunesInPool(samples, pool);
+/** Demi-tons entre la partition d'un morceau et ce qui est joué ; `null` si rien n'est net. */
+export const findPlayedShift = (samples, entry) => app.recognition.findPlayedShift(samples, entry);
 /** Un enregistrement est en cours, dans le dictaphone ou dans la reconnaissance. */
 export const isRecording = () =>
   Boolean(app.recorder?.isRecording() || app.recognition?.isRecording());

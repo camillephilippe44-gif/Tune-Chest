@@ -123,6 +123,7 @@
 @import "../js/features/recorder/attachments/attachments.css";
 @import "../js/features/recorder/tune-panel/tune-panel.css";
 @import "../js/features/recorder/screen/screen.css";
+@import "../js/features/recorder/screen/filter-bar.css";
 @import "../js/features/random/random.css";
 @import "../js/features/review/review.css";
 @import "../js/features/search/search.css";

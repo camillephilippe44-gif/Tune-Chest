@@ -8,6 +8,7 @@ import { toast } from "../../../bridges/common.js";
 import { pause } from "../audio/pause.js";
 import { forgetDecodedAudio, readSamples, toAnalysisRate } from "../audio/samples.js";
 import { findRecording } from "../storage/recordings.js";
+import { getPlayedKey } from "./played-key.js";
 import { DONE, FAILED, forgetScan, getScan, PAUSED, RUNNING, saveScan } from "./scan-store.js";
 import { countRecognized, createTracks, createWindows, findPassages } from "./segments.js";
 
@@ -132,7 +133,12 @@ async function recognize(recording, { a: from, b: to }, pool) {
     return results
       .filter(({ pct }, index) => pct >= (index ? LOWEST_OTHER_PERCENT : LOWEST_PERCENT))
       .slice(0, MAX_CANDIDATES)
-      .map(({ t: tune, pct }) => ({ k: tune.k, title: tune.title, p: Math.round(pct) }));
+      .map(({ t: tune, pct, shift }) => ({
+        k: tune.k,
+        title: tune.title,
+        p: Math.round(pct),
+        h: getPlayedKey(tune.key, shift),
+      }));
   } catch (error) {
     console.warn("Passage illisible", error);
     return [];

@@ -49,7 +49,8 @@ const isSure = ([best]) => Boolean(best) && best.p >= SURE_PERCENT;
 
 /**
  * Pistes : `{ lab: morceau sûr ou « ? », a, b, c: propositions }`. Une proposition vaut
- * `{ k: clé du morceau, title, p: ressemblance en % }`. `w.c` : propositions de chaque fenêtre.
+ * `{ k: clé du morceau, title, p: ressemblance en %, h: tonalité entendue }`.
+ * `w.c` : propositions de chaque fenêtre.
  */
 export function createTracks(passages, windows) {
   const tracks = [];
@@ -78,8 +79,8 @@ export function createTracks(passages, windows) {
 function mergeCandidates(target, candidates) {
   for (const candidate of candidates) {
     const known = target.find(({ k }) => k === candidate.k);
-    if (known) known.p = Math.max(known.p, candidate.p);
-    else target.push({ ...candidate });
+    if (!known) target.push({ ...candidate });
+    else if (candidate.p > known.p) Object.assign(known, candidate);
   }
 }
 

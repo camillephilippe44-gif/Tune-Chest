@@ -38,7 +38,8 @@ export function describeDetails({ ctx: context, where, who }) {
   return parts.filter(Boolean).join(" · ");
 }
 
-function getContextLabel(context) {
+/** « Session », « Répétition »… */
+export function getContextLabel(context) {
   if (!context) return "";
   const options = [...render("details").refs.ctx.options];
   return options.find((option) => option.value === context)?.textContent.trim();

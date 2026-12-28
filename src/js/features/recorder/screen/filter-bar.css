@@ -1,0 +1,31 @@
+/* Recherche et filtres, au-dessus des enregistrements */
+.recorder-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.recorder-filters input {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.recorder-filters select {
+  flex: 1 1 40%;
+  min-width: 0;
+  margin: 0;
+}
+.recorder-filters .on {
+  border-color: var(--ac);
+}
+.recorder-filter-result {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--fs-s, 12.5px);
+}
+.recorder-filter-result button {
+  flex: none;
+  margin-left: auto;
+  font-size: inherit;
+}

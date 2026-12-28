@@ -3,8 +3,7 @@
  * `recording.links` (`{ a: début, b: fin, k, tid: morceau, title, who }`) et `tune.recs`
  * (`{ d: enregistrement, a, b }`).
  */
-import { addDatabaseTune } from "../../../bridges/search.js";
-import { findTune, getTunes, normalizeTitle, saveData } from "../../../bridges/common.js";
+import { findTune, getTunes, saveData } from "../../../bridges/common.js";
 import { saveRecording } from "../storage/recordings.js";
 import { nameWithTitles } from "./names.js";
 import { markReviewed } from "./scan-store.js";
@@ -50,17 +49,4 @@ export async function linkWholeRecording(recording, tune, databaseKey) {
   recording.name = nameWithTitles(recording.name, titles);
   await saveRecording(recording);
   markReviewed(recording.id);
-}
-
-/**
- * Morceau du catalogue pour un résultat de recherche ; il y est ajouté s'il vient d'une base.
- * Rend rien si sa partition est illisible.
- */
-export function findOrAddTune({ mine: tuneId, rec: record, title }) {
-  const known = tuneId ? findTune(tuneId) : null;
-  if (known || !record) return known;
-  addDatabaseTune(record, true);
-  const isSameRecord = ({ tsid }) => record.tid != null && String(tsid) === String(record.tid);
-  const isSameTitle = (tune) => normalizeTitle(tune.title) === normalizeTitle(title);
-  return getTunes().find(isSameRecord) || getTunes().find(isSameTitle);
 }
