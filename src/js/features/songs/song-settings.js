@@ -1,9 +1,10 @@
 /** Ce que la page d'une chanson du groupe (features/band/song-page/) demande aux chansons. */
 import { openLyricsEditor } from "./editor/lyrics-editor.js";
 import { updateInSetlists } from "./library.js";
-import { hasVersions } from "./lyrics-versions.js";
+import { hasLyrics, hasVersions } from "./lyrics-versions.js";
 import { chooseOwnCapo } from "./own-capo.js";
 import { getSongColor } from "./setlist-items.js";
+import { hasGrid } from "./song-grid.js";
 import { openSongMenu } from "./song-card.js";
 import { fillLinks } from "./song-links.js";
 import { getPlayedSong } from "./transposition.js";
@@ -12,6 +13,8 @@ import { getShownName, openVersionsMenu } from "./versions-menu.js";
 export const songSettings = {
   getColor: getSongColor,
   getPlayedSong,
+  hasGrid,
+  hasLyrics,
   chooseOwnCapo,
   fillLinks,
   updateInSetlists,

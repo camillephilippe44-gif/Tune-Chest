@@ -1,6 +1,19 @@
 /* Répertoire du groupe */
-.band-total {
-  margin: 6px 2px;
+.band-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+.band-filters select {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.band-order {
+  flex: none;
+  width: auto;
+  margin: 0;
 }
 
 /* Un set dans la liste */

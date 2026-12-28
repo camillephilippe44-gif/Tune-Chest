@@ -10,20 +10,65 @@
   <div class="row"><button class="band-wide" data-ref="copy">⬇ Copier chez moi…</button></div>
 </template>
 
-<!-- Sets -->
-<template id="set-list">
-  <div class="row">
-    <button class="p" id="rpns" data-ref="create">＋ Nouveau set</button>
-    <button class="sf" data-ref="fromSet">＋ Depuis une suite</button>
+<!-- Titres : sets, morceaux et chansons, ensemble ou non -->
+<template id="title-list">
+  <div class="row" data-ref="actions"></div>
+  <div data-ref="tools">
+    <div class="srow">
+      <input
+        placeholder="Rechercher un titre…"
+        aria-label="Rechercher un titre"
+        autocomplete="off"
+        data-ref="text"
+      />
+      <button class="fbtn" data-ref="showFilters">
+        <span>⚙ Filtres</span>
+        &#32;
+        <span data-ref="filterCount"></span>
+      </button>
+    </div>
+    <div class="fpan" data-ref="panel">
+      <div class="band-filters">
+        <select aria-label="Rythme" data-ref="rhythm">
+          <option value="">Tous les rythmes</option>
+        </select>
+        <select aria-label="Tonalité" data-ref="key">
+          <option value="">Toutes les tonalités</option>
+        </select>
+        <select aria-label="Qui chante" data-ref="singer">
+          <option value="">Tous les chanteurs</option>
+        </select>
+        <select aria-label="À compléter" data-ref="missing">
+          <option value="">Complets ou non</option>
+        </select>
+      </div>
+      <button class="lnk" data-ref="clear">✕ Effacer les filtres</button>
+    </div>
+    <div class="lbar">
+      <span class="mut" aria-live="polite">
+        <span data-ref="count"></span>
+        &#32;
+        <span data-ref="duration"></span>
+      </span>
+      <select class="band-order" aria-label="Trier" data-ref="order">
+        <option value="n">Par nom</option>
+        <option value="r">Par rythme</option>
+        <option value="t">Par type</option>
+      </select>
+    </div>
   </div>
-  <p class="mut band-total" data-ref="total">
-    <span>Durée totale</span>
-    &#32;
-    <b data-ref="duration"></b>
-  </p>
-  <i data-ref="sets"></i>
+  <div data-ref="titles"></div>
 </template>
 
+<template id="title-action">
+  <button data-ref="button"></button>
+</template>
+
+<template id="title-heading">
+  <h3 class="band-picker-heading" data-ref="title"></h3>
+</template>
+
+<!-- Un set -->
 <template id="band-set">
   <div class="card band-set" data-ref="card" tabindex="0">
     <div class="band-set-text" translate="no">
@@ -44,18 +89,7 @@
   </div>
 </template>
 
-<!-- Morceaux -->
-<template id="tune-list">
-  <div class="row"><button class="p" data-ref="add">＋ Ajouter des morceaux</button></div>
-  <input
-    class="band-search"
-    placeholder="Rechercher un titre…"
-    aria-label="Rechercher un titre"
-    data-ref="search"
-  />
-  <i data-ref="tunes"></i>
-</template>
-
+<!-- Un morceau -->
 <template id="band-tune">
   <div class="card tc" data-ref="card">
     <div class="tcr">

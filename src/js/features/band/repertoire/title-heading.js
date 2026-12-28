@@ -1,0 +1,17 @@
+/** Nom d'un groupe de titres : un rythme, ou une nature (title-order.js). */
+import { categoryLabel } from "../../../bridges/setlists.js";
+import { render } from "../templates.js";
+import { SETS, SONGS, TUNES } from "./title-order.js";
+
+const LABELS = { [SETS]: "Sets", [SONGS]: "Chansons", [TUNES]: "Morceaux" };
+
+export function createHeading(group) {
+  const { content, refs } = render("title-heading");
+  refs.title.textContent = LABELS[group] || describeRhythm(group);
+  return content;
+}
+
+export function describeRhythm(rhythm) {
+  const label = categoryLabel(rhythm);
+  return label[0].toUpperCase() + label.slice(1);
+}

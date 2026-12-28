@@ -15,6 +15,7 @@ const VIEW_KEY = "tc_bdv";
  * tableau : e dates, m mois).
  * Setlists : l (celle qui est ouverte), lp (la proposition ouverte), pl (les passées montrées),
  * pk (natures montrées dans « Répertoire ») et po (leur tri : n nom, r rythme, t type).
+ * Le répertoire garde plusieurs parties dans r (uc : sets et chansons), et son tri dans ro.
  */
 export const view = { c: 0, v: "a", past: 0, mine: 0, ...readSetting(VIEW_KEY, {}) };
 

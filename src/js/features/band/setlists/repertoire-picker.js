@@ -1,27 +1,15 @@
 /** Fenêtre « Répertoire du groupe » : sets, morceaux et chansons à ajouter à une setlist. */
 import { openDialog, setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
-import { compareRhythms, normalizeTitle, saveData } from "../../../bridges/common.js";
-import { categoryLabel, getItemColor, rhythmColor } from "../../../bridges/setlists.js";
+import { normalizeTitle, saveData } from "../../../bridges/common.js";
+import { getItemColor, rhythmColor } from "../../../bridges/setlists.js";
 import { createRandomId } from "../../../shared/ids.js";
 import { getSetName, getSetRhythm, listSetTitles, UNKNOWN } from "../repertoire/sets.js";
+import { createHeading } from "../repertoire/title-heading.js";
+import { BY_NAME, isOrder, SETS, SONGS, sortTitles, TUNES } from "../repertoire/title-order.js";
 import { updateView, view } from "../store.js";
 import { createMessage, render } from "../templates.js";
 
-const SETS = "z";
-const TUNES = "m";
-const SONGS = "c";
 const LISTS = { [SETS]: listSets, [TUNES]: listTunes, [SONGS]: listSongs };
-
-/**
- * Rangs des titres : par nom, par rythme ou par type. Chaque groupe a un titre, sauf par nom.
- */
-const ORDERS = {
-  n: { getGroup: () => "" },
-  r: { getGroup: ({ rhythm }) => rhythm, compare: compareRhythmGroups },
-  t: { getGroup: ({ item }) => item.k, compare: compareKinds },
-};
-const LABELS = { [SETS]: "Sets", [SONGS]: "Chansons", [TUNES]: "Morceaux" };
-const KIND_ORDER = [SETS, SONGS, TUNES];
 
 /** `edited` : la setlist ou la proposition qui reçoit les titres. */
 export function openRepertoirePicker(band, edited, onClose) {
@@ -29,7 +17,7 @@ export function openRepertoirePicker(band, edited, onClose) {
   const close = openDialog(refs.dialog, onClose);
   const shownKinds = new Set(view.pk || [SETS, SONGS]);
   if (![...shownKinds].some((kind) => LISTS[kind](band).length)) shownKinds.add(TUNES);
-  refs.order.value = view.po in ORDERS ? view.po : "n";
+  refs.order.value = isOrder(view.po) ? view.po : BY_NAME;
   refs.order.addEventListener("change", () => {
     updateView({ po: refs.order.value });
     draw();
@@ -62,15 +50,12 @@ export function openRepertoirePicker(band, edited, onClose) {
     const choices = [...shownKinds]
       .flatMap((kind) => LISTS[kind](band))
       .filter(({ title, details }) => normalizeTitle(`${title} ${details || ""}`).includes(text));
-    refs.choices.replaceChildren(...sortChoices(choices, refs.order.value).map(createRow));
+    refs.choices.replaceChildren(...sortTitles(choices, refs.order.value).map(createRow));
     if (!choices.length) refs.choices.append(createMessage("Rien à afficher ici."));
   }
 
   function createRow(row) {
-    if (row.item) return createChoice(row);
-    const { content, refs: heading } = render("repertoire-heading");
-    heading.title.textContent = LABELS[row.group] || describeRhythm(row.group);
-    return content;
+    return row.group ? createHeading(row.group) : createChoice(row);
   }
 
   function createChoice({ title, details, color, item }) {
@@ -92,30 +77,6 @@ export function openRepertoirePicker(band, edited, onClose) {
   }
 }
 
-/** Titres triés, avec `{ group }` avant chaque groupe. */
-function sortChoices(choices, order) {
-  const { getGroup, compare = () => 0 } = ORDERS[order];
-  const sorted = choices
-    .map((choice) => ({ choice, group: getGroup(choice), name: normalizeTitle(choice.title) }))
-    .sort((a, b) => compare(a.group, b.group) || a.name.localeCompare(b.name));
-  return sorted.flatMap(({ choice, group }, index) =>
-    group && group !== sorted[index - 1]?.group ? [{ group }, choice] : [choice],
-  );
-}
-
-function compareKinds(a, b) {
-  return KIND_ORDER.indexOf(a) - KIND_ORDER.indexOf(b);
-}
-/** Les rythmes, puis les chansons, puis ce qui n'a pas de rythme connu. */
-function compareRhythmGroups(a, b) {
-  const rank = (group) => [SONGS, UNKNOWN].indexOf(group);
-  return rank(a) - rank(b) || compareRhythms(a, b);
-}
-const describeRhythm = (rhythm) => {
-  const label = categoryLabel(rhythm);
-  return label[0].toUpperCase() + label.slice(1);
-};
-
 const isSameTitle = (a, b) =>
   a.k === b.k && ["z", "tid", "sid"].every((name) => a[name] === b[name]);
 
@@ -129,6 +90,7 @@ function listSets(band) {
       rhythm,
       details: titles === title ? "" : titles,
       color: rhythmColor(rhythm),
+      kind: SETS,
       item: { k: SETS, z: set.id, n: title },
     };
   });
@@ -140,6 +102,7 @@ function listTunes(band) {
     rhythm: rhythm || UNKNOWN,
     details: [rhythm !== UNKNOWN && rhythm, key].filter(Boolean).join(" · "),
     color: rhythmColor(rhythm),
+    kind: TUNES,
     item: { k: TUNES, tid: id, n: title },
   }));
 }
@@ -148,6 +111,13 @@ function listSongs(band) {
   return band.songs.map(({ id, title, sub = "", ty, r }) => {
     const item = { k: SONGS, sid: id, title, sub };
     if (ty) Object.assign(item, { ty, r });
-    return { title, rhythm: r || SONGS, details: sub, color: getItemColor(item), item };
+    return {
+      kind: SONGS,
+      title,
+      rhythm: r || SONGS,
+      details: sub,
+      color: getItemColor(item),
+      item,
+    };
   });
 }
