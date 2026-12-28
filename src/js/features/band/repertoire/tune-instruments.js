@@ -96,12 +96,31 @@ function findUsual(table) {
   return codes.map((code) => code || UNKNOWN).join(SEPARATOR);
 }
 
-/** Nombre de musiciens connus : les pastilles des sets et les prénoms choisis. */
+/** Une chanson : un instrument par musicien, `song.ins`, écrit comme pour un morceau. */
+export const readSongInstruments = (song) => readCodes(song.ins);
+export function chooseSongInstrument(song, position, code) {
+  const codes = readSongInstruments(song);
+  while (codes.length <= position) codes.push("");
+  codes[position] = code;
+  while (codes.length && !codes[codes.length - 1]) codes.pop();
+  if (codes.length) song.ins = codes.map((one) => one || UNKNOWN).join(SEPARATOR);
+  else delete song.ins;
+}
+
+/** Instruments de tous les sets et de toutes les chansons, pour savoir si les pastilles servent. */
+export const listWrittenInstruments = ({ zs: sets, songs = [] }) =>
+  [...sets, ...songs].map(({ ins }) => ins);
+
+/** Nombre de musiciens connus : les pastilles des titres et les prénoms choisis. */
 export const countPlayers = (band) =>
   Math.max(1, countWrittenPlayers(band), ...Object.keys(band.pla || {}).map((key) => +key + 1));
 
 export const countWrittenPlayers = (band) =>
-  Math.max(0, ...band.zs.flatMap((set) => readTuneInstruments(set).map((codes) => codes.length)));
+  Math.max(
+    0,
+    ...band.zs.flatMap((set) => readTuneInstruments(set).map((codes) => codes.length)),
+    ...(band.songs || []).map((song) => readSongInstruments(song).length),
+  );
 
 export const getPlayerName = (band, position) => band.pla?.[position] || "";
 

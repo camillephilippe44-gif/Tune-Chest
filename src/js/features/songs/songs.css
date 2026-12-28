@@ -18,6 +18,17 @@ button.song-full-button {
   line-height: 1;
 }
 
+.song-edit {
+  flex: none;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+}
+
+.song-instruments {
+  margin-top: 4px;
+}
+
 .song-actions {
   flex-wrap: nowrap;
   gap: 6px;

@@ -6,10 +6,12 @@ import { listMusicians } from "../accounts/expenses.js";
 import { listPseudos } from "../members.js";
 import {
   chooseInstrument,
+  chooseSongInstrument,
   countPlayers,
   countWrittenPlayers,
   getPlayerName,
   namePlayer,
+  readSongInstruments,
   readTuneInstruments,
   removeLastPlayer,
 } from "../repertoire/tune-instruments.js";
@@ -29,19 +31,41 @@ export function createTunePlayers(page, index) {
   return listPositions(page.band).map((position) => {
     const code = table[index][position] || "";
     const before = index ? table[index - 1][position] : code;
-    const { content, refs } = render("tune-player");
-    refs.name.textContent = getPlayerName(page.band, position) || position + 1;
-    refs.code.textContent = code.replace("-", "→") || "?";
-    refs.code.classList.toggle("is-change", Boolean(before && code && before !== code));
-    refs.code.classList.toggle("is-unknown", !code);
-    addOptions(refs.choice, listInstruments(code));
-    refs.choice.value = code;
-    refs.choice.addEventListener("change", () => {
-      chooseInstrument(page.getSet(), { tune: index, position }, refs.choice.value);
-      page.redraw();
+    return createPlayerBadge(page.band, position, {
+      code,
+      isChange: Boolean(before && code && before !== code),
+      onChoose(chosen) {
+        chooseInstrument(page.getSet(), { tune: index, position }, chosen);
+        page.redraw();
+      },
     });
-    return content;
   });
+}
+
+/** Une pastille par musicien, pour toute la chanson. */
+export function createSongPlayers({ band, song, getSong, redraw }) {
+  const codes = readSongInstruments(song);
+  return listPositions(band).map((position) =>
+    createPlayerBadge(band, position, {
+      code: codes[position] || "",
+      onChoose(chosen) {
+        chooseSongInstrument(getSong(), position, chosen);
+        redraw();
+      },
+    }),
+  );
+}
+
+function createPlayerBadge(band, position, { code, isChange = false, onChoose }) {
+  const { content, refs } = render("tune-player");
+  refs.name.textContent = getPlayerName(band, position) || position + 1;
+  refs.code.textContent = code.replace("-", "→") || "?";
+  refs.code.classList.toggle("is-change", isChange);
+  refs.code.classList.toggle("is-unknown", !code);
+  addOptions(refs.choice, listInstruments(code));
+  refs.choice.value = code;
+  refs.choice.addEventListener("change", () => onChoose(refs.choice.value));
+  return content;
 }
 
 /** Prénom de chaque musicien, dans l'ordre des pastilles : le même pour tous les sets. */

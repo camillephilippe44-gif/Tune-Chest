@@ -17,6 +17,7 @@ import { createRepertoire } from "./repertoire/repertoire.js";
 import { setCurrency } from "./accounts/money.js";
 import { getCurrency } from "./settings/settings.js";
 import { createSetPage } from "./set-page/set-page.js";
+import { createSongPage } from "./song-page/song-page.js";
 import { createSetlists } from "./setlists/list.js";
 import { showOpenSetlist } from "./setlists/page.js";
 import { loadCalls } from "./substitutes/known-calls.js";
@@ -65,6 +66,11 @@ export function showBand() {
   const openedSet = view.v === "r" && view.s && band.zs.find(({ id }) => id === view.s);
   if (openedSet) {
     showScreen(createSetPage(band, openedSet, showBand));
+    return;
+  }
+  const openedSong = view.v === "r" && view.s && band.songs.find(({ id }) => id === view.s);
+  if (openedSong) {
+    showScreen(createSongPage(band, openedSong, showBand));
     return;
   }
   if (view.v === "s") {

@@ -14,6 +14,7 @@ import checklists from "./checklists/checklists.html";
 import contacts from "./contacts/contacts.html";
 import repertoire from "./repertoire/repertoire.html";
 import setPage from "./set-page/set-page.html";
+import songPage from "./song-page/song-page.html";
 import notepad from "./notepad/notepad.html";
 import proposals from "./setlists/proposals.html";
 import setlists from "./setlists/setlists.html";
@@ -21,7 +22,7 @@ import settings from "./settings/settings.html";
 import substitutes from "./substitutes/substitutes.html";
 
 export const render = loadTemplates(
-  [screens, agenda, agendaDialogs, repertoire, setPage, setlists, proposals]
+  [screens, agenda, agendaDialogs, repertoire, setPage, songPage, setlists, proposals]
     .concat(
       optionDialogs,
       expenses,

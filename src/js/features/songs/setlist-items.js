@@ -91,9 +91,9 @@ const formatDate = (date) => new Date(`${date}T12:00:00`).toLocaleDateString("fr
 export const describeEvent = ({ date, lieu, info }) =>
   [date && formatDate(date), lieu, info].filter(Boolean).join(" · ");
 
-/** Instruments notés dans la setlist, sinon ceux du set du groupe. */
+/** Instruments notés dans la setlist, sinon ceux du set ou de la chanson du groupe. */
 const getInstruments = (item) =>
-  item.ins || (item.k === BAND_SET && findBandSet(item.z)?.instruments) || "";
+  item.ins || findBandSet(item.z)?.instruments || findItemSong(item)?.ins || "";
 
 /** Rien si chacun, dans le groupe, ne joue que d'un instrument. */
 function followUsefulInstruments(items) {

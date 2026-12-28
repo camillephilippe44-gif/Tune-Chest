@@ -58,7 +58,8 @@ export const packSong = (song) => app.packSong(song);
 export const openSongPicker = (setlist, onClose) => app.openSongPicker(setlist, onClose);
 export const editLyrics = (song, onChange) => app.openLyricsEditor(song, onChange);
 /** `onChange` redessine l'écran après une modification. */
-export const createSongCard = (song, onChange) => app.createSongCard(song, onChange);
+export const createSongCard = (song, onChange, options) =>
+  app.createSongCard(song, onChange, options);
 export const createSongButtons = (song, onChange) => app.createSongButtons(song, onChange);
 /** Paroles et grille d'une chanson de la setlist. */
 export const createSongPreview = (item, onChange) => app.createSongPreview(item, onChange);

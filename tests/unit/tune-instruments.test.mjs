@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   changeSetTunes,
   chooseInstrument,
+  chooseSongInstrument,
   countPlayers,
   namePlayer,
   readTuneInstruments,
@@ -76,4 +77,16 @@ test("pastilles utiles seulement si quelqu'un joue de plusieurs instruments", ()
   assert.equal(hasSeveralInstruments(["M/G", "", "M / G"]), false);
   assert.equal(hasSeveralInstruments(["M/G", "M/B"]), true);
   assert.equal(hasSeveralInstruments(["G-M/G"]), true);
+});
+
+test("une chanson a un instrument par musicien, sans toucher aux autres", () => {
+  const song = { id: "c1" };
+  chooseSongInstrument(song, 1, "G");
+  assert.equal(song.ins, "? / G");
+  chooseSongInstrument(song, 0, "M");
+  assert.equal(song.ins, "M / G");
+  assert.equal(countPlayers({ zs: [], songs: [song] }), 2);
+  chooseSongInstrument(song, 1, "");
+  chooseSongInstrument(song, 0, "");
+  assert.equal("ins" in song, false);
 });

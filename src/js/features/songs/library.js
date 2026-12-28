@@ -124,9 +124,9 @@ export function importSong(received, { isToLearn = false } = {}) {
   return 1;
 }
 
-/** Copie d'une chanson du groupe dans ses propres chansons, sans le chanteur du groupe. */
+/** Copie d'une chanson du groupe dans ses propres chansons, sans le chanteur ni les instruments du groupe. */
 export function copyToOwnSongs(song) {
-  const { lead, ...content } = copy(song);
+  const { lead, ins, ...content } = copy(song);
   getSongs().push({ ...content, id: createRandomId("g"), ctx: [] });
   saveData();
 }

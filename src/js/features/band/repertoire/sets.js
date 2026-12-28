@@ -6,6 +6,7 @@
  * Un morceau d'un set : `{ id, tid: morceau du répertoire, ti: titre, nm: autre nom dans ce set,
  * key, rh, ins: instruments (tune-instruments.js) }` ; il a aussi ses grilles libres.
  */
+import { listWrittenInstruments } from "./tune-instruments.js";
 import { getMySet } from "../../../services/my-sets.js";
 import { describeKey, getCommonCapo } from "../../../shared/capo/capos.js";
 import { createRandomId } from "../../../shared/ids.js";
@@ -110,7 +111,7 @@ function describeSet(band, set) {
     duration: set.du || 0,
     note: set.nt || "",
     instruments: set.ins || "",
-    bandInstruments: band.zs.map(({ ins }) => ins),
+    bandInstruments: listWrittenInstruments(band),
   };
 }
 

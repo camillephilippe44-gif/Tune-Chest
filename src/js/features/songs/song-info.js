@@ -9,7 +9,8 @@ import { findBand, updateInSetlists } from "./library.js";
 import { isSongsTab, showSongs } from "./screen.js";
 import { fillLinks } from "./song-links.js";
 import { render } from "./templates.js";
-import { enableCapo, setOwnCapoFret } from "./view-settings.js";
+import { chooseOwnCapo } from "./own-capo.js";
+import { enableCapo, getChosenCapo, setOwnCapoFret } from "./view-settings.js";
 
 const FOCUS_DELAY = 50;
 const NUMBERS = ["capo", "bpm"];
@@ -21,6 +22,8 @@ export function openSongInfo(song, { isNew = false } = {}) {
   const close = openDialog(refs.dialog, redrawScreen);
   refs.heading.textContent = isNew ? "✏️ Nouvelle chanson" : "✏️ Infos de la chanson";
   for (const input of refs.dialog.querySelectorAll("[data-field]")) bindField(input, song);
+  if (findBand(song)) bindOwnCapo(refs.capoFret, song);
+  refs.ownCapo.hidden = !findBand(song);
   mountSinger(refs, song);
   if (!canUseCapo(song)) refs.capo.remove();
   mountDuration(refs, song);
@@ -33,6 +36,12 @@ export function openSongInfo(song, { isNew = false } = {}) {
       refs.title.select();
     }, FOCUS_DELAY);
   }
+}
+
+/** Dans un groupe, chacun a son capo : les autres ne voient pas le changement. */
+function bindOwnCapo(input, song) {
+  input.value = getChosenCapo(song) || "";
+  input.addEventListener("input", () => chooseOwnCapo(song, readField("capo", input.value) || 0));
 }
 
 function mountDuration(refs, song) {
@@ -64,6 +73,7 @@ function redrawScreen() {
 
 function bindField(input, song) {
   const { field } = input.dataset;
+  if (field === "capo" && findBand(song)) return;
   input.value = song[field] ?? "";
   input.addEventListener("input", () => {
     const value = readField(field, input.value);

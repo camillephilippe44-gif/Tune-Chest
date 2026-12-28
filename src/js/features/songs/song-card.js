@@ -16,25 +16,37 @@ import { GRID, LYRICS, SCORE } from "./view-settings.js";
 import { openLyricsEditor } from "./editor/lyrics-editor.js";
 import { openVersionsMenu } from "./versions-menu.js";
 import { hasLyrics } from "./lyrics-versions.js";
+import { followInstruments } from "../../shared/instruments/instruments.js";
+import { createInstrumentBadges } from "../../shared/instruments/badges.js";
 import { openSongView } from "./view/song-view.js";
 
-/** `onChange` redessine l'écran qui contient la carte ; `showsLearned` : bouton « Je la connais ». */
+/**
+ * `onChange` redessine l'écran qui contient la carte ; `showsLearned` : bouton « Je la connais » ;
+ * `onEdit` : ouvre les réglages de la chanson dans le groupe, avec un crayon sur la carte ;
+ * `hasInstruments` : montre les instruments de chacun.
+ */
 export const createSongCard = (song, onChange, options) =>
   buildSongCard(song, onChange, options).content;
 
 /** Rend `{ content, refs }`, pour compléter la carte. */
-export function buildSongCard(song, onChange, { showsLearned = false } = {}) {
+export function buildSongCard(song, onChange, options = {}) {
+  const { showsLearned = false, onEdit, hasInstruments = false } = options;
   const { content, refs } = render("song-card");
   setCssVariables(refs.card, { "--rc": getSongColor(song) });
   refs.title.textContent = song.title;
   setTextOrRemove(refs.details, describeSong({ ...getPlayedSong(song), auth: "" }));
+  const musicians = hasInstruments && followInstruments([song.ins])[0];
+  if (musicians) refs.instruments.append(createInstrumentBadges(musicians));
+  else refs.instruments.remove();
+  if (onEdit) refs.edit.addEventListener("click", onEdit);
+  else refs.edit.remove();
   if (song.pub) refs.more.append(" 🌍");
   if (!song.learn || !isOwnSong(song)) refs.learning.remove();
   refs.actions.prepend(createSongButtons(song, onChange));
   if (showsLearned) refs.summary.after(createLearnedButton(song, onChange));
   refs.open.addEventListener("click", () => openSongView(song, { isFullScreen: true, onChange }));
   refs.summary.addEventListener("click", () => openSongView(song, { onChange }));
-  refs.more.addEventListener("click", () => openMenu(song, onChange));
+  refs.more.addEventListener("click", () => openSongMenu(song, onChange, { onInfo: onEdit }));
   return { content, refs };
 }
 
@@ -75,7 +87,8 @@ const findLyrics = (song, onChange) =>
     onChange,
   });
 
-function openMenu(song, onChange) {
+/** `onInfo` : ce que fait « Infos », absent si `null` ; sinon la fenêtre des infos s'ouvre. */
+export function openSongMenu(song, onChange, { onInfo = () => openSongInfo(song) } = {}) {
   const band = findBand(song);
   const share = {
     label: `📤 Partager${song.pub ? " 🌍" : ""}`,
@@ -95,13 +108,14 @@ function openMenu(song, onChange) {
     detail: song.learn ? "La retirer de « À apprendre »" : "La retrouver dans « À apprendre »",
     action: () => toggleLearning(song, onChange),
   };
+  const infos = {
+    label: "✏️ Infos",
+    detail: "Titre, artiste, tonalité, capo, liens, notes",
+    action: onInfo,
+  };
   openActionSheet(song.title, [
     ...(isOwnSong(song) ? [learning] : []),
-    {
-      label: "✏️ Infos",
-      detail: "Titre, artiste, tonalité, capo, liens, notes",
-      action: () => openSongInfo(song),
-    },
+    ...(onInfo ? [infos] : []),
     {
       label: hasLyrics(song) ? "🔍 Chercher d’autres paroles" : "🔍 Chercher les paroles",
       detail: "Sur internet, avec le choix entre plusieurs versions",

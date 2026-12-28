@@ -1,0 +1,88 @@
+<!-- Page d'une chanson du groupe, faite comme celle d'un set (set-page/). -->
+<template id="song-page">
+  <div class="band-set-bar">
+    <button data-ref="back">‹ Chansons</button>
+    <span class="band-grow"></span>
+    <button aria-label="Options de la chanson" title="Options de la chanson" data-ref="options">
+      ⋯
+    </button>
+  </div>
+  <div class="card band-set-main" data-ref="main">
+    <label class="band-set-name">
+      <span>Nom de la chanson</span>
+      <input translate="no" data-field="title" />
+    </label>
+    <div class="row band-song-buttons" data-ref="buttons"></div>
+    <button class="sf band-wide" data-ref="lyricsChoice"></button>
+    <div class="band-tune-players band-song-players" data-ref="instruments"></div>
+  </div>
+
+  <div class="card band-set-details">
+    <label>
+      <span>Tonalité (ex. Am, D)</span>
+      <input autocomplete="off" translate="no" data-field="key" data-ref="key" />
+    </label>
+    <label>
+      <span>Durée</span>
+      <i data-ref="duration"></i>
+    </label>
+    <label>
+      <span>Qui chante</span>
+      <input autocomplete="off" list="band-singers" translate="no" data-field="lead" />
+      <datalist id="band-singers" data-ref="singers"></datalist>
+    </label>
+    <label>
+      <span>Tempo (♩ par minute)</span>
+      <input type="number" inputmode="numeric" min="0" data-field="bpm" />
+    </label>
+    <label>
+      <span>Artiste / groupe</span>
+      <input autocomplete="off" translate="no" data-field="sub" />
+    </label>
+    <label>
+      <span>Auteur, compositeur</span>
+      <input autocomplete="off" translate="no" data-field="auth" />
+    </label>
+    <div class="band-instruments">
+      <span>Musiciens, dans l’ordre des pastilles</span>
+      <div class="band-players">
+        <i data-ref="players"></i>
+        <button aria-label="Ajouter un musicien" title="Ajouter un musicien" data-ref="addPlayer">
+          ＋
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <b>🔒 Pour moi seul</b>
+    <div class="mut" data-ref="helpWithCapo">
+      Les autres membres ne voient ni mon capo ni mes notes.
+    </div>
+    <div class="mut" data-ref="helpWithoutCapo">Les autres membres ne voient pas mes notes.</div>
+    <div data-ref="capo"></div>
+    <textarea
+      class="band-notes"
+      rows="3"
+      placeholder="Mes rappels à moi : accordage, doigtés, départ…"
+      aria-label="Mes notes"
+      data-ref="ownNotes"
+    ></textarea>
+  </div>
+
+  <div class="card">
+    <b>🔗 Liens et enregistrements</b>
+    <div data-ref="links"></div>
+    <i data-ref="attachments"></i>
+  </div>
+
+  <div class="card">
+    <b>📝 Notes du groupe</b>
+    <textarea
+      class="band-notes"
+      rows="4"
+      placeholder="Rappels d’arrangement : qui commence, nuances, fin…"
+      data-field="notes"
+    ></textarea>
+  </div>
+</template>

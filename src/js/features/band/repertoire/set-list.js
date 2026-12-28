@@ -13,6 +13,7 @@ import { updateView } from "../store.js";
 import { createMessage, render } from "../templates.js";
 import { describeLongDuration, formatDuration } from "../../../shared/duration/duration.js";
 import { openPicker, SETS } from "./picker.js";
+import { listWrittenInstruments } from "./tune-instruments.js";
 import {
   addSet,
   describePlayedKeys,
@@ -41,7 +42,7 @@ export function createSetList(band, refresh) {
   else refs.total.remove();
   const sets = [...band.zs].sort((a, b) => getSetName(band, a).localeCompare(getSetName(band, b)));
   /** Pastilles utiles seulement si quelqu'un joue de plusieurs instruments. */
-  const hasBadges = hasSeveralInstruments(band.zs.map(({ ins }) => ins));
+  const hasBadges = hasSeveralInstruments(listWrittenInstruments(band));
   refs.sets.replaceWith(...(sets.length ? sets.map(createCard) : [createMessage(NO_SET)]));
   return content;
 

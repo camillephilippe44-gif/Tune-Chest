@@ -8,7 +8,8 @@ export const cropImage = (file) => app.cropPhoto(file);
 /** Envoie aux remplaçants la nouvelle version de leurs concerts. */
 export const updateSubstituteCopies = () => app.updateSubstituteCopies();
 
-export const editNewSong = (song) => app.openSongInfo(song, { isNew: true });
+/** Réglages d'une chanson (js/features/songs/song-settings.js). */
+export const getSongSettings = () => app.songSettings;
 
 /** Bloc-notes du groupe affiché ; rend `false` sans groupe. */
 export const openBandNotepad = () => app.openBandNotepad();
