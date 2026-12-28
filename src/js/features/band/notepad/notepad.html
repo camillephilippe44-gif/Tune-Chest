@@ -1,0 +1,31 @@
+<!-- Bloc-notes du groupe -->
+<template id="notepad">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">📝 Bloc-notes</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut">Tout le groupe peut lire ces notes et les modifier.</p>
+      <button class="p band-wide" data-ref="add">＋ Nouvelle note</button>
+      <div data-ref="notes"></div>
+      <div data-ref="removed"></div>
+    </div>
+  </div>
+</template>
+
+<template id="notepad-note">
+  <div class="card band-note" data-ref="card">
+    <textarea
+      rows="3"
+      translate="no"
+      placeholder="Écris ici…"
+      aria-label="Note"
+      data-ref="text"
+    ></textarea>
+    <div class="band-note-footer">
+      <span class="mut band-small" translate="no" data-ref="details"></span>
+      <button aria-label="Supprimer" title="Supprimer" data-ref="remove">🗑</button>
+    </div>
+  </div>
+</template>

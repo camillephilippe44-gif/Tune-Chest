@@ -7,6 +7,8 @@ import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { getItemColor } from "../../bridges/setlists.js";
 import { createItemDetails } from "./item-details.js";
 import { describePresenter, moveItem, NOTE } from "./items.js";
+import { canPreview } from "./preview/content.js";
+import { mountPreview } from "./preview/preview.js";
 import { NONE, resetItems, state } from "./state.js";
 import { render } from "./templates.js";
 
@@ -55,6 +57,11 @@ export function createItemCard({ setlist, item, index, line, refresh }) {
     saveAndRefresh();
   });
 
+  if (canPreview(item)) {
+    const itemKey = item.uid || index;
+    const trigger = refs.text;
+    mountPreview(refs.card, { trigger, toggle: refs.toggle, item, itemKey, setlist, refresh });
+  } else refs.toggle.remove();
   if (state.editedIndex === index) refs.card.append(createItemDetails(item, refresh));
   return content;
 }

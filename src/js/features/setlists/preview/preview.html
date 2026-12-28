@@ -1,0 +1,71 @@
+<!-- Aperçu d'un titre de la setlist, déplié sous sa carte -->
+<template id="preview">
+  <div class="setlist-preview" data-abcv="sc" data-ref="preview"></div>
+</template>
+
+<template id="preview-actions">
+  <div class="row">
+    <button class="tg" data-l="▶ Tout écouter" data-ref="play">▶ Tout écouter</button>
+  </div>
+</template>
+
+<template id="preview-tune">
+  <div class="setlist-preview-tune">
+    <div class="setlist-preview-title">
+      <b translate="no" data-ref="title"></b>
+      <button class="tg" data-l="▶" aria-label="Écouter" title="Écouter" data-ref="play">▶</button>
+    </div>
+    <div
+      class="setlist-preview-score"
+      role="button"
+      tabindex="0"
+      aria-label="Voir la partition"
+      data-ref="score"
+    ></div>
+    <div class="setlist-preview-grid" data-ref="grid"></div>
+  </div>
+</template>
+
+<template id="preview-sheet">
+  <div class="setlist-preview-sheet">
+    <i data-ref="choice"></i>
+    <div
+      class="setlist-preview-grid"
+      role="button"
+      tabindex="0"
+      aria-label="Afficher la grille en grand"
+      data-ref="sheet"
+    ></div>
+  </div>
+</template>
+
+<template id="preview-write">
+  <button class="setlist-preview-wide" data-ref="write">＋ Écrire ma grille</button>
+</template>
+
+<template id="preview-personal">
+  <div class="setlist-preview-personal">
+    <b>🔒 Pour moi seul</b>
+    <select aria-label="Mon capo" data-ref="capo">
+      <option value="">Sans capo</option>
+    </select>
+    <textarea
+      rows="2"
+      placeholder="Mes rappels à moi : accordage, doigtés, départ…"
+      aria-label="Mes notes"
+      data-ref="notes"
+    ></textarea>
+  </div>
+</template>
+
+<template id="preview-note">
+  <p class="setlist-preview-note" translate="no" data-ref="note"></p>
+</template>
+
+<template id="preview-song">
+  <button class="setlist-preview-wide" data-ref="open">⛶ Plein écran</button>
+</template>
+
+<template id="preview-empty">
+  <p class="mut">Rien à afficher.</p>
+</template>

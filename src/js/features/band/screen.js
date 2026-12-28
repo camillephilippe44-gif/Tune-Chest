@@ -9,6 +9,7 @@ import { createAgenda } from "./agenda/agenda.js";
 import { emptyOldBin, restoreFromBin } from "./bin.js";
 import { openBinDialog } from "./bin-dialog.js";
 import { loadMembers } from "./members.js";
+import { openNotepad } from "./notepad/notepad.js";
 import { openBandOptions } from "./options-dialog.js";
 import { createBandPhoto } from "./photo.js";
 import { convertArrangements } from "./repertoire/arrangements.js";
@@ -101,6 +102,7 @@ function createHeader(band, bands) {
     refs.choice.remove();
     refs.name.textContent = band.name;
   }
+  refs.notepad.addEventListener("click", () => openNotepad(band, showBand));
   refs.options.addEventListener("click", () => openBandOptions(band, showBand));
   fillNews(refs, band);
   return content;

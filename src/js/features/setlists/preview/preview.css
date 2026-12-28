@@ -1,0 +1,82 @@
+/* Aperçu d'un titre de la setlist */
+.setlist-preview {
+  --lyrics-size: 13px;
+
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bd);
+  font-size: 13px;
+}
+.setlist-preview-toggle {
+  min-width: 34px;
+  min-height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--mut);
+  font-size: 24px;
+  line-height: 1;
+}
+.setlists-item-text,
+.band-setlist-line .band-line-text {
+  cursor: pointer;
+}
+.setlist-preview-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.setlist-preview-title > button {
+  flex: none;
+  width: 40px;
+  min-height: 34px;
+  padding: 0;
+}
+.setlist-preview-tune {
+  margin-top: 10px;
+}
+/* Une partition se lit toujours en noir sur blanc. */
+.setlist-preview-score {
+  margin: 4px 0;
+  padding: 2px 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+}
+.setlist-preview-grid {
+  margin: 6px 0;
+}
+.setlist-preview-sheet > .setlist-preview-grid {
+  cursor: pointer;
+}
+.setlist-preview-sheet .free-item {
+  grid-template-columns: 30px minmax(0, 1fr) 24px;
+}
+/* « !important » : la grille d'une chanson est dessinée à la taille du mode concert. */
+.setlist-preview .live-grid,
+.setlist-preview .live-grid > * {
+  margin-top: 8px;
+  font-size: 13px !important;
+}
+.setlist-preview-wide {
+  width: 100%;
+  margin-top: 8px;
+}
+.setlist-preview-note {
+  margin: 4px 0;
+  white-space: pre-wrap;
+}
+.setlist-preview-personal {
+  margin-top: 12px;
+}
+.setlist-preview-personal > :is(select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 6px 0 0;
+  font-family: inherit;
+}

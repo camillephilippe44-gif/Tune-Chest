@@ -1,0 +1,24 @@
+/* Bloc-notes du groupe */
+.band-note {
+  margin-top: 10px;
+}
+.band-note > textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: var(--height, auto);
+  margin: 0;
+  overflow: hidden;
+  resize: none;
+  font-family: inherit;
+}
+.band-note-footer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+.band-note-footer > button {
+  flex: none;
+}

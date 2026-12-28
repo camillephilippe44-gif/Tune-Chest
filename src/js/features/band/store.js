@@ -30,7 +30,7 @@ export function updateView(changes) {
  */
 const LISTS = ["ev", "todo", "songs", "sl", "rt", "rs", "zs", "polls", "sls"].concat(
   ["fr", "frd", "mus", "prd", "stk", "vnt", "cpt", "res"], // Comptes
-  ["ctc", "fic", "chk"], // Contacts, fiches techniques, listes à cocher
+  ["ctc", "fic", "chk", "nts"], // Contacts, fiches techniques, listes à cocher, bloc-notes
 );
 
 export const getBands = () => getCollection("bands");

@@ -23,6 +23,14 @@ export const getSetCategory = (set) => app.getSetCategory(set);
 export const categoryLabel = (category) => app.getSetCategoryLabel(category);
 export { getRhythmColor as rhythmColor } from "../shared/music/rhythms.js";
 
+// Sets d'un groupe, pour l'aperçu
+/** `{ name, tunes, sheet, note… }`, ou `null`. */
+export const findBandSet = (id) => app.findBandSet(id);
+export { createSheetChoice, createSheetPreview, openFreeSheet } from "./band.js";
+export { getSetCapoShift } from "./sheet.js";
+export { createCellGrid, fitGrids, isGridFilled } from "./songs.js";
+export { getOpeningBars, openFullScore, renderPreview, togglePlayback } from "./tune.js";
+
 // Chansons et mode Live
 /** Chanson prête à montrer aux autres musiciens. */
 export const packSong = (song) => app.packSong(song);
@@ -31,6 +39,8 @@ export const editLyrics = (song, onChange) => app.openLyricsEditor(song, onChang
 /** `onChange` redessine l'écran après une modification. */
 export const createSongCard = (song, onChange) => app.createSongCard(song, onChange);
 export const createSongButtons = (song, onChange) => app.createSongButtons(song, onChange);
+/** Paroles et grille d'une chanson de la setlist. */
+export const createSongPreview = (item, onChange) => app.createSongPreview(item, onChange);
 /** Ouvre le mode Live (concert). */
 export const openLive = (setlist) => app.openLive(setlist);
 export const rewindLive = () => app.rewindLive();

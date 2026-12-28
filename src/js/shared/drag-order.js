@@ -10,11 +10,13 @@ const MOVE_TOLERANCE = 8;
 const EDGE = 110;
 const SCROLL_STEP = 9;
 const SCROLL_DELAY = 16;
+const IGNORED_CLICK_DELAY = 350;
 const CONTROLS = "button, input, textarea, select, label, a";
 
 /** `onMove(from, to)` : positions parmi les cartes. */
 export function watchDragOrder(card, { handle, selector, onMove }) {
   let drag = null;
+  let endedAt = 0;
   const listCards = () => [...card.parentElement.querySelectorAll(`:scope > ${selector}`)];
 
   handle.addEventListener("keydown", (event) => {
@@ -37,6 +39,14 @@ export function watchDragOrder(card, { handle, selector, onMove }) {
     window.addEventListener("pointerup", drop);
     window.addEventListener("pointercancel", cancel);
   });
+  // Le toucher qui termine un déplacement n'ouvre rien.
+  card.addEventListener(
+    "click",
+    (event) => {
+      if (Date.now() - endedAt < IGNORED_CLICK_DELAY) event.stopPropagation();
+    },
+    true,
+  );
   // Sans cela, la page défilerait sous le doigt pendant le déplacement.
   card.addEventListener("touchmove", (event) => drag?.isMoving && event.preventDefault(), {
     passive: false,
@@ -88,6 +98,7 @@ export function watchDragOrder(card, { handle, selector, onMove }) {
   }
 
   function cancel() {
+    if (drag.isMoving) endedAt = Date.now();
     clearTimeout(drag.press);
     clearInterval(drag.timer);
     drag = null;

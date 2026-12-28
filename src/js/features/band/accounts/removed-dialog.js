@@ -20,7 +20,7 @@ export const ACCOUNT_LISTS = [{ name: "fr", icon: "🚗" }, ...(HAS_TREASURY ? T
 
 /** Bouton « Lignes retirées », seulement s'il y en a : rend une liste vide ou d'un élément. */
 export function mountRemovedButton(band, lists, onClose) {
-  const count = listRemoved(band, lists).length + listResets(band).length;
+  const count = listRemoved(band, lists).length + listShownResets(band, lists).length;
   if (!count) return [];
   const { content, refs } = render("removed-button");
   refs.open.textContent = `🗑 Lignes retirées (${count})`;
@@ -28,6 +28,8 @@ export function mountRemovedButton(band, lists, onClose) {
   return [content];
 }
 
+/** Une remise à zéro ne concerne que les comptes. */
+const listShownResets = (band, lists) => (lists === ACCOUNT_LISTS ? listResets(band) : []);
 const listRemoved = (band, lists) =>
   lists.flatMap((list) =>
     band[list.name]
@@ -44,7 +46,7 @@ function openRemovedDialog(band, lists, onClose) {
   function draw() {
     const removed = listRemoved(band, lists);
     removed.sort((a, b) => b.record.x.at.localeCompare(a.record.x.at));
-    const rows = [...listResets(band).map(createResetRow), ...removed.map(createRow)];
+    const rows = [...listShownResets(band, lists).map(createResetRow), ...removed.map(createRow)];
     refs.items.replaceChildren(...(rows.length ? rows : [createMessage("Aucune ligne retirée.")]));
   }
 

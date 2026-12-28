@@ -21,6 +21,7 @@ export const HEADING = "t";
 /** Titre d'une suite qui n'existe plus. */
 export const DELETED_SET = "(suite supprimée)";
 const UNKNOWN_RHYTHM = "?";
+const MEDLEY = "medley";
 const COLORS = { neutral: "#8e8e93", unknownTune: "#6b7cff" };
 const PACKED_FIELDS = ["who", "en", "ins", "txt", "nm", "nsub", "title", "sub", "ty", "r"];
 
@@ -135,18 +136,31 @@ function describeTuneItem(item) {
   return { title: tune.title, sub: getKeyLabel(tune), tag: tune.rhythm };
 }
 
+/** Rythme du set ; un medley donne ses rythmes dans l'ordre joué : « Strathspey / Reel / Jig ». */
+function describeRhythms(category, rhythms) {
+  if (category !== MEDLEY) return category ? categoryLabel(category) : "";
+  const labels = rhythms.filter((rhythm) => rhythm && rhythm !== UNKNOWN_RHYTHM).map(categoryLabel);
+  const changes = labels.filter((label, index) => label !== labels[index - 1]);
+  return changes.join(" / ") || categoryLabel(MEDLEY);
+}
+
 function describeSetItem(item) {
   const set = findItemSet(item);
   if (!set) return { title: item.n || DELETED_SET, sub: "", tag: "" };
-  const parts = set.ids
-    .map(findTune)
-    .filter(Boolean)
-    .map((tune) => ({ title: cleanSetName(tune.title), key: getKeyLabel(tune) }));
+  const tunes = set.ids.map(findTune).filter(Boolean);
+  const parts = tunes.map((tune) => ({
+    title: cleanSetName(tune.title),
+    key: getKeyLabel(tune),
+  }));
+  const tag = describeRhythms(
+    guessSetCategory(set.ids),
+    tunes.map(({ rhythm }) => rhythm),
+  );
   return {
     parts,
     title: cleanSetName(set.name),
     sub: parts.map(({ title }) => title).join(" · "),
-    tag: categoryLabel(guessSetCategory(set.ids)) + (set.num ? ` n° ${set.num}` : ""),
+    tag: tag + (set.num ? ` n° ${set.num}` : ""),
   };
 }
 
@@ -155,7 +169,7 @@ function describeBandSetItem({ z: id, n: name }) {
   const set = findBandSet(id);
   if (!set) return { title: name || DELETED_SET, sub: "", tag: "" };
   const titles = set.titles === set.name ? "" : set.titles;
-  const tag = set.rhythm ? categoryLabel(set.rhythm) : "";
+  const tag = describeRhythms(set.rhythm, set.rhythms);
   return { title: set.name, sub: titles, tag, parts: set.parts };
 }
 

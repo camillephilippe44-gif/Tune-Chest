@@ -58,6 +58,8 @@ export const createSetlistItems = (setlist, refresh) =>
   app.setlistTools.createItems(setlist, refresh);
 /** Referme les réglages et le déplacement en cours. */
 export const resetSetlistItems = () => app.setlistTools.resetItems();
+/** Toucher `trigger` déplie, dans `card`, un aperçu de l'élément (paroles, partitions, grilles). */
+export const mountSetlistPreview = (card, options) => app.setlistTools.mountPreview(card, options);
 export const addSetlistNote = (setlist, refresh) => app.setlistTools.addNote(setlist, refresh);
 /** Mes suites et mes morceaux, à cocher. */
 export const openOwnTunesPicker = (setlist, onClose) =>

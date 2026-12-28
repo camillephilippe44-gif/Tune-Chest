@@ -5,6 +5,7 @@ import { addNote, createItems } from "./editor.js";
 import { openFullScreen } from "./full-screen.js";
 import { showLiveScreen } from "./live-screen.js";
 import { showSetlistsScreen } from "./screen.js";
+import { mountPreview } from "./preview/preview.js";
 import { openPicker } from "./picker.js";
 import { exportPdf, sendToApp, shareText } from "./share.js";
 import { resetItems, selectSetlist } from "./state.js";
@@ -19,6 +20,7 @@ provide({
     createItems,
     exportPdf,
     openFullScreen,
+    mountPreview,
     openPicker,
     resetItems,
     sendToApp,

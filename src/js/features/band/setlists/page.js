@@ -5,6 +5,7 @@ import { createTitleParts } from "../../../shared/title-parts/title-parts.js";
 import { formatTimeAgo } from "../../../shared/dates.js";
 import {
   exportSetlistPdf,
+  mountSetlistPreview,
   openSetlistFullScreen,
   resetSetlistItems,
   sendSetlistToApp,
@@ -115,12 +116,14 @@ function mountValidated(refs, setlist, refresh) {
   const lines = describeItems(setlist);
   refs.fields.append(
     ...createChangeCount(lines),
-    ...lines.map((line, index) => createLine(line, setlist.items[index])),
+    ...lines.map((line, index) =>
+      createLine(line, setlist.items[index], { setlist, index, refresh }),
+    ),
   );
 }
 
-/** Titre de la setlist, sans bouton : elle se lit seulement. */
-function createLine(line, item) {
+/** Titre de la setlist : elle se lit seulement ; le toucher déplie son aperçu. */
+function createLine(line, item, { setlist, index, refresh }) {
   const { content, refs } = render("setlist-line");
   setCssVariables(refs.line, { "--rc": getItemColor(item) });
   refs.line.classList.toggle("is-note", line.k === NOTE);
@@ -134,6 +137,12 @@ function createLine(line, item) {
   if (line.subParts) refs.details.append(createTitleParts(line.subParts));
   else setTextOrRemove(refs.details, line.sub);
   setTextOrRemove(refs.reminder, [line.speaker, line.txt].filter(Boolean).join(" / "));
+  if (line.k === NOTE) refs.toggle.remove();
+  else {
+    const { text: trigger, toggle } = refs;
+    const itemKey = item.uid || index;
+    mountSetlistPreview(trigger, { trigger, toggle, item, itemKey, setlist, refresh });
+  }
   return content;
 }
 

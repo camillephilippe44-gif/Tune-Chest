@@ -127,7 +127,8 @@ function createTitle(item, line, count) {
   return content;
 }
 
-function createSongContent(item, redraw) {
+/** Paroles et grille d'une chanson. */
+export function createSongContent(item, redraw) {
   const song = findItemSong(item);
   if (!song) return [createNoLyrics()];
   const isWithGrid = hasGrid(song);

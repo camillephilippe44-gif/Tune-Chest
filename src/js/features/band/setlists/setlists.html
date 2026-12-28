@@ -142,8 +142,16 @@
 <template id="setlist-line">
   <div class="band-setlist-chain" data-ref="chain">↳ Enchaîner</div>
   <div class="band-setlist-line notr" data-ref="line">
-    <span class="band-setlist-number" data-ref="number"></span>
-    <span class="band-line-text">
+    <span class="band-setlist-number">
+      <span data-ref="number"></span>
+      <button
+        class="setlist-preview-toggle"
+        aria-label="Aperçu"
+        title="Aperçu : partitions, grilles ou paroles"
+        data-ref="toggle"
+      ></button>
+    </span>
+    <span class="band-line-text" data-ref="text">
       <b data-ref="title"></b>
       <span data-ref="instruments"></span>
       <span class="tag" data-ref="capo"></span>

@@ -99,6 +99,7 @@ function describeSet(band, set) {
     titles: listSetTitles(band, set),
     parts: listSetParts(band, set, getMyCapo(set.id)),
     rhythm: rhythm === UNKNOWN ? "" : rhythm,
+    rhythms: describeSetItems(band, set).map((described) => described.rhythm),
     tunes,
     sheet: findShownSheet(set, set.id),
     note: set.nt || "",
