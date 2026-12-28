@@ -8,7 +8,7 @@ import { findBand, updateInSetlists } from "./library.js";
 import { isSongsTab, showSongs } from "./screen.js";
 import { fillLinks } from "./song-links.js";
 import { render } from "./templates.js";
-import { setOwnCapoFret } from "./view-settings.js";
+import { enableCapo, setOwnCapoFret } from "./view-settings.js";
 
 const FOCUS_DELAY = 50;
 const NUMBERS = ["capo", "bpm"];
@@ -68,7 +68,10 @@ function bindField(input, song) {
     if (field === "title" && !value) return;
     if (value) song[field] = value;
     else delete song[field];
-    if (field === "capo") setOwnCapoFret(song, 0);
+    if (field === "capo") {
+      setOwnCapoFret(song, 0);
+      enableCapo(song, Boolean(value));
+    }
     if (FIELDS_IN_SETLISTS.includes(field)) updateInSetlists(song, field);
     saveData();
   });

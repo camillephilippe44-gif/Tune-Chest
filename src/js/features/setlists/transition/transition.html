@@ -30,18 +30,47 @@
         <input class="setlists-grow" placeholder="Autre prénom" data-ref="other" />
         <button data-ref="add">Ajouter</button>
       </div>
-      <label class="mut">
-        Infos à dire ou à se rappeler
-        <textarea rows="3" data-ref="notes"></textarea>
-      </label>
-      <label class="mut" data-ref="time">
-        Temps de présentation, en secondes
+      <label class="setlists-transition-time">
+        <span>⏱ Durée de cette présentation, en secondes</span>
         <input type="number" inputmode="numeric" min="0" max="999" data-ref="seconds" />
       </label>
+      <label class="mut">
+        <span data-ref="notesLabel">Infos à dire ou à se rappeler</span>
+        <textarea rows="2" data-ref="notes"></textarea>
+      </label>
+      <i data-ref="reminder"></i>
     </div>
   </div>
 </template>
 
 <template id="transition-name">
   <button class="setlists-transition-name" translate="no" data-ref="name"></button>
+</template>
+
+<!-- Mes rappels, que les autres membres ne voient pas -->
+<template id="reminder-field">
+  <label class="mut">
+    🔒 Mes rappels, pour moi seul
+    <textarea
+      rows="3"
+      placeholder="Compositeurs, noms, dates, ce que je raconte…"
+      data-ref="text"
+    ></textarea>
+  </label>
+</template>
+
+<template id="reminder-dialog">
+  <div class="overlay sheet-backdrop" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>Présentation</b>
+        <button class="p" data-ref="done">Terminé</button>
+      </div>
+      <p class="mut">
+        Avant :&#32;
+        <b translate="no" data-ref="title"></b>
+      </p>
+      <i data-ref="field"></i>
+    </div>
+  </div>
 </template>

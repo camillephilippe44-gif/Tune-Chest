@@ -234,3 +234,18 @@ test("une chanson n'est montrée qu'une fois, avec les endroits où elle est", a
   assert.equal(chooseVersion(entries[2], "band-a").song, bands[0].songs[0]);
   assert.equal(chooseVersion(entries[2], EVERYWHERE).song, own[0]);
 });
+
+test("la tonalité affichée suit le capo et la transposition d'une chanson", async () => {
+  const settings = await import("../../src/js/features/songs/view-settings.js");
+  const { getPlayedKey } = await import("../../src/js/features/songs/transposition.js");
+  const songs = ["Em", "Ré m", "E dor", ""].map((key, index) => ({
+    id: `k${index}`,
+    key,
+    capo: 2,
+  }));
+  assert.deepEqual(songs.map(getPlayedKey), ["Em", "Ré m", "E dor", ""]);
+  for (const song of songs) settings.enableCapo(song, true);
+  assert.deepEqual(songs.map(getPlayedKey), ["Dm", "Cm", "D dor", ""]);
+  settings.setTransposition(songs[0], 2);
+  assert.equal(getPlayedKey(songs[0]), "Em");
+});

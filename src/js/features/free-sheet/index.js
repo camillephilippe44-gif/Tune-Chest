@@ -2,6 +2,7 @@
 import { provide } from "../../bridges/registry.js";
 import { chooseGridKind } from "./kind-menu.js";
 import { createSheet } from "./sheet-view.js";
+import { createSetSheet } from "./set-sheet.js";
 import { createSheetChoice } from "./sheet-choice.js";
 import { findShownSheet, hasFreeSheet } from "./subject.js";
 import { openFreeSheet } from "./window.js";
@@ -10,6 +11,7 @@ provide({
   // Groupe et chansons (js/bridges/band.js, js/bridges/songs.js)
   openFreeSheet,
   createFreeSheet: createSheet,
+  createSetSheet,
   createSheetChoice,
   findShownSheet,
 

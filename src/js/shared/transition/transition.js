@@ -5,22 +5,26 @@ import html from "./transition.html";
 
 const render = loadTemplates(html);
 
-export const hasTransition = ({ isChained, isOnIntro, speaker, txt }) =>
-  Boolean(isChained || isOnIntro || speaker || txt);
+export const hasTransition = ({ isChained, isOnIntro, speaker, txt, ownText }) =>
+  Boolean(isChained || isOnIntro || speaker || txt || ownText);
 
-/** `line` : `{ isChained, isOnIntro, speaker, txt }`. */
+/** `line` : `{ isChained, isOnIntro, speaker, txt, ownText }` ; `ownText` n'est que pour moi. */
 export function createTransition(line, getColor) {
   const row = createPart("div", "transition");
   const presentation = createPresentation(line, getColor);
   if (line.isChained) row.append(render("transition-chain").content);
   if (line.isChained && presentation.length) row.append(createPart("span", "transition-plus", "+"));
   row.append(...presentation);
-  if (line.txt) {
-    const notes = createPart("span", "transition-notes", line.txt);
-    notes.translate = false;
-    row.append(notes);
-  }
+  if (line.txt) row.append(createNotes("transition-notes", line.txt));
+  if (line.ownText) row.append(createNotes("transition-notes is-own", line.ownText));
   return row;
+}
+
+/** Texte écrit par une personne : il n'est pas traduit. */
+function createNotes(className, text) {
+  const notes = createPart("span", className, text);
+  notes.translate = false;
+  return notes;
 }
 
 /** Une pastille par personne, à sa couleur, puis « sur l'intro ». */

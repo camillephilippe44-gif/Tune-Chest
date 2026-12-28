@@ -8,6 +8,7 @@ import {
   createSetlistDuration,
   exportSetlistPdf,
   mountSetlistPreview,
+  openSetlistReminder,
   openSetlistFullScreen,
   resetSetlistItems,
   sendSetlistToApp,
@@ -133,9 +134,10 @@ function createLine(line, item, { setlist, index, getColor, refresh }) {
   setCssVariables(refs.line, { "--rc": getItemColor(item) });
   refs.line.classList.toggle("is-note", line.k === NOTE);
   fillTitleCard(refs, line);
-  if (hasTransition(line)) refs.transition.replaceWith(createTransition(line, getColor));
-  else refs.transition.remove();
-  setTextOrRemove(refs.capo, line.capo && `Capo ${line.capo}`);
+  if (hasTransition(line)) {
+    refs.transition.append(createTransition(line, getColor));
+    refs.transition.addEventListener("click", () => openSetlistReminder(item, line.title, refresh));
+  } else refs.transition.remove();
   if (line.k === NOTE) refs.toggle.remove();
   else {
     const { text: trigger, toggle } = refs;

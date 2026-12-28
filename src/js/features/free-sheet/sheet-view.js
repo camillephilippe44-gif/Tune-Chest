@@ -36,11 +36,15 @@ const CREATORS = {
 /**
  * `selection` : `{ elementId, barIndex, part, row, diagramId }`, seulement si `isEditing`.
  * `semitones` : écart entre les accords entendus et ceux à jouer avec un capo ; `spelling` : bémols
- * ou dièses (js/shared/music/chord-names.js).
+ * ou dièses (js/shared/music/chord-names.js) ; `byElement` : les mêmes, pour chaque élément.
  */
 export function createSheet({ e: elements = [] }, options = {}) {
   const sheet = document.createDocumentFragment();
-  sheet.append(...elements.map((element) => createItem(element, options)));
+  sheet.append(
+    ...elements.map((element) =>
+      createItem(element, { ...options, ...options.byElement?.[element.id] }),
+    ),
+  );
   return sheet;
 }
 

@@ -22,7 +22,7 @@ export function mountHandwriting(root, editor) {
     let timer;
     input.value = listParts(getBar())
       .filter(({ chord }) => chord)
-      .map(({ chord }) => formatTypedChord(editor.showChord(chord)))
+      .map(({ chord }) => formatTypedChord(editor.showChordIn(elementId, chord)))
       .join(" ");
     input.addEventListener("input", () => {
       clearTimeout(timer);
@@ -44,14 +44,18 @@ export function mountHandwriting(root, editor) {
 
     function read() {
       const text = input.value.trim();
-      const usualChords = listUsualChords(editor.getKey()).map(editor.showChord);
+      const usualChords = listUsualChords(editor.getKey()).map((chord) =>
+        editor.showChordIn(elementId, chord),
+      );
       const { chords, isUnclear } = readHandwriting(text, usualChords);
       const hasChords = chords.length > 0;
       input.classList.toggle("is-unclear", Boolean(text) && (isUnclear || !hasChords));
       const bar = getBar();
       if (!bar || (text && !hasChords)) return;
       const { shape } = describeSplit(bar);
-      const heard = chords.map((chord) => (chord === "%" ? chord : editor.hearChord(chord)));
+      const heard = chords.map((chord) =>
+        chord === "%" ? chord : editor.hearChordIn(elementId, chord),
+      );
       editor.findElement(elementId).m[barIndex] = text ? fillBar(bar, shape, heard) : [];
       editor.record();
     }

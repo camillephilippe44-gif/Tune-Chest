@@ -5,7 +5,13 @@ import { openBandFile } from "./band-file-dialog.js";
 import { isBandFile } from "./band-file.js";
 import { moveToBin } from "./bin.js";
 import { knownMembers, listPseudos, loadMembers } from "./members.js";
-import { describeSetItems, findBandSet, getSetName, getSetRhythm } from "./repertoire/sets.js";
+import {
+  describeSetItems,
+  listSetParts,
+  findBandSet,
+  getSetName,
+  getSetRhythm,
+} from "./repertoire/sets.js";
 import { showBand } from "./screen.js";
 import { addToPhoneCalendar } from "./agenda/phone-calendar.js";
 import { updateSubstituteCopies } from "./substitutes/update-copies.js";
@@ -30,7 +36,7 @@ provide({
   findBandSet: (id) => findBandSet(getBands(), id),
   getBandSetName: getSetName,
   getBandSetRhythm: getSetRhythm,
-  listBandSetKeys: (band, set) => describeSetItems(band, set).map(({ key }) => key),
+  listBandSetParts: listSetParts,
   /** Morceau d'un set : `{ item, tune, title, rhythm, key }`. */
   describeBandSetItem: (band, set, itemId) =>
     describeSetItems(band, set).find(({ item }) => item.id === itemId),

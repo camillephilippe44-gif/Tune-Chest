@@ -31,9 +31,10 @@ test("durée totale : 15 secondes de présentation entre les titres, sauf encha�
   assert.equal(quick.spoken, 0);
 });
 
-test("une présentation sur l'intro n'ajoute pas de temps", () => {
+test("une présentation sur l'intro n'ajoute pas de temps, sauf si on lui en donne", () => {
   const lines = [title(1, 100), { ...title(2, 100), isOnIntro: true }];
-  assert.equal(measureSetlist({ items: [{}, { tr: 40 }] }, lines).total, 200);
+  assert.equal(measureSetlist({ items: [{}, {}] }, lines).total, 200);
+  assert.equal(measureSetlist({ items: [{}, { tr: 40 }] }, lines).total, 240);
 });
 
 test("une présentation peut avoir sa propre durée, et une pause aussi", () => {

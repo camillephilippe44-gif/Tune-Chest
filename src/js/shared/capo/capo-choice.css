@@ -1,0 +1,21 @@
+/* Mon capo pour chaque morceau d'un set */
+.capo-choice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 6px;
+}
+.capo-choice > b {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.capo-choice-key {
+  color: var(--play);
+  font-weight: 700;
+}
+.capo-choice > select {
+  flex: none;
+  width: auto;
+  min-height: 38px;
+  margin: 0;
+}

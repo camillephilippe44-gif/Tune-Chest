@@ -1,10 +1,11 @@
 /** Ce que montre l'aperçu : partitions et grilles d'un set, ou paroles d'une chanson. */
-import { changeMySet, getMyCapo, getMySet, LAST_FRET } from "../../../services/my-sets.js";
-import { addOptions } from "../../../shared/dom.js";
+import { changeMyCapo, changeMySet, getMySet } from "../../../services/my-sets.js";
+import { createCapoChoices } from "../../../shared/capo/capo-choice.js";
 import { removeWrittenChords } from "../../../shared/music/written-chords.js";
 import { displayTitle, findTune, openSong, playTunes, saveData } from "../../../bridges/common.js";
 import {
   createCellGrid,
+  createSetSheet,
   createSheetChoice,
   createSheetPreview,
   createSongPreview,
@@ -31,7 +32,7 @@ const openings = new WeakMap();
 
 /** `redraw` ne redessine que l'aperçu ; `refresh`, tout l'écran. */
 export function createPreviewContent({ item, setlist, refresh, redraw }) {
-  if (item.k === SONG) return createSong(item, redraw);
+  if (item.k === SONG) return createSong(item, refresh);
   if (item.k === BAND_SET) return createBandSet(item.z, { refresh, redraw });
   return createTunes(listOwnTunes(item, setlist));
 }
@@ -45,13 +46,13 @@ export function drawScores(preview) {
   fitGrids(preview);
 }
 
-function createSong(item, redraw) {
+function createSong(item, refresh) {
   const song = getItemSong(item);
-  const content = createSongPreview(item, redraw);
+  const content = createSongPreview(item, refresh);
   if (!song) return content;
   const { content: button, refs } = render("preview-song");
   refs.open.addEventListener("click", () =>
-    openSong(song, { isFullScreen: true, onChange: redraw }),
+    openSong(song, { isFullScreen: true, onChange: refresh }),
   );
   return [...content, button];
 }
@@ -66,12 +67,11 @@ function listOwnTunes(item, setlist) {
 function createBandSet(id, { refresh, redraw }) {
   const set = findBandSet(id);
   if (!set) return [render("preview-empty").content];
-  const shift = getSetCapoShift(getMyCapo(id), set.tunes[0]?.key);
   return [
     ...(set.note ? [createNote(set.note)] : []),
-    createSetSheet(id, set, { shift, redraw }),
-    ...createTunes(set.tunes, { shift, areGridsHidden: Boolean(set.sheet) }),
-    createPersonal(id, refresh),
+    createMySheet(id, set, redraw),
+    ...createTunes(set.tunes, { areGridsHidden: Boolean(set.sheet) }),
+    createPersonal(id, set.parts, refresh),
   ];
 }
 
@@ -82,7 +82,7 @@ function createNote(text) {
 }
 
 /** Ma grille du set d'abord, et un menu pour voir celles des autres. */
-function createSetSheet(id, { sheet }, { shift, redraw }) {
+function createMySheet(id, { sheet, parts }, redraw) {
   const openSheet = (options) => openFreeSheet(id, { ...options, onClose: redraw });
   if (!sheet) {
     const { content, refs } = render("preview-write");
@@ -92,15 +92,15 @@ function createSetSheet(id, { sheet }, { shift, redraw }) {
   const { content, refs } = render("preview-sheet");
   const onChoose = (options) => (options.isEditing ? openSheet(options) : redraw());
   refs.choice.replaceWith(createSheetChoice(id, onChoose) || "");
-  refs.sheet.append(createSheetPreview(sheet, shift));
+  refs.sheet.append(createSetSheet(sheet, parts));
   onPress(refs.sheet, () => openSheet());
   return content;
 }
 
-function createTunes(tunes, { shift = NO_SHIFT, areGridsHidden = false } = {}) {
+function createTunes(tunes, { areGridsHidden = false } = {}) {
   if (!tunes.length) return [render("preview-empty").content];
   const playable = tunes.filter(({ abc }) => abc);
-  const cards = tunes.map((tune) => createTune(tune, { shift, areGridsHidden }));
+  const cards = tunes.map((tune) => createTune(tune, areGridsHidden));
   return playable.length > 1 ? [createPlayAll(playable), ...cards] : cards;
 }
 
@@ -113,7 +113,7 @@ function createPlayAll(tunes) {
   return content;
 }
 
-function createTune(tune, { shift, areGridsHidden }) {
+function createTune(tune, areGridsHidden) {
   const { content, refs } = render("preview-tune");
   refs.title.textContent = displayTitle(tune.title);
   if (tune.abc) {
@@ -121,32 +121,29 @@ function createTune(tune, { shift, areGridsHidden }) {
     onPress(refs.score, () => openFullScore(tune.id));
     refs.play.addEventListener("click", () => play(refs.play, [tune]));
   } else for (const part of [refs.score, refs.play]) part.remove();
-  const grid = !areGridsHidden && createGrid(tune, shift);
+  const grid = !areGridsHidden && createGrid(tune);
   if (grid) refs.grid.append(grid);
   else refs.grid.remove();
   return content;
 }
 
-function createGrid({ sheet, grid }, shift) {
+function createGrid({ sheet, grid, capo, key }) {
+  const shift = capo ? getSetCapoShift(capo, key) : NO_SHIFT;
   if (sheet) return createSheetPreview(sheet, shift);
   return isGridFilled(grid) && createCellGrid(grid, GRID_TEXT_SIZE, shift);
 }
 
-/** Mon capo et mes rappels : les autres membres ne les voient pas. */
-function createPersonal(id, refresh) {
+/** Mes capos et mes rappels : les autres membres ne les voient pas. */
+function createPersonal(id, tunes, refresh) {
   const { content, refs } = render("preview-personal");
-  const { capo, nt: notes } = getMySet(id);
-  const frets = Array.from({ length: LAST_FRET }, (_, index) => String(index + 1));
-  addOptions(
-    refs.capo,
-    frets.map((fret) => ({ value: fret, label: `Capo ${fret}` })),
-  );
-  refs.capo.value = capo || "";
-  refs.capo.addEventListener("change", () => {
-    changeMySet(id, "capo", Number(refs.capo.value));
+  const tuneIds = tunes.map((tune) => tune.id);
+  const chooseCapo = (tuneId, fret) => {
+    changeMyCapo(id, tuneIds, tuneId, fret);
     saveData();
     refresh();
-  });
+  };
+  refs.capos.append(...createCapoChoices(tunes, chooseCapo));
+  const { nt: notes } = getMySet(id);
   refs.notes.value = notes || "";
   refs.notes.addEventListener("input", () => {
     changeMySet(id, "nt", refs.notes.value.trim() ? refs.notes.value : "");

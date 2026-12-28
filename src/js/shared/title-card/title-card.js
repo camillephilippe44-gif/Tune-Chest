@@ -15,10 +15,12 @@ export function fillTitleCard({ number, text, facts }, line) {
   keepTitleFitted(text);
 }
 
-function createTitle({ title, titleParts, sub, subParts }) {
+/** La tonalité d'une chanson se lit sous son titre, comme celle d'un morceau. */
+function createTitle({ title, titleParts, songKey, sub, subParts }) {
+  const parts = titleParts || (songKey && [{ title, ...songKey }]);
   const block = createPart("title-card-title");
   const name = createPart("title-card-name");
-  name.append(titleParts ? createTitleParts(titleParts) : title);
+  name.append(parts ? createTitleParts(parts) : title);
   block.append(name);
   if (titleParts || !(sub || subParts)) return block;
   const detail = createPart("title-card-detail");

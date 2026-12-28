@@ -62,7 +62,7 @@
 .setlist-preview-personal {
   margin-top: 12px;
 }
-.setlist-preview-personal > :is(select, textarea) {
+.setlist-preview-personal > textarea {
   box-sizing: border-box;
   width: 100%;
   margin: 6px 0 0;

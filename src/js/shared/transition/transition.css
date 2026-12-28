@@ -48,3 +48,7 @@
   text-align: center;
   white-space: pre-wrap;
 }
+.transition-notes.is-own {
+  color: var(--mut);
+  font-style: italic;
+}

@@ -202,10 +202,6 @@
   min-width: 0;
   margin: 0;
 }
-.band-own-capo {
-  width: auto;
-  margin: 8px 0 0;
-}
 .band-own-key {
   color: var(--play);
   font-weight: 700;

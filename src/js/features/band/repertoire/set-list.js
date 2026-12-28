@@ -1,6 +1,5 @@
 /** Liste des sets du groupe. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
-import { getMyCapo } from "../../../services/my-sets.js";
 import { createInstrumentBadges } from "../../../shared/instruments/badges.js";
 import { followInstruments } from "../../../shared/instruments/instruments.js";
 import { saveData, scrollToTop } from "../../../bridges/common.js";
@@ -13,7 +12,7 @@ import { describeLongDuration, formatDuration } from "../../../shared/duration/d
 import { openPicker, SETS } from "./picker.js";
 import {
   addSet,
-  describeSetKeys,
+  describePlayedKeys,
   getSetName,
   getSetRhythm,
   hasSheet,
@@ -55,11 +54,9 @@ export function createSetList(band, refresh) {
     parts.name.textContent = getSetName(band, set);
     setTextOrRemove(parts.titles, titles !== getSetName(band, set) && titles);
     setTextOrRemove(parts.rhythm, rhythm !== UNKNOWN && categoryLabel(rhythm));
-    const capo = getMyCapo(set.id);
     const instruments = followInstruments([set.ins])[0];
     const details = [
-      capo && `Capo ${capo}`,
-      describeSetKeys(band, set, capo),
+      describePlayedKeys(band, set),
       formatDuration(set.du),
       !instruments && set.ins,
     ];

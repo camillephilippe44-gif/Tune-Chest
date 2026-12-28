@@ -2,7 +2,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { lowerKeys } from "../../src/js/features/band/repertoire/keys.js";
+import { findOwners } from "../../src/js/features/free-sheet/set-capos.js";
+import { changeMyCapo, changeMySet, getMyCapo } from "../../src/js/services/my-sets.js";
 import { toMeterPercent } from "../../src/js/shared/audio/sound-meter.js";
+import { describeCapos, describeKey } from "../../src/js/shared/capo/capos.js";
 import {
   countChanges,
   followInstruments,
@@ -47,4 +50,38 @@ test("la barre de volume bouge avec le son faible d'un téléphone", () => {
   assert.equal(toMeterPercent(1), 100);
   assert.ok(toMeterPercent(0.01) > 40);
   assert.ok(toMeterPercent(0.0015) < 15);
+});
+
+const PARTS = [
+  { id: "a", title: "Twins' Favorite", key: "Ddor", capo: 2, heardKey: "Edor" },
+  { id: "b", title: "Gullies Jig", key: "Emix", capo: 0, heardKey: "Emix" },
+];
+
+test("un capo par morceau ; l'ancien capo du set vaut pour tous jusqu'au premier changement", () => {
+  changeMySet("z", "capo", 2);
+  assert.equal(getMyCapo("z", "a"), 2);
+  changeMyCapo("z", ["a", "b"], "b", 0);
+  assert.equal(getMyCapo("z", "a"), 2);
+  assert.equal(getMyCapo("z", "b"), 0);
+  changeMyCapo("z", ["a", "b"], "a", 4);
+  assert.equal(getMyCapo("z", "a"), 4);
+});
+
+test("dit les capos d'un set", () => {
+  assert.equal(describeCapos(PARTS), "Twins' Favorite : capo 2");
+  assert.equal(describeCapos([PARTS[0], PARTS[0]]), "Capo 2");
+  assert.equal(describeCapos([PARTS[1]]), "");
+  assert.equal(describeKey(PARTS[0]), "Ddor · capo 2");
+});
+
+test("dans la grille d'un set, retrouve le morceau de chaque mesure par son titre", () => {
+  const [bars, title, others] = [
+    { id: "1", k: "s", m: [] },
+    { id: "2", k: "h", tx: "The Gullies jig (x2)" },
+    { id: "3", k: "s", m: [] },
+  ];
+  const owners = findOwners(PARTS, [bars, title, others]);
+  assert.equal(owners.get("1").id, "a");
+  assert.equal(owners.get("3").id, "b");
+  assert.equal(findOwners(PARTS, [bars, others]), null);
 });

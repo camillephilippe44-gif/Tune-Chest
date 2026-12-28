@@ -1,13 +1,12 @@
 /** Page imprimée d'une chanson, et taille du texte qui la remplit. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
-import { transposeChord } from "../../../shared/music/chord-names.js";
 import { describeSong } from "../library.js";
 import { createLyrics, isMostlyCentered } from "../lyrics-view.js";
 import { createSongGrid, hasGrid } from "../song-grid.js";
 import { render } from "../templates.js";
-import { chooseSpelling, getShift, readKeyChord } from "../transposition.js";
+import { getPlayedSong, getShift } from "../transposition.js";
 import { findLargestSize } from "../view/text-layout.js";
-import { getCapo, getTransposition, GRID, LYRICS } from "../view-settings.js";
+import { GRID, LYRICS } from "../view-settings.js";
 import { getPageSize, hasFixedHeight } from "./print-options.js";
 
 const GRID_RATIO = 0.8;
@@ -49,15 +48,6 @@ export function createSongPaper(song, options, { size, keepsLines, heightMargin 
 function getPrintedPart(song, { w: part }) {
   if (song.ltx && hasGrid(song)) return part;
   return song.ltx ? LYRICS : GRID;
-}
-
-/** Infos telles qu'on joue la chanson : tonalité transposée, capo s'il est activé. */
-function getPlayedSong(song) {
-  const semitones = getTransposition(song);
-  const key = readKeyChord(song.key);
-  const played = { ...song, capo: getCapo(song) };
-  if (semitones && key) played.key = transposeChord(key, semitones, chooseSpelling(key, semitones));
-  return played;
 }
 
 /** Zone cachée où les pages sont mesurées. */

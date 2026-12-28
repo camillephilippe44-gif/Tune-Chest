@@ -1,5 +1,5 @@
 /** Fenêtre d'une grille libre : une feuille vierge où poser des mesures, des titres et du texte. */
-import { updateCssVariables } from "../../shared/dom.js";
+import { updateCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { saveData, stopPlayback } from "../../bridges/common.js";
 import {
   areDiagramsShown,
@@ -23,6 +23,7 @@ import { createBarPanel } from "./panels/bar-panel.js";
 import { createElementPanel } from "./panels/element-panel.js";
 import { createInkPanel } from "./panels/ink-panel.js";
 import { mountSheetEditing } from "./sheet-editing.js";
+import { describeSetShift } from "./set-capos.js";
 import { createSheet } from "./sheet-view.js";
 import { chooseStart, createSheetChoice } from "./sheet-choice.js";
 import {
@@ -182,18 +183,17 @@ export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {}
     if (!state.isEditing) syncSharedDocuments();
   }
 
-  function createBody({ song, capo }) {
+  function createBody({ song, parts = [] }) {
     const { isEditing: isWriting, inkMode, selection } = state;
     const { refs } = render("body");
     const sheet = editor.getSheet();
     const elements = sheet.e;
     refs.choice.replaceWith((!isWriting && createSheetChoice(id, reopen)) || "");
     if (song && !inkMode && !selection) refs.capo.append(createSongCapo(song, draw));
-    else if (capo) refs.capo.textContent = `Capo ${capo} : les accords sont ceux que tu joues.`;
-    else refs.capo.remove();
+    else setTextOrRemove(refs.capo, describeSetShift(parts, elements));
 
     const isAnnotating = isWriting && inkMode === ANNOTATE;
-    if (!isWriting) refs.sheet.append(...createDiagrams(sheet, editor.showChord));
+    if (!isWriting) refs.sheet.append(...createDiagrams(sheet, editor.showChordIn));
     if (elements.length || isAnnotating) {
       const shown = isAnnotating ? [...elements, blankInk] : elements;
       const shift = editor.getShift();

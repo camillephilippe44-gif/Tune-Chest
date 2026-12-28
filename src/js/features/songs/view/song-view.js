@@ -16,11 +16,11 @@ import { createLyrics } from "../lyrics-view.js";
 import { createSongScore, hasScore } from "../score/song-score.js";
 import { createSongGrid, hasGrid } from "../song-grid.js";
 import { render } from "../templates.js";
+import { getPlayedSong } from "../transposition.js";
 import { getShift } from "../transposition.js";
 import {
   areChordsHidden,
   BOTH,
-  getCapoFret,
   getLyricsSize,
   getShownPart,
   getTextSize,
@@ -111,7 +111,7 @@ export function openSongView(song, { part: askedPart, isFullScreen, onChange = (
   }
 
   function drawPage() {
-    setTextOrRemove(refs.details, describeSong({ ...song, capo: getCapoFret(song) }));
+    setTextOrRemove(refs.details, describeSong(getPlayedSong(song)));
     setTextOrRemove(refs.notes, song.notes);
     refs.attachments.replaceWith(createSongAttachments(song));
     drawLinks();

@@ -10,6 +10,7 @@ import { mountPreview } from "./preview/preview.js";
 import { openPicker } from "./picker.js";
 import { exportPdf, sendToApp, shareText } from "./share.js";
 import { resetItems, selectSetlist } from "./state.js";
+import { openReminder } from "./transition/reminder.js";
 
 provide({
   // Appelés par js/bridges/screens.js : onglets « setlist » et « live ».
@@ -24,6 +25,7 @@ provide({
     openFullScreen,
     mountPreview,
     openPicker,
+    openReminder,
     resetItems,
     sendToApp,
     shareText,

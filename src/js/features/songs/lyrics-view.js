@@ -34,7 +34,19 @@ export function createLyrics(song, { shift = NO_SHIFT, areChordsHidden = false }
   lyrics.classList.add(...listFormatClasses(song.lst));
   lyrics.classList.toggle("ly-fit", isAllJustified(context, lines));
   lyrics.append(...elements.filter(Boolean));
+  markVerseStarts(lyrics);
   return lyrics;
+}
+
+/** Première ligne chantée après un titre de partie ou une ligne vide. */
+function markVerseStarts(lyrics) {
+  let isStart = true;
+  for (const { classList } of lyrics.children) {
+    if (classList.contains("lyrics-line")) {
+      classList.toggle("is-verse-start", isStart);
+      isStart = false;
+    } else if (!classList.contains("lyrics-chords")) isStart = true;
+  }
 }
 
 const findLongest = (lines) =>

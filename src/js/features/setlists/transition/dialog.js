@@ -3,8 +3,9 @@ import { openDialog, setCssVariables } from "../../../shared/dom.js";
 import { joinPresenters, splitPresenters } from "../../../shared/transition/presenters.js";
 import { saveData } from "../../../bridges/common.js";
 import { getPresenterColors, listSetlistMusicians } from "../../../bridges/setlists.js";
-import { getPresentation, writeSeconds } from "../duration/total.js";
+import { getUsualPresentation, writeSeconds } from "../duration/total.js";
 import { render } from "../templates.js";
+import { createReminderField } from "./reminder.js";
 
 export function openTransitionDialog({ setlist, item, line, canChain, onClose }) {
   const { refs } = render("transition-dialog");
@@ -18,6 +19,7 @@ export function openTransitionDialog({ setlist, item, line, canChain, onClose })
   bindChoice(refs.isOnIntro, "io");
   refs.notes.value = item.txt || "";
   refs.notes.addEventListener("input", () => write("txt", refs.notes.value));
+  mountReminder();
   refs.add.addEventListener("click", addOther);
   refs.other.addEventListener("keydown", ({ key }) => key === "Enter" && addOther());
   drawNames();
@@ -36,9 +38,10 @@ export function openTransitionDialog({ setlist, item, line, canChain, onClose })
     });
   }
 
-  /** On parle sur la musique : la présentation n'ajoute pas de temps. */
+  /** En gris, la durée habituelle : elle dépend de ce qu'on a coché. */
   function showTime() {
-    refs.time.hidden = Boolean(item.en || item.io);
+    const played = { num: line.num, isChained: item.en, isOnIntro: item.io };
+    refs.seconds.placeholder = getUsualPresentation(setlist, played);
   }
 
   function drawNames() {
@@ -70,9 +73,15 @@ export function openTransitionDialog({ setlist, item, line, canChain, onClose })
     drawNames();
   }
 
+  /** Dans un groupe, chacun a aussi ses rappels à lui. */
+  function mountReminder() {
+    const isShared = listSetlistMusicians(setlist).length > 0;
+    if (isShared) refs.notesLabel.textContent = "Infos pour tout le groupe";
+    refs.reminder.replaceWith(isShared ? createReminderField(item) : "");
+  }
+
   function mountTime() {
     showTime();
-    refs.seconds.placeholder = getPresentation(setlist);
     refs.seconds.value = item.tr ?? "";
     refs.seconds.addEventListener("input", () => {
       writeSeconds(item, "tr", refs.seconds.value);

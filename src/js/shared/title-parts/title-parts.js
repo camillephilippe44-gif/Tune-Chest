@@ -1,13 +1,15 @@
 /** Morceaux d'un set côte à côte, chacun avec sa tonalité centrée en dessous. */
+import { describeKey } from "../capo/capos.js";
 
-/** `parts` : `[{ title, key }]`. */
+/** `parts` : `[{ title, key, capo }]`, `key` étant la tonalité que je joue. */
 export function createTitleParts(parts) {
   const row = createSpan("title-parts");
   row.translate = false;
-  parts.forEach(({ title, key }, index) => {
+  parts.forEach(({ title, ...played }, index) => {
     const part = createSpan("title-part");
     // La barre suit le titre : elle ne commence jamais une ligne.
     part.append(index < parts.length - 1 ? `${title} /` : title);
+    const key = describeKey(played);
     if (key) part.append(createSpan("title-part-key", key));
     row.append(...(index ? [" "] : []), part);
   });

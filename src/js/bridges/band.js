@@ -17,6 +17,8 @@ export const openFreeSheet = (id, options) => app.openFreeSheet(id, options);
 export const createSheetChoice = (id, onChoose) => app.createSheetChoice(id, onChoose);
 /** Grille que je regarde : `{ owner, by, sheet, canWrite }`, ou `null`. */
 export const findShownSheet = (id) => app.findShownSheet(id);
+/** Grille d'un set entier ; `parts` : ses morceaux, avec mon capo sur chacun. */
+export const createSetSheet = (sheet, parts) => app.createSetSheet(sheet, parts);
 /** `shift` : écart dû à mon capo (js/bridges/sheet.js). */
 export const createSheetPreview = (sheet, shift) => app.createFreeSheet(sheet, shift);
 export const createSetAttachments = (set) => app.recorder.createAttachments(`z:${set.id}`);
@@ -50,7 +52,8 @@ export const updateBandView = (changes) => app.updateBandView(changes);
 export const getBandSetRhythm = (band, set) => app.getBandSetRhythm(band, set);
 export const describeBandSetItem = (band, set, itemId) =>
   app.describeBandSetItem(band, set, itemId);
-export const listBandSetKeys = (band, set) => app.listBandSetKeys(band, set);
+/** Morceaux tels que je les joue : `{ id, title, key, capo, heardKey }`. */
+export const listBandSetParts = (band, set) => app.listBandSetParts(band, set);
 
 // Setlists d'un groupe (js/features/setlists/)
 /** Cartes des titres d'une setlist : ordre, réglages, retrait. */
@@ -62,6 +65,9 @@ export const resetSetlistItems = () => app.setlistTools.resetItems();
 export const createSetlistDuration = (setlist) =>
   app.setlistTools.createDurationSummary(setlist, { isReadOnly: true });
 /** Toucher `trigger` déplie, dans `card`, un aperçu de l'élément (paroles, partitions, grilles). */
+/** Mes rappels avant un titre ; ils ne changent pas la setlist du groupe. */
+export const openSetlistReminder = (item, title, onClose) =>
+  app.setlistTools.openReminder(item, title, onClose);
 export const mountSetlistPreview = (card, options) => app.setlistTools.mountPreview(card, options);
 export const addSetlistNote = (setlist, refresh) => app.setlistTools.addNote(setlist, refresh);
 /** Mes suites et mes morceaux, à cocher. */

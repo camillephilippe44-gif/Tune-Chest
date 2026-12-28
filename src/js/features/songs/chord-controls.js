@@ -20,12 +20,17 @@ import {
 
 const HIGHEST_CAPO = 11;
 
-/** Rangée complète, ou `null` si la chanson n'a ni accord ni grille. */
+/** Rangée complète ; le capo seul sans accord, si on connaît la tonalité ; sinon `null`. */
 export function createChordControls(song, onChange) {
   const isWithChords = hasChords(song);
   const isWithGrid = hasGrid(song);
-  if (!isWithChords && !isWithGrid) return null;
   const { content, refs } = render("chord-controls");
+  if (!isWithChords && !isWithGrid) {
+    if (!readKeyChord(song.key)) return null;
+    refs.chords.remove();
+    refs.controls.append(createCapoControls(song, onChange));
+    return content;
+  }
   if (isWithChords) {
     refs.chords.classList.toggle("on", !areChordsHidden(song));
     refs.chords.ariaPressed = String(!areChordsHidden(song));

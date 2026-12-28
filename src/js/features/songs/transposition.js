@@ -5,6 +5,7 @@
  * `shift` : `{ semitones, spelling }`. Les accords affichés sont `semitones` plus bas que les vrais.
  */
 import { getNoteNumber, transposeChord } from "../../shared/music/chord-names.js";
+import { transposeKeyName } from "../../shared/music/transpose-abc.js";
 import { joinLines, listLineStarts } from "./lyrics-model.js";
 import { CHORD_IN_TEXT, getPartTitle, hasChordInText, isChord, isChordLine } from "./song-text.js";
 import { getCapo, getTransposition } from "./view-settings.js";
@@ -40,6 +41,23 @@ export function chooseSpelling(keyChord, semitones) {
 export function getShift(song) {
   return getSetShift(getCapo(song) - getTransposition(song), song.key);
 }
+
+const FRENCH_KEY = /^\s*(do|ré|re|mi|fa|sol|la|si)/i;
+/** Tonalité que je joue : elle suit la transposition et le capo. */
+export function getPlayedKey(song) {
+  const { semitones, spelling } = getShift(song);
+  const key = String(song.key || "").trim();
+  if (!semitones || !key) return key;
+  if (!FRENCH_KEY.test(key)) return transposeKeyName(key, -semitones);
+  return transposeChord(readKeyChord(key), -semitones, spelling);
+}
+
+/** Infos telles que je joue la chanson : tonalité jouée, et capo seulement s'il est mis. */
+export const getPlayedSong = (song) => ({
+  ...song,
+  key: getPlayedKey(song),
+  capo: getCapo(song),
+});
 
 /** Écart pour un capo connu, dans la tonalité `key`. */
 export function getSetShift(semitones, key) {

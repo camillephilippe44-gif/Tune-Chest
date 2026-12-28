@@ -7,6 +7,7 @@
  * key, rh }` ; il a aussi ses grilles libres.
  */
 import { getMyCapo, getMySet } from "../../../services/my-sets.js";
+import { describeKey, getCommonCapo } from "../../../shared/capo/capos.js";
 import { createRandomId } from "../../../shared/ids.js";
 import { listSheets, pickSheet } from "../../../shared/member-sheets.js";
 import { copyTuneForSharing, getMyPseudo } from "../../../bridges/sharing.js";
@@ -83,13 +84,15 @@ function describeSet(band, set) {
   const tunes = describeSetItems(band, set).map(
     ({ item, tune, title, key, rhythm: tuneRhythm }) => {
       const sheet = findShownSheet(item, `${set.id}/${item.id}`);
-      if (tune && !item.key && !item.nm) return sheet ? { ...tune, sheet } : tune;
+      const capo = getMyCapo(set.id, item.id);
+      if (tune && !item.key && !item.nm) return { ...tune, capo, ...(sheet && { sheet }) };
       return {
         rhythm: tuneRhythm,
         ...tune,
         title,
         pk: undefined,
         ...readTuneKeys(key),
+        capo,
         ...(sheet && { sheet }),
       };
     },
@@ -97,7 +100,7 @@ function describeSet(band, set) {
   return {
     name: getSetName(band, set),
     titles: listSetTitles(band, set),
-    parts: listSetParts(band, set, getMyCapo(set.id)),
+    parts: listSetParts(band, set),
     rhythm: rhythm === UNKNOWN ? "" : rhythm,
     rhythms: describeSetItems(band, set).map((described) => described.rhythm),
     tunes,
@@ -128,19 +131,23 @@ function combineRhythms(rhythms) {
   return distinct[0] || UNKNOWN;
 }
 
-/** Titre de chaque morceau et sa tonalité ; avec un capo, celle que je joue. */
-const listSetParts = (band, set, capo) =>
-  describeSetItems(band, set).map(({ title, key }) => ({
-    title: cleanSetName(title),
-    key: lowerKeys(key, capo),
-  }));
+/** Morceaux tels que je les joue : `{ id, title, key, capo, heardKey }`, `key` suivant mon capo. */
+export const listSetParts = (band, set) =>
+  describeSetItems(band, set).map(({ item, title, key: heardKey }) => {
+    const capo = getMyCapo(set.id, item.id);
+    const key = lowerKeys(heardKey, capo);
+    return { id: item.id, title: cleanSetName(title), key, capo, heardKey };
+  });
 
-/** Tonalités du set, comme « D → G → Em » ; avec un capo, celles que je joue. */
-export const describeSetKeys = (band, set, capo = 0) =>
-  describeSetItems(band, set)
-    .map(({ key }) => lowerKeys(key, capo))
-    .filter((key, index, keys) => key && key !== keys[index - 1])
-    .join(" → ");
+/** « Capo 2 · Dm → G », ou « Dm · capo 2 → A » si les morceaux n'ont pas le même capo. */
+export function describePlayedKeys(band, set) {
+  const parts = listSetParts(band, set);
+  const common = getCommonCapo(parts);
+  const keys = parts
+    .map((part) => (common === null ? describeKey(part) : part.key))
+    .filter((key, index, all) => key && key !== all[index - 1]);
+  return [common && `Capo ${common}`, keys.join(" → ")].filter(Boolean).join(" · ");
+}
 
 export const hasSheet = (holder) => listSheets(holder).length > 0;
 

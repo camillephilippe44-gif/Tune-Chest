@@ -47,6 +47,7 @@ export const TC_KEYS = {
   tc_abcfs: "taille du texte ABC",
   tc_live: "réglages du mode Live",
   tc_sgfs: "réglages d’affichage des paroles",
+  tc_slfs: "setlist en plein écran : tonalités et capos affichés",
   tc_sgpr: "réglages d’impression des chansons",
   tc_print: "réglages d’impression des partitions",
   tc_fsv: "réglages de la partition en plein écran",

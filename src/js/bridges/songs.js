@@ -29,6 +29,7 @@ export const createCellGrid = (grid, fontSize, { semitones, spelling }) =>
     spelling,
   });
 export const createFreeSheet = (sheet, shift) => app.createFreeSheet(sheet, shift);
+export { createSetSheet } from "./band.js";
 export const openSongGrid = (songId, isEditing, onClose) =>
   app.openFreeSheet(songId, { isEditing, onClose });
 export const createChordName = (chord) => app.grids.createChordLabel(chord);

@@ -1,13 +1,11 @@
 /** Grilles d'un set : celle du set entier et celle de chaque morceau, une par musicien. */
-import { getMyCapo } from "../../../services/my-sets.js";
 import {
   createSheetChoice,
-  createSheetPreview,
+  createSetSheet,
   findShownSheet,
   openFreeSheet,
 } from "../../../bridges/band.js";
-import { getSetCapoShift } from "../../../bridges/sheet.js";
-import { describeSetItems, hasSheet } from "../repertoire/sets.js";
+import { describeSetItems, hasSheet, listSetParts } from "../repertoire/sets.js";
 import { render } from "../templates.js";
 
 export function mountSheets(refs, page) {
@@ -29,9 +27,7 @@ export function mountSheets(refs, page) {
     if (!shown) return;
     if (!shown.canWrite) refs.editSheet.remove();
     refs.editSheet.addEventListener("click", () => open(set.id, { isEditing: true }));
-    // Les accords suivent mon capo.
-    const shift = getSetCapoShift(getMyCapo(set.id), entries[0]?.key);
-    refs.sheet.append(createSheetPreview(shown.sheet, shift));
+    refs.sheet.append(createSetSheet(shown.sheet, listSetParts(band, set)));
     refs.sheet.addEventListener("click", () => open(set.id));
     refs.sheet.addEventListener("keydown", (event) => {
       if (event.key === "Enter") open(set.id);

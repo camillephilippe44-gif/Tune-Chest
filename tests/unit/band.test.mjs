@@ -92,7 +92,7 @@ test("rythme d'un set : celui de ses morceaux, ou medley", () => {
   const group = createBand();
   const set = { it: [{ id: 1, tid: "t2" }] };
   assert.equal(sets.getSetRhythm(group, set), "reel");
-  assert.equal(sets.describeSetKeys(group, set), "E dor / D");
+  assert.equal(sets.describePlayedKeys(group, set), "E dor / D");
   set.it.push({ id: 2, ti: "Sans partition", rh: "single reel" });
   assert.equal(sets.getSetRhythm(group, set), "reel");
   set.it.push({ id: 3, tid: "t1" });

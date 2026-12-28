@@ -53,6 +53,17 @@
 }
 
 /* Setlist validée : une ligne par titre */
+.band-setlist-transition {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+}
 .band-setlist-line {
   margin: 4px 0;
   padding: 6px 8px;

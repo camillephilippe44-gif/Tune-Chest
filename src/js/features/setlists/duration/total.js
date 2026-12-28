@@ -6,10 +6,13 @@ const USUAL_PRESENTATION = 15;
 /** Durée moyenne d'une présentation, en secondes ; `pr` : celle choisie pour cette setlist. */
 export const getPresentation = ({ pr: chosen }) => chosen ?? USUAL_PRESENTATION;
 
+/** Sans durée choisie : rien avant le premier titre, ni si on parle sur la musique. */
+export const getUsualPresentation = (setlist, { num, isChained, isOnIntro }) =>
+  num === 1 || isChained || isOnIntro ? 0 : getPresentation(setlist);
+
 /**
  * `lines` : les éléments décrits. Rend `{ total, spoken: présentations, missing: titres sans
- * durée }`. Un titre enchaîné ou présenté sur l'intro n'ajoute pas de
- * temps ; le premier non plus, sauf si sa présentation a une durée (`tr`).
+ * durée }`. `tr` : durée choisie pour la présentation d'un titre.
  */
 export function measureSetlist(setlist, lines) {
   let spoken = 0;
@@ -19,9 +22,7 @@ export function measureSetlist(setlist, lines) {
     played += line.duration || 0;
     if (line.k === NOTE) return;
     if (!line.duration) missing += 1;
-    if (line.isChained || line.isOnIntro) return;
-    const usual = line.num > 1 ? getPresentation(setlist) : 0;
-    spoken += setlist.items[index].tr ?? usual;
+    spoken += setlist.items[index].tr ?? getUsualPresentation(setlist, line);
   });
   return { total: played + spoken, spoken, missing };
 }

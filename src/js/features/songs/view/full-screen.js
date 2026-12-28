@@ -7,11 +7,13 @@ import { render } from "../templates.js";
 import { getShift } from "../transposition.js";
 import {
   areChordsHidden,
+  areVerseStartsLarge,
   GRID,
   hasFullScreenColors,
   invertFullScreen,
   isFullScreenDark,
   LYRICS,
+  toggleVerseStarts,
 } from "../view-settings.js";
 import { chooseLayout, findLargestSize } from "./text-layout.js";
 
@@ -37,11 +39,14 @@ export function openFullScreen(container, song, part, onClose = () => {}) {
     event.stopPropagation();
     if (event.target.closest(".song-full-close")) close();
     else if (event.target.closest(".song-full-invert")) invert();
+    else if (event.target.closest(".song-full-starts")) changeVerseStarts();
     else if (screen.classList.contains("is-quiet")) showButtons();
     else screen.classList.add("is-quiet");
   });
   addEventListener("resize", fitLater);
   showColors();
+  if (part === GRID || !song.ltx) refs.starts.remove();
+  showVerseStarts();
   container.append(screen);
   fit();
   showButtons();
@@ -64,6 +69,19 @@ export function openFullScreen(container, song, part, onClose = () => {}) {
   function invert() {
     invertFullScreen();
     showColors();
+    showButtons();
+  }
+
+  function showVerseStarts() {
+    page.classList.toggle("has-large-starts", areVerseStartsLarge());
+    refs.starts.classList.toggle("on", areVerseStartsLarge());
+    refs.starts.ariaPressed = String(areVerseStartsLarge());
+  }
+
+  function changeVerseStarts() {
+    toggleVerseStarts();
+    showVerseStarts();
+    fit();
     showButtons();
   }
 

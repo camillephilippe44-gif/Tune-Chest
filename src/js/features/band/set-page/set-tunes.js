@@ -71,7 +71,7 @@ function forgetChosenRhythm({ band, getSet }) {
 
 /** Une case par tonalité ; gardées ensemble dans `key`, comme « D / Bm ». */
 function mountKeys({ keys, addKey, ownKey: playedKey }, page, { item, ownKey, key: heardKey }) {
-  const capo = getMyCapo(page.set.id);
+  const capo = getMyCapo(page.set.id, item.id);
   setTextOrRemove(playedKey, capo && heardKey && `Capo ${capo} : ${lowerKeys(heardKey, capo)}`);
   const written = splitKeys(item.key);
   const placeholder = shortenKeys(ownKey) || translate("Ton.");

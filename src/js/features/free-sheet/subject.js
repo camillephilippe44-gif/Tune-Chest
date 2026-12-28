@@ -2,9 +2,9 @@
  * À quoi appartient une feuille : un set du groupe ou un de ses morceaux (champ g), une chanson ou
  * un morceau (champ zg). Pour un set, chaque musicien a la sienne : js/shared/member-sheets.js.
  */
-import { getMyCapo, getMySet } from "../../services/my-sets.js";
+import { getMySet } from "../../services/my-sets.js";
 import { displayTitle, findTune, getBands, getBandSetName, getMyId } from "../../bridges/common.js";
-import { describeBandSetItem, getBandSetRhythm, listBandSetKeys } from "../../bridges/band.js";
+import { describeBandSetItem, getBandSetRhythm, listBandSetParts } from "../../bridges/band.js";
 import { convertCellGrid, findSong, hasCellGrid } from "../../bridges/sheet.js";
 import {
   canWriteSheet,
@@ -18,9 +18,9 @@ import {
 export const getWriter = () => getMyId() || GROUP;
 
 /**
- * `{ title, rhythm, keys, holder, field, song, capo, shared, owner, canWrite }`, ou `null`.
+ * `{ title, rhythm, keys, holder, field, song, parts, shared, owner, canWrite }`, ou `null`.
  * `id` : un set, un de ses morceaux (set/morceau), une chanson ou un morceau ;
- * `owner` : le musicien, pour un set.
+ * `owner` : le musicien, pour un set ; `parts` : les morceaux du set, avec mon capo sur chacun.
  * À relire à chaque fois : la synchro peut remplacer le set ou la chanson pendant l'écriture.
  */
 export function findSubject({ id, owner }) {
@@ -52,16 +52,18 @@ export function findShared(id) {
 const describeBandSet = (band, set) => ({
   title: getBandSetName(band, set),
   rhythm: getBandSetRhythm(band, set),
-  keys: listBandSetKeys(band, set),
-  capo: getMyCapo(set.id),
+  ...describeParts(listBandSetParts(band, set)),
   shared: set,
 });
+
+const describeParts = (parts) => ({ parts, keys: parts.map(({ heardKey }) => heardKey) });
 
 function describeItem(band, set, itemId) {
   const entry = describeBandSetItem(band, set, itemId);
   if (!entry) return null;
-  const { title, rhythm, key, item, tune } = entry;
-  return { title, rhythm, keys: [key], capo: getMyCapo(set.id), shared: item, tune };
+  const { title, rhythm, item, tune } = entry;
+  const parts = listBandSetParts(band, set).filter(({ id }) => id === itemId);
+  return { title, rhythm, ...describeParts(parts), shared: item, tune };
 }
 
 /** Grille que je regarde sur un set : `{ owner, by, sheet, canWrite }`, ou `null`. */

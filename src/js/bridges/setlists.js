@@ -3,7 +3,7 @@ import { app } from "./registry.js";
 import { assignPresenterColors } from "../shared/transition/presenters.js";
 
 // Contenu d'une setlist
-/** Lignes à afficher : `{ k, num, title, sub, tag, who, txt, musicians, capo }`. */
+/** Lignes à afficher : `{ k, num, title, sub, tag, who, txt, musicians, titleParts, songKey… }`. */
 export const describeItems = (setlist) => app.describeSetlistItems(setlist);
 /** Durée du set ou de la chanson, sans ce que dit la setlist. */
 export const getUsualDuration = (item) => app.getUsualItemDuration(item);
@@ -40,7 +40,7 @@ export { getRhythmColor as rhythmColor } from "../shared/music/rhythms.js";
 // Sets d'un groupe, pour l'aperçu
 /** `{ name, tunes, sheet, note… }`, ou `null`. */
 export const findBandSet = (id) => app.findBandSet(id);
-export { createSheetChoice, createSheetPreview, openFreeSheet } from "./band.js";
+export { createSetSheet, createSheetChoice, createSheetPreview, openFreeSheet } from "./band.js";
 export { getSetCapoShift } from "./sheet.js";
 export { createCellGrid, fitGrids, isGridFilled } from "./songs.js";
 export { getOpeningBars, openFullScore, renderPreview, togglePlayback } from "./tune.js";

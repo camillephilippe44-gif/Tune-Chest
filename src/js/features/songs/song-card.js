@@ -11,6 +11,7 @@ import { openShareDialog } from "./share-dialog.js";
 import { hasGrid } from "./song-grid.js";
 import { openSongInfo } from "./song-info.js";
 import { render } from "./templates.js";
+import { getPlayedSong } from "./transposition.js";
 import { GRID, LYRICS, SCORE } from "./view-settings.js";
 import { openSongView } from "./view/song-view.js";
 
@@ -23,7 +24,7 @@ export function buildSongCard(song, onChange, { showsLearned = false } = {}) {
   const { content, refs } = render("song-card");
   setCssVariables(refs.card, { "--rc": getSongColor(song) });
   refs.title.textContent = song.title;
-  setTextOrRemove(refs.details, describeSong({ ...song, auth: "" }));
+  setTextOrRemove(refs.details, describeSong({ ...getPlayedSong(song), auth: "" }));
   if (song.pub) refs.more.append(" 🌍");
   if (!song.learn || !isOwnSong(song)) refs.learning.remove();
   refs.actions.prepend(createSongButtons(song, onChange));

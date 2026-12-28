@@ -1,14 +1,17 @@
 /**
- * Ce qu'un musicien note pour lui seul sur un set du groupe : `mySets[id du set] = { capo, nt, gv }`.
- * `gv` : le musicien dont je regarde la grille ; aussi pour un morceau, sous « set/morceau ».
+ * Ce qu'un musicien note pour lui seul sur un set du groupe : `mySets[id du set] = { nt, gv }`, et
+ * sur un de ses morceaux, sous « set/morceau » : `{ capo, gv }`.
+ * `gv` : le musicien dont je regarde la grille. Un `capo` sur le set entier est un ancien réglage :
+ * il vaut pour tous ses morceaux tant qu'on n'en change aucun.
+ * Mes rappels avant un titre de la setlist : `mySets["item/" + uid] = { nt }`.
  * C'est dans son catalogue : les autres membres ne le voient pas, ses autres appareils si.
  */
 import { getCatalogue } from "./catalogue.js";
 
-export const LAST_FRET = 11;
-
 export const getMySet = (setId) => getCatalogue().mySets?.[setId] || {};
-export const getMyCapo = (setId) => Number(getMySet(setId).capo) || 0;
+const getTuneId = (setId, itemId) => `${setId}/${itemId}`;
+export const getMyCapo = (setId, itemId) =>
+  Number(getMySet(getTuneId(setId, itemId)).capo ?? getMySet(setId).capo) || 0;
 
 /** Un champ vide est retiré ; à enregistrer ensuite (`saveData`). */
 export function changeMySet(setId, name, value) {
@@ -18,3 +21,16 @@ export function changeMySet(setId, name, value) {
   const { [setId]: _previous, ...others } = catalogue.mySets || {};
   catalogue.mySets = Object.keys(mine).length ? { ...others, [setId]: mine } : others;
 }
+
+/** Capo d'un morceau ; `itemIds` : tous ceux du set, qui gardent chacun le leur. */
+export function changeMyCapo(setId, itemIds, itemId, fret) {
+  const capos = itemIds.map((id) => (id === itemId ? fret : getMyCapo(setId, id)));
+  changeMySet(setId, "capo", 0);
+  itemIds.forEach((id, index) => changeMySet(getTuneId(setId, id), "capo", capos[index]));
+}
+
+/** Mes rappels pour présenter un titre ; `uid` : celui de l'élément de la setlist. */
+const getReminderId = (uid) => `item/${uid}`;
+export const getMyReminder = (uid) => (uid && getMySet(getReminderId(uid)).nt) || "";
+export const changeMyReminder = (uid, text) =>
+  changeMySet(getReminderId(uid), "nt", text.trim() ? text : "");

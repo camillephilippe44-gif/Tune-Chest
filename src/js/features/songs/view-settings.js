@@ -3,6 +3,7 @@
  * - sg : ceux de chaque chanson (fs taille du texte, w contenu affiché, nc accords cachés) ; les
  *   mêmes noms à la racine sont les réglages de départ ;
  * - dk : plein écran blanc sur noir (1) ou noir sur blanc (0) ; sans choix, comme l'appli ;
+ * - fl : en plein écran, première ligne de chaque couplet en plus grand ;
  * - co : chansons au capo activé ; cf : cases choisies ici ; tr : transpositions.
  */
 import { readSetting, writeSetting } from "../../shared/storage.js";
@@ -52,6 +53,13 @@ export const isFullScreenDark = () => Boolean(settings.dk ?? isDarkShown());
 export const hasFullScreenColors = () => settings.dk != null;
 export function invertFullScreen() {
   settings.dk = isFullScreenDark() ? 0 : 1;
+  save();
+}
+
+/** Première ligne de chaque couplet en plus grand, pour toutes les chansons en plein écran. */
+export const areVerseStartsLarge = () => Boolean(settings.fl);
+export function toggleVerseStarts() {
+  settings.fl = settings.fl ? 0 : 1;
   save();
 }
 

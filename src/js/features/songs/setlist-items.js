@@ -4,14 +4,15 @@
  * Les champs nm et nsub remplacent le titre et le détail affichés.
  */
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
+import { getMyReminder } from "../../services/my-sets.js";
 import { followInstruments, writeInstruments } from "../../shared/instruments/instruments.js";
 import { describeWho } from "../../shared/set-presenter.js";
 import { SONG_COLOR } from "../../shared/song-color.js";
-import { getMyCapo } from "../../services/my-sets.js";
 import { cleanSetName, findTune, getSets, guessSetCategory } from "../../bridges/common.js";
 import { categoryLabel, rhythmColor } from "../../bridges/setlists.js";
 import { findBandSet, findSharedSet } from "../../bridges/songs.js";
 import { copyDetails, describeSinger, findSharedOrOwnSong, TUNE_TYPE } from "./library.js";
+import { getPlayedSong } from "./transposition.js";
 
 const SET = "s";
 const TUNE = "m";
@@ -99,10 +100,11 @@ export const getUsualDuration = (item) =>
 
 /**
  * Lignes à afficher : `{ k, num, title, sub, tag, who, speaker, isChained, isOnIntro, txt,
- * musicians, capo, duration, titleParts, subParts }`. `who` réunit `isChained`, `speaker` et
- * `isOnIntro` ; `musicians` : instruments de chacun (shared/instruments/) ; `capo` : le mien, pour
- * moi seul ; `titleParts` ou `subParts` : morceaux `{ title, key }` dont le titre ou le détail est
- * fait (shared/title-parts/).
+ * ownText, musicians, duration, songKey, titleParts, subParts }`. `who` réunit `isChained`,
+ * `speaker` et `isOnIntro` ; `ownText` : mes rappels à moi ; `musicians` : instruments de chacun
+ * (shared/instruments/) ; `songKey` : `{ key, capo }`, comme je joue la chanson ; `titleParts` ou
+ * `subParts` : morceaux `{ title, key, capo }` dont le titre ou le détail est fait
+ * (shared/title-parts/).
  */
 export function describeItems({ items }) {
   const followed = followInstruments(items.map(getInstruments));
@@ -115,8 +117,8 @@ export function describeItems({ items }) {
       isChained: Boolean(item.en),
       isOnIntro: Boolean(item.io),
       txt: item.txt || "",
+      ownText: getMyReminder(item.uid),
       musicians: followed[index],
-      capo: item.k === BAND_SET ? getMyCapo(item.z) : 0,
       duration: getDuration(item),
     };
     if (item.k === HEADING) return { ...line, title: item.title || "" };
@@ -145,11 +147,19 @@ function placeParts({ title, sub, parts }, { isRenamed, hasOwnDetail }) {
 }
 const joinPartTitles = (parts) => parts.map(({ title }) => title).join(" / ");
 
+/** `{ key, capo }`, ou `null` si on ne connaît ni l'une ni l'autre. */
+function describePlayedKey(song) {
+  const { key, capo } = song ? getPlayedSong(song) : {};
+  return key || capo ? { key, capo } : null;
+}
+
 function describeSongItem(item) {
   const tuneTag = hasRhythm(item) ? item.r : "morceau";
+  const song = findItemSong(item);
   return {
+    songKey: describePlayedKey(song),
     title: item.title || "Chanson",
-    sub: [describeSinger(findItemSong(item)), item.sub].filter(Boolean).join(" · "),
+    sub: [describeSinger(song), item.sub].filter(Boolean).join(" · "),
     tag: isSongTune(item) ? tuneTag : "chanson",
   };
 }
@@ -157,7 +167,8 @@ function describeSongItem(item) {
 function describeTuneItem(item) {
   const tune = findTune(item.tid);
   if (!tune) return { title: item.n || "(morceau supprimé)", sub: "", tag: "" };
-  return { title: tune.title, sub: getKeyLabel(tune), tag: tune.rhythm };
+  const key = getKeyLabel(tune);
+  return { title: tune.title, sub: key, tag: tune.rhythm, parts: [{ title: tune.title, key }] };
 }
 
 /** Rythme du set ; un medley donne ses rythmes dans l'ordre joué : « Strathspey / Reel / Jig ». */

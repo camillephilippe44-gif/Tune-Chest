@@ -5,10 +5,11 @@
  * `{ elementId, barIndex, part }`. `state.lastPart` : place du dernier accord écrit.
  */
 import { saveData } from "../../bridges/common.js";
-import { getCapoShift, getSetCapoShift, isKnownKey } from "../../bridges/sheet.js";
+import { getCapoShift, isKnownKey } from "../../bridges/sheet.js";
 import { transposeChord } from "../../shared/music/chord-names.js";
 import { getBeatIndex, isPlayedChord } from "./bars.js";
 import { listBars, removeEmptyBlocks } from "./elements.js";
+import { getSetShift } from "./set-capos.js";
 import { createHistory } from "./history.js";
 import { findSubject, getSheet, setSheet } from "./subject.js";
 
@@ -58,20 +59,23 @@ export function createEditor(target, isEditing, { onChange, onRecord }) {
     getChosenChord,
 
     // Accords : écrits tels qu'on les entend, montrés dans la position du capo
-    showChord: (chord) => transpose(chord, -1),
-    hearChord: (chord) => transpose(chord, 1),
+    showChord: (chord) => transpose(chord, -1, state.selection?.elementId),
+    hearChord: (chord) => transpose(chord, 1, state.selection?.elementId),
+    showChordIn: (elementId, chord) => transpose(chord, -1, elementId),
+    hearChordIn: (elementId, chord) => transpose(chord, 1, elementId),
     getShift,
     getKey,
   };
   return editor;
 
-  /** `{ semitones, spelling }` : écart entre les accords entendus et ceux à jouer. */
+  /** Écart entre les accords entendus et ceux à jouer (set-capos.js). */
   function getShift() {
-    const { song, capo, keys } = findSubject(target) || {};
-    return capo ? getSetCapoShift(capo, keys[0]) : getCapoShift(song);
+    const { song, parts } = findSubject(target) || {};
+    return parts ? getSetShift(parts, findSubjectSheet().e) : getCapoShift(song);
   }
-  function transpose(chord, direction) {
-    const { semitones, spelling } = getShift();
+  function transpose(chord, direction, elementId) {
+    const { byElement, ...common } = getShift();
+    const { semitones, spelling } = byElement?.[elementId] || common;
     return transposeChord(chord, direction * semitones, spelling);
   }
 

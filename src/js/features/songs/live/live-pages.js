@@ -1,11 +1,17 @@
 /** Pages du Live : sommaire, une page par chanson, morceau ou suite. */
 import { listPartKeys } from "../../../shared/music/tune-keys.js";
-import { getMyCapo, getMySet } from "../../../services/my-sets.js";
+import { getMySet } from "../../../services/my-sets.js";
+import { describeCapos } from "../../../shared/capo/capos.js";
 import { createInstrumentBadges } from "../../../shared/instruments/badges.js";
 import { transposeKeyName } from "../../../shared/music/transpose-abc.js";
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { displayTitle, findTune, translate } from "../../../bridges/common.js";
-import { createCellGrid, createFreeSheet, findBandSet } from "../../../bridges/songs.js";
+import {
+  createCellGrid,
+  createFreeSheet,
+  createSetSheet,
+  findBandSet,
+} from "../../../bridges/songs.js";
 import { createChordControls } from "../chord-controls.js";
 import { createLyrics } from "../lyrics-view.js";
 import {
@@ -104,8 +110,8 @@ function fillInstruments(holder, { musicians }) {
 }
 
 /** Qui chante ou joue, et la remarque. */
-function fillRemark(holder, { who, txt }) {
-  const text = [who, txt].filter(Boolean).join(" / ");
+function fillRemark(holder, { who, txt, ownText }) {
+  const text = [who, txt, ownText].filter(Boolean).join(" / ");
   if (!text) {
     holder.remove();
     return;
@@ -174,19 +180,20 @@ function createBandSetContent({ z: id }) {
   const set = findBandSet(id);
   if (!set) return [createMessage("Rien à afficher.")];
   const { nt: ownNote } = getMySet(id);
-  const capo = getMyCapo(id);
-  const shift = getSetShift(capo, set.tunes[0]?.key);
-  const content = [capo && `Capo ${capo}`, set.note, ownNote].filter(Boolean).map(createOwnText);
-  if (set.sheet) return [...content, createSheetHolder(set.sheet, shift)];
-  if (set.tunes.length) return [...content, ...set.tunes.map((tune) => createTune(tune, shift))];
+  const texts = [describeCapos(set.parts), set.note, ownNote].filter(Boolean);
+  const content = texts.map(createOwnText);
+  if (set.sheet) return [...content, createSheetHolder(createSetSheet(set.sheet, set.parts))];
+  if (set.tunes.length) return [...content, ...set.tunes.map(createPlayedTune)];
   return [...content, createMessage("Rien à afficher.")];
 }
 
-function createSheetHolder(sheet, shift) {
+const createPlayedTune = (tune) => createTune(tune, getSetShift(tune.capo, tune.key));
+
+function createSheetHolder(sheet) {
   const holder = document.createElement("div");
   holder.className = "live-grid zgv";
   setCssVariables(holder, { "font-size": `${getGridSize()}px` });
-  holder.append(createFreeSheet(sheet, shift));
+  holder.append(sheet);
   return holder;
 }
 
@@ -206,7 +213,7 @@ function createTune(tune, shift = NO_SHIFT) {
   refs.title.textContent = displayTitle(tune.title);
   const capo = isWithGrid && !sheet && grid.capo && !shift.semitones ? ` · capo ${grid.capo}` : "";
   refs.details.textContent = describeKeys(tune, shift) + capo;
-  if (sheet) refs.grid.replaceWith(createSheetHolder(sheet, shift));
+  if (sheet) refs.grid.replaceWith(createSheetHolder(createFreeSheet(sheet, shift)));
   else if (isWithGrid) refs.grid.replaceWith(createCellGrid(grid, getGridSize(), shift));
   else {
     refs.grid.className = "live-no-grid";

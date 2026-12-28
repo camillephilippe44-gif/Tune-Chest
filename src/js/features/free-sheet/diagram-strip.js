@@ -3,17 +3,17 @@ import { areDiagramsShown, createDiagramStrip } from "../../bridges/diagrams.js"
 import { isPlayedChord } from "./bars.js";
 import { isBars } from "./elements.js";
 
-/** `showChord` : accord à jouer avec le capo. Rend une liste vide s'il n'y a rien à montrer. */
+/** `showChord(id, chord)` : accord à jouer avec le capo. Rend une liste vide sans accord. */
 export function createDiagrams({ e: elements, dv: positions }, showChord) {
   if (!areDiagramsShown()) return [];
   const bars = elements
     .filter(isBars)
-    .flatMap(({ m }) => m)
-    .map((bar) => bar.filter((chord) => chord === "%" || isPlayedChord(chord)))
-    .map((bar) => bar.map(showChord));
+    .flatMap(({ id, m }) => m.map((bar) => listPlayed(bar).map((chord) => showChord(id, chord))));
   if (!bars.some(({ length }) => length)) return [];
   const strip = document.createElement("div");
   strip.className = "free-diagram-strip";
   strip.append(createDiagramStrip({ m: bars, dv: positions }));
   return [strip];
 }
+
+const listPlayed = (bar) => bar.filter((chord) => chord === "%" || isPlayedChord(chord));
