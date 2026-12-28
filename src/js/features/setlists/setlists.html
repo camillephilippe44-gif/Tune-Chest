@@ -52,7 +52,8 @@
     <div class="row">
       <button class="p" data-ref="live">🎬 Mode concert</button>
       <button data-ref="fullScreen">⛶ Plein écran</button>
-      <button data-ref="exportPdf">📄 Exporter / Imprimer (PDF)</button>
+      <button data-ref="exportPdf">📄 Exporter en PDF</button>
+      <button data-ref="print">🖨 Imprimer</button>
       <button data-ref="shareText">📤 Partager</button>
       <button data-ref="sendToApp">📲 Envoyer à l'appli</button>
     </div>
@@ -202,18 +203,23 @@
     <div class="setlists-toolbar">
       <button aria-label="Texte plus petit" data-ref="smaller">A−</button>
       <button aria-label="Texte plus grand" data-ref="bigger">A+</button>
-      <button data-ref="exportPdf">Exporter / Imprimer</button>
+      <button data-ref="exportPdf">Exporter</button>
+      <button data-ref="print">Imprimer</button>
       <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
       <span class="setlists-toolbar-choices">
         <button data-ref="keys">Tonalités</button>
         <button data-ref="capos">Capos</button>
       </span>
     </div>
-    <div class="setlists-page notr" data-ref="page">
-      <div class="setlists-page-title" data-ref="name"></div>
-      <div class="setlists-page-event" data-ref="event"></div>
-      <div data-ref="lines"></div>
-    </div>
+    <div data-ref="page"></div>
+  </div>
+</template>
+
+<template id="setlist-page">
+  <div class="setlists-page notr" data-ref="page">
+    <div class="setlists-page-title" data-ref="name"></div>
+    <div class="setlists-page-event" data-ref="event"></div>
+    <div data-ref="lines"></div>
   </div>
 </template>
 

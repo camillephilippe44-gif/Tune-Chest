@@ -103,6 +103,10 @@
 .band-setlist-add {
   margin: 0 0 10px;
 }
+.band-setlist-details > summary,
+.band-setlist-notes {
+  overflow-wrap: anywhere;
+}
 .band-setlist-notes {
   margin: 8px 0 0;
   white-space: pre-wrap;

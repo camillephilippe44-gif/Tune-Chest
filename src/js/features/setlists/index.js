@@ -8,7 +8,8 @@ import { openFullScreen } from "./full-screen.js";
 import { showLiveScreen } from "./live-screen.js";
 import { showSetlistsScreen } from "./screen.js";
 import { mountPreview } from "./preview/preview.js";
-import { exportPdf, sendToApp, shareText } from "./share.js";
+import { EXPORT, openOutputDialog, PRINT } from "./print/output-dialog.js";
+import { sendToApp, shareText } from "./share.js";
 import { resetItems, selectSetlist } from "./state.js";
 import { openReminder } from "./transition/reminder.js";
 
@@ -22,7 +23,8 @@ provide({
     createDurationSummary,
     createItems,
     createPresentationTimes,
-    exportPdf,
+    exportPdf: (setlist) => openOutputDialog(setlist, EXPORT),
+    printSetlist: (setlist) => openOutputDialog(setlist, PRINT),
     openFullScreen,
     mountPreview,
     openReminder,

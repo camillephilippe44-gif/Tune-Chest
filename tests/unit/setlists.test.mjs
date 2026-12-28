@@ -6,8 +6,8 @@ import {
   assignPresenterColors,
   splitPresenters,
 } from "../../src/js/shared/transition/presenters.js";
-import { wrapText } from "../../src/js/features/setlists/pdf-writer.js";
-import { createSetlistPdf } from "../../src/js/features/setlists/pdf.js";
+import { findLargestScale, paginate } from "../../src/js/features/setlists/print/pagination.js";
+import { createImagePdf } from "../../src/js/features/setlists/print/pdf-writer.js";
 
 const move = (from, to) => {
   const items = ["a", "b", "c", "d"];
@@ -38,31 +38,24 @@ test("qui présente : prénoms séparés, une couleur différente pour chacun", 
   assert.equal(sameBand("Rémi"), getColor("Rémi"));
 });
 
-const readPdf = (setlist) => String.fromCharCode(...createSetlistPdf(setlist));
-
-test("le PDF contient les titres, et la table des objets est juste", () => {
-  const pdf = readPdf({
-    name: "Concert (été)",
-    event: "12 mars",
-    lines: [
-      { k: "s", num: 1, title: "L’Air", speaker: "Ana" },
-      { k: "t", title: "Pause" },
-    ],
-  });
+test("le PDF a une image par page, et la table des objets est juste", () => {
+  const image = { data: "\xff\xd8image\xff", width: 200, height: 300 };
+  const pdf = String.fromCharCode(...createImagePdf([image, image]));
   assert.match(pdf, /^%PDF-1\.4\n/);
-  assert.match(pdf, /\(Concert \\\(été\\\)\) Tj/);
-  assert.match(pdf, /\(L'Air\) Tj/);
+  assert.match(pdf, /\/Count 2 /);
+  assert.equal(pdf.split(image.data).length, 3);
   const positions = [...pdf.matchAll(/^(\d{10}) 00000 n $/gm)].map(([, value]) => Number(value));
-  assert.equal(positions.length, 6);
+  assert.equal(positions.length, 8);
   positions.forEach((position, index) => assert.ok(pdf.startsWith(`${index + 1} 0 obj`, position)));
 });
 
-test("une longue setlist prend plusieurs pages", () => {
-  const lines = Array.from({ length: 40 }, (_, i) => ({ k: "s", num: i + 1, title: "Suite" }));
-  assert.match(readPdf({ name: "Longue", lines }), /\/Count 2 /);
-});
-
-test("les lignes sont coupées entre les mots", () => {
-  const font = { size: 10, bold: false };
-  assert.deepEqual(wrapText("un deux trois\nfin", font, 40), ["un deux", "trois", "fin"]);
+test("une setlist se partage entre les pages sans couper un titre", () => {
+  const blocks = [0, 40, 80, 120].map((top) => ({ top, bottom: top + 35 }));
+  assert.deepEqual(paginate(blocks, 200), [{ top: 0, first: 0, last: 3 }]);
+  assert.deepEqual(paginate(blocks, 100), [
+    { top: 0, first: 0, last: 1 },
+    { top: 80, first: 2, last: 3 },
+  ]);
+  const scale = findLargestScale((candidate) => candidate <= 0.8, { min: 0.2, max: 1.4 });
+  assert.ok(scale <= 0.8 && scale > 0.78);
 });

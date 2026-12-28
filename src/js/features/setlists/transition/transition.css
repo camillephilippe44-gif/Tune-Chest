@@ -5,8 +5,9 @@
   margin: 3px 0;
 }
 .setlists-transition > .setlists-transition-open {
-  flex: none;
+  flex: 0 1 auto;
   width: auto;
+  min-width: 0;
   min-height: 32px;
   margin: 0;
   padding: 3px 14px;

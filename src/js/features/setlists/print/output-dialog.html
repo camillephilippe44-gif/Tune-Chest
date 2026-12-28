@@ -1,0 +1,35 @@
+<!-- Aperçu d'une setlist avant de l'exporter ou de l'imprimer -->
+<template id="setlist-output">
+  <div class="overlay sheet-backdrop print-dialog setlist-output" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b class="print-title" data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="print-columns">
+        <div>
+          <div class="print-label">Tout faire tenir sur</div>
+          <div class="seg">
+            <button type="button" data-option="pages" data-value="1">1 page</button>
+            <button type="button" data-option="pages" data-value="2">2 pages</button>
+          </div>
+          <div class="row print-size">
+            <button type="button" aria-label="Plus petit" title="Plus petit" data-ref="smaller">
+              −
+            </button>
+            <span data-ref="size"></span>
+            <button type="button" aria-label="Plus grand" title="Plus grand" data-ref="larger">
+              ＋
+            </button>
+          </div>
+          <div class="seg">
+            <button type="button" data-ref="keys">Tonalités</button>
+            <button type="button" data-ref="capos">Capos</button>
+          </div>
+          <button class="p print-button" type="button" data-ref="confirm"></button>
+        </div>
+        <div class="setlist-output-pages" data-ref="preview"></div>
+      </div>
+    </div>
+  </div>
+</template>

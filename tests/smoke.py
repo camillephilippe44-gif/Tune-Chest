@@ -183,12 +183,15 @@ def main():
             page.click("#v [data-ref=add]"); page.click(".band-picker [data-ref=add]"); page.click(".band-picker [data-ref=done]"); page.wait_for_timeout(300)
             page.click("#v [data-ref=validate]"); page.wait_for_timeout(300)
             page.click("#v [data-ref=propose]"); page.wait_for_timeout(300)
-            page.click("#v [data-ref=note]"); page.wait_for_timeout(300)
+            page.click("#v [data-ref=add]"); page.click(".band-picker [data-ref=note]"); page.wait_for_timeout(300)
             page.click("#v [data-ref=send]"); page.wait_for_timeout(300)
             avant = page.evaluate("()=>ReelMate.getCatalogue().bands.find(b=>b.name==='Groupe setlist').sls[0].items.map(x=>x.k).join('')")
             page.click(".band-proposal-card [data-ref=open]"); page.wait_for_timeout(300)
             page.click("#v [data-ref=adopt]"); page.wait_for_timeout(300)
             page.evaluate("()=>document.querySelector('#v [data-ref=fullScreen]').click()"); page.wait_for_timeout(300)
+            page.click(".setlists-full-screen [data-ref=exportPdf]"); page.wait_for_timeout(300)
+            if page.locator(".setlist-output-page canvas").count() != 1: raise RuntimeError("aperçu du PDF absent")
+            page.click(".setlist-output [data-ref=close]")
             r = page.evaluate("()=>{const a=ReelMate.app,c=ReelMate.getCatalogue(),b=c.bands.find(x=>x.name==='Groupe setlist'),s=b.sls[0];const ok=JSON.stringify([s.items.map(x=>x.k).join(''),s.hist.length,!!s.ok,!!document.querySelector('.setlists-full-screen')]);document.querySelector('.setlists-full-screen')?.remove();c.bands.splice(c.bands.indexOf(b),1);a.updateBandView({c:0,l:null});a.roles.setRole(a.getMyId(),undefined);ReelMate.saveCatalogue();a.activeTab='cat';a.showCurrentScreen();return ok}")
             r = avant + " " + r
         except Exception as e: r = "ERR " + str(e).splitlines()[0]

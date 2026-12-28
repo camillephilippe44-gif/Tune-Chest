@@ -52,6 +52,7 @@
 }
 
 .setlists-page {
+  overflow-wrap: anywhere;
   max-width: 900px;
   margin: 0 auto;
   font-size: var(--text-size);

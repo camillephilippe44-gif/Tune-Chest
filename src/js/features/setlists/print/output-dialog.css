@@ -1,0 +1,53 @@
+/* Aperçu d'une setlist, et page préparée hors de l'écran */
+.setlist-output.print-dialog {
+  /* Au-dessus du plein écran, d'où on l'ouvre */
+  z-index: 96;
+}
+.setlist-output-pages {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.setlist-output-page {
+  box-sizing: border-box;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  /* Marges de la feuille : 12 mm sur 210 */
+  padding: 5.71%;
+  border: 1px solid var(--bd);
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgb(0 0 0 / 18%);
+}
+.setlist-output-page > canvas,
+.setlist-printed-page {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.setlist-printed-page {
+  break-inside: avoid;
+}
+.setlist-printed-page:not(:last-child) {
+  break-after: page;
+}
+
+/* Toujours les couleurs du mode clair, sur du blanc */
+.setlist-paper {
+  position: fixed;
+  top: 0;
+  left: -20000px;
+  width: var(--paper-width);
+  background: #fff;
+  color: var(--fg);
+  --bg: #fff;
+  --fg: #2a2118;
+  --mut: #7a6a5a;
+  --play: #1e6fd9;
+}
+.setlist-paper > .setlists-page {
+  max-width: none;
+}
+.setlist-paper .transition-presenter {
+  --presenter-text: var(--presenter);
+}

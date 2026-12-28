@@ -10,6 +10,7 @@ import {
   mountSetlistPreview,
   openSetlistReminder,
   openSetlistFullScreen,
+  printSetlist,
   resetSetlistItems,
   sendSetlistToApp,
   shareSetlistText,
@@ -185,7 +186,8 @@ function openOptions(band, setlist, refresh) {
     },
     { label: "⧉ Dupliquer", detail: "Pour préparer un autre concert", action: duplicate },
     ...(isValidated(setlist) ? [prepareAgain] : []),
-    { label: "📄 Exporter / Imprimer (PDF)", action: () => exportSetlistPdf(setlist) },
+    { label: "📄 Exporter en PDF", action: () => exportSetlistPdf(setlist) },
+    { label: "🖨 Imprimer", action: () => printSetlist(setlist) },
     { label: "📤 Partager le texte", action: () => shareSetlistText(setlist) },
     { label: "📲 Envoyer à un autre musicien", action: () => sendSetlistToApp(setlist) },
     {

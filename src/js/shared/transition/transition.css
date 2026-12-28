@@ -1,5 +1,8 @@
 /* Entre deux titres d'une setlist : enchaînement et présentation */
+/* Un lien ou un mot très long se coupe, au lieu d'élargir tout l'écran. */
 .transition {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 8px;

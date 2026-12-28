@@ -141,6 +141,7 @@
 @import "../js/features/setlists/duration/duration.css";
 @import "../js/features/setlists/transition/transition.css";
 @import "../js/features/setlists/full-screen.css";
+@import "../js/features/setlists/print/output-dialog.css";
 @import "../js/features/settings/account.css";
 @import "../js/features/settings/public-catalogue.css";
 @import "../js/features/settings/profiles.css";

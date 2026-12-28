@@ -23,6 +23,7 @@
 
 /* Titre : la suite d'un titre sur une autre ligne est décalée */
 .title-card-text {
+  overflow-wrap: anywhere;
   position: relative;
   display: flex;
   flex: 1 1 0;

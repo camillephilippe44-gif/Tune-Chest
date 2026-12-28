@@ -1,18 +1,9 @@
-/** Sorties d'une setlist : texte, envoi dans l'appli, PDF. */
+/** Sorties d'une setlist : texte, envoi dans l'appli, fichier PDF. */
 import { askText, findTune, notify } from "../../bridges/common.js";
-import {
-  describeEvent,
-  describeItems,
-  getItemSet,
-  getSetUid,
-  packSetlist,
-  toPlainText,
-} from "../../bridges/setlists.js";
+import { getItemSet, getSetUid, packSetlist, toPlainText } from "../../bridges/setlists.js";
 import { openShareWindow } from "../../bridges/sharing.js";
+import { download } from "../../shared/save-file.js";
 import { SET, TUNE } from "./items.js";
-import { createSetlistPdf } from "./pdf.js";
-
-const DOWNLOAD_DELAY_MS = 4000;
 
 export async function shareText(setlist) {
   const text = toPlainText(setlist);
@@ -51,27 +42,11 @@ export function sendToApp(setlist) {
   openShareWindow({ tunes, sets, label: setlist.name, setlist: packSetlist(setlist) });
 }
 
-export async function exportPdf(setlist) {
-  const safeName = setlist.name.replace(/[^\p{L}\p{N} ._-]/gu, "").trim() || "Setlist";
-  const bytes = createSetlistPdf({
-    name: setlist.name,
-    event: describeEvent(setlist),
-    lines: describeItems(setlist),
-  });
+/** Partage un fichier PDF, ou le télécharge si l'appareil ne sait pas le partager. */
+export async function sharePdf(name, bytes) {
+  const safeName = name.replace(/[^\p{L}\p{N} ._-]/gu, "").trim() || "Setlist";
   const file = new File([bytes], `${safeName}.pdf`, { type: "application/pdf" });
   if (await tryToShare({ files: [file] })) return;
   download(file);
   notify(`PDF créé : ${file.name}`);
-}
-
-function download(file) {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(file);
-  link.download = file.name;
-  document.body.append(link);
-  link.click();
-  setTimeout(() => {
-    link.remove();
-    URL.revokeObjectURL(link.href);
-  }, DOWNLOAD_DELAY_MS);
 }
