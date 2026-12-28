@@ -1,5 +1,5 @@
 /** Suite en cours d'écriture. Elle survit au changement d'onglet. */
-import { displayTitle, findTune, getSets, openTab, saveData } from "../../bridges/common.js";
+import { displayTitle, findTune, getSets, openTab, saveData, toast } from "../../bridges/common.js";
 import { stopPlayback } from "../../bridges/common.js";
 import { isWideLayout } from "../../bridges/catalog.js";
 import { hasAutomaticName } from "./automatic-name.js";
@@ -23,8 +23,7 @@ const createDraft = () => ({
   isPrivate: false,
   /** Suite modifiée, ou `null` pour une nouvelle suite. */
   editedSet: null,
-  /** `isAutomatic` : rythme choisi d'après le premier morceau, sans que rien soit cherché. */
-  search: { text: "", rhythm: "", key: "", region: "", isAutomatic: false },
+  search: { text: "", rhythm: "", key: "", region: "" },
 });
 
 let draft = createDraft();
@@ -75,11 +74,8 @@ export function editSet(index) {
 
 export function addTune(id) {
   draft.ids.push(id);
-  const { search } = draft;
-  const rhythm = findTune(id)?.rhythm;
-  if (draft.ids.length === 1 && !search.rhythm && rhythm && rhythm !== "?") search.rhythm = rhythm;
-  search.isAutomatic = true;
-  search.text = "";
+  draft.search.text = "";
+  toast("＋ Ajouté à la suite", displayTitle(findTune(id)?.title || ""));
 }
 
 export const hasTune = (id) => draft.ids.some((other) => String(other) === String(id));

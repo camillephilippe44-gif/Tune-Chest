@@ -172,6 +172,17 @@ h1 small {
   }
 }
 
+/* Version de test : le bouton « Actualiser » prend la place du logo sur un petit téléphone */
+@media (max-width: 385px) {
+  .hdr:has(#quick-refresh:not([hidden])) .app-name > img {
+    display: none;
+  }
+
+  .hdr:has(#quick-refresh:not([hidden])) .hbt {
+    width: 30px;
+  }
+}
+
 /* Très petit téléphone : le nom de l'appli sans son logo, pour ne pas toucher les icônes */
 @media (max-width: 355px) {
   .app-name {

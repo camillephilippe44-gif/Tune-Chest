@@ -1,5 +1,5 @@
 /** Recherche dans la base de The Session, pour ajouter à une suite un morceau qu'on n'a pas encore. */
-import { getTunes, normalizeTitle, toast } from "../../bridges/common.js";
+import { getTunes, normalizeTitle } from "../../bridges/common.js";
 import {
   addDatabaseTune,
   drawClickableScore,
@@ -7,7 +7,7 @@ import {
   searchDatabase,
 } from "../../bridges/sets.js";
 import { takeOpening } from "./abc-text.js";
-import { getDraft, hasTune } from "./draft.js";
+import { addTune, getDraft, hasTune } from "./draft.js";
 import { createFoundTune, createResultsTitle } from "./found-tune.js";
 import { createMessage } from "./templates.js";
 
@@ -114,6 +114,5 @@ function createResult({ record, state }, { onAdd, redraw }) {
 
 function addToDraft(record) {
   const tune = addDatabaseTune(record);
-  if (tune && !hasTune(tune.id)) getDraft().ids.push(tune.id);
-  toast("＋ Ajouté à la suite", tune?.title || "");
+  if (tune && !hasTune(tune.id)) addTune(tune.id);
 }

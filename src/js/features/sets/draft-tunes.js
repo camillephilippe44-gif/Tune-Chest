@@ -1,12 +1,13 @@
 /** Morceaux déjà choisis dans l'éditeur, à déplacer ou à retirer. */
 import { countBars, getCategoryLabel, guessCategory } from "./category.js";
 import { getDraft, listTitles, moveTune, removeTune } from "./draft.js";
-import { render } from "./templates.js";
+import { createMessage, render } from "./templates.js";
 
 export function fillDraftTunes(container, onChange) {
   const { ids } = getDraft();
   if (!ids.length) {
-    container.replaceChildren();
+    const hint = "Ajoute tes morceaux dans l’ordre où tu les joues, avec ＋ Ajouter.";
+    container.replaceChildren(createMessage(hint));
     return;
   }
   const { title } = render("draft-title").refs;

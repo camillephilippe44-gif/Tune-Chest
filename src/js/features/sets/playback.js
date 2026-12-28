@@ -49,6 +49,9 @@ export function openSetTraining(set, tunes = listTunes(set.ids)) {
     tune: set.accOff ? { ...tune, accOff: true } : tune,
     abc: prepareAbc(set, tune, tune.abc),
     lastAbc: prepareAbc(set, tune, applyEnding(set, tune)),
+    // Ce qui s'affiche : la suite joue toujours la version préférée, avec sa transition à la fin.
+    score: tune.abc,
+    lastScore: applyEnding(set, tune),
     speed: set.sp?.[tune.id] || 100,
     onSpeed: (speed) => setOwnSpeed(set, tune.id, speed),
   }));

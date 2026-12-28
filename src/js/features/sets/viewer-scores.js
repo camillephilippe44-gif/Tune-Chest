@@ -5,7 +5,6 @@ import { drawClickableScore, drawScore, followPlayback } from "../../bridges/set
 import { togglePlayback } from "../../bridges/tune.js";
 import { playTunes } from "../../bridges/common.js";
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
-import { takeOpening } from "./abc-text.js";
 import { toggle } from "./card-state.js";
 import { getPreview, isLastBarKept } from "./ending.js";
 import { findLargestScale } from "./layout.js";
@@ -190,7 +189,8 @@ function hideFullScore(block) {
   block.querySelector(".svfull")?.remove();
 }
 
-function playScores({ tunes, body }, indexes, button) {
+/** Ce qu'on entend est ce qui est écrit : l'aperçu avec la fin, ou la partition entière dépliée. */
+function playScores({ set, tunes, body, fullScores }, indexes, button) {
   const playable = indexes.filter((index) => tunes[index].abc);
   if (!playable.length) {
     notify("Aucune partition à écouter.");
@@ -202,7 +202,7 @@ function playScores({ tunes, body }, indexes, button) {
     playTunes(
       playable.map((index) => {
         const tune = tunes[index];
-        return muteChords(tune, takeOpening(tune.abc));
+        return muteChords(tune, fullScores.has(index) ? tune.abc : getPreview(set, tune).abc);
       }),
       { pause: OPENING_PAUSE },
     );

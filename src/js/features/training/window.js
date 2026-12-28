@@ -37,7 +37,10 @@ export function openTrainingWindow(title, pieces) {
   const drawn = pieces.map((piece, index) => drawPiece(refs.scores, piece, isSet && index + 1));
   const say = (text) => (refs.status.textContent = text);
   const colorPassage = (passage) =>
-    drawn.forEach((piece, index) => showPassage(piece, passage?.piece === index ? passage : null));
+    drawn.forEach((piece, index) => {
+      piece.showEnding(false);
+      showPassage(piece, passage?.piece === index ? passage : null);
+    });
   const passages = createPassageChoice(refs.passages, drawn, {
     say,
     onStart: colorPassage,
@@ -60,6 +63,7 @@ export function openTrainingWindow(title, pieces) {
       clearCursor();
       return;
     }
+    drawn[move.piece].showEnding(Boolean(move.isLast));
     const { visual } = drawn[move.piece];
     if (visual) showCursor(visual, move.time);
     keepInView(refs);

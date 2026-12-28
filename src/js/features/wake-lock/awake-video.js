@@ -28,10 +28,21 @@ export function prepareVideo() {
 
 export const isVideoPlaying = () => Boolean(video && !video.paused);
 
-export function playVideo() {
+export async function playVideo() {
   // Relancer une vidéo déjà en route couperait le son des morceaux.
-  if (video?.paused) video.play().catch(() => {});
+  if (!video?.paused) return;
+  const interrupted = listPlayingAudio();
+  try {
+    await video.play();
+  } catch {
+    // Refusée : l'écran s'éteindra, mais la lecture continue.
+  }
+  for (const audio of interrupted) if (audio.paused && !audio.ended) audio.play().catch(() => {});
 }
+
+/** L'iPhone met en pause ce qui joue quand la vidéo démarre : il faut savoir quoi relancer. */
+export const listPlayingAudio = () =>
+  [...document.querySelectorAll("audio")].filter((audio) => !audio.paused);
 
 export function stopVideo() {
   video?.pause();

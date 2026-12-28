@@ -6,9 +6,10 @@
  * lecteur montre sa forme d'onde, où l'on peut déjà choisir sa place ou une section.
  */
 import { notify } from "../../../bridges/common.js";
+import { holdScreen } from "../../../bridges/scores.js";
 import { getPeaks } from "../audio/peaks.js";
 import { formatDuration } from "../format.js";
-import { setCurrentPlayer } from "./current.js";
+import { getCurrentPlayer, setCurrentPlayer } from "./current.js";
 import { getActiveLoop, mountLoopControls, showLoop } from "./loop-controls.js";
 import {
   applySettings,
@@ -26,6 +27,9 @@ import { changeZoom, getView } from "./waveform/view.js";
 
 const SKIP_SECONDS = 5;
 const RESTART_INTERVAL_MS = 5000;
+/** Le temps de savoir si le son est vraiment parti, ou vraiment fini. */
+const SCREEN_CHECK_MS = 1500;
+const PLAYBACK = "recording";
 
 let restartedAt = 0;
 
@@ -139,6 +143,9 @@ function skip(player, seconds) {
 
 async function play(player) {
   preparePlaybackSession();
+  // Avant le son : sur un vieil iPhone, garder l'écran allumé couperait un son déjà lancé.
+  holdScreen(PLAYBACK, true);
+  setTimeout(updateScreen, SCREEN_CHECK_MS);
   const { sound } = player;
   const loop = getActiveLoop(player.state.loop, player.duration);
   const isOutside = loop && (sound.currentTime < loop.start || sound.currentTime >= loop.end);
@@ -160,7 +167,14 @@ function restart(player) {
   notify("Son relancé : touche ▶ encore une fois.");
 }
 
+/** L'écran reste allumé tant que le lecteur en cours joue. */
+function updateScreen() {
+  const sound = getCurrentPlayer()?.sound;
+  holdScreen(PLAYBACK, Boolean(sound) && !sound.isPaused);
+}
+
 function showState({ refs, sound }) {
+  setTimeout(updateScreen, SCREEN_CHECK_MS);
   const isPlaying = Boolean(sound) && !sound.isPaused;
   refs.play.textContent = isPlaying ? "⏸\uFE0E" : "▶";
   refs.play.setAttribute("aria-label", isPlaying ? "Pause" : "Lecture");

@@ -14,7 +14,8 @@ import { planTempo } from "./tempo-plan.js";
 
 /**
  * `passage` : `{ piece, start, end }` ou `null` ; `from` : `{ piece, time }`, la note de départ.
- * `onMove({ piece, time })` suit la musique, et reçoit `null` à l'arrêt ; `say` écrit où l'on en est.
+ * `onMove({ piece, time, isLast })` suit la musique, et reçoit `null` à l'arrêt ; `isLast` : la fin
+ * prévue dans la suite est jouée. `say` écrit où l'on en est.
  */
 export function startTraining(pieces, { passage, from, onMove, say }) {
   if (passage) playPassage(pieces, passage, { onMove, say });
@@ -53,7 +54,7 @@ function playAll(pieces, { from, onMove, say }) {
       }
       const { piece, time } = turns[move.index];
       if (!training.isFaster) say(describeTurn(pieces, piece, time, times));
-      onMove({ piece, time: move.time });
+      onMove({ piece, time: move.time, isLast: time === times - 1 });
     },
   });
 }

@@ -99,7 +99,6 @@ function fillSearch(refs) {
   for (const name of ["rhythm", "key", "region"]) {
     refs[name].addEventListener("change", () => {
       search[name] = refs[name].value;
-      search.isAutomatic = false;
       drawResults();
     });
   }

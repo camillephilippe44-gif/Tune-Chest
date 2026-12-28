@@ -2,8 +2,6 @@
 <template id="editor">
   <div class="card set-editor" data-ref="editor">
     <b data-ref="title"></b>
-    <div class="mut">Répertoire (où tu la joues)</div>
-    <div class="row sets-contexts" data-ref="contexts"></div>
     <div data-ref="tunes"></div>
     <div class="row">
       <input
@@ -34,6 +32,8 @@
     <div class="row">
       <input placeholder="Nom (facultatif : sinon titres séparés par /)" data-ref="name" />
     </div>
+    <div class="mut">Répertoire (où tu la joues)</div>
+    <div class="row sets-contexts" data-ref="contexts"></div>
     <div class="row set-editor-details">
       <label class="mut">
         N° de la suite
@@ -80,6 +80,10 @@
     <span class="cnt" data-ref="count"></span>
     <span class="mut results-hint" data-ref="hint"></span>
   </div>
+</template>
+
+<template id="more-tunes">
+  <button class="more-tunes" data-ref="more">Afficher plus de morceaux</button>
 </template>
 
 <template id="found-tune">

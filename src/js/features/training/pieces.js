@@ -1,7 +1,8 @@
 /**
  * Morceaux affichés dans « S'entraîner » : un seul, ou ceux d'une suite. Un morceau :
  * `{ tune, abc, lastAbc, speed, onSpeed }`. `abc` : ce qui est joué ; `lastAbc` : la dernière fois,
- * avec la fin prévue dans la suite ; `speed` : vitesse voulue pour lui seul, en pour cent.
+ * avec la fin prévue dans la suite ; `score` et `lastScore` : ces deux partitions telles qu'on les
+ * affiche, absentes pour un morceau seul ; `speed` : vitesse voulue pour lui seul, en pour cent.
  */
 import {
   addButtonNumbers,
@@ -27,17 +28,35 @@ const PADDING = 4;
 const IN_PASSAGE = "is-in-passage";
 const OUTSIDE = "is-outside-passage";
 
-/** Dessine un morceau. Rend `{ block, paper, visual, moments, length, parts }`. */
-export function drawPiece(container, { tune }, position) {
+/**
+ * Dessine un morceau. Rend `{ block, paper, visual, moments, length, parts, showEnding }` ;
+ * `showEnding` reçoit `true` pour la fin prévue dans la suite, `false` pour celle du morceau.
+ */
+export function drawPiece(container, { tune, score, lastScore }, position) {
   const { block, title, key, paper } = render("training-piece").refs;
   title.textContent = (position ? `${position}. ` : "") + displayTitle(tune.title);
   key.textContent = getKeyLabel(tune);
   container.append(block);
   const drawn = { block, paper, visual: null, moments: [], length: 0, parts: [] };
+  const draw = (abc) => {
+    const shown = abc === undefined ? tune : { ...tune, abc, alts: undefined };
+    Object.assign(drawn, drawPaper(container, paper, shown));
+  };
+  let isEndingShown = false;
+  drawn.showEnding = (isShown) => {
+    if (score === lastScore || isShown === isEndingShown) return;
+    isEndingShown = isShown;
+    draw(isShown ? lastScore : score);
+  };
+  draw(score);
+  return drawn;
+}
+
+function drawPaper(container, paper, tune) {
   try {
     const barsPerLine = container.clientWidth < NARROW ? NARROW_BARS_PER_LINE : BARS_PER_LINE;
-    const score = addButtonNumbers(getDisplayedAbc(tune)).replace(HEADINGS, "");
-    const abc = arrangeBars(score, barsPerLine);
+    const music = addButtonNumbers(getDisplayedAbc(tune)).replace(HEADINGS, "");
+    const abc = arrangeBars(music, barsPerLine);
     const visual = renderPlayableScore(paper, abc, {
       ...getTablatureOptions(),
       staffwidth: getStaffWidth(container.clientWidth),
@@ -51,12 +70,12 @@ export function drawPiece(container, { tune }, position) {
     const moments = listMoments(visual.noteTimings, wholeDuration);
     const length = visual.noteTimings[visual.noteTimings.length - 1].milliseconds / wholeDuration;
     const parts = listPartPassages(listMeasuredParts(abc), moments, length);
-    Object.assign(drawn, { visual, moments, length, parts });
+    return { visual, moments, length, parts };
   } catch (error) {
     console.warn("Partition illisible", error);
     paper.textContent = "Impossible d’afficher la partition.";
+    return { visual: null, moments: [], length: 0, parts: [] };
   }
-  return drawn;
 }
 
 const getStaffWidth = (width) =>

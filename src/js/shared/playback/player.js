@@ -37,6 +37,12 @@ let starts = [];
 let percent = 100;
 
 export const isPlaying = () => Boolean(current);
+
+let notifyChange = () => {};
+/** `listener` reçoit `true` juste avant le premier son, puis `false` à l'arrêt. */
+export function onPlaybackChange(listener) {
+  notifyChange = listener;
+}
 /** `follow(moment)` reçoit le temps écoulé, en rondes ; un nombre négatif à l'arrêt. */
 export function followPlayback(follow) {
   follower = follow;
@@ -69,6 +75,7 @@ export function play({
   stopPlayback();
   percent = speed;
   markPlayingButton();
+  notifyChange(true);
   unlockSound();
   try {
     const hasOwnChords = Boolean(chords || chordsByScore);
@@ -92,6 +99,7 @@ export function play({
     });
   } catch (error) {
     console.error(error);
+    stopPlayback();
     showNotice("Lecture audio indisponible sur cet appareil.");
   }
 }
@@ -214,6 +222,7 @@ export function stopPlayback() {
   } catch (error) {
     console.warn("Suivi de la lecture", error);
   }
+  notifyChange(false);
   pauseSilentAudio();
   resetButtons();
   clearCursor();

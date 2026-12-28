@@ -1,45 +1,55 @@
 /** Recherche dans Mes morceaux, pour l'éditeur de suites. */
-import { getSets, getTunes, saveData, toast } from "../../bridges/common.js";
+import { findTune, getSets, getTunes, saveData, toast } from "../../bridges/common.js";
 import { drawClickableScore } from "../../bridges/sets.js";
 import { hasStyle, makeFavoriteVersion, matchesQuery } from "../../bridges/tune.js";
 import { addTune, findEditedIndex, getDraft, hasTune } from "./draft.js";
 import { createFoundTune, createResultsTitle } from "./found-tune.js";
 import { muteChords } from "./playback.js";
-import { createMessage } from "./templates.js";
+import { createMessage, render } from "./templates.js";
 
-const MAX_RESULTS = 12;
+/** Morceaux montrés d'abord, puis à chaque « Afficher plus ». */
+const PAGE_SIZE = 6;
 /** Version et aperçu choisis pour chaque morceau trouvé. */
 const states = new Map();
 
-/** `onAdd` : appelé après un ajout, pour redessiner la suite et les résultats. */
-export function drawOwnResults(container, onAdd) {
-  const { text, rhythm, key, region, isAutomatic } = getDraft().search;
-  if (!text.trim() && (isAutomatic || !(rhythm || key || region))) {
-    container.replaceChildren();
-    return;
-  }
+/**
+ * Mes morceaux restent toujours affichés, même sans rien chercher : on les ajoute à la suite les uns
+ * des autres. `onAdd` : appelé après un ajout, pour redessiner la suite et les résultats.
+ */
+export function drawOwnResults(container, onAdd, count = PAGE_SIZE) {
   const found = findTunes();
-  const shown = found.slice(0, MAX_RESULTS).map((tune) =>
+  const shown = found.slice(0, count).map((tune) =>
     createResult(tune, {
       onAdd,
-      onChange: () => drawOwnResults(container, onAdd),
+      onChange: () => drawOwnResults(container, onAdd, count),
     }),
   );
   container.replaceChildren(...shown.map(({ card }) => card));
   if (found.length) {
     container.prepend(createResultsTitle({ label: "🎵 Dans mes morceaux", count: found.length }));
-  } else {
-    container.append(createMessage("Aucun morceau dans tes morceaux."));
-  }
-  const hiddenCount = found.length - MAX_RESULTS;
-  if (hiddenCount > 0) {
-    container.append(createMessage(`… ${hiddenCount} autres : précise la recherche.`));
+  } else container.append(createMessage(describeNothing()));
+  if (found.length > count) {
+    const { more } = render("more-tunes").refs;
+    more.addEventListener("click", () => drawOwnResults(container, onAdd, count + 2 * PAGE_SIZE));
+    container.append(more);
   }
   for (const { drawScore } of shown) drawScore();
 }
 
-function findTunes() {
+function describeNothing() {
   const { text, rhythm, key, region } = getDraft().search;
+  if (text.trim() || rhythm || key || region) return "Aucun morceau dans tes morceaux.";
+  return getDraft().ids.length
+    ? "Tous tes morceaux sont déjà dans la suite."
+    : "Pas encore de morceau : cherche un titre pour en trouver dans The Session.";
+}
+
+/** D'abord ceux du même rythme que le premier morceau de la suite. */
+function findTunes() {
+  const { ids, search } = getDraft();
+  const { text, rhythm, key, region } = search;
+  const firstRhythm = findTune(ids[0])?.rhythm;
+  const isSameRhythm = (tune) => Number(tune.rhythm === firstRhythm);
   return getTunes()
     .filter(
       (tune) =>
@@ -51,7 +61,12 @@ function findTunes() {
         (!text.trim() || matchesQuery(tune.title, text)) &&
         !hasTune(tune.id),
     )
-    .sort((a, b) => (b.stars || 0) - (a.stars || 0) || a.title.localeCompare(b.title));
+    .sort(
+      (a, b) =>
+        isSameRhythm(b) - isSameRhythm(a) ||
+        (b.stars || 0) - (a.stars || 0) ||
+        a.title.localeCompare(b.title),
+    );
 }
 
 const listVersions = ({ abc, key, vlbl, alts = [] }) => [

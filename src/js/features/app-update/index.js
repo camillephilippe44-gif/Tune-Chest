@@ -29,5 +29,11 @@ async function showVersion() {
 
 document.getElementById("gear").addEventListener("click", showVersion);
 document.getElementById("refapp").addEventListener("click", refreshApp);
+
+/** À côté du profil, dans la version de test seulement : elle change souvent. */
+const quickRefresh = document.getElementById("quick-refresh");
+quickRefresh.hidden = !isTestVersion();
+quickRefresh.addEventListener("click", refreshApp);
+
 watchNewVersions();
 registerServiceWorker();
