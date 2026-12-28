@@ -1,7 +1,10 @@
-/** Chemin du son : instrument → timbre → réverbération → haut-parleur, avec un volume général. */
+/** Chemin du son : instrument → timbre → réverbération → volume général → limiteur → haut-parleur. */
 import { getInstrument } from "./settings.js";
 
-const REVERB_SECONDS = 2.2;
+/** Avance du son, en secondes : une tablette lente a le temps de le calculer sans grésiller. */
+const LATENCY_SECONDS = 0.1;
+/** Écho court et sur une seule voie : c'est ce que l'appareil a le plus de mal à calculer. */
+const REVERB_SECONDS = 1.4;
 const REVERB_LEVEL = 0.14;
 const DIRECT_LEVEL = 0.9;
 const DEFAULT_FORMANT = [1000, 1, 0];
@@ -11,7 +14,9 @@ const FADE_OUT_SECONDS = 0.07;
 const CLOSE_DELAY_MS = 110;
 
 export function createSoundGraph() {
-  const context = new (window.AudioContext || window.webkitAudioContext)();
+  const context = new (window.AudioContext || window.webkitAudioContext)({
+    latencyHint: LATENCY_SECONDS,
+  });
   resumeQuietly(context);
   const instrument = getInstrument();
   const output = createGain(context, 1);
@@ -25,7 +30,7 @@ export function createSoundGraph() {
   input.connect(createFormant(context, instrument.formant)).connect(lowpass);
   lowpass.connect(direct);
   lowpass.connect(reverb).connect(wet);
-  output.connect(context.destination);
+  output.connect(createLimiter(context)).connect(context.destination);
   direct.connect(output);
   wet.connect(output);
   const wave = createWave(context, instrument.harmonics);
@@ -54,10 +59,8 @@ function createFormant(context, [frequency, width, gain] = DEFAULT_FORMANT) {
 /** Écho d'une pièce, fabriqué avec un bruit qui s'éteint. */
 function createReverb(context) {
   const length = Math.floor(context.sampleRate * REVERB_SECONDS);
-  const buffer = context.createBuffer(2, length, context.sampleRate);
-  for (let channel = 0; channel < 2; channel++) {
-    fillWithFadingNoise(buffer.getChannelData(channel), 2.5);
-  }
+  const buffer = context.createBuffer(1, length, context.sampleRate);
+  fillWithFadingNoise(buffer.getChannelData(0), 2.5);
   const reverb = context.createConvolver();
   reverb.buffer = buffer;
   return reverb;
@@ -67,6 +70,17 @@ export function fillWithFadingNoise(samples, speed) {
   for (let index = 0; index < samples.length; index++) {
     samples[index] = (Math.random() * 2 - 1) * (1 - index / samples.length) ** speed;
   }
+}
+
+/** Retient les sons trop forts : plusieurs notes ensemble ne saturent plus. */
+function createLimiter(context) {
+  const limiter = context.createDynamicsCompressor();
+  limiter.threshold.value = -6;
+  limiter.knee.value = 3;
+  limiter.ratio.value = 20;
+  limiter.attack.value = 0.002;
+  limiter.release.value = 0.1;
+  return limiter;
 }
 
 function createVibrato(context, depth) {

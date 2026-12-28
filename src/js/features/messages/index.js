@@ -1,6 +1,6 @@
 /** Messages : conversations, messages d'un musicien, partages reçus, musiciens bloqués. */
 import { provide } from "../../bridges/registry.js";
-import { openTab, scrollToTop } from "../../bridges/common.js";
+import { getActiveTab, openTab, rememberPlace, scrollToTop } from "../../bridges/common.js";
 import { getConversation, setConversation } from "../../bridges/messages.js";
 import { drawBlockedMusicians } from "./blocked.js";
 import { showConversations } from "./conversations.js";
@@ -9,14 +9,17 @@ import { openSendDialog } from "./send/send-dialog.js";
 import { sendMessage } from "./store.js";
 import { showThread } from "./thread.js";
 
+const TAB = "inb";
+
 function showMessages() {
   return getConversation() ? showThread(showMessages) : showConversations(openConversation);
 }
 
 /** `topic` : morceau dont on veut parler. */
 function openConversation(userId, pseudo, topic = "") {
+  if (getActiveTab() !== TAB) rememberPlace();
   setConversation({ id: userId, p: pseudo, topic });
-  openTab("inb");
+  openTab(TAB);
   scrollToTop();
 }
 
@@ -40,6 +43,6 @@ provide({
 });
 
 startInbox(() => {
-  openTab("inb");
+  openTab(TAB);
   scrollToTop();
 });

@@ -6,8 +6,9 @@ import {
   getConversation,
   importReceivedCatalogue,
 } from "../../bridges/messages.js";
-import { countUnreadFrom, mergeThread } from "./grouping.js";
+import { countUnreadFrom, createThreadKey, mergeThread } from "./grouping.js";
 import { checkInbox, removeFromCount } from "./inbox.js";
+import { fillReaction } from "./reactions.js";
 import {
   deleteShare,
   fetchMessagesWith,
@@ -38,7 +39,7 @@ export async function refreshThread(thread) {
   const all = mergeThread(messages, shares);
   const { topic = "" } = getConversation() || {};
   const items = keepTopic(all, topic);
-  const key = [topic, ...items.map(({ id, edited_at: date }) => id + (date || ""))].join();
+  const key = createThreadKey(topic, items);
   if (!thread.isConnected || thread.dataset.shown === key) return;
   thread.dataset.shown = key;
   drawItems(thread, items, topic);
@@ -56,7 +57,8 @@ function drawItems(thread, items, topic) {
     showNote(thread, note);
     return;
   }
-  thread.replaceChildren(...items.map((item) => createItem(item)));
+  const onChange = () => refreshThread(thread);
+  thread.replaceChildren(...items.map((item) => createItem(item, onChange)));
   // Un message corrigé ou supprimé ne fait pas perdre sa place.
   const latestId = last(items).id;
   const isNew = !thread.dataset.ids?.split(",").includes(latestId);
@@ -70,13 +72,16 @@ function showNote(thread, text) {
   thread.replaceChildren(content);
 }
 
-function createItem(item) {
+function createItem(item, onChange) {
   const isMine = item.from_user === getMyId();
   const { content, refs } = render(item.isShare ? "share" : "message");
   refs.bubble.classList.toggle("is-mine", isMine);
   refs.date.textContent = formatDate(item.created_at);
   if (item.isShare) fillShare(refs, item, isMine);
-  else fillMessage(refs, item, isMine);
+  else {
+    fillMessage(refs, item, isMine);
+    fillReaction(refs, item, { isMine, onChange });
+  }
   fillTopic(refs.topic, getTopic(item));
   return content;
 }

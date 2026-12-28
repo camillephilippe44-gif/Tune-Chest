@@ -185,7 +185,9 @@ function scheduleEvents(playback, now) {
   while (playback.next < events.length && events[playback.next].time < limit) {
     const event = events[playback.next++];
     const speed = timeline.getSpeedAt(event.time);
-    playEvent(playback, event, clock + timeline.measure(position, event.time), speed);
+    // Page ralentie : une note en retard part tout de suite, sans claquement.
+    const time = Math.max(now, clock + timeline.measure(position, event.time));
+    playEvent(playback, event, time, speed);
   }
   if (playback.next >= events.length && position >= length) finish(playback);
 }

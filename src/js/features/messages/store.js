@@ -63,6 +63,10 @@ export async function editMessage(id, body) {
   }
 }
 
+/** `smiley` : `null` pour retirer sa réaction. */
+export const setReaction = (id, smiley) =>
+  write(`${MESSAGES}?id=eq.${id}&to_user=eq.${getMyId()}`, "PATCH", { reaction: smiley });
+
 export function markAsRead(userId) {
   const received = `to_user=eq.${getMyId()}&from_user=eq.${userId}&read_at=is.null`;
   return write(`${MESSAGES}?${received}`, "PATCH", { read_at: new Date().toISOString() });

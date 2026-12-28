@@ -1,5 +1,5 @@
 /** Bandeau « Séance du jour », en haut de l'onglet « À apprendre ». */
-import { getScreenRoot, openTab } from "../../bridges/common.js";
+import { getScreenRoot, openTab, rememberPlace } from "../../bridges/common.js";
 import { getTodayProgress } from "./session.js";
 import { render } from "./templates.js";
 
@@ -10,6 +10,9 @@ export function showReviewBanner() {
   refs.status.textContent = dueCount
     ? `${dueCount} morceau${dueCount > 1 ? "x" : ""} à réviser`
     : "✔ terminée";
-  refs.banner.addEventListener("click", () => openTab("rev"));
+  refs.banner.addEventListener("click", () => {
+    rememberPlace();
+    openTab("rev");
+  });
   getScreenRoot().prepend(content);
 }

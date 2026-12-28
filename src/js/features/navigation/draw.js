@@ -2,6 +2,7 @@
 import { showBandTogether } from "../../bridges/band.js";
 import { isTester } from "../../bridges/roles.js";
 import { canUseSpace } from "./access.js";
+import { drawBack } from "./back.js";
 import { drawBottomBar } from "./bottom-bar.js";
 import { readCounts } from "./counts.js";
 import { drawHeader } from "./header.js";
@@ -21,6 +22,7 @@ export function drawNavigation() {
   drawMenu(counts);
   drawBottomBar(counts, isMenuOpen());
   drawHeader(counts);
+  drawBack();
 }
 
 /** Onglet à montrer à la place d'un onglet ancien, ou auquel la personne n'a pas accès. */

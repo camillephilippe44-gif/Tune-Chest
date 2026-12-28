@@ -1,14 +1,12 @@
 /** « Souvent enchaîné avec » : d'après les pistes des disques de The Session. */
 import { setTextOrRemove } from "../../shared/dom.js";
-import { goToTab } from "../../bridges/common.js";
-import { openTuneInCatalog } from "../../bridges/catalog.js";
+import { openTuneInCatalog, searchToAdd } from "../../bridges/catalog.js";
 import { displayTitle, getTunes, normalizeTitle, stopPlayback } from "../../bridges/common.js";
 import { readSettingText, writeSettingText } from "../../shared/storage.js";
 import { findTuneDiscs, loadAlbums } from "./discs/albums.js";
 import { createMessage, plural } from "./messages.js";
 import { countNeighbours } from "./neighbour-counts.js";
 import { describePopularity } from "./popularity.js";
-import { setSearchText } from "./search/panel.js";
 import { render } from "./templates.js";
 import { loadSessionId, loadSessionTunes } from "./tunes.js";
 
@@ -89,12 +87,7 @@ function createButton({ tuneId, title, count }) {
   button.addEventListener("click", () => {
     stopPlayback();
     if (owned) openTuneInCatalog(owned);
-    else searchTitle(title);
+    else searchToAdd(title);
   });
   return button;
-}
-
-function searchTitle(title) {
-  setSearchText(title);
-  goToTab("add");
 }

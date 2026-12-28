@@ -54,6 +54,8 @@ export function closeSettingsMenu() {
 export const getActiveTab = () => app.activeTab;
 /** Redessine l'écran affiché. */
 export const refreshCurrentTab = () => app.showCurrentScreen();
+/** Avant de sauter vers un autre écran : un bouton « ‹ Retour » ramènera ici. */
+export const rememberPlace = () => app.navigation.rememberPlace();
 /** Change d'onglet comme le fait la barre du bas. */
 export const goToTab = (name) => app.goToTab(name);
 export function openTab(name) {
@@ -129,15 +131,18 @@ export const getBandSetName = (band, set) => app.getBandSetName(band, set);
 export const openBandSets = (bandIndex) => openBandRepertoire(bandIndex, "s");
 export const openBandTunes = (bandIndex) => openBandRepertoire(bandIndex, "m");
 function openBandRepertoire(bandIndex, view) {
+  rememberPlace();
   Object.assign(app.bandView, { c: bandIndex, r: view });
   app.goToTab("bdr");
 }
 /** Ouvre une setlist d'un groupe. */
 export function openBandSetlist(bandIndex, id) {
+  rememberPlace();
   app.updateBandView({ c: bandIndex, l: id, lp: null });
   app.goToTab("bds");
 }
 export function openBandAgenda(bandIndex) {
+  rememberPlace();
   app.bandView.c = bandIndex;
   app.goToTab("bda");
 }

@@ -31,3 +31,10 @@ export function mergeThread(messages, shares) {
 
 export const countUnreadFrom = (messages, userId) =>
   messages.filter((message) => message.from_user === userId && !message.read_at).length;
+
+/** Change dès qu'il faut redessiner la conversation : message nouveau, corrigé, ou réaction. */
+export const createThreadKey = (topic, items) =>
+  [
+    topic,
+    ...items.map(({ id, edited_at: date, reaction }) => `${id}${date || ""}${reaction || ""}`),
+  ].join();

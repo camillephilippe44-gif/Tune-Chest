@@ -4,6 +4,7 @@ import { forgetDiscSearch } from "../../bridges/sets.js";
 import { listScreens, prepareMusicians, quitSetSelection } from "../../bridges/screens.js";
 import { stopPlayback } from "../../bridges/common.js";
 import { canUseSpace } from "./access.js";
+import { rememberPlace, rememberTab } from "./back.js";
 import { mountBottomBar } from "./bottom-bar.js";
 import { drawNavigation } from "./draw.js";
 import { mountHeader } from "./header.js";
@@ -25,7 +26,14 @@ function goTo(tab) {
   scrollToTop();
 }
 
-function goToSpace(space) {
+/** Onglet touché dans la navigation. */
+function chooseTab(tab) {
+  if (tab !== state.tab) rememberTab();
+  goTo(tab);
+}
+
+function chooseSpace(space) {
+  rememberTab();
   setSpace(space);
   goTo(getLastTab(space));
 }
@@ -39,27 +47,27 @@ function openMenu(isOpen) {
 function useBar(id) {
   if (id === "more") openMenu(!isMenuOpen());
   else if (id === "comm") openCommunity();
-  else goTo(id === "tools" ? listSubTabs("tools", getShownSpace())[0][0] : id);
+  else chooseTab(id === "tools" ? listSubTabs("tools", getShownSpace())[0][0] : id);
 }
 
 /** Les messages et les sessions ont chacun leur accès : la Communauté s'ouvre sur les musiciens. */
-const openCommunity = () => goTo(listSubTabs("comm", getShownSpace())[0][0]);
+const openCommunity = () => chooseTab(listSubTabs("comm", getShownSpace())[0][0]);
 
 mountBottomBar(useBar);
-mountMenu({ onToggle: openMenu, onTab: goTo, onSpace: goToSpace });
+mountMenu({ onToggle: openMenu, onTab: chooseTab, onSpace: chooseSpace });
 mountHeader({
   onAppName: () => openMenu(true),
-  onSessions: () => goTo(SESSIONS_TAB),
-  onCommunity: (hasMessages) => (hasMessages ? goTo("inb") : openCommunity()),
-  onTitleLink: goTo,
+  onSessions: () => chooseTab(SESSIONS_TAB),
+  onCommunity: (hasMessages) => (hasMessages ? chooseTab("inb") : openCommunity()),
+  onTitleLink: chooseTab,
   onSubTab(tab) {
-    if (tab !== state.tab) goTo(tab);
+    if (tab !== state.tab) chooseTab(tab);
   },
 });
 
 provide({
   // Pour tous les écrans (js/bridges/common.js).
-  navigation: { canUseSpace, findTabName, listScreens },
+  navigation: { canUseSpace, findTabName, listScreens, rememberPlace },
   drawNavigation,
   goToTab: goTo,
   showCurrentScreen,

@@ -213,6 +213,37 @@ h1 > span {
   display: none;
 }
 
+/* Reste visible quand la carte ouverte est remontée en haut de l'écran */
+#back {
+  position: sticky;
+  top: calc(var(--st) + 6px);
+  z-index: 4;
+  margin: 8px 0 6px;
+}
+
+#back:empty {
+  display: none;
+}
+
+.back-button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 15px;
+  border-radius: 22px;
+  color: var(--act);
+  font-size: 15px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
+}
+
+.back-button b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .title-link {
   display: inline-flex;
   flex: none;

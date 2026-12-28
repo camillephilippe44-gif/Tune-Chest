@@ -84,6 +84,21 @@ test("même titre et même rythme : une seule fiche, The Session devant", () => 
   );
 });
 
+test("une partition identique n'est pas répétée, quel que soit l'ordre", () => {
+  const same = record("Kesh", { src: "👥 Aoife", abc: "X:1\nK:D\n|:abc|def:|" });
+  const session = record("Kesh", { abc: "X:1\nK:D\n|:abc | def:|" });
+  const withChords = { ...same, abc: 'X:1\nK:D\n%keys: D maj\n|:"D"abc|"G"def:|' };
+  for (const list of [
+    [same, session],
+    [session, same],
+    [withChords, session],
+  ]) {
+    assert.equal(searchRecords(list, "kesh")[0].alts, undefined);
+  }
+  const other = { ...same, abc: "X:1\nK:D\n|:abc|dfe:|" };
+  assert.equal(searchRecords([other, session], "kesh")[0].alts.length, 1);
+});
+
 test("sans titre, il faut un filtre", () => {
   const list = [record("Kesh"), record("Tam Lin", { rhythm: "jig" })];
   assert.deepEqual(searchRecords(list, ""), []);

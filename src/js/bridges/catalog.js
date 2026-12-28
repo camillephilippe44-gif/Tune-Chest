@@ -7,6 +7,7 @@ import {
   goToSessionSpace,
   goToTab,
   openTab,
+  rememberPlace,
   stopPlayback,
 } from "./common.js";
 
@@ -26,12 +27,17 @@ export const isWideLayout = () =>
 
 /** Cherche un titre dans « Ajouter un morceau ». */
 export function searchToAdd(title) {
+  rememberPlace();
   app.databases.setSearchText(title);
   goToTab("add");
 }
 
 /** Montre un morceau du catalogue, sa carte ouverte. */
 export function openTuneInCatalog(tune) {
+  rememberPlace();
+  showTuneInCatalog(tune);
+}
+function showTuneInCatalog(tune) {
   stopPlayback();
   setOpenTuneId(String(tune.id));
   Object.assign(app.catalogFilters, { q: "", dr: tune.draft ? "1" : "" });
@@ -77,6 +83,7 @@ export function findOutsideCatalog(id) {
 
 /** Même chose depuis un autre espace (Groupe, Enseignement). */
 export function openTuneCard(tune) {
+  rememberPlace();
   goToSessionSpace();
-  openTuneInCatalog(tune);
+  showTuneInCatalog(tune);
 }

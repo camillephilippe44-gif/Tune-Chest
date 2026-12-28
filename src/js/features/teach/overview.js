@@ -1,6 +1,6 @@
 /** Onglets Cours et Questions : tous les élèves à la fois. */
 import { formatTimeAgo } from "../../shared/dates.js";
-import { formatLongDay, goToTab, showScreen } from "../../bridges/common.js";
+import { formatLongDay, goToTab, rememberPlace, showScreen } from "../../bridges/common.js";
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { getMyPseudo } from "../../bridges/sharing.js";
 import { getLastMessage, getToday, splitByDate } from "./lessons.js";
@@ -69,6 +69,7 @@ const listOrMessage = (entries, createCard, message) =>
   entries.length ? entries.map(createCard) : [createEmptyMessage(message)];
 
 function showSheet(index) {
+  rememberPlace();
   openSheet(index);
   goToTab("crs");
 }

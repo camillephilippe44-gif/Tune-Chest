@@ -91,3 +91,11 @@ test("seuls un à trois smileys s'affichent en grand", async () => {
   for (const text of ["Ok 👍", "👍👍👍👍", "12", ""])
     assert.equal(hasOnlySmileys(text), false, text);
 });
+
+test("une réaction fait redessiner la conversation", async () => {
+  const { createThreadKey } = await import("../../src/js/features/messages/grouping.js");
+  const received = message("bob", "moi", "17");
+  const before = createThreadKey("", [received]);
+  assert.equal(createThreadKey("", [{ ...received }]), before);
+  assert.notEqual(createThreadKey("", [{ ...received, reaction: "👍" }]), before);
+});

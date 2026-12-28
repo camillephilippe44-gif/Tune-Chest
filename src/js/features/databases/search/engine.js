@@ -80,13 +80,17 @@ export function groupVersions(records) {
 /** La fiche de The Session passe toujours devant ; une partition identique n'est pas répétée. */
 function addVersion(group, record) {
   const { main, others } = group;
+  const isNew = (known) => {
+    const texts = known.map(({ abc }) => getNotes(abc));
+    return ({ abc }) => !texts.includes(getNotes(abc));
+  };
   if (record.src === THE_SESSION && main.src !== THE_SESSION) {
     group.main = record;
-    group.others = [...(record.alts || []), toVersion(main), ...others];
+    const versions = [record, ...(record.alts || [])];
+    group.others = [...versions.slice(1), ...[toVersion(main), ...others].filter(isNew(versions))];
     return;
   }
-  const known = [main, ...others].map(({ abc }) => getNotes(abc));
-  if (!known.includes(getNotes(record.abc))) group.others = [...others, toVersion(record)];
+  if (isNew([main, ...others])(record)) group.others = [...others, toVersion(record)];
 }
 
 const toVersion = ({ abc, key, src, prof = null, cw, grid, galt }) => ({
@@ -98,7 +102,10 @@ const toVersion = ({ abc, key, src, prof = null, cw, grid, galt }) => ({
   grid,
   galt,
 });
+/** Les notes seules : ni en-têtes, ni paroles, ni commentaires, ni accords écrits entre guillemets. */
 const getNotes = (abc) =>
   String(abc || "")
-    .replace(/^[A-Z]:.*$/gm, "")
+    .replace(/^[A-Za-z]:.*$/gm, "")
+    .replace(/%.*$/gm, "")
+    .replace(/"[^"\n]*"/g, "")
     .replace(/[\s|:\][]/g, "");

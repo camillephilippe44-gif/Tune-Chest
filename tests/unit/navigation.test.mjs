@@ -88,3 +88,51 @@ test("« À apprendre » : chaque liste ouvre sa partie, qui ramène à la liste
   }
   assert.equal(findTitleLink("grid"), null);
 });
+
+/** Historique du navigateur, réduit à ce dont l'appli se sert. */
+function createHistory() {
+  const states = [null];
+  const history = {
+    onBack: null,
+    get state() {
+      return states.at(-1);
+    },
+    pushState: (state) => states.push(state),
+    back() {
+      states.pop();
+      history.onBack(history.state);
+    },
+  };
+  return history;
+}
+
+test("retour : on revient sur ses pas, un endroit à la fois", async () => {
+  const { createTrail } = await import("../../src/js/features/navigation/trail.js");
+  const history = createHistory();
+  const shown = [];
+  const trail = createTrail({ history, restore: (place) => shown.push(place) });
+  history.onBack = trail.follow;
+  trail.remember("Donald Blue");
+  trail.remember("Tam Lin");
+  assert.equal(trail.getLast(), "Tam Lin");
+  trail.goBack();
+  assert.equal(trail.getLast(), "Donald Blue");
+  history.back();
+  assert.deepEqual(shown, ["Tam Lin", "Donald Blue"]);
+  assert.equal(trail.getLast(), undefined);
+  trail.goBack();
+  assert.equal(shown.length, 2);
+});
+
+test("retour : fermer une fenêtre ne fait pas perdre l'endroit", async () => {
+  const { createTrail } = await import("../../src/js/features/navigation/trail.js");
+  const history = createHistory();
+  const shown = [];
+  const trail = createTrail({ history, restore: (place) => shown.push(place) });
+  history.onBack = () => trail.keepPlace();
+  trail.remember("Mes morceaux");
+  history.back();
+  history.onBack = trail.follow;
+  trail.goBack();
+  assert.deepEqual(shown, ["Mes morceaux"]);
+});
