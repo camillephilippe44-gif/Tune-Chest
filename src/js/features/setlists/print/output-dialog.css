@@ -52,6 +52,9 @@
 .setlist-paper > .setlists-page {
   max-width: none;
 }
+.setlist-paper .is-one-line .setlists-page-line {
+  max-width: var(--screen-line);
+}
 .setlist-paper .transition-presenter {
   --presenter-text: var(--presenter);
 }

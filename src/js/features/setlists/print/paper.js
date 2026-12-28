@@ -1,5 +1,5 @@
 /** Feuilles A4 d'une setlist : la page du plein écran, agrandie ou réduite, puis dessinée. */
-import { setCssVariables } from "../../../shared/dom.js";
+import { updateCssVariables } from "../../../shared/dom.js";
 import { last } from "../../../shared/lists.js";
 import { createPage, fitPage } from "../page.js";
 import { paint } from "./painter.js";
@@ -7,6 +7,8 @@ import { findLargestScale, paginate } from "./pagination.js";
 
 /** Partie imprimée, en pixels d'écran : A4 sans 12 mm de marge, avec un peu de jeu en bas. */
 export const SHEET = { width: 703, height: 1020 };
+/** Page du plein écran : sa plus grande largeur et ses marges de côté (full-screen.css). */
+const SCREEN_PAGE = { maxWidth: 900, margins: 44 };
 const SCALES = { min: 0.25, max: 1.4 };
 /** Points dessinés par pixel : environ 250 par pouce sur la feuille, assez fin pour imprimer. */
 export const PRINTED = 2.6;
@@ -22,12 +24,13 @@ export function createPaper(setlist) {
   /** À relancer quand le contenu change : tonalités, capos, prénoms. */
   function fill() {
     const page = createPage(setlist);
+    updateCssVariables(bench, { "--screen-line": `${getScreenLine()}px` });
     bench.replaceChildren(page);
     blocks = groupBlocks(page);
   }
 
   function layOut(scale) {
-    setCssVariables(bench, { "--paper-width": `${SHEET.width / scale}px` });
+    updateCssVariables(bench, { "--paper-width": `${SHEET.width / scale}px` });
     const { top } = bench.getBoundingClientRect();
     const boxes = blocks.map((elements) => ({
       top: elements[0].getBoundingClientRect().top - top,
@@ -54,6 +57,10 @@ export function createPaper(setlist) {
     },
   };
 }
+
+/** Sur une seule ligne, un titre est coupé au même endroit que dans le plein écran. */
+const getScreenLine = () =>
+  Math.min(SCREEN_PAGE.maxWidth, document.documentElement.clientWidth - SCREEN_PAGE.margins);
 
 /** L'en-tête reste avec le premier titre, et une présentation avec le titre qui la suit. */
 function groupBlocks(page) {

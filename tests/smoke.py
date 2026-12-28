@@ -178,7 +178,7 @@ def main():
 
         etape[0] = "gestes dans les setlists du groupe"
         try:
-            page.evaluate("()=>{const a=ReelMate.app,c=ReelMate.getCatalogue();a.roles.setRole(a.getMyId(),{beta:1});(c.bands??=[]).push({band:1,name:'Groupe setlist',ev:[],todo:[],songs:[{id:'gs1',title:'Chanson du groupe',ctx:[]}],sl:[]});a.updateBandView({c:c.bands.length-1,l:null,lp:null});a.activeTab='bds';a.showCurrentScreen()}"); page.wait_for_timeout(300)
+            page.evaluate("()=>{const a=ReelMate.app,c=ReelMate.getCatalogue();a.roles.setRole(a.getMyId(),{beta:1});(c.bands??=[]).push({band:1,name:'Groupe setlist',ev:[],todo:[],songs:[{id:'gs1',title:'Chanson du groupe au titre bien trop long pour tenir sur une seule ligne, même sur un très grand écran de spectacle',ctx:[]}],sl:[]});a.updateBandView({c:c.bands.length-1,l:null,lp:null});a.activeTab='bds';a.showCurrentScreen()}"); page.wait_for_timeout(300)
             page.fill("#v [data-ref=newName]", "Setlist du test"); page.click("#v [data-ref=create]"); page.wait_for_timeout(300)
             page.click("#v [data-ref=add]"); page.click(".band-picker [data-ref=add]"); page.click(".band-picker [data-ref=done]"); page.wait_for_timeout(300)
             page.click("#v [data-ref=validate]"); page.wait_for_timeout(300)
@@ -189,8 +189,12 @@ def main():
             page.click(".band-proposal-card [data-ref=open]"); page.wait_for_timeout(300)
             page.click("#v [data-ref=adopt]"); page.wait_for_timeout(300)
             page.evaluate("()=>document.querySelector('#v [data-ref=fullScreen]').click()"); page.wait_for_timeout(300)
+            page.select_option(".setlists-full-screen [data-ref=names]", "line"); page.wait_for_timeout(200)
             page.click(".setlists-full-screen [data-ref=exportPdf]"); page.wait_for_timeout(300)
             if page.locator(".setlist-output-page canvas").count() != 1: raise RuntimeError("aperçu du PDF absent")
+            ecran, papier = [page.locator(f"{x} .setlists-page-names").all_inner_texts() for x in (".setlists-full-screen", ".setlist-paper")]
+            if "…" not in "".join(ecran) or ecran != papier: raise RuntimeError(f"titres coupés autrement sur le papier : {ecran} / {papier}")
+            page.select_option(".setlist-output [data-ref=names]", "")
             page.click(".setlist-output [data-ref=close]")
             r = page.evaluate("()=>{const a=ReelMate.app,c=ReelMate.getCatalogue(),b=c.bands.find(x=>x.name==='Groupe setlist'),s=b.sls[0];const ok=JSON.stringify([s.items.map(x=>x.k).join(''),s.hist.length,!!s.ok,!!document.querySelector('.setlists-full-screen')]);document.querySelector('.setlists-full-screen')?.remove();c.bands.splice(c.bands.indexOf(b),1);a.updateBandView({c:0,l:null});a.roles.setRole(a.getMyId(),undefined);ReelMate.saveCatalogue();a.activeTab='cat';a.showCurrentScreen();return ok}")
             r = avant + " " + r
