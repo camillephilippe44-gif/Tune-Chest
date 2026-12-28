@@ -12,6 +12,7 @@ const RHYTHMS = [
   "slide",
   "waltz",
   "mazurka",
+  "polska",
   "barndance",
   "march",
   "strathspey",

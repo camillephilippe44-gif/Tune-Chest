@@ -60,7 +60,7 @@ function readRhythm(abc, bars) {
     .replace(/^double jig$/, "jig")
     .replace(/^(slow )?airs?$/, "slow air")
     .replace(/^march(e|es)$/, "march")
-    .replace(/^mazurkas$/, "mazurka");
+    .replace(/^(mazurka|polska)s$/, "$1");
   const meter = readField(abc, "M").replace(/\s/g, "");
   const rhythm = written || RHYTHMS_BY_METER[meter] || "?";
   return rhythm === "reel" && bars === SINGLE_REEL_BARS ? "single reel" : rhythm;

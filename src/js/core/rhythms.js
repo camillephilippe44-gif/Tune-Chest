@@ -11,6 +11,7 @@ export const RHYTHM_ORDER = [
   "polka",
   "waltz",
   "mazurka",
+  "polska",
   "march",
   "slow air",
   "barndance",

@@ -19,6 +19,7 @@ const RHYTHM_COLORS = {
   "slow air": "#5b7083",
   march: "#a8456b",
   mazurka: "#4f7f5f",
+  polska: "#3f6f9f",
   medley: "#b5503c",
 };
 const OTHER_RHYTHM_COLOR = "#8e8e93";
@@ -37,6 +38,7 @@ const RHYTHM_METERS = {
   "slow air": [3, 4],
   barndance: [4, 4],
   mazurka: [3, 4],
+  polska: [3, 4],
   "single reel": [4, 4],
   "single jig": [6, 8],
   "hop jig": [9, 8],

@@ -11,6 +11,7 @@ const METERS = {
   slide: "12/8",
   waltz: "3/4",
   mazurka: "3/4",
+  polska: "3/4",
   barndance: "4/4",
 };
 const DEFAULT_METER = "4/4";

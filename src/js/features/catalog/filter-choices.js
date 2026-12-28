@@ -5,7 +5,7 @@ import { UNKNOWN } from "./filters.js";
 import { DIFFICULTIES, POPULARITIES, POPULARITY_ORDER, getLevelLabel } from "./labels.js";
 import { hasStyle, listComposers, listDistinct, listStyles } from "./styles.js";
 
-const ALWAYS_OFFERED = ["march", "slow air", "mazurka"];
+const ALWAYS_OFFERED = ["march", "slow air", "mazurka", "polska"];
 
 const choice = (value, label = String(value)) => ({ value: String(value), label });
 

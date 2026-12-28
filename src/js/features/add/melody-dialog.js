@@ -23,6 +23,7 @@ const RHYTHMS = [
   "barndance",
   "strathspey",
   "mazurka",
+  "polska",
 ];
 
 export function openMelodyDialog() {

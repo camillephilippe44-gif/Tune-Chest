@@ -16,6 +16,7 @@ const METERS = {
   polka: { length: 4, meter: "2/4", group: 2, beat: 2 },
   waltz: WALTZ_TIME,
   mazurka: WALTZ_TIME,
+  polska: WALTZ_TIME,
   "slow air": WALTZ_TIME,
 };
 export const getMeter = (rhythm) => METERS[rhythm] || COMMON_TIME;

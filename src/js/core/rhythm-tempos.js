@@ -21,6 +21,7 @@ const FAMILIES = {
   slide: { name: "Slide", tempo: 136 },
   waltz: { name: "Valse", tempo: 150 },
   mazurka: { name: "Mazurka", tempo: 140 },
+  polska: { name: "Polska", tempo: 110 },
   march: { name: "Marche", tempo: 100 },
   "slow air": { name: "Slow air", tempo: 60 },
   barndance: { name: "Barndance", tempo: 90, isFast: true },

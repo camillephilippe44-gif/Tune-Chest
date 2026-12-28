@@ -25,6 +25,7 @@ export const PRESETS = [
   { rhythm: "slide", signature: "12/8" },
   { rhythm: "waltz", signature: "3/4" },
   { rhythm: "mazurka", signature: "3/4" },
+  { rhythm: "polska", signature: "3/4" },
   { rhythm: "march", signature: "4/4" },
   { rhythm: "slow air", signature: "3/4" },
 ].map(({ rhythm, signature }) => ({ signature, ...getFamily(rhythm) }));
