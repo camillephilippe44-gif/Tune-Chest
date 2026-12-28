@@ -27,6 +27,7 @@ export function toTune(raw, from) {
     title: displayTitle(raw.title || "Sans titre"),
     rhythm: raw.rhythm || "?",
     key: raw.key || "?",
+    pk: Array.isArray(raw.pk) && raw.pk.some(Boolean) ? raw.pk : undefined,
     abc: raw.abc || "",
     parts: raw.parts || 0,
     bars: raw.bars || 0,

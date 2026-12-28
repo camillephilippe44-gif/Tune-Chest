@@ -2,6 +2,7 @@
  * Fenêtre qui choisit des morceaux ou des suites : dans ma collection, celle d'un membre, ou
  * (pour un set) le répertoire du groupe.
  */
+import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { addOptions, openDialog, setCssVariables } from "../../../shared/dom.js";
 import { getSets, getTunes, normalizeTitle, saveData, translate } from "../../../bridges/common.js";
 import { getRhythmColor } from "../../../bridges/tune.js";
@@ -111,7 +112,9 @@ const findTunes = ({ tunes = [] }, text) =>
     .map((tune) => ({
       source: tune,
       name: tune.title,
-      details: [tune.rhythm !== UNKNOWN && tune.rhythm, tune.key].filter(Boolean).join(" · "),
+      details: [tune.rhythm !== UNKNOWN && tune.rhythm, getKeyLabel(tune)]
+        .filter(Boolean)
+        .join(" · "),
       rhythm: tune.rhythm,
       tunes: [tune],
     }));

@@ -2,8 +2,9 @@
  * Ce qu'on peut copier du groupe vers chez soi, rangé par set. Calcul pur, testé par
  * tests/unit/band-copy.test.mjs.
  */
+import { getKeySignature } from "../../../shared/music/transpose-abc.js";
 import { normalizeTitle } from "../../../core/tunes/titles.js";
-import { shortenKeys, splitKeys } from "../repertoire/keys.js";
+import { shortenKeys, splitKeys, readTuneKeys } from "../repertoire/keys.js";
 import { describeSetItems, listSetTitles } from "../repertoire/sets.js";
 
 const OTHER_TUNES = "Autres morceaux";
@@ -38,17 +39,24 @@ const compareTitles = (a, b) => a.title.localeCompare(b.title);
 /** Un titre sans partition devient un morceau, avec son rythme et sa tonalité. */
 const toEntry = ({ item, tune, title, key, rhythm }) => ({
   title,
-  tune: tune || { id: item.id, title, key: shortenKeys(key) || "?", rhythm: rhythm || "?" },
+  tune: tune || { id: item.id, title, ...readTuneKeys(shortenKeys(key)), rhythm: rhythm || "?" },
 });
 
 /** « F# min » et « F#m » sont la même tonalité. */
 const toKeyName = (key) =>
   (splitKeys(shortenKeys(key))[0] || "").replace(/\s|maj$/g, "").toLowerCase();
 
-/** Ai-je déjà ce morceau dans cette tonalité, comme version principale ou à côté ? */
+/**
+ * Ai-je déjà ce morceau dans cette tonalité, comme version principale ou à côté ? « A » et « F#m »
+ * ont les mêmes notes : c'est le même morceau, dont la tonalité a été corrigée.
+ */
 export function hasSameKey(mine, tune) {
   const wanted = toKeyName(tune.key);
-  return [mine, ...(mine.alts || [])].some(({ key }) => toKeyName(key) === wanted);
+  const signature = getKeySignature(wanted);
+  return [mine, ...(mine.alts || [])].some(({ key }) => {
+    const known = toKeyName(key);
+    return known === wanted || (signature !== null && getKeySignature(known) === signature);
+  });
 }
 
 /** Rend une fonction : ai-je déjà ce morceau, dans la même tonalité ? */

@@ -6,6 +6,7 @@ import { createTuneDiscsButton } from "../../../bridges/discography.js";
 import { openFullScore } from "../../../bridges/sharing.js";
 import { isGridFilled } from "../../../bridges/songs.js";
 import { getRhythmColor, togglePlayback } from "../../../bridges/tune.js";
+import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { removeWrittenChords } from "../../../shared/music/written-chords.js";
 import { moveToBin, TUNE } from "../bin.js";
 import { createMessage, render } from "../templates.js";
@@ -63,5 +64,7 @@ export function createTuneList(band, refresh) {
   }
 }
 
-const describeTune = ({ rhythm, key, by: author }) =>
-  [rhythm !== UNKNOWN && rhythm, key, author && `ajouté par ${author}`].filter(Boolean).join(" · ");
+const describeTune = (tune) =>
+  [tune.rhythm !== UNKNOWN && tune.rhythm, getKeyLabel(tune), tune.by && `ajouté par ${tune.by}`]
+    .filter(Boolean)
+    .join(" · ");

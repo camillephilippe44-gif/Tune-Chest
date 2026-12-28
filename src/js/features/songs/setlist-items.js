@@ -3,6 +3,7 @@
  * Suite (s), morceau (m), chanson (c), set du groupe (z) ou titre de partie (t).
  * Les champs nm et nsub remplacent le titre et le détail affichés.
  */
+import { getKeyLabel } from "../../shared/music/tune-keys.js";
 import { followInstruments, writeInstruments } from "../../shared/instruments/instruments.js";
 import { describeWho } from "../../shared/set-presenter.js";
 import { SONG_COLOR } from "../../shared/song-color.js";
@@ -118,7 +119,7 @@ function describeSongItem(item) {
 function describeTuneItem(item) {
   const tune = findTune(item.tid);
   if (!tune) return { title: item.n || "(morceau supprimé)", sub: "", tag: "" };
-  return { title: tune.title, sub: tune.key, tag: tune.rhythm };
+  return { title: tune.title, sub: getKeyLabel(tune), tag: tune.rhythm };
 }
 
 function describeSetItem(item) {

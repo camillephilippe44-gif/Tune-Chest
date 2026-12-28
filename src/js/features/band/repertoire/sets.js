@@ -7,7 +7,7 @@
 import { createRandomId } from "../../../shared/ids.js";
 import { copyTuneForSharing, getMyPseudo } from "../../../bridges/sharing.js";
 import { normalizeTitle, translate } from "../../../bridges/common.js";
-import { joinKeys, lowerKeys } from "./keys.js";
+import { joinKeys, lowerKeys, readTuneKeys } from "./keys.js";
 
 export const UNKNOWN = "?";
 export const MEDLEY = "medley";
@@ -75,8 +75,10 @@ export function findBandSet(bands, id) {
 
 function describeSet(band, set) {
   const rhythm = getSetRhythm(band, set);
-  const tunes = describeSetItems(band, set).map(
-    ({ tune, title, key, rhythm: tuneRhythm }) => tune || { title, key, rhythm: tuneRhythm },
+  const tunes = describeSetItems(band, set).map(({ item, tune, title, key, rhythm: tuneRhythm }) =>
+    tune && !item.key
+      ? tune
+      : { ...(tune || { title, rhythm: tuneRhythm }), pk: undefined, ...readTuneKeys(key) },
   );
   return {
     name: getSetName(band, set),
@@ -122,7 +124,7 @@ export function detachTune(band, tune) {
   const items = band.zs.flatMap((set) => set.it || []).filter(({ tid }) => tid === tune.id);
   for (const item of items) {
     item.ti = tune.title;
-    if (!item.key && tune.key !== UNKNOWN) item.key = tune.key;
+    if (!item.key && tune.key !== UNKNOWN) item.key = joinKeys([tune.key, ...(tune.pk || [])]);
     item.rh = tune.rhythm;
     delete item.tid;
   }

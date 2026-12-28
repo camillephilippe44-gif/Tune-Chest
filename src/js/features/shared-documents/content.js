@@ -16,6 +16,7 @@ export const copyTune = (tune) => ({
   ot: tune.ot || undefined,
   rhythm: tune.rhythm,
   key: tune.key,
+  pk: tune.pk || undefined,
   parts: tune.parts || 0,
   bars: tune.bars || 0,
   comp: tune.comp || "",

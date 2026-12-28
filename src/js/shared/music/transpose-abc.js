@@ -187,6 +187,9 @@ export function transposeKeyName(name, semitones) {
   return key ? findTargetKey(key, semitones).name + key.ending : name;
 }
 
+/** Dièses (positifs) ou bémols (négatifs) à la clé de « F#m » ; `null` si elle est inconnue. */
+export const getKeySignature = (name) => readKeyLine(`K:${name}`)?.fifths ?? null;
+
 /** Retient la tonalité en cours, et les altérations déjà écrites dans la mesure. */
 function createTransposition(semitones) {
   let current;

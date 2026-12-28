@@ -1,4 +1,5 @@
 /** Pages du Live : sommaire, une page par chanson, morceau ou suite. */
+import { listPartKeys } from "../../../shared/music/tune-keys.js";
 import { getMyCapo, getMySet } from "../../../services/my-sets.js";
 import { createInstrumentBadges } from "../../../shared/instruments/badges.js";
 import { transposeKeyName } from "../../../shared/music/transpose-abc.js";
@@ -201,7 +202,7 @@ function createTune(tune, shift = NO_SHIFT) {
   const isWithGrid = Boolean(grid?.m?.length);
   refs.title.textContent = displayTitle(tune.title);
   const capo = isWithGrid && grid.capo && !shift.semitones ? ` · capo ${grid.capo}` : "";
-  refs.details.textContent = transposeKeyName(tune.key || "", -shift.semitones) + capo;
+  refs.details.textContent = describeKeys(tune, shift) + capo;
   if (isWithGrid) refs.grid.replaceWith(createCellGrid(grid, getGridSize(), shift));
   else {
     refs.grid.className = "live-no-grid";
@@ -209,6 +210,12 @@ function createTune(tune, shift = NO_SHIFT) {
   }
   return content;
 }
+
+/** « F#m / Emix », ou les tonalités jouées avec mon capo. */
+const describeKeys = (tune, { semitones }) =>
+  [...new Set(listPartKeys(tune).filter(Boolean))]
+    .map((key) => transposeKeyName(key, -semitones))
+    .join(" / ");
 
 function createNext(page) {
   if (!page) return render("live-end").content;

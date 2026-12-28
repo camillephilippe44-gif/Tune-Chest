@@ -13,6 +13,12 @@ export const splitKeys = (keys) =>
 export const joinKeys = (keys) =>
   [...new Set(keys.filter((key) => key && key !== "?"))].join(" / ");
 
+/** « F#m / Emix » → tonalité du morceau, et celles de ses parties (shared/music/tune-keys.js). */
+export function readTuneKeys(keys) {
+  const [key = "?", ...others] = splitKeys(keys);
+  return others.length ? { key, pk: ["", ...others], parts: others.length + 1 } : { key };
+}
+
 /** « D maj / B min » → « D / Bm ». */
 export const shortenKeys = (keys) =>
   splitKeys(keys)

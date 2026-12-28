@@ -1,4 +1,5 @@
 /** « En commun » : morceaux que les musiciens du groupe connaissent déjà. */
+import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { setCssVariables } from "../../../shared/dom.js";
 import { describeError, normalizeTitle, saveData, translate } from "../../../bridges/common.js";
 import { getTuneKey } from "../../../bridges/band.js";
@@ -92,7 +93,9 @@ function createTune(band, { tune, pseudos }, showsPseudos, onAdd) {
   const { content, refs } = render("found-tune");
   setCssVariables(refs.card, { "--rc": getRhythmColor(tune.rhythm) });
   refs.title.textContent = tune.title;
-  const details = [tune.rhythm !== UNKNOWN && tune.rhythm, tune.key].filter(Boolean).join(" · ");
+  const details = [tune.rhythm !== UNKNOWN && tune.rhythm, getKeyLabel(tune)]
+    .filter(Boolean)
+    .join(" · ");
   refs.details.textContent = details + (showsPseudos ? " · " : "");
   if (showsPseudos) refs.pseudos.textContent = pseudos.join(", ");
   const title = normalizeTitle(tune.title);

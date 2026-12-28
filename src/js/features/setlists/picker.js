@@ -1,4 +1,5 @@
 /** Fenêtre « Ajouter à la setlist » : suites et morceaux à cocher. */
+import { getKeyLabel } from "../../shared/music/tune-keys.js";
 import { addOptions, openDialog, setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import {
   displayTitle,
@@ -129,7 +130,7 @@ function listTuneChoices({ words, context }) {
       id: String(tune.id),
       title: displayTitle(tune.title),
       tag: tune.rhythm,
-      key: tune.key,
+      key: getKeyLabel(tune),
       color: rhythmColor(tune.rhythm),
     }));
 }

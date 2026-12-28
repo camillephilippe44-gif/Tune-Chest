@@ -62,3 +62,20 @@ test("reconnaît un morceau déjà chez soi, seulement dans la même tonalité",
   assert.equal(isOwned({ title: "Furi", key: "F#m" }), true);
   assert.equal(isOwned({ title: "Kesh, The", key: "G maj" }), false);
 });
+
+test("une tonalité corrigée, avec les mêmes notes, n'est pas une autre version", () => {
+  const isOwned = createOwnedFinder([{ title: "Nap", key: "A maj" }]);
+  assert.equal(isOwned({ title: "Nap", key: "F# min", pk: ["", "E mix"] }), true);
+  assert.equal(isOwned({ title: "Nap", key: "B min" }), false);
+  assert.equal(isOwned({ title: "Nap", key: "?" }), false);
+});
+
+test("garde les deux tonalités d'un titre sans partition", () => {
+  const two = {
+    rt: [],
+    songs: [],
+    zs: [{ id: "z", it: [{ id: "a", ti: "Diwall", key: "Em / D" }] }],
+  };
+  const [tune] = pickTunes(listGroups(two).flatMap(({ entries }) => entries));
+  assert.deepEqual([tune.key, tune.pk, tune.parts], ["Em", ["", "D"], 2]);
+});
