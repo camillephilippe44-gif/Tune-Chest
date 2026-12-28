@@ -3,6 +3,7 @@ import { loadTemplates, setTextOrRemove } from "../../../shared/dom.js";
 import { getAccount, isSyncOn } from "../../../bridges/account.js";
 import { confirmAction, notify, toast } from "../../../bridges/common.js";
 import { describeDetails } from "../details/details-form.js";
+import { isOpen, toggleOpen } from "../screen/open-cards.js";
 import { formatDate, formatDuration, formatSize } from "../format.js";
 import {
   ACTIVE,
@@ -93,6 +94,7 @@ function createCard(card, deviceStates, onChanged) {
     if (index) refs.devices.append(" · ");
     refs.devices.append(device.content);
   });
+  mountToggle(refs, card.id);
   refs.fetch.addEventListener("click", () => receive(card, refs.fetch, onChanged));
   refs.forget.addEventListener("click", async () => {
     if (!(await confirmAction(FORGET_QUESTION))) return;
@@ -100,6 +102,20 @@ function createCard(card, deviceStates, onChanged) {
     onChanged();
   });
   return content;
+}
+
+function mountToggle({ card, toggle, arrow, content }, id) {
+  const show = () => {
+    card.classList.toggle("is-open", isOpen(id));
+    toggle.setAttribute("aria-expanded", isOpen(id));
+    arrow.textContent = isOpen(id) ? "▴" : "▾";
+    content.hidden = !isOpen(id);
+  };
+  toggle.addEventListener("click", () => {
+    toggleOpen(id);
+    show();
+  });
+  show();
 }
 
 function showChannelState(element) {

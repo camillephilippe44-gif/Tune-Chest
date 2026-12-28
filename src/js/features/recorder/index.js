@@ -21,18 +21,18 @@ import { pickTune } from "./recognition/tune-picker.js";
 import { enableAutomaticScan, isAutomaticScanOn } from "./recognition/scan-store.js";
 import { watchScans } from "./screen/recognition-row.js";
 import { redrawRecorder, showRecorder } from "./screen/screen.js";
-import { selectRecording } from "./screen/selection.js";
+import { requestRecording } from "./screen/open-cards.js";
 import { findAttachment, warmUpAttachments } from "./storage/attachments.js";
 import { deleteRecording, listRecordings } from "./storage/recordings.js";
 import { fillTunePanel } from "./tune-panel/tune-panel.js";
 
-/** Dans l'onglet Dictaphone, son propre lecteur ; ailleurs, le lecteur du bas. */
+/** Dans l'onglet Dictaphone, le lecteur de sa carte ; ailleurs, le lecteur du bas. */
 function openRecording(recording, startsNow = false) {
   if (getActiveTab() !== "dic") {
     openBottomPlayer(recording, startsNow);
     return;
   }
-  selectRecording(recording.id, { startsNow });
+  requestRecording(recording.id, { startsNow });
   showRecorder();
 }
 

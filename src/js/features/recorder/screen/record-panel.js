@@ -24,7 +24,7 @@ import { formatDuration } from "../format.js";
 import { AUDIO_FILE_TYPES, importAudioFile } from "../import-file.js";
 import { isAutomaticScanOn } from "../recognition/scan-store.js";
 import { scanRecording } from "../recognition/scan.js";
-import { selectRecording } from "./selection.js";
+import { requestRecording } from "./open-cards.js";
 import { render } from "./templates.js";
 
 const LEVEL_SCALE = 6;
@@ -65,7 +65,7 @@ function createReadyView(redraw) {
     if (!chosen) return;
     message.textContent = translate("Lecture du fichier…");
     const recording = await importAudioFile(chosen);
-    if (recording) selectRecording(recording.id);
+    if (recording) requestRecording(recording.id);
     redraw();
   });
   return content;

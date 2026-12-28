@@ -1,5 +1,5 @@
 /** Réglages du son : vitesse, hauteur, volume. */
-import { getPitch, NORMAL_SETTINGS, settings } from "./state.js";
+import { getPitch, NORMAL_SETTINGS } from "./state.js";
 import { render } from "./templates.js";
 
 const SPEED_CHOICES = [50, 60, 70, 80, 90, 100];
@@ -14,17 +14,19 @@ export const getBaseGain = (loudness) =>
 /** Forme d'onde d'un son amplifié : les passages forts occupent toute la hauteur. */
 export const getDisplayGain = (baseGain) => (baseGain > 1 ? baseGain / TARGET_LOUDNESS : 1);
 
-export function applySettings({ sound, baseGain }) {
-  sound.setSpeed(settings.speed, getPitch());
+export function applySettings({ sound, baseGain, state: { settings } }) {
+  if (!sound) return;
+  sound.setSpeed(settings.speed, getPitch(settings));
   sound.setVolume(settings.volume * baseGain);
 }
 
 export function mountSoundSettings(player) {
   const { refs } = player;
+  const { settings } = player.state;
   const change = (changes) => {
     Object.assign(settings, changes);
-    if (player.sound) applySettings(player);
-    showSettings(refs);
+    applySettings(player);
+    showSettings(refs, settings);
   };
   const changeSemitones = (step) => {
     const semitones = settings.semitones + step;
@@ -43,12 +45,12 @@ export function mountSoundSettings(player) {
   refs.cents.addEventListener("input", () => change({ cents: Number(refs.cents.value) }));
   refs.volume.addEventListener("input", () => change({ volume: Number(refs.volume.value) / 100 }));
   refs.reset.addEventListener("click", () => change(NORMAL_SETTINGS));
-  showSettings(refs);
+  showSettings(refs, settings);
 }
 
 const withSign = (value) => (value > 0 ? `+${value}` : String(value));
 
-function showSettings(refs) {
+function showSettings(refs, settings) {
   const { semitones, cents } = settings;
   const speed = Math.round(settings.speed * 100);
   const volume = Math.round(settings.volume * 100);

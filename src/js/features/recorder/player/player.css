@@ -187,58 +187,13 @@
   color: var(--on);
 }
 
-/* En haut de l'onglet : reste visible quand la liste défile */
-.player-place {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  margin: 0 -2px;
+/* Dans la carte de son enregistrement */
+.recording-content .recording-player {
+  margin: 10px 0 0;
+  background: color-mix(in srgb, #3b8fe0 6%, var(--card));
 }
-.player-place .recording-player {
-  max-height: calc(100vh - 150px);
-  overflow: auto;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
-}
-.player-place .recording-player.empty {
-  border-style: dashed;
-  box-shadow: none;
-  font-size: var(--fs-s, 12.5px);
-  text-align: center;
-}
-
-/* Grand écran, deux colonnes : la liste à gauche, le lecteur à droite */
-@media (min-width: 1100px) {
-  html.wide main:has(.player-place .recording-player:not(.empty)) {
-    box-sizing: border-box;
-    width: 44vw;
-    max-width: none;
-    margin: 0;
-    padding-left: max(16px, 2.5vw);
-  }
-  html.wide .player-place:has(.recording-player:not(.empty)) {
-    position: fixed;
-    top: calc(12px + var(--st));
-    right: max(16px, 2.5vw);
-    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
-    left: calc(44vw + 12px);
-    z-index: 6;
-    margin: 0;
-  }
-  html.wide .player-place .recording-player {
-    box-sizing: border-box;
-    height: 100%;
-    max-height: none;
-    margin: 0;
-  }
-  html.wide .player-place .recording-player.empty {
-    height: auto;
-  }
-  html.wide .player-place .player-settings[hidden] {
-    display: block !important;
-  }
-  html.wide .player-place .player-header button:not(.xb) {
-    display: none;
-  }
+.recording-content .player-header {
+  justify-content: flex-end;
 }
 
 /* Posé en bas de l'écran (`#zply`, voir js/features/link-player/) */

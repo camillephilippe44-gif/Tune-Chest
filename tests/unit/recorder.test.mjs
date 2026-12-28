@@ -10,7 +10,7 @@ const { parseWavHeader } = await load("audio/wav");
 const { indexAac, indexMp3 } = await load("audio/frames");
 const { speedUp, stretchTime } = await load("audio/stretch");
 const { changeZoom, getView, toTime, toX } = await load("player/waveform/view");
-const { zoom } = await load("player/state");
+const { createState, forgetState, getPitch, getState } = await load("player/state");
 const { keepMelody } = await import("../../src/js/shared/audio/band-filter.js");
 const { findMelodicWindow } = await import("../../src/js/shared/audio/melodic-window.js");
 
@@ -139,13 +139,12 @@ test("fenêtre mélodique : évite les sauts et les notes trop courtes", () => {
 });
 
 test("zoom de la forme d'onde : la vue suit la lecture sans dépasser la fin", () => {
-  Object.assign(zoom, { factor: 1, start: 0 });
-  changeZoom(4, { duration: 100, time: 50 });
+  const { zoom } = createState();
+  changeZoom(zoom, 4, { duration: 100, time: 50 });
   assert.deepEqual({ ...zoom }, { factor: 4, start: 37.5 });
-  const view = getView({ duration: 100, time: 99, isFollowing: true });
+  const view = getView(zoom, { duration: 100, time: 99, isFollowing: true });
   assert.deepEqual(view, { start: 75, length: 25 });
   assert.equal(toTime(toX(80, view, 300), view, 300), 80);
-  Object.assign(zoom, { factor: 1, start: 0 });
 });
 
 test("un son relu de la base est copié avant d'être réécrit, partout où il sert", async () => {
@@ -198,4 +197,16 @@ test("enregistrement resté sur un appareil disparu : sa fiche peut être retir�
   forgetCard("fantome");
   assert.equal(findCard("fantome"), undefined);
   assert.ok(findCard("autre"));
+});
+
+test("lecteurs ouverts ensemble : chacun garde ses réglages et sa section", () => {
+  const first = getState("a");
+  first.settings.semitones = 12;
+  first.loop.start = 3;
+  assert.equal(getPitch(first.settings), 2);
+  assert.equal(getPitch(getState("b").settings), 1);
+  assert.equal(getState("b").loop.start, null);
+  assert.equal(getState("a"), first);
+  forgetState("a");
+  assert.equal(getState("a").loop.start, null);
 });

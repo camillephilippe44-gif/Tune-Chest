@@ -9,18 +9,14 @@ import { openChannel, sendMessage } from "../devices/channel.js";
 import { createRemoteList } from "../devices/remote-list.js";
 import { syncCards } from "../devices/sync-cards.js";
 import { formatMegabytes, isWav } from "../format.js";
-import { pauseCurrentPlayer } from "../player/current.js";
 import { isScanning } from "../recognition/scan.js";
 import { listRecordingsSafely } from "../storage/recordings.js";
 import { fillRecordPanel } from "./record-panel.js";
 import { createRecordingCard } from "./recording-card.js";
-import { clearSelection, getSelectedId } from "./selection.js";
-import { showPlayer } from "./tab-player.js";
 import { render } from "./templates.js";
 
 const ADDRESS_DELAY_MS = 1500;
 const MEGABYTE = 1048576;
-const plural = (count) => (count > 1 ? "s" : "");
 
 /** Redessine l'onglet seulement s'il est affiché. */
 export function redrawRecorder() {
@@ -38,12 +34,14 @@ export async function showRecorder() {
   if (isSyncOn()) await syncWithDevices(recordings);
   if (!refs.list.isConnected) return;
   completeAddressesLater(recordings);
+  const cards = recordings.map((recording) => createRecordingCard(recording, redrawRecorder));
   refs.list.replaceChildren(
     createHeader(recordings),
-    ...recordings.map((recording) => createRecordingCard(recording, redrawRecorder)),
+    ...cards.map(({ card }) => card),
+    createCompression(recordings),
     createRemoteList(recordings, redrawRecorder),
   );
-  showSelection(refs.player, recordings);
+  for (const { show } of cards) show();
 }
 
 async function syncWithDevices(recordings) {
@@ -62,27 +60,20 @@ function completeAddressesLater(recordings) {
   }, ADDRESS_DELAY_MS);
 }
 
-function showSelection(place, recordings) {
-  const selected = recordings.find(({ id }) => id === getSelectedId());
-  if (selected) {
-    showPlayer(place, selected, redrawRecorder);
-    return;
-  }
-  clearSelection();
-  pauseCurrentPlayer();
-  if (recordings.length) place.append(render("choose-recording").content);
-}
-
 function createHeader(recordings) {
   if (!recordings.length) return render("no-recording").content;
   const { content, refs } = render("list-header");
   const count = recordings.length;
   const size = recordings.reduce((total, { blob }) => total + blob.size, 0);
-  const label = `${count} enregistrement${plural(count)} · gardés sur cet appareil`;
-  refs.summary.textContent = `${label} · ${formatMegabytes(size)}`;
+  refs.summary.textContent = `${count} · ${formatMegabytes(size)} sur cet appareil`;
+  return content;
+}
+
+function createCompression(recordings) {
   const wavFiles = recordings.filter((one) => isWav(one) && !isScanning(one.id));
-  if (wavFiles.length) mountCompression(refs.compressAll, wavFiles);
-  else refs.compressAll.remove();
+  if (!wavFiles.length) return "";
+  const { content, refs } = render("compress-all");
+  mountCompression(refs.compressAll, wavFiles);
   return content;
 }
 

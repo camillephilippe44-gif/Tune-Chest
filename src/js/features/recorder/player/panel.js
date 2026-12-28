@@ -2,7 +2,8 @@
  * Lecteur d'un enregistrement : lecture, section A–B, vitesse, hauteur, volume.
  *
  * `createPlayer` dessine le lecteur ; `player.use(son)` le met en marche. Le son peut changer en
- * route (d'abord l'élément audio, prêt tout de suite, puis le son chargé en mémoire).
+ * route (d'abord l'élément audio, prêt tout de suite, puis le son chargé en mémoire). Sans son, le
+ * lecteur montre sa forme d'onde, où l'on peut déjà choisir sa place ou une section.
  */
 import { notify } from "../../../bridges/common.js";
 import { getPeaks } from "../audio/peaks.js";
@@ -17,7 +18,7 @@ import {
 } from "./sound-settings.js";
 import { preparePlaybackSession } from "./sound/audio-session.js";
 import { ElementSound, resetElementSound } from "./sound/element-sound.js";
-import { useStateFor, zoom } from "./state.js";
+import { getState } from "./state.js";
 import { render } from "./templates.js";
 import { drawWaveform, readPeakLevels, readSampleLevels } from "./waveform/drawing.js";
 import { mountGestures } from "./waveform/gestures.js";
@@ -28,13 +29,14 @@ const RESTART_INTERVAL_MS = 5000;
 
 let restartedAt = 0;
 
-export function createPlayer(recording) {
-  useStateFor(recording.id);
+/** `wake(player)` : appelée quand on lance un lecteur sans son ; elle doit finir par `player.use`. */
+export function createPlayer(recording, { wake = () => {} } = {}) {
   const { refs } = render("player");
   const player = {
     recording,
     refs,
     panel: refs.panel,
+    state: getState(recording.id),
     sound: null,
     peaks: null,
     baseGain: 1,
@@ -42,44 +44,66 @@ export function createPlayer(recording) {
     get duration() {
       return this.sound?.duration || recording.dur || 1;
     },
+    get time() {
+      return this.sound?.currentTime ?? this.state.time;
+    },
     getView: () => getPlayerView(player),
     refresh: () => refresh(player),
+    showWaveform: () => showWaveform(player),
     use: (sound) => useSound(player, sound),
+    release: () => releaseSound(player),
+    seek: (time) => seek(player, time),
     play: () => play(player),
-    toggle: () => toggle(player),
+    toggle: () => toggle(player, wake),
     skip: (seconds) => skip(player, seconds),
   };
   refs.name.textContent = recording.name;
-  refs.time.textContent = formatTime(0, recording.dur);
+  refs.time.textContent = formatTime(player.state.time, recording.dur);
   mountTransport(player);
   mountLoopControls(player);
   mountSoundSettings(player);
   mountZoom(player);
   mountGestures(refs.canvas, player);
-  showLoop(refs);
+  showLoop(refs, player.state.loop);
   return player;
 }
 
 /** Le lecteur doit déjà être dans la page. */
 function useSound(player, sound) {
-  const isFirst = !player.sound;
-  if (!isFirst) Object.assign(player.sound, { onStateChange() {}, onPreparing() {} });
+  if (player.sound) ignoreSound(player.sound);
   player.sound = sound;
   sound.onStateChange = () => showState(player);
   sound.onPreparing = (part) => showPreparing(player.refs.preparing, part);
+  // Déjà en lecture (liste redessinée) : il garde sa place.
+  if (sound.isPaused) sound.currentTime = player.state.time;
   setCurrentPlayer(player);
   applySettings(player);
   showState(player);
-  if (!isFirst) return;
-  loadWaveform(player);
-  runEveryFrame(player);
+  showWaveform(player);
+  runEveryFrame(player, sound);
 }
 
-function runEveryFrame(player) {
+/** Un autre lecteur prend le son : celui-ci garde sa place et sa forme d'onde. */
+function releaseSound(player) {
+  const { sound } = player;
+  if (!sound) return;
+  player.state.time = sound.currentTime;
+  sound.pause();
+  ignoreSound(sound);
+  player.sound = null;
+  showState(player);
+  showPreparing(player.refs.preparing, null);
+  refresh(player);
+}
+
+const ignoreSound = (sound) => Object.assign(sound, { onStateChange() {}, onPreparing() {} });
+
+function runEveryFrame(player, sound) {
   const step = () => {
-    if (!player.panel.isConnected) return;
-    player.sound.setLoop(getActiveLoop(player.duration));
-    player.sound.update();
+    if (!player.panel.isConnected || player.sound !== sound) return;
+    sound.setLoop(getActiveLoop(player.state.loop, player.duration));
+    sound.update();
+    player.state.time = sound.currentTime;
     refreshTime(player);
     requestAnimationFrame(step);
   };
@@ -93,25 +117,30 @@ function mountTransport(player) {
   back.addEventListener("click", () => player.skip(-SKIP_SECONDS));
   forward.addEventListener("click", () => player.skip(SKIP_SECONDS));
   toStart.addEventListener("click", () => {
-    if (player.sound) player.sound.currentTime = getActiveLoop(player.duration)?.start || 0;
+    player.seek(getActiveLoop(player.state.loop, player.duration)?.start || 0);
   });
 }
 
-function toggle(player) {
-  if (!player.sound) return;
-  if (player.sound.isPaused) player.play();
+function toggle(player, wake) {
+  if (!player.sound) wake(player);
+  else if (player.sound.isPaused) player.play();
   else player.sound.pause();
 }
 
-function skip({ sound, duration }, seconds) {
-  if (!sound) return;
-  sound.currentTime = Math.max(0, Math.min(duration, sound.currentTime + seconds));
+function seek(player, time) {
+  if (player.sound) player.sound.currentTime = time;
+  else player.state.time = time;
+  refreshTime(player);
+}
+
+function skip(player, seconds) {
+  player.seek(Math.max(0, Math.min(player.duration, player.time + seconds)));
 }
 
 async function play(player) {
   preparePlaybackSession();
   const { sound } = player;
-  const loop = getActiveLoop(player.duration);
+  const loop = getActiveLoop(player.state.loop, player.duration);
   const isOutside = loop && (sound.currentTime < loop.start || sound.currentTime >= loop.end);
   if (isOutside) sound.currentTime = loop.start;
   const isAwake = await sound.wakeUp();
@@ -132,8 +161,9 @@ function restart(player) {
 }
 
 function showState({ refs, sound }) {
-  refs.play.textContent = sound.isPaused ? "▶" : "⏸\uFE0E";
-  refs.play.setAttribute("aria-label", sound.isPaused ? "Lecture" : "Pause");
+  const isPlaying = Boolean(sound) && !sound.isPaused;
+  refs.play.textContent = isPlaying ? "⏸\uFE0E" : "▶";
+  refs.play.setAttribute("aria-label", isPlaying ? "Pause" : "Lecture");
 }
 
 const formatTime = (time, duration) => `${formatDuration(time)} / ${formatDuration(duration)}`;
@@ -146,62 +176,62 @@ function showPreparing(element, part) {
 }
 
 // Forme d'onde
-async function loadWaveform(player) {
+async function showWaveform(player) {
+  refresh(player);
+  if (player.isWaveformAsked) return;
+  player.isWaveformAsked = true;
   const { message } = player.refs;
   try {
     const { peaks, loudness } = await getPeaks(player.recording, (partial, part) => {
       player.peaks = partial;
       message.textContent = `Forme d’onde… ${Math.round(part * 100)} %`;
+      if (!player.sound) refreshTime(player);
     });
     player.peaks = peaks;
     player.baseGain = getBaseGain(loudness);
     applySettings(player);
     message.remove();
+    refreshTime(player);
   } catch (error) {
     message.textContent = `Forme d’onde indisponible (${error?.message || "erreur"})`;
     message.classList.add("error");
   }
 }
 
-function getPlayerView({ sound, duration, isScrolling }) {
+function getPlayerView({ sound, state, time, duration, isScrolling }) {
   const isFollowing = Boolean(sound) && !sound.isPaused && !isScrolling;
-  return getView({ duration, time: sound?.currentTime || 0, isFollowing });
+  return getView(state.zoom, { duration, time, isFollowing });
 }
 
 function refresh(player) {
-  showLoop(player.refs);
+  showLoop(player.refs, player.state.loop);
   refreshTime(player);
 }
 
 function refreshTime(player) {
-  const { sound, refs, duration, peaks, baseGain } = player;
-  if (!sound || !refs.canvas.clientWidth) {
-    if (sound) refs.time.textContent = formatTime(sound.currentTime, duration);
-    return;
-  }
-  const time = sound.currentTime;
-  const view = player.getView();
+  const { sound, refs, duration, time, peaks, baseGain } = player;
   refs.time.textContent = formatTime(time, duration);
+  if (!refs.canvas.clientWidth) return;
+  const view = player.getView();
   const getLevels = (shown, barCount) => {
-    if (sound.samples) return readSampleLevels(sound, getDisplayGain(baseGain), shown, barCount);
+    if (sound?.samples) return readSampleLevels(sound, getDisplayGain(baseGain), shown, barCount);
     return peaks && readPeakLevels(peaks, duration, shown, barCount);
   };
-  drawWaveform(refs.canvas, { duration, time, view, getLevels });
+  drawWaveform(refs.canvas, { duration, time, view, loop: player.state.loop, getLevels });
   showZoom(player, view);
 }
 
 function mountZoom(player) {
   const { zoomIn, zoomOut, scroll } = player.refs;
   const zoomBy = (ratio) => {
-    if (!player.sound) return;
-    changeZoom(ratio, { duration: player.duration, time: player.sound.currentTime });
+    changeZoom(player.state.zoom, ratio, player);
     refreshTime(player);
   };
   zoomIn.addEventListener("click", () => zoomBy(2));
   zoomOut.addEventListener("click", () => zoomBy(0.5));
   scroll.addEventListener("input", () => {
     player.isScrolling = true;
-    zoom.start = Number(scroll.value);
+    player.state.zoom.start = Number(scroll.value);
     refreshTime(player);
   });
   scroll.addEventListener("change", () => {
@@ -209,7 +239,7 @@ function mountZoom(player) {
   });
 }
 
-function showZoom({ refs, duration, isScrolling }, view) {
+function showZoom({ refs, state: { zoom }, duration, isScrolling }, view) {
   const { scroll, zoomLabel } = refs;
   const isZoomed = zoom.factor > 1;
   zoomLabel.textContent = isZoomed ? `×${zoom.factor}` : "";

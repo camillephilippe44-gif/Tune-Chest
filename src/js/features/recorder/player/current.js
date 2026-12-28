@@ -1,4 +1,4 @@
-/** Lecteur en marche, dans l'onglet Dictaphone ou en bas de l'écran. */
+/** Lecteur qui a le son : un seul à la fois, dans l'onglet Dictaphone ou en bas de l'écran. */
 let current = null;
 
 export function setCurrentPlayer(player) {
@@ -6,4 +6,4 @@ export function setCurrentPlayer(player) {
 }
 /** Rien si le lecteur n'est plus dans la page. */
 export const getCurrentPlayer = () => (current?.panel.isConnected ? current : null);
-export const pauseCurrentPlayer = () => current?.sound.pause();
+export const pauseCurrentPlayer = () => current?.sound?.pause();

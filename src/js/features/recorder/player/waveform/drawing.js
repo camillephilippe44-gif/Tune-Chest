@@ -1,5 +1,5 @@
 /** Dessin de la forme d'onde, de la section A–B et de la tête de lecture. */
-import { hasEnd, hasStart, loop } from "../state.js";
+import { hasEnd, hasStart } from "../state.js";
 import { toX } from "./view.js";
 
 const BAR_STEP = 2.2;
@@ -19,10 +19,10 @@ const DEFAULT_ACCENT = "#c85a0f";
 const TAG = { width: 18, height: 16, radius: 4, textY: 12, font: "bold 11px system-ui,sans-serif" };
 
 /** `getLevels(vue, nombre de barres)` rend des hauteurs de 0 à 1, ou `null` si elles manquent. */
-export function drawWaveform(canvas, { duration, time, view, getLevels }) {
+export function drawWaveform(canvas, { duration, time, view, loop, getLevels }) {
   const { context, width, height } = prepareCanvas(canvas);
   const accent = readAccentColor();
-  if (hasStart() || hasEnd()) drawLoop({ context, view, width, height, duration });
+  if (hasStart(loop) || hasEnd(loop)) drawLoop({ context, view, width, height, duration, loop });
 
   const playhead = toX(time, view, width);
   const barCount = Math.max(MIN_BARS, Math.min(MAX_BARS, Math.floor(width / BAR_STEP)));
@@ -63,13 +63,13 @@ function drawBars({ context, levels, width, height, playhead, accent }) {
   });
 }
 
-function drawLoop({ context, view, width, height, duration }) {
+function drawLoop({ context, view, width, height, duration, loop }) {
   const startX = toX(loop.start ?? 0, view, width);
   const endX = toX(loop.end ?? duration, view, width);
   context.fillStyle = loop.isOn ? LOOP_FILL : SELECTION_FILL;
   context.fillRect(startX, 0, endX - startX, height);
-  if (hasStart()) drawTag(context, startX, height, "A");
-  if (hasEnd()) drawTag(context, endX, height, "B");
+  if (hasStart(loop)) drawTag(context, startX, height, "A");
+  if (hasEnd(loop)) drawTag(context, endX, height, "B");
 }
 
 function drawTag(context, x, height, letter) {

@@ -1,10 +1,13 @@
-/* Onglet Dictaphone : bouton rouge */
+/* Onglet Dictaphone : en haut, tout ce qui sert à enregistrer */
 .record-panel {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  margin-bottom: 22px;
   padding: 18px 12px 14px;
+  border-color: color-mix(in srgb, var(--ac) 26%, var(--bd));
+  background: color-mix(in srgb, var(--ac) 5%, var(--card));
   text-align: center;
 }
 .record-panel.on {
@@ -64,6 +67,22 @@
   gap: 6px;
   width: auto;
   font-size: var(--fs-m, 13.5px);
+}
+.record-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.record-options .record-option {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--bd);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--fg);
+  cursor: pointer;
 }
 .record-option select {
   width: auto;
@@ -126,10 +145,15 @@
 .recorder-list-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 10px 2px 4px;
-  font-weight: 600;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 10px 2px 8px;
+}
+.recorder-list-header b {
+  font-size: var(--fs-l, 15px);
+}
+.recorder-list-header .mut {
+  font-size: var(--fs-s, 12.5px);
 }
 .recorder-list-header button {
   flex: none;
@@ -137,16 +161,42 @@
   padding: 3px 10px;
   font-size: var(--fs-s, 12.5px);
 }
+.compress-all {
+  text-align: center;
+}
+.compress-all button {
+  font-size: var(--fs-s, 12.5px);
+}
 .recorder-hint {
   margin: 10px 2px;
 }
 .card.recording-card {
-  padding: 9px 11px;
-  cursor: pointer;
+  margin: 6px 0;
+  padding: 0 11px;
 }
-.card.recording-card.selected {
-  background: color-mix(in srgb, #3b8fe0 14%, var(--card));
-  box-shadow: 0 0 0 2px color-mix(in srgb, #3b8fe0 55%, transparent);
+.card.recording-card.is-open {
+  border-color: color-mix(in srgb, #3b8fe0 45%, var(--bd));
+}
+.recording-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.recording-toggle .mut {
+  flex: none;
+  font-size: 20px;
+  line-height: 1;
+}
+.recording-content {
+  padding-bottom: 10px;
 }
 .recording-header {
   display: flex;
@@ -158,10 +208,13 @@
   min-width: 0;
 }
 .recording-name {
-  display: block;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.is-open .recording-name {
+  white-space: normal;
 }
 .recording-line {
   display: block;
@@ -199,7 +252,6 @@
 
 /* Autres appareils */
 .card.remote-card {
-  cursor: auto;
   opacity: 0.92;
 }
 .remote-card .row {

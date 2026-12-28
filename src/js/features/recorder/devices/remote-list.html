@@ -8,8 +8,8 @@
 </template>
 
 <template id="remote-list">
-  <div class="mut recorder-list-header">
-    <span data-ref="title"></span>
+  <div class="recorder-list-header">
+    <b data-ref="title"></b>
     <span class="channel-state" data-ref="state"></span>
     <button data-ref="refresh">↻ Actualiser</button>
   </div>
@@ -23,15 +23,20 @@
 
 <template id="remote-card">
   <div class="card recording-card remote-card" data-ref="card">
-    <b class="recording-name" data-ref="name"></b>
-    <span class="mut recording-line" data-ref="facts"></span>
-    <span class="mut recording-line" data-ref="details"></span>
-    <div class="row">
-      <span class="mut remote-devices" data-ref="devices"></span>
-      <button class="p" data-ref="fetch">⬇️ Récupérer</button>
-      <button title="Retirer de la liste" aria-label="Retirer de la liste" data-ref="forget">
-        ✕
-      </button>
+    <button class="recording-toggle" data-ref="toggle">
+      <b class="recording-name" translate="no" data-ref="name"></b>
+      <span class="mut" aria-hidden="true" data-ref="arrow"></span>
+    </button>
+    <div class="recording-content" data-ref="content">
+      <span class="mut recording-line" data-ref="facts"></span>
+      <span class="mut recording-line" data-ref="details"></span>
+      <div class="row">
+        <span class="mut remote-devices" data-ref="devices"></span>
+        <button class="p" data-ref="fetch">⬇️ Récupérer</button>
+        <button title="Retirer de la liste" aria-label="Retirer de la liste" data-ref="forget">
+          ✕
+        </button>
+      </div>
     </div>
   </div>
 </template>
