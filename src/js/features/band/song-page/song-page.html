@@ -26,11 +26,14 @@
       <span>Durée</span>
       <i data-ref="duration"></i>
     </label>
-    <label>
-      <span>Qui chante</span>
-      <input autocomplete="off" list="band-singers" translate="no" data-field="lead" />
-      <datalist id="band-singers" data-ref="singers"></datalist>
-    </label>
+    <div class="band-instruments">
+      <span>Chant principal</span>
+      <div class="band-singers" data-ref="lead"></div>
+    </div>
+    <div class="band-instruments">
+      <span>Chœurs</span>
+      <div class="band-singers" data-ref="backing"></div>
+    </div>
     <label>
       <span>Tempo (♩ par minute)</span>
       <input type="number" inputmode="numeric" min="0" data-field="bpm" />
@@ -85,4 +88,12 @@
       data-field="notes"
     ></textarea>
   </div>
+</template>
+
+<!-- Un prénom à toucher : il chante, ou non -->
+<template id="singer">
+  <button translate="no" data-ref="singer"></button>
+</template>
+<template id="new-singer">
+  <button aria-label="Ajouter un prénom" title="Ajouter un prénom" data-ref="add">＋</button>
 </template>

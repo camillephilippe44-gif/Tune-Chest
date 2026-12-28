@@ -1,11 +1,12 @@
 /**
- * Fenêtre qui choisit des morceaux ou des suites : dans ma collection, celle d'un membre, ou
- * (pour un set) le répertoire du groupe.
+ * Fenêtre qui choisit des morceaux ou des suites : dans ma collection, celle d'un membre, le
+ * répertoire du groupe (pour un set), ou partout, avec The Session et les autres bases.
  */
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { addOptions, openDialog, setCssVariables } from "../../../shared/dom.js";
 import { getSets, getTunes, normalizeTitle, saveData, translate } from "../../../bridges/common.js";
 import { getRhythmColor } from "../../../bridges/tune.js";
+import { mountTuneChoice } from "../../../bridges/band.js";
 import { createMessage, render } from "../templates.js";
 import { mountChoice } from "../choice.js";
 import { loadCatalogs } from "./catalogs.js";
@@ -15,7 +16,11 @@ export const TUNES = "t";
 export const SETS = "s";
 const OWN = "me";
 const BAND = "rt";
+const EVERYWHERE = "all";
 const MAX_SHOWN = 200;
+/** Partout, nos collections laissent vite la place aux bases. */
+const MAX_WITH_DATABASES = 8;
+const TYPING_DELAY_MS = 250;
 
 const TITLES = { [TUNES]: "Ajouter des morceaux", [SETS]: "Créer un set depuis une suite" };
 const ALREADY_THERE = { [TUNES]: "✓ au répertoire", [SETS]: "✓ dans les sets" };
@@ -31,6 +36,14 @@ export function openPicker(band, { kind = TUNES, isReplacing = false, onTunes, o
   const collections = { [OWN]: { tunes: getTunes(), sets: getSets() }, [BAND]: { tunes: band.rt } };
   const added = new Set();
   let shownKind = kind;
+  let typingTimer = null;
+  const isEverywhere = () => refs.collection.value === EVERYWHERE;
+  const searchDatabases = mountTuneChoice(refs.records, (tune) => {
+    const bandTune = addBandTune(band, tune);
+    onTunes?.([bandTune]);
+    saveData();
+    if (isReplacing) close();
+  });
 
   refs.title.textContent = onTunes ? "Ajouter au set" : TITLES[kind];
   if (isReplacing) refs.title.textContent = "Mettre à la place";
@@ -38,15 +51,25 @@ export function openPicker(band, { kind = TUNES, isReplacing = false, onTunes, o
   if (onTunes && !isReplacing) {
     mountChoice(refs.kinds, kind, (newKind) => {
       shownKind = newKind;
-      if (newKind === SETS && refs.collection.value === BAND) refs.collection.value = OWN;
+      refs.everywhere.disabled = newKind === SETS;
+      const isForTunes = [BAND, EVERYWHERE].includes(refs.collection.value);
+      if (newKind === SETS && isForTunes) refs.collection.value = OWN;
       draw();
     });
   } else refs.kinds.remove();
   if (!onTunes) refs.bandChoice.remove();
-  else if (!band.rt.length) refs.collection.value = OWN;
-  refs.search.addEventListener("input", draw);
-  refs.collection.addEventListener("change", draw);
+  if (kind === SETS) refs.everywhere.remove();
+  refs.search.addEventListener("input", () => {
+    clearTimeout(typingTimer);
+    draw();
+    typingTimer = setTimeout(drawDatabases, TYPING_DELAY_MS);
+  });
+  refs.collection.addEventListener("change", () => {
+    draw();
+    drawDatabases();
+  });
   draw();
+  drawDatabases();
   addMemberCollections();
 
   async function addMemberCollections() {
@@ -58,17 +81,38 @@ export function openPicker(band, { kind = TUNES, isReplacing = false, onTunes, o
       addOptions(refs.collection, [{ value: userId, label }]);
       refs.collection.lastElementChild.disabled = !catalog;
     }
+    if (isEverywhere() && refs.dialog.isConnected) draw();
+  }
+
+  function drawDatabases() {
+    const isSearching = isEverywhere() && refs.search.value.trim() !== "";
+    refs.databases.hidden = !isSearching;
+    searchDatabases(isSearching ? refs.search.value : "");
+  }
+
+  /** Partout : le répertoire du groupe, puis les collections, chaque titre une seule fois. */
+  function listEverywhere() {
+    const seen = new Set();
+    const others = Object.entries(collections).filter(([id]) => id !== BAND);
+    const all = [...(onTunes ? band.rt : []), ...others.flatMap(([, { tunes = [] }]) => tunes)];
+    const isNew = ({ title }) => {
+      const name = normalizeTitle(title);
+      return !seen.has(name) && seen.add(name);
+    };
+    return { tunes: all.filter(isNew) };
   }
 
   function draw() {
-    const collection = collections[refs.collection.value] || {};
+    const collection = isEverywhere() ? listEverywhere() : collections[refs.collection.value] || {};
     const text = normalizeTitle(refs.search.value);
     const choices = shownKind === SETS ? findSets(collection, text) : findTunes(collection, text);
-    refs.choices.replaceChildren(...choices.slice(0, MAX_SHOWN).map(createChoice));
+    const limit = isEverywhere() && text ? MAX_WITH_DATABASES : MAX_SHOWN;
+    refs.choices.replaceChildren(...choices.slice(0, limit).map(createChoice));
     if (choices.length > MAX_SHOWN) {
       refs.choices.append(createMessage("Liste limitée à 200 : précise la recherche."));
     }
-    if (!choices.length) refs.choices.append(createMessage("Rien à afficher ici."));
+    if (!choices.length && !(isEverywhere() && text))
+      refs.choices.append(createMessage("Rien à afficher ici."));
   }
 
   function createChoice(choice) {

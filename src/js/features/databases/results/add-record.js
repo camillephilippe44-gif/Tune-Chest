@@ -18,6 +18,19 @@ const UNKNOWN = "?";
  * Rend le morceau rangé dans le catalogue, ou `null` si la partition est illisible.
  */
 export function addRecord(record, destination = {}) {
+  const tune = readRecord(record);
+  if (!tune) return null;
+  const stored = addOrComplete(tune, destination);
+  if (tune.grid) stored.grid ||= tune.grid;
+  saveData();
+  refreshNavigation();
+  const details = [tune.title, tune.rhythm, tune.key].filter((text) => text && text !== UNKNOWN);
+  toast(describeAddition(destination), details.join(" · "));
+  return stored;
+}
+
+/** Morceau décrit par une fiche, rangé nulle part ; `null` si la partition est illisible. */
+export function readRecord(record) {
   const tune = parseTune(record.abc);
   if (!tune) {
     notify("ABC invalide.");
@@ -27,13 +40,7 @@ export function addRecord(record, destination = {}) {
   if (record.cw) addOrigin(tune, record);
   Object.assign(tune, record.ex);
   if (record.tid) tune.tsid = record.tid;
-  const stored = addOrComplete(tune, destination);
-  if (tune.grid) stored.grid ||= tune.grid;
-  saveData();
-  refreshNavigation();
-  const details = [tune.title, tune.rhythm, tune.key].filter((text) => text && text !== UNKNOWN);
-  toast(describeAddition(destination), details.join(" · "));
-  return stored;
+  return tune;
 }
 
 /** Morceau d'un autre musicien : son nom, sa version et ses grilles. */

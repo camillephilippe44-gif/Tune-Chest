@@ -22,9 +22,10 @@ import { addRecord } from "./add-record.js";
 
 /**
  * `row` : `{ record, number, isGroup, isLast }`, voir list.js. `tune` : le même morceau dans le
- * catalogue, s'il y est. Rend `{ card, drawScore }`.
+ * catalogue, s'il y est ; `choice` : voir list.js. Rend `{ card, drawScore }`.
  */
-export function createResultCard(row, { tune, isOpen, toggleScore, toggleVersions, redraw }) {
+export function createResultCard(row, options) {
+  const { tune, choice, isOpen, toggleScore, toggleVersions, redraw } = options;
   const { record } = row;
   const { card, ...refs } = render("result").refs;
   card.classList.toggle("is-group", Boolean(row.isGroup));
@@ -33,7 +34,8 @@ export function createResultCard(row, { tune, isOpen, toggleScore, toggleVersion
   fillTexts(refs, record);
   fillTags(refs, row, tune);
   fillVersions(refs.versions, row, toggleVersions);
-  fillAddButtons(refs, record, tune, redraw);
+  if (choice) fillChoice(refs, record, { choice, isAdded: tune, redraw });
+  else fillAddButtons(refs, record, tune, redraw);
 
   refs.play.addEventListener("click", () =>
     togglePlayback(refs.play, "■", () => playTunes([record.abc])),
@@ -46,7 +48,7 @@ export function createResultCard(row, { tune, isOpen, toggleScore, toggleVersion
   };
   for (const element of [refs.preview, refs.face]) element.addEventListener("click", toggle);
   refs.preview.textContent = isOpen ? "▴" : "👁";
-  if (isOpen) return { card, drawScore: openScore(refs.score, record) };
+  if (isOpen) return { card, drawScore: openScore(refs.score, record, { hasDiscs: !choice }) };
   refs.score.addEventListener("click", toggle);
   return { card, drawScore: () => drawOpening(refs.score, record) };
 }
@@ -102,6 +104,18 @@ function fillAddButtons(refs, record, tune, redraw) {
   refs.draft.addEventListener("click", () => add({ isDraft: true }));
 }
 
+/** Un seul bouton : le morceau va là où `choice` le range. */
+function fillChoice(refs, record, { choice, isAdded, redraw }) {
+  for (const button of [refs.open, refs.learn, refs.draft]) button.remove();
+  if (isAdded) refs.add.remove();
+  refs.add.ariaLabel = "Ajouter";
+  refs.add.addEventListener("click", () => {
+    stopPlayback();
+    choice.onAdd(record);
+    redraw();
+  });
+}
+
 function drawOpening(score, { abc }) {
   try {
     renderPreview(score, getOpeningBars(abc));
@@ -111,10 +125,10 @@ function drawOpening(score, { abc }) {
 }
 
 /** Partition entière, avec le tempo. Rend la fonction qui la dessine. */
-function openScore(preview, { abc, title, key, src, tid }) {
+function openScore(preview, { abc, title, key, src, tid }, { hasDiscs }) {
   const { content, refs } = render("open-result");
   const tsid = src === THE_SESSION ? tid : null;
-  content.append(createTuneDiscsButton({ title, key, tsid }));
+  if (hasDiscs) content.append(createTuneDiscsButton({ title, key, tsid }));
   preview.replaceWith(content);
   let visual = null;
   refs.tempo.replaceWith(createTempoControl(abc));

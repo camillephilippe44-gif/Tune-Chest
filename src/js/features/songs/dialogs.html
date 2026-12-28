@@ -15,15 +15,25 @@
         <input type="text" data-field="sub" />
       </label>
       <label class="mut song-field" data-ref="singer">
-        Qui chante
+        Chant principal
         <input
           type="text"
-          placeholder="Prénom du chanteur ou de la chanteuse"
+          placeholder="Un ou plusieurs prénoms"
           autocomplete="off"
           list="song-singers"
           data-field="lead"
         />
         <datalist id="song-singers" data-ref="singers"></datalist>
+      </label>
+      <label class="mut song-field" data-ref="backing">
+        Chœurs
+        <input
+          type="text"
+          placeholder="Un ou plusieurs prénoms"
+          autocomplete="off"
+          list="song-singers"
+          data-field="bv"
+        />
       </label>
       <label class="mut song-field">
         Auteur, compositeur

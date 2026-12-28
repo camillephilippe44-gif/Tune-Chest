@@ -30,6 +30,9 @@ export const createSetAttachments = (set) => app.recorder.createAttachments(`z:$
 // Morceaux du groupe
 export const viewTuneGrid = (id) => app.grids.openGridViewer(id);
 export const editTuneGrid = (id) => app.grids.openGridEditor(id);
+/** The Session et les autres bases ; voir js/features/databases/search/tune-choice.js. */
+export const mountTuneChoice = (container, onChoose) =>
+  app.databases.mountTuneChoice(container, onChoose);
 /** Copie un morceau du groupe dans Mes morceaux. */
 export function copyToOwnTunes(tune, bandName) {
   const { by, ...copy } = JSON.parse(JSON.stringify(tune));

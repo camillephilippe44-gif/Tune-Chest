@@ -1,12 +1,19 @@
 /** Chansons de la personne, des groupes et des setlists partagées : recherche, ajout, copie. */
 import { createRandomId } from "../../shared/ids.js";
-import { getSetlists, getSongs, normalizeTitle, saveData } from "../../bridges/common.js";
+import {
+  getSetlists,
+  getSongs,
+  normalizeTitle,
+  saveData,
+  translate,
+} from "../../bridges/common.js";
 import {
   findSharedSong,
   hashContent,
   isGridFilled,
   listBandsWithSongs,
 } from "../../bridges/songs.js";
+import { readSingers } from "../../shared/singers.js";
 import { hasGrid } from "./song-grid.js";
 
 /** Une « chanson » peut aussi être un morceau joué sans partition. */
@@ -126,7 +133,7 @@ export function importSong(received, { isToLearn = false } = {}) {
 
 /** Copie d'une chanson du groupe dans ses propres chansons, sans le chanteur ni les instruments du groupe. */
 export function copyToOwnSongs(song) {
-  const { lead, ins, ...content } = copy(song);
+  const { lead, bv, ins, ...content } = copy(song);
   getSongs().push({ ...content, id: createRandomId("g"), ctx: [] });
   saveData();
 }
@@ -144,13 +151,18 @@ export function getLinks(song) {
   return song.link ? [{ u: song.link }] : [];
 }
 
-/** « 🎤 Rémi » : qui chante la chanson dans le groupe. */
-export const describeSinger = ({ lead } = {}) => (lead?.trim() ? `🎤 ${lead.trim()}` : "");
+/** « 🎤 Rémi + chœurs Cam » : qui chante la chanson dans le groupe. */
+export function describeSinger({ lead, bv: backing } = {}) {
+  const leads = readSingers(lead).join(", ");
+  const others = readSingers(backing).join(", ");
+  const parts = [leads, others && `${translate("chœurs")} ${others}`].filter(Boolean);
+  return parts.length ? `🎤 ${parts.join(" + ")}` : "";
+}
 
 /** Une ligne d'infos : chanteur, artiste, auteur, tonalité, capo, tempo. */
-export const describeSong = ({ lead, sub: artist, auth: author, key, capo, bpm }) =>
+export const describeSong = ({ lead, bv, sub: artist, auth: author, key, capo, bpm }) =>
   [
-    describeSinger({ lead }),
+    describeSinger({ lead, bv }),
     artist,
     author && `✍ ${author}`,
     key && `🎼 ${key}`,

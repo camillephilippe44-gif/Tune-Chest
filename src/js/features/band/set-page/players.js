@@ -1,8 +1,12 @@
 /** Qui joue quel instrument, morceau par morceau ; les pastilles du set s'en déduisent. */
 import { addOptions } from "../../../shared/dom.js";
-import { listInstruments, readInstruments } from "../../../shared/instruments/instruments.js";
+import {
+  findInstrumentCodes,
+  listInstruments,
+  readInstruments,
+} from "../../../shared/instruments/instruments.js";
 import { translate } from "../../../bridges/common.js";
-import { listMusicians } from "../accounts/expenses.js";
+import { findMusician, listMusicians } from "../accounts/expenses.js";
 import { listPseudos } from "../members.js";
 import {
   chooseInstrument,
@@ -56,13 +60,17 @@ export function createSongPlayers({ band, song, getSong, redraw }) {
   );
 }
 
+/** Instruments notés pour ce musicien dans ⚙️ → Musiciens. */
+const listPlayedCodes = (band, position) =>
+  findInstrumentCodes(findMusician(band, getPlayerName(band, position))?.ins);
+
 function createPlayerBadge(band, position, { code, isChange = false, onChoose }) {
   const { content, refs } = render("tune-player");
   refs.name.textContent = getPlayerName(band, position) || position + 1;
   refs.code.textContent = code.replace("-", "→") || "?";
   refs.code.classList.toggle("is-change", isChange);
   refs.code.classList.toggle("is-unknown", !code);
-  addOptions(refs.choice, listInstruments(code));
+  addOptions(refs.choice, listInstruments(code, listPlayedCodes(band, position)));
   refs.choice.value = code;
   refs.choice.addEventListener("change", () => onChoose(refs.choice.value));
   return content;

@@ -12,9 +12,10 @@ const expanded = new Set();
  * `listRecords()` rend les fiches (voir ../tunes.js) ; elle est rappelée à chaque dessin.
  * Une fiche peut dire en plus : `tuneId` morceau du catalogue, `likeness` ressemblance en %,
  * `alias` autre nom trouvé, `remark` précision écrite sous le titre.
+ * `choice` : `{ isAdded(fiche), onAdd(fiche) }`, pour choisir un morceau sans toucher au catalogue.
  */
-export function createTuneList(container, listRecords) {
-  const drawer = createCardDrawer(draw);
+export function createTuneList(container, listRecords, choice = null) {
+  const drawer = createCardDrawer(draw, choice);
   function draw() {
     const cards = drawer.createCards(listRecords());
     container.replaceChildren(...cards.map(({ card }) => card));
@@ -24,7 +25,7 @@ export function createTuneList(container, listRecords) {
 }
 
 /** Pour les écrans qui placent eux-mêmes les cartes. `redraw` redessine tout l'écran. */
-export function createCardDrawer(redraw) {
+export function createCardDrawer(redraw, choice = null) {
   /** `openKey` : fiche dont la partition est affichée en entier. */
   const state = { openKey: null };
   return {
@@ -36,7 +37,8 @@ export function createCardDrawer(redraw) {
       const findOwned = createOwnedFinder();
       return listRows(records).map((row) =>
         createResultCard(row, {
-          tune: findOwned(row.record),
+          tune: choice ? choice.isAdded(row.record) : findOwned(row.record),
+          choice,
           isOpen: state.openKey === row.record.k,
           toggleScore() {
             state.openKey = state.openKey === row.record.k ? null : row.record.k;

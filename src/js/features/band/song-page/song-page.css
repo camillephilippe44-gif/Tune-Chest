@@ -1,0 +1,22 @@
+/* Page d'une chanson du groupe : prénoms à toucher, chant principal et chœurs */
+.band-singers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.band-singers button {
+  min-width: 42px;
+  min-height: 38px;
+  margin: 0;
+  padding: 4px 13px;
+  border: 1px solid var(--bd);
+  border-radius: 999px;
+  background: var(--card);
+}
+.band-singers button.on {
+  border-color: var(--ac);
+  background: var(--soft);
+  color: var(--act);
+  font-weight: 700;
+}

@@ -67,7 +67,11 @@ function describeSong({ songs = [] }, item, packSong) {
   return {
     t: item.title || song?.title || "",
     s: item.sub || undefined,
-    so: song && { ...packPublicSong(song, packSong), lead: song.lead || undefined },
+    so: song && {
+      ...packPublicSong(song, packSong),
+      lead: song.lead || undefined,
+      bv: song.bv || undefined,
+    },
   };
 }
 /** Sans la note personnelle de celui qui envoie. */

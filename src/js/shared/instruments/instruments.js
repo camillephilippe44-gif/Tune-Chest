@@ -24,11 +24,55 @@ const CODE = /^[A-Z][a-z]?$/;
 
 export const getInstrumentName = (code) => NAMES[code] || code;
 
-/** Instruments à choisir, avec `code` s'il n'est pas dans la liste : `[{ value, label }]`. */
-export const listInstruments = (code) =>
-  [...new Set([...Object.keys(NAMES), code])]
+/**
+ * Instruments à choisir : ceux du musicien (`played`), ou tous s'il n'en a pas noté, avec `code` s'il
+ * n'est pas dans la liste : `[{ value, label }]`.
+ */
+export const listInstruments = (code, played = []) =>
+  [...new Set([...(played.length ? played : Object.keys(NAMES)), code])]
     .filter(Boolean)
     .map((value) => ({ value, label: getInstrumentName(value) }));
+
+/** Noms écrits librement (« violon et guitare DADGAD ») → lettre, dans cet ordre. */
+const WRITTEN_NAMES = [
+  ["Vc", /\b(violoncelle|cello)/],
+  ["Cb", /\b(contrebasse|double bass)/],
+  ["V", /\b(violon(?!celle)|violin|fiddle)/],
+  ["M", /\bmando/],
+  ["G", /\bguit/],
+  ["B", /\b(bouz|buzuk)/],
+  ["Bj", /\bbanjo/],
+  ["F", /\bflut/],
+  ["W", /\bwhistle/],
+  ["C", /\bconcertina/],
+  ["A", /\b(accord[ei]on|melodeon)/],
+  ["P", /\b(percu|bodhran)/],
+  ["H", /\bharp/],
+  ["U", /\buil+ean/],
+  ["Cl", /\b(clavier|piano|keyboard)/],
+];
+const SEPARATORS = /[,;/+&\n]|\s-\s|\set\s|\sand\s/;
+
+const removeAccents = (text) =>
+  text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+/** Noms écrits dans un texte libre, sans majuscules ni accents ; une lettre donne son nom. */
+export const splitInstrumentNames = (text) =>
+  String(text || "")
+    .split(SEPARATORS)
+    .map((name) => removeAccents(getInstrumentName(name.trim())))
+    .filter(Boolean);
+
+/** Lettres des instruments reconnus dans un texte libre ; le chant n'en a pas. */
+export function findInstrumentCodes(text) {
+  const names = splitInstrumentNames(text);
+  return WRITTEN_NAMES.filter(([, name]) => names.some((written) => name.test(written))).map(
+    ([code]) => code,
+  );
+}
 
 /** « G-M / G » → `[["G", "M"], ["G"]]` ; `null` si le texte n'est pas écrit en lettres. */
 export function readInstruments(text) {

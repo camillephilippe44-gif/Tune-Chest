@@ -143,6 +143,7 @@
       </div>
       <div class="row">
         <select class="band-grow" aria-label="Collection" data-ref="collection">
+          <option value="all" data-ref="everywhere">🔎 Partout, avec The Session</option>
           <option value="rt" data-ref="bandChoice">Répertoire du groupe</option>
           <option value="me">Ma collection</option>
         </select>
@@ -153,7 +154,13 @@
         aria-label="Rechercher un titre"
         data-ref="search"
       />
-      <div class="band-picker-choices" data-ref="choices"></div>
+      <div class="band-picker-choices">
+        <div data-ref="choices"></div>
+        <div data-ref="databases">
+          <div class="band-picker-heading">The Session et autres bases</div>
+          <div data-ref="records"></div>
+        </div>
+      </div>
     </div>
   </div>
 </template>

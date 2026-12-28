@@ -16,6 +16,7 @@ import {
   refreshSearch,
   setSearchText,
 } from "./search/panel.js";
+import { mountTuneChoice } from "./search/tune-choice.js";
 import { keepUpToDate } from "./the-session/auto-update.js";
 import { describeDownloadError, downloadJson } from "./the-session/files.js";
 import { getTunesUpdate, updateTunes } from "./the-session/update.js";
@@ -41,6 +42,7 @@ provide({
     loadAllTunes,
     loadTunes,
     mountSearch,
+    mountTuneChoice,
     openDiscs,
     openSessionVersions,
     openWindow: openDatabaseWindow,

@@ -1,6 +1,7 @@
 /** Fenêtre « Infos de la chanson » : titre, artiste, tonalité, capo, tempo, liens, notes. */
 import { openDialog } from "../../shared/dom.js";
 import { createDurationField } from "../../shared/duration/duration-field.js";
+import { listSingers } from "../../shared/singers.js";
 import { getActiveTab, saveData } from "../../bridges/common.js";
 import { listBandMusicians, redrawSongScreens } from "../../bridges/songs.js";
 import { canUseCapo } from "./capo-use.js";
@@ -56,14 +57,14 @@ function mountDuration(refs, song) {
 /** Dans un groupe seulement : les prénoms des musiciens sont proposés. */
 function mountSinger(refs, song) {
   const band = findBand(song);
-  if (band) refs.singers.append(...listBandSingers(band).map((name) => new Option(name, name)));
-  else refs.singer.remove();
-}
-
-/** Musiciens du groupe, et ceux déjà notés sur ses chansons. */
-function listBandSingers(band) {
-  const noted = band.songs.map(({ lead }) => lead?.trim()).filter(Boolean);
-  return [...new Set([...listBandMusicians(band), ...noted])];
+  if (band)
+    refs.singers.append(
+      ...listSingers(listBandMusicians(band), band.songs).map((name) => new Option(name, name)),
+    );
+  else {
+    refs.singer.remove();
+    refs.backing.remove();
+  }
 }
 
 function redrawScreen() {

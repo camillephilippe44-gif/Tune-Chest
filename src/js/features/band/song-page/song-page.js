@@ -7,10 +7,9 @@ import { saveData, scrollToTop, translate } from "../../../bridges/common.js";
 import { getSongSettings } from "../../../bridges/band.js";
 import { createSongButtons } from "../../../bridges/setlists.js";
 import { createSongAttachments } from "../../../bridges/songs.js";
-import { listMusicians } from "../accounts/expenses.js";
-import { listPseudos } from "../members.js";
 import { canUseCapo } from "../my-instruments.js";
 import { createSongPlayers, mountPlayers } from "../set-page/players.js";
+import { mountSingers } from "./singers.js";
 import { updateView } from "../store.js";
 import { render } from "../templates.js";
 
@@ -25,6 +24,7 @@ export function createSongPage(band, song, refresh) {
     song,
     /** La chanson telle qu'elle est enregistrée : la synchro a pu la remplacer. */
     getSong: () => band.songs.find(({ id }) => id === song.id) || song,
+    change,
     redraw,
   };
 
@@ -33,7 +33,7 @@ export function createSongPage(band, song, refresh) {
   refs.options.addEventListener("click", () => settings.openMenu(page.getSong(), redraw));
   for (const input of content.querySelectorAll("[data-field]")) bindField(input);
   refs.key.addEventListener("change", redraw);
-  refs.singers.append(...listSingers(band).map((name) => new Option(name, name)));
+  mountSingers(refs, page);
   refs.duration.replaceWith(
     createDurationField(song.du, { onInput: (seconds) => change("du", seconds) }),
   );
@@ -109,10 +109,4 @@ export function createSongPage(band, song, refresh) {
 function readField(field, text) {
   if (!NUMBERS.includes(field)) return text.trim() ? text : "";
   return Math.max(0, parseInt(text, 10) || 0);
-}
-
-/** Musiciens du groupe, et ceux déjà notés sur ses chansons. */
-function listSingers(band) {
-  const noted = band.songs.map(({ lead }) => lead?.trim()).filter(Boolean);
-  return [...new Set([...listMusicians(band, listPseudos(band)), ...noted])];
 }
