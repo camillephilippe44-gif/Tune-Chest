@@ -87,6 +87,7 @@ export const TC_KEYS = {
   tc_dcd: "décompte avant un enregistrement",
   tc_dpadv: "réglages avancés du lecteur dépliés",
   tc_dgeo: "noter le lieu des enregistrements",
+  tc_mg: "volume ajouté au micro de cet appareil, d'après le dernier enregistrement",
   tc_rq: "qualité des enregistrements",
   tc_rq2: "ancien réglage de qualité déjà converti",
   tc_scan: "reconnaissance automatique des morceaux après un enregistrement",

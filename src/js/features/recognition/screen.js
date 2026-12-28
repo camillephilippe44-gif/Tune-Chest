@@ -35,7 +35,7 @@ const PLAY_A_LITTLE =
   "Enregistrement… joue au moins 10 secondes (arrêt auto après 3 s de silence).";
 const PLAY_ALL = "Enregistrement… joue tout le morceau (arrêt auto après 3 s de silence).";
 /** Volume en dessous duquel le micro n'a pas entendu la vidéo. */
-const LOWEST_VIDEO_LEVEL = 0.004;
+const LOWEST_VIDEO_LEVEL = 0.0015;
 const VIDEO_NOT_HEARD =
   "Le micro n’a pas entendu la vidéo. Monte le son, retire les écouteurs et réessaie, ou " +
   "enregistre l’écran.";

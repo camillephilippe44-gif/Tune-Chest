@@ -4,7 +4,8 @@
  */
 const LOUD_RANK = 0.9;
 const LOUD_SHARE = 0.18;
-const LOWEST_THRESHOLD = 0.006;
+/** Très bas : certains téléphones captent la musique très faiblement. */
+const LOWEST_THRESHOLD = 0.0012;
 /** Silence toléré dans un passage, et durée d'un passage : en secondes. */
 const LONGEST_GAP = 5;
 const SHORTEST_PASSAGE = 20;

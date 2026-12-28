@@ -1,4 +1,5 @@
 /** Analyse d'un enregistrement : ses notes, ou les morceaux qui lui ressemblent. */
+import { raiseVolume } from "../../shared/audio/auto-gain.js";
 import { keepMelody } from "../../shared/audio/band-filter.js";
 import { ANALYSIS_RATE } from "./audio/decode.js";
 import { findNotes } from "./audio/note-segments.js";
@@ -72,6 +73,6 @@ export const findTunesInPool = (samples, pool, options, onProgress) =>
 
 /** Écrit en ABC un passage de session. Rend `null` si trop peu de notes sont nettes. */
 export async function transcribePassage(samples) {
-  const notes = findNotes(await trackPitch(samples, { isSession: true }));
+  const notes = findNotes(await trackPitch(raiseVolume(samples), { isSession: true }));
   return notes.length < FEWEST_NOTES_IN_PASSAGE ? null : writeAbc(notes);
 }

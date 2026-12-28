@@ -1,4 +1,5 @@
 /** De l'enregistrement ou du fichier jusqu'aux résultats, en disant où l'on en est. */
+import { raiseVolume } from "../../shared/audio/auto-gain.js";
 import { confirmAction } from "../../bridges/common.js";
 import { downloadTheSession, loadTuneDatabases } from "../../bridges/search.js";
 import { analyze } from "./analysis.js";
@@ -42,11 +43,13 @@ async function recognize(recorded, from, display) {
   if (!recognition.isTranscribing) await proposeDownload(display);
   const start = Math.floor(from * ANALYSIS_RATE);
   const end = from ? start + PASSAGE_SECONDS * ANALYSIS_RATE : recorded.length;
-  const samples = recorded.subarray(start, end);
-  if (isTooShort(samples)) {
+  const passage = recorded.subarray(start, end);
+  if (isTooShort(passage)) {
     display.say("Passage trop court (au moins 5 s après le point choisi).");
     return;
   }
+  // Certains micros sont si faibles que les notes passeraient pour du silence.
+  const samples = raiseVolume(passage);
   const { rhythm, key, isTranscribing } = recognition;
   const options = { rhythm, key, isTranscribing };
   const analysis = await analyze(samples, options, (part, message) => {

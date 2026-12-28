@@ -13,6 +13,8 @@ import {
   removeMicrophoneListener,
   restartMicrophone,
 } from "../../../bridges/audio.js";
+import { createAutoGain } from "../../../shared/audio/auto-gain.js";
+import { readSettingText, writeSettingText } from "../../../shared/storage.js";
 import { updateWakeLock } from "../../../bridges/scores.js";
 import { createMp3Encoder } from "../audio/mp3.js";
 import { pause } from "../audio/pause.js";
@@ -25,7 +27,8 @@ import { createSilenceWatch } from "./silence-watch.js";
 
 const WAV_RATE = 22050;
 const WAV_BLOCK_SECONDS = 10;
-const GAIN = 1.4;
+/** Volume trouvé au dernier enregistrement : le micro de chaque téléphone a le sien. */
+const GAIN_KEY = "tc_mg";
 const HIGHEST_SAMPLE = 32767;
 const SHORTEST_SECONDS = 1;
 const ADDRESS_TIMEOUT_MS = 4000;
@@ -107,6 +110,7 @@ const refreshWakeLock = () => setTimeout(updateWakeLock, WAKE_LOCK_DELAY_MS);
 /** Convertit le son du micro en entiers 16 bits, et le donne par blocs à `onBlock`. */
 function createSampleWriter(sampleRate, blockSize, onBlock) {
   const resample = createResampler(sampleRate);
+  const autoGain = createAutoGain(Number(readSettingText(GAIN_KEY)) || 1);
   let block = new Int16Array(blockSize);
   let filled = 0;
   let count = 0;
@@ -118,12 +122,22 @@ function createSampleWriter(sampleRate, blockSize, onBlock) {
     filled = 0;
   }
   function listen(samples, inputRate) {
-    for (const sample of resample(samples, inputRate)) {
-      block[filled++] = Math.max(-1, Math.min(1, sample * GAIN)) * HIGHEST_SAMPLE;
+    for (const sample of autoGain.process(resample(samples, inputRate), sampleRate)) {
+      block[filled++] = sample * HIGHEST_SAMPLE;
       if (filled === block.length) flush();
     }
   }
-  return { listen, flush, getDuration: () => (count + filled) / sampleRate, getCount: () => count };
+  /** Un essai trop court ne dit rien du micro. */
+  function keepGain() {
+    if (autoGain.hasHeardMusic()) writeSettingText(GAIN_KEY, autoGain.getGain().toFixed(1));
+  }
+  return {
+    listen,
+    flush,
+    keepGain,
+    getDuration: () => (count + filled) / sampleRate,
+    getCount: () => count,
+  };
 }
 
 function createWavWriter() {
@@ -165,6 +179,7 @@ export async function stopRecording() {
     rescue.clear();
     return null;
   }
+  writer.keepGain();
   const sound = encoder ? await finishMp3(encoder) : await finishWav(writer);
   const recording = {
     id: String(Date.now()),
