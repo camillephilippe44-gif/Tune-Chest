@@ -24,7 +24,10 @@
   font-size: var(--fs-m, 13.5px);
 }
 
-/* Fenêtre « Présentation » */
+/* Fenêtre « Présentation », au-dessus de la barre du bas */
+.setlists-transition-dialog {
+  z-index: 90;
+}
 .setlists-transition-names {
   display: flex;
   flex-wrap: wrap;
