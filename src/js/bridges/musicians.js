@@ -1,7 +1,7 @@
 /** Musiciens, amis, membres des groupes, grilles et chansons d'un catalogue. */
 import { app } from "./registry.js";
 import { getInstrumentsText } from "../services/members.js";
-import { playTunes, toElement } from "./common.js";
+import { getMyId, playTunes, toElement } from "./common.js";
 export { getFirstName, getLastName } from "../services/members.js";
 
 // Musiciens
@@ -42,6 +42,12 @@ export const isMemberOf = ({ sh: sharing }, userId) =>
 /** Pseudo de celui qui a créé le partage, seul à pouvoir inviter ; vide s'il n'est pas connu. */
 export const getCreatorName = ({ sh: sharing }) =>
   (app.knownBandMembers[sharing?.id] || []).find(({ role }) => role === "owner")?.pseudo || "";
+/** Créateur du partage, ou administrateur du groupe : peut inviter. */
+export const canInviteTo = ({ sh: sharing }) =>
+  Boolean(sharing?.own) ||
+  (app.knownBandMembers[sharing?.id] || []).some(
+    ({ user_id: userId, role }) => userId === getMyId() && role === "admin",
+  );
 export const reloadMembers = (shared) => app.loadBandMembers(shared);
 
 // Morceaux d'un catalogue

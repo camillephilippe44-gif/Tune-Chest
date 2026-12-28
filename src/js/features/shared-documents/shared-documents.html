@@ -62,11 +62,10 @@
     👑&#32;
     <b class="notr" data-ref="creator"></b>
     &#32;
-    <span>a créé ce partage : c’est la seule personne qui peut inviter des musiciens.</span>
+    <span>a créé ce partage : demande-lui d’inviter les nouveaux musiciens.</span>
   </p>
-  <p class="mut" data-ref="ownCopy">
-    Pour gérer le groupe toi-même : « Quitter ce partage » te laisse une copie complète, que tu peux
-    ensuite partager avec « ＋ Ajouter un musicien ». Les autres doivent alors rejoindre ton groupe.
+  <p class="mut" data-ref="askForRole">
+    Tu peux aussi lui demander de te nommer administrateur, dans cette même fenêtre.
   </p>
 </template>
 
@@ -77,8 +76,10 @@
       &#32;
       <b class="notr" data-ref="name"></b>
       <span data-ref="me">&#32;(toi)</span>
+      <span class="mut" data-ref="admin">&#32;· administrateur</span>
       <span class="mut" data-ref="invited">&#32;· invité(e), pas encore rejoint</span>
     </span>
+    <button data-ref="changeRole"></button>
     <button data-ref="remove">Retirer</button>
   </div>
 </template>

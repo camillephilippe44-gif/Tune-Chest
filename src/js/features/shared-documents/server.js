@@ -60,6 +60,10 @@ export const acceptInvitation = (id, userId) =>
     body: JSON.stringify({ status: "joined" }),
   });
 
+/** Donne ou retire le rôle d'administrateur ; le créateur seulement. */
+export const setAdmin = (id, userId, isAdmin) =>
+  callFunction("/rest/v1/rpc/tc_doc_set_admin", { p_doc: id, p_user: userId, p_admin: isAdmin });
+
 /** Invitations reçues : `{ doc_id, invited_by, shared_docs: { title, kind } }`. */
 export async function fetchInvitations(userId) {
   const columns = "doc_id,invited_by,shared_docs(title,kind)";

@@ -58,6 +58,7 @@ function describeMembers(refs, band) {
 function createMember({ role, pseudo, status }, index) {
   const { content, refs } = render("band-member");
   refs.icon.textContent = role === "owner" ? "👑" : "👤";
+  if (role !== "admin") refs.admin.remove();
   refs.pseudo.textContent = pseudo || "?";
   if (status !== "invited") refs.invited.remove();
   if (index) content.prepend(" · ");

@@ -13,6 +13,7 @@ La sécurité de l'appli repose sur Supabase : la clé présente dans le code es
 | `2026-12-27-messages.sql` | Corriger un message envoyé (`tc_edit_message`, `messages.edited_at`) ; le destinataire ne change que « lu ». Appliqué le 27/12/2026 ; `schema.sql` reste à regénérer. |
 | `2026-12-27-place.sql` | Moins de sauvegardes par compte (`tc_prune`), statistiques allégées (`tc_ping`). Appliqué le 27/12/2026 ; `schema.sql` reste à regénérer. |
 | `2026-12-28-reactions.sql` | Réagir par un smiley à un message reçu (`messages.reaction`) ou à un message de session (table `session_reactions`). Appliqué le 28/12/2026 ; `schema.sql` reste à regénérer. |
+| `2026-12-28-administrateurs.sql` | Administrateurs d'un groupe : le créateur les nomme (`tc_doc_set_admin`), ils peuvent inviter et retirer des membres (`tc_can_manage`). **Pas encore appliqué.** |
 
 ## Mettre à jour `schema.sql`
 

@@ -10,12 +10,14 @@ import {
 } from "../../bridges/common.js";
 import { BAND, getKind, getWords } from "./kinds.js";
 import { filterMusicians, splitQuery } from "./musician-search.js";
+import { ADMIN, canInvite, canRemove, findRole, OWNER } from "./roles.js";
 import {
   deleteDocument,
   fetchMembers,
   inviteMember,
   removeMember,
   searchMusicians,
+  setAdmin,
 } from "./server.js";
 import { render } from "./templates.js";
 
@@ -45,29 +47,28 @@ async function drawMembers(container, shared, close) {
     container.replaceChildren(content);
     return;
   }
-  const isOwner = members.some(
-    ({ user_id: userId, role }) => userId === getMyId() && role === "owner",
-  );
+  const myRole = findRole(members, getMyId());
+  const isOwner = myRole === OWNER;
   shared.sh.own = isOwner;
 
   const { content, refs } = render("member-list");
   refs.intro.textContent =
     `Tous les membres peuvent modifier ${getWords(shared).the} ; ` +
     "les changements arrivent chez chacun en quelques secondes." +
-    (isOwner ? " Toi seul(e), créateur, gères les membres." : "");
-  refs.members.append(...members.map((member) => createMember(member, { id, isOwner, redraw })));
+    (canInvite(myRole) ? " Tu peux inviter et retirer des musiciens." : "");
+  refs.members.append(...members.map((member) => createMember(member, { shared, myRole, redraw })));
   const stopSharing = () => {
     delete shared.sh;
     delete shared.shb;
     saveData();
     close();
   };
+  if (canInvite(myRole)) mountSearch(refs, { id, members, redraw });
+  else refs.invite.replaceChildren(createCreatorNotice(shared, members));
   if (isOwner) {
     refs.leave.remove();
-    mountSearch(refs, { id, members, redraw });
     refs.stop.addEventListener("click", () => askToStop(id, stopSharing));
   } else {
-    refs.invite.replaceChildren(createCreatorNotice(shared, members));
     refs.stop.remove();
     refs.leave.addEventListener("click", () => askToLeave(id, stopSharing));
   }
@@ -77,25 +78,46 @@ async function drawMembers(container, shared, close) {
 /** Sans être le créateur, on ne peut pas inviter : la fenêtre dit qui le peut. */
 function createCreatorNotice(shared, members) {
   const { content, refs } = render("creator-only");
-  refs.creator.textContent = members.find(({ role }) => role === "owner")?.pseudo || "?";
-  if (getKind(shared) !== BAND) refs.ownCopy.remove();
+  refs.creator.textContent = members.find(({ role }) => role === OWNER)?.pseudo || "?";
+  if (getKind(shared) !== BAND) refs.askForRole.remove();
   return content;
 }
 
-function createMember({ user_id: userId, pseudo, role, status }, { id, isOwner, redraw }) {
+function createMember({ user_id: userId, pseudo, role, status }, { shared, myRole, redraw }) {
+  const { id } = shared.sh;
   const { content, refs } = render("member");
   const isMe = userId === getMyId();
-  if (role === "owner") refs.role.textContent = "👑";
+  if (role === OWNER) refs.role.textContent = "👑";
+  if (role !== ADMIN) refs.admin.remove();
   refs.name.textContent = pseudo || "?";
   if (!isMe) refs.me.remove();
   if (status !== "invited") refs.invited.remove();
-  if (!isOwner || isMe) refs.remove.remove();
+  if (isMe || !canRemove(myRole, role)) refs.remove.remove();
   refs.remove.addEventListener("click", async () => {
     if (!(await confirmAction("Retirer ce musicien ?"))) return;
     await tryTo(() => removeMember(id, userId));
     redraw();
   });
+  const canChangeRole = getKind(shared) === BAND && myRole === OWNER && !isMe;
+  if (!canChangeRole || status === "invited") refs.changeRole.remove();
+  refs.changeRole.textContent = role === ADMIN ? "Redevient membre" : "Nommer admin";
+  refs.changeRole.addEventListener("click", async () => {
+    if (await changeRole(id, userId, role !== ADMIN)) redraw();
+  });
   return content;
+}
+
+async function changeRole(id, userId, isAdmin) {
+  const question = "Nommer ce musicien administrateur ? Il pourra inviter et retirer des membres.";
+  if (isAdmin && !(await confirmAction(question))) return false;
+  try {
+    await setAdmin(id, userId, isAdmin);
+    return true;
+  } catch (error) {
+    const isMissing = /PGRST202|tc_doc_set_admin/.test(`${error.message}${error.code}`);
+    notify(isMissing ? "Les administrateurs ne sont pas encore ouverts." : describeError(error));
+    return false;
+  }
 }
 
 async function askToStop(id, onDone) {

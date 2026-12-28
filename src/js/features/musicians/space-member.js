@@ -10,6 +10,7 @@ import {
   translate,
 } from "../../bridges/common.js";
 import {
+  canInviteTo,
   getCreatorName,
   isMemberOf,
   listTaughtSheets,
@@ -85,11 +86,13 @@ async function inviteNewStudent(musician, onChange) {
 
 async function invite(sheet, musician) {
   if (!sheet.sh && !(await startSharing(sheet))) return;
-  if (!sheet.sh.own) {
+  // Le rôle a pu changer depuis la dernière ouverture du groupe.
+  if (!canInviteTo(sheet)) await reloadMembers(sheet);
+  if (!canInviteTo(sheet)) {
     const creator = getCreatorName(sheet);
     notify(
       creator
-        ? `${creator} a créé ce groupe et peut seul(e) y inviter des musiciens.`
+        ? `${creator} a créé ce groupe : demande-lui d’inviter ce musicien, ou de te nommer administrateur.`
         : "Seul le créateur du groupe peut inviter. Demande-lui, ou propose-lui ce musicien.",
     );
     return;

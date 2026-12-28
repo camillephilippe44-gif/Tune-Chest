@@ -12,6 +12,7 @@ import {
   filterMusicians,
   splitQuery,
 } from "../../src/js/features/shared-documents/musician-search.js";
+import { canInvite, canRemove, findRole } from "../../src/js/features/shared-documents/roles.js";
 import { fillPool, findInPools } from "../../src/js/features/shared-documents/pool.js";
 
 test("sortes de partages", () => {
@@ -82,4 +83,19 @@ test("recherche d'un musicien, dans l'ordre que l'on veut et sans accents", () =
     filterMusicians(musicians, splitQuery(query), [{ user_id: "2" }]).map(({ pseudo }) => pseudo);
   assert.deepEqual(find("dupre marie"), ["mimi"]);
   assert.deepEqual(find("durand"), []);
+});
+
+test("rôles : un administrateur invite et retire les simples membres, jamais le créateur", () => {
+  const members = [
+    { user_id: "t", role: "owner" },
+    { user_id: "k", role: "admin" },
+    { user_id: "b", role: "member" },
+  ];
+  assert.deepEqual(
+    ["t", "k", "b", "x"].map((id) => canInvite(findRole(members, id))),
+    [true, true, false, false],
+  );
+  assert.deepEqual([canRemove("owner", "admin"), canRemove("owner", "owner")], [true, false]);
+  assert.deepEqual([canRemove("admin", "member"), canRemove("admin", "admin")], [true, false]);
+  assert.equal(canRemove("member", "member"), false);
 });
