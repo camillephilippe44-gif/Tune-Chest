@@ -12,6 +12,8 @@ export { isSignedIn as isSignedInToShare } from "./common.js";
 export const listBandsWithSongs = () => app.listBands();
 /** Noms des musiciens du groupe, sans les remplaçants. */
 export const listBandMusicians = (band) => app.listBandMusicians(band);
+/** Faux si aucun de mes instruments dans ce groupe ne se joue avec un capo. */
+export const canUseCapoInBand = (band) => app.canUseCapoInBand(band);
 export const findSharedSong = (id) => app.sharedDocuments.findSong(id) || undefined;
 export const findSharedSet = (uid) => app.sharedDocuments.findSet(uid) || undefined;
 /** Set d'un groupe : `{ name, titles, rhythm, tunes, sheet, note, instruments }`. */

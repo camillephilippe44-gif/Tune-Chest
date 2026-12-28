@@ -657,6 +657,8 @@ export const EN2={
 "Instruments (vide = à choisir par morceau)":"Instruments (empty = choose for each tune)",
 "Musiciens, dans l’ordre des pastilles":"Musicians, in the order of the badges",
 "Pas précisé":"Not specified",
+"Les autres membres ne voient pas mes notes.":"Other members can’t see my notes.",
+"Les réglages de capo se cachent chez les musiciens dont aucun instrument n’en utilise : violon, flûte, pipes, accordéon, percussions, chant…":"Capo settings are hidden for musicians whose instruments never use one: fiddle, flute, pipes, accordion, percussion, vocals…",
 "Percussions":"Percussion",
 "Violoncelle":"Cello",
 "Contrebasse":"Double bass",

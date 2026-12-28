@@ -1,4 +1,5 @@
 /** Boutons « Accords », transposition et capo : les mêmes dans l'aperçu, l'éditeur et le Live. */
+import { canUseCapo, getCapo } from "./capo-use.js";
 import { saveData, translate } from "../../bridges/common.js";
 import { createChordName } from "../../bridges/songs.js";
 import { transposeChord } from "../../shared/music/chord-names.js";
@@ -10,7 +11,6 @@ import { chooseSpelling, readKeyChord } from "./transposition.js";
 import {
   areChordsHidden,
   enableCapo,
-  getCapo,
   getCapoFret,
   getTransposition,
   setOwnCapoFret,
@@ -26,7 +26,7 @@ export function createChordControls(song, onChange) {
   const isWithGrid = hasGrid(song);
   const { content, refs } = render("chord-controls");
   if (!isWithChords && !isWithGrid) {
-    if (!readKeyChord(song.key)) return null;
+    if (!readKeyChord(song.key) || !canUseCapo(song)) return null;
     refs.chords.remove();
     refs.controls.append(createCapoControls(song, onChange));
     return content;
@@ -40,7 +40,8 @@ export function createChordControls(song, onChange) {
     });
   } else refs.chords.remove();
   if (!areChordsHidden(song) || isWithGrid) {
-    refs.controls.append(createTransposition(song, onChange), createCapoControls(song, onChange));
+    refs.controls.append(createTransposition(song, onChange));
+    if (canUseCapo(song)) refs.controls.append(createCapoControls(song, onChange));
   }
   return content;
 }

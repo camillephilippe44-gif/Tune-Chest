@@ -1,6 +1,7 @@
 /** Chansons : paroles et accords, contenu des setlists, impression et mode Live. */
 import { provide } from "../../bridges/registry.js";
 import { getSetlists, getSongs } from "../../bridges/common.js";
+import { canUseCapo } from "./capo-use.js";
 import { createCapoControls } from "./chord-controls.js";
 import { openLyricsEditor } from "./editor/lyrics-editor.js";
 import { addSong, copyDetails, findSong, importSong, packSong, visitSong } from "./library.js";
@@ -47,6 +48,7 @@ provide({
 
   // Grille d'une chanson (js/features/free-sheet/)
   createCapoControls,
+  canUseSongCapo: canUseCapo,
   getSongShift: getShift,
   getSetShift,
   hasCellGrid,

@@ -6,12 +6,13 @@
  * Un morceau d'un set : `{ id, tid: morceau du répertoire, ti: titre, nm: autre nom dans ce set,
  * key, rh, ins: instruments (tune-instruments.js) }` ; il a aussi ses grilles libres.
  */
-import { getMyCapo, getMySet } from "../../../services/my-sets.js";
+import { getMySet } from "../../../services/my-sets.js";
 import { describeKey, getCommonCapo } from "../../../shared/capo/capos.js";
 import { createRandomId } from "../../../shared/ids.js";
 import { listSheets, pickSheet } from "../../../shared/member-sheets.js";
 import { copyTuneForSharing, getMyPseudo } from "../../../bridges/sharing.js";
 import { cleanSetName, getMyId, normalizeTitle, translate } from "../../../bridges/common.js";
+import { canUseCapo, getUsedCapo } from "../my-instruments.js";
 import { joinKeys, lowerKeys, readTuneKeys } from "./keys.js";
 
 export const UNKNOWN = "?";
@@ -84,7 +85,7 @@ function describeSet(band, set) {
   const tunes = describeSetItems(band, set).map(
     ({ item, tune, title, key, rhythm: tuneRhythm }) => {
       const sheet = findShownSheet(item, `${set.id}/${item.id}`);
-      const capo = getMyCapo(set.id, item.id);
+      const capo = getUsedCapo(band, set.id, item.id);
       if (tune && !item.key && !item.nm) return { ...tune, capo, ...(sheet && { sheet }) };
       return {
         rhythm: tuneRhythm,
@@ -101,6 +102,7 @@ function describeSet(band, set) {
     name: getSetName(band, set),
     titles: listSetTitles(band, set),
     parts: listSetParts(band, set),
+    canUseCapo: canUseCapo(band),
     rhythm: rhythm === UNKNOWN ? "" : rhythm,
     rhythms: describeSetItems(band, set).map((described) => described.rhythm),
     tunes,
@@ -135,7 +137,7 @@ function combineRhythms(rhythms) {
 /** Morceaux tels que je les joue : `{ id, title, key, capo, heardKey }`, `key` suivant mon capo. */
 export const listSetParts = (band, set) =>
   describeSetItems(band, set).map(({ item, title, key: heardKey }) => {
-    const capo = getMyCapo(set.id, item.id);
+    const capo = getUsedCapo(band, set.id, item.id);
     const key = lowerKeys(heardKey, capo);
     return { id: item.id, title: cleanSetName(title), key, capo, heardKey };
   });

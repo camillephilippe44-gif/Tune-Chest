@@ -2,6 +2,7 @@
 import { changeMyCapo, changeMySet, getMySet } from "../../../services/my-sets.js";
 import { createCapoChoices } from "../../../shared/capo/capo-choice.js";
 import { saveData } from "../../../bridges/common.js";
+import { canUseCapo } from "../my-instruments.js";
 import { listSetParts } from "../repertoire/sets.js";
 
 export function mountPersonal(refs, page) {
@@ -13,7 +14,10 @@ export function mountPersonal(refs, page) {
     changeMyCapo(id, tuneIds, tuneId, fret);
     page.redraw();
   };
-  refs.capos.append(...createCapoChoices(tunes, chooseCapo));
+  if (canUseCapo(page.band)) {
+    refs.capos.append(...createCapoChoices(tunes, chooseCapo));
+    refs.helpWithoutCapo.remove();
+  } else refs.helpWithCapo.remove();
   refs.ownNotes.value = notes || "";
   refs.ownNotes.addEventListener("input", () => {
     changeMySet(id, "nt", refs.ownNotes.value.trim() ? refs.ownNotes.value : "");

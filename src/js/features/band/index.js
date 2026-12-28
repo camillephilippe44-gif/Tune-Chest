@@ -13,6 +13,7 @@ import {
   getSetRhythm,
 } from "./repertoire/sets.js";
 import { showBand, showNotepad } from "./screen.js";
+import { canUseCapo } from "./my-instruments.js";
 import { addToPhoneCalendar } from "./agenda/phone-calendar.js";
 import { updateSubstituteCopies } from "./substitutes/update-copies.js";
 import { openStoreDialog } from "./setlists/store-setlist.js";
@@ -39,6 +40,7 @@ provide({
   getBandSetName: getSetName,
   getBandSetRhythm: getSetRhythm,
   listBandSetParts: listSetParts,
+  canUseCapoInBand: canUseCapo,
   /** Morceau d'un set : `{ item, tune, title, rhythm, key }`. */
   describeBandSetItem: (band, set, itemId) =>
     describeSetItems(band, set).find(({ item }) => item.id === itemId),

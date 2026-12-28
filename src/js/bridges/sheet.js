@@ -16,6 +16,8 @@ export const convertCellGrid = (grid) => app.convertCellGrid(grid);
 export const getSetCapoShift = (capo, key) => app.getSetShift(capo, key);
 /** Écart entre les accords entendus et les positions jouées avec le capo : `{ semitones, spelling }`. */
 export const getCapoShift = (song) => (song ? app.getSongShift(song) : { semitones: 0 });
+/** Faux si je n'ai pas d'instrument à capo dans le groupe de cette chanson. */
+export const canUseSongCapo = (song) => app.canUseSongCapo(song);
 export const createSongCapo = (song, onChange) => app.createCapoControls(song, onChange);
 
 // Dessin d'une mesure (js/features/grids/drawing/)

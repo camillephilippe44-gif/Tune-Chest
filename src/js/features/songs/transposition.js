@@ -8,7 +8,8 @@ import { getNoteNumber, transposeChord } from "../../shared/music/chord-names.js
 import { transposeKeyName } from "../../shared/music/transpose-abc.js";
 import { joinLines, listLineStarts } from "./lyrics-model.js";
 import { CHORD_IN_TEXT, getPartTitle, hasChordInText, isChord, isChordLine } from "./song-text.js";
-import { getCapo, getTransposition } from "./view-settings.js";
+import { getCapo } from "./capo-use.js";
+import { getTransposition } from "./view-settings.js";
 
 const FLAT = "f";
 const SHARP = "s";

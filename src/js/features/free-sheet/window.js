@@ -7,7 +7,7 @@ import {
   toggleDiagrams,
   watchChordPress,
 } from "../../bridges/diagrams.js";
-import { createSongCapo, fitSlantedCells } from "../../bridges/sheet.js";
+import { canUseSongCapo, createSongCapo, fitSlantedCells } from "../../bridges/sheet.js";
 import { syncSharedDocuments } from "../../bridges/sharing.js";
 import { keepScreenOn } from "../../bridges/songs.js";
 import { enablePinchZoom } from "../../shared/pinch-zoom.js";
@@ -189,7 +189,8 @@ export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {}
     const sheet = editor.getSheet();
     const elements = sheet.e;
     refs.choice.replaceWith((!isWriting && createSheetChoice(id, reopen)) || "");
-    if (song && !inkMode && !selection) refs.capo.append(createSongCapo(song, draw));
+    const hasCapo = song && canUseSongCapo(song) && !inkMode && !selection;
+    if (hasCapo) refs.capo.append(createSongCapo(song, draw));
     else setTextOrRemove(refs.capo, describeSetShift(parts, elements));
 
     const isAnnotating = isWriting && inkMode === ANNOTATE;

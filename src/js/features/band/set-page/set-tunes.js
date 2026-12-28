@@ -1,9 +1,9 @@
 /** Morceaux d'un set : ordre, rythme et tonalités. */
-import { getMyCapo } from "../../../services/my-sets.js";
 import { addOptions, setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { listRhythms, saveData, translate } from "../../../bridges/common.js";
 import { categoryLabel, rhythmColor } from "../../../bridges/setlists.js";
 import { openFullScore } from "../../../bridges/sharing.js";
+import { getUsedCapo } from "../my-instruments.js";
 import { lowerKeys, shortenKeys, splitKeys } from "../repertoire/keys.js";
 import { describeSetItems, UNKNOWN } from "../repertoire/sets.js";
 import { changeSetTunes } from "../repertoire/tune-instruments.js";
@@ -78,7 +78,7 @@ function forgetChosenRhythm({ band, getSet }) {
 
 /** Une case par tonalité ; gardées ensemble dans `key`, comme « D / Bm ». */
 function mountKeys({ keys, addKey, ownKey: playedKey }, page, { item, ownKey, key: heardKey }) {
-  const capo = getMyCapo(page.set.id, item.id);
+  const capo = getUsedCapo(page.band, page.set.id, item.id);
   setTextOrRemove(playedKey, capo && heardKey && `Capo ${capo} : ${lowerKeys(heardKey, capo)}`);
   const written = splitKeys(item.key);
   const placeholder = shortenKeys(ownKey) || translate("Ton.");

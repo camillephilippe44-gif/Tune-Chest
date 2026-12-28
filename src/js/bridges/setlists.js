@@ -22,10 +22,17 @@ export const packSetlist = (setlist) => app.packSetlist(setlist);
 
 // Qui présente
 const holdsSetlist = (setlist) => (other) => other === setlist || other.props?.includes(setlist);
+const findSetlistBand = (setlist) =>
+  app.listBands().find(({ sls = [] }) => sls.some(holdsSetlist(setlist)));
 /** Musiciens du groupe à qui est la setlist, ou la proposition. */
 export function listSetlistMusicians(setlist) {
-  const band = app.listBands().find(({ sls = [] }) => sls.some(holdsSetlist(setlist)));
+  const band = findSetlistBand(setlist);
   return band ? app.listBandMusicians(band) : [];
+}
+/** Faux dans un groupe où aucun de mes instruments ne se joue avec un capo. */
+export function canUseCapoInSetlist(setlist) {
+  const band = findSetlistBand(setlist);
+  return !band || app.canUseCapoInBand(band);
 }
 /** Couleur de chacun dans cette setlist : une fonction qui la donne pour un nom. */
 export const getPresenterColors = (setlist) =>

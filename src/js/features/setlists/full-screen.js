@@ -4,7 +4,12 @@ import { openDialog, setCssVariables, setTextOrRemove } from "../../shared/dom.j
 import { readSetting, writeSetting } from "../../shared/storage.js";
 import { createTitleParts } from "../../shared/title-parts/title-parts.js";
 import { createTransition, hasTransition } from "../../shared/transition/transition.js";
-import { describeEvent, describeItems, getPresenterColors } from "../../bridges/setlists.js";
+import {
+  canUseCapoInSetlist,
+  describeEvent,
+  describeItems,
+  getPresenterColors,
+} from "../../bridges/setlists.js";
 import { NOTE } from "./items.js";
 import { exportPdf } from "./share.js";
 import { render } from "./templates.js";
@@ -23,7 +28,8 @@ export function openFullScreen(setlist) {
   setTextOrRemove(refs.event, describeEvent(setlist));
   drawLines();
   mountChoice(refs.keys, "key");
-  mountChoice(refs.capos, "capo");
+  if (canUseCapoInSetlist(setlist)) mountChoice(refs.capos, "capo");
+  else refs.capos.remove();
   resize(0);
 
   function drawLines() {

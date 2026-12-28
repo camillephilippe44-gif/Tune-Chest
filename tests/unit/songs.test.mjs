@@ -181,14 +181,14 @@ test("chaque chanson garde ses réglages d'affichage, sans changer ceux des autr
 test("capo : la case choisie ici passe devant celle des infos, qui reste intacte", async () => {
   const settings = await import("../../src/js/features/songs/view-settings.js");
   const song = { id: "g3", capo: 2 };
-  assert.equal(settings.getCapo(song), 0);
+  assert.equal(settings.getChosenCapo(song), 0);
   settings.enableCapo(song, true);
-  assert.equal(settings.getCapo(song), 2);
+  assert.equal(settings.getChosenCapo(song), 2);
   settings.setOwnCapoFret(song, 5);
-  assert.equal(settings.getCapo(song), 5);
+  assert.equal(settings.getChosenCapo(song), 5);
   assert.equal(song.capo, 2);
   settings.setOwnCapoFret(song, 0);
-  assert.equal(settings.getCapo(song), 2);
+  assert.equal(settings.getChosenCapo(song), 2);
 });
 
 test("paroles trouvées : une version par texte, le bon titre et la plus chantée d'abord", () => {
@@ -238,6 +238,9 @@ test("une chanson n'est montrée qu'une fois, avec les endroits où elle est", a
 test("la tonalité affichée suit le capo et la transposition d'une chanson", async () => {
   const settings = await import("../../src/js/features/songs/view-settings.js");
   const { getPlayedKey } = await import("../../src/js/features/songs/transposition.js");
+  const { provide } = await import("../../src/js/bridges/registry.js");
+  const band = { songs: [] };
+  provide({ listBands: () => [band], canUseCapoInBand: () => false });
   const songs = ["Em", "Ré m", "E dor", ""].map((key, index) => ({
     id: `k${index}`,
     key,
@@ -248,4 +251,7 @@ test("la tonalité affichée suit le capo et la transposition d'une chanson", as
   assert.deepEqual(songs.map(getPlayedKey), ["Dm", "Cm", "D dor", ""]);
   settings.setTransposition(songs[0], 2);
   assert.equal(getPlayedKey(songs[0]), "Em");
+  // Dans un groupe où je joue du violon, mon capo ne compte plus.
+  band.songs.push(songs[1]);
+  assert.equal(getPlayedKey(songs[1]), "Ré m");
 });

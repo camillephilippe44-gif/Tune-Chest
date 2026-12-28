@@ -3,6 +3,7 @@ import { openDialog } from "../../shared/dom.js";
 import { createDurationField } from "../../shared/duration/duration-field.js";
 import { getActiveTab, saveData } from "../../bridges/common.js";
 import { listBandMusicians, redrawSongScreens } from "../../bridges/songs.js";
+import { canUseCapo } from "./capo-use.js";
 import { openLyricsEditor } from "./editor/lyrics-editor.js";
 import { findBand, updateInSetlists } from "./library.js";
 import { isSongsTab, showSongs } from "./screen.js";
@@ -21,6 +22,7 @@ export function openSongInfo(song, { isNew = false } = {}) {
   refs.heading.textContent = isNew ? "✏️ Nouvelle chanson" : "✏️ Infos de la chanson";
   for (const input of refs.dialog.querySelectorAll("[data-field]")) bindField(input, song);
   mountSinger(refs, song);
+  if (!canUseCapo(song)) refs.capo.remove();
   mountDuration(refs, song);
   fillLinks(refs.links, song);
   refs.done.addEventListener("click", close);

@@ -68,8 +68,8 @@ export const getCapoFret = (song) => Number(settings.cf?.[song.id] || song.capo)
 /** Case gardée sur cet appareil seulement ; 0 revient à celle des infos. */
 export const setOwnCapoFret = (song, fret) => setForSong("cf", song, fret);
 
-/** Case du capo s'il est activé, sinon 0. */
-export const getCapo = (song) => (settings.co?.[song.id] ? getCapoFret(song) : 0);
+/** Case du capo s'il est activé, sinon 0 ; `getCapo` (capo-use.js) tient compte de l'instrument. */
+export const getChosenCapo = (song) => (settings.co?.[song.id] ? getCapoFret(song) : 0);
 export function enableCapo(song, isEnabled) {
   setForSong("co", song, isEnabled ? 1 : 0);
 }

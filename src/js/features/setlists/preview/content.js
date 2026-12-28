@@ -71,7 +71,7 @@ function createBandSet(id, { refresh, redraw }) {
     ...(set.note ? [createNote(set.note)] : []),
     createMySheet(id, set, redraw),
     ...createTunes(set.tunes, { areGridsHidden: Boolean(set.sheet) }),
-    createPersonal(id, set.parts, refresh),
+    createPersonal(id, set, refresh),
   ];
 }
 
@@ -134,7 +134,7 @@ function createGrid({ sheet, grid, capo, key }) {
 }
 
 /** Mes capos et mes rappels : les autres membres ne les voient pas. */
-function createPersonal(id, tunes, refresh) {
+function createPersonal(id, { parts: tunes, canUseCapo }, refresh) {
   const { content, refs } = render("preview-personal");
   const tuneIds = tunes.map((tune) => tune.id);
   const chooseCapo = (tuneId, fret) => {
@@ -142,7 +142,7 @@ function createPersonal(id, tunes, refresh) {
     saveData();
     refresh();
   };
-  refs.capos.append(...createCapoChoices(tunes, chooseCapo));
+  if (canUseCapo) refs.capos.append(...createCapoChoices(tunes, chooseCapo));
   const { nt: notes } = getMySet(id);
   refs.notes.value = notes || "";
   refs.notes.addEventListener("input", () => {
