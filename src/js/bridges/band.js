@@ -24,6 +24,16 @@ export function copyToOwnTunes(tune, bandName) {
   const { by, ...copy } = JSON.parse(JSON.stringify(tune));
   app.importMusicianTunes([{ ...copy, id: String(Date.now()) }], [], bandName);
 }
+/** Copie sans autre question ; `choice` : voir js/features/import/import-catalogue.js. */
+export const importFromBand = ({ contexts, isNewVersion, ...content }) =>
+  app.importCatalogue({
+    app: "tune-chest",
+    v: 2,
+    sets: [],
+    ...content,
+    choice: { contexts, isNewVersion },
+    onImported: () => {},
+  });
 export { getTuneKey } from "../core/tunes/titles.js";
 
 // Pour la grille libre d'un set

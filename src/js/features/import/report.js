@@ -27,8 +27,8 @@ export function describeImport(counts) {
 
 /** Depuis la page d'un autre musicien, où l'on importe un morceau à la fois. */
 function showShortReport({ tunes, isDraft, isToLearn }, counts) {
-  const { added, toLearn, versions, updated, sets, alreadyThere } = counts;
-  const hasChanged = Boolean(added || versions || updated || sets);
+  const { added, toLearn, versions, updated, sets, alreadyThere, songs } = counts;
+  const hasChanged = Boolean(added || versions || updated || sets || songs);
   const parts = [
     added &&
       `${added} ${plural(added, "morceau", "morceaux")} ${plural(added, "importé", "importés")}`,
@@ -36,10 +36,11 @@ function showShortReport({ tunes, isDraft, isToLearn }, counts) {
     versions && `${versions} ${plural(versions, "version ajoutée", "versions ajoutées")}`,
     updated && `${updated} mis à jour`,
     sets && `${sets} ${plural(sets, "suite", "suites")}`,
+    songs && `${songs} ${plural(songs, "chanson", "chansons")}`,
     alreadyThere && !added && !versions && !updated && "déjà chez toi",
   ];
   toast(
-    getShortTitle(hasChanged, Boolean(added || sets), { isDraft, isToLearn }),
+    getShortTitle(hasChanged, Boolean(added || sets || songs), { isDraft, isToLearn }),
     parts.filter(Boolean).join(" · ") || tunes[0]?.title || "",
   );
 }

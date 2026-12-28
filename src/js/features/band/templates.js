@@ -1,5 +1,6 @@
 /** Gabarits de l'espace Groupe, et les petits morceaux communs à plusieurs écrans. */
 import { loadTemplates } from "../../shared/dom.js";
+import copyHome from "./copy-home/copy-home.html";
 import expenseList from "./accounts/expense-list.html";
 import expenses from "./accounts/expenses.html";
 import sales from "./accounts/sales.html";
@@ -31,6 +32,7 @@ export const render = loadTemplates(
       checklists,
       settings,
       substitutes,
+      copyHome,
     )
     .join(""),
 );

@@ -601,6 +601,14 @@ export const EN2={
 "ex. M / G, ou flûte, guitare DADGAD":"e.g. M / G, or flute, DADGAD guitar",
 "🔒 Pour moi seul":"🔒 Just for me",
 "Mon capo":"My capo",
+"Coche ce que tu joues. Touche ▸ pour choisir morceau par morceau. Rien de ce que tu as déjà n’est remplacé.":"Tick what you play. Tap ▸ to choose tune by tune. Nothing you already have is replaced.",
+"Ranger dans un répertoire (facultatif)":"File in a repertoire (optional)",
+"Tout le set":"Whole set",
+"chansons":"songs",
+"☐ Tout décocher":"☐ Untick all",
+"☑ Tout cocher":"☑ Tick all",
+"⬇ Copier chez moi…":"⬇ Copy to mine…",
+"Autres morceaux":"Other tunes",
 "Qui chante":"Who sings",
 "Prénom du chanteur ou de la chanteuse":"Lead singer’s first name",
 "Mes notes":"My notes",
@@ -5098,5 +5106,6 @@ export const EN2={
 ["^Rien n’a été effacé\\. (.+)$","Nothing was deleted. $1"],
 ["^⇄ (.+) changements d’instrument$","⇄ $1 instrument changes"],
 ["^Capo (.+) : les accords sont ceux que tu joues\\.$","Capo $1: chords are the ones you play."],
-["^Enchaîner \\+ (.+)$","Straight on + $1"]
+["^Enchaîner \\+ (.+)$","Straight on + $1"],
+["^⬇ Copier chez moi \\((.+)\\)$","⬇ Copy to mine ($1)"]
 ].map(([r,e])=>{try{return[new RegExp(r),e]}catch(x){return null}}).filter(Boolean);

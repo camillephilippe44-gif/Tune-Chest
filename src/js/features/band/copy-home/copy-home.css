@@ -1,0 +1,61 @@
+/* Fenêtre « Copier chez moi » : la liste défile, le bouton reste visible. */
+.band-copy .sheet {
+  display: flex;
+  flex-direction: column;
+  height: 90%;
+}
+.band-copy-help {
+  margin: 4px 0;
+}
+.band-copy-groups {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 8px 0;
+  overflow: auto;
+}
+.band-copy-group {
+  border-bottom: 1px solid var(--bd);
+}
+.band-copy-group.is-songs {
+  margin-top: 14px;
+  border-top: 1px solid var(--bd);
+}
+.band-copy-group summary,
+.band-copy-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+}
+.band-copy-group summary {
+  list-style: none;
+  cursor: pointer;
+}
+.band-copy-group summary::-webkit-details-marker {
+  display: none;
+}
+.band-copy-group[open] .band-copy-arrow {
+  transform: rotate(90deg);
+}
+.band-copy-entry {
+  padding-left: 32px;
+}
+.band-copy-group input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+.band-copy-contexts {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 96px;
+  margin: 6px 0 10px;
+  overflow: auto;
+}
+.band-copy .band-wide {
+  flex: none;
+}

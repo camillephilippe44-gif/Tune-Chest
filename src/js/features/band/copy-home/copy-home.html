@@ -1,0 +1,44 @@
+<!-- Fenêtre « Copier chez moi ». -->
+
+<template id="copy-home">
+  <div class="overlay sheet-backdrop band-dialog band-copy" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">⬇ Copier chez moi</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut band-copy-help">
+        Coche ce que tu joues. Touche ▸ pour choisir morceau par morceau. Rien de ce que tu as déjà
+        n’est remplacé.
+      </p>
+      <div class="row">
+        <button data-ref="all">☑ Tout cocher</button>
+        <button data-ref="none">☐ Tout décocher</button>
+      </div>
+      <div class="band-copy-groups" data-ref="groups"></div>
+      <div class="mut">Ranger dans un répertoire (facultatif)</div>
+      <div class="band-copy-contexts" data-ref="contexts"></div>
+      <button class="p band-wide" data-ref="confirm"></button>
+    </div>
+  </div>
+</template>
+
+<template id="copy-group">
+  <details class="band-copy-group" data-ref="group">
+    <summary>
+      <input type="checkbox" aria-label="Tout le set" data-ref="checked" />
+      <b class="band-grow" data-ref="name"></b>
+      <span class="mut band-small" data-ref="count"></span>
+      <span class="band-copy-arrow" aria-hidden="true">▸</span>
+    </summary>
+    <div data-ref="entries"></div>
+  </details>
+</template>
+
+<template id="copy-entry">
+  <label class="band-copy-entry" data-ref="row">
+    <input type="checkbox" data-ref="checked" />
+    <span class="band-grow" translate="no" data-ref="title"></span>
+    <span class="mut band-small" data-ref="owned">✓ chez toi</span>
+  </label>
+</template>
