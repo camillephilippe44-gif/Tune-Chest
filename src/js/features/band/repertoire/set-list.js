@@ -30,7 +30,7 @@ export function createSetList(band, refresh) {
   refs.create.addEventListener("click", () => {
     openSet(addSet(band).id);
     saveData();
-    document.querySelector(".band-set-name")?.focus();
+    document.querySelector(".band-set-name input")?.focus();
   });
   refs.fromSet.addEventListener("click", () => openPicker(band, { kind: SETS, onClose: refresh }));
 

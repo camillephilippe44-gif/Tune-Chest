@@ -7,7 +7,10 @@
     <button aria-label="Options du set" title="Options du set" data-ref="options">⋯</button>
   </div>
   <div class="card band-set-main" data-ref="main">
-    <input class="band-set-name" aria-label="Nom du set" translate="no" data-ref="name" />
+    <label class="band-set-name">
+      <span>Nom du set</span>
+      <input translate="no" data-ref="name" />
+    </label>
     <div data-ref="tunes"></div>
     <div class="row band-new-tune">
       <input
@@ -136,6 +139,9 @@
   <div class="band-set-tune" data-ref="row">
     <div class="band-set-tune-line">
       <button class="band-set-tune-title" translate="no" data-ref="title"></button>
+      <button aria-label="Modifier ce morceau" title="Modifier ce morceau" data-ref="edit">
+        ✏️
+      </button>
       <button aria-label="Monter" title="Monter" data-ref="up">↑</button>
       <button aria-label="Retirer du set" title="Retirer du set" data-ref="remove">✕</button>
     </div>

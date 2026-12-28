@@ -22,9 +22,10 @@ const ALREADY_THERE = { [TUNES]: "✓ au répertoire", [SETS]: "✓ dans les set
 
 /**
  * `kind` : TUNES ou SETS. `onTunes` : reçoit les morceaux choisis, pour les mettre dans un set ;
- * sans elle, ils vont dans le répertoire, et une suite devient un nouveau set.
+ * sans elle, ils vont dans le répertoire, et une suite devient un nouveau set. `isReplacing` : un
+ * seul morceau est choisi, puis la fenêtre se ferme.
  */
-export function openPicker(band, { kind = TUNES, onTunes, onClose }) {
+export function openPicker(band, { kind = TUNES, isReplacing = false, onTunes, onClose }) {
   const { refs } = render("picker");
   const close = openDialog(refs.dialog, onClose);
   const collections = { [OWN]: { tunes: getTunes(), sets: getSets() }, [BAND]: { tunes: band.rt } };
@@ -32,8 +33,9 @@ export function openPicker(band, { kind = TUNES, onTunes, onClose }) {
   let shownKind = kind;
 
   refs.title.textContent = onTunes ? "Ajouter au set" : TITLES[kind];
+  if (isReplacing) refs.title.textContent = "Mettre à la place";
   refs.close.addEventListener("click", close);
-  if (onTunes) {
+  if (onTunes && !isReplacing) {
     mountChoice(refs.kinds, kind, (newKind) => {
       shownKind = newKind;
       if (newKind === SETS && refs.collection.value === BAND) refs.collection.value = OWN;
@@ -78,10 +80,12 @@ export function openPicker(band, { kind = TUNES, onTunes, onClose }) {
       row.present.textContent = onTunes ? "✓ ajouté" : ALREADY_THERE[shownKind];
       row.add.remove();
     } else row.present.remove();
+    if (isReplacing) row.add.textContent = "Choisir";
     row.add.addEventListener("click", () => {
       add(choice);
       saveData();
-      draw();
+      if (isReplacing) close();
+      else draw();
     });
     return content;
   }

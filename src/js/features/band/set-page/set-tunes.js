@@ -7,6 +7,7 @@ import { openFullScore } from "../../../bridges/sharing.js";
 import { lowerKeys, shortenKeys, splitKeys } from "../repertoire/keys.js";
 import { describeSetItems, UNKNOWN } from "../repertoire/sets.js";
 import { render } from "../templates.js";
+import { openTuneOptions } from "./tune-options.js";
 
 export const createSetTunes = (page) =>
   describeSetItems(page.band, page.set).map((entry, index) => createSetTune(page, entry, index));
@@ -20,6 +21,7 @@ function createSetTune(page, entry, index) {
     refs.title.addEventListener("click", () => openFullScore(entry.tune.id));
   } else refs.title.disabled = true;
 
+  refs.edit.addEventListener("click", () => openTuneOptions(page, entry));
   refs.up.disabled = !index;
   refs.up.addEventListener("click", () => {
     const { it: items } = page.getSet();

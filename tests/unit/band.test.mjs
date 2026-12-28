@@ -26,6 +26,7 @@ const { convertArrangements } = await import(`${band}/repertoire/arrangements.js
 const { findCommonTunes } = await import(`${band}/repertoire/common.js`);
 const keys = await import(`${band}/repertoire/keys.js`);
 const sets = await import(`${band}/repertoire/sets.js`);
+const { renameSetItem } = await import(`${band}/set-page/tune-options.js`);
 
 const createBand = () => ({
   rt: [
@@ -107,6 +108,19 @@ test("un morceau retiré du répertoire reste dans les sets, avec son titre", ()
   group.zs.push({ it: [{ id: 1, tid: "t1" }] });
   sets.detachTune(group, group.rt[0]);
   assert.deepEqual(group.zs[0].it, [{ id: 1, ti: "The Butterfly", key: "E min", rh: "slip jig" }]);
+});
+
+test("un autre nom dans un set ne change pas le répertoire", () => {
+  const group = createBand();
+  const set = { id: "z1", it: [{ id: 1, tid: "t1" }, { id: 2, ti: "Compo 2" }] };
+  group.zs.push(set);
+  renameSetItem(set.it[0], group.rt[0], "Le papillon");
+  renameSetItem(set.it[1], undefined, "Compo 1");
+  assert.equal(sets.getSetName(group, set), "Le papillon / Compo 1");
+  assert.equal(sets.findBandSet([group], "z1").tunes[0].title, "Le papillon");
+  assert.equal(group.rt[0].title, "The Butterfly");
+  renameSetItem(set.it[0], group.rt[0], "");
+  assert.equal(sets.getSetName(group, set), "The Butterfly / Compo 1");
 });
 
 test("un titre déjà au répertoire n'est pas ajouté deux fois", () => {

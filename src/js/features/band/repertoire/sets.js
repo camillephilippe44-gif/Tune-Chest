@@ -2,7 +2,8 @@
  * Sets du groupe : `{ id, name, it: morceaux, rh: rythme choisi, du: durée en secondes,
  * ins: instruments, nt: note, au: enregistrements, g: grille libre, by }`.
  *
- * Un morceau d'un set : `{ id, tid: morceau du répertoire, ti: titre, key, rh }`.
+ * Un morceau d'un set : `{ id, tid: morceau du répertoire, ti: titre, nm: autre nom dans ce set,
+ * key, rh }`.
  */
 import { createRandomId } from "../../../shared/ids.js";
 import { copyTuneForSharing, getMyPseudo } from "../../../bridges/sharing.js";
@@ -47,7 +48,7 @@ export function describeSetItems(band, set) {
     return {
       item,
       tune,
-      title: tune ? tune.title : item.ti || "",
+      title: item.nm || (tune ? tune.title : item.ti || ""),
       ownKey,
       ownRhythm,
       key: item.key || ownKey,
@@ -76,9 +77,9 @@ export function findBandSet(bands, id) {
 function describeSet(band, set) {
   const rhythm = getSetRhythm(band, set);
   const tunes = describeSetItems(band, set).map(({ item, tune, title, key, rhythm: tuneRhythm }) =>
-    tune && !item.key
+    tune && !item.key && !item.nm
       ? tune
-      : { ...(tune || { title, rhythm: tuneRhythm }), pk: undefined, ...readTuneKeys(key) },
+      : { rhythm: tuneRhythm, ...tune, title, pk: undefined, ...readTuneKeys(key) },
   );
   return {
     name: getSetName(band, set),
@@ -123,7 +124,8 @@ export const isEmptySet = (set) =>
 export function detachTune(band, tune) {
   const items = band.zs.flatMap((set) => set.it || []).filter(({ tid }) => tid === tune.id);
   for (const item of items) {
-    item.ti = tune.title;
+    item.ti = item.nm || tune.title;
+    delete item.nm;
     if (!item.key && tune.key !== UNKNOWN) item.key = joinKeys([tune.key, ...(tune.pk || [])]);
     item.rh = tune.rhythm;
     delete item.tid;
