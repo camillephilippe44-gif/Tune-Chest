@@ -1,5 +1,12 @@
 /** Réglages « Affichage », « Grilles et accords » et tablature. */
-import { areSymbolsShown, showSymbols } from "../../shared/chord-notation.js";
+import {
+  areSymbolsShown,
+  isBassBelow,
+  isMinusShown,
+  showBassBelow,
+  showMinus,
+  showSymbols,
+} from "../../shared/chord-notation.js";
 import { getTheme, setTheme } from "../../shared/theme.js";
 import { toast } from "../../bridges/common.js";
 import {
@@ -15,6 +22,10 @@ const YES = "1";
 const NO = "0";
 const SYMBOLS = "symbols";
 const TEXT = "text";
+const LETTER = "letter";
+const MINUS = "minus";
+const ABOVE = "above";
+const BELOW = "below";
 
 export function mountDisplayChoices() {
   mountChoice("themesel", { read: getTheme, write: setTheme });
@@ -48,6 +59,20 @@ function mountGridChoices() {
     read: () => (areSymbolsShown() ? SYMBOLS : TEXT),
     write(notation) {
       showSymbols(notation === SYMBOLS);
+      redrawScreen();
+    },
+  });
+  mountChoice("chmsel", {
+    read: () => (isMinusShown() ? MINUS : LETTER),
+    write(sign) {
+      showMinus(sign === MINUS);
+      redrawScreen();
+    },
+  });
+  mountChoice("chbsel", {
+    read: () => (isBassBelow() ? BELOW : ABOVE),
+    write(place) {
+      showBassBelow(place === BELOW);
       redrawScreen();
     },
   });

@@ -13,6 +13,7 @@ import {
   SPLITS,
   toggleBass,
   toggleQuality,
+  typeIntoBar,
   writeChordName,
 } from "../../src/js/features/free-sheet/bars.js";
 import {
@@ -174,4 +175,11 @@ test("annuler et rétablir ; écrire après une annulation oublie la suite", () 
   assert.deepEqual(history.move(-1), { e: [1] });
   assert.deepEqual(history.move(-1), { e: [] });
   assert.equal(history.canUndo(), false);
+});
+
+test("accords tapés : le découpage choisi est gardé tant que la mesure est vide", () => {
+  assert.deepEqual(typeIntoBar(["", "", "%", ""], ["Am", "D", "G"]), ["Am", "D", "%", "G"]);
+  assert.deepEqual(typeIntoBar(["", "", "%", ""], ["Am", "D"]), ["Am", "D"]);
+  assert.deepEqual(typeIntoBar(["A", "%", "%", "D"], ["A", "D"]), ["A", "D"]);
+  assert.deepEqual(typeIntoBar([], ["A"]), ["A"]);
 });

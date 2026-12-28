@@ -11,6 +11,7 @@ import {
   readSymbols,
   SHARPS,
   transposeChord,
+  writeMinusSign,
   writeSymbols,
 } from "../../src/js/shared/music/chord-names.js";
 import { listColorChords, listKeyChords } from "../../src/js/shared/music/key-chords.js";
@@ -74,6 +75,15 @@ test("noms d'accords : symboles, aller et retour", () => {
     assert.equal(readSymbols(writeSymbols(chord)), chord);
   }
   assert.equal(writeSymbols("Cmaj7"), "CΔ7");
+});
+
+test("noms d'accords : mineur écrit avec un moins, aller et retour", () => {
+  assert.equal(writeMinusSign("Am"), "A−");
+  assert.equal(writeMinusSign("F#m7/E"), "F#−7/E");
+  assert.equal(writeMinusSign("Cmaj7"), "Cmaj7");
+  assert.equal(writeMinusSign("Dsus4"), "Dsus4");
+  assert.equal(readSymbols("A−7/G"), "Am7/G");
+  assert.equal(readSymbols("Bb-"), "Bbm");
 });
 
 test("accords d'une tonalité, en montant depuis la tonique", () => {

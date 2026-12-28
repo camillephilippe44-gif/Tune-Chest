@@ -10,6 +10,7 @@ import {
   readChord,
   setChord,
   splitBar,
+  typeIntoBar,
   writeChordName,
 } from "./bars.js";
 import { removeElement } from "./element-actions.js";
@@ -69,7 +70,7 @@ export function eraseSelectedChord(editor) {
 export function typeChords(editor, text) {
   if (!editor.getBar()) return;
   const chords = readTypedChords(text).slice(0, MAX_TYPED_CHORDS);
-  editor.setBar(chords.map(editor.hearChord));
+  editor.setBar(typeIntoBar(editor.getBar(), chords.map(editor.hearChord)));
   editor.state.selection.part = 0;
   editor.state.lastPart = null;
 }

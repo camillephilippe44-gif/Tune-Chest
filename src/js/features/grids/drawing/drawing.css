@@ -120,6 +120,17 @@
   line-height: 1;
   vertical-align: super;
 }
+/* Basse en bas à droite, après une barre */
+.bass-below {
+  font-size: 0.62em;
+  line-height: 1;
+  vertical-align: -0.35em;
+}
+.bass-below i {
+  font-size: 1.35em;
+  font-style: normal;
+  font-weight: 400;
+}
 .bar-chord.is-playing {
   border-radius: 3px;
   background: var(--play);

@@ -11,8 +11,9 @@ const SVG = "http://www.w3.org/2000/svg";
 const SIZES = { 1: 1, 2: 0.86 };
 const SMALL_SIZE = 0.72;
 
-export const splitBar = (bar, meter) =>
-  splitDiagonally(bar, meter, settings.direction === COUNTERCLOCKWISE);
+const isCounterclockwise = () => settings.direction === COUNTERCLOCKWISE;
+
+export const splitBar = (bar, meter) => splitDiagonally(bar, meter, isCounterclockwise());
 
 /** `capo` : l'accord est écrit tel qu'on le joue avec ce capo. */
 export function createDiagonalBar(bar, { meter, capo = 0, isHeld = false, spelling }) {
@@ -64,12 +65,14 @@ function createShape(name, attributes) {
   return shape;
 }
 
-/** Petit dessin d'un découpage, pour les boutons. */
+/** Petit dessin d'un découpage, pour les boutons, dans le sens de lecture choisi. */
 export function createSplitIcon(shape) {
   const icon = createShape("svg", { viewBox: "-1.05 -1.05 2.1 2.1", "aria-hidden": "true" });
   icon.append(
     createShape("rect", { x: -1, y: -1, width: 2, height: 2 }),
-    ...getLines(shape).map(([x1, y1, x2, y2]) => createShape("line", { x1, y1: -y1, x2, y2: -y2 })),
+    ...getLines(shape, isCounterclockwise()).map(([x1, y1, x2, y2]) =>
+      createShape("line", { x1, y1: -y1, x2, y2: -y2 }),
+    ),
   );
   return icon;
 }

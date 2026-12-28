@@ -14,6 +14,7 @@ export const SPLITS = [
   { shape: "1/4,3/4", beats: [0, 1, "%", "%"] },
   { shape: "1/2,1/4,1/4", beats: [0, "%", 1, 2] },
   { shape: "1/4,1/4,1/2", beats: [0, 1, 2, "%"] },
+  { shape: "1/4,1/2,1/4", beats: [0, 1, "%", 2] },
   { shape: "1/4,1/4,1/4,1/4", beats: [0, 1, 2, 3] },
   { shape: "2/3,1/3", beats: [0, "%", 1] },
   { shape: "1/3,2/3", beats: [0, 1, "%"] },
@@ -77,6 +78,15 @@ export function fillBar(bar, shape, chords) {
   const kept = listParts(bar).length === chords.length;
   const split = kept && SPLITS.find((other) => other.shape === shape);
   return placeChords(split ? split.beats : USUAL_BEATS[chords.length], chords);
+}
+
+/** Accords tapés : ils prennent les places d'un découpage choisi mais encore vide. */
+export function typeIntoBar(bar, chords) {
+  const isUnfilled = !bar.some(isChord);
+  const hasRoom = listParts(bar).length === chords.length && !chords.includes(CONTINUES);
+  if (!isUnfilled || !hasRoom || bar.length < 2) return chords;
+  let next = 0;
+  return bar.map((beat) => (beat === CONTINUES ? CONTINUES : chords[next++]));
 }
 
 const placeChords = (beats, chords) =>

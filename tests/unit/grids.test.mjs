@@ -224,3 +224,16 @@ test("mesure en diagonales : découpage selon la part de chaque accord", () => {
   assert.equal(splitDiagonally(["G", "D"], "3/4").shape, "2/3,1/3");
   assert.deepEqual(splitDiagonally(["G", "D", "Em", "C"], "4/4").chords, ["G", "D", "Em", "C"]);
 });
+
+test("mesure en diagonales : un accord tenu au milieu, dans les deux sens", () => {
+  const bar = ["G", "D", "%", "Em"];
+  const clockwise = splitDiagonally(bar, "4/4");
+  const counterclockwise = splitDiagonally(bar, "4/4", true);
+  assert.equal(clockwise.shape, "1/4,1/2,1/4");
+  assert.deepEqual(clockwise.chords, ["G", "D", "Em"]);
+  assert.deepEqual(clockwise.lines[1], [-1, -1, 0, 0]);
+  // Le premier accord en haut, le deuxième dans la moitié en bas à gauche, le dernier à droite.
+  assert.deepEqual(counterclockwise.lines[1], [0, 0, 1, 1]);
+  const [first, held, final] = counterclockwise.areas;
+  assert.ok(first[1] > 0 && held[2] < 0 && held[3] < 0 && final[0] > 0);
+});

@@ -1,6 +1,6 @@
 /** Nom d'un accord tel qu'on le lit dans une grille, avec les flèches de ses décalages. */
 import { readChordTiming, SILENCE } from "../../../shared/chord-timing.js";
-import { formatChord } from "../../../shared/chord-notation.js";
+import { formatChord, isBassBelow } from "../../../shared/chord-notation.js";
 import { render } from "../templates.js";
 
 const BEATS = {
@@ -29,9 +29,9 @@ export function createChordLabel(chord) {
 function createName(name) {
   const match = /^(.+?)\/([A-G][#b]?)$/.exec(name);
   if (!match) return formatChord(name);
-  const { content, refs } = render("chord-with-bass");
+  const { content, refs } = render(isBassBelow() ? "chord-with-bass-below" : "chord-with-bass");
   refs.name.replaceWith(formatChord(match[1]));
-  refs.bass.textContent = match[2];
+  refs.bass.append(match[2]);
   return content;
 }
 

@@ -55,8 +55,16 @@ export const writeSymbols = (chord) =>
   changeType(chord, (type) =>
     type.replace(/^maj/, "Δ").replace(/^m7b5/, "ø7").replace(/^dim/, "°").replace(/^aug/, "+"),
   );
-/** Ramène les symboles à l'écriture simple : « CΔ » → « Cmaj7 ». */
+/** « Am7 » → « A−7 ». */
+export const writeMinusSign = (chord) =>
+  changeType(chord, (type) => type.replace(/^m(?:in)?(?!aj)/, "−"));
+/** Ramène les symboles à l'écriture simple : « CΔ » → « Cmaj7 », « A- » → « Am ». */
 export const readSymbols = (chord) =>
   changeType(chord, (type) =>
-    type.replace(/^Δ7?/, "maj7").replace(/^ø7?/, "m7b5").replace(/^°/, "dim").replace(/^\+/, "aug"),
+    type
+      .replace(/^Δ7?/, "maj7")
+      .replace(/^ø7?/, "m7b5")
+      .replace(/^°/, "dim")
+      .replace(/^\+/, "aug")
+      .replace(/^[-−]/, "m"),
   );
