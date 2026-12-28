@@ -21,7 +21,7 @@ export function createPaper(setlist) {
   document.body.append(bench);
   let blocks = [];
 
-  /** À relancer quand le contenu change : tonalités, capos, prénoms. */
+  /** Page neuve, avec les tonalités, capos et prénoms du moment. */
   function fill() {
     const page = createPage(setlist);
     updateCssVariables(bench, { "--screen-line": `${getScreenLine()}px` });
@@ -40,10 +40,12 @@ export function createPaper(setlist) {
   }
 
   return {
-    fill,
     remove: () => bench.remove(),
-    findScale: (pageCount) =>
-      findLargestScale((scale) => layOut(scale).length <= pageCount, SCALES),
+    /** Mesurée sur la page neuve, telle qu'elle sera dessinée. */
+    findScale(pageCount) {
+      fill();
+      return findLargestScale((scale) => layOut(scale).length <= pageCount, SCALES);
+    },
     /** Une image par feuille. */
     draw(scale, density) {
       // Des titres déjà coupés pour une autre taille retrouvent leur texte entier.

@@ -69,6 +69,9 @@
   font-size: var(--text-size);
   font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif;
   line-height: 1.35;
+  /* L'iPhone grossit sinon certains textes de lui-même : la page déborderait de sa feuille. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 .setlists-page-title {

@@ -33,11 +33,7 @@ export function openOutputDialog(setlist, action, onClose = () => {}) {
     options.steps = 0;
     draw();
   });
-  const refill = () => {
-    paper.fill();
-    draw();
-  };
-  mountDisplay(refs, setlist, refill);
+  mountDisplay(refs, setlist, draw);
   refs.smaller.addEventListener("click", () => resize(-1));
   refs.larger.addEventListener("click", () => resize(1));
   refs.close.addEventListener("click", close);
@@ -46,9 +42,9 @@ export function openOutputDialog(setlist, action, onClose = () => {}) {
     if (action === EXPORT) sharePdf(setlist.name, createImagePdf(sheets.map(readJpeg)));
     else printSheets(sheets);
   });
-  refill();
+  draw();
   loadMusicianFirstNames(setlist).then((hasChanged) => {
-    if (hasChanged && refs.dialog.isConnected) refill();
+    if (hasChanged && refs.dialog.isConnected) draw();
   });
 
   function resize(step) {
