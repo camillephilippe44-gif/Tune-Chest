@@ -1,10 +1,12 @@
 /**
  * Fichier d'un groupe : `{ app, v, me: nom sous lequel je suis noté, band }`. Il crée un groupe,
- * ou complète les comptes d'un groupe existant ; il ne remplace rien.
+ * ou complète les comptes et le répertoire d'un groupe existant ; il ne remplace rien.
  * Calcul pur, testé par tests/unit/band-accounts.test.mjs.
  */
+import { addRepertoire, readRepertoire } from "./repertoire-file.js";
+
 const FORMAT = "tune-chest-band";
-/** Comptes et musiciens : le reste d'un groupe ne vient pas d'un fichier. */
+/** Comptes et musiciens ; le répertoire est lu à part, les dates ne viennent pas d'un fichier. */
 const LISTS = ["fr", "frd", "mus", "prd", "stk", "vnt", "cpt", "res"];
 
 export const isBandFile = (file) =>
@@ -12,7 +14,7 @@ export const isBandFile = (file) =>
 
 /** `pseudo` : le mien dans l'appli, qui remplace le nom écrit dans le fichier. */
 export function readBandFile({ me, band: received }, pseudo) {
-  const band = { band: 1, name: received.name.trim() };
+  const band = { band: 1, name: received.name.trim(), ...readRepertoire(received, pseudo) };
   for (const name of LISTS) {
     const records = Array.isArray(received[name]) ? received[name] : [];
     band[name] = records.map((record) => ({ ...record }));
@@ -31,7 +33,7 @@ export function readBandFile({ me, band: received }, pseudo) {
 
 /** Ajoute les lignes du fichier que le groupe n'a pas déjà. Rend leur nombre. */
 export function completeBand(band, received) {
-  let count = 0;
+  let count = addRepertoire(band, received);
   for (const name of LISTS) {
     band[name] ??= [];
     const known = new Set(band[name].map(({ id }) => id));

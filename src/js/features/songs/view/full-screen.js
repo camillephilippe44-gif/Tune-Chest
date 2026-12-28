@@ -5,7 +5,14 @@ import { createLyrics } from "../lyrics-view.js";
 import { createSongGrid } from "../song-grid.js";
 import { render } from "../templates.js";
 import { getShift } from "../transposition.js";
-import { areChordsHidden, GRID, LYRICS } from "../view-settings.js";
+import {
+  areChordsHidden,
+  GRID,
+  hasFullScreenColors,
+  invertFullScreen,
+  isFullScreenDark,
+  LYRICS,
+} from "../view-settings.js";
 import { chooseLayout, findLargestSize } from "./text-layout.js";
 
 const HIDE_DELAY = 2500;
@@ -29,13 +36,15 @@ export function openFullScreen(container, song, part, onClose = () => {}) {
   screen.addEventListener("click", (event) => {
     event.stopPropagation();
     if (event.target.closest(".song-full-close")) close();
-    else if (screen.classList.contains("is-quiet")) showButton();
+    else if (event.target.closest(".song-full-invert")) invert();
+    else if (screen.classList.contains("is-quiet")) showButtons();
     else screen.classList.add("is-quiet");
   });
   addEventListener("resize", fitLater);
+  showColors();
   container.append(screen);
   fit();
-  showButton();
+  showButtons();
   document.fonts?.ready.then(() => screen.isConnected && fit());
   return { isOpen: () => isOpen, close };
 
@@ -45,12 +54,25 @@ export function openFullScreen(container, song, part, onClose = () => {}) {
     centerPage(page);
   }
 
+  /** Sans choix de la personne, le plein écran garde les couleurs de l'appli. */
+  function showColors() {
+    if (!hasFullScreenColors()) return;
+    screen.classList.toggle("lydk", isFullScreenDark());
+    screen.classList.toggle("lylt", !isFullScreenDark());
+  }
+
+  function invert() {
+    invertFullScreen();
+    showColors();
+    showButtons();
+  }
+
   function fitLater() {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => screen.isConnected && fit(), RESIZE_DELAY);
   }
 
-  function showButton() {
+  function showButtons() {
     screen.classList.remove("is-quiet");
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => screen.classList.add("is-quiet"), HIDE_DELAY);

@@ -134,6 +134,31 @@ body:has(#zply) .song-view-body {
   color: var(--fg);
 }
 
+/* Couleurs choisies par ◐, quelle que soit l'apparence de l'appli */
+.song-full-screen.lydk {
+  --bg: #000;
+  --fg: #f2f2f2;
+  --mut: #a8a8ae;
+  --card: #1c1c1e;
+  --bd: #3a3a3f;
+  --ac: #f08a3c;
+  --on: #1f1308;
+  --play: #5b9cf0;
+  color-scheme: dark;
+}
+
+.song-full-screen.lylt {
+  --bg: #fff;
+  --fg: #111;
+  --mut: #6b6b70;
+  --card: #fff;
+  --bd: #d4d4d8;
+  --ac: #b94f0b;
+  --on: #fff;
+  --play: #1e6fd9;
+  color-scheme: light;
+}
+
 .song-full-page {
   position: relative;
   top: var(--page-offset, 0);
@@ -192,7 +217,7 @@ body:has(#zply) .song-view-body {
   display: none;
 }
 
-.song-full-close {
+.song-full-control {
   position: absolute;
   top: max(8px, var(--st));
   right: max(8px, env(safe-area-inset-right, 0px));
@@ -206,7 +231,12 @@ body:has(#zply) .song-view-body {
   transition: opacity 0.25s;
 }
 
-.song-full-screen.is-quiet .song-full-close {
+.song-full-invert {
+  right: calc(max(8px, env(safe-area-inset-right, 0px)) + 54px);
+  font-size: 22px;
+}
+
+.song-full-screen.is-quiet .song-full-control {
   opacity: 0;
   pointer-events: none;
 }

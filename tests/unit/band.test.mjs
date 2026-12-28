@@ -231,3 +231,49 @@ test("les agendas Google de chacun s'ouvrent ensemble, au jour choisi", () => {
   assert.equal(page.searchParams.get("dates"), "20270501/20270501");
   assert.equal(google.isCalendarAddress("mon agenda"), false);
 });
+
+test("un fichier de sets complète le répertoire sans rien remplacer ni répéter", async () => {
+  const { completeBand, readBandFile } = await import("../../src/js/features/band/band-file.js");
+  const file = {
+    band: {
+      name: "Essai",
+      rt: [
+        { id: "f1", title: "The Kesh", abc: "nouveau" },
+        { id: "f2", title: "Tam Lin", abc: "abc" },
+      ],
+      zs: [
+        {
+          id: "s1",
+          name: "1",
+          it: [
+            { id: "a", tid: "f1", ti: "The Kesh" },
+            { id: "b", tid: "f2", ti: "Tam Lin" },
+            { id: "c", ti: "Inconnu" },
+            { id: "d", tid: "absent", ti: "Perdu" },
+          ],
+        },
+      ],
+    },
+  };
+  const received = readBandFile(file, "ana");
+  const band = {
+    name: "Mon groupe",
+    songs: [],
+    zs: [],
+    rt: [{ id: "g1", title: "Kesh, The", abc: "ancien" }],
+  };
+  assert.equal(completeBand(band, received), 2);
+  assert.equal(completeBand(band, received), 0);
+  assert.deepEqual(
+    band.rt.map(({ id, abc }) => [id, abc]),
+    [
+      ["g1", "ancien"],
+      ["f2", "abc"],
+    ],
+  );
+  assert.deepEqual(
+    band.zs[0].it.map(({ tid }) => tid),
+    ["g1", "f2", undefined, undefined],
+  );
+  assert.equal(band.zs[0].by, "ana");
+});

@@ -16,6 +16,13 @@ export function getTheme() {
   }
 }
 
+/** Vrai si l'appli s'affiche en sombre en ce moment. */
+export function isDarkShown() {
+  const theme = getTheme();
+  if (theme !== AUTOMATIC) return theme === "dark";
+  return matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
 export function applyTheme() {
   const theme = getTheme();
   if (theme === AUTOMATIC) delete document.documentElement.dataset.theme;

@@ -2,9 +2,11 @@
  * Réglages d'affichage des chansons, gardés sur l'appareil (`tc_sgfs`).
  * - sg : ceux de chaque chanson (fs taille du texte, w contenu affiché, nc accords cachés) ; les
  *   mêmes noms à la racine sont les réglages de départ ;
+ * - dk : plein écran blanc sur noir (1) ou noir sur blanc (0) ; sans choix, comme l'appli ;
  * - co : chansons au capo activé ; cf : cases choisies ici ; tr : transpositions.
  */
 import { readSetting, writeSetting } from "../../shared/storage.js";
+import { isDarkShown } from "../../shared/theme.js";
 
 const STORAGE_KEY = "tc_sgfs";
 const DEFAULTS = { fs: 20, w: "b" };
@@ -44,6 +46,14 @@ export const setShownPart = (song, part) => setOwn(song, "w", part);
 
 export const areChordsHidden = (song) => Boolean(getOwn(song, "nc"));
 export const toggleChords = (song) => setOwn(song, "nc", areChordsHidden(song) ? 0 : 1);
+
+/** Fond noir en plein écran, pour toutes les chansons. */
+export const isFullScreenDark = () => Boolean(settings.dk ?? isDarkShown());
+export const hasFullScreenColors = () => settings.dk != null;
+export function invertFullScreen() {
+  settings.dk = isFullScreenDark() ? 0 : 1;
+  save();
+}
 
 /** Case du capo : celle choisie ici, sinon celle des infos de la chanson. */
 export const getCapoFret = (song) => Number(settings.cf?.[song.id] || song.capo) || 0;
