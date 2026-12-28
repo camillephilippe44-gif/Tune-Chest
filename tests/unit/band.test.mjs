@@ -112,7 +112,13 @@ test("un morceau retiré du répertoire reste dans les sets, avec son titre", ()
 
 test("un autre nom dans un set ne change pas le répertoire", () => {
   const group = createBand();
-  const set = { id: "z1", it: [{ id: 1, tid: "t1" }, { id: 2, ti: "Compo 2" }] };
+  const set = {
+    id: "z1",
+    it: [
+      { id: 1, tid: "t1" },
+      { id: 2, ti: "Compo 2" },
+    ],
+  };
   group.zs.push(set);
   renameSetItem(set.it[0], group.rt[0], "Le papillon");
   renameSetItem(set.it[1], undefined, "Compo 1");

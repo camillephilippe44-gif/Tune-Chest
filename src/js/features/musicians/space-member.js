@@ -9,7 +9,12 @@ import {
   toast,
   translate,
 } from "../../bridges/common.js";
-import { isMemberOf, listTaughtSheets, reloadMembers } from "../../bridges/musicians.js";
+import {
+  getCreatorName,
+  isMemberOf,
+  listTaughtSheets,
+  reloadMembers,
+} from "../../bridges/musicians.js";
 import { startSharing } from "../../bridges/sharing.js";
 import { openActionSheet } from "../../bridges/songs.js";
 import { inviteTo } from "./store.js";
@@ -63,7 +68,10 @@ function createChoice(sheet, musician, onChange) {
 
 function describeSharing(sheet, isMember) {
   if (isMember) return isTeaching() ? "Déjà dans cette fiche" : "Déjà membre ou invité(e)";
-  if (sheet.sh) return "";
+  if (sheet.sh) {
+    const creator = !sheet.sh.own && getCreatorName(sheet);
+    return creator ? `Créé par ${creator}` : "";
+  }
   return isTeaching() ? "La fiche sera partagée" : "Le groupe sera partagé";
 }
 
@@ -78,7 +86,12 @@ async function inviteNewStudent(musician, onChange) {
 async function invite(sheet, musician) {
   if (!sheet.sh && !(await startSharing(sheet))) return;
   if (!sheet.sh.own) {
-    notify("Seul le créateur du groupe peut inviter. Demande-lui, ou propose-lui ce musicien.");
+    const creator = getCreatorName(sheet);
+    notify(
+      creator
+        ? `${creator} a créé ce groupe et peut seul(e) y inviter des musiciens.`
+        : "Seul le créateur du groupe peut inviter. Demande-lui, ou propose-lui ce musicien.",
+    );
     return;
   }
   if (isMemberOf(sheet, musician.user_id)) {

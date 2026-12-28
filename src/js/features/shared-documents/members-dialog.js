@@ -8,7 +8,7 @@ import {
   saveData,
   toast,
 } from "../../bridges/common.js";
-import { getWords } from "./kinds.js";
+import { BAND, getKind, getWords } from "./kinds.js";
 import { filterMusicians, splitQuery } from "./musician-search.js";
 import {
   deleteDocument,
@@ -67,11 +67,19 @@ async function drawMembers(container, shared, close) {
     mountSearch(refs, { id, members, redraw });
     refs.stop.addEventListener("click", () => askToStop(id, stopSharing));
   } else {
-    refs.invite.remove();
+    refs.invite.replaceChildren(createCreatorNotice(shared, members));
     refs.stop.remove();
     refs.leave.addEventListener("click", () => askToLeave(id, stopSharing));
   }
   container.replaceChildren(content);
+}
+
+/** Sans être le créateur, on ne peut pas inviter : la fenêtre dit qui le peut. */
+function createCreatorNotice(shared, members) {
+  const { content, refs } = render("creator-only");
+  refs.creator.textContent = members.find(({ role }) => role === "owner")?.pseudo || "?";
+  if (getKind(shared) !== BAND) refs.ownCopy.remove();
+  return content;
 }
 
 function createMember({ user_id: userId, pseudo, role, status }, { id, isOwner, redraw }) {

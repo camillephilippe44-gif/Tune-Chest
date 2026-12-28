@@ -39,6 +39,9 @@ export const isMemberOf = ({ sh: sharing }, userId) =>
   Boolean(
     sharing && (app.knownBandMembers[sharing.id] || []).some((member) => member.user_id === userId),
   );
+/** Pseudo de celui qui a créé le partage, seul à pouvoir inviter ; vide s'il n'est pas connu. */
+export const getCreatorName = ({ sh: sharing }) =>
+  (app.knownBandMembers[sharing?.id] || []).find(({ role }) => role === "owner")?.pseudo || "";
 export const reloadMembers = (shared) => app.loadBandMembers(shared);
 
 // Morceaux d'un catalogue
