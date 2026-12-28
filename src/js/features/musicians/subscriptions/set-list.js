@@ -6,7 +6,13 @@ import {
   groupSetsByCategory,
   showVisitedSet,
 } from "../../../bridges/musicians.js";
-import { createComparison, findKnownTune, indexOwnTunes } from "../catalogue/own-tunes.js";
+import {
+  createComparison,
+  createLearningTest,
+  findKnownTune,
+  indexOwnTunes,
+  isTuneToLearn,
+} from "../catalogue/own-tunes.js";
 import { importTunes } from "../importing/import-tunes.js";
 import { createNote, render } from "../templates.js";
 import { findSets, linkTunes } from "./find-sets.js";
@@ -32,7 +38,9 @@ export function createSetList(container, musician, catalogue) {
     view,
     owner: describeMusician(musician.id, musician.name),
     isKnown: createComparison(ownTunes, catalogue).sets,
+    isLearning: createLearningTest(catalogue.tunes || []),
     isOwned: (tune) => Boolean(findKnownTune(ownTunes, tune)),
+    isToLearn: (tune) => isTuneToLearn(ownTunes, tune),
   };
   const redraw = () => drawGroups(refs, entries, context);
   refs.search.value = view.search;
@@ -63,14 +71,18 @@ function drawGroups(refs, entries, context) {
   }
 }
 
-function showSet(container, { set, tunes }, { view, owner, isKnown, isOwned }) {
+function showSet(container, { set, tunes }, context) {
+  const { view, owner, isKnown, isLearning, isOwned, isToLearn } = context;
   showVisitedSet(container, {
     set,
     tunes,
     state: getSetState(view, set),
     isOwned,
+    isToLearn,
     isKnown: isKnown(set),
+    isLearning: isLearning(set),
     onImport: () => importTunes([...new Set(tunes.filter(Boolean))], [set], owner),
+    onImportTune: (tune) => importTunes([tune], [], owner),
   });
 }
 

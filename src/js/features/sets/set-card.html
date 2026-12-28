@@ -156,12 +156,20 @@
 <template id="visited-tune-marks">
   <span class="k" title="Grille d’accords" data-ref="grid"></span>
   <span class="k visited-owned" title="Déjà dans tes morceaux" data-ref="owned">✓ chez toi</span>
+  <span class="k set-learning" title="À apprendre" data-ref="learning">📚</span>
+</template>
+
+<template id="visited-tune-import">
+  <button title="Seulement ce morceau, sans la suite" data-ref="button">
+    ＋ Importer le morceau
+  </button>
 </template>
 
 <template id="visited-set-import">
   <div class="mut set-hidden" data-ref="missing"></div>
   <div class="row visited-import" data-ref="row">
     <span class="visited-owned" data-ref="known">✓ Tu as déjà cette suite</span>
+    <span class="visited-owned" data-ref="learning">📚 Dans À apprendre</span>
     <button data-ref="button">＋ Importer la suite</button>
   </div>
 </template>

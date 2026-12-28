@@ -1,6 +1,7 @@
 /** En-tête d'une carte de morceau : lecture, titre, compositeur et détails. */
 import { displayTitle } from "../../bridges/common.js";
 import { countFullGrids } from "../../bridges/tune.js";
+import { describeProgress, getProgress } from "../../shared/learning-progress.js";
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
 import { LEVEL_SYMBOLS } from "./labels.js";
 import { render } from "./templates.js";
@@ -39,7 +40,7 @@ function fillDetails(container, tune) {
     getKeyLabel(tune),
     bars && `${bars} mes.`,
     alts?.length && `${alts.length + 1} versions`,
-    tune.learn && tune.wip && "🔨 en cours",
+    tune.learn && getProgress(tune) > 0 && describeProgress(tune),
     lvl > 0 && createSymbols(LEVEL_SYMBOLS[lvl]),
     stars && createSymbols("★".repeat(stars)),
   ].filter(Boolean);

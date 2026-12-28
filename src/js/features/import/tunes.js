@@ -40,7 +40,9 @@ export function toTune(raw, from) {
     comp: raw.comp || "",
     grid: hasGrid ? raw.grid : undefined,
     galt: Array.isArray(raw.galt) && raw.grid ? raw.galt.filter(isGrid) : undefined,
-    wip: Boolean(raw.wip),
+    // L'avancement d'un autre musicien n'est pas le mien.
+    wip: !from && Boolean(raw.wip),
+    av: (!from && raw.av) || undefined,
     note: raw.note || "",
     added: raw.added || 0,
     learn: Boolean(raw.learn),
@@ -117,10 +119,11 @@ export function findNewTunes({ tunes, from }, conflicts) {
 }
 
 /**
- * `learning` : `{ position du morceau reçu: à apprendre ou non }`.
+ * `learning` : `{ position du morceau reçu: à apprendre ou non }` ; `isToLearn` : tous le sont.
  * Rend les comptes, et la table « numéro reçu → numéro chez moi » pour les suites.
  */
-export function importTunes({ tunes, from, isDraft, learning = {} }, conflicts, choices) {
+export function importTunes(options, conflicts, choices) {
+  const { tunes, from, isDraft, isToLearn, learning = {} } = options;
   const bySignature = indexBySignature();
   const conflictAt = new Map(conflicts.map((conflict) => [conflict.index, conflict]));
   const counts = { added: 0, toLearn: 0, versions: 0, updated: 0, alreadyThere: 0 };
@@ -143,7 +146,7 @@ export function importTunes({ tunes, from, isDraft, learning = {} }, conflicts, 
     } else {
       signGrids(getGrids(received), from);
       if (isDraft) received.draft = 1;
-      received.learn = learning[index] ?? received.learn;
+      received.learn = isToLearn || (learning[index] ?? received.learn);
       if (received.learn) received.lvl = 0;
       getTunes().push(received);
       bySignature.set(signature, received);

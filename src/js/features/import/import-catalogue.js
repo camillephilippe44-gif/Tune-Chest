@@ -20,8 +20,9 @@ export async function importCatalogue(received) {
     ? await askImport(received, conflicts, findNewTunes(received, conflicts))
     : { choices: {} };
   if (!answer) return false;
-  const { choices, learning, isDraft = false, contexts = [] } = answer;
-  runImport({ ...received, isDraft, contexts, learning }, conflicts, choices);
+  const { choices, learning, isDraft = false, isToLearn = false, contexts = [] } = answer;
+  const options = { isDraft, isToLearn, contexts, learning };
+  runImport({ ...received, ...options }, conflicts, choices);
   return true;
 }
 

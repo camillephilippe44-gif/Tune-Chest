@@ -117,18 +117,3 @@ body:has(#selbar) {
 .selection-new-context {
   flex: 1 1 140px;
 }
-
-/* Suites à compléter, en haut de « À apprendre » */
-.card.set-to-learn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  width: 100%;
-  text-align: left;
-}
-.set-to-learn .mut,
-.set-to-learn-titles {
-  font-size: var(--fs-m, 13.5px);
-  font-weight: 400;
-}

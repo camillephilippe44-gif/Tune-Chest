@@ -6,6 +6,7 @@ données JSON intégrées, cache du service worker nommé d'après la version, v
 fichiers chargés au démarrage présents dans la liste CORE de sw.js (hors ligne), traductions anglaises complètes,
 js/core/ et js/services/ sans accès à l’écran ; code lisible (ADR 0007) ; tests unitaires (tests/unit/)."""
 import re, json, os, sys, subprocess, tempfile, glob
+from concurrent.futures import ThreadPoolExecutor
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 err = []
 def ok(m): print("  ✓", m)
@@ -43,11 +44,13 @@ def node_check(chemin, nom):
 
 def fichiers(dossier, nom):
     "Fichiers séparés (migration, voir docs/MIGRATION-ARCHITECTURE.md) : syntaxe JS, et présence dans la liste CORE de sw.js."
-    base = os.path.join(R, dossier); n = bons = 0
+    base = os.path.join(R, dossier); chemins = []
     for d in ("data", "js", "vendor"):
         for racine, _, fs in sorted(os.walk(os.path.join(base, d))):
             for f in sorted(fs):
-                if f.endswith((".js", ".mjs")): n += 1; bons += node_check(os.path.join(racine, f), nom)
+                if f.endswith((".js", ".mjs")): chemins.append(os.path.join(racine, f))
+    with ThreadPoolExecutor(4) as groupe: bons = sum(groupe.map(lambda c: node_check(c, nom), chemins))  # quatre à la fois
+    n = len(chemins)
     if n and bons == n: ok(f"{nom} : {n} fichier(s) JavaScript séparé(s) sans erreur de syntaxe")
     html = open(os.path.join(base, "index.html"), encoding="utf-8").read()
     sw = open(os.path.join(base, "sw.js"), encoding="utf-8").read()
@@ -155,8 +158,9 @@ for dossier in [*REECRITS, os.path.join(R, "src", "sw.js")]:
 if not defauts: ok(f"{len(REECRITS)} dossiers : HTML, CSS et JavaScript séparés, fichiers courts")
 
 print("— tests unitaires (synchro, accords, grilles, stockage, Supabase simulé)")
+# `--test-force-exit` : une minuterie encore en attente (sauvegarde…) ne retient pas la fin des tests.
 T = sorted(glob.glob(os.path.join(R, "tests", "unit", "*.test.mjs")))
-r = subprocess.run(["node", "--import", "./tests/unit/setup.mjs", "--test", "--test-reporter=spec", *T], capture_output=True, text=True, cwd=R)
+r = subprocess.run(["node", "--import", "./tests/unit/setup.mjs", "--test", "--test-force-exit", "--test-reporter=spec", *T], capture_output=True, text=True, cwd=R)
 m = re.search(r"^[ℹ#] pass (\d+)", r.stdout, re.M)  # spec (ℹ) ou tap (#) selon la version de Node
 if r.returncode == 0 and m: ok(f"{m.group(1)} tests réussis ({len(T)} fichiers)")
 else: ko("tests unitaires en échec :\n" + "\n".join(l for l in r.stdout.splitlines() if l.startswith(("not ok", "✖")) or "expected" in l or "actual" in l)[:3000])

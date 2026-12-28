@@ -1,5 +1,6 @@
 /** Ce que propose chaque filtre du catalogue : `{ value, label }`. */
 import { compareRhythms, getTunes } from "../../bridges/common.js";
+import { PROGRESS } from "../../shared/learning-progress.js";
 import { UNKNOWN } from "./filters.js";
 import { DIFFICULTIES, POPULARITIES, POPULARITY_ORDER, getLevelLabel } from "./labels.js";
 import { hasStyle, listComposers, listDistinct, listStyles } from "./styles.js";
@@ -32,8 +33,7 @@ export const FILTERS = [
     id: "wip",
     choices: () => [
       choice("", "Tout l’apprentissage"),
-      choice("1", "🔨 En cours"),
-      choice("0", "⏳ Pas commencé"),
+      ...PROGRESS.map(({ step, symbol, name }) => choice(String(step), `${symbol} ${name}`)),
     ],
   },
   {

@@ -20,7 +20,7 @@ export function importTunes(tunes, sets, from) {
 }
 
 /** Le niveau, la date d'ajout et les avis de l'autre musicien ne sont pas les miens. */
-function withoutPersonalNotes({ lvl, added, pop, diff, ...tune }) {
+function withoutPersonalNotes({ lvl, added, pop, diff, wip, av, ...tune }) {
   return tune;
 }
 

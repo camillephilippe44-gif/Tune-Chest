@@ -16,6 +16,7 @@ import { countScore, editScoreText, revealTune } from "../../../bridges/grids.js
 import { parseTune } from "../../../bridges/tune.js";
 import { copyData } from "../../../shared/lists.js";
 import { removeWrittenChords } from "../../../shared/music/written-chords.js";
+import { listSetsToLearn } from "../../../shared/sets-to-learn.js";
 import { hasGrid, listFilledGrids, listGrids, setGrids } from "../model/tune-grids.js";
 import { render } from "../templates.js";
 import { writeChordsInScore } from "../score/write-chords.js";
@@ -113,7 +114,9 @@ function moveGrids(draft, tune) {
   const grids = [...own, ...moved];
   setGrids(tune, grids);
   getData().tunes = getTunes().filter(({ id }) => String(id) !== String(draft.id));
-  for (const set of getSets()) set.ids = set.ids.filter((id) => String(id) !== String(draft.id));
+  for (const set of [...getSets(), ...listSetsToLearn()]) {
+    set.ids = set.ids.filter((id) => String(id) !== String(draft.id));
+  }
   saveData();
   revealTune(tune);
   const detail = own.length ? ` · ajoutée comme grille n° ${grids.length}` : "";

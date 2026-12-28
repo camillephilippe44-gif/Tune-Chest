@@ -8,6 +8,7 @@ import {
   saveData,
 } from "../../bridges/common.js";
 import { declareDeletions } from "../../bridges/tune.js";
+import { keepTunesOfSetsToLearn } from "../../shared/sets-to-learn.js";
 import { saveAndRedraw } from "./redraw.js";
 import { setOpenTuneId } from "./state.js";
 
@@ -21,6 +22,7 @@ export function removeTunes(ids) {
   for (const set of getSets()) {
     if (!set.ids.every(isKept)) changeSetTunes(set, set.ids.filter(isKept));
   }
+  keepTunesOfSetsToLearn(isKept);
   getData().tunes = getTunes().filter(({ id }) => isKept(id));
   saveData();
 }

@@ -1,9 +1,11 @@
-/** Import des suites. */
+/** Import des suites : dans les miennes, ou dans « À apprendre ». */
 import { addTuneContexts, ensureSetUid, getSets, guessSetCategory } from "../../bridges/common.js";
+import { addSetToLearn, listSetsToLearn } from "../../shared/sets-to-learn.js";
 import { addContexts } from "./tunes.js";
 
 /** Rend le nombre de suites ajoutées, et la table « suite reçue → suite chez moi » pour les setlists. */
-export function importSets({ sets, from, isDraft, contexts = [] }, tuneIds) {
+export function importSets(options, tuneIds) {
+  const { sets, from, isDraft, isToLearn, contexts = [] } = options;
   const setIds = {};
   let addedCount = 0;
   for (const received of sets || []) {
@@ -12,11 +14,12 @@ export function importSets({ sets, from, isDraft, contexts = [] }, tuneIds) {
       .filter(Boolean)
       .map(String);
     if (!ids.length) continue;
-    let mine = findSameSet(received.name, ids);
+    let mine = findSameSet(received.name, ids, isToLearn);
     if (!mine) {
       mine = toSet(received, ids, tuneIds, from);
       if (isDraft) mine.draft = 1;
-      getSets().push(mine);
+      if (isToLearn) addSetToLearn(Object.assign(mine, { uid: ensureSetUid(mine) }));
+      else getSets().push(mine);
       addContexts(received.ctx);
       addTuneContexts(mine);
       addedCount += 1;
@@ -27,8 +30,11 @@ export function importSets({ sets, from, isDraft, contexts = [] }, tuneIds) {
   return { addedCount, setIds };
 }
 
-const findSameSet = (name, ids) =>
-  getSets().find((set) => set.name === name && set.ids.map(String).join() === ids.join());
+/** Une suite déjà dans les miennes n'a pas besoin d'être aussi dans « À apprendre ». */
+const findSameSet = (name, ids, isToLearn) =>
+  [...getSets(), ...(isToLearn ? listSetsToLearn() : [])].find(
+    (set) => set.name === name && set.ids.map(String).join() === ids.join(),
+  );
 
 function toSet(received, ids, tuneIds, from) {
   return {

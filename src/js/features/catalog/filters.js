@@ -1,4 +1,5 @@
 /** Quels morceaux montrer, selon les filtres choisis. */
+import { getProgress } from "../../shared/learning-progress.js";
 
 const DAY = 864e5;
 export const UNKNOWN = "__none";
@@ -64,7 +65,7 @@ export function filterTunes(tunes, filters, tab, tools) {
   return tunes.filter((tune) => {
     if (Boolean(tune.draft) !== showsDrafts) return false;
     if (!showsDrafts && Boolean(tune.learn) !== isLearning) return false;
-    if (isLearning && filters.wip && !matchesFlag(tune.wip, filters.wip)) return false;
+    if (isLearning && filters.wip && !matchesNumber(getProgress(tune), filters.wip)) return false;
     return active.every((name) => TESTS[name](tune, filters[name], tools));
   });
 }

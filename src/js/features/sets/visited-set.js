@@ -1,4 +1,4 @@
-/** Suite d'un autre musicien, montrée comme les miennes avant de l'importer. */
+/** Suite d'un autre musicien, montrée comme les miennes : avant de l'importer, ou à apprendre. */
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { displayTitle, stopPlayback } from "../../bridges/common.js";
 import { createTuneDiscsButton } from "../../bridges/discography.js";
@@ -14,14 +14,43 @@ import { showViewer } from "./viewer.js";
 import { describeMissing } from "./visibility.js";
 
 /**
- * Ajoute la carte à `container`. `tunes` : les morceaux de son catalogue, vides s'ils y manquent.
- * `state` : `{ isOpen, fullScores }`, gardé pendant la visite. `isOwned(tune)` : je l'ai déjà ;
- * `isKnown` : j'ai déjà une suite avec les mêmes morceaux.
+ * Ajoute la carte à `container`, avant de l'importer. `tunes` : les morceaux de son catalogue, vides
+ * s'ils y manquent. `state` : `{ isOpen, fullScores }`, gardé pendant la visite. `isOwned(tune)` et
+ * `isToLearn(tune)` : je l'ai déjà ; `isKnown` et `isLearning` : la suite, chez moi ou à apprendre.
  */
 export function showVisitedSet(container, visited) {
+  const { set, tunes, isOwned, isToLearn, onImport, onImportTune } = visited;
+  const getMark = (tune) => (isOwned(tune) && "owned") || (isToLearn(tune) && "learning") || "";
+  showReadOnlySet(container, {
+    ...visited,
+    createMark: (tune) => getMark(tune) && render("visited-tune-marks").refs[getMark(tune)],
+    createTuneButton(tune) {
+      if (getMark(tune)) return "";
+      const { button } = render("visited-tune-import").refs;
+      button.addEventListener("click", () => onImportTune(tune));
+      return button;
+    },
+    createFooter() {
+      const { row, button, missing, known, learning } = render("visited-set-import").refs;
+      button.addEventListener("click", () => onImport(tunes.filter(Boolean)));
+      if (!visited.isKnown) known.remove();
+      if (visited.isKnown || !visited.isLearning) learning.remove();
+      setTextOrRemove(missing, describeMissing(set.hid));
+      return [missing, row];
+    },
+  });
+}
+
+/**
+ * Carte d'une suite que l'on ne modifie pas ; rend une fonction qui la redessine.
+ * `createMark(tune)` : à côté du titre ; `createTuneButton(tune)` : à côté du morceau déplié ;
+ * `createFooter()` : bas de la carte ; `describe()` : texte sous les morceaux.
+ */
+export function showReadOnlySet(container, visited) {
   let current = createCard(visited, redraw);
   container.append(current.card);
   drawScores(current);
+  return redraw;
 
   function redraw() {
     const next = createCard(visited, redraw);
@@ -37,7 +66,7 @@ function drawScores({ scoreDrawings }) {
 }
 
 function createCard(visited, redraw) {
-  const { set, tunes, state, isOwned, isKnown, onImport } = visited;
+  const { set, tunes, state, createMark, createTuneButton, createFooter, describe } = visited;
   const { card, ...refs } = render("set").refs;
   const found = tunes.filter(Boolean);
   const scoreDrawings = [];
@@ -46,8 +75,8 @@ function createCard(visited, redraw) {
   refs.name.textContent = set.name;
   const barCount = found.reduce((total, { bars }) => total + (bars || 0), 0);
   refs.meta.textContent = `${getCategoryLabel(set.cat)} · ${barCount} mes.`;
-  refs.tunes.append(...tunes.map((tune, index) => createTuneName(tune, index, isOwned)));
-  refs.contexts.remove();
+  refs.tunes.append(...tunes.map((tune, index) => createTuneName(tune, index, createMark)));
+  setTextOrRemove(refs.contexts, describe?.());
   fillButtons(refs, { set, found, state, redraw });
   if (state.isOpen) {
     const { details, list, train, grids } = render("visited-set-details").refs;
@@ -55,32 +84,29 @@ function createCard(visited, redraw) {
     if (!found.some(hasGrid)) grids.remove();
     train.addEventListener("click", () => openSetTraining(set, found));
     if (!found.some(({ abc }) => abc)) train.parentElement.remove();
-    const showTune = (tune, index) => createTune(tune, index, { state, redraw, scoreDrawings });
+    const context = { state, redraw, scoreDrawings, createTuneButton };
+    const showTune = (tune, index) => createTune(tune, index, context);
     list.replaceWith(...tunes.map(showTune));
     card.append(details);
   }
-  const { row, button, missing, known } = render("visited-set-import").refs;
-  button.addEventListener("click", () => onImport(found));
-  if (!isKnown) known.remove();
-  setTextOrRemove(missing, describeMissing(set.hid));
-  card.append(missing, row);
+  card.append(...createFooter());
   return { card, scoreDrawings };
 }
 
 /** « 1 Titre Ré majeur 🎸 ✓ » ; `?` si le morceau n'est pas dans son catalogue. */
-function createTuneName(tune, index, isOwned) {
+function createTuneName(tune, index, createMark) {
   const { row, ...refs } = render("set-tune-name").refs;
   refs.position.textContent = index + 1;
   refs.learning.remove();
   refs.title.textContent = tune ? displayTitle(tune.title) : "?";
   setTextOrRemove(refs.key, tune?.key && tune.key !== "?" ? getKeyLabel(tune) : "");
   if (!tune) return row;
-  const { grid, owned } = render("visited-tune-marks").refs;
+  const { grid } = render("visited-tune-marks").refs;
   if (hasGrid(tune)) {
     grid.append(createGridMark(tune));
     row.append(grid);
   }
-  if (isOwned(tune)) row.append(owned);
+  row.append(createMark(tune));
   return row;
 }
 
@@ -105,12 +131,13 @@ function fillButtons(refs, { set, found, state, redraw }) {
 }
 
 /** Partition d'un morceau : le début, ou l'entière quand on la touche. */
-function createTune(tune, index, { state, redraw, scoreDrawings }) {
+function createTune(tune, index, { state, redraw, scoreDrawings, createTuneButton }) {
   const { content, refs } = render("set-tune");
   const isFull = state.fullScores.has(index);
   refs.ending.remove();
   refs.position.textContent = index + 1;
   refs.title.textContent = tune ? displayTitle(tune.title) : "?";
+  if (tune) refs.row.append(createTuneButton(tune));
   if (!tune?.abc) {
     for (const element of [refs.play, refs.score, refs.arrow]) element.remove();
     return content;

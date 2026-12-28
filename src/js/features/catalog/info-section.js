@@ -120,19 +120,12 @@ function fillActions(refs, tune) {
   if (tune.learn) {
     refs.learn.remove();
     refs.addToSet.remove();
-    refs.progress.textContent = tune.wip ? "🔨 En cours" : "⏳ Pas commencé";
-    refs.progress.classList.toggle("p", Boolean(tune.wip));
-  } else {
-    refs.progress.remove();
-    if (!tune.abc) refs.addToSet.remove();
+  } else if (!tune.abc) {
+    refs.addToSet.remove();
   }
   refs.learn.addEventListener("click", () => {
     toggleLearning(tune);
     toast("📚 À apprendre", tune.title);
-  });
-  refs.progress.addEventListener("click", () => {
-    tune.wip = !tune.wip;
-    saveAndRedraw();
   });
   refs.addToSet.addEventListener("click", () => {
     togglePanel("set", tune);

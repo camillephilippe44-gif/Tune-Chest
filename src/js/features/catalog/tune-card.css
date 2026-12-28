@@ -93,6 +93,7 @@
   align-items: center;
 }
 .tune-draft .mut,
+.tune-progress .mut,
 .tune-new-level .mut {
   flex: 1 1 100%;
 }
@@ -181,4 +182,10 @@
   .tacts {
     grid-template-columns: repeat(10, 1fr);
   }
+}
+/* Les trois degrés tiennent sur une ligne */
+.row.tune-progress button {
+  flex: 1 1 0;
+  padding-inline: 4px;
+  font-size: var(--fs-s, 12.5px);
 }

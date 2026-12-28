@@ -21,26 +21,27 @@ export function describeImport(counts) {
 }
 
 /** Depuis la page d'un autre musicien, où l'on importe un morceau à la fois. */
-function showShortReport({ tunes, isDraft }, counts) {
+function showShortReport({ tunes, isDraft, isToLearn }, counts) {
   const { added, toLearn, versions, updated, sets, alreadyThere } = counts;
   const hasChanged = Boolean(added || versions || updated || sets);
   const parts = [
     added &&
       `${added} ${plural(added, "morceau", "morceaux")} ${plural(added, "importé", "importés")}`,
-    toLearn && `${toLearn} à apprendre`,
+    toLearn && !isToLearn && `${toLearn} à apprendre`,
     versions && `${versions} ${plural(versions, "version ajoutée", "versions ajoutées")}`,
     updated && `${updated} mis à jour`,
     sets && `${sets} ${plural(sets, "suite", "suites")}`,
     alreadyThere && !added && !versions && !updated && "déjà chez toi",
   ];
   toast(
-    getShortTitle(hasChanged, isDraft && Boolean(added || sets)),
+    getShortTitle(hasChanged, Boolean(added || sets), { isDraft, isToLearn }),
     parts.filter(Boolean).join(" · ") || tunes[0]?.title || "",
   );
 }
 
-function getShortTitle(hasChanged, isInDrafts) {
-  if (isInDrafts) return "📝 Importé en brouillon";
+function getShortTitle(hasChanged, hasAdded, { isDraft, isToLearn }) {
+  if (hasAdded && isDraft) return "📝 Importé en brouillon";
+  if (hasAdded && isToLearn) return "📚 Dans À apprendre";
   return hasChanged ? "📥 Importé chez toi" : "Déjà chez toi";
 }
 

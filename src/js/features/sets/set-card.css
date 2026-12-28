@@ -88,6 +88,7 @@
 }
 .sctx {
   margin: 4px 0 0 43px;
+  font-size: var(--fs-s, 12.5px);
 }
 .sctx .tag {
   padding: 0 6px;
@@ -211,7 +212,7 @@
   color: var(--ok);
 }
 .visited-import .visited-owned {
-  align-self: center;
+  flex: 1 1 100%;
   font-size: var(--fs-m);
 }
 .row.visited-import {

@@ -30,6 +30,7 @@ export const packWholeTune = (tune) => ({
   from: tune.from || "",
   links: tune.links || [],
   wip: Boolean(tune.wip),
+  av: tune.av || undefined,
   note: tune.note || "",
   hist: tune.hist || "",
   learn: Boolean(tune.learn),

@@ -14,6 +14,12 @@ import {
   getAppUrl,
   widenChannelSearch,
 } from "../../src/js/features/catalog/platforms.js";
+import {
+  describeProgress,
+  getProgress,
+  markLearned,
+  setProgress,
+} from "../../src/js/shared/learning-progress.js";
 
 const NOW = Date.parse("2026-12-23T10:00:00");
 const DAY = 864e5;
@@ -166,4 +172,16 @@ test("fiche et ABC : rythme, compositeur et tonalités restent ensemble", async 
   );
   setComposer(tune, "");
   assert.doesNotMatch(tune.abc, /^C:/m);
+});
+
+test("avancement : degrés, anciens « en cours », et retour à zéro une fois appris", () => {
+  const tune = { learn: true, wip: true };
+  assert.equal(getProgress(tune), 1);
+  setProgress(tune, 3);
+  assert.deepEqual([getProgress(tune), tune.wip], [3, true]);
+  assert.equal(describeProgress(tune), "🌳 Presque su");
+  markLearned(tune, 2);
+  assert.deepEqual(tune, { learn: false, wip: false, lvl: 2 });
+  assert.deepEqual(listTitles({ wip: "1" }, "learn"), ["Morrison's"]);
+  assert.deepEqual(listTitles({ wip: "2" }, "learn"), []);
 });

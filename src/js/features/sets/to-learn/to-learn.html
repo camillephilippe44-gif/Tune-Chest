@@ -1,0 +1,25 @@
+<!-- « À apprendre », partie Suites. notr : texte jamais traduit. -->
+<template id="set-to-learn">
+  <button class="card set-to-learn" title="Voir la suite" data-ref="card">
+    <b class="notr" data-ref="name"></b>
+    <span class="mut" data-ref="count"></span>
+    <span class="set-to-learn-titles">
+      📚
+      <span class="notr" data-ref="titles"></span>
+    </span>
+  </button>
+</template>
+
+<template id="learnt-tune">
+  <button class="learnt-tune" title="Où j’en suis" aria-haspopup="menu" data-ref="button"></button>
+</template>
+
+<template id="learnt-set-footer">
+  <p class="mut learnt-set-done" data-ref="done">
+    🎉 Tu connais tous ses morceaux : tu peux l’ajouter à tes suites.
+  </p>
+  <div class="row visited-import" data-ref="row">
+    <button data-ref="adopt">＋ Ajouter à mes suites</button>
+    <button title="Retirer des suites à apprendre" data-ref="remove">✕ Retirer</button>
+  </div>
+</template>

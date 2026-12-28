@@ -16,7 +16,6 @@ import { drawList } from "./list.js";
 import { setDrawings } from "./redraw.js";
 import { drawCatalog } from "./screen.js";
 import { drawSelectionBar } from "./selection.js";
-import { drawSetsToLearn } from "./sets-to-learn.js";
 import { hasStyle, listStyles } from "./styles.js";
 import { render } from "./templates.js";
 import { createTuneRow, drawTuneRows, handleTuneRowClick } from "./tune-row.js";
@@ -25,7 +24,6 @@ setDrawings({ list: drawList, screen: drawCatalog });
 
 provide({
   showCatalog: drawCatalog,
-  showSetsToLearn: drawSetsToLearn,
   drawTuneList: drawList,
   drawSelectionBar,
   findTune: (id) =>

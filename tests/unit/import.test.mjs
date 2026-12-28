@@ -5,6 +5,8 @@ import { provide } from "../../src/js/bridges/registry.js";
 import { describeImport } from "../../src/js/features/import/report.js";
 import { importSets } from "../../src/js/features/import/sets.js";
 import { findConflicts, findNewTunes, importTunes } from "../../src/js/features/import/tunes.js";
+import { getProgress } from "../../src/js/shared/learning-progress.js";
+import { keepTunesOfSetsToLearn, moveToOwnSets } from "../../src/js/shared/sets-to-learn.js";
 import { getCatalogue, replaceCatalogue } from "../../src/js/services/catalogue.js";
 
 const catalogue = getCatalogue();
@@ -130,4 +132,33 @@ test("morceaux que je n'ai pas : ceux choisis vont dans « À apprendre »", () 
       [false, 0],
     ],
   );
+});
+
+test("suite mise dans « À apprendre » : ses nouveaux morceaux aussi, mais pas dans mes suites", () => {
+  const received = {
+    ...receive(tune("a", "Kesh", "ABc"), tune("b", "Banshee", "GAB", { wip: true, av: 3 })),
+    sets: [{ name: "Deux airs", ids: ["a", "b"] }],
+    isToLearn: true,
+  };
+  const { tuneIds, counts } = run(received);
+  assert.equal(importSets(received, tuneIds).addedCount, 1);
+  assert.equal(importSets(received, tuneIds).addedCount, 0);
+  assert.equal(catalogue.sets.length, 0);
+  const [known, added] = catalogue.tunes;
+  assert.deepEqual([Boolean(known.learn), added.learn, counts.toLearn], [false, true, 1]);
+  // L'avancement de l'autre musicien n'est pas le mien.
+  assert.equal(getProgress(added), 0);
+  const [set] = catalogue.lsets;
+  assert.deepEqual([set.from, set.ids], ["Ana", [String(known.id), String(added.id)]]);
+  assert.ok(set.uid);
+
+  keepTunesOfSetsToLearn((id) => id !== String(known.id));
+  assert.deepEqual(set.ids, [String(added.id)]);
+  moveToOwnSets(set);
+  assert.deepEqual([catalogue.sets, catalogue.lsets], [[set], []]);
+});
+
+test("une sauvegarde à moi garde mon avancement", () => {
+  run({ tunes: [tune("b", "Banshee", "GAB", { learn: true, wip: true, av: 2 })] });
+  assert.equal(getProgress(catalogue.tunes[1]), 2);
 });

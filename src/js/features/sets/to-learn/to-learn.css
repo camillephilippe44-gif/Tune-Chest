@@ -1,0 +1,28 @@
+/* « À apprendre », partie Suites */
+
+.card.set-to-learn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+}
+.set-to-learn .mut,
+.set-to-learn-titles {
+  font-size: var(--fs-m, 13.5px);
+  font-weight: 400;
+}
+
+.strow .learnt-tune {
+  white-space: nowrap;
+}
+
+.learnt-set-done {
+  margin: 8px 0 0;
+  font-size: var(--fs-m, 13.5px);
+}
+
+.visited-import [data-ref="remove"] {
+  flex: 0 1 auto;
+}

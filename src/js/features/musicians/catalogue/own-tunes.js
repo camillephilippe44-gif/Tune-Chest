@@ -1,6 +1,7 @@
 /** Comparaison d'un catalogue avec le mien, par titre. */
 import { getSets, getSongs, getTunes, normalizeTitle } from "../../../bridges/common.js";
 import { hasGrid } from "../../../bridges/tune.js";
+import { listSetsToLearn } from "../../../shared/sets-to-learn.js";
 import { describeTitles } from "./set-titles.js";
 
 /** Mes morceaux par titre simplifié ; un morceau connu passe avant le même « à apprendre ». */
@@ -19,6 +20,14 @@ export const findOwnTune = (index, { title }) => index.get(normalizeTitle(title)
 export function findKnownTune(index, tune) {
   const own = findOwnTune(index, tune);
   return own && !own.learn ? own : undefined;
+}
+
+export const isTuneToLearn = (index, tune) => Boolean(findOwnTune(index, tune)?.learn);
+
+/** Rend un test : cette suite de `tunes`, son catalogue, est-elle dans « À apprendre » ? */
+export function createLearningTest(tunes) {
+  const learning = new Set(listSetsToLearn().map(({ ids }) => describeTitles(ids, getTunes())));
+  return ({ ids }) => learning.size > 0 && learning.has(describeTitles(ids, tunes));
 }
 
 /**

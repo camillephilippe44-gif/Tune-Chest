@@ -24,6 +24,7 @@ import { drawSets } from "./screen.js";
 import { quitSelection } from "./selection.js";
 import { shareSet } from "./share.js";
 import { openViewer } from "./viewer.js";
+import { showSetsToLearn } from "./to-learn/screen.js";
 import { showVisitedSet } from "./visited-set.js";
 
 const MIGRATION_DELAY = 2000;
@@ -41,6 +42,7 @@ provide({
   renameFilteredContext,
   openSetViewer: openViewer,
   showVisitedSet,
+  showSetsToLearn,
   groupSetsByCategory: groupByCategory,
   createSetGroupHeader: createGroupHeader,
   shareSet,

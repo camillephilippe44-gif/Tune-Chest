@@ -6,7 +6,7 @@ import { importTunes } from "../importing/import-tunes.js";
 import { visit } from "../state.js";
 import { createSubscribeButton } from "../subscriptions/subscribe-button.js";
 import { createNote, render } from "../templates.js";
-import { findKnownTune } from "./own-tunes.js";
+import { createLearningTest, findKnownTune, isTuneToLearn } from "./own-tunes.js";
 import { createSearchField, matchesSearch } from "./search-field.js";
 import { createEmptyList, matchesShared } from "./shared-buttons.js";
 
@@ -51,14 +51,18 @@ function fillList(list, entries, context) {
   }
   const missing = shown.filter(({ set }) => !isKnown(set));
   list.append(createToolbar(shown.length, missing, importSets));
+  const isLearning = createLearningTest(context.catalogue.tunes);
   for (const { set, tunes } of shown) {
     showVisitedSet(list, {
       set,
       tunes,
       state: getState(set),
       isOwned: (tune) => Boolean(findKnownTune(ownTunes, tune)),
+      isToLearn: (tune) => isTuneToLearn(ownTunes, tune),
       isKnown: isKnown(set),
+      isLearning: isLearning(set),
       onImport: () => importSets([{ set, tunes }]),
+      onImportTune: (tune) => importTunes([tune], [], owner),
     });
   }
 }
