@@ -3,7 +3,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { countPartsAndBars } from "../../src/js/core/tunes/measure-tune.js";
 import { normalizeKey, readTunes } from "../../src/js/core/tunes/read-tunes.js";
-import { cleanTitle, matchesQuery, normalizeTitle } from "../../src/js/core/tunes/titles.js";
+import {
+  cleanSetName,
+  cleanTitle,
+  matchesQuery,
+  normalizeTitle,
+} from "../../src/js/core/tunes/titles.js";
 import { buildPublicCatalogue } from "../../src/js/features/public-catalogue/content.js";
 import { upgradeCatalogue } from "../../src/js/services/upgrade-catalogue.js";
 
@@ -176,4 +181,15 @@ test("chanson publique : les paroles trouvées sur internet n'y sont pas", () =>
     shown.map(({ ltx }) => ltx),
     ["à moi", undefined],
   );
+});
+
+test("nom d'une suite : chaque titre perd son article", () => {
+  assert.equal(
+    cleanSetName("The Kesh / A Fig for a Kiss / An Phis"),
+    "Kesh / Fig for a Kiss / Phis",
+  );
+  assert.equal(cleanSetName("Kesh, The / Banshee"), "Kesh / Banshee");
+  assert.equal(cleanSetName("Reels in A / D"), "Reels in A / D");
+  assert.equal(cleanSetName("Set A"), "Set A");
+  assert.equal(cleanSetName("Theme / Another Jig"), "Theme / Another Jig");
 });

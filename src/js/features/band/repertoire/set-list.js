@@ -53,7 +53,7 @@ export function createSetList(band, refresh) {
     const titles = listSetTitles(band, set);
     setCssVariables(parts.card, { "--rc": rhythmColor(rhythm) });
     parts.name.textContent = getSetName(band, set);
-    setTextOrRemove(parts.titles, set.name && titles !== set.name && titles);
+    setTextOrRemove(parts.titles, titles !== getSetName(band, set) && titles);
     setTextOrRemove(parts.rhythm, rhythm !== UNKNOWN && categoryLabel(rhythm));
     const capo = getMyCapo(set.id);
     const instruments = followInstruments([set.ins])[0];

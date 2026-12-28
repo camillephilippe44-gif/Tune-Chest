@@ -26,6 +26,17 @@ export const cleanTitle = (title) =>
     .replace(LEADING_ARTICLE, "")
     .trim();
 
+/** Titres séparés par « / », « · », « → » ou un tiret entouré d'espaces. */
+const ARTICLE_IN_NAME = /(^|[/·→]\s*|\s[-–]\s+)(?:The|An|A)\s+(?=[^\s/·→–-])/gi;
+const ARTICLE_AFTER_TITLE = /,\s*(?:The|An|A)(?=\s*(?:$|[/·→]|\s[-–]\s))/gi;
+
+/** Nom d'une suite, sans les articles : « The Kesh / A Fig » → « Kesh / Fig ». */
+export const cleanSetName = (name) =>
+  String(name ?? "")
+    .replace(ARTICLE_AFTER_TITLE, "")
+    .replace(ARTICLE_IN_NAME, "$1")
+    .trim();
+
 /** Titre réduit à ses lettres et chiffres, pour comparer deux écritures du même titre. */
 export const normalizeTitle = (title) =>
   removeAccents(cleanTitle(title))

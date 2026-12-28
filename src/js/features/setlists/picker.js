@@ -2,6 +2,7 @@
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
 import { addOptions, openDialog, setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import {
+  cleanSetName,
   displayTitle,
   findTune,
   getSets,
@@ -107,11 +108,11 @@ function listSetChoices({ words, context }) {
       (a, b) =>
         label(a).localeCompare(label(b)) ||
         (a.num || LAST) - (b.num || LAST) ||
-        a.name.localeCompare(b.name),
+        cleanSetName(a.name).localeCompare(cleanSetName(b.name)),
     )
     .map((set) => ({
       id: getSetUid(set),
-      title: set.name,
+      title: cleanSetName(set.name),
       tag: `${label(set)}${set.num ? ` n° ${set.num}` : ""}`,
       details: getTitles(set).join(" · "),
       color: rhythmColor(getSetCategory(set)),

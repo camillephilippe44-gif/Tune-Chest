@@ -11,7 +11,7 @@ import { showSuccess, showWarning } from "../shared/toast/toast.js";
 
 export { countPartsAndBars } from "../core/tunes/measure-tune.js";
 export { readSource as readAbcSource } from "../core/tunes/read-tunes.js";
-export { cleanTitle as displayTitle, normalizeTitle } from "../core/tunes/titles.js";
+export { cleanSetName, cleanTitle as displayTitle, normalizeTitle } from "../core/tunes/titles.js";
 export { buildFullBackup } from "../services/backups.js";
 export { readStored, writeStored } from "../services/catalogue.js";
 export { getFullName } from "../services/members.js";

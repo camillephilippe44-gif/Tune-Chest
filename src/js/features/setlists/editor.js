@@ -11,7 +11,7 @@ import {
 import { createSharingBar, openMembers, startSharing } from "../../bridges/sharing.js";
 import { openFullScreen } from "./full-screen.js";
 import { createItemCard } from "./item-card.js";
-import { canPlaceBefore, moveItem, NOTE, SONG } from "./items.js";
+import { NOTE, SONG } from "./items.js";
 import { openPicker } from "./picker.js";
 import { exportPdf, sendToApp, shareText } from "./share.js";
 import { NONE, resetItems, selectSetlist, state } from "./state.js";
@@ -29,7 +29,6 @@ export function createEditor(setlist, refresh) {
   mountDetails(refs, setlist);
   mountActions(refs, setlist, refresh);
   refs.items.append(...createItems(setlist, refresh));
-  if (state.movingIndex === NONE) refs.moving.remove();
   if (setlist.items.length) refs.empty.remove();
   return content;
 }
@@ -104,28 +103,11 @@ export function addNote(setlist, refresh) {
   refresh();
 }
 
-/** Cartes des éléments ; pendant un déplacement, un bouton « Placer ici » entre chacune. */
+/** Cartes des éléments, dans l'ordre. */
 export function createItems(setlist, refresh) {
   const lines = describeItems(setlist);
-  const cards = setlist.items.flatMap((item, index) => [
-    ...createPlaceButton(setlist, index, refresh),
+  const cards = setlist.items.map((item, index) =>
     createItemCard({ setlist, item, index, line: lines[index], refresh }),
-  ]);
-  return [
-    ...createChangeCount(lines),
-    ...cards,
-    ...createPlaceButton(setlist, setlist.items.length, refresh),
-  ];
-}
-
-function createPlaceButton(setlist, before, refresh) {
-  if (!canPlaceBefore(state.movingIndex, before)) return [];
-  const { content, refs } = render("place");
-  refs.button.addEventListener("click", () => {
-    moveItem(setlist.items, state.movingIndex, before);
-    saveData();
-    resetItems();
-    refresh();
-  });
-  return [content];
+  );
+  return [...createChangeCount(lines), ...cards];
 }

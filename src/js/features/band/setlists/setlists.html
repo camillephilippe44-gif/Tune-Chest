@@ -135,7 +135,12 @@
   <p class="mut" data-ref="empty">Setlist vide. Ajoute des sets, des morceaux ou des chansons.</p>
 </template>
 
+<template id="repertoire-heading">
+  <h3 class="band-picker-heading" data-ref="title"></h3>
+</template>
+
 <template id="setlist-line">
+  <div class="band-setlist-chain" data-ref="chain">↳ Enchaîner</div>
   <div class="band-setlist-line notr" data-ref="line">
     <span class="band-setlist-number" data-ref="number"></span>
     <span class="band-line-text">
@@ -156,9 +161,9 @@
         <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
       </div>
       <div class="seg band-picker-kinds" data-ref="kinds">
-        <button data-choice="z">Sets</button>
-        <button data-choice="m">Morceaux</button>
-        <button data-choice="c">Chansons</button>
+        <button data-kind="z">Sets</button>
+        <button data-kind="c">Chansons</button>
+        <button data-kind="m">Morceaux</button>
       </div>
       <input
         class="band-search"
@@ -166,6 +171,11 @@
         aria-label="Rechercher un titre"
         data-ref="search"
       />
+      <select class="band-picker-order" aria-label="Trier" data-ref="order">
+        <option value="n">Par nom</option>
+        <option value="r">Par rythme</option>
+        <option value="t">Par type</option>
+      </select>
       <div class="band-picker-choices" data-ref="choices"></div>
       <div class="row band-setlist-done"><button class="p" data-ref="done">Terminé</button></div>
     </div>

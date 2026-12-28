@@ -9,6 +9,9 @@ const NUMBER = { size: 12.5, bold: false };
 const EVENT = { size: 10.5, bold: false };
 const PRESENTER = { size: 10.5, bold: false, blue: true };
 
+/** La flèche de l'écran n'existe pas dans les polices du PDF. */
+const CHAINED = "» Enchaîner";
+
 const TEXT_INDENT = 34;
 const NUMBER_GAP = 8;
 const SPACE_AFTER_HEADER = 16;
@@ -23,6 +26,7 @@ export function createSetlistPdf({ name, event, lines }) {
   pages.skip(SPACE_AFTER_HEADER);
 
   for (const line of lines) {
+    if (line.isChained) pages.writeParagraph(CHAINED, PRESENTER, { indent: TEXT_INDENT });
     if (line.k === NOTE) {
       pages.skip(SPACE_BEFORE_NOTE);
       pages.writeParagraph(line.title, ITEM, { indent: TEXT_INDENT });

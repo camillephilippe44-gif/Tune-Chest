@@ -1,6 +1,6 @@
 /** Suite en plein écran, « pour jouer » : débuts des partitions, ou grilles d'accords. */
 import { setTextOrRemove } from "../../shared/dom.js";
-import { getSets, stopPlayback } from "../../bridges/common.js";
+import { cleanSetName, getSets, stopPlayback } from "../../bridges/common.js";
 import {
   applyScoreView,
   createMelodyButton,
@@ -37,7 +37,7 @@ export function showViewer({ set, tunes }, view = "scores") {
   const { label, show } = VIEWS[view];
   refs.kind.textContent = label;
   setTextOrRemove(refs.number, set.num ? `n° ${set.num}` : "");
-  refs.name.textContent = set.name;
+  refs.name.textContent = cleanSetName(set.name);
   dialog.dataset.abcv = getDefaultScoreView();
   document.body.append(dialog);
   enablePinchZoom(refs.body);

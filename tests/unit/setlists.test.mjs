@@ -2,37 +2,24 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  canPlaceBefore,
   describePresenter,
   duplicateSetlist,
   moveItem,
-  shiftItem,
 } from "../../src/js/features/setlists/items.js";
 import { wrapText } from "../../src/js/features/setlists/pdf-writer.js";
 import { createSetlistPdf } from "../../src/js/features/setlists/pdf.js";
 
-const move = (from, before) => {
+const move = (from, to) => {
   const items = ["a", "b", "c", "d"];
-  moveItem(items, from, before);
+  moveItem(items, from, to);
   return items.join("");
 };
 
-test("déplace un élément juste avant la place choisie", () => {
-  assert.equal(move(0, 2), "bacd");
-  assert.equal(move(0, 4), "bcda");
+test("déplace un élément à la place choisie", () => {
+  assert.equal(move(0, 1), "bacd");
+  assert.equal(move(0, 3), "bcda");
   assert.equal(move(3, 0), "dabc");
-  assert.equal(canPlaceBefore(1, 1), false);
-  assert.equal(canPlaceBefore(1, 2), false);
-  assert.equal(canPlaceBefore(1, 3), true);
-  assert.equal(canPlaceBefore(-1, 3), false);
-});
-
-test("monter le premier ou descendre le dernier ne fait rien", () => {
-  const items = ["a", "b"];
-  assert.equal(shiftItem(items, 0, -1), false);
-  assert.equal(shiftItem(items, 1, 1), false);
-  assert.equal(shiftItem(items, 1, -1), true);
-  assert.deepEqual(items, ["b", "a"]);
+  assert.equal(move(2, 2), "abcd");
 });
 
 test("une copie n'est plus partagée, et ne touche pas l'original", () => {
@@ -43,8 +30,8 @@ test("une copie n'est plus partagée, et ne touche pas l'original", () => {
 });
 
 test("présentateur et pense-bête", () => {
-  assert.equal(describePresenter({ who: "Ana", txt: "Accorder" }), "Ana / Accorder");
-  assert.equal(describePresenter({ who: "", txt: "Accorder" }), "Accorder");
+  assert.equal(describePresenter({ speaker: "Ana", txt: "Accorder" }), "Ana / Accorder");
+  assert.equal(describePresenter({ speaker: "", txt: "Accorder" }), "Accorder");
 });
 
 const readPdf = (setlist) => String.fromCharCode(...createSetlistPdf(setlist));
@@ -54,7 +41,7 @@ test("le PDF contient les titres, et la table des objets est juste", () => {
     name: "Concert (été)",
     event: "12 mars",
     lines: [
-      { k: "s", num: 1, title: "L’Air", who: "Ana" },
+      { k: "s", num: 1, title: "L’Air", speaker: "Ana" },
       { k: "t", title: "Pause" },
     ],
   });

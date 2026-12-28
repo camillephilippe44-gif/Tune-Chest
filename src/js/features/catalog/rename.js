@@ -1,5 +1,11 @@
 /** Changer le titre d'un morceau. */
-import { displayTitle, getSets, suggestSetName, toast } from "../../bridges/common.js";
+import {
+  cleanSetName,
+  displayTitle,
+  getSets,
+  suggestSetName,
+  toast,
+} from "../../bridges/common.js";
 import { rememberSessionId } from "../../bridges/tune.js";
 
 /**
@@ -10,7 +16,9 @@ export function renameTune(tune, text) {
   const title = displayTitle(text);
   if (!title || title === tune.title) return false;
   rememberSessionId(tune);
-  const autoNamed = getSets().filter(({ name, ids }) => name && name === suggestSetName(ids));
+  const autoNamed = getSets().filter(
+    ({ name, ids }) => name && cleanSetName(name) === suggestSetName(ids),
+  );
 
   tune.ot ||= tune.title;
   tune.title = title;

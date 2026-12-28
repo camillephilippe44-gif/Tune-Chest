@@ -1,5 +1,5 @@
 /** Catégorie (reel, jig, medley…), nom et longueur d'une suite, d'après ses morceaux. */
-import { findTune } from "../../bridges/common.js";
+import { cleanSetName, findTune } from "../../bridges/common.js";
 
 export const MEDLEY = "medley";
 export const UNKNOWN = "?";
@@ -23,7 +23,7 @@ export function getCategoryLabel(category) {
 
 export const joinTitles = (ids) =>
   listTunes(ids)
-    .map(({ title }) => title)
+    .map(({ title }) => cleanSetName(title))
     .filter(Boolean)
     .join(" / ");
 

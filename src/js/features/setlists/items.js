@@ -8,23 +8,11 @@ export const NOTE = "t";
 /** Set du répertoire d'un groupe. */
 export const BAND_SET = "z";
 
-/** Échange un élément avec son voisin (`step` : -1 monte, 1 descend). Rend `false` au bord. */
-export function shiftItem(items, index, step) {
-  const other = index + step;
-  if (other < 0 || other >= items.length) return false;
-  [items[index], items[other]] = [items[other], items[index]];
-  return true;
-}
-
-/** Déplace un élément pour qu'il se retrouve juste avant celui qui est en position `before`. */
-export function moveItem(items, from, before) {
+/** Déplace un élément à la position `to`. */
+export function moveItem(items, from, to) {
   const [item] = items.splice(from, 1);
-  items.splice(before > from ? before - 1 : before, 0, item);
+  items.splice(to, 0, item);
 }
-
-/** Déplacer un élément à côté de lui-même ne changerait rien. */
-export const canPlaceBefore = (moving, before) =>
-  moving >= 0 && before !== moving && before !== moving + 1;
 
 /** Copie indépendante, qui n'est plus partagée. */
 export function duplicateSetlist(setlist, id) {
@@ -33,4 +21,4 @@ export function duplicateSetlist(setlist, id) {
 }
 
 /** « Prénom / pense-bête », affiché sous le titre. */
-export const describePresenter = ({ who, txt }) => [who, txt].filter(Boolean).join(" / ");
+export const describePresenter = ({ speaker, txt }) => [speaker, txt].filter(Boolean).join(" / ");

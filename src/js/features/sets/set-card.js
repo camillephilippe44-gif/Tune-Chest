@@ -1,6 +1,6 @@
 /** Carte d'une suite : numéro, nom, morceaux et répertoires ; ses détails quand elle est dépliée. */
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
-import { displayTitle, findTune, getSets } from "../../bridges/common.js";
+import { cleanSetName, displayTitle, findTune, getSets } from "../../bridges/common.js";
 import { isWideLayout } from "../../bridges/catalog.js";
 import { getRhythmColor } from "../../bridges/tune.js";
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
@@ -24,7 +24,7 @@ export function createSetCard(set, index, scoreDrawings, { isOpen, isSelected = 
   card.dataset.setIndex = index;
   setCssVariables(card, { "--rc": getRhythmColor(category) });
   setTextOrRemove(refs.number, set.num ? String(set.num) : "");
-  refs.name.textContent = set.name;
+  refs.name.textContent = cleanSetName(set.name);
   if (!set.priv) refs.lock.remove();
   refs.meta.textContent = `${getCategoryLabel(category)} · ${countBars(set.ids)} mes.`;
   const toLearnCount = listTunesToLearn(set).length;

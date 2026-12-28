@@ -67,6 +67,13 @@
   padding-left: 2.4em;
 }
 
+.setlists-page-chain {
+  margin: -0.4em 0;
+  padding-left: 3em;
+  break-after: avoid;
+  font-size: 0.8em;
+}
+
 .setlists-page-note > b {
   opacity: 0.8;
 }

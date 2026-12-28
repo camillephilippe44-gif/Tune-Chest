@@ -6,11 +6,11 @@
  * Un morceau d'un set : `{ id, tid: morceau du répertoire, ti: titre, nm: autre nom dans ce set,
  * key, rh }` ; il a aussi ses grilles libres.
  */
-import { getMySet } from "../../../services/my-sets.js";
+import { getMyCapo, getMySet } from "../../../services/my-sets.js";
 import { createRandomId } from "../../../shared/ids.js";
 import { listSheets, pickSheet } from "../../../shared/member-sheets.js";
 import { copyTuneForSharing, getMyPseudo } from "../../../bridges/sharing.js";
-import { getMyId, normalizeTitle, translate } from "../../../bridges/common.js";
+import { cleanSetName, getMyId, normalizeTitle, translate } from "../../../bridges/common.js";
 import { joinKeys, lowerKeys, readTuneKeys } from "./keys.js";
 
 export const UNKNOWN = "?";
@@ -62,11 +62,12 @@ export function describeSetItems(band, set) {
 
 export const listSetTitles = (band, set) =>
   describeSetItems(band, set)
-    .map(({ title }) => title)
+    .map(({ title }) => cleanSetName(title))
     .join(" / ");
 
+/** Le nom écrit garde ses articles ; il s'affiche et se range sans eux. */
 export const getSetName = (band, set) =>
-  set.name || listSetTitles(band, set) || translate("Set sans nom");
+  cleanSetName(set.name) || listSetTitles(band, set) || translate("Set sans nom");
 
 /** Set de l'un des groupes, prêt à montrer dans une setlist ; `null` s'il n'existe plus. */
 export function findBandSet(bands, id) {
@@ -96,6 +97,7 @@ function describeSet(band, set) {
   return {
     name: getSetName(band, set),
     titles: listSetTitles(band, set),
+    parts: listSetParts(band, set, getMyCapo(set.id)),
     rhythm: rhythm === UNKNOWN ? "" : rhythm,
     tunes,
     sheet: findShownSheet(set, set.id),
@@ -123,6 +125,13 @@ function combineRhythms(rhythms) {
   if (distinct.length > 1) return MEDLEY;
   return distinct[0] || UNKNOWN;
 }
+
+/** Titre de chaque morceau et sa tonalité ; avec un capo, celle que je joue. */
+const listSetParts = (band, set, capo) =>
+  describeSetItems(band, set).map(({ title, key }) => ({
+    title: cleanSetName(title),
+    key: lowerKeys(key, capo),
+  }));
 
 /** Tonalités du set, comme « D → G → Em » ; avec un capo, celles que je joue. */
 export const describeSetKeys = (band, set, capo = 0) =>

@@ -127,7 +127,7 @@ test("un autre nom dans un set ne change pas le répertoire", () => {
   assert.equal(sets.findBandSet([group], "z1").tunes[0].title, "Le papillon");
   assert.equal(group.rt[0].title, "The Butterfly");
   renameSetItem(set.it[0], group.rt[0], "");
-  assert.equal(sets.getSetName(group, set), "The Butterfly / Compo 1");
+  assert.equal(sets.getSetName(group, set), "Butterfly / Compo 1");
 });
 
 test("un titre déjà au répertoire n'est pas ajouté deux fois", () => {

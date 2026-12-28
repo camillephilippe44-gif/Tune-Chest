@@ -1,6 +1,7 @@
 /** Une setlist du groupe : libre pendant la préparation, protégée une fois validée. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { createChangeCount, createInstrumentBadges } from "../../../shared/instruments/badges.js";
+import { createTitleParts } from "../../../shared/title-parts/title-parts.js";
 import { formatTimeAgo } from "../../../shared/dates.js";
 import {
   exportSetlistPdf,
@@ -124,12 +125,15 @@ function createLine(line, item) {
   setCssVariables(refs.line, { "--rc": getItemColor(item) });
   refs.line.classList.toggle("is-note", line.k === NOTE);
   refs.number.textContent = line.num || "•";
-  refs.title.textContent = line.title;
+  if (!line.isChained) refs.chain.remove();
+  if (line.titleParts) refs.title.append(createTitleParts(line.titleParts));
+  else refs.title.textContent = line.title;
   if (line.musicians) refs.instruments.append(createInstrumentBadges(line.musicians));
   else refs.instruments.remove();
   setTextOrRemove(refs.capo, line.capo && `Capo ${line.capo}`);
-  setTextOrRemove(refs.details, line.sub);
-  setTextOrRemove(refs.reminder, [line.who, line.txt].filter(Boolean).join(" / "));
+  if (line.subParts) refs.details.append(createTitleParts(line.subParts));
+  else setTextOrRemove(refs.details, line.sub);
+  setTextOrRemove(refs.reminder, [line.speaker, line.txt].filter(Boolean).join(" / "));
   return content;
 }
 

@@ -37,8 +37,8 @@ test("la tonalité suit le capo", () => {
 });
 
 test("annonce un titre enchaîné, avec ou sans prénom", () => {
-  assert.equal(describeWho({ en: 1, who: "Rémi" }), "Enchaîner + Rémi");
-  assert.equal(describeWho({ en: 1 }), "Enchaîner");
+  assert.equal(describeWho({ en: 1, who: "Rémi" }), "↳ Enchaîner + Rémi");
+  assert.equal(describeWho({ en: 1 }), "↳ Enchaîner");
   assert.equal(describeWho({}), "");
 });
 

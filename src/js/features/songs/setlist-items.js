@@ -8,7 +8,7 @@ import { followInstruments, writeInstruments } from "../../shared/instruments/in
 import { describeWho } from "../../shared/set-presenter.js";
 import { SONG_COLOR } from "../../shared/song-color.js";
 import { getMyCapo } from "../../services/my-sets.js";
-import { findTune, getSets, guessSetCategory } from "../../bridges/common.js";
+import { cleanSetName, findTune, getSets, guessSetCategory } from "../../bridges/common.js";
 import { categoryLabel, rhythmColor } from "../../bridges/setlists.js";
 import { findBandSet, findSharedSet } from "../../bridges/songs.js";
 import { copyDetails, describeSinger, findSharedOrOwnSong, TUNE_TYPE } from "./library.js";
@@ -76,8 +76,10 @@ const getInstruments = (item) =>
   item.ins || (item.k === BAND_SET && findBandSet(item.z)?.instruments) || "";
 
 /**
- * Lignes à afficher : `{ k, num, title, sub, tag, who, txt, musicians, capo }`. `musicians` :
- * instruments de chacun (shared/instruments/) ; `capo` : le mien, pour moi seul.
+ * Lignes à afficher : `{ k, num, title, sub, tag, who, speaker, isChained, txt, musicians, capo,
+ * titleParts, subParts }`. `who` réunit `isChained` et `speaker` ; `musicians` : instruments de
+ * chacun (shared/instruments/) ; `capo` : le mien, pour moi seul ; `titleParts` ou `subParts` :
+ * morceaux `{ title, key }` dont le titre ou le détail est fait (shared/title-parts/).
  */
 export function describeItems({ items }) {
   const followed = followInstruments(items.map(getInstruments));
@@ -86,6 +88,8 @@ export function describeItems({ items }) {
     const line = {
       k: item.k,
       who: describeWho(item),
+      speaker: item.who?.trim() || "",
+      isChained: Boolean(item.en),
       txt: item.txt || "",
       musicians: followed[index],
       capo: item.k === BAND_SET ? getMyCapo(item.z) : 0,
@@ -104,8 +108,17 @@ function describeItem(item) {
     title: item.nm || details.title,
     sub: hasOwnDetail ? item.nsub : details.sub,
     tag: details.tag,
+    ...placeParts(details, { isRenamed: Boolean(item.nm), hasOwnDetail }),
   };
 }
+
+/** Les morceaux se lisent dans le titre du set s'il en est fait, sinon dans le détail. */
+function placeParts({ title, sub, parts }, { isRenamed, hasOwnDetail }) {
+  if (!parts?.length) return {};
+  if (!isRenamed && title === joinPartTitles(parts)) return { titleParts: parts };
+  return sub && !hasOwnDetail ? { subParts: parts } : {};
+}
+const joinPartTitles = (parts) => parts.map(({ title }) => title).join(" / ");
 
 function describeSongItem(item) {
   const tuneTag = hasRhythm(item) ? item.r : "morceau";
@@ -125,10 +138,14 @@ function describeTuneItem(item) {
 function describeSetItem(item) {
   const set = findItemSet(item);
   if (!set) return { title: item.n || DELETED_SET, sub: "", tag: "" };
-  const titles = set.ids.map(findTune).filter(Boolean);
+  const parts = set.ids
+    .map(findTune)
+    .filter(Boolean)
+    .map((tune) => ({ title: cleanSetName(tune.title), key: getKeyLabel(tune) }));
   return {
-    title: set.name,
-    sub: titles.map(({ title }) => title).join(" · "),
+    parts,
+    title: cleanSetName(set.name),
+    sub: parts.map(({ title }) => title).join(" · "),
     tag: categoryLabel(guessSetCategory(set.ids)) + (set.num ? ` n° ${set.num}` : ""),
   };
 }
@@ -138,7 +155,8 @@ function describeBandSetItem({ z: id, n: name }) {
   const set = findBandSet(id);
   if (!set) return { title: name || DELETED_SET, sub: "", tag: "" };
   const titles = set.titles === set.name ? "" : set.titles;
-  return { title: set.name, sub: titles, tag: set.rhythm ? categoryLabel(set.rhythm) : "" };
+  const tag = set.rhythm ? categoryLabel(set.rhythm) : "";
+  return { title: set.name, sub: titles, tag, parts: set.parts };
 }
 
 const DESCRIPTIONS = { [TUNE]: describeTuneItem, [BAND_SET]: describeBandSetItem };

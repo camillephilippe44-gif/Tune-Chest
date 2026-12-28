@@ -8,6 +8,7 @@
 @import "../js/shared/full-viewer.css";
 @import "../js/shared/toast/toast.css";
 @import "../js/shared/instruments/instruments.css";
+@import "../js/shared/title-parts/title-parts.css";
 @import "../js/shared/score-view/score-view.css";
 @import "../js/shared/score-view/part-braces.css";
 @import "../js/shared/shared.css";
@@ -128,6 +129,7 @@
 @import "../js/features/review/review.css";
 @import "../js/features/search/search.css";
 @import "../js/features/setlists/setlists.css";
+@import "../js/features/setlists/item-card.css";
 @import "../js/features/setlists/full-screen.css";
 @import "../js/features/settings/account.css";
 @import "../js/features/settings/public-catalogue.css";

@@ -1,4 +1,6 @@
 /** Recherche, filtres et tri des suites. Aucun accès à l'écran. */
+import { cleanSetName } from "../../core/tunes/titles.js";
+
 export const WITHOUT_CONTEXT = "__none";
 const FROM = "u:";
 const UNNUMBERED = 1e9;
@@ -44,7 +46,7 @@ function comesFrom({ from }, origin) {
   return origin === "oth" ? Boolean(from) : from === origin.slice(FROM.length);
 }
 
-const compareNames = (a, b) => a.set.name.localeCompare(b.set.name);
+const compareNames = (a, b) => cleanSetName(a.set.name).localeCompare(cleanSetName(b.set.name));
 const COMPARISONS = {
   name: compareNames,
   recent: (a, b) => (b.set.t || 0) - (a.set.t || 0),

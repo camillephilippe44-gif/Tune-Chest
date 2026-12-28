@@ -13,7 +13,8 @@ const VIEW_KEY = "tc_bdv";
  * `m` partie des comptes (f frais, v ventes, c compta, r réserves).
  * Frais : eg (regroupement, accounts/expense-groups.js), et (l liste, t tableau), er (lignes du
  * tableau : e dates, m mois).
- * Setlists : l (celle qui est ouverte), lp (la proposition ouverte), pl (les passées montrées).
+ * Setlists : l (celle qui est ouverte), lp (la proposition ouverte), pl (les passées montrées),
+ * pk (natures montrées dans « Répertoire ») et po (leur tri : n nom, r rythme, t type).
  */
 export const view = { c: 0, v: "a", past: 0, mine: 0, ...readSetting(VIEW_KEY, {}) };
 

@@ -1,4 +1,5 @@
 /** Nom d'une suite fait des titres de ses morceaux : « A / B / C ». Il suit ses changements. */
+import { cleanSetName } from "../../bridges/common.js";
 import { joinTitles } from "./category.js";
 
 const SEPARATOR = " / ";
@@ -10,7 +11,7 @@ const sortTitles = (name) => name.split(SEPARATOR).sort().join(SEPARATOR);
  */
 export function hasAutomaticName({ name, ids }) {
   const titles = joinTitles(ids);
-  return !name || (Boolean(titles) && sortTitles(name) === sortTitles(titles));
+  return !name || (Boolean(titles) && sortTitles(cleanSetName(name)) === sortTitles(titles));
 }
 
 /** Change les morceaux d'une suite ; un nom choisi par la personne reste. */

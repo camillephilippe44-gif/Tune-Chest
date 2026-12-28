@@ -14,7 +14,7 @@ export function openFullScreen(setlist) {
   const close = openDialog(refs.screen);
   refs.name.textContent = setlist.name;
   setTextOrRemove(refs.event, describeEvent(setlist));
-  refs.lines.append(...describeItems(setlist).map(createLine));
+  refs.lines.append(...describeItems(setlist).flatMap(createLine));
   resize(0);
 
   function resize(change) {
@@ -27,6 +27,7 @@ export function openFullScreen(setlist) {
   refs.close.addEventListener("click", close);
 }
 
+/** « ↳ Enchaîner » s'écrit entre les deux titres. */
 function createLine(line) {
   const isNote = line.k === NOTE;
   const { content, refs } = render(isNote ? "page-note" : "page-line");
@@ -36,5 +37,5 @@ function createLine(line) {
   }
   refs.title.textContent = line.title;
   setTextOrRemove(refs.presenter, describePresenter(line));
-  return content;
+  return line.isChained ? [render("page-chain").content, content] : [content];
 }

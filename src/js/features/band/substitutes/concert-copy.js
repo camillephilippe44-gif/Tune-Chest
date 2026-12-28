@@ -8,6 +8,7 @@
  * Elle ne contient ni les comptes, ni les contacts, ni les réponses, ni les propositions. Elle ne
  * dépend que du groupe : tous les titulaires fabriquent exactement la même.
  */
+import { cleanSetName } from "../../../core/tunes/titles.js";
 import { describeWho } from "../../../shared/set-presenter.js";
 import { copyData } from "../../../shared/lists.js";
 import { listSheets } from "../../../shared/member-sheets.js";
@@ -90,7 +91,7 @@ function describeSet(band, item) {
   const set = band.zs?.find(({ id }) => id === item.z);
   if (!set) return { t: item.nm || item.n || "", s: item.nsub || undefined };
   const titles = listSetTitles(band, set);
-  const name = item.nm || set.name || titles || item.n || "";
+  const name = item.nm || cleanSetName(set.name) || titles || item.n || "";
   const rhythm = getSetRhythm(band, set);
   return {
     t: name,
