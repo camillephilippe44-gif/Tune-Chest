@@ -152,6 +152,22 @@
   color: var(--act);
 }
 
+/* Raccourcis, juste sous l'espace */
+
+#nav .is-shortcut {
+  justify-content: center;
+  min-height: 64px;
+  margin-top: 6px;
+  border-color: color-mix(in srgb, var(--ac) 35%, var(--bd));
+  font-size: 17px;
+  font-weight: 700;
+}
+
+#nav .is-shortcut .ic {
+  color: var(--act);
+  font-size: 25px;
+}
+
 /* Haut de l'écran */
 
 /* Toucher le nom de l'appli ouvre le menu. */

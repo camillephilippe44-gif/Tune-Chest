@@ -51,11 +51,11 @@ function useMenu(id) {
   if (!openBandNotepad()) chooseTab("bda");
 }
 
-/** Bouton de la barre : un onglet, le menu, les outils ou la Communauté. */
+/** Bouton de la barre : un onglet, le menu ou la Communauté. */
 function useBar(id) {
   if (id === "more") openMenu(!isMenuOpen());
   else if (id === "comm") openCommunity();
-  else chooseTab(id === "tools" ? listSubTabs("tools", getShownSpace())[0][0] : id);
+  else chooseTab(id);
 }
 
 /** Les messages et les sessions ont chacun leur accès : la Communauté s'ouvre sur les musiciens. */

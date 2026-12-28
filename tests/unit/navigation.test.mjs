@@ -8,6 +8,7 @@ import {
   findTitleLink,
   listBar,
   listMenu,
+  listShortcuts,
   listSubTabs,
 } from "../../src/js/features/navigation/tabs.js";
 
@@ -50,9 +51,22 @@ test("espace Groupe : ordre des boutons, Live pour tous, Céilí pour les testeu
   );
 });
 
+test("espace Session : Reconnaître dans la barre, accordeur et aléatoire en grand", () => {
+  assert.deepEqual(
+    bar({}).map(({ id }) => id),
+    ["cat", "sets", "songs", "add", "dic", "rec", "more"],
+  );
+  assert.deepEqual(ids(listShortcuts("s")), ["tun", "rnd"]);
+  assert.deepEqual(listShortcuts("b"), []);
+  const tools = listMenu("s", false).find(({ title }) => title === "Outils de session");
+  assert.deepEqual(ids(tools.tabs), ["dic", "met"]);
+});
+
 test("un seul bouton de la barre est marqué", () => {
   assert.equal(selected({ tab: "cat" }), "cat");
-  assert.equal(selected({ tab: "met" }), "tools");
+  assert.equal(selected({ tab: "met" }), "more");
+  assert.equal(selected({ tab: "rec" }), "rec");
+  assert.equal(selected({ tab: "add" }), "add");
   assert.equal(selected({ tab: "dic" }), "dic");
   assert.equal(selected({ tab: "songs" }), "songs");
   assert.equal(selected({ tab: "learn" }), "cat");

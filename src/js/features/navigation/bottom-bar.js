@@ -7,7 +7,7 @@ import { addCount, render } from "./templates.js";
 
 const { content, refs } = render("bar");
 
-/** `onSelect(id)` : identifiant d'onglet, ou `tools`, `comm`, `more`. */
+/** `onSelect(id)` : identifiant d'onglet, ou `comm`, `more`. */
 export function mountBottomBar(onSelect) {
   refs.bar.addEventListener("click", ({ target }) => {
     const button = target.closest("[data-tb]");

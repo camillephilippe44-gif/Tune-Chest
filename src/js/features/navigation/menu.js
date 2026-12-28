@@ -3,7 +3,7 @@ import { createIcon } from "../../shared/icons/icons.js";
 import { isTester } from "../../bridges/roles.js";
 import { hasSeveralSpaces, listSpaces } from "./access.js";
 import { getShownSpace, state } from "./state.js";
-import { listMenu } from "./tabs.js";
+import { listMenu, listShortcuts } from "./tabs.js";
 import { addCount, render } from "./templates.js";
 
 const OPEN = "navo";
@@ -37,6 +37,7 @@ export function drawMenu(counts) {
   getMenu().replaceChildren(
     render("menu-header").content,
     ...(hasSeveralSpaces() ? [createSpaces()] : []),
+    ...listShortcuts(getShownSpace()).map(createShortcut),
     ...groups.flatMap(({ title, tabs }) => [
       createTitle(title),
       ...tabs.map(([id, name]) => createButton(id, name, counts[id])),
@@ -57,6 +58,12 @@ function createButton(id, name, count) {
   if (name.startsWith(PLUS)) button.append(createIcon("plus"), ` ${name.slice(PLUS.length)}`);
   else button.append(name);
   addCount(button, count);
+  return button;
+}
+
+function createShortcut([id, name]) {
+  const button = createButton(id, name, 0);
+  button.classList.add("is-shortcut");
   return button;
 }
 

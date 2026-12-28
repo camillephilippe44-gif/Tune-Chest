@@ -23,6 +23,8 @@ const TOOLS = [
   ["met", "⏱️ Métronome"],
   ["rnd", "🎲 Aléatoire"],
 ];
+/** Outils les plus utiles pendant une session. */
+const SESSION_SHORTCUTS = TOOLS.filter(([id]) => id === "tun" || id === "rnd");
 /** « À apprendre » : un seul espace, montré par morceaux, suites ou chansons. */
 const LEARNING = [
   ["learn", "🎶 Morceaux"],
@@ -135,6 +137,9 @@ export function listSubTabs(group, space) {
   return keepAvailable(tabs, space, true).filter(([id]) => findSubTabs(id, space) === group);
 }
 
+/** Raccourcis en grand, sous le choix de l'espace ; aucun hors de l'espace Session. */
+export const listShortcuts = (space) => (space === "s" ? SESSION_SHORTCUTS : []);
+
 /** Menu : `[{ title, tabs: [[id, nom]] }]`. */
 export function listMenu(space, isTester) {
   const shared = [
@@ -148,7 +153,7 @@ export function listMenu(space, isTester) {
   if (space === "e") return [{ title: "Enseignement", tabs: TEACHING }, repertoire, ...shared];
   return [
     { ...repertoire, tabs: [...REPERTOIRE, ["songs", "🎵 Chansons"], ["pbin", "🗑 Corbeille"]] },
-    { title: "Outils de session", tabs: TOOLS },
+    { title: "Outils de session", tabs: TOOLS.filter(([id]) => !has(SESSION_SHORTCUTS, id)) },
     { title: "Actions", tabs: ACTIONS },
     { title: "Communauté", tabs: COMMUNITY },
   ];
@@ -165,7 +170,7 @@ const BARS = {
     { id: "songs", label: "Chansons", icon: "text" },
     { id: "add", label: "Ajouter", isMain: true },
     { id: "dic", label: "Dictaphone", icon: "record" },
-    { id: "tools", label: "Outils", icon: "wrench" },
+    { id: "rec", label: "Reconnaître", icon: "microphone" },
     MENU_BUTTON,
   ],
   b: [
@@ -197,7 +202,7 @@ export function listBar({ space, isTester, tab, isMenuOpen }) {
   const list = LEARNING_LINKS.find(({ learning }) => learning === tab)?.list;
   const barTab = BAR_TABS[tab] || list;
   const wanted = [barTab, tab, group];
-  const current = buttons.find(({ id }) => wanted.includes(id));
+  const current = wanted.map((id) => buttons.find((button) => button.id === id)).find(Boolean);
   const isMarkedOnTop = group === "comm" && !buttons.includes(COMMUNITY_BUTTON);
   const other = isMarkedOnTop ? null : MENU_BUTTON;
   const selected = isMenuOpen ? MENU_BUTTON : current || other;
