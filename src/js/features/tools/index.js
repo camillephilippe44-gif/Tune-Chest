@@ -6,10 +6,8 @@ import { mountMetronomeKeys } from "./metronome-keys.js";
 import { showMetronomeScreen } from "./metronome-screen.js";
 import {
   addMicrophoneListener,
-  forgetMicrophoneSource,
   getMicrophoneContext,
   getMicrophoneLevel,
-  hasMicrophoneStream,
   idleMicrophone,
   isMicrophoneUsed,
   keepMicrophoneOpen,
@@ -39,8 +37,6 @@ provide({
     addListener: addMicrophoneListener,
     removeListener: removeMicrophoneListener,
     isUsed: isMicrophoneUsed,
-    hasStream: hasMicrophoneStream,
-    forgetSource: forgetMicrophoneSource,
     describeError: describeMicrophoneError,
     createResampler,
     createWavBlob,

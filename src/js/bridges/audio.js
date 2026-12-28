@@ -22,7 +22,6 @@ export const keepMicrophoneOpen = (isKept) => app.microphone.keepOpen(isKept);
 export const releaseMicrophone = () => app.microphone.release();
 /** Ferme tout et rouvre le micro, après une interruption. */
 export const restartMicrophone = () => app.microphone.restart();
-export const hasMicrophoneStream = () => app.microphone.hasStream();
 /** Contexte audio du micro ouvert. */
 export const getAudioContext = () => app.microphone.getContext();
 /** Volume capté, de 0 à 1. */
@@ -31,7 +30,6 @@ export const getMicrophoneLevel = () => app.microphone.getLevel();
 export const addMicrophoneListener = (listener) => app.microphone.addListener(listener);
 export const removeMicrophoneListener = (listener) => app.microphone.removeListener(listener);
 export const isMicrophoneUsed = () => app.microphone.isUsed();
-export const forgetMicrophoneSource = () => app.microphone.forgetSource();
 export const describeMicrophoneError = (error) => app.microphone.describeError(error);
 export const createResampler = (outputRate) => app.microphone.createResampler(outputRate);
 export const createWavBlob = (parts, sampleCount, sampleRate) =>

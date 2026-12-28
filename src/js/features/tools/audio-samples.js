@@ -43,33 +43,38 @@ function createWavHeader(dataBytes, sampleRate) {
 
 /**
  * Rend une fonction qui convertit un son, bloc après bloc, vers le débit `outputRate`.
- * Un filtre coupe d'abord les aigus que ce débit ne sait pas garder.
+ * Un filtre coupe d'abord les aigus que ce débit ne sait pas garder. Le débit du micro peut changer
+ * en route (écouteurs branchés, micro rouvert) : la hauteur du son, elle, ne doit pas bouger.
  */
 export function createResampler(outputRate) {
-  let step = 0;
-  let smoothing = 0;
+  let knownRate = 0;
+  let step = 1;
+  let smoothing = 1;
+  /** Place du prochain échantillon ; -1 : le dernier du bloc d'avant. */
   let position = 0;
   let filtered = 0;
   let lastSample = 0;
 
   function prepare(inputRate) {
+    knownRate = inputRate;
     const cutoff = (2 * Math.PI * (outputRate * 0.45)) / inputRate;
     step = inputRate / outputRate;
     smoothing = cutoff / (1 + cutoff);
   }
 
   return function resample(samples, inputRate) {
-    if (!step) prepare(inputRate);
+    if (inputRate === outputRate) return samples;
+    if (inputRate !== knownRate) prepare(inputRate);
     const smooth = Float32Array.from(samples, (sample) => {
       filtered += smoothing * (sample - filtered);
       return filtered;
     });
     const output = [];
-    while (position < smooth.length) {
+    // Entre deux blocs, il faut le premier échantillon du suivant : il attend le prochain appel.
+    while (position < smooth.length - 1) {
       const index = Math.floor(position);
-      const before = index >= 0 ? smooth[index] : lastSample;
-      const after = index + 1 < smooth.length ? smooth[index + 1] : smooth[index];
-      output.push(before + (after - before) * (position - index));
+      const before = index < 0 ? lastSample : smooth[index];
+      output.push(before + (smooth[index + 1] - before) * (position - index));
       position += step;
     }
     position -= smooth.length;

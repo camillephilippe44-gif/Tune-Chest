@@ -7,6 +7,7 @@ import {
   addMicrophoneListener,
   createResampler,
   createWavBlob,
+  getAudioContext,
   idleMicrophone,
   keepMicrophoneOpen,
   openMicrophone,
@@ -21,7 +22,7 @@ import { pause } from "../audio/pause.js";
 import { normalizeWav } from "../audio/wav.js";
 import { saveRecording } from "../storage/recordings.js";
 import { findAddress, locate } from "./place.js";
-import { getQuality } from "./quality.js";
+import { chooseSampleRate, getQuality } from "./quality.js";
 import { createRescueCopy } from "./rescue.js";
 import { createSilenceWatch } from "./silence-watch.js";
 
@@ -52,7 +53,8 @@ export const isMicrophoneCut = () =>
 export async function startRecording(onCut = () => {}) {
   const readPosition = locate();
   await openMicrophone();
-  const { sampleRate, bitRate } = getQuality();
+  const { bitRate, ...quality } = getQuality();
+  const sampleRate = chooseSampleRate(quality.sampleRate, getAudioContext().sampleRate);
   const name = createName(new Date());
   const describe = () => ({ name, seconds: writer.getDuration() });
   const rescue = createRescueCopy(String(Date.now()), describe);

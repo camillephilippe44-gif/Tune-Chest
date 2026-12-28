@@ -17,6 +17,29 @@ test("l'en-tête du WAV décrit le son", async () => {
   assert.equal(view.getInt16(48, true), 3);
 });
 
+test("la conversion ne laisse aucune trace entre les blocs", () => {
+  const tone = Float32Array.from({ length: 48000 }, (_, i) => Math.sin(i * 0.05));
+  const convert = (size) => {
+    const resample = createResampler(44100);
+    const output = [];
+    for (let i = 0; i < tone.length; i += size) {
+      output.push(...resample(tone.slice(i, i + size), 48000));
+    }
+    return output;
+  };
+  const [whole, cut] = [convert(tone.length), convert(4096)];
+  assert.equal(cut.length, whole.length);
+  assert.ok(cut.every((sample, i) => Math.abs(sample - whole[i]) < 1e-6));
+});
+
+test("le débit du micro change en route : la durée et la hauteur restent justes", () => {
+  const resample = createResampler(44100);
+  const second = (rate) => new Float32Array(rate).fill(0.5);
+  assert.ok(Math.abs(resample(second(48000), 48000).length - 44100) <= 1);
+  assert.ok(Math.abs(resample(second(24000), 24000).length - 44100) <= 2);
+  assert.equal(resample(second(44100), 44100).length, 44100);
+});
+
 test("la conversion garde la durée et le niveau, sans trou entre les blocs", () => {
   const resample = createResampler(16000);
   const block = new Float32Array(4096).fill(0.5);

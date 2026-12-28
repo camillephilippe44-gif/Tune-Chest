@@ -94,7 +94,7 @@ La version est écrite **à un seul endroit** : `src/js/version.js`.
 - **Pour moi seul** (`services/my-sets.js`) : capo et notes d'un musicien sur un set du groupe, dans son catalogue (`mySets`), jamais dans le groupe. Les tonalités et accords enregistrés restent ceux qu'on entend ; seul l'affichage suit le capo.
 - **Instruments d'une setlist** (`shared/instruments/`) : lettres écrites dans `ins` (« M / G »), changements calculés à l'affichage.
 - **Réglages** : clés `tc_*` et `sessioncat_*` de `localStorage`. Chacune est déclarée, avec son rôle, dans `core/storage.js` (`TC_KEYS`) ; un test échoue sinon. Leurs noms, comme les champs courts du catalogue, restent tels quels : ils sont sur les appareils et sur le serveur.
-- **Enregistrements** : IndexedDB, dans `features/recorder/storage/`. Le volume est ajusté pendant la prise de son (`shared/audio/auto-gain.js`), avant le MP3 ; la reconnaissance remonte aussi un son trop faible.
+- **Enregistrements** : IndexedDB, dans `features/recorder/storage/`. Le volume est ajusté pendant la prise de son (`shared/audio/auto-gain.js`), avant le MP3 ; la reconnaissance remonte aussi un son trop faible. Le micro est lu dans le fil du son (`features/tools/microphone.worklet.js`), qui ne perd aucun bloc ; entre deux usages il reste en veille, car l'iPhone redemande l'autorisation pour un micro rouvert.
 - **Synchro** (`features/device-sync/`) : fusion à trois (`shared/merge.js`), écriture par `tc_sync_push` avec un numéro de révision. Sauvegarde complète 2 min après un changement, 10 gardées par compte.
 - **Serveur** : schéma dans [`supabase/schema.sql`](../supabase/schema.sql), sécurité dans [`supabase/SECURITE.md`](../supabase/SECURITE.md).
 

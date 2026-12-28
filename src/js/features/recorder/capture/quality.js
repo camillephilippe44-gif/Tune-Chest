@@ -10,6 +10,13 @@ const QUALITIES = {
   m: { sampleRate: 44100, bitRate: 128 },
   h: { sampleRate: 44100, bitRate: 256 },
 };
+/** Débits que le MP3 garde avec toute sa finesse. */
+const FULL_RATES = [44100, 48000];
+
+/** Garde le débit du micro quand il convient : moins de calcul, et un son intact. */
+export const chooseSampleRate = (wanted, microphoneRate) =>
+  FULL_RATES.includes(wanted) && FULL_RATES.includes(microphoneRate) ? microphoneRate : wanted;
+
 /** Avant la 5.4, il y avait cinq qualités : chacune devient la plus proche. */
 const FORMER_QUALITIES = { s: "s", m: "s", h: "m", hd: "h", uhd: "h" };
 
