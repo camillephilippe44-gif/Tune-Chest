@@ -151,3 +151,21 @@ test("concerts reçus : à répondre, à venir et joués", () => {
     ["a"],
   );
 });
+
+test("remplaçant : sans grille du set, celles de ses morceaux à la suite", () => {
+  const withSheets = createBand();
+  const [set] = withSheets.zs;
+  set.it[0].gs = [
+    { id: "u2", by: "Zoé", g: { e: [{ id: "b", k: "s", m: [["G"]] }] } },
+    { id: "u1", by: "Paul", g: { e: [{ id: "a", k: "s", m: [["D"]] }] } },
+  ];
+  withSheets.sls[0].items = [{ k: "z", z: "z1", uid: "x" }];
+  const copy = () => buildConcertCopy(withSheets, { event: withSheets.ev[0] }, (song) => song);
+  const sheet = copy().sls[0].it[0].g;
+  assert.deepEqual(
+    sheet.e.map(({ tx, m }) => tx || m),
+    ["Reel A", [["D"]]],
+  );
+  set.g = { e: [{ id: "g", k: "n", tx: "Commune" }] };
+  assert.deepEqual(copy().sls[0].it[0].g, set.g);
+});

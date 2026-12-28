@@ -11,7 +11,12 @@ export const updateSubstituteCopies = () => app.updateSubstituteCopies();
 export const editNewSong = (song) => app.openSongInfo(song, { isNew: true });
 
 // Grille libre d'un set (js/features/free-sheet/)
-export const openFreeSheet = (setId, isEditing) => app.openFreeSheet(setId, { isEditing });
+/** `id` : un set, ou « set/morceau » pour un seul morceau de ce set. */
+export const openFreeSheet = (id, options) => app.openFreeSheet(id, options);
+/** Menu des grilles des musiciens ; `null` s'il n'y a rien à choisir. */
+export const createSheetChoice = (id, onChoose) => app.createSheetChoice(id, onChoose);
+/** Grille que je regarde : `{ owner, by, sheet, canWrite }`, ou `null`. */
+export const findShownSheet = (id) => app.findShownSheet(id);
 /** `shift` : écart dû à mon capo (js/bridges/sheet.js). */
 export const createSheetPreview = (sheet, shift) => app.createFreeSheet(sheet, shift);
 export const createSetAttachments = (set) => app.recorder.createAttachments(`z:${set.id}`);
@@ -43,6 +48,8 @@ export const getBandView = () => app.bandView;
 export const showBandTogether = () => updateBandView({ r: "c", s: null });
 export const updateBandView = (changes) => app.updateBandView(changes);
 export const getBandSetRhythm = (band, set) => app.getBandSetRhythm(band, set);
+export const describeBandSetItem = (band, set, itemId) =>
+  app.describeBandSetItem(band, set, itemId);
 export const listBandSetKeys = (band, set) => app.listBandSetKeys(band, set);
 
 // Setlists d'un groupe (js/features/setlists/)

@@ -176,15 +176,17 @@ function createBandSetContent({ z: id }) {
   const capo = getMyCapo(id);
   const shift = getSetShift(capo, set.tunes[0]?.key);
   const content = [capo && `Capo ${capo}`, set.note, ownNote].filter(Boolean).map(createOwnText);
-  if (set.sheet) {
-    const holder = document.createElement("div");
-    holder.className = "live-grid zgv";
-    setCssVariables(holder, { "font-size": `${getGridSize()}px` });
-    holder.append(createFreeSheet(set.sheet, shift));
-    return [...content, holder];
-  }
+  if (set.sheet) return [...content, createSheetHolder(set.sheet, shift)];
   if (set.tunes.length) return [...content, ...set.tunes.map((tune) => createTune(tune, shift))];
   return [...content, createMessage("Rien à afficher.")];
+}
+
+function createSheetHolder(sheet, shift) {
+  const holder = document.createElement("div");
+  holder.className = "live-grid zgv";
+  setCssVariables(holder, { "font-size": `${getGridSize()}px` });
+  holder.append(createFreeSheet(sheet, shift));
+  return holder;
 }
 
 /** Texte écrit par une personne : il n'est pas traduit. */
@@ -198,12 +200,13 @@ function createOwnText(text) {
 /** `shift` : écart avec les accords entendus, si on joue avec un capo. */
 function createTune(tune, shift = NO_SHIFT) {
   const { content, refs } = render("live-tune");
-  const { grid } = tune;
+  const { grid, sheet } = tune;
   const isWithGrid = Boolean(grid?.m?.length);
   refs.title.textContent = displayTitle(tune.title);
-  const capo = isWithGrid && grid.capo && !shift.semitones ? ` · capo ${grid.capo}` : "";
+  const capo = isWithGrid && !sheet && grid.capo && !shift.semitones ? ` · capo ${grid.capo}` : "";
   refs.details.textContent = describeKeys(tune, shift) + capo;
-  if (isWithGrid) refs.grid.replaceWith(createCellGrid(grid, getGridSize(), shift));
+  if (sheet) refs.grid.replaceWith(createSheetHolder(sheet, shift));
+  else if (isWithGrid) refs.grid.replaceWith(createCellGrid(grid, getGridSize(), shift));
   else {
     refs.grid.className = "live-no-grid";
     refs.grid.textContent = "Pas de grille pour ce morceau.";

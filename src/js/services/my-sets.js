@@ -1,5 +1,6 @@
 /**
- * Ce qu'un musicien note pour lui seul sur un set du groupe : `mySets[id du set] = { capo, nt }`.
+ * Ce qu'un musicien note pour lui seul sur un set du groupe : `mySets[id du set] = { capo, nt, gv }`.
+ * `gv` : le musicien dont je regarde la grille ; aussi pour un morceau, sous « set/morceau ».
  * C'est dans son catalogue : les autres membres ne le voient pas, ses autres appareils si.
  */
 import { getCatalogue } from "./catalogue.js";

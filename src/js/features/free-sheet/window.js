@@ -4,7 +4,6 @@ import { saveData, stopPlayback } from "../../bridges/common.js";
 import {
   areDiagramsShown,
   chooseChordPosition,
-  createDiagramStrip,
   toggleDiagrams,
   watchChordPress,
 } from "../../bridges/diagrams.js";
@@ -12,10 +11,10 @@ import { createSongCapo, fitSlantedCells } from "../../bridges/sheet.js";
 import { syncSharedDocuments } from "../../bridges/sharing.js";
 import { keepScreenOn } from "../../bridges/songs.js";
 import { enablePinchZoom } from "../../shared/pinch-zoom.js";
-import { isPlayedChord } from "./bars.js";
+import { createDiagrams } from "./diagram-strip.js";
 import { watchHandles } from "./drag.js";
 import { ANNOTATE, createEditor, NO_INK, WRITE_CHORDS } from "./editor.js";
-import { createElement, INK, isBars } from "./elements.js";
+import { createElement, INK } from "./elements.js";
 import { mountHandwriting } from "./handwriting.js";
 import { createInkLayer } from "./ink-layer.js";
 import { watchKeyboard } from "./keyboard.js";
@@ -25,7 +24,15 @@ import { createElementPanel } from "./panels/element-panel.js";
 import { createInkPanel } from "./panels/ink-panel.js";
 import { mountSheetEditing } from "./sheet-editing.js";
 import { createSheet } from "./sheet-view.js";
-import { convertOldGrid, findSubject, getSheet, removeSheet } from "./subject.js";
+import { chooseStart, createSheetChoice } from "./sheet-choice.js";
+import {
+  convertOldGrid,
+  findShared,
+  findShownSheet,
+  findSubject,
+  getSheet,
+  removeSheet,
+} from "./subject.js";
 import { getTextSize, zoomText } from "./text-size.js";
 import { render } from "./templates.js";
 
@@ -36,16 +43,28 @@ const [SMALLEST_SCALE, LARGEST_SCALE] = [0.85, 1.8];
 
 let closeOpened = null;
 
-/** `onClose` est appelée quand la fenêtre se ferme. Une feuille vide s'ouvre pour écrire. */
-export function openFreeSheet(subjectId, { isEditing = false, onClose = () => {} } = {}) {
+/**
+ * `id` et `owner` : voir `findSubject` ; sans `owner`, la grille que je regarde. `onClose` est
+ * appelée quand la fenêtre se ferme. Une feuille vide s'ouvre pour écrire ; sans aucune grille sur
+ * un set, je commence la mienne.
+ */
+export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {} } = {}) {
   stopPlayback();
-  const opened = findSubject(subjectId);
+  const reopen = (options) => openFreeSheet(id, { ...options, onClose });
+  const shown = findShownSheet(id);
+  if (findShared(id) && !owner && !shown) {
+    chooseStart(id, reopen);
+    return;
+  }
+  const target = { id, owner: owner || shown?.owner };
+  const opened = findSubject(target);
   if (!opened) return;
   convertOldGrid(opened);
   closeOpened?.();
 
   const root = render("window").refs.window;
-  const editor = createEditor(subjectId, isEditing || !getSheet(opened).e.length, {
+  const canWrite = opened.canWrite !== false;
+  const editor = createEditor(target, canWrite && (isEditing || !getSheet(opened).e.length), {
     onChange: draw,
     onRecord: refreshUndoButtons,
   });
@@ -62,6 +81,7 @@ export function openFreeSheet(subjectId, { isEditing = false, onClose = () => {}
   watchHandles(root, editor);
   const stopKeyboard = watchKeyboard(editor, { openInk, close });
   watchChordPress(root, (chord) => {
+    if (!canWrite) return;
     const sheet = editor.getSheet();
     sheet.dv ??= {};
     chooseChordPosition(sheet, chord, editor.update);
@@ -128,6 +148,7 @@ export function openFreeSheet(subjectId, { isEditing = false, onClose = () => {}
     refs.close.addEventListener("click", close);
     refs.title.textContent = subject.title;
     refs.toggleEditing.addEventListener("click", toggleEditing);
+    if (!canWrite) refs.toggleEditing.remove();
     if (!isWriting) {
       refs.diagrams.classList.toggle("p", areDiagramsShown());
       refs.diagrams.addEventListener("click", () => {
@@ -166,12 +187,13 @@ export function openFreeSheet(subjectId, { isEditing = false, onClose = () => {}
     const { refs } = render("body");
     const sheet = editor.getSheet();
     const elements = sheet.e;
+    refs.choice.replaceWith((!isWriting && createSheetChoice(id, reopen)) || "");
     if (song && !inkMode && !selection) refs.capo.append(createSongCapo(song, draw));
     else if (capo) refs.capo.textContent = `Capo ${capo} : les accords sont ceux que tu joues.`;
     else refs.capo.remove();
 
     const isAnnotating = isWriting && inkMode === ANNOTATE;
-    if (!isWriting) refs.sheet.append(...createDiagrams(sheet));
+    if (!isWriting) refs.sheet.append(...createDiagrams(sheet, editor.showChord));
     if (elements.length || isAnnotating) {
       const shown = isAnnotating ? [...elements, blankInk] : elements;
       const shift = editor.getShift();
@@ -184,20 +206,6 @@ export function openFreeSheet(subjectId, { isEditing = false, onClose = () => {}
     }
     mountSheetEditing(refs.body, editor, clearSelectionInPlace);
     return refs.body;
-  }
-
-  function createDiagrams({ e: elements, dv: positions }) {
-    if (!areDiagramsShown()) return [];
-    const bars = elements
-      .filter(isBars)
-      .flatMap(({ m }) => m)
-      .map((bar) => bar.filter((chord) => chord === "%" || isPlayedChord(chord)))
-      .map((bar) => bar.map(editor.showChord));
-    if (!bars.some(({ length }) => length)) return [];
-    const strip = document.createElement("div");
-    strip.className = "free-diagram-strip";
-    strip.append(createDiagramStrip({ m: bars, dv: positions }));
-    return [strip];
   }
 
   function createPanel() {

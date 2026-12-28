@@ -1,13 +1,16 @@
 /**
  * Sets du groupe : `{ id, name, it: morceaux, rh: rythme choisi, du: durée en secondes,
- * ins: instruments, nt: note, au: enregistrements, g: grille libre, by }`.
+ * ins: instruments, nt: note, au: enregistrements, by }`,
+ * et ses grilles libres, une par musicien (js/shared/member-sheets.js).
  *
  * Un morceau d'un set : `{ id, tid: morceau du répertoire, ti: titre, nm: autre nom dans ce set,
- * key, rh }`.
+ * key, rh }` ; il a aussi ses grilles libres.
  */
+import { getMySet } from "../../../services/my-sets.js";
 import { createRandomId } from "../../../shared/ids.js";
+import { listSheets, pickSheet } from "../../../shared/member-sheets.js";
 import { copyTuneForSharing, getMyPseudo } from "../../../bridges/sharing.js";
-import { normalizeTitle, translate } from "../../../bridges/common.js";
+import { getMyId, normalizeTitle, translate } from "../../../bridges/common.js";
 import { joinKeys, lowerKeys, readTuneKeys } from "./keys.js";
 
 export const UNKNOWN = "?";
@@ -76,21 +79,34 @@ export function findBandSet(bands, id) {
 
 function describeSet(band, set) {
   const rhythm = getSetRhythm(band, set);
-  const tunes = describeSetItems(band, set).map(({ item, tune, title, key, rhythm: tuneRhythm }) =>
-    tune && !item.key && !item.nm
-      ? tune
-      : { rhythm: tuneRhythm, ...tune, title, pk: undefined, ...readTuneKeys(key) },
+  const tunes = describeSetItems(band, set).map(
+    ({ item, tune, title, key, rhythm: tuneRhythm }) => {
+      const sheet = findShownSheet(item, `${set.id}/${item.id}`);
+      if (tune && !item.key && !item.nm) return sheet ? { ...tune, sheet } : tune;
+      return {
+        rhythm: tuneRhythm,
+        ...tune,
+        title,
+        pk: undefined,
+        ...readTuneKeys(key),
+        ...(sheet && { sheet }),
+      };
+    },
   );
   return {
     name: getSetName(band, set),
     titles: listSetTitles(band, set),
     rhythm: rhythm === UNKNOWN ? "" : rhythm,
     tunes,
-    sheet: hasSheet(set) ? set.g : null,
+    sheet: findShownSheet(set, set.id),
     note: set.nt || "",
     instruments: set.ins || "",
   };
 }
+
+/** Grille que je regarde : la mienne, ou celle du musicien que j'ai choisi. */
+const findShownSheet = (holder, id) =>
+  pickSheet(holder, { wanted: getMySet(id).gv, me: getMyId() })?.sheet || null;
 
 /** Rythme du set : celui choisi à la main, sinon celui de ses morceaux. */
 export function getSetRhythm(band, set) {
@@ -115,7 +131,7 @@ export const describeSetKeys = (band, set, capo = 0) =>
     .filter((key, index, keys) => key && key !== keys[index - 1])
     .join(" → ");
 
-export const hasSheet = (set) => Boolean(set.g?.e?.length);
+export const hasSheet = (holder) => listSheets(holder).length > 0;
 
 export const isEmptySet = (set) =>
   !set.name && !set.it?.length && !set.nt && !set.au?.length && !hasSheet(set);

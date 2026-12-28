@@ -46,8 +46,17 @@
 
 <template id="body">
   <div class="free-body" data-ref="body">
+    <i data-ref="choice"></i>
     <div class="song-controls free-capo" data-ref="capo"></div>
     <div class="free-sheet" data-ref="sheet"></div>
+  </div>
+</template>
+
+<!-- Grilles des musiciens d'un groupe ; montrée aussi sur la page du set. -->
+<template id="sheet-choice">
+  <div class="sheet-choice" data-ref="choice">
+    <select aria-label="Grille affichée" data-ref="select"></select>
+    <button data-ref="copy">⧉ Copier pour la modifier</button>
   </div>
 </template>
 

@@ -20,9 +20,9 @@ export const WRITE_CHORDS = "chords";
 const KEY_NAME = /^([A-G][#b]?)\s*(\w*)/;
 const DEFAULT_KEY = "D maj";
 
-/** `onChange` redessine la page ; `onRecord` suit chaque enregistrement. */
-export function createEditor(subjectId, isEditing, { onChange, onRecord }) {
-  const findSubjectSheet = () => getSheet(findSubject(subjectId));
+/** `target` : voir `findSubject`. `onChange` redessine la page ; `onRecord` suit chaque enregistrement. */
+export function createEditor(target, isEditing, { onChange, onRecord }) {
+  const findSubjectSheet = () => getSheet(findSubject(target));
   const history = createHistory(findSubjectSheet());
   const state = {
     isEditing,
@@ -39,7 +39,7 @@ export function createEditor(subjectId, isEditing, { onChange, onRecord }) {
   const editor = {
     state,
     history,
-    getSubject: () => findSubject(subjectId),
+    getSubject: () => findSubject(target),
     getSheet: findSubjectSheet,
     getElements: () => findSubjectSheet().e,
     findElement: (id) => editor.getElements().find((element) => element.id === id),
@@ -67,7 +67,7 @@ export function createEditor(subjectId, isEditing, { onChange, onRecord }) {
 
   /** `{ semitones, spelling }` : écart entre les accords entendus et ceux à jouer. */
   function getShift() {
-    const { song, capo, keys } = findSubject(subjectId) || {};
+    const { song, capo, keys } = findSubject(target) || {};
     return capo ? getSetCapoShift(capo, keys[0]) : getCapoShift(song);
   }
   function transpose(chord, direction) {
@@ -91,7 +91,7 @@ export function createEditor(subjectId, isEditing, { onChange, onRecord }) {
   function move(step) {
     const sheet = history.move(step);
     if (!sheet) return;
-    setSheet(findSubject(subjectId), sheet);
+    setSheet(findSubject(target), sheet);
     keepValidSelection();
     state.lastPart = null;
     saveData();
@@ -114,7 +114,7 @@ export function createEditor(subjectId, isEditing, { onChange, onRecord }) {
   }
 
   function cleanBlocks() {
-    if (!findSubject(subjectId)) return;
+    if (!findSubject(target)) return;
     const sheet = findSubjectSheet();
     sheet.e = removeEmptyBlocks(sheet.e);
   }
@@ -155,7 +155,7 @@ export function createEditor(subjectId, isEditing, { onChange, onRecord }) {
   function getKey() {
     const chosenKey = findSubjectSheet().key;
     if (chosenKey) return chosenKey;
-    const match = KEY_NAME.exec(findSubject(subjectId).keys.find(isKnownKey) || "");
+    const match = KEY_NAME.exec(findSubject(target).keys.find(isKnownKey) || "");
     if (!match) return DEFAULT_KEY;
     const [, tonic, mode] = match;
     const usualMode = { "": "maj", m: "min" }[mode] || mode.slice(0, 3).toLowerCase();

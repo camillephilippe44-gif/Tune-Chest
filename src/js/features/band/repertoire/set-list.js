@@ -70,7 +70,7 @@ export function createSetList(band, refresh) {
       if (!target.closest("button")) openSet(set.id);
     });
     parts.sheet.classList.toggle("sgok", hasSheet(set));
-    parts.sheet.addEventListener("click", () => openFreeSheet(set.id));
+    parts.sheet.addEventListener("click", () => openFreeSheet(set.id, { onClose: refresh }));
     parts.remove.addEventListener("click", () => {
       moveToBin(band, SET, set);
       refresh();

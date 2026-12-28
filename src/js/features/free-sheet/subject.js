@@ -1,17 +1,33 @@
-/** À quoi appartient une feuille : un set du groupe (`g`), une chanson ou un morceau (`zg`). */
-import { getMyCapo } from "../../services/my-sets.js";
-import { displayTitle, findTune, getBands, getBandSetName } from "../../bridges/common.js";
-import { getBandSetRhythm, listBandSetKeys } from "../../bridges/band.js";
+/**
+ * À quoi appartient une feuille : un set du groupe ou un de ses morceaux (champ g), une chanson ou
+ * un morceau (champ zg). Pour un set, chaque musicien a la sienne : js/shared/member-sheets.js.
+ */
+import { getMyCapo, getMySet } from "../../services/my-sets.js";
+import { displayTitle, findTune, getBands, getBandSetName, getMyId } from "../../bridges/common.js";
+import { describeBandSetItem, getBandSetRhythm, listBandSetKeys } from "../../bridges/band.js";
 import { convertCellGrid, findSong, hasCellGrid } from "../../bridges/sheet.js";
+import {
+  canWriteSheet,
+  dropSheet,
+  findSheetHolder,
+  GROUP,
+  pickSheet,
+} from "../../shared/member-sheets.js";
+
+/** Sans compte, j'écris la grille du groupe. */
+export const getWriter = () => getMyId() || GROUP;
 
 /**
- * `{ title, rhythm, keys, holder, field, song, capo }`, ou `null`.
+ * `{ title, rhythm, keys, holder, field, song, capo, shared, owner, canWrite }`, ou `null`.
+ * `id` : un set, un de ses morceaux (set/morceau), une chanson ou un morceau ;
+ * `owner` : le musicien, pour un set.
  * À relire à chaque fois : la synchro peut remplacer le set ou la chanson pendant l'écriture.
  */
-export function findSubject(id) {
-  for (const band of getBands()) {
-    const set = band.zs?.find((other) => other.id === id);
-    if (set) return describeBandSet(band, set);
+export function findSubject({ id, owner }) {
+  const shared = findShared(id);
+  if (shared) {
+    const holder = findSheetHolder(shared.shared, owner);
+    return holder && { ...shared, holder, field: "g", owner, canWrite: canWrite(owner) };
   }
   const song = findSong(id);
   if (song) return { title: song.title, keys: [song.key], holder: song, field: "zg", song };
@@ -21,14 +37,39 @@ export function findSubject(id) {
   return { title: displayTitle(title), rhythm, keys: [key], holder: tune, field: "zg" };
 }
 
+const canWrite = (owner) => canWriteSheet(owner, getWriter());
+
+/** Set du groupe, ou un de ses morceaux ; `shared` : l'objet qui porte les grilles. */
+export function findShared(id) {
+  const [setId, itemId] = String(id).split("/");
+  for (const band of getBands()) {
+    const set = band.zs?.find((other) => other.id === setId);
+    if (set) return itemId ? describeItem(band, set, itemId) : describeBandSet(band, set);
+  }
+  return null;
+}
+
 const describeBandSet = (band, set) => ({
   title: getBandSetName(band, set),
   rhythm: getBandSetRhythm(band, set),
   keys: listBandSetKeys(band, set),
-  holder: set,
-  field: "g",
   capo: getMyCapo(set.id),
+  shared: set,
 });
+
+function describeItem(band, set, itemId) {
+  const entry = describeBandSetItem(band, set, itemId);
+  if (!entry) return null;
+  const { title, rhythm, key, item, tune } = entry;
+  return { title, rhythm, keys: [key], capo: getMyCapo(set.id), shared: item, tune };
+}
+
+/** Grille que je regarde sur un set : `{ owner, by, sheet, canWrite }`, ou `null`. */
+export function findShownSheet(id) {
+  const found = findShared(id);
+  const shown = found && pickSheet(found.shared, { wanted: getMySet(id).gv, me: getWriter() });
+  return shown && { ...shown, canWrite: canWrite(shown.owner) };
+}
 
 /** La feuille ; créée vide si besoin. */
 export function getSheet({ holder, field }) {
@@ -41,8 +82,9 @@ export function setSheet({ holder, field }, sheet) {
 }
 
 /** Une feuille vide n'est pas gardée. */
-export function removeSheet({ holder, field, song }) {
-  delete holder[field];
+export function removeSheet({ holder, field, song, shared, owner }) {
+  if (shared) dropSheet(shared, owner);
+  else delete holder[field];
   if (song) delete song.grid;
 }
 

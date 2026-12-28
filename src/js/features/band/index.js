@@ -31,6 +31,9 @@ provide({
   getBandSetName: getSetName,
   getBandSetRhythm: getSetRhythm,
   listBandSetKeys: (band, set) => describeSetItems(band, set).map(({ key }) => key),
+  /** Morceau d'un set : `{ item, tune, title, rhythm, key }`. */
+  describeBandSetItem: (band, set, itemId) =>
+    describeSetItems(band, set).find(({ item }) => item.id === itemId),
   /** `kind` : `c` chanson, `s` set, `m` morceau, `l` setlist. */
   moveToBandTrash: moveToBin,
   /** Range une setlist personnelle dans un groupe. */

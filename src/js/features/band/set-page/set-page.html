@@ -73,6 +73,7 @@
       <b class="band-grow">🎸 Grille</b>
       <button data-ref="editSheet">✏️ Modifier</button>
     </div>
+    <i data-ref="sheetChoice"></i>
     <div
       class="band-sheet-preview"
       role="button"
@@ -81,6 +82,9 @@
       data-ref="sheet"
     ></div>
     <button class="p band-wide band-write-sheet" data-ref="writeSheet">＋ Écrire la grille</button>
+    <div class="band-tune-sheets" data-ref="tuneSheets">
+      <div class="mut">Grille d’un seul morceau</div>
+    </div>
   </div>
 
   <div class="card">
@@ -133,6 +137,13 @@
       data-ref="notes"
     ></textarea>
   </div>
+</template>
+
+<template id="tune-sheet">
+  <button class="sf" data-ref="button">
+    🎸
+    <span translate="no" data-ref="title"></span>
+  </button>
 </template>
 
 <template id="set-tune">

@@ -8,6 +8,7 @@ import { savePseudo } from "../../src/js/services/members.js";
 // Ce que les autres écrans prêtent au Groupe, en version simple.
 provide({
   translation: { language: "fr", translate: (text) => text },
+  getMyId: () => "u1",
   sharedDocuments: {
     copyTune: ({ title, rhythm, key }) => ({ id: "x", title, rhythm, key, grid: undefined }),
   },

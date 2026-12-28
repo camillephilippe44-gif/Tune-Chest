@@ -1,21 +1,16 @@
 /** Page d'un set : tout se modifie sur place, et s'enregistre au fur et à mesure. */
-import { getMyCapo } from "../../../services/my-sets.js";
 import { addOptions, setCssVariables } from "../../../shared/dom.js";
 import { createRandomId } from "../../../shared/ids.js";
 import { listRhythms, saveData, scrollToTop, translate } from "../../../bridges/common.js";
-import { createSheetPreview, openFreeSheet } from "../../../bridges/band.js";
 import { categoryLabel, rhythmColor } from "../../../bridges/setlists.js";
-import { getSetCapoShift } from "../../../bridges/sheet.js";
 import { openActionSheet } from "../../../bridges/songs.js";
 import { copyData } from "../../../shared/lists.js";
 import { moveToBin, SET } from "../bin.js";
 import { padSeconds, toMinutes, toSeconds } from "../repertoire/keys.js";
 import { openPicker } from "../repertoire/picker.js";
 import {
-  describeSetItems,
   getSetName,
   getSetRhythm,
-  hasSheet,
   isEmptySet,
   listSetTitles,
   MEDLEY,
@@ -27,6 +22,7 @@ import { render } from "../templates.js";
 import { mountPersonal } from "./personal.js";
 import { mountRecordings } from "./recordings.js";
 import { createSetTunes } from "./set-tunes.js";
+import { mountSheets } from "./sheets.js";
 
 const NO_SET = null;
 
@@ -50,7 +46,7 @@ export function createSetPage(band, set, refresh) {
   refs.tunes.append(...createSetTunes(page));
   mountTuneAdding();
   mountDetails();
-  mountSheet();
+  mountSheets(refs, page);
   mountRecordings(refs, page);
   mountPersonal(refs, page);
   refs.notes.value = set.nt || "";
@@ -160,24 +156,5 @@ export function createSetPage(band, set, refresh) {
     }
     refs.instruments.value = set.ins || "";
     saveOnInput(refs.instruments, "ins", (text) => text.trim());
-  }
-
-  /** Les accords suivent mon capo. */
-  function getSheetShift() {
-    return getSetCapoShift(getMyCapo(set.id), describeSetItems(band, set)[0]?.key);
-  }
-
-  function mountSheet() {
-    const isWritten = hasSheet(set);
-    for (const part of isWritten ? [refs.writeSheet] : [refs.editSheet, refs.sheet]) part.remove();
-    for (const button of [refs.writeSheet, refs.editSheet]) {
-      button.addEventListener("click", () => openFreeSheet(set.id, true));
-    }
-    if (!isWritten) return;
-    refs.sheet.append(createSheetPreview(set.g, getSheetShift()));
-    refs.sheet.addEventListener("click", () => openFreeSheet(set.id));
-    refs.sheet.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") openFreeSheet(set.id);
-    });
   }
 }

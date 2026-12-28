@@ -1,0 +1,67 @@
+/** Une grille par musicien sur un set du groupe (src/js/shared/member-sheets.js). */
+import assert from "node:assert/strict";
+import test from "node:test";
+import { copyData } from "../../src/js/shared/lists.js";
+import {
+  canWriteSheet,
+  dropSheet,
+  GROUP,
+  listSheets,
+  pickSheet,
+  startSheet,
+} from "../../src/js/shared/member-sheets.js";
+import { mergeChanges } from "../../src/js/shared/merge.js";
+
+const write = (text) => ({ e: [{ id: text, k: "n", tx: text }] });
+const listOwners = (set) => listSheets(set).map(({ owner }) => owner);
+
+test("celle du groupe d'abord ; une feuille vide ne compte pas", () => {
+  const set = {
+    g: write("commune"),
+    gs: [
+      { id: "u2", g: write("b") },
+      { id: "u1", g: { e: [] } },
+    ],
+  };
+  assert.deepEqual(listOwners(set), [GROUP, "u2"]);
+  assert.deepEqual(listOwners({}), []);
+});
+
+test("on voit celle choisie, sinon la sienne, celle du groupe, puis la première", () => {
+  const set = {
+    g: write("commune"),
+    gs: [
+      { id: "u1", g: write("a") },
+      { id: "u2", g: write("b") },
+    ],
+  };
+  const pick = (options, from = set) => pickSheet(from, options)?.owner;
+  assert.equal(pick({ wanted: "u2", me: "u1" }), "u2");
+  assert.equal(pick({ me: "u1" }), "u1");
+  assert.equal(pick({ wanted: "parti", me: "u3" }), GROUP);
+  assert.equal(pick({ me: "u3" }, { gs: set.gs }), "u1");
+  assert.equal(pick({ me: "u3" }, {}), undefined);
+});
+
+test("copier la grille d'un autre ne touche pas à la sienne", () => {
+  const set = { gs: [{ id: "u1", by: "Tom", g: write("a") }] };
+  startSheet(set, { owner: "u2", by: "Zoé" }, set.gs[0].g);
+  set.gs[1].g.e[0].tx = "changé";
+  assert.equal(set.gs[0].g.e[0].tx, "a");
+  assert.deepEqual([canWriteSheet("u1", "u2"), canWriteSheet("u2", "u2")], [false, true]);
+  dropSheet(set, "u1");
+  dropSheet(set, "u2");
+  assert.deepEqual(set, {});
+});
+
+test("deux musiciens écrivent en même temps : les deux grilles sont gardées", () => {
+  const base = { id: "z", it: [] };
+  const [here, there] = [copyData(base), copyData(base)];
+  startSheet(here, { owner: "u1", by: "Tom" }, write("a"));
+  startSheet(there, { owner: "u2", by: "Zoé" }, write("b"));
+  const merged = mergeChanges(base, here, there);
+  assert.deepEqual(listOwners(merged), ["u1", "u2"]);
+  const later = copyData(merged);
+  dropSheet(later, "u1");
+  assert.deepEqual(listOwners(mergeChanges(merged, later, merged)), ["u2"]);
+});

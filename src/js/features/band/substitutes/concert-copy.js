@@ -10,7 +10,8 @@
  */
 import { describeWho } from "../../../shared/set-presenter.js";
 import { copyData } from "../../../shared/lists.js";
-import { describeSetItems, getSetRhythm, hasSheet, listSetTitles } from "../repertoire/sets.js";
+import { listSheets } from "../../../shared/member-sheets.js";
+import { describeSetItems, getSetRhythm, listSetTitles } from "../repertoire/sets.js";
 
 const FORMAT = 1;
 const EVENT_FIELDS = ["id", "ty", "d", "h", "ti", "lieu", "info", "opt"].concat(
@@ -103,7 +104,18 @@ function describeSet(band, item) {
     })),
     ins: item.ins || set.ins || undefined,
     nt: set.nt || undefined,
-    g: hasSheet(set) ? set.g : undefined,
+    g: findSharedSheet(band, set),
     l: set.au?.length ? set.au.map(({ u, n }) => ({ u, n })) : undefined,
   };
+}
+
+/** Grille du set, ou celles de ses morceaux à la suite ; la même chez tous les titulaires. */
+function findSharedSheet(band, set) {
+  const [first] = listSheets(set);
+  if (first) return first.sheet;
+  const elements = describeSetItems(band, set).flatMap(({ item, title }) => {
+    const [own] = listSheets(item);
+    return own ? [{ id: `t${item.id}`, k: "h", tx: title }, ...own.sheet.e] : [];
+  });
+  return elements.length ? { e: elements } : undefined;
 }
