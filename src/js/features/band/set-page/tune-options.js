@@ -41,7 +41,9 @@ export function openTuneOptions(page, { item, tune, title }) {
       onTunes([chosen]) {
         const items = findItems();
         const index = items.findIndex(({ id }) => id === item.id);
-        if (index >= 0 && chosen) items.splice(index, 1, toSetItem(chosen));
+        if (index < 0 || !chosen) return;
+        const { ins: instruments } = items[index];
+        items.splice(index, 1, { ...toSetItem(chosen), ...(instruments && { ins: instruments }) });
       },
       onClose: page.redraw,
     });

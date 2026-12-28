@@ -10,6 +10,7 @@ import {
 } from "../../src/js/features/shared-documents/kinds.js";
 import {
   filterMusicians,
+  allowAccents,
   splitQuery,
 } from "../../src/js/features/shared-documents/musician-search.js";
 import { canInvite, canRemove, findRole } from "../../src/js/features/shared-documents/roles.js";
@@ -98,4 +99,21 @@ test("rôles : un administrateur invite et retire les simples membres, jamais le
   assert.deepEqual([canRemove("owner", "admin"), canRemove("owner", "owner")], [true, false]);
   assert.deepEqual([canRemove("admin", "member"), canRemove("admin", "admin")], [true, false]);
   assert.equal(canRemove("member", "member"), false);
+});
+
+test("chercher un musicien ne tient pas compte des accents", () => {
+  assert.equal(allowAccents("Benoit"), "b____t");
+  assert.equal(allowAccents("Benoît"), "b____t");
+  const musicians = [
+    { user_id: "1", pseudo: "Benoît" },
+    { user_id: "2", pseudo: "Benoit" },
+    { user_id: "3", pseudo: "Bernat" },
+  ];
+  for (const typed of ["benoit", "Benoît"]) {
+    const found = filterMusicians(musicians, splitQuery(typed), []);
+    assert.deepEqual(
+      found.map(({ user_id: userId }) => userId),
+      ["1", "2"],
+    );
+  }
 });

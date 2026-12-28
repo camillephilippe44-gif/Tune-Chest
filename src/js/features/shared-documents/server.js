@@ -1,5 +1,9 @@
 /** Partages sur le serveur : contenu, membres, invitations. */
 import { requestServer } from "../../bridges/common.js";
+import { allowAccents } from "./musician-search.js";
+
+const EXACT_LIMIT = 30;
+const WIDE_LIMIT = 200;
 
 const DOCUMENTS = "/rest/v1/shared_docs";
 const MEMBERS = "/rest/v1/doc_members";
@@ -71,10 +75,21 @@ export async function fetchInvitations(userId) {
   return (await requestServer(`${MEMBERS}?${query}`)) || [];
 }
 
-/** Musiciens dont le pseudo, le prénom ou le nom contient `word`. */
+/**
+ * Musiciens dont le pseudo, le prénom ou le nom contient `word`, avec ou sans ses accents : la
+ * recherche élargie rapporte trop de monde, à trier ensuite (`filterMusicians`).
+ */
 export async function searchMusicians(word) {
-  const pattern = encodeURIComponent(`*${word}*`);
+  const [exact, wide] = await Promise.all([
+    findMembers(word, EXACT_LIMIT),
+    findMembers(allowAccents(word), WIDE_LIMIT),
+  ]);
+  return [...new Map([...exact, ...wide].map((member) => [member.user_id, member])).values()];
+}
+
+async function findMembers(text, limit) {
+  const pattern = encodeURIComponent(`*${text}*`);
   const filter = ["pseudo", "prenom", "nom"].map((field) => `${field}.ilike.${pattern}`).join(",");
-  const query = `select=user_id,pseudo,prenom,nom&or=(${filter})&order=pseudo&limit=30`;
-  return (await requestServer(`/rest/v1/members?${query}`)) || [];
+  const path = `/rest/v1/members?select=user_id,pseudo,prenom,nom&order=pseudo&limit=${limit}`;
+  return (await requestServer(`${path}&or=(${filter})`)) || [];
 }

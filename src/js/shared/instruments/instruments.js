@@ -14,10 +14,21 @@ const NAMES = {
   C: "Concertina",
   A: "Accordéon",
   P: "Percussions",
+  H: "Harpe",
+  U: "Uilleann pipes",
+  Cb: "Contrebasse",
+  Vc: "Violoncelle",
+  Cl: "Clavier",
 };
 const CODE = /^[A-Z][a-z]?$/;
 
 export const getInstrumentName = (code) => NAMES[code] || code;
+
+/** Instruments à choisir, avec `code` s'il n'est pas dans la liste : `[{ value, label }]`. */
+export const listInstruments = (code) =>
+  [...new Set([...Object.keys(NAMES), code])]
+    .filter(Boolean)
+    .map((value) => ({ value, label: getInstrumentName(value) }));
 
 /** « G-M / G » → `[["G", "M"], ["G"]]` ; `null` si le texte n'est pas écrit en lettres. */
 export function readInstruments(text) {
@@ -43,6 +54,20 @@ export function followInstruments(texts) {
       return { codes, isChange };
     });
   });
+}
+
+/**
+ * Les pastilles servent seulement si l'un des musiciens joue de plusieurs instruments ; `texts` :
+ * les instruments de tous les titres.
+ */
+export function hasSeveralInstruments(texts) {
+  const played = [];
+  for (const musicians of texts.map(readInstruments).filter(Boolean)) {
+    musicians.forEach((codes, index) => {
+      played[index] = new Set([...(played[index] || []), ...codes]);
+    });
+  }
+  return played.some((codes) => codes.size > 1);
 }
 
 /** `[{ codes }]` → « G-M / G ». */

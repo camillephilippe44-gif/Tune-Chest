@@ -14,6 +14,9 @@ export const splitQuery = (query) =>
     .filter(Boolean)
     .sort((a, b) => b.length - a.length);
 
+/** Lettres qui portent des accents : pour le serveur, « _ » vaut n'importe quelle lettre. */
+export const allowAccents = (word) => removeAccents(word).replace(/[aceinouy]/g, "_");
+
 /** Garde les musiciens qui ont tous les mots, sans ceux qui sont déjà membres. */
 export function filterMusicians(musicians, words, members) {
   const memberIds = new Set(members.map(({ user_id: userId }) => userId));

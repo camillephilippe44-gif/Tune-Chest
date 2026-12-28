@@ -6,7 +6,9 @@ import { categoryLabel, rhythmColor } from "../../../bridges/setlists.js";
 import { openFullScore } from "../../../bridges/sharing.js";
 import { lowerKeys, shortenKeys, splitKeys } from "../repertoire/keys.js";
 import { describeSetItems, UNKNOWN } from "../repertoire/sets.js";
+import { changeSetTunes } from "../repertoire/tune-instruments.js";
 import { render } from "../templates.js";
+import { createTunePlayers } from "./players.js";
 import { openTuneOptions } from "./tune-options.js";
 
 export const createSetTunes = (page) =>
@@ -24,16 +26,21 @@ function createSetTune(page, entry, index) {
   refs.edit.addEventListener("click", () => openTuneOptions(page, entry));
   refs.up.disabled = !index;
   refs.up.addEventListener("click", () => {
-    const { it: items } = page.getSet();
-    [items[index - 1], items[index]] = [items[index], items[index - 1]];
+    const set = page.getSet();
+    const { it: items } = set;
+    changeSetTunes(set, () => {
+      [items[index - 1], items[index]] = [items[index], items[index - 1]];
+    });
     page.redraw();
   });
   refs.remove.addEventListener("click", () => {
-    page.getSet().it.splice(index, 1);
+    const set = page.getSet();
+    changeSetTunes(set, () => set.it.splice(index, 1));
     page.redraw();
   });
   mountRhythm(refs, page, entry);
   mountKeys(refs, page, entry);
+  refs.players.append(...createTunePlayers(page, index));
   return content;
 }
 

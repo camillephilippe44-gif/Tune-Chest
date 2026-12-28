@@ -1,7 +1,10 @@
 /** Liste des sets du groupe. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { createInstrumentBadges } from "../../../shared/instruments/badges.js";
-import { followInstruments } from "../../../shared/instruments/instruments.js";
+import {
+  followInstruments,
+  hasSeveralInstruments,
+} from "../../../shared/instruments/instruments.js";
 import { saveData, scrollToTop } from "../../../bridges/common.js";
 import { openFreeSheet } from "../../../bridges/band.js";
 import { categoryLabel, rhythmColor } from "../../../bridges/setlists.js";
@@ -37,6 +40,8 @@ export function createSetList(band, refresh) {
   if (total) refs.duration.textContent = describeLongDuration(total);
   else refs.total.remove();
   const sets = [...band.zs].sort((a, b) => getSetName(band, a).localeCompare(getSetName(band, b)));
+  /** Pastilles utiles seulement si quelqu'un joue de plusieurs instruments. */
+  const hasBadges = hasSeveralInstruments(band.zs.map(({ ins }) => ins));
   refs.sets.replaceWith(...(sets.length ? sets.map(createCard) : [createMessage(NO_SET)]));
   return content;
 
@@ -61,7 +66,7 @@ export function createSetList(band, refresh) {
       !instruments && set.ins,
     ];
     parts.details.append(details.filter(Boolean).join(" · "));
-    if (instruments) parts.instruments.append(createInstrumentBadges(instruments));
+    if (instruments && hasBadges) parts.instruments.append(createInstrumentBadges(instruments));
     else parts.instruments.remove();
     parts.card.addEventListener("click", ({ target }) => {
       if (!target.closest("button")) openSet(set.id);

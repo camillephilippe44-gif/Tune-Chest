@@ -127,6 +127,68 @@
   padding: 0;
 }
 
+/* Instrument de chacun sur un morceau */
+.band-tune-players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 0 0 20px;
+}
+.band-tune-players:empty {
+  display: none;
+}
+.band-tune-player {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--bd);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--mut);
+  font-size: var(--fs-m, 13.5px);
+}
+.band-tune-player > b {
+  color: var(--fg);
+}
+.band-tune-player > b.is-unknown {
+  border-style: dashed;
+  color: var(--mut);
+}
+.band-tune-player > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.band-tune-player:focus-within {
+  outline: 2px solid var(--ac);
+}
+.band-players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.band-players > i {
+  display: contents;
+}
+.band-players select {
+  flex: 1 1 96px;
+  width: auto;
+}
+.band-players > button {
+  flex: none;
+  min-width: 42px;
+}
+
 /* Rythme, durée, instruments */
 .band-set-details {
   display: grid;
@@ -144,6 +206,8 @@
 }
 .band-set-details .band-instruments {
   grid-column: 1 / -1;
+  color: var(--mut);
+  font-size: var(--fs-s, 12.5px);
 }
 .band-set-details select,
 .band-set-details input {

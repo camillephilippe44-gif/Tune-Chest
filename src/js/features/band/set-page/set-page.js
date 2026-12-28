@@ -17,8 +17,10 @@ import {
   toSetItem,
   UNKNOWN,
 } from "../repertoire/sets.js";
+import { changeSetTunes } from "../repertoire/tune-instruments.js";
 import { updateView } from "../store.js";
 import { render } from "../templates.js";
+import { hasFreeText, mountPlayers } from "./players.js";
 import { mountPersonal } from "./personal.js";
 import { mountRecordings } from "./recordings.js";
 import { createSetTunes } from "./set-tunes.js";
@@ -118,7 +120,8 @@ export function createSetPage(band, set, refresh) {
         refs.newTitle.focus();
         return;
       }
-      page.getSet().it.push({ id: createRandomId("zi"), ti: title });
+      const current = page.getSet();
+      changeSetTunes(current, () => current.it.push({ id: createRandomId("zi"), ti: title }));
       redraw();
       document.querySelector(".band-new-title")?.focus();
     };
@@ -127,9 +130,24 @@ export function createSetPage(band, set, refresh) {
       if (event.key === "Enter") add();
     });
     refs.choose.addEventListener("click", () => {
-      const onTunes = (tunes) => page.getSet().it.push(...tunes.map(toSetItem));
+      const onTunes = (tunes) => {
+        const current = page.getSet();
+        changeSetTunes(current, () => current.it.push(...tunes.map(toSetItem)));
+      };
       openPicker(band, { onTunes, onClose: refresh });
     });
+  }
+
+  function mountInstruments() {
+    if (!hasFreeText(set)) {
+      refs.freeInstruments.remove();
+      mountPlayers(refs, page);
+      return;
+    }
+    refs.playersField.remove();
+    refs.instruments.value = set.ins;
+    saveOnInput(refs.instruments, "ins", (text) => text.trim());
+    refs.instruments.addEventListener("change", redraw);
   }
 
   function mountDetails() {
@@ -148,7 +166,6 @@ export function createSetPage(band, set, refresh) {
     refs.duration.replaceWith(
       createDurationField(set.du, { onInput: (seconds) => change("du", seconds) }),
     );
-    refs.instruments.value = set.ins || "";
-    saveOnInput(refs.instruments, "ins", (text) => text.trim());
+    mountInstruments();
   }
 }

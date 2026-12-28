@@ -5,7 +5,11 @@
  */
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
 import { getMyReminder } from "../../services/my-sets.js";
-import { followInstruments, writeInstruments } from "../../shared/instruments/instruments.js";
+import {
+  followInstruments,
+  hasSeveralInstruments,
+  writeInstruments,
+} from "../../shared/instruments/instruments.js";
 import { describeWho } from "../../shared/set-presenter.js";
 import { SONG_COLOR } from "../../shared/song-color.js";
 import { cleanSetName, findTune, getSets, guessSetCategory } from "../../bridges/common.js";
@@ -91,6 +95,14 @@ export const describeEvent = ({ date, lieu, info }) =>
 const getInstruments = (item) =>
   item.ins || (item.k === BAND_SET && findBandSet(item.z)?.instruments) || "";
 
+/** Rien si chacun, dans le groupe, ne joue que d'un instrument. */
+function followUsefulInstruments(items) {
+  const texts = items.map(getInstruments);
+  const set = items.map((item) => item.k === BAND_SET && findBandSet(item.z)).find(Boolean);
+  const isUseful = hasSeveralInstruments([...texts, ...(set?.bandInstruments || [])]);
+  return isUseful ? followInstruments(texts) : texts.map(() => null);
+}
+
 /** En secondes : celle écrite dans la setlist, sinon celle du set ou de la chanson. */
 const getDuration = (item) => item.du || getUsualDuration(item);
 export const getUsualDuration = (item) =>
@@ -107,7 +119,7 @@ export const getUsualDuration = (item) =>
  * (shared/title-parts/).
  */
 export function describeItems({ items }) {
-  const followed = followInstruments(items.map(getInstruments));
+  const followed = followUsefulInstruments(items);
   let number = 0;
   return items.map((item, index) => {
     const line = {

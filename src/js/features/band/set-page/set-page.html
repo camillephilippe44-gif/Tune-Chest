@@ -42,10 +42,19 @@
       <span>Durée</span>
       <i data-ref="duration"></i>
     </label>
-    <label class="band-instruments">
-      <span>Instruments</span>
-      <input placeholder="ex. M / G, ou flûte, guitare DADGAD" data-ref="instruments" />
+    <label class="band-instruments" data-ref="freeInstruments">
+      <span>Instruments (vide = à choisir par morceau)</span>
+      <input data-ref="instruments" />
     </label>
+    <div class="band-instruments" data-ref="playersField">
+      <span>Musiciens, dans l’ordre des pastilles</span>
+      <div class="band-players">
+        <i data-ref="players"></i>
+        <button aria-label="Ajouter un musicien" title="Ajouter un musicien" data-ref="addPlayer">
+          ＋
+        </button>
+      </div>
+    </div>
   </div>
 
   <div class="card">
@@ -145,7 +154,25 @@
       </button>
       <span class="band-own-key" translate="no" data-ref="ownKey"></span>
     </div>
+    <div class="band-tune-players" data-ref="players"></div>
   </div>
+</template>
+
+<!-- Instrument d'un musicien sur un morceau : la liste est posée, invisible, sur la pastille. -->
+<template id="tune-player">
+  <label class="band-tune-player">
+    <span translate="no" data-ref="name"></span>
+    <b class="instrument-badge" translate="no" data-ref="code"></b>
+    <select aria-label="Instrument" data-ref="choice">
+      <option value="">Pas précisé</option>
+    </select>
+  </label>
+</template>
+
+<template id="set-player">
+  <select aria-label="Musicien" data-ref="name">
+    <option value="" data-ref="unnamed"></option>
+  </select>
 </template>
 
 <template id="set-key">
