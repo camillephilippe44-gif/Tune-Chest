@@ -8,6 +8,7 @@ import { openActionSheet } from "../../../bridges/songs.js";
 import { copyData } from "../../../shared/lists.js";
 import { moveToBin, SET } from "../bin.js";
 import { openPicker } from "../repertoire/picker.js";
+import { bindReserve } from "../repertoire/reserve.js";
 import {
   getSetName,
   getSetRhythm,
@@ -166,6 +167,7 @@ export function createSetPage(band, set, refresh) {
     refs.duration.replaceWith(
       createDurationField(set.du, { onInput: (seconds) => change("du", seconds) }),
     );
+    bindReserve(refs.reserve, set, change);
     mountInstruments();
   }
 }

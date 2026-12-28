@@ -87,4 +87,4 @@ export function pickTunes(entries) {
 export const pickSongs = (entries) =>
   entries
     .filter(({ song }) => song)
-    .map(({ song: { lead, bv, ins, by, learn, ctx, ...content } }) => content);
+    .map(({ song: { lead, bv, ins, by, learn, ctx, rsv, ...content } }) => content);

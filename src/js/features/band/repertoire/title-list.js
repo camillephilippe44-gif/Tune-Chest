@@ -4,6 +4,7 @@ import { describeLongDuration } from "../../../shared/duration/duration.js";
 import { openActionSheet } from "../../../bridges/songs.js";
 import { updateView, view } from "../store.js";
 import { createMessage, render } from "../templates.js";
+import { CURRENT, EVERYTHING, keepPlace, RESERVE } from "./reserve.js";
 import {
   countFilters,
   filterTitles,
@@ -26,7 +27,7 @@ const MISSING_LABELS = {
 const LABELS = { rhythm: describeRhythm, missing: (name) => MISSING_LABELS[name] };
 
 /** Gardés tant que l'appli est ouverte, pour un groupe de musiciens à la fois. */
-const state = { bandName: "", filters: { ...NO_FILTER }, isPanelOpen: false };
+const state = { bandName: "", place: CURRENT, filters: { ...NO_FILTER }, isPanelOpen: false };
 
 /**
  * `parts` : natures affichées, `{ listTitles, listActions, emptyMessage }` (set-list.js,
@@ -48,14 +49,32 @@ export function createTitleList(band, parts, page) {
   }
 
   if (state.bandName !== band.name) {
-    Object.assign(state, { bandName: band.name, filters: { ...NO_FILTER } });
+    Object.assign(state, { bandName: band.name, place: CURRENT, filters: { ...NO_FILTER } });
   }
   const choices = listChoices(titles);
   state.filters = keepUsefulFilters(state.filters, choices);
+  mountPlaces();
   mountOrder();
   mountFilters();
   draw();
   return content;
+
+  /** Actuel, en réserve ou tout : utile seulement s'il y a des titres en réserve. */
+  function mountPlaces() {
+    if (!titles.some(({ isInReserve }) => isInReserve)) {
+      state.place = CURRENT;
+      refs.places.remove();
+    }
+    for (const button of refs.places.children) {
+      button.addEventListener("click", () => showPlace(button.dataset.place));
+    }
+    refs.showReserve.addEventListener("click", () => showPlace(EVERYTHING));
+  }
+
+  function showPlace(place) {
+    state.place = place;
+    draw();
+  }
 
   function mountOrder() {
     selectValue(refs.order, isOrder(view.ro) ? view.ro : BY_NAME);
@@ -96,16 +115,30 @@ export function createTitleList(band, parts, page) {
   }
 
   function draw() {
-    const shown = filterTitles(titles, state.filters);
+    const found = filterTitles(titles, state.filters);
+    const shown = keepPlace(found, state.place);
     const rows = sortTitles(shown, refs.order.value);
     refs.titles.replaceChildren(
       ...rows.map((row) => (row.group ? createHeading(row.group) : getCard(row))),
     );
     if (!shown.length) refs.titles.append(createMessage(NOTHING_FOUND));
     drawPanel();
+    drawPlaces(found);
     const total = shown.reduce((sum, { duration }) => sum + (duration || 0), 0);
     refs.count.textContent = shown.length === 1 ? "1 titre" : `${shown.length} titres`;
     refs.duration.textContent = total ? `· ${describeLongDuration(total)}` : "";
+  }
+
+  /** Une recherche dans l'actuel signale ce qu'elle trouve en réserve. */
+  function drawPlaces(found) {
+    for (const button of refs.places.children) {
+      const isShown = button.dataset.place === state.place;
+      button.classList.toggle("on", isShown);
+      button.ariaPressed = String(isShown);
+    }
+    const others = keepPlace(found, RESERVE).length;
+    refs.showReserve.hidden = state.place !== CURRENT || !state.filters.text || !others;
+    refs.showReserve.textContent = `🗄 Voir aussi en réserve (${others})`;
   }
 
   function drawPanel() {
@@ -119,7 +152,11 @@ export function createTitleList(band, parts, page) {
 
   /** Une carte n'est faite qu'une fois : chercher ne coupe pas le morceau écouté. */
   function getCard(title) {
-    if (!cards.has(title)) cards.set(title, title.createCard());
+    if (!cards.has(title)) {
+      const card = title.createCard();
+      card.classList.toggle("is-in-reserve", title.isInReserve);
+      cards.set(title, card);
+    }
     return cards.get(title);
   }
 }

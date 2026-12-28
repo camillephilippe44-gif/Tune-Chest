@@ -57,6 +57,11 @@
   font-weight: 700;
 }
 
+/* Hors du répertoire joué en ce moment */
+.is-in-reserve {
+  border-style: dashed;
+}
+
 .row.band-tune-actions {
   gap: 6px;
   margin: 6px 0 0;

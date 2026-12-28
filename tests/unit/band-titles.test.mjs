@@ -62,3 +62,20 @@ test("rangement par nom, par rythme ou par type", () => {
   const byRhythm = ["reel", "Cooley's", "jig", "Des jigs", "medley", "Mélange", "c", "Banks"];
   assert.deepEqual(sort("r"), byRhythm);
 });
+
+test("actuel ou en réserve ; un morceau suit ses sets", async () => {
+  const reserve = await import(`${folder}/reserve.js`);
+  const band = {
+    zs: [
+      { id: "z1", it: [{ tid: "a" }, { tid: "b" }] },
+      { id: "z2", rsv: 1, it: [{ tid: "b" }, { tid: "c" }] },
+    ],
+  };
+  const isOld = (id) => reserve.isTuneInReserve(band, { id });
+  assert.deepEqual(["a", "b", "c", "seul"].map(isOld), [false, false, true, false]);
+  const titles = band.zs.map((set) => ({ id: set.id, isInReserve: reserve.isInReserve(set) }));
+  const keep = (place) => reserve.keepPlace(titles, place).map(({ id }) => id);
+  assert.deepEqual(keep(reserve.CURRENT), ["z1"]);
+  assert.deepEqual(keep(reserve.RESERVE), ["z2"]);
+  assert.deepEqual(keep(reserve.EVERYTHING), ["z1", "z2"]);
+});

@@ -12,6 +12,7 @@ import {
   mergeTunes,
   mountDatabases,
 } from "../repertoire/everywhere.js";
+import { CURRENT, isInReserve, keepPlace, RESERVE } from "../repertoire/reserve.js";
 import { addBandTune, getSetName, getSetRhythm, listSetTitles } from "../repertoire/sets.js";
 import { createHeading } from "../repertoire/title-heading.js";
 import { BY_NAME, isOrder, SETS, SONGS, sortTitles, TUNES } from "../repertoire/title-order.js";
@@ -82,7 +83,10 @@ export function openRepertoirePicker(band, edited, onClose) {
     const choices = titles.filter(({ title, details }) =>
       normalizeTitle(`${title} ${details || ""}`).includes(text),
     );
-    const sorted = sortTitles(choices, isForTunes() ? BY_NAME : refs.order.value);
+    const sort = (list) => sortTitles(list, isForTunes() ? BY_NAME : refs.order.value);
+    const inReserve = keepPlace(choices, RESERVE);
+    const sorted = sort(keepPlace(choices, CURRENT));
+    if (inReserve.length) sorted.push({ group: RESERVE }, ...sort(inReserve));
     const limit = isForTunes() && text ? MAX_WITH_DATABASES : MAX_SHOWN;
     refs.choices.replaceChildren(...sorted.slice(0, limit).map(createRow));
     if (!choices.length && !(isForTunes() && text)) {
@@ -149,6 +153,7 @@ function listSets(band) {
       details: titles === title ? "" : titles,
       color: rhythmColor(rhythm),
       kind: SETS,
+      isInReserve: isInReserve(set),
       item: { k: SETS, z: set.id, n: title },
     };
   });
@@ -167,11 +172,13 @@ const describeTuneChoice = (band, tune) => ({
 });
 
 function listSongs(band) {
-  return band.songs.map(({ id, title, sub = "", ty, r }) => {
+  return band.songs.map((song) => {
+    const { id, title, sub = "", ty, r } = song;
     const item = { k: SONGS, sid: id, title, sub };
     if (ty) Object.assign(item, { ty, r });
     return {
       kind: SONGS,
+      isInReserve: isInReserve(song),
       title,
       rhythm: r || SONGS,
       details: sub,

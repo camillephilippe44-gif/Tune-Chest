@@ -8,6 +8,7 @@ import { getSongSettings } from "../../../bridges/band.js";
 import { createSongButtons } from "../../../bridges/setlists.js";
 import { createSongAttachments } from "../../../bridges/songs.js";
 import { canUseCapo } from "../my-instruments.js";
+import { bindReserve } from "../repertoire/reserve.js";
 import { createSongPlayers, mountPlayers } from "../set-page/players.js";
 import { mountSingers } from "./singers.js";
 import { updateView } from "../store.js";
@@ -37,6 +38,7 @@ export function createSongPage(band, song, refresh) {
   refs.duration.replaceWith(
     createDurationField(song.du, { onInput: (seconds) => change("du", seconds) }),
   );
+  bindReserve(refs.reserve, song, change);
   mountLyrics();
   refs.instruments.append(...createSongPlayers(page));
   mountPlayers(refs, page);

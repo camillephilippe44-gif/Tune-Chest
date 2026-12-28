@@ -1,9 +1,15 @@
 /** Nom d'un groupe de titres : un rythme, ou une nature (title-order.js). */
 import { categoryLabel } from "../../../bridges/setlists.js";
 import { render } from "../templates.js";
+import { RESERVE } from "./reserve.js";
 import { SETS, SONGS, TUNES } from "./title-order.js";
 
-const LABELS = { [SETS]: "Sets", [SONGS]: "Chansons", [TUNES]: "Morceaux" };
+const LABELS = {
+  [SETS]: "Sets",
+  [SONGS]: "Chansons",
+  [TUNES]: "Morceaux",
+  [RESERVE]: "En réserve",
+};
 
 export function createHeading(group) {
   const { content, refs } = render("title-heading");

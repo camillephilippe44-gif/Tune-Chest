@@ -5,6 +5,7 @@ import { SONG_PART } from "../songs.js";
 import { updateView, view } from "../store.js";
 import { render } from "../templates.js";
 import { createCommonTunes } from "./common-tunes.js";
+import { isInReserve, isTuneInReserve } from "./reserve.js";
 import { SET_PART } from "./set-list.js";
 import { createTitleList } from "./title-list.js";
 import { TUNE_PART } from "./tune-list.js";
@@ -19,7 +20,12 @@ const listShown = () => [...(view.r || "")].filter((part) => part in PARTS);
 export function createRepertoire(band, refresh) {
   if (view.r !== COMMON && !listShown().length) view.r = DEFAULT_PARTS;
   const { content, refs } = render("repertoire");
-  const counts = { u: band.zs.length, m: band.rt.length, c: band.songs.length };
+  /** Ce que le groupe joue en ce moment. */
+  const counts = {
+    u: band.zs.filter((set) => !isInReserve(set)).length,
+    m: band.rt.filter((tune) => !isTuneInReserve(band, tune)).length,
+    c: band.songs.filter((song) => !isInReserve(song)).length,
+  };
   for (const button of refs.parts.querySelectorAll("[data-part]")) {
     const { part } = button.dataset;
     const isShown = view.r.includes(part);
@@ -32,7 +38,8 @@ export function createRepertoire(band, refresh) {
       refresh();
     });
   }
-  if (view.r === COMMON || !(counts.u + counts.m + counts.c)) refs.copy.parentElement.remove();
+  if (view.r === COMMON || !(band.zs.length + band.rt.length + band.songs.length))
+    refs.copy.parentElement.remove();
   refs.copy.addEventListener("click", () => openCopyDialog(band));
   if (view.r === COMMON) content.append(createCommonTunes(band, refresh));
   else {

@@ -8,6 +8,7 @@ import { hasSeveralInstruments } from "../../shared/instruments/instruments.js";
 import { BACKING, LEAD, readSingers } from "../../shared/singers.js";
 import { getSongSettings } from "../../bridges/band.js";
 import { listKeyLabels, NO_DURATION, NO_GRID, NO_LYRICS } from "./repertoire/title-filters.js";
+import { isInReserve } from "./repertoire/reserve.js";
 import { SONGS } from "./repertoire/title-order.js";
 import { listWrittenInstruments } from "./repertoire/tune-instruments.js";
 import { render } from "./templates.js";
@@ -44,6 +45,7 @@ function describeTitle(song) {
   return {
     missing,
     kind: SONGS,
+    isInReserve: isInReserve(song),
     title: song.title,
     text: `${song.title} ${song.sub || ""}`,
     rhythm: song.r || SONGS,

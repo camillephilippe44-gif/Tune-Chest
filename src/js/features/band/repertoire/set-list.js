@@ -12,6 +12,7 @@ import { moveToBin, SET } from "../bin.js";
 import { render } from "../templates.js";
 import { formatDuration } from "../../../shared/duration/duration.js";
 import { openPicker, SETS } from "./picker.js";
+import { isInReserve } from "./reserve.js";
 import { listKeyLabels, NO_DURATION, NO_GRID } from "./title-filters.js";
 import { SETS as SET_KIND } from "./title-order.js";
 import { listWrittenInstruments } from "./tune-instruments.js";
@@ -68,6 +69,7 @@ function describeTitle(band, set) {
     rhythm,
     missing,
     kind: SET_KIND,
+    isInReserve: isInReserve(set),
     text: `${title} ${listSetTitles(band, set)}`,
     rhythms: [rhythm, ...items.map((item) => item.rhythm)].filter((name) => name !== UNKNOWN),
     keys: items.flatMap(({ key }) => listKeyLabels(key)),

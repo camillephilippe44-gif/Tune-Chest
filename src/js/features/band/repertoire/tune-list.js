@@ -11,6 +11,7 @@ import { removeWrittenChords } from "../../../shared/music/written-chords.js";
 import { moveToBin, TUNE } from "../bin.js";
 import { render } from "../templates.js";
 import { openPicker, TUNES } from "./picker.js";
+import { isTuneInReserve } from "./reserve.js";
 import { detachTune, UNKNOWN } from "./sets.js";
 import { listKeyLabels, NO_GRID } from "./title-filters.js";
 import { TUNES as TUNE_KIND } from "./title-order.js";
@@ -30,6 +31,7 @@ export const TUNE_PART = {
   listTitles: (band, { refresh }) =>
     band.rt.map((tune) => ({
       kind: TUNE_KIND,
+      isInReserve: isTuneInReserve(band, tune),
       title: tune.title,
       text: `${tune.title} ${tune.comp || ""}`,
       rhythm: tune.rhythm || UNKNOWN,
