@@ -1,7 +1,7 @@
 /** Pastilles des instruments, dans une setlist ou sur un set. */
 import { countChanges, getInstrumentName } from "./instruments.js";
 
-/** `musicians` : `[{ codes, isChange }]` ; un changement a une pastille pleine et une flèche. */
+/** `musicians` : `[{ codes, isChange }]` ; un changement a une pastille bleue. */
 export function createInstrumentBadges(musicians) {
   const row = createSpan("instrument-badges", "");
   row.translate = false;
@@ -14,8 +14,7 @@ function createBadge({ codes, isChange }) {
   const badge = createSpan("instrument-badge", codes.join("→"));
   const names = codes.map(getInstrumentName).join(" → ");
   badge.classList.toggle("is-change", isChanging);
-  badge.classList.toggle("has-two", codes.length > 1);
-  badge.title = isChange ? `⇄ ${names}` : names;
+  badge.title = names;
   badge.setAttribute("role", "img");
   badge.ariaLabel = badge.title;
   return badge;

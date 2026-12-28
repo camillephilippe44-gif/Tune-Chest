@@ -111,10 +111,6 @@
   font-size: 10.5px;
   white-space: nowrap;
 }
-/* « G→M » dit déjà le changement : pas de seconde flèche, la place est comptée. */
-.title-card-instruments .instrument-badge.has-two::before {
-  content: none;
-}
 .title-card-buttons {
   display: flex;
   gap: 2px;

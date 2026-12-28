@@ -16,13 +16,10 @@
   line-height: 1.4;
   text-align: center;
 }
+/* Changement d'instrument : un bleu léger, lisible sur fond clair comme sur fond noir */
 .instrument-badge.is-change {
-  border-color: #2f6fd1;
-  background: #2f6fd1;
-  color: #fff;
-}
-.instrument-badge.is-change::before {
-  content: "⇄ ";
+  border-color: rgb(47 111 209 / 45%);
+  background: rgb(47 111 209 / 16%);
 }
 .instrument-changes {
   margin: 6px 2px;
