@@ -28,7 +28,8 @@ test("chaque onglet appartient à un espace, ou à tous", () => {
 test("sous-onglets : une session ouverte reste dans « Sessions / concerts »", () => {
   assert.equal(findSubTabs("met", "s"), "tools");
   assert.equal(findSubTabs("dic", "s"), null);
-  assert.equal(findSubTabs("dic", "b"), "tools");
+  assert.equal(findSubTabs("dic", "b"), null);
+  assert.equal(findSubTabs("dic", "e"), "tools");
   assert.equal(findSubTabs("ses"), "comm");
   assert.equal(findSubTabs("rec"), "add");
   assert.equal(findSubTabs("cat"), null);
@@ -36,7 +37,7 @@ test("sous-onglets : une session ouverte reste dans « Sessions / concerts »", 
 
 test("ni Aléatoire ni sessions hors de l'espace Session", () => {
   assert.deepEqual(ids(listSubTabs("tools", "s")), ["tun", "met", "rnd"]);
-  assert.deepEqual(ids(listSubTabs("tools", "b")), ["dic", "tun", "met"]);
+  assert.deepEqual(ids(listSubTabs("tools", "b")), ["tun", "met"]);
   assert.deepEqual(ids(listSubTabs("comm", "e")), ["mus", "inb"]);
 });
 
@@ -45,9 +46,11 @@ test("espace Groupe : ordre des boutons, Live pour tous, Céilí pour les testeu
   assert.ok(bandTabs(true).includes("kelly"));
   assert.ok(!bandTabs(false).includes("kelly"));
   assert.ok(bandTabs(false).includes("notepad"));
+  assert.ok(bandTabs(false).includes("bdt"));
+  assert.ok(!bandTabs(false).includes("setlist"));
   assert.deepEqual(
     bar({ space: "b" }).map(({ id }) => id),
-    ["bdr", "bds", "live", "bda", "bdm", "bdt", "more"],
+    ["bdr", "bds", "live", "dic", "bda", "bdm", "more"],
   );
 });
 
@@ -81,6 +84,8 @@ test("un seul bouton de la barre est marqué", () => {
   assert.equal(selected({ tab: "cat", isMenuOpen: true }), "more");
   assert.equal(selected({ space: "b", tab: "setlist" }), "bds");
   assert.equal(selected({ space: "b", tab: "met" }), "more");
+  assert.equal(selected({ space: "b", tab: "dic" }), "dic");
+  assert.equal(selected({ space: "b", tab: "bdt" }), "more");
 });
 
 test("titres : vides pour les écrans qui ont le leur", () => {

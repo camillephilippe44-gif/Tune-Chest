@@ -23,6 +23,7 @@ const EMOJIS_BY_ICON = {
   shoe: ["💃"],
   screen: ["🎬"],
   calendar: ["📅"],
+  coins: ["💶"],
   check: ["✅"],
   cross: ["❌"],
   pen: ["✏", "✍"],

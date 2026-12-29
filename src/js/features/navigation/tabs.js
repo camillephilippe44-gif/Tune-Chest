@@ -68,6 +68,8 @@ const TEACHING = [
 
 /** Sessions et concerts : aussi ouverts par leur icône, en haut de l'écran (header.js). */
 export const SESSIONS_TAB = "agd";
+/** Anciennes setlists sans groupe : ouvertes depuis Setlists, seulement s'il en reste. */
+const HIDDEN_FROM_MENU = ["setlist"];
 /** Réservé aux testeurs. */
 export const TESTER_TABS = ["kelly"];
 /** Propres à l'espace Session. */
@@ -121,14 +123,15 @@ export function findSpace(id, currentSpace) {
 
 /**
  * Groupe d'onglets montré en haut de l'écran : `tools`, `comm`, `add` ou `learn` ; `null` sans
- * groupe. Dans l'espace Session, le dictaphone a son propre bouton : il n'est plus dans Outils.
+ * groupe. Le dictaphone n'est dans Outils que là où il n'a pas son bouton dans la barre du bas.
  */
 export function findSubTabs(id, space) {
   if (has(LEARNING, id)) return "learn";
-  if (has(TOOLS, id)) return id === "dic" && space === "s" ? null : "tools";
+  if (has(TOOLS, id)) return id === "dic" && hasBarButton(space, id) ? null : "tools";
   if (has(COMMUNITY, getMarkedTab(id))) return "comm";
   return has(ADD, getMarkedTab(id)) ? "add" : null;
 }
+const hasBarButton = (space, id) => BARS[space].some((button) => button.id === id);
 export const getMarkedTab = (id) => PARENT_TABS[id] || id;
 
 /** Onglets d'un groupe, `[id, nom]`, dans l'espace affiché. */
@@ -148,7 +151,9 @@ export function listMenu(space, isTester) {
   ];
   const repertoire = { title: "Mon répertoire", tabs: REPERTOIRE };
   if (space === "b") {
-    return [{ title: "Groupe", tabs: keepAvailable(BAND, space, isTester) }, ...shared];
+    const tabs = keepAvailable(BAND, space, isTester);
+    const shown = tabs.filter(([id]) => !HIDDEN_FROM_MENU.includes(id));
+    return [{ title: "Groupe", tabs: shown }, ...shared];
   }
   if (space === "e") return [{ title: "Enseignement", tabs: TEACHING }, repertoire, ...shared];
   return [
@@ -177,9 +182,9 @@ const BARS = {
     { id: "bdr", label: "Répertoire", icon: "music" },
     { id: "bds", label: "Setlists", icon: "list" },
     { id: "live", label: "Live", icon: "screen" },
+    { id: "dic", label: "Dictaphone", icon: "record" },
     { id: "bda", label: "Agenda", icon: "calendar" },
     { id: "bdm", label: "Frais", icon: "coins" },
-    { id: "bdt", label: "Tâches", icon: "task" },
     MENU_BUTTON,
   ],
   e: [
