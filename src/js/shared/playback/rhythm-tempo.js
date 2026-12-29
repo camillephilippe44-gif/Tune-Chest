@@ -45,6 +45,7 @@ export function createTempoControl(abc, { isSecret = false } = {}) {
   refs.value.textContent = getRhythmTempo(family);
   refs.slider.min = TEMPO.min;
   refs.slider.max = TEMPO.max;
+  refs.slider.dataset.origin = getFamily(family).tempo;
   refs.slider.setAttribute("value", getRhythmTempo(family));
   return control;
 }

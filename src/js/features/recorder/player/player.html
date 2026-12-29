@@ -79,7 +79,15 @@
       </div>
       <div class="player-setting">
         <span>🐢 Vitesse</span>
-        <input type="range" min="25" max="150" step="5" aria-label="Vitesse" data-ref="speed" />
+        <input
+          type="range"
+          min="25"
+          max="150"
+          step="5"
+          data-origin="100"
+          aria-label="Vitesse"
+          data-ref="speed"
+        />
         <b data-ref="speedLabel"></b>
       </div>
       <div class="player-row speed-choices" data-ref="speedChoices"></div>
@@ -104,7 +112,15 @@
       </div>
       <div class="player-setting">
         <span>Réglage fin</span>
-        <input type="range" min="-50" max="50" step="1" aria-label="Réglage fin" data-ref="cents" />
+        <input
+          type="range"
+          min="-50"
+          max="50"
+          step="1"
+          data-origin="0"
+          aria-label="Réglage fin"
+          data-ref="cents"
+        />
         <b data-ref="centsLabel"></b>
       </div>
       <div class="player-row">

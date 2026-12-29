@@ -66,24 +66,34 @@
   </div>
 </template>
 <template id="checklist-item">
-  <div class="checklist-item" data-ref="row">
-    <label>
-      <input type="checkbox" data-ref="isDone" />
-      <span class="task-title" translate="no" data-ref="text"></span>
-      <span class="mut band-small" translate="no" data-ref="by"></span>
-    </label>
-    <button
-      class="checklist-unfold"
-      aria-label="Dérouler la sous-liste"
-      title="Dérouler la sous-liste"
-      data-ref="unfold"
-    >
-      <span data-ref="count"></span>
-      <i data-ref="arrow">▾</i>
-    </button>
-    <button aria-label="Retirer de la liste" title="Retirer de la liste" data-ref="remove">
-      ✕
-    </button>
+  <div class="checklist-line" data-ref="line">
+    <div class="checklist-item" data-ref="row">
+      <button
+        class="checklist-handle"
+        title="Glisse pour déplacer"
+        aria-label="Glisse pour déplacer"
+        data-ref="handle"
+      >
+        ⠿
+      </button>
+      <label>
+        <input type="checkbox" data-ref="isDone" />
+        <span class="task-title" translate="no" data-ref="text"></span>
+        <span class="mut band-small" translate="no" data-ref="by"></span>
+      </label>
+      <button
+        class="checklist-unfold"
+        aria-label="Dérouler la sous-liste"
+        title="Dérouler la sous-liste"
+        data-ref="unfold"
+      >
+        <span data-ref="count"></span>
+        <i data-ref="arrow">▾</i>
+      </button>
+      <button aria-label="Retirer de la liste" title="Retirer de la liste" data-ref="remove">
+        ✕
+      </button>
+    </div>
   </div>
 </template>
 <template id="checklist-details">

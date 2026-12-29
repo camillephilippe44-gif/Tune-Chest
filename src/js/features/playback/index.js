@@ -7,6 +7,7 @@ import {
 } from "../../shared/playback/play-button.js";
 import { stopPlayback } from "../../shared/playback/player.js";
 import { listenToTempo } from "../../shared/playback/rhythm-tempo.js";
+import { listenToDoubleTaps } from "../../shared/slider-origin.js";
 import { forgetSilentAudio } from "../../shared/playback/unlock-sound.js";
 import { playTouchedNote } from "./touch-to-play.js";
 
@@ -24,6 +25,7 @@ document.addEventListener(
 );
 
 listenToTempo();
+listenToDoubleTaps();
 
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) forgetSilentAudio();

@@ -2,7 +2,7 @@
 import { setCssVariables, updateCssVariables } from "../../shared/dom.js";
 import { INK_COLORS } from "../../shared/ink/known-pen.js";
 import { confirmAction, findTune, saveData } from "../../bridges/common.js";
-import { changePen, pen } from "./pen.js";
+import { changePen, DEFAULT_WIDTH, pen } from "./pen.js";
 import { findLayerToUndo } from "./state.js";
 import { render } from "./templates.js";
 import { setTraces } from "./writing.js";
@@ -21,6 +21,7 @@ export function createToolbar(tuneId, layers, { onChange, onDone }) {
     changePen({ color: refs.color.value, isErasing: false });
     showPen();
   });
+  refs.width.dataset.origin = DEFAULT_WIDTH;
   refs.width.addEventListener("input", () => {
     changePen({ width: Number(refs.width.value) });
     showPen();

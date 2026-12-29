@@ -3,7 +3,7 @@ import { INK_COLORS } from "../../shared/ink/known-pen.js";
 import { readSetting, writeSetting } from "../../shared/storage.js";
 
 const KEY = "sessioncat_ink";
-const DEFAULT_WIDTH = 4;
+export const DEFAULT_WIDTH = 4;
 
 const { c: savedColor, w: savedWidth } = readSetting(KEY, {});
 export const pen = {

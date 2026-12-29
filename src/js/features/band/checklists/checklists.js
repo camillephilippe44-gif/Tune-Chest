@@ -28,6 +28,15 @@ export const copyItems = (items) =>
 export const duplicate = (list, name, eventId) =>
   createRecord({ n: name, ...(eventId ? { ev: eventId } : {}), it: copyItems(list.it) });
 
+/** Place la ligne `id` avant la ligne `nextId`, ou à la fin. Une ligne partie entre-temps : rien. */
+export function moveItem(items, id, nextId) {
+  const from = items.findIndex((item) => item.id === id);
+  if (from < 0) return;
+  const [moved] = items.splice(from, 1);
+  const to = items.findIndex((item) => item.id === nextId);
+  items.splice(to < 0 ? items.length : to, 0, moved);
+}
+
 /** `by` : qui a coché, vide dans une liste personnelle. */
 export function checkItem(item, isChecked, by) {
   // Cochée par sa sous-liste : la décocher décoche aussi ce qu'elle contient.

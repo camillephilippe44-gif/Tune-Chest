@@ -15,6 +15,7 @@ const {
   isComplete,
   isDone,
   listSuggestions,
+  moveItem,
   uncheckAll,
 } = checklists;
 
@@ -108,4 +109,32 @@ test("deux membres cochent en même temps dans la même sous-liste", () => {
   checkItem(theirs.chk[0].it[0].it[1], true, "Léa");
   const merged = mergeChanges(base, mine, theirs);
   assert.equal(isDone((merged.value ?? merged).chk[0].it[0]), true);
+});
+
+test("déplacer une ligne : avant une autre, à la fin, ou rien si elle n'est plus là", () => {
+  const items = ["a", "b", "c"].map((id) => ({ id, tx: id }));
+  const read = () => items.map(({ id }) => id).join("");
+  moveItem(items, "c", "a");
+  assert.equal(read(), "cab");
+  moveItem(items, "c", undefined);
+  assert.equal(read(), "abc");
+  moveItem(items, "partie", "a");
+  assert.equal(read(), "abc");
+});
+
+test("l'ordre changé ici et une ligne cochée ailleurs se gardent tous les deux", () => {
+  const base = { it: createItems(["Console", "Pieds", "Câbles"]) };
+  const mine = structuredClone(base);
+  const theirs = structuredClone(base);
+  moveItem(mine.it, mine.it[2].id, mine.it[0].id);
+  checkItem(theirs.it[0], true, "Tom");
+  const { it: items } = mergeChanges(base, mine, theirs);
+  assert.deepEqual(
+    items.map(({ tx, ok }) => [tx, Boolean(ok)]),
+    [
+      ["Câbles", false],
+      ["Console", true],
+      ["Pieds", false],
+    ],
+  );
 });
