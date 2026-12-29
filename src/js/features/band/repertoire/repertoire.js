@@ -38,13 +38,11 @@ export function createRepertoire(band, refresh) {
       refresh();
     });
   }
-  if (view.r === COMMON || !(band.zs.length + band.rt.length + band.songs.length))
-    refs.copy.parentElement.remove();
-  refs.copy.addEventListener("click", () => openCopyDialog(band));
   if (view.r === COMMON) content.append(createCommonTunes(band, refresh));
   else {
     const parts = listShown().map((part) => PARTS[part]);
     content.append(createTitleList(band, parts, { refresh, open }));
+    if (band.zs.length + band.rt.length + band.songs.length) addCopyButton(content, band);
   }
   return content;
 
@@ -54,6 +52,13 @@ export function createRepertoire(band, refresh) {
     refresh();
     scrollToTop();
   }
+}
+
+/** À côté de « ＋ Ajouter… ». */
+function addCopyButton(content, band) {
+  const { copy } = render("copy-button").refs;
+  copy.addEventListener("click", () => openCopyDialog(band));
+  content.querySelector(".title-actions").append(copy);
 }
 
 /** « En commun » se voit seul ; les autres s'ajoutent, et il en reste toujours une. */

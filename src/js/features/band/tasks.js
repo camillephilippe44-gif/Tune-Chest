@@ -3,7 +3,6 @@ import { getFirstName } from "./first-names.js";
 import { addOptions, setTextOrRemove } from "../../shared/dom.js";
 import { confirmAction, formatLongDay, saveData } from "../../bridges/common.js";
 import { createId, getMyPseudo } from "../../bridges/sharing.js";
-import { createChecklistsCard } from "./checklists/checklists-card.js";
 import { listPseudos } from "./members.js";
 import { updateView, view } from "./store.js";
 import { createMessage, render } from "./templates.js";
@@ -35,7 +34,6 @@ export function createTasks(band, refresh) {
   if (done.length) refs.doneTitle.textContent = `Faites (${done.length})`;
   else refs.doneTitle.remove();
   refs.done.append(...done.map(createTask));
-  refs.checklists.replaceWith(createChecklistsCard(band, refresh));
   return content;
 
   function add() {

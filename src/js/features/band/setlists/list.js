@@ -35,6 +35,7 @@ export function createSetlists(band, refresh) {
     saveData();
     showSetlist(setlist.id, refresh);
   });
+  if (band.sls.length) refs.help.remove();
   refs.personal.addEventListener("click", () => goToTab("setlist"));
   if (!getSetlists().length) refs.personalRow.remove();
 

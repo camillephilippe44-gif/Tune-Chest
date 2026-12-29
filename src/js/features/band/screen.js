@@ -10,6 +10,7 @@ import { emptyOldBin, restoreFromBin } from "./bin.js";
 import { openBinDialog } from "./bin-dialog.js";
 import { loadFirstNames } from "./first-names.js";
 import { loadMembers } from "./members.js";
+import { openChecklists } from "./checklists/checklists-window.js";
 import { openNotepad } from "./notepad/notepad.js";
 import { openBandOptions } from "./options-dialog.js";
 import { createBandPhoto } from "./photo.js";
@@ -36,12 +37,15 @@ const PARTS = {
   m: createAccounts,
 };
 
-/** Bloc-notes du groupe choisi ; rend `false` sans groupe. */
-export function showNotepad() {
+/** Bloc-notes et listes à cocher du groupe choisi ; rendent `false` sans groupe. */
+export const showNotepad = () => showWindow(openNotepad);
+export const showChecklists = () => showWindow(openChecklists);
+
+function showWindow(open) {
   const band = getBands()[view.c] || getBands()[0];
   if (!band) return false;
   normalizeBand(band);
-  openNotepad(band, () => {
+  open(band, () => {
     if (isBandTab(getActiveTab())) showBand();
   });
   return true;

@@ -1,6 +1,6 @@
 /** Navigation : onglet affiché, espaces, barre du bas, menu et sous-onglets. */
 import { provide, provideState } from "../../bridges/registry.js";
-import { openBandNotepad } from "../../bridges/band.js";
+import { openBandChecklists, openBandNotepad } from "../../bridges/band.js";
 import { forgetDiscSearch } from "../../bridges/sets.js";
 import { listScreens, prepareMusicians, quitSetSelection } from "../../bridges/screens.js";
 import { stopPlayback } from "../../bridges/common.js";
@@ -14,7 +14,7 @@ import { closeMenu, isMenuOpen, mountMenu, toggleMenu } from "./menu.js";
 import { showCurrentScreen } from "./screens.js";
 import { scrollToTop } from "./scroll.js";
 import { getLastTab, getShownSpace, setSpace, state } from "./state.js";
-import { findTabName, listSubTabs, NOTEPAD, SESSIONS_TAB } from "./tabs.js";
+import { CHECKLISTS, findTabName, listSubTabs, NOTEPAD, SESSIONS_TAB } from "./tabs.js";
 
 /** Change d'onglet, et repart du haut de l'écran. */
 function goTo(tab) {
@@ -47,23 +47,26 @@ function openMenu(isOpen) {
   drawNavigation();
 }
 
-/** Bouton du menu : un onglet, ou le bloc-notes du groupe. */
+/** Ce qui s'ouvre par-dessus l'écran du groupe, sans être un onglet. */
+const WINDOWS = { [NOTEPAD]: openBandNotepad, [CHECKLISTS]: openBandChecklists };
+
+/** Bouton du menu : un onglet, ou une fenêtre du groupe. */
 function useMenu(id) {
-  if (id !== NOTEPAD) return chooseTab(id);
+  if (!WINDOWS[id]) return chooseTab(id);
   openMenu(false);
-  showNotepad();
+  showWindow(id);
 }
 
-/** Le bloc-notes s'ouvre par-dessus l'écran ; sans groupe, l'agenda propose d'en créer un. */
-function showNotepad() {
-  if (!openBandNotepad()) chooseTab("bda");
+/** Sans groupe, l'agenda propose d'en créer un. */
+function showWindow(id) {
+  if (!WINDOWS[id]()) chooseTab("bda");
 }
 
-/** Bouton de la barre : un onglet, le menu, la Communauté ou le bloc-notes du groupe. */
+/** Bouton de la barre : un onglet, le menu, la Communauté ou une fenêtre du groupe. */
 function useBar(id) {
   if (id === "more") openMenu(!isMenuOpen());
   else if (id === "comm") openCommunity();
-  else if (id === NOTEPAD) showNotepad();
+  else if (WINDOWS[id]) showWindow(id);
   else chooseTab(id);
 }
 

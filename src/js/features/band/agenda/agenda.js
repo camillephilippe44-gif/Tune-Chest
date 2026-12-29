@@ -1,6 +1,6 @@
 /** Agenda du groupe : répétitions, concerts, sondages de dates. */
 import { openContactsDialog } from "../contacts/contacts-dialog.js";
-import { getCurrentDay, listEvents } from "./events.js";
+import { CONCERT, getCurrentDay, listEvents, REHEARSAL } from "./events.js";
 import { createEventCard } from "./event-card.js";
 import { openEventEditor } from "./event-editor.js";
 import { describeNotes, findLatestNotes, TO_REVIEW } from "./notes.js";
@@ -9,23 +9,36 @@ import { createPollCard } from "./poll-card.js";
 import { openPollEditor } from "./poll-editor.js";
 import { formatShortDay } from "../../../bridges/common.js";
 import { createGuestConcerts } from "../../../bridges/guest-concerts.js";
+import { openActionSheet } from "../../../bridges/songs.js";
 import { updateView, view } from "../store.js";
 import { createMessage, render } from "../templates.js";
 
 const NOTHING_PLANNED =
-  "Rien de prévu. Ajoute une répétition ou un concert. Un concert pas encore " +
-  "confirmé ? Concert en option. Pas encore de date ? Sondage de dates.";
+  "Rien de prévu. Touche ＋ Ajouter une date pour une répétition, un concert ou un sondage.";
 const INVITE_OTHERS =
   "Pour inviter les autres musiciens : touche ⋯ à côté du nom du groupe, puis ＋ Ajouter un musicien.";
 
+/** Tout ce qui s'ajoute à l'agenda, derrière un seul bouton. */
+function chooseNewDate(band, refresh) {
+  openActionSheet("Ajouter une date", [
+    { label: "🎵 Répétition", action: () => openEventEditor(band, null, REHEARSAL, refresh) },
+    { label: "🎤 Concert", action: () => openEventEditor(band, null, CONCERT, refresh) },
+    {
+      label: "⏳ Concert en option",
+      detail: "L’organisateur n’a pas encore confirmé.",
+      action: () => openOptionEditor(band, null, refresh),
+    },
+    {
+      label: "📊 Sondage de dates",
+      detail: "Pour trouver une date où tout le monde peut venir.",
+      action: () => openPollEditor(band, refresh),
+    },
+  ]);
+}
+
 export function createAgenda(band, refresh) {
   const { content, refs } = render("agenda");
-  for (const button of content.querySelectorAll("[data-new-event]")) {
-    const type = button.dataset.newEvent;
-    button.addEventListener("click", () => openEventEditor(band, null, type, refresh));
-  }
-  refs.newOption.addEventListener("click", () => openOptionEditor(band, null, refresh));
-  refs.newPoll.addEventListener("click", () => openPollEditor(band, refresh));
+  refs.add.addEventListener("click", () => chooseNewDate(band, refresh));
   refs.contacts.addEventListener("click", () => openContactsDialog(band, refresh));
   refs.guestConcerts.replaceWith(createGuestConcerts());
   const openPollsFirst = (a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0);

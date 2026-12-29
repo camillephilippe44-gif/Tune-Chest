@@ -13,6 +13,8 @@ export const getSongSettings = () => app.songSettings;
 
 /** Bloc-notes du groupe affiché ; rend `false` sans groupe. */
 export const openBandNotepad = () => app.openBandNotepad();
+/** Listes à cocher, du groupe et à moi ; rend `false` sans groupe. */
+export const openBandChecklists = () => app.openBandChecklists();
 
 // Grille libre d'un set (js/features/free-sheet/)
 /** `id` : un set, ou « set/morceau » pour un seul morceau de ce set. */

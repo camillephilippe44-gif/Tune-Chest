@@ -43,6 +43,11 @@ let notifyChange = () => {};
 export function onPlaybackChange(listener) {
   notifyChange = listener;
 }
+/** La page le sait aussi : ses boutons « Stop » ne se voient que pendant l'écoute. */
+function announcePlayback(isOn) {
+  document.documentElement.classList.toggle("is-playing", isOn);
+  notifyChange(isOn);
+}
 /** `follow(moment)` reçoit le temps écoulé, en rondes ; un nombre négatif à l'arrêt. */
 export function followPlayback(follow) {
   follower = follow;
@@ -75,7 +80,7 @@ export function play({
   stopPlayback();
   percent = speed;
   markPlayingButton();
-  notifyChange(true);
+  announcePlayback(true);
   unlockSound();
   try {
     const hasOwnChords = Boolean(chords || chordsByScore);
@@ -222,7 +227,7 @@ export function stopPlayback() {
   } catch (error) {
     console.warn("Suivi de la lecture", error);
   }
-  notifyChange(false);
+  announcePlayback(false);
   pauseSilentAudio();
   resetButtons();
   clearCursor();

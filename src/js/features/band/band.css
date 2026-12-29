@@ -42,9 +42,16 @@
 }
 .band-header > button {
   flex: none;
+  min-width: 44px;
+  min-height: 40px;
+  border-color: transparent;
+  background: none;
+}
+.band-top {
+  margin: 2px 2px 8px;
 }
 .row > .band-photo {
-  --size: 36px;
+  --size: 32px;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -108,9 +115,19 @@
   flex: none;
 }
 
+/* Boutons en haut d'un écran : chacun sur une ligne, à sa largeur */
+.title-actions > button {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
 /* Tâches */
 .task-first-row {
   margin: 0;
+}
+/* Pour qui et quand : dès qu'on écrit une tâche */
+.card:not(:focus-within):has(.task-text:placeholder-shown) > .task-options {
+  display: none;
 }
 .task-filter {
   display: flex;

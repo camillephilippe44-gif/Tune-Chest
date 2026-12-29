@@ -16,6 +16,6 @@ export function showCalls({ calls, callLine, callButton }, band, getTarget, refr
   else callLine.remove();
   if (!called.length && !target.absent.length) callButton.remove();
   if (called.length) callButton.textContent = "🔄 Remplaçants";
-  callButton.classList.toggle("p", !isFound && target.absent.length > 0);
+  callButton.classList.toggle("sf", !isFound && target.absent.length > 0);
   callButton.addEventListener("click", () => openCallDialog(band, getTarget, refresh));
 }

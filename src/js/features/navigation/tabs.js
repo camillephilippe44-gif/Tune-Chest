@@ -2,6 +2,8 @@
 
 /** Bloc-notes du groupe : une fenêtre ouverte depuis « Outils » ou le menu, pas un écran. */
 export const NOTEPAD = "notepad";
+/** Listes à cocher : une fenêtre aussi, ouverte depuis « Organiser » ou le menu. */
+export const CHECKLISTS = "checklists";
 
 const REPERTOIRE = [
   ["cat", "🎶 Mes morceaux"],
@@ -55,6 +57,7 @@ const BAND = [
   ["bda", "📅 Agenda"],
   ["bdm", "💶 Frais"],
   ["bdt", "✅ Tâches"],
+  [CHECKLISTS, "☑️ Listes à cocher"],
   [NOTEPAD, "📝 Bloc-notes"],
   ["setlist", "📋 Setlists hors groupe"],
   ["songs", "🎵 Mes chansons"],
@@ -177,6 +180,7 @@ const ORGANISE_BUTTON = {
     { id: "bda", label: "Agenda", icon: "calendar" },
     { id: "bdm", label: "Frais", icon: "coins" },
     { id: "bdt", label: "Tâches", icon: "task" },
+    { id: CHECKLISTS, label: "Listes à cocher", icon: "checklist" },
   ],
 };
 const TUNER = { id: "tun", label: "Accordeur", icon: "tuning-fork" };

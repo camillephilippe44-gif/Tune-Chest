@@ -1,48 +1,60 @@
-/** Fenêtre d'une liste à cocher. */
+/** Fenêtre d'une liste à cocher, du groupe ou à moi seul. */
 import { getFirstName } from "../first-names.js";
 import { openDialog } from "../../../shared/dom.js";
 import { confirmAction, toastWarning, saveData } from "../../../bridges/common.js";
-import { createId, getMyPseudo } from "../../../bridges/sharing.js";
 import { fillEventChoice } from "../accounts/parts.js";
-import { removeRecord } from "../accounts/records.js";
 import { render } from "../templates.js";
-import { copyForEvent, uncheckAll } from "./checklists.js";
+import {
+  checkItem,
+  copyForEvent,
+  countDone,
+  createItems,
+  describeProgress,
+  isComplete,
+  uncheckAll,
+} from "./checklists.js";
 
-export function openChecklist(band, list, refresh) {
+/** `source` : sources.js ; `id` : la liste, relue à chaque geste. */
+export function openChecklist({ band, source, id, refresh }) {
   const { refs } = render("checklist-dialog");
   const close = openDialog(refs.dialog, refresh);
   refs.close.addEventListener("click", close);
-  refs.name.textContent = list.n;
+  refs.name.textContent = source.find(id).n;
   refs.add.addEventListener("click", add);
   refs.text.addEventListener("keydown", (event) => {
     if (event.key === "Enter") add();
   });
-  refs.uncheck.addEventListener("click", () => {
-    uncheckAll(list);
-    change();
-  });
+  refs.uncheck.addEventListener("click", () => change(uncheckAll));
   fillEventChoice(refs.event, band);
-  if (list.ev || !band.ev.length) refs.copyPart.remove();
+  if (!source.isShared || source.find(id).ev || !band.ev.length) refs.copyPart.remove();
   refs.copy.addEventListener("click", copy);
-  refs.remove.addEventListener("click", async () => {
-    if (!(await confirmAction("Retirer cette liste ? Chaque membre pourra la remettre."))) return;
-    removeRecord(list);
-    saveData();
-    close();
-  });
+  refs.remove.addEventListener("click", remove);
   draw();
 
-  function change() {
+  /** `edit` reçoit la liste ; rien si un autre membre l'a retirée entre-temps. */
+  function change(edit) {
+    const list = source.find(id);
+    if (!list) {
+      close();
+      return;
+    }
+    edit(list);
     saveData();
     draw();
   }
 
   function add() {
     const text = refs.text.value.trim();
-    if (text) list.it.push({ id: createId(), tx: text });
     refs.text.value = "";
     refs.text.focus();
-    if (text) change();
+    if (text) change((list) => list.it.push(...createItems([text])));
+  }
+
+  async function remove() {
+    if (!(await confirmAction(source.removalQuestion))) return;
+    source.remove(source.find(id));
+    saveData();
+    close();
   }
 
   function copy() {
@@ -50,35 +62,38 @@ export function openChecklist(band, list, refresh) {
       toastWarning("Choisis la date.");
       return;
     }
-    const copied = copyForEvent(list, refs.event.value);
-    band.chk.push(copied);
+    const copied = copyForEvent(source.find(id), refs.event.value);
+    source.add(copied);
     saveData();
     close();
-    openChecklist(band, copied, refresh);
+    openChecklist({ band, source, id: copied.id, refresh });
   }
 
   function draw() {
+    const list = source.find(id);
+    refs.progress.textContent = describeProgress(list);
+    refs.complete.hidden = !isComplete(list);
+    refs.uncheck.disabled = !countDone(list);
     refs.items.replaceChildren(...list.it.map(createItem));
   }
 
-  function createItem(item) {
+  function createItem({ id: itemId, tx: text, ok: isDone, okb: author }) {
     const { content, refs: row } = render("checklist-item");
-    row.row.classList.toggle("is-done", Boolean(item.ok));
-    row.text.textContent = item.tx;
-    row.isDone.checked = Boolean(item.ok);
-    row.by.textContent = getFirstName(item.okb);
-    row.isDone.addEventListener("change", () => {
-      delete item.okb;
-      if (row.isDone.checked) {
-        item.ok = 1;
-        if (getMyPseudo()) item.okb = getMyPseudo();
-      } else delete item.ok;
-      change();
-    });
-    row.remove.addEventListener("click", () => {
-      list.it = list.it.filter(({ id }) => id !== item.id);
-      change();
-    });
+    row.row.classList.toggle("is-done", Boolean(isDone));
+    row.text.textContent = text;
+    row.isDone.checked = Boolean(isDone);
+    row.by.textContent = getFirstName(author);
+    row.isDone.addEventListener("change", () =>
+      change((list) => {
+        const item = list.it.find((one) => one.id === itemId);
+        if (item) checkItem(item, row.isDone.checked, source.getAuthor());
+      }),
+    );
+    row.remove.addEventListener("click", () =>
+      change((list) => {
+        list.it = list.it.filter((one) => one.id !== itemId);
+      }),
+    );
     return content;
   }
 }

@@ -21,7 +21,7 @@
 
 <!-- En haut de chaque écran -->
 <template id="band-header">
-  <div class="card">
+  <div class="band-top">
     <div class="row band-header">
       <i data-ref="photo"></i>
       <select id="bdsel" class="band-choice" aria-label="Groupe" data-ref="choice"></select>
@@ -76,7 +76,7 @@
         data-ref="text"
       />
     </div>
-    <div class="row">
+    <div class="row task-options">
       <select class="band-grow" aria-label="Pour qui" data-ref="person">
         <option value="">Pour : tout le monde</option>
       </select>
@@ -91,7 +91,6 @@
   <div data-ref="toDo"></div>
   <p class="mut task-done-title" data-ref="doneTitle"></p>
   <div data-ref="done"></div>
-  <i data-ref="checklists"></i>
 </template>
 
 <template id="task">

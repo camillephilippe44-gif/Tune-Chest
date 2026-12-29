@@ -22,10 +22,16 @@ textarea {
 textarea {
   width: 100%;
   box-sizing: border-box;
+  font-size: 16px;
+  line-height: 1.4;
+  min-height: 120px;
+}
+
+/* Texte ABC : chaque signe a la même largeur */
+textarea[data-ref="abc"] {
   font:
     13px/1.35 ui-monospace,
     monospace;
-  min-height: 120px;
 }
 
 input[type="text"],

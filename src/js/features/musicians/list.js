@@ -78,10 +78,16 @@ export async function showList(openMusician) {
 function drawList(refs) {
   drawRelations(refs);
   drawContributors(refs);
+  drawHelp(refs);
   const musicians = listMatching();
   if (musicians.length) refs.list.replaceChildren(...createSections(musicians));
   else refs.list.replaceChildren(createNote(explainEmptyList()));
   mountLetterBar(refs.list);
+}
+
+/** L'explication ne sert qu'à ceux qui n'ont pas encore d'ami. */
+function drawHelp({ help }) {
+  help.hidden = listState.musicians.some((one) => isFriend(one) && !isMe(one));
 }
 
 /** Le classement s'efface pendant une recherche. */

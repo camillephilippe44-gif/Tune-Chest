@@ -1,0 +1,50 @@
+/* Listes à cocher : toute la ligne se touche */
+.checklist-item {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--bd);
+}
+.checklist-item > label {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 46px;
+}
+.checklist-item input {
+  flex: none;
+}
+.checklist-item .task-title {
+  flex: 1 1 auto;
+}
+.checklist-item.is-done .task-title {
+  color: var(--mut);
+  text-decoration: line-through;
+}
+.checklist-item > button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  border-color: transparent;
+  background: none;
+  color: var(--mut);
+}
+.checklist-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.checklist-remove {
+  margin-top: 10px;
+  border-color: transparent;
+  background: none;
+}
+.checklist-complete {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--soft);
+  font-weight: 600;
+}

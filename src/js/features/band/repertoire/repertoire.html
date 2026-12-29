@@ -7,12 +7,13 @@
     <button data-part="c"><span>Chansons</span></button>
     <button data-part="k"><span>En commun</span></button>
   </div>
-  <div class="row"><button class="band-wide" data-ref="copy">⬇ Copier chez moi…</button></div>
 </template>
 
 <!-- Titres : sets, morceaux et chansons, ensemble ou non -->
+<template id="copy-button"><button data-ref="copy">⬇ Copier chez moi…</button></template>
+
 <template id="title-list">
-  <div class="row" data-ref="actions"></div>
+  <div class="row title-actions" data-ref="actions"></div>
   <div data-ref="tools">
     <div class="seg" data-ref="places">
       <button data-place="now">Actuel</button>

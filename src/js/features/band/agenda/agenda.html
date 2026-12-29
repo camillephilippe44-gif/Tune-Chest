@@ -1,14 +1,9 @@
 <!-- Gabarits de l'agenda du groupe : dates et sondages. -->
 
 <template id="agenda">
-  <div class="row">
-    <button class="sf" data-new-event="r">＋ Répétition</button>
-    <button class="sf" data-new-event="c">＋ Concert</button>
-  </div>
-  <div class="row agenda-poll-button">
-    <button data-ref="newOption">⏳ Concert en option</button>
-    <button id="bdpln" data-ref="newPoll">📊 Sondage de dates</button>
-    <button data-ref="contacts">📇 Contacts et fiches</button>
+  <div class="row title-actions">
+    <button class="p" data-ref="add">＋ Ajouter une date</button>
+    <button data-ref="contacts">📇 Contacts</button>
   </div>
   <div data-ref="guestConcerts"></div>
   <div data-ref="polls"></div>
@@ -96,19 +91,17 @@
       <b translate="no" data-ref="contactName"></b>
     </div>
     <div class="row" data-ref="setlists"></div>
-    <div class="row agenda-my-answer">
+    <div class="row agenda-my-answer" data-ref="myAnswer">
+      <button data-answer="1">✅ Je viens</button>
+      <button data-answer="0">❌ Absent</button>
+    </div>
+    <div class="row agenda-event-tools">
       <button data-ref="accounts">💶 Frais</button>
       <button data-ref="sendSheet">📄 Fiche technique</button>
       <a class="contact-link" data-ref="call">📞 Appeler</a>
       <a class="contact-link" data-ref="write">✉️ Écrire</a>
       <a class="contact-link" target="_blank" rel="noopener" data-ref="route">🗺 Itinéraire</a>
-    </div>
-    <div class="row agenda-my-answer" data-ref="phoneCalendar">
       <button data-ref="addToCalendar">📅 Ajouter à mon agenda</button>
-    </div>
-    <div class="row agenda-my-answer" data-ref="myAnswer">
-      <button data-answer="1">✅ Je viens</button>
-      <button data-answer="0">❌ Absent</button>
     </div>
     <button class="agenda-call-button" data-ref="callButton">🔄 Appeler un remplaçant</button>
   </div>

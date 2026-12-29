@@ -1,12 +1,27 @@
-<!-- Gabarits des listes à cocher du groupe. -->
-<template id="checklists">
-  <p class="mut account-title">Listes à cocher</p>
-  <div data-ref="lists"></div>
-  <div class="row">
-    <input class="band-grow" placeholder="Nouvelle liste (ex. matériel sono)" data-ref="name" />
-    <button class="band-fixed" data-ref="add">Créer</button>
+<!-- Gabarits des listes à cocher : celles du groupe et les miennes. -->
+<template id="checklists-window">
+  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row band-dialog-header">
+        <b class="band-grow">☑️ Listes à cocher</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="account-title"><b>👥 Pour tout le groupe</b></p>
+      <div data-ref="shared"></div>
+      <p class="account-title"><b>🔒 Pour moi seul</b></p>
+      <div data-ref="own"></div>
+      <p class="account-title"><b>＋ Nouvelle liste</b></p>
+      <input class="band-wide" placeholder="Nom (ex. festival, tournée)" data-ref="name" />
+      <div class="row">
+        <button data-ref="addShared">👥 Pour le groupe</button>
+        <button data-ref="addOwn">🔒 Pour moi</button>
+      </div>
+      <div data-ref="removed"></div>
+    </div>
   </div>
-  <div data-ref="removed"></div>
+</template>
+<template id="checklist-example">
+  <button class="sf band-wide" data-ref="use">＋ Matériel de concert, liste toute prête</button>
 </template>
 <template id="checklist-dialog">
   <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
@@ -15,42 +30,40 @@
         <b class="band-grow" translate="no" data-ref="name"></b>
         <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
       </div>
+      <div class="checklist-progress">
+        <span class="mut" data-ref="progress"></span>
+        <button data-ref="uncheck">↺ Tout décocher</button>
+      </div>
+      <p class="checklist-complete" role="status" data-ref="complete">
+        ✅ Tout y est. Tu peux tout décocher pour la prochaine fois.
+      </p>
       <div data-ref="items"></div>
       <div class="row">
-        <input class="band-grow" placeholder="Ajouter (ex. pieds de micro)" data-ref="text" />
+        <input class="band-grow" placeholder="Ajouter (ex. rallonges)" data-ref="text" />
         <button class="p band-fixed" data-ref="add">Ajouter</button>
       </div>
-      <div data-ref="copyPart">
-        <p class="mut account-title">S’en servir pour une date</p>
+      <details data-ref="copyPart">
+        <summary class="mut">S’en servir pour une date précise</summary>
         <div class="row">
           <select class="band-grow" aria-label="Date" data-ref="event">
             <option value="">Choisir la date</option>
           </select>
           <button class="band-fixed" data-ref="copy">⧉ Copier</button>
         </div>
-      </div>
-      <div class="row">
-        <button data-ref="uncheck">↺ Tout décocher</button>
-        <button
-          class="band-danger band-fixed"
-          aria-label="Supprimer"
-          title="Supprimer"
-          data-ref="remove"
-        >
-          🗑
-        </button>
-      </div>
+      </details>
+      <button class="checklist-remove band-danger" data-ref="remove">🗑 Supprimer la liste</button>
     </div>
   </div>
 </template>
 <template id="checklist-item">
-  <div class="card band-line task" data-ref="row">
-    <input type="checkbox" aria-label="Faite" data-ref="isDone" />
-    <div class="band-line-text">
-      <span class="task-title" data-ref="text"></span>
-      &#32;
+  <div class="checklist-item" data-ref="row">
+    <label>
+      <input type="checkbox" data-ref="isDone" />
+      <span class="task-title" translate="no" data-ref="text"></span>
       <span class="mut band-small" translate="no" data-ref="by"></span>
-    </div>
-    <button aria-label="Supprimer" title="Supprimer" data-ref="remove">✕</button>
+    </label>
+    <button aria-label="Retirer de la liste" title="Retirer de la liste" data-ref="remove">
+      ✕
+    </button>
   </div>
 </template>

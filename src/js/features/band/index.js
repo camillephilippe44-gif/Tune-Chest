@@ -20,7 +20,7 @@ import {
   getSetName,
   getSetRhythm,
 } from "./repertoire/sets.js";
-import { showBand, showNotepad } from "./screen.js";
+import { showBand, showChecklists, showNotepad } from "./screen.js";
 import { canUseCapo } from "./my-instruments.js";
 import { addToPhoneCalendar } from "./agenda/phone-calendar.js";
 import { updateSubstituteCopies } from "./substitutes/update-copies.js";
@@ -32,6 +32,7 @@ provide({
   showBandScreen: showBand,
 
   openBandNotepad: showNotepad,
+  openBandChecklists: showChecklists,
 
   // Navigation, communauté, recherche et travail à plusieurs
   listBands: getBands,

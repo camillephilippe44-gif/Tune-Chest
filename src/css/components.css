@@ -236,3 +236,8 @@ label.mut input {
 .lnk.on {
   text-decoration: underline;
 }
+
+/* « Stop » : seulement pendant l'écoute */
+html:not(.is-playing) .stop-playback {
+  display: none;
+}

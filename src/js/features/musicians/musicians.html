@@ -15,8 +15,7 @@
 
 <template id="musicians">
   <div class="card">
-    <b>👥 Musiciens</b>
-    <p class="mut musicians-help">
+    <p class="mut musicians-help" data-ref="help">
       Ajoute des musiciens en ami : une fois qu’ils ont accepté, vous voyez vos morceaux, vous
       pouvez vous écrire et vous envoyer des morceaux.
     </p>
@@ -38,8 +37,8 @@
 <template id="filter-button"><button class="musician-filter" data-ref="button"></button></template>
 
 <template id="contributors">
-  <section class="contributors">
-    <b>🏅 Meilleurs contributeurs</b>
+  <details class="contributors">
+    <summary>🏅 Meilleurs contributeurs</summary>
     <p class="mut">
       Toi et tes amis : partitions corrigées avec l’éditeur et visibles dans le catalogue. Une
       simple copie ne compte pas.
@@ -48,7 +47,7 @@
     <p class="mut" data-ref="empty">
       Personne pour l’instant. Corrige une partition avec 🎼 Éditeur : tu seras en tête !
     </p>
-  </section>
+  </details>
 </template>
 
 <template id="contributor">

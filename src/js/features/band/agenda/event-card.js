@@ -10,6 +10,7 @@ import { HAS_TREASURY } from "../accounts/shown-parts.js";
 import { summarizeEvent } from "../accounts/treasury.js";
 import { openChecklist } from "../checklists/checklist-dialog.js";
 import { describeProgress, listEventChecklists } from "../checklists/checklists.js";
+import { createBandSource } from "../checklists/sources.js";
 import { showEventContact } from "../contacts/event-contact.js";
 import { openSendSheet } from "../contacts/send-sheet.js";
 import { getBands } from "../store.js";
@@ -48,7 +49,7 @@ export function createEventCard(band, event, refresh) {
   refs.editNotes.classList.toggle("sgok", Boolean(event.nt));
   refs.editNotes.addEventListener("click", () => openNotesDialog(band, event, refresh));
   refs.edit.addEventListener("click", () => openEventEditor(band, event, event.ty, refresh));
-  if (event.d < getCurrentDay()) refs.phoneCalendar.remove();
+  if (event.d < getCurrentDay()) refs.addToCalendar.remove();
   refs.addToCalendar.addEventListener("click", () => addToPhoneCalendar(band, event));
   showEventContact(refs, band, event);
   if (event.ty !== CONCERT) refs.sendSheet.remove();
@@ -82,7 +83,9 @@ function showSetlists(refs, band, event, refresh) {
   for (const list of checklists) {
     const { content, refs: row } = render("event-setlist");
     row.open.textContent = `☑️ ${list.n} ${describeProgress(list)}`;
-    row.open.addEventListener("click", () => openChecklist(band, list, refresh));
+    row.open.addEventListener("click", () =>
+      openChecklist({ band, source: createBandSource(band), id: list.id, refresh }),
+    );
     refs.setlists.append(content);
   }
 }
