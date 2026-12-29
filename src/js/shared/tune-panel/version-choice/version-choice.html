@@ -1,0 +1,50 @@
+<!-- « 🔀 Changer la version » : toutes les versions connues d'un morceau du groupe. -->
+<template id="version-choice">
+  <div class="overlay sheet-backdrop version-choice" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut version-choice-text">
+        Touche une partition pour la voir en entier. Ton choix vaut pour tout le groupe ; la version
+        d’avant se reprend avec ✏️ Modifier.
+      </p>
+      <div class="version-choice-sources" data-ref="sources"></div>
+      <p class="mut version-choice-text" role="status" data-ref="status"></p>
+      <div data-ref="versions"></div>
+      <div data-ref="problems"></div>
+    </div>
+  </div>
+</template>
+
+<template id="version-source">
+  <button data-ref="source"></button>
+</template>
+
+<template id="version-problem">
+  <p class="mut version-choice-text" data-ref="text"></p>
+</template>
+
+<template id="version-card">
+  <div class="card version-choice-card" data-ref="card">
+    <div class="version-choice-head">
+      <button class="tg" data-l="▶" aria-label="Écouter" title="Écouter" data-ref="play">▶</button>
+      <div class="version-choice-origin">
+        <b data-ref="origins"></b>
+        <span class="mut" data-ref="details"></span>
+      </div>
+      <span class="tag" data-ref="current">✓ version du groupe</span>
+      <button class="p" data-ref="choose">Choisir</button>
+    </div>
+    <div
+      class="tune-panel-score version-choice-score"
+      data-abcv="sc"
+      role="button"
+      tabindex="0"
+      aria-label="Voir la partition"
+      aria-expanded="false"
+      data-ref="score"
+    ></div>
+  </div>
+</template>

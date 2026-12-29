@@ -62,3 +62,15 @@ export async function loadSessionId(tune) {
   await loadTunes();
   return findSessionId(tune);
 }
+
+/**
+ * Toutes les versions d'un morceau : celles de sa fiche si son numéro est connu, sinon celles de
+ * toutes les fiches du même titre. `isLoaded` : la base est sur l'appareil.
+ */
+export async function loadSessionVersions(tune) {
+  await loadTunes();
+  const linked = index.byId.get(String(tune.tsid));
+  const records = linked ? [linked] : index.byTitle.get(normalizeTitle(tune.title)) || [];
+  const versions = records.flatMap(({ alts = [], abc, key }) => [{ abc, key }, ...alts]);
+  return { versions, isLoaded: index.byId.size > 0 };
+}

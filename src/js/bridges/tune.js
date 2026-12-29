@@ -150,6 +150,8 @@ export function openTuneGrid(tune, onChange) {
 }
 export const writeScoreOnGrid = (id) => app.grids.writeScoreOnGrid(id);
 export const linkGridToTune = (id) => app.grids.linkGridToTune(id);
+/** Versions d'un titre sur The Session : `{ versions: [{ abc, key }], isLoaded }`. */
+export const loadSessionVersions = (tune) => app.databases.loadSessionVersions(tune);
 export const openSessionVersions = (id) => app.databases.openSessionVersions(id);
 export const openFriendVersions = (id) => app.otherVersions.openVersions(id);
 export const openFriendGrids = (id) => app.otherVersions.openGrids(id);

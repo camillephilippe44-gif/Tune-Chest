@@ -12,7 +12,7 @@ import { openFullScore, renderPlayableScore, togglePlayback } from "../../bridge
 import { loadTemplates } from "../dom.js";
 import { removeWrittenChords } from "../music/written-chords.js";
 import { isSameVersion } from "./band-version.js";
-import { openBandVersionMenu } from "./version-menu.js";
+import { chooseBandVersion, openBandVersionMenu } from "./version-menu.js";
 import html from "./tune-panel.html";
 
 const render = loadTemplates(html);
@@ -75,6 +75,7 @@ function createPanel({ tuneId, title, onChange, onSearch }) {
     else button.remove();
   };
   fillScore(refs, tune);
+  onClick(refs.chooseVersion, band, () => chooseBandVersion({ tuneId, onChange }));
   onClick(refs.change, band && (tune.abc || own?.abc), () =>
     openBandVersionMenu({ tuneId, own, onChange }),
   );

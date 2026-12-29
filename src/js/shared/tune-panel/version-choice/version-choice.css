@@ -1,0 +1,55 @@
+/* « Changer la version » d'un morceau du groupe */
+.version-choice {
+  z-index: 79;
+}
+.version-choice > .sheet {
+  max-width: 760px;
+}
+.version-choice-text {
+  margin: 4px 0;
+  font-size: var(--fs-s, 12.5px);
+}
+.version-choice-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.version-choice-sources button {
+  min-height: 38px;
+  margin: 0;
+  padding: 5px 11px;
+  border-radius: 19px;
+  font-size: var(--fs-m, 13.5px);
+}
+.card.version-choice-card {
+  margin: 8px 0;
+  padding: 8px 10px;
+}
+.version-choice-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.version-choice-head button {
+  flex: none;
+  min-width: 40px;
+  min-height: 40px;
+  margin: 0;
+}
+.version-choice-origin {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.version-choice-origin span {
+  display: block;
+  font-size: var(--fs-s, 12.5px);
+}
+.version-choice-score {
+  margin-top: 6px;
+  cursor: pointer;
+}
+/* Place gardée avant le dessin */
+.version-choice-score:empty {
+  min-height: 40px;
+}

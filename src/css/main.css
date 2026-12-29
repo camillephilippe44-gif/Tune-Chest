@@ -54,6 +54,7 @@
 @import "../js/features/catalog/links.css";
 @import "../js/shared/tool-panel.css";
 @import "../js/shared/tune-panel/tune-panel.css";
+@import "../js/shared/tune-panel/version-choice/version-choice.css";
 @import "../js/shared/ink/ink.css";
 @import "../js/features/free-sheet/sheet.css";
 @import "../js/features/free-sheet/window.css";

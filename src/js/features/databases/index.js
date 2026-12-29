@@ -20,7 +20,7 @@ import { mountTuneChoice } from "./search/tune-choice.js";
 import { keepUpToDate } from "./the-session/auto-update.js";
 import { describeDownloadError, downloadJson } from "./the-session/files.js";
 import { getTunesUpdate, updateTunes } from "./the-session/update.js";
-import { findSessionId, loadSessionId, loadTunes } from "./tunes.js";
+import { findSessionId, loadSessionId, loadSessionVersions, loadTunes } from "./tunes.js";
 import { openSessionVersions } from "./versions/session-versions.js";
 import { openDatabaseWindow } from "./window.js";
 
@@ -35,6 +35,7 @@ provide({
     downloadJson,
     findSessionId,
     loadSessionId,
+    loadSessionVersions,
     forgetOrigin,
     getSearchText,
     getTunesUpdate,
