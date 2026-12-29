@@ -5,11 +5,10 @@ import { getInstrumentName, isInstrument } from "../../bridges/chords.js";
 import { createDiagram } from "../../bridges/diagrams.js";
 import { createBars } from "./bars-view.js";
 import { BARS, countLines, countRows, DIAGRAMS, INK, TEXT, TITLE } from "./elements.js";
+import { getEndMargins, getSideMargins, INK_UNITS } from "./ink-margins.js";
 import { render } from "./templates.js";
 
 const SVG = "http://www.w3.org/2000/svg";
-/** Un trait est écrit en millièmes de la largeur de son élément. */
-export const INK_UNITS = 1000;
 const USUAL_INSTRUMENT = "std";
 
 const CREATORS = {
@@ -27,12 +26,26 @@ const CREATORS = {
  */
 export function createSheet({ e: elements = [] }, options = {}) {
   const sheet = document.createDocumentFragment();
-  sheet.append(
-    ...elements.map((element) =>
-      createItem(element, { ...options, ...options.byElement?.[element.id] }),
-    ),
+  const items = elements.map((element) =>
+    createItem(element, { ...options, ...options.byElement?.[element.id] }),
   );
+  const { left, right } = getSideMargins(elements);
+  if (left || right) {
+    const margins = { "--ink-left": `${left}%`, "--ink-right": `${right}%` };
+    for (const item of items) setCssVariables(item, margins);
+  }
+  const { top, bottom } = getEndMargins(elements);
+  sheet.append(...createInkSpace(top), ...items, ...createInkSpace(bottom));
   return sheet;
+}
+
+/** Place des traits qui dépassent en haut ou en bas de la feuille. */
+function createInkSpace(height) {
+  if (!height) return [];
+  const space = document.createElement("div");
+  space.className = "free-ink-space";
+  setCssVariables(space, { "--height": `${height}em` });
+  return [space];
 }
 
 function createItem(element, options) {

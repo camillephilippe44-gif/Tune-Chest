@@ -48,3 +48,49 @@
   background: var(--soft);
   font-weight: 600;
 }
+
+/* Sous-liste d'une ligne, à dérouler */
+.checklist-item > .checklist-unfold {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.checklist-unfold i {
+  font-size: 1.7em;
+  line-height: 1;
+  font-style: normal;
+}
+.checklist-unfold[aria-expanded="true"] i {
+  transform: rotate(180deg);
+}
+.checklist-details {
+  margin: 0 0 8px 16px;
+  padding-left: 12px;
+  border-left: 2px solid var(--bd);
+}
+.checklist-part {
+  margin-top: 10px;
+}
+.checklist-part > summary {
+  padding: 8px 0;
+  cursor: pointer;
+}
+.checklist-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.checklist-suggestions button {
+  width: auto;
+  min-height: 40px;
+  margin: 0;
+  padding: 6px 12px;
+}
+.band-dialog .checklist-part .row {
+  flex-wrap: nowrap;
+}
+.band-dialog .checklist-part .row > select {
+  flex: 1 1 0;
+  width: 0;
+}

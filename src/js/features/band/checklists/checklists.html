@@ -20,9 +20,6 @@
     </div>
   </div>
 </template>
-<template id="checklist-example">
-  <button class="sf band-wide" data-ref="use">＋ Matériel de concert, liste toute prête</button>
-</template>
 <template id="checklist-dialog">
   <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
     <div class="sheet">
@@ -42,13 +39,18 @@
         <input class="band-grow" placeholder="Ajouter (ex. rallonges)" data-ref="text" />
         <button class="p band-fixed" data-ref="add">Ajouter</button>
       </div>
-      <details data-ref="copyPart">
-        <summary class="mut">S’en servir pour une date précise</summary>
+      <details class="checklist-part" data-ref="suggestionsPart">
+        <summary class="mut">Déjà dans tes listes</summary>
+        <div class="checklist-suggestions" data-ref="suggestions"></div>
+      </details>
+      <details class="checklist-part">
+        <summary class="mut">⧉ Dupliquer la liste</summary>
+        <input class="band-wide" aria-label="Nom de la copie" data-ref="copyName" />
         <div class="row">
           <select class="band-grow" aria-label="Date" data-ref="event">
-            <option value="">Choisir la date</option>
+            <option value="">Sans date</option>
           </select>
-          <button class="band-fixed" data-ref="copy">⧉ Copier</button>
+          <button class="p band-fixed" data-ref="copy">Dupliquer</button>
         </div>
       </details>
       <button class="checklist-remove band-danger" data-ref="remove">🗑 Supprimer la liste</button>
@@ -62,8 +64,29 @@
       <span class="task-title" translate="no" data-ref="text"></span>
       <span class="mut band-small" translate="no" data-ref="by"></span>
     </label>
+    <button
+      class="checklist-unfold"
+      aria-label="Dérouler la sous-liste"
+      title="Dérouler la sous-liste"
+      data-ref="unfold"
+    >
+      <span data-ref="count"></span>
+      <i data-ref="arrow">▾</i>
+    </button>
     <button aria-label="Retirer de la liste" title="Retirer de la liste" data-ref="remove">
       ✕
     </button>
   </div>
+</template>
+<template id="checklist-details">
+  <div class="checklist-details" data-ref="details">
+    <div data-ref="items"></div>
+    <div class="row">
+      <input class="band-grow" data-ref="text" />
+      <button class="band-fixed" data-ref="add">Ajouter</button>
+    </div>
+  </div>
+</template>
+<template id="checklist-suggestion">
+  <button translate="no" data-ref="use"></button>
 </template>

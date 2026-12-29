@@ -10,7 +10,8 @@ import {
 import { addLastPoint, addPoint, isTouching, toTracePoint } from "../../shared/ink/trace-points.js";
 import { ANNOTATE } from "./editor.js";
 import { countRows } from "./elements.js";
-import { createSheetTrace, createTraceLayer, INK_UNITS } from "./sheet-view.js";
+import { INK_UNITS } from "./ink-margins.js";
+import { createSheetTrace, createTraceLayer } from "./sheet-view.js";
 
 const MIN_STEP = 2;
 const TRACE_LAYER = ":scope > .free-traces";

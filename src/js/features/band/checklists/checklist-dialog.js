@@ -1,32 +1,39 @@
 /** Fenêtre d'une liste à cocher, du groupe ou à moi seul. */
-import { getFirstName } from "../first-names.js";
 import { openDialog } from "../../../shared/dom.js";
-import { confirmAction, toastWarning, saveData } from "../../../bridges/common.js";
+import { confirmAction, saveData, translate } from "../../../bridges/common.js";
 import { fillEventChoice } from "../accounts/parts.js";
 import { render } from "../templates.js";
+import { createRowMaker } from "./checklist-rows.js";
 import {
-  checkItem,
-  copyForEvent,
+  copyItems,
   countDone,
   createItems,
   describeProgress,
+  duplicate,
+  hasDetails,
   isComplete,
+  listSuggestions,
   uncheckAll,
 } from "./checklists.js";
+import { createBandSource, MY_SOURCE } from "./sources.js";
 
 /** `source` : sources.js ; `id` : la liste, relue à chaque geste. */
 export function openChecklist({ band, source, id, refresh }) {
   const { refs } = render("checklist-dialog");
   const close = openDialog(refs.dialog, refresh);
+  const createRows = createRowMaker({ change, getAuthor: source.getAuthor });
+  const { n: name, it: items } = source.find(id);
   refs.close.addEventListener("click", close);
-  refs.name.textContent = source.find(id).n;
+  refs.name.textContent = name;
   refs.add.addEventListener("click", add);
   refs.text.addEventListener("keydown", (event) => {
     if (event.key === "Enter") add();
   });
   refs.uncheck.addEventListener("click", () => change(uncheckAll));
-  fillEventChoice(refs.event, band);
-  if (!source.isShared || source.find(id).ev || !band.ev.length) refs.copyPart.remove();
+  refs.suggestionsPart.open = !items.length;
+  refs.copyName.value = `${name} (${translate("copie")})`;
+  if (source.isShared && band.ev.length) fillEventChoice(refs.event, band);
+  else refs.event.remove();
   refs.copy.addEventListener("click", copy);
   refs.remove.addEventListener("click", remove);
   draw();
@@ -58,11 +65,8 @@ export function openChecklist({ band, source, id, refresh }) {
   }
 
   function copy() {
-    if (!refs.event.value) {
-      toastWarning("Choisis la date.");
-      return;
-    }
-    const copied = copyForEvent(source.find(id), refs.event.value);
+    const list = source.find(id);
+    const copied = duplicate(list, refs.copyName.value.trim() || list.n, refs.event.value);
     source.add(copied);
     saveData();
     close();
@@ -73,27 +77,22 @@ export function openChecklist({ band, source, id, refresh }) {
     const list = source.find(id);
     refs.progress.textContent = describeProgress(list);
     refs.complete.hidden = !isComplete(list);
-    refs.uncheck.disabled = !countDone(list);
-    refs.items.replaceChildren(...list.it.map(createItem));
+    refs.uncheck.disabled = !countDone(list) && !list.it.some((item) => countDone(item));
+    refs.items.replaceChildren(...createRows(list));
+    const suggestions = listSuggestions(list, [
+      ...createBandSource(band).list(),
+      ...MY_SOURCE.list(),
+    ]);
+    refs.suggestionsPart.hidden = !suggestions.length;
+    refs.suggestions.replaceChildren(...suggestions.map(createSuggestion));
   }
 
-  function createItem({ id: itemId, tx: text, ok: isDone, okb: author }) {
-    const { content, refs: row } = render("checklist-item");
-    row.row.classList.toggle("is-done", Boolean(isDone));
-    row.text.textContent = text;
-    row.isDone.checked = Boolean(isDone);
-    row.by.textContent = getFirstName(author);
-    row.isDone.addEventListener("change", () =>
-      change((list) => {
-        const item = list.it.find((one) => one.id === itemId);
-        if (item) checkItem(item, row.isDone.checked, source.getAuthor());
-      }),
-    );
-    row.remove.addEventListener("click", () =>
-      change((list) => {
-        list.it = list.it.filter((one) => one.id !== itemId);
-      }),
-    );
+  /** « ＋ Sono (7) » : ajoute la ligne avec sa sous-liste. */
+  function createSuggestion(item) {
+    const { content, refs: chip } = render("checklist-suggestion");
+    const count = hasDetails(item) ? ` (${item.it.length})` : "";
+    chip.use.textContent = `＋ ${item.tx}${count}`;
+    chip.use.addEventListener("click", () => change((list) => list.it.push(...copyItems([item]))));
     return content;
   }
 }

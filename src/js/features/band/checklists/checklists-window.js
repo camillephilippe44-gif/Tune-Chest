@@ -1,13 +1,13 @@
 /** Fenêtre « Listes à cocher » : celles du groupe, puis les miennes. */
 import { openDialog } from "../../../shared/dom.js";
-import { saveData, translate } from "../../../bridges/common.js";
+import { saveData } from "../../../bridges/common.js";
 import { createLine, describeEvent } from "../accounts/parts.js";
 import { createRecord } from "../accounts/records.js";
 import { mountRemovedButton } from "../accounts/removed-dialog.js";
 import { getCurrentDay } from "../agenda/events.js";
 import { createMessage, render } from "../templates.js";
 import { openChecklist } from "./checklist-dialog.js";
-import { createItems, describeProgress, GEAR, GEAR_NAME, isComplete } from "./checklists.js";
+import { describeProgress, isComplete } from "./checklists.js";
 import { createBandSource, MY_SOURCE } from "./sources.js";
 
 const REMOVED_LISTS = [{ name: "chk", icon: "☑️", getAmount: () => null }];
@@ -32,15 +32,11 @@ export function openChecklists(band, refresh) {
     refs.removed.replaceChildren(...mountRemovedButton(band, REMOVED_LISTS, draw));
   }
 
-  /** Les listes d'une source ; sans aucune, la liste toute prête est proposée. */
   function createPart(source, emptyMessage) {
     const lists = source.list().filter(isUseful);
-    if (lists.length) return lists.map((list) => createRow(source, list));
-    const { content, refs: parts } = render("checklist-example");
-    parts.use.addEventListener("click", () =>
-      create(source, translate(GEAR_NAME), GEAR.map(translate)),
-    );
-    return [createMessage(emptyMessage), content];
+    return lists.length
+      ? lists.map((list) => createRow(source, list))
+      : [createMessage(emptyMessage)];
   }
 
   function createRow(source, list) {
@@ -68,11 +64,7 @@ export function openChecklists(band, refresh) {
       return;
     }
     refs.name.value = "";
-    create(source, name, []);
-  }
-
-  function create(source, name, texts) {
-    const list = createRecord({ n: name, it: createItems(texts) });
+    const list = createRecord({ n: name, it: [] });
     source.add(list);
     saveData();
     draw();

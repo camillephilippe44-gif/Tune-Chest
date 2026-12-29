@@ -4,7 +4,7 @@
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr) 28px;
   align-items: center;
-  margin: 0 0 0.45em;
+  margin: 0 var(--ink-right, 0) 0.45em var(--ink-left, 0);
   border-radius: 10px;
   break-inside: avoid;
 }
@@ -178,6 +178,9 @@
 }
 
 /* Écriture au stylet */
+.free-ink-space {
+  height: var(--height);
+}
 .free-traces {
   position: absolute;
   z-index: 4;
