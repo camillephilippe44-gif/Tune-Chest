@@ -54,6 +54,21 @@ async function createRecording(file) {
   return { id: String(Date.now()), t: Date.now(), dur, name, blob, mime, imp: 1 };
 }
 
+/**
+ * Un son à écouter sans le garder : il reste en mémoire vive, jamais dans la base. Rend
+ * l'enregistrement, ou `null`. `id` : le même à chaque fois, pour retrouver la boucle et la vitesse.
+ */
+export async function createTemporaryRecording(file, id) {
+  try {
+    const recording = await createRecording(file);
+    if (recording) return { ...recording, id, isTemporary: true };
+  } catch (error) {
+    console.error("Lecture impossible", error);
+  }
+  notify("Ce fichier n’a pas pu être lu : format audio non reconnu.");
+  return null;
+}
+
 /** Un fichier MP3, AAC ou WAV simple peut être lu et coupé par morceaux. */
 async function detectMime(file) {
   const [, extension = ""] = EXTENSION.exec(file.name.toLowerCase()) || [];

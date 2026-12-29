@@ -54,6 +54,12 @@ export async function loadBufferSound(recording) {
 }
 export const pauseBufferSound = () => lastLoaded?.pause();
 
+/** Libère la mémoire prise par le dernier enregistrement chargé. */
+export function forgetBufferSound() {
+  pauseBufferSound();
+  lastLoaded = null;
+}
+
 async function findSampleRate(recording) {
   if (isWav(recording)) return (await readWavHeader(recording.blob)).sampleRate;
   if (isMp3(recording) || isAac(recording)) return (await readFrameIndex(recording)).sampleRate;

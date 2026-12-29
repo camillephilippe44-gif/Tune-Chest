@@ -5,16 +5,16 @@
  */
 import { followPanelSize, releasePanelSpace } from "../../shared/bottom-panel.js";
 import { loadTemplates, setCssVariables } from "../../shared/dom.js";
-import { stopPlayback, translate } from "../../bridges/common.js";
+import { stopPlayback } from "../../bridges/common.js";
 import {
-  listAudioFileTypes,
   findKnownAttachment,
-  importRecording,
   openRecording,
+  openTemporaryRecording,
   pauseRecording,
 } from "../../bridges/recorder.js";
 import { isDriveVideo } from "../../shared/google-drive.js";
 import { AUDIO, describeLink, EXTERNAL, GOOGLE_DRIVE, YOUTUBE } from "../../shared/links.js";
+import { mountImportButton } from "./import-button.js";
 import html from "./link-player.html";
 import {
   isListening,
@@ -90,7 +90,17 @@ function openPlayer(url, name, link) {
   if (link.direct) mountDirectAudio(refs, link);
   else refs.player.replaceWith(createMedia(link, () => (refs.error.hidden = false)));
   refs.error.textContent = CANNOT_READ;
-  mountImport(refs, url, isDrive);
+  const source = {
+    key: toAttachmentKey(url),
+    name: name || link.site,
+    direct: link.direct,
+    isDrive,
+  };
+  mountImportButton(refs, source, (recording) => {
+    if (recording.isTemporary) openTemporaryRecording(recording);
+    else openRecording(recording);
+    rememberLink(url);
+  });
   document.body.append(refs.panel);
   followPanelSize(refs.panel, () => fitDriveFrame(refs.panel));
 }
@@ -125,22 +135,4 @@ function createMedia(link, onError) {
   refs.frame.src = link.source;
   if (link.site !== GOOGLE_DRIVE) setCssVariables(refs.frame, { "--height": `${link.height}px` });
   return content;
-}
-
-/** Importer le même fichier dans le dictaphone donne la vitesse et la boucle A-B. */
-function mountImport({ importing, importLabel, file }, url, isDrive) {
-  const label = importLabel.textContent;
-  importing.title = isDrive
-    ? "Choisis le même fichier dans l’appli Google Drive"
-    : "Choisis le fichier sur ton appareil";
-  file.accept = listAudioFileTypes();
-  file.addEventListener("change", async () => {
-    const [chosen] = file.files;
-    file.value = "";
-    if (!chosen) return;
-    importLabel.textContent = translate("Lecture du fichier…");
-    const recording = await importRecording(chosen, toAttachmentKey(url));
-    if (recording) openRecording(recording);
-    else importLabel.textContent = translate(label);
-  });
 }

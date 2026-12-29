@@ -4419,6 +4419,7 @@ export const EN2={
 "Fichier audio":"Audio file",
 "Choisis le fichier sur ton appareil":"Choose the file on your device",
 "Choisis le même fichier dans l’appli Google Drive":"Choose the same file in the Google Drive app",
+"Google n’a pas envoyé le fichier. Réessaie plus tard, ou touche encore le bouton pour choisir le même fichier dans l’appli Google Drive.":"Google didn’t send the file. Try again later, or tap the button again to choose the same file in the Google Drive app.",
 "Lire dans le lecteur ReelMate (vitesse, boucle A-B)":"Play in the ReelMate player (speed, A-B loop)",
 "Retirer le fichier":"Remove the file",
 "⏳ Préparation du lecteur…":"⏳ Preparing the player…",

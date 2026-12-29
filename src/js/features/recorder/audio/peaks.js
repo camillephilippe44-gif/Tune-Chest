@@ -29,6 +29,7 @@ export async function getPeaks(recording, onProgress) {
     calculation.then(forget, forget);
   }
   const result = await calculations.get(key);
+  if (recording.isTemporary) return result;
   await keepPeaks(recording, result).catch((error) => {
     console.warn("Forme d'onde non gardée", error);
   });

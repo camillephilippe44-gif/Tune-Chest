@@ -15,6 +15,11 @@ export const openRecording = (recording, startsNow) =>
   app.recorder.openRecording(recording, startsNow);
 /** Garde un fichier audio sur l'appareil, joint à cette clé. Rend l'enregistrement, ou rien. */
 export const importRecording = (file, key) => app.recorder.importAudioFile(file, key);
+/** Un son à écouter sans le garder sur l'appareil. Rend l'enregistrement, ou rien. */
+export const createTemporaryRecording = (file, id) =>
+  app.recorder.createTemporaryRecording(file, id);
+/** L'ouvre dans le lecteur du bas ; il quitte la mémoire à la fermeture. */
+export const openTemporaryRecording = (recording) => app.recorder.openTemporary(recording);
 export const pauseRecording = () => app.recorder.pause();
 
 // Lecteur du bas, partagé avec celui des liens (js/features/link-player/)

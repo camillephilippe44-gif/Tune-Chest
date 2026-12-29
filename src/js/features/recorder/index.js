@@ -12,9 +12,8 @@ import { convertFormerQuality, getQualityName, setQualityName } from "./capture/
 import { startChannel } from "./devices/channel.js";
 import { deviceId, getDeviceName, renameDevice } from "./devices/identity.js";
 import { answerTransferRequests } from "./devices/transfer.js";
-import { importAudioFile, AUDIO_FILE_TYPES } from "./import-file.js";
-import { openBottomPlayer } from "./player/bottom-player.js";
-import { pauseCurrentPlayer } from "./player/current.js";
+import { AUDIO_FILE_TYPES, createTemporaryRecording, importAudioFile } from "./import-file.js";
+import { openBottomPlayer, stopBottomPlayer } from "./player/bottom-player.js";
 import { mountPlayerShortcuts } from "./player/keyboard.js";
 import { preparePlaybackSession } from "./player/sound/audio-session.js";
 import { pickTune } from "./recognition/tune-picker.js";
@@ -43,6 +42,7 @@ provide({
   recorder: {
     AUDIO_FILE_TYPES,
     createAttachments,
+    createTemporaryRecording,
     deleteRecording,
     fillTunePanel,
     findAttachment,
@@ -50,7 +50,8 @@ provide({
     isRecording,
     listRecordings,
     openRecording,
-    pause: pauseCurrentPlayer,
+    openTemporary: openBottomPlayer,
+    pause: stopBottomPlayer,
     pickTune,
   },
   // Session audio de l'iPhone (js/bridges/audio.js).

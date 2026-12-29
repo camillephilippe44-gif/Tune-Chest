@@ -18,3 +18,19 @@ export async function isDriveVideo(fileUrl) {
     return false;
   }
 }
+
+/** Le fichier audio entier, en mémoire, ou `null` si Google le refuse ou si c'est une vidéo. */
+export async function downloadDriveAudio(fileUrl, name) {
+  const stop = new AbortController();
+  try {
+    const response = await fetch(fileUrl, { signal: stop.signal, cache: "no-store" });
+    const type = response.headers.get("content-type") || "";
+    if (response.ok && !type.startsWith("video/")) {
+      return new File([await response.blob()], name, { type });
+    }
+    stop.abort();
+  } catch (error) {
+    console.warn("Lecture impossible", error);
+  }
+  return null;
+}

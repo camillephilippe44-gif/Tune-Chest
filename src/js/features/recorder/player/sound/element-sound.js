@@ -88,6 +88,16 @@ export function resetElementSound() {
   shared = null;
 }
 
+/** Lâche le fichier lu, sans perdre l'élément audio que l'iPhone a autorisé. */
+export function forgetElementFile() {
+  if (!shared) return;
+  shared.element.pause();
+  shared.element.removeAttribute("src");
+  shared.element.load();
+  URL.revokeObjectURL(shared.url);
+  Object.assign(shared, { key: "", url: "" });
+}
+
 export class ElementSound {
   constructor(recording) {
     const { id, blob, u: changedAt = 0, dur } = recording;

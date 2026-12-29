@@ -5,14 +5,16 @@
 import { followPanelSize } from "../../../shared/bottom-panel.js";
 import { closeBottomPlayer } from "../../../bridges/recorder.js";
 import { stopPlayback } from "../../../bridges/common.js";
+import { getCurrentPlayer, pauseCurrentPlayer } from "./current.js";
 import { createPlayer } from "./panel.js";
 import {
   canBeBuffered,
+  forgetBufferSound,
   loadBufferSound,
   pauseBufferSound,
   unlockBufferSound,
 } from "./sound/buffer-sound.js";
-import { ElementSound } from "./sound/element-sound.js";
+import { ElementSound, forgetElementFile } from "./sound/element-sound.js";
 import { render } from "./templates.js";
 
 export function openBottomPlayer(recording, startsNow) {
@@ -39,6 +41,18 @@ export function openBottomPlayer(recording, startsNow) {
   if (startsNow) player.play();
 }
 
+/** À appeler avant d'enlever le lecteur : un son écouté sans être gardé quitte la mémoire. */
+export function stopBottomPlayer() {
+  const isTemporary = getCurrentPlayer()?.recording.isTemporary;
+  pauseCurrentPlayer();
+  if (isTemporary) forgetTemporarySound();
+}
+
+function forgetTemporarySound() {
+  forgetElementFile();
+  forgetBufferSound();
+}
+
 export const isOpenAtBottom = (id) => Boolean(document.querySelector(`#zply[data-rec="${id}"]`));
 
 /** Charge le son en mémoire (boucles exactes, ralenti de qualité), sans couper la lecture. */
@@ -51,7 +65,11 @@ async function improveSound(player) {
   refs.preparing.textContent = "⏳ Préparation du lecteur…";
   const sound = await loadBufferSound(recording);
   refs.preparing.hidden = true;
-  if (!sound || !panel.isConnected) return;
+  if (!sound) return;
+  if (!panel.isConnected) {
+    if (recording.isTemporary) forgetBufferSound();
+    return;
+  }
   const { currentTime, isPaused } = player.sound;
   player.sound.pause();
   player.use(sound);
