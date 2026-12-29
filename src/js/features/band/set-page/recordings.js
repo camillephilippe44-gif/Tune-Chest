@@ -2,8 +2,9 @@
 import { createRandomId } from "../../../shared/ids.js";
 import { confirmAction, saveData, translate } from "../../../bridges/common.js";
 import { createSetAttachments } from "../../../bridges/band.js";
-import { openLink } from "../../../bridges/songs.js";
+import { bindListenButton, openLink } from "../../../bridges/songs.js";
 import { completeLink, describeLink, EXTERNAL, getLinkIcon } from "../../../shared/links.js";
+import { getSetName } from "../repertoire/sets.js";
 import { render } from "../templates.js";
 
 const NOT_A_LINK = "Ce n’est pas un lien valable : copie l’adresse complète du fichier.";
@@ -14,12 +15,20 @@ const REMOVE_QUESTION =
   "Retirer cet enregistrement du set ? Le fichier d’origine n’est pas supprimé.";
 
 export function mountRecordings(refs, page) {
+  mountListenButton(refs.listen, page);
   refs.recordings.append(...(page.set.au || []).map((entry) => createRecording(page, entry)));
   refs.attachments.replaceWith(createSetAttachments(page.set));
   refs.addLink.addEventListener("click", () => addLink(refs, page));
   refs.newLink.addEventListener("keydown", (event) => {
     if (event.key === "Enter") addLink(refs, page);
   });
+}
+
+/** En haut de la page : le premier enregistrement, sans descendre jusqu'à la liste. */
+function mountListenButton(button, { band, set }) {
+  const [recording] = set.au || [];
+  if (!recording) button.remove();
+  else bindListenButton(button, { url: recording.u, name: getSetName(band, set), hasLabel: true });
 }
 
 function addLink({ newLink, linkMessage }, page) {

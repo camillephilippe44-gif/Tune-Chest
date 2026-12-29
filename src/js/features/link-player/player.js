@@ -15,6 +15,12 @@ import {
 } from "../../bridges/recorder.js";
 import { AUDIO, describeLink, EXTERNAL, GOOGLE_DRIVE, YOUTUBE } from "../../shared/links.js";
 import html from "./link-player.html";
+import {
+  isListening,
+  prepareListenButton,
+  refreshListenButtons,
+  showListening,
+} from "./listen-button.js";
 import { fitDriveFrame } from "./size.js";
 
 const render = loadTemplates(html);
@@ -35,10 +41,28 @@ export function openLink(url, name) {
   const open = (recording) => {
     if (recording) openRecording(recording, true);
     else openPlayer(url, name, link);
+    rememberLink(url);
   };
   const known = findKnownAttachment(toAttachmentKey(url));
   if (known instanceof Promise) known.then(open);
   else open(known);
+}
+
+/** Le lecteur ouvert, celui-ci ou celui du dictaphone, retient son lien pour les boutons « ■ ». */
+function rememberLink(url) {
+  const player = getPlayer();
+  if (player) player.dataset.url = url;
+  refreshListenButtons(player?.dataset.url);
+}
+
+/** Un bouton qui ouvre le lecteur sur ce lien, puis le ferme : `{ url, name, hasLabel }`. */
+export function bindListenButton(button, { url, name, hasLabel }) {
+  prepareListenButton(button, { url, hasLabel });
+  showListening(button, getPlayer()?.dataset.url);
+  button.addEventListener("click", () => {
+    if (isListening(button)) closePlayer();
+    else openLink(url, name);
+  });
 }
 
 const toAttachmentKey = (url) => `u:${url}`;
@@ -50,6 +74,7 @@ export function closePlayer() {
   releasePanelSpace();
   player.querySelector("audio")?.pause();
   player.remove();
+  refreshListenButtons();
 }
 
 function openPlayer(url, name, link) {

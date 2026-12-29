@@ -8,6 +8,7 @@ import {
 import { saveData } from "../../../bridges/common.js";
 import { openFreeSheet } from "../../../bridges/band.js";
 import { categoryLabel, rhythmColor } from "../../../bridges/setlists.js";
+import { bindListenButton } from "../../../bridges/songs.js";
 import { moveToBin, SET } from "../bin.js";
 import { render } from "../templates.js";
 import { formatDuration } from "../../../shared/duration/duration.js";
@@ -94,6 +95,10 @@ function createCard(band, set, { page, hasBadges }) {
   parts.card.addEventListener("click", ({ target }) => {
     if (!target.closest("button")) page.open(set.id);
   });
+  const [recording] = set.au || [];
+  if (recording) {
+    bindListenButton(parts.listen, { url: recording.u, name: getSetName(band, set) });
+  } else parts.listen.remove();
   parts.sheet.classList.toggle("sgok", hasSheet(set));
   parts.sheet.addEventListener("click", () => openFreeSheet(set.id, { onClose: page.refresh }));
   parts.remove.addEventListener("click", () => {
