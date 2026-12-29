@@ -1,9 +1,7 @@
-/** Adresses qui ouvrent le téléphone, le mail ou l'itinéraire. Calcul pur, testé. */
+/** Adresses qui ouvrent le téléphone ou le mail. Calcul pur, testé. */
 const encode = encodeURIComponent;
 
 export const toPhoneLink = (phone) => `tel:${phone.replace(/[^\d+]/g, "")}`;
-export const toMapLink = (address) =>
-  `https://www.google.com/maps/dir/?api=1&destination=${encode(address)}`;
 export const toMailLink = (address, { subject, body } = {}) =>
   `mailto:${encode(address).replace(/%40/g, "@")}` +
   (subject ? `?subject=${encode(subject)}&body=${encode(body)}` : "");

@@ -3,6 +3,7 @@ import { openDialog, setTextOrRemove } from "../../shared/dom.js";
 import { getDestination, listConcertDetails } from "../../core/concerts.js";
 import { formatLongDay, translate } from "../../bridges/common.js";
 import { loadNamesOfPseudos } from "../../bridges/band-names.js";
+import { mountDirections } from "../../bridges/directions.js";
 import { addToPhoneCalendar } from "../../bridges/guest-concerts.js";
 import { openLink } from "../../bridges/songs.js";
 import { describeKind } from "./concerts.js";
@@ -11,8 +12,6 @@ import { mountNote } from "./note-field.js";
 import { createItem } from "./setlist-item.js";
 import { findConcert, hasChanged, markAsSeen } from "./store.js";
 import { render } from "./templates.js";
-
-const ROUTE = "https://www.google.com/maps/dir/?api=1&destination=";
 
 export function openConcert(id, onClose) {
   const concert = findConcert(id);
@@ -33,9 +32,8 @@ export function openConcert(id, onClose) {
   if (!hasChanged(concert)) refs.changed.remove();
   markAsSeen(concert);
 
-  const destination = getDestination(event);
-  if (destination) refs.route.href = ROUTE + encodeURIComponent(destination);
-  else refs.route.remove();
+  const address = getDestination(event);
+  mountDirections(refs.route, address && { address });
   refs.calendar.addEventListener("click", () => addToPhoneCalendar(band, event));
   if (!folder) refs.folder.remove();
   refs.folder.addEventListener("click", () => openLink(folder, band));

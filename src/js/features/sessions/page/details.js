@@ -1,11 +1,12 @@
 /** Carte principale d'une session : où, quand, lien, plan, inscription. */
+import { mountDirections } from "../../../bridges/directions.js";
 import { setTextOrRemove } from "../../../shared/dom.js";
 import { isConcert } from "../agenda/agenda-items.js";
 import { joinSession, leaveSession } from "../join.js";
 import { describeRegion } from "../places.js";
 import { describeSchedule, formatDay } from "../schedule.js";
 import { render } from "../templates.js";
-import { buildMapLinks } from "./map-links.js";
+import { buildMapFrame } from "./map-frame.js";
 
 export function createDetails({ session, members, nextDate, language, refresh }) {
   const { card, ...refs } = render("session-details").refs;
@@ -46,10 +47,8 @@ function fillMap(refs, session) {
     refs.map.remove();
     return;
   }
-  const links = buildMapLinks(session);
-  refs.mapFrame.src = links.frame;
-  refs.appleMaps.href = links.apple;
-  refs.googleMaps.href = links.google;
+  refs.mapFrame.src = buildMapFrame(session);
+  mountDirections(refs.route, { lat: session.lat, lon: session.lon });
 }
 
 function fillJoinButtons(refs, session, refresh) {

@@ -12,3 +12,6 @@ export function isAppleMobile() {
   const { platform = "", maxTouchPoints = 0 } = navigator;
   return /iPhone|iPad|iPod/.test(platform) || (/Mac/.test(platform) && maxTouchPoints > 1);
 }
+
+/** iPhone, iPad ou Mac : Plans y est toujours installé. */
+export const isAppleDevice = () => /iPhone|iPad|iPod|Mac/.test(navigator.platform);

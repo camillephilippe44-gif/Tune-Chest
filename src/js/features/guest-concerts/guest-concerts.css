@@ -28,19 +28,6 @@ body:has(#zply) .guest-page .sheet {
   margin: 6px 0;
   white-space: pre-wrap;
 }
-.guest-link {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--bd);
-  border-radius: 10px;
-  color: inherit;
-  text-decoration: none;
-}
 .guest-wide {
   width: 100%;
   min-height: 44px;

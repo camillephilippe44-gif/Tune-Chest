@@ -4,7 +4,7 @@ import { render } from "./templates.js";
 
 let closeCurrent = null;
 
-/** `actions` : `[{ label, detail, isDanger, action }]`. */
+/** `actions` : `[{ label, detail, isDanger, action }]` ; `link` au lieu de `action` : une adresse. */
 export function openActionSheet(title, actions) {
   closeCurrent?.();
   const { dialog, ...refs } = render("action-sheet").refs;
@@ -26,8 +26,9 @@ export function openActionSheet(title, actions) {
   closeCurrent = close;
 }
 
-function createAction({ label, detail, isDanger, action }, close) {
-  const { button, ...refs } = render("action").refs;
+function createAction({ label, detail, isDanger, action, link }, close) {
+  const { button, ...refs } = render(link ? "link-action" : "action").refs;
+  if (link) button.href = link;
   button.classList.toggle("is-dangerous", Boolean(isDanger));
   refs.label.textContent = label;
   setTextOrRemove(refs.detail, detail);

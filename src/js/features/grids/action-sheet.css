@@ -34,6 +34,16 @@
   margin: 0 0 8px;
   text-align: left;
 }
+.action-sheet a.action {
+  display: block;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--fg);
+  text-decoration: none;
+}
 .action-sheet .is-dangerous {
   border-color: var(--danger);
   color: var(--danger);

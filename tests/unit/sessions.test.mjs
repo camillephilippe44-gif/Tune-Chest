@@ -16,7 +16,7 @@ import {
   readFrenchAddresses,
   readWorldAddresses,
 } from "../../src/js/features/sessions/page/geocoding.js";
-import { buildMapLinks } from "../../src/js/features/sessions/page/map-links.js";
+import { buildMapFrame } from "../../src/js/features/sessions/page/map-frame.js";
 import { buildSession, findProblem } from "../../src/js/features/sessions/page/session-form.js";
 import {
   abbreviateRegion,
@@ -163,9 +163,8 @@ test("adresses d'ailleurs : pays et région", () => {
 });
 
 test("plans : la position est centrée", () => {
-  const { frame, apple } = buildMapLinks({ lat: 47.7, lon: -3.35, lieu: "L'Ours & Co" });
+  const frame = buildMapFrame({ lat: 47.7, lon: -3.35 });
   assert.match(frame, /bbox=-3\.35960,47\.69400,-3\.34040,47\.70600&layer=mapnik/);
-  assert.equal(apple, "https://maps.apple.com/?q=L'Ours%20%26%20Co&ll=47.7,-3.35");
 });
 
 const FORM = {

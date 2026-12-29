@@ -1,7 +1,8 @@
 /** Contact d'une date, sur sa carte : appeler, écrire, itinéraire. */
 import { getDestination } from "../../../core/concerts.js";
+import { mountDirections } from "../../../bridges/directions.js";
 import { findEventContact } from "./send-sheet.js";
-import { toMailLink, toMapLink, toPhoneLink } from "./links.js";
+import { toMailLink, toPhoneLink } from "./links.js";
 
 export function showEventContact(refs, band, event) {
   const contact = findEventContact(band, event);
@@ -11,7 +12,7 @@ export function showEventContact(refs, band, event) {
   else refs.contactNameLine.remove();
   setLink(refs.call, contact?.tel && toPhoneLink(contact.tel));
   setLink(refs.write, contact?.ml && toMailLink(contact.ml));
-  setLink(refs.route, address && toMapLink(address));
+  mountDirections(refs.route, address && { address });
 }
 
 function setLink(link, address) {
