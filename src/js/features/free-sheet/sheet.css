@@ -59,6 +59,20 @@
   flex-direction: column;
   align-items: stretch;
 }
+/* Un seul repère : sur toute la hauteur, ou haut d'une ligne et posé où l'on veut. */
+.free-item .free-handle:has(.free-block-label) {
+  position: relative;
+}
+.free-block-label {
+  position: absolute;
+  top: var(--top);
+  right: 4px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--height);
+}
 .free-row-label {
   display: flex;
   flex: 1 1 0;

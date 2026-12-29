@@ -2,6 +2,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  canMoveLabel,
+  getLabelPosition,
+  hasLabelPerRow,
+  isLabelCentered,
+  moveLabel,
+  setLabelPerRow,
+} from "../../src/js/features/free-sheet/left-labels.js";
+import {
   canExtendMark,
   listMarks,
   setMark,
@@ -216,4 +224,37 @@ test("un bloc de mesures prend le découpage choisi", () => {
     ["", ""],
   ]);
   assert.deepEqual(createElement(BARS, 2).m, [[], []]);
+});
+
+test("le repère est centré sur la suite, et le reste quand elle grandit", () => {
+  const element = { ...createElement(BARS, 8), lb: "A" };
+  assert.deepEqual([getLabelPosition(element), isLabelCentered(element)], [1, true]);
+  changeBarCount(element, 1);
+  assert.deepEqual([getLabelPosition(element), isLabelCentered(element)], [2, true]);
+});
+
+test("le repère monte et descend par demi-lignes, sans sortir de la suite", () => {
+  const element = { ...createElement(BARS, 12), lb: "A" };
+  moveLabel(element, -1);
+  assert.equal(element.lp, 1);
+  moveLabel(element, -1);
+  assert.deepEqual([element.lp, canMoveLabel(element, -1)], [0, false]);
+  moveLabel(element, 1);
+  moveLabel(element, 1);
+  assert.equal("lp" in element, false);
+  moveLabel(element, 1);
+  moveLabel(element, 1);
+  assert.deepEqual([element.lp, canMoveLabel(element, 1)], [4, false]);
+  for (let count = 0; count < 8; count++) changeBarCount(element, -1);
+  assert.equal(getLabelPosition(element), 0);
+});
+
+test("un repère par ligne : les anciens restent, et se retrouvent après un repère unique", () => {
+  const element = { ...createElement(BARS, 8), l2: { 1: "B" } };
+  assert.equal(hasLabelPerRow(element), true);
+  setLabelPerRow(element, false);
+  assert.deepEqual([hasLabelPerRow(element), element.lb, element.lp], [false, "B", "c"]);
+  assert.equal(isLabelCentered(element), true);
+  setLabelPerRow(element, true);
+  assert.equal(getLabel(element, 1), "B");
 });

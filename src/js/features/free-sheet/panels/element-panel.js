@@ -14,6 +14,7 @@ import {
   TITLE,
 } from "../elements.js";
 import { canExtendMark, findMark, REPEATS, setMark, setMarkExtended } from "../right-marks.js";
+import { canMoveLabel, hasLabelPerRow, moveLabel, setLabelPerRow } from "../left-labels.js";
 import { createButton } from "../button.js";
 import { render } from "../templates.js";
 import { createAddButtons } from "./add-buttons.js";
@@ -50,19 +51,25 @@ export function createElementPanel(editor, actions) {
   }
 }
 
-/** Ligne choisie d'une suite de mesures : chacune a son repère. */
+/** Ligne choisie d'une suite de mesures, pour son texte de droite et, ligne par ligne, son repère. */
 const getSelectedRow = ({ state }, element) =>
   Math.min(state.selection.row || 0, countRows(element) - 1);
 
 function createBarsSettings(editor, element, { showLabel }) {
   const { content, refs } = render("bars-settings");
-  const row = getSelectedRow(editor, element);
+  const selectedRow = getSelectedRow(editor, element);
+  const isPerRow = hasLabelPerRow(element);
+  const row = isPerRow ? selectedRow : 0;
   const label = getLabel(element, row);
-  if (countRows(element) > 1) refs.rowNumber.textContent = `ligne ${row + 1}`;
+  const rowName = countRows(element) > 1 ? `ligne ${selectedRow + 1}` : "";
+  if (isPerRow) refs.rowNumber.textContent = rowName;
+  refs.markRow.textContent = rowName;
+  mountLabelPosition(refs, editor, element);
   refs.label.value = label;
   refs.label.addEventListener("input", () => {
     setLabel(element, row, refs.label.value);
     showLabel(element, row);
+    refreshLabelButtons(refs, element);
   });
   refs.label.addEventListener("change", editor.record);
   refs.label.addEventListener("keydown", (event) => {
@@ -94,8 +101,33 @@ function createBarsSettings(editor, element, { showLabel }) {
     });
   connect(refs.fewerBars, changeBarCount, -1);
   connect(refs.moreBars, changeBarCount, 1);
-  mountMark(refs, editor, element, row);
+  mountMark(refs, editor, element, selectedRow);
   return content;
+}
+
+/** Hauteur du repère : au milieu de la suite, puis demi-ligne par demi-ligne ; ou un par ligne. */
+function mountLabelPosition(refs, editor, element) {
+  const isPerRow = hasLabelPerRow(element);
+  const hasRows = countRows(element) > 1;
+  refs.labelUp.hidden = isPerRow || !hasRows;
+  refs.labelDown.hidden = refs.labelUp.hidden;
+  refs.labelPerRow.hidden = !hasRows;
+  refs.labelPerRow.classList.toggle("p", isPerRow);
+  refs.labelPerRow.ariaPressed = String(isPerRow);
+  refreshLabelButtons(refs, element);
+  const connect = (button, change) =>
+    button.addEventListener("click", () => {
+      change();
+      editor.update();
+    });
+  connect(refs.labelUp, () => moveLabel(element, -1));
+  connect(refs.labelDown, () => moveLabel(element, 1));
+  connect(refs.labelPerRow, () => setLabelPerRow(element, !isPerRow));
+}
+
+function refreshLabelButtons({ labelUp, labelDown }, element) {
+  labelUp.disabled = !canMoveLabel(element, -1);
+  labelDown.disabled = !canMoveLabel(element, 1);
 }
 
 /** À droite de la ligne : « ×2 », « ×3 »… ou un petit texte, et l'accolade sur la ligne suivante. */

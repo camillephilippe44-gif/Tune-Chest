@@ -5,6 +5,7 @@ import { createChordName } from "../../bridges/songs.js";
 import { transposeChord } from "../../shared/music/chord-names.js";
 import { listParts } from "../../shared/music/bar-places.js";
 import { countRows, getLabel, getOffset } from "./elements.js";
+import { getLabelPosition, hasLabelPerRow, isLabelCentered } from "./left-labels.js";
 import { findMark, listMarks, REPEAT_TWICE } from "./right-marks.js";
 import { render } from "./templates.js";
 
@@ -40,7 +41,7 @@ export function createBars(element, options) {
 
 function createLabels(element, isEditing, selection) {
   const rowCount = countRows(element);
-  if (rowCount === 1) return element.lb ? [createLabel(element, 0)] : [];
+  if (!hasLabelPerRow(element)) return element.lb ? [createBlockLabel(element)] : [];
   const selectedRow =
     selection && selection.barIndex == null ? Math.min(selection.row || 0, rowCount - 1) : null;
   return Array.from({ length: rowCount }, (_, row) => {
@@ -49,6 +50,19 @@ function createLabels(element, isEditing, selection) {
     label.classList.toggle("on", row === selectedRow);
     return label;
   });
+}
+
+/** Repère de toute la suite : au milieu de sa hauteur, sinon face à une ligne ou entre deux. */
+function createBlockLabel(element) {
+  const label = createLabel(element, 0);
+  const isCentered = isLabelCentered(element);
+  const rowHeight = 100 / countRows(element);
+  label.classList.add("free-block-label");
+  setCssVariables(label, {
+    "--top": isCentered ? 0 : `${(getLabelPosition(element) * rowHeight) / 2}%`,
+    "--height": isCentered ? "100%" : `${rowHeight}%`,
+  });
+  return label;
 }
 
 const createLabel = (element, row) => createSideText(getLabel(element, row));

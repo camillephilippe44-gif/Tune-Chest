@@ -35,10 +35,17 @@
       translate="no"
       data-ref="label"
     />
+    <button aria-label="Monter le repère" title="Monter le repère" data-ref="labelUp">▲</button>
+    <button aria-label="Descendre le repère" title="Descendre le repère" data-ref="labelDown">
+      ▼
+    </button>
   </div>
   <div class="free-scroll" data-ref="usualLabels"></div>
   <div class="free-mark-settings">
-    <span class="mut">À droite</span>
+    <span class="mut">
+      À droite
+      <small data-ref="markRow"></small>
+    </span>
     <i data-ref="repeats"></i>
     <input
       placeholder="ou un texte"
@@ -61,6 +68,7 @@
     <button aria-label="Une mesure de moins" data-ref="fewerBars">−</button>
     <b data-ref="barCount"></b>
     <button aria-label="Une mesure de plus" data-ref="moreBars">＋</button>
+    <button class="free-label-mode" data-ref="labelPerRow">Repère par ligne</button>
   </div>
 </template>
 

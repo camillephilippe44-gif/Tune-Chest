@@ -124,6 +124,21 @@
   font-size: 16px;
   text-align: center;
 }
+.free-label-field button {
+  flex: none;
+  min-width: 38px;
+  min-height: 40px;
+  padding: 0;
+}
+.free-counts .free-label-mode {
+  width: auto;
+  margin-left: auto;
+  padding: 0 12px;
+  font-size: var(--fs-m, 13.5px);
+}
+.free-mark-settings small {
+  display: block;
+}
 .free-mark-settings {
   display: flex;
   align-items: center;

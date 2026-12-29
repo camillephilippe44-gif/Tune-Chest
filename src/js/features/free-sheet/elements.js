@@ -3,6 +3,7 @@
  * Repères à droite des mesures : right-marks.js.
  *
  * Suite de mesures `{ id, k: "s", m: mesures, lb: repère, l2: repères des autres lignes,
+ * lp: hauteur du repère (left-labels.js),
  * of: cases vides au début, ts: chiffrage }` ; titre `h` et texte `n` avec `tx` ;
  * écriture au stylet `i` ; diagrammes `d` avec `d: [{ id, n: accord, f: position, t: instrument }]`.
  * Tous peuvent porter des traits au stylet : `ink`. Aucun accès à l'écran.
