@@ -10,6 +10,7 @@ import { describeEventTarget, findTarget } from "../substitutes/substitutes.js";
 import { mountChoice } from "../choice.js";
 import { mountCalendarLinks } from "./calendar-links.js";
 import { addToPhoneCalendar } from "./phone-calendar.js";
+import { mountUsualHours } from "./usual-hours.js";
 import { mountVenueFields } from "./venue-fields.js";
 import { CONCERT, DEFAULT_HOURS, EVENT_TYPES, getCurrentDay, REHEARSAL } from "./events.js";
 
@@ -43,6 +44,7 @@ export function openEventEditor(band, event, type, refresh, suggestion = {}) {
   for (const [name, field] of Object.entries(TEXT_FIELDS)) refs[field].value = edited[name] || "";
   refs.hasSession.checked = Boolean(edited.ses);
   mountVenueFields(refs, band);
+  mountUsualHours(refs);
 
   const contacts = listActive(band.ctc);
   addOptions(

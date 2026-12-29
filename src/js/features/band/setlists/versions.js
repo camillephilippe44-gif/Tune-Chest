@@ -167,6 +167,14 @@ export function linkToEvent(setlist, event) {
   }
   Object.assign(setlist, { ev: event.id, date: event.d, lieu: event.lieu || "" });
 }
+/** Une setlist déjà prévue à un autre concert lui reste : ce concert en reçoit une copie. */
+export function pickForEvent(band, setlist, event, author) {
+  const isTaken = setlist.ev && band.ev.some(({ id }) => id === setlist.ev);
+  const picked = isTaken ? createSetlist(setlist, author) : setlist;
+  if (isTaken) band.sls.push(picked);
+  linkToEvent(picked, event);
+  return picked;
+}
 export function updateLinkedSetlists({ sls = [] }, event) {
   for (const setlist of sls) if (setlist.ev === event.id) linkToEvent(setlist, event);
 }

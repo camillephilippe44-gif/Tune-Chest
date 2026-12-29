@@ -128,6 +128,8 @@
 }
 input.agenda-field {
   appearance: none;
+  /* iPhone : une date ou une heure vide s'aplatit */
+  min-height: 41px;
 }
 .agenda-type {
   margin: 8px 0;
@@ -198,4 +200,11 @@ input.agenda-field {
   width: 100%;
   min-height: 44px;
   margin-top: 8px;
+}
+
+/* Setlist du concert, et de quoi la changer */
+.agenda-setlist {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 6px;
 }

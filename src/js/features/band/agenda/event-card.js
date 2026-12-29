@@ -1,7 +1,7 @@
 /** Carte d'une répétition ou d'un concert : date, lieu, qui vient, notes de répétition. */
 import { getFirstName } from "../first-names.js";
 import { setTextOrRemove } from "../../../shared/dom.js";
-import { formatLongDay, openBandSetlist, saveData, translate } from "../../../bridges/common.js";
+import { formatLongDay, saveData, translate } from "../../../bridges/common.js";
 import { listConcertDetails } from "../../../core/concerts.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
 import { openEventAccounts } from "../accounts/event-accounts.js";
@@ -13,12 +13,12 @@ import { describeProgress, listEventChecklists } from "../checklists/checklists.
 import { createBandSource } from "../checklists/sources.js";
 import { showEventContact } from "../contacts/event-contact.js";
 import { openSendSheet } from "../contacts/send-sheet.js";
-import { getBands } from "../store.js";
 import { showCalls } from "../substitutes/call-line.js";
 import { describeEventTarget, findTarget } from "../substitutes/substitutes.js";
 import { render } from "../templates.js";
 import { openEventEditor } from "./event-editor.js";
 import { answerEvent, CONCERT, describeEventType, getCurrentDay, listAnswers } from "./events.js";
+import { createSetlistButtons } from "./event-setlist.js";
 import { addToPhoneCalendar } from "./phone-calendar.js";
 import { describeNotes, TO_REVIEW, WORKED } from "./notes.js";
 import { openNotesDialog } from "./notes-dialog.js";
@@ -69,19 +69,14 @@ function showAmount(button, { count, rest, expenses }) {
   } else if (expenses) button.textContent = `💶 Frais : ${formatAmount(expenses)}`;
 }
 
-/** Un bouton par setlist prévue pour ce concert, et par liste à cocher. */
+/** Setlist prévue pour ce concert, et ses listes à cocher. */
 function showSetlists(refs, band, event, refresh) {
   const checklists = listEventChecklists(band, event.id);
-  const setlists = band.sls.filter(({ ev: eventId }) => eventId === event.id);
+  const setlists = createSetlistButtons(band, event, refresh);
   if (!setlists.length && !checklists.length) refs.setlists.remove();
-  for (const { id, name } of setlists) {
-    const { content, refs: row } = render("event-setlist");
-    row.open.textContent = `📋 ${name}`;
-    row.open.addEventListener("click", () => openBandSetlist(getBands().indexOf(band), id));
-    refs.setlists.append(content);
-  }
+  refs.setlists.append(...setlists);
   for (const list of checklists) {
-    const { content, refs: row } = render("event-setlist");
+    const { content, refs: row } = render("event-checklist");
     row.open.textContent = `☑️ ${list.n} ${describeProgress(list)}`;
     row.open.addEventListener("click", () =>
       openChecklist({ band, source: createBandSource(band), id: list.id, refresh }),

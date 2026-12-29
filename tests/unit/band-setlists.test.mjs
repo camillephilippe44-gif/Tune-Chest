@@ -10,6 +10,7 @@ import {
   DISMISSED,
   linkToEvent,
   listOpenProposals,
+  pickForEvent,
   recordEdit,
   restoreVersion,
   sendProposal,
@@ -165,4 +166,21 @@ test("les morceaux d'une version ou d'une proposition voyagent avec le groupe", 
   const catalog = { findTune: (id) => ({ id, title: `T${id}` }), findSet() {}, findSong() {} };
   fillBandPool(band, [], catalog);
   assert.deepEqual(Object.keys(band.pool.t), ["1", "2"]);
+});
+
+test("setlist choisie depuis un concert : reliée si elle est libre, copiée si elle est déjà prise", () => {
+  const [first, second] = [
+    { id: "e1", d: "2027-01-08", lieu: "Pub" },
+    { id: "e2", d: "2027-02-08", lieu: "Salle" },
+  ];
+  const setlist = createSetlist({ name: "Bal", items: [{ k: "z", z: "z1" }] }, "Tom");
+  const band = { ev: [first, second], sls: [setlist] };
+  assert.equal(pickForEvent(band, setlist, first, "Tom"), setlist);
+  assert.deepEqual([setlist.ev, setlist.date, setlist.lieu], ["e1", "2027-01-08", "Pub"]);
+  const copy = pickForEvent(band, setlist, second, "Tom");
+  assert.notEqual(copy.id, setlist.id);
+  assert.deepEqual([setlist.ev, copy.ev, copy.items.length], ["e1", "e2", 1]);
+  assert.equal(band.sls.length, 2);
+  setlist.ev = "supprimée";
+  assert.equal(pickForEvent(band, setlist, second, "Tom"), setlist);
 });
