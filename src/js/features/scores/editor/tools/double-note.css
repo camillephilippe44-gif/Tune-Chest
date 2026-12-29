@@ -61,3 +61,35 @@
 .extra-choice.is-single {
   grid-template-columns: 1fr;
 }
+
+/* Monter ou descendre toute la partition */
+.extra-choice.has-shift {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 48px;
+}
+.shift-tools {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 5px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+.shift-tools[hidden] {
+  display: none;
+}
+.shift-tools small {
+  grid-column: 1 / -1;
+  color: var(--mut);
+  font-size: var(--fs-s, 12.5px);
+  text-align: center;
+}
+.shift-tools button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 2px;
+  border-radius: 10px;
+  font-size: var(--fs-m, 13.5px);
+  font-weight: 600;
+  touch-action: manipulation;
+}

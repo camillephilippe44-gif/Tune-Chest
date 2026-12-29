@@ -1,7 +1,7 @@
 <!-- Panneau « Notes » : altérations et ornements, sur une ligne qui glisse. -->
 <template id="panel-notes">
   <div data-panel="notes">
-    <div class="extra-choice">
+    <div class="extra-choice has-shift">
       <button data-action="toggleDouble" data-need="note" title="Deux notes jouées ensemble">
         <svg class="line-icon" width="18" height="26" viewBox="0 0 18 26" aria-hidden="true">
           <ellipse
@@ -42,6 +42,24 @@
         </svg>
         <span>Parenthèses</span>
       </button>
+      <button
+        data-action="toggleShift"
+        data-ref="shift"
+        aria-expanded="false"
+        aria-label="Monter ou descendre les notes"
+        title="Monter ou descendre les notes"
+      >
+        <svg class="line-icon" width="20" height="26" viewBox="0 0 20 26" aria-hidden="true">
+          <path d="M10 3l6 8H4zM10 23l6-8H4z" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
+    <div class="shift-tools" data-ref="shiftTools" hidden>
+      <small data-ref="shiftTarget"></small>
+      <button data-action="shiftNotes" data-value="7">▲ Octave</button>
+      <button data-action="shiftNotes" data-value="-7">▼ Octave</button>
+      <button data-action="shiftNotes" data-value="1">▲ 1 note</button>
+      <button data-action="shiftNotes" data-value="-1">▼ 1 note</button>
     </div>
     <div class="tools-line">
       <button

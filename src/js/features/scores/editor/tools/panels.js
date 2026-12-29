@@ -54,6 +54,14 @@ export function createPanels(refs, settings) {
       setReduced(isReduced);
       writeSettingText(REDUCED_KEY, isReduced ? "1" : "");
     },
+    /** Boutons ▲ ▼ de toute la partition : peu utilisés, donc rangés derrière un seul. */
+    toggleShift() {
+      const isOpen = refs.shiftTools.hidden;
+      refs.shiftTools.hidden = !isOpen;
+      refs.shift.classList.toggle("on", isOpen);
+      refs.shift.setAttribute("aria-expanded", String(isOpen));
+      if (isOpen) refs.shiftTools.scrollIntoView({ block: "nearest" });
+    },
     /** `mode` : `add` ou `replace`. */
     setInputMode(mode) {
       settings.inputMode = mode;

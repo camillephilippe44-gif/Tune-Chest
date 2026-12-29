@@ -1,5 +1,6 @@
 /** Boutons de l'éditeur : lesquels sont actifs, et ce qu'ils montrent. */
 import { getUnit, simplify, toFraction } from "../../../../shared/abc/lengths.js";
+import { listNotesToShift } from "../operations/shift.js";
 import { describeUnrolling } from "../operations/unroll-repeats.js";
 import { isSounding } from "../abc/notes.js";
 import {
@@ -49,10 +50,19 @@ export function refreshToolbar(session, refs, settings) {
     ? "Afficher la page entière"
     : "Afficher sur une seule ligne qui défile";
   refs.editor.classList.toggle("is-line", session.isLine);
+  showShiftTarget(score, refs);
   refs.unrollTarget.textContent = describeUnrolling(score);
   showLength(score, refs, note, settings.length);
   showField(refs.key, score.abc);
   showField(refs.meter, score.abc);
+}
+
+/** Ce que les boutons ▲ ▼ vont déplacer. */
+function showShiftTarget(score, { shiftTarget }) {
+  const count = listNotesToShift(score).length;
+  shiftTarget.textContent = score.selection?.isRange
+    ? `${count} notes choisies`
+    : "Toute la partition, ou les notes choisies avec « Plusieurs »";
 }
 
 /** Bouton « Parenthèses », dans deux panneaux : allumé si toutes les notes choisies en ont. */

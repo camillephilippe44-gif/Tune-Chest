@@ -14,8 +14,11 @@ export function keepPitches(score, midi, { isReplacing }) {
   const index = getSelectedIndex(score);
   const place = index < 0 ? expected.length : index + Number(!isReplacing);
   expected.splice(place, Number(isReplacing), [midi]);
-  return (changed) => correctFirst(changed, expected);
+  return restorePitches(expected);
 }
+
+/** Opération à enchaîner ; `expected` : hauteurs (MIDI) de chaque note, ou `null` pour l'ignorer. */
+export const restorePitches = (expected) => (changed) => correctFirst(changed, expected);
 
 /** Corrige la première note fausse, puis recommence : elle peut en changer d'autres après elle. */
 function correctFirst(score, expected) {

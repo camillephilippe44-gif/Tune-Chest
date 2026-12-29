@@ -20,6 +20,7 @@ import { toggleMark, toggleRoll, toggleTie } from "./operations/marks.js";
 import { selectAll, selectBar, selectNextBar, selectNextNote } from "./operations/navigation.js";
 import { toggleOptional } from "./operations/optional.js";
 import { moveNote, setAccidental } from "./operations/pitch.js";
+import { shiftNotes } from "./operations/shift.js";
 import { toggleSlur } from "./operations/slur.js";
 import { toggleTriplet } from "./operations/triplets.js";
 import { showShortcuts } from "./shortcuts/help.js";
@@ -48,6 +49,7 @@ const OPERATIONS = {
   toggleDouble,
   selectHead,
   moveNote: (score, steps) => moveNote(score, Number(steps)),
+  shiftNotes: (score, steps) => shiftNotes(score, Number(steps)),
   addNote: (score) => addAfterSelection(score),
   addRest: (score) => addAfterSelection(score, { isRestAdded: true }),
   deleteSelection,
@@ -171,6 +173,7 @@ export function createActions(session, refs, tools) {
     },
     showPanel: tools.showPanel,
     toggleTools: tools.toggleTools,
+    toggleShift: tools.toggleShift,
     setInputMode: tools.setInputMode,
     showShortcuts,
     async editText() {

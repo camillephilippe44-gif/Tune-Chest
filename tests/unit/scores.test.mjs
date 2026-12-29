@@ -15,6 +15,7 @@ const { createHistory } = await load("editor/history");
 const { setBarsPerLine } = await import("../../src/js/shared/abc/bars-per-line.js");
 const { regroup, toggleBeam } = await load("editor/operations/grouping");
 const { moveNote, replacePitch, setAccidental } = await load("editor/operations/pitch");
+const { shiftNotes } = await load("editor/operations/shift");
 const { setLength, toggleDot, toggleRest, toggleSplit } = await load("editor/operations/lengths");
 const { toggleMark, toggleRoll, toggleTie } = await load("editor/operations/marks");
 const { toggleGrace } = await load("editor/operations/grace");
@@ -736,4 +737,21 @@ test("tablature : corde de chaque note d'une double note", async () => {
   assert.deepEqual(read("[AD]2", [62, 69]), [1, 2]);
   assert.deepEqual(read("A2", [69]), [1]);
   assert.deepEqual(read("z2", []), []);
+});
+
+test("décaler toute la partition : octave, note, accords, agréments et textes", () => {
+  const music = '"Am"A,2 {c}^f z [GB]2 | ~g!trill!c\'';
+  const shift = (steps) => getMusic(shiftNotes(createScore(music), steps));
+  assert.equal(shift(7), "\"Am\"A2 {c'}^f' z [gb]2 | ~g'!trill!c''");
+  assert.equal(shift(-1), '"Am"G,2 {B}e z [FA]2 | ~f!trill!b');
+  const back = shiftNotes({ ...createScore(music), ...shiftNotes(createScore(music), 7) }, -7);
+  assert.ok(back);
+});
+
+test("décaler : seulement les notes choisies, et rien sans note", () => {
+  const score = select(createScore("ABcd"), 1, 2);
+  const result = shiftNotes(score, 7);
+  assert.equal(getMusic(result), "Abc'd");
+  assert.deepEqual(result.selectNotes, [1, 2]);
+  assert.equal(shiftNotes(createScore("z4"), 7).isWarning, true);
 });
