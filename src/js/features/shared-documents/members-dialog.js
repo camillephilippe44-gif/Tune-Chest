@@ -1,5 +1,6 @@
 /** Fenêtre des membres d'un partage : inviter, retirer, arrêter le partage ou le quitter. */
 import { getMusicianFirstName, loadNamesOf } from "../../bridges/band-names.js";
+import { detach } from "../../bridges/sharing.js";
 import { openDialog, setTextOrRemove } from "../../shared/dom.js";
 import {
   confirmAction,
@@ -60,8 +61,7 @@ async function drawMembers(container, shared, close) {
     (canInvite(myRole) ? " Tu peux inviter et retirer des musiciens." : "");
   refs.members.append(...members.map((member) => createMember(member, { shared, myRole, redraw })));
   const stopSharing = () => {
-    delete shared.sh;
-    delete shared.shb;
+    detach(shared);
     saveData();
     close();
   };

@@ -4,7 +4,7 @@ import { openBandChecklists, openBandNotepad } from "../../bridges/band.js";
 import { forgetDiscSearch } from "../../bridges/sets.js";
 import { listScreens, prepareMusicians, quitSetSelection } from "../../bridges/screens.js";
 import { stopPlayback } from "../../bridges/common.js";
-import { canUseSpace } from "./access.js";
+import { canCreateBand, canUseSpace } from "./access.js";
 import { rememberPlace, rememberTab } from "./back.js";
 import { closeBarChoice } from "./bar-choice.js";
 import { mountBottomBar } from "./bottom-bar.js";
@@ -87,7 +87,7 @@ mountHeader({
 
 provide({
   // Pour tous les écrans (js/bridges/common.js).
-  navigation: { canUseSpace, findTabName, listScreens, rememberPlace },
+  navigation: { canCreateBand, canUseSpace, findTabName, listScreens, rememberPlace },
   drawNavigation,
   goToTab: goTo,
   showCurrentScreen,

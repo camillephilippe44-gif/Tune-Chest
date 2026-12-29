@@ -2,7 +2,14 @@
 import { getFirstName } from "./first-names.js";
 import { openDialog, setTextOrRemove } from "../../shared/dom.js";
 import { formatTimeAgo } from "../../shared/dates.js";
-import { askText, confirmAction, describeError, notify, saveData } from "../../bridges/common.js";
+import {
+  askText,
+  canCreateBand,
+  confirmAction,
+  describeError,
+  notify,
+  saveData,
+} from "../../bridges/common.js";
 import { openMembers, startSharing } from "../../bridges/sharing.js";
 import { getMembers, loadMembers } from "./members.js";
 import { choosePhoto, createBandPhoto } from "./photo.js";
@@ -18,6 +25,7 @@ export function openBandOptions(band, refresh) {
   refs.name.textContent = band.name;
   refs.changePhoto.textContent = `🖼 ${band.img ? "Changer la photo" : "Ajouter une photo"}`;
   if (!band.img) refs.removePhoto.remove();
+  refs.create.hidden = !canCreateBand();
   for (const part of isShared ? [refs.notShared, refs.deletion] : [refs.shared, refs.management]) {
     part.remove();
   }

@@ -5,10 +5,12 @@ import {
   getCeilidhPrograms,
   getMyId,
   getSetlists,
+  goToTab,
   normalizeTitle,
   notify,
   saveData,
 } from "../../bridges/common.js";
+import { updateBandView } from "../../bridges/band.js";
 import { closeCourseSheet, listCourseSheets, openImport } from "../../bridges/musicians.js";
 import { indexOwnTunes } from "../../bridges/sessions.js";
 import { copyData } from "../../shared/lists.js";
@@ -45,6 +47,13 @@ export async function joinSharing(invitation, onDone) {
   if (choice === KEEP_ALL && missing.length) importTunes(missing);
   else notify(describeJoined(kind, shared));
   onDone();
+  if (kind === BAND) showBand(shared);
+}
+
+/** On entre directement dans le groupe rejoint. */
+function showBand(band) {
+  updateBandView({ c: getBands().indexOf(band), s: null, l: null, lp: null });
+  goToTab("bda");
 }
 
 /** Un groupe ou un cours se reconnaît à son contenu : le serveur a pu le ranger ailleurs. */
@@ -91,7 +100,9 @@ function describeJoined(kind, { name, prof: teacher }) {
   if (kind === COURSE) {
     return `Tu as rejoint les cours de ${teacher || "ton professeur"} : espace 🎓 Enseignement.`;
   }
-  if (kind === BAND) return `Tu as rejoint le groupe « ${name} » : menu → 👥 Groupe.`;
+  if (kind === BAND) {
+    return `Tu as rejoint le groupe « ${name} ». Pour changer d’espace, touche « Groupe » en haut.`;
+  }
   if (kind === CEILIDH) return `Programme « ${name} » ajouté.`;
   return `Setlist « ${name} » ajoutée.`;
 }

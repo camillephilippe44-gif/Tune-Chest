@@ -8,7 +8,7 @@ import {
   toast,
 } from "../../bridges/common.js";
 import { getKnownPseudo } from "../../bridges/account.js";
-import { listShared, saveSharedOnly } from "../../bridges/sharing.js";
+import { detach, hasJoined, listShared, saveSharedOnly } from "../../bridges/sharing.js";
 import { updateSubstituteCopies } from "../../bridges/band.js";
 import { isBandTab, isCourseTab } from "../../bridges/songs.js";
 import { isSameData, mergeChanges } from "../../shared/merge.js";
@@ -88,6 +88,8 @@ async function syncOne(shared) {
       keepAsPersonalCopy(shared);
       return false;
     }
+    // Le créateur a supprimé son compte : le groupe me revient, je n'en perds pas l'accès.
+    if (hasJoined(shared)) shared.jn = 1;
     Object.assign(shared.sh, {
       by: remote.updated_by || "",
       at: remote.updated_at,
@@ -127,8 +129,7 @@ function rememberBase(shared, revision, data) {
 }
 
 function keepAsPersonalCopy(shared) {
-  delete shared.sh;
-  delete shared.shb;
+  detach(shared);
   saveData();
   toast(
     `👥 ${getWords(shared).title} plus ${agree(shared, "partagé")}`,

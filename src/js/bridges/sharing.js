@@ -49,3 +49,14 @@ export function listShared() {
 export const decodeShareCode = (code) => app.share.decode(code);
 export const openShareWindow = (shared) => app.share.openShareWindow(shared);
 export const shareTune = (tune) => openShareWindow({ tunes: [tune], label: tune.title });
+
+/** Rejoint sur invitation, et non créé ici ; reste vrai pour la copie gardée après un départ. */
+export const hasJoined = ({ sh: sharing, jn: isJoined }) =>
+  Boolean(isJoined || (sharing && !sharing.own));
+
+/** Le partage s'arrête : ce qui reste devient une copie personnelle. */
+export function detach(shared) {
+  if (hasJoined(shared)) shared.jn = 1;
+  delete shared.sh;
+  delete shared.shb;
+}

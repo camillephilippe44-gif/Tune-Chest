@@ -67,6 +67,7 @@ export function readContent(shared) {
   const content = { ...shared };
   delete content.sh;
   delete content.shb;
+  delete content.jn;
   return content;
 }
 
@@ -74,11 +75,12 @@ export function readContent(shared) {
 export function writeContent(shared, content) {
   const isSetlist = getKind(shared) === SETLIST && (shared.items || !content.sets);
   if (!isSetlist) {
-    const { sh: sharing, shb: base } = shared;
+    const { sh: sharing, shb: base, jn: isJoined } = shared;
     for (const key of Object.keys(shared)) delete shared[key];
     Object.assign(shared, copyData(content));
     if (sharing) shared.sh = sharing;
     if (base) shared.shb = base;
+    if (isJoined) shared.jn = 1;
     return;
   }
   const { name, date, lieu, info, items, pool } = content;

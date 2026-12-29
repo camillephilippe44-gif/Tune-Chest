@@ -1,6 +1,7 @@
 /**
  * Ce qui peut être partagé et modifié à plusieurs : setlist, programme de céilí, groupe, cours.
  * `L.sh` : partage `{ id, own, by, at }` ; `L.shb` : dernière version commune `{ rev, data }`.
+ * `L.jn` : rejoint sur invitation, gardé pour soi seul (js/bridges/sharing.js, `hasJoined`).
  */
 
 export const SETLIST = "setlist";

@@ -4978,7 +4978,7 @@ export const EN2={
 ["^🧹 Remise à zéro · (\\S+) lignes$","🧹 Reset · $1 lines"],
 ["^Supprimer le groupe « (.+) » et tout son contenu \\?$","Delete the band “$1” and everything in it?"],
 ["^Retirer « (.+) » des chansons du groupe \\?$","Remove “$1” from the band's songs?"],
-["^Tu as rejoint le groupe « (.+) » : menu → 👥 Groupe\\.$","You joined the band “$1”: menu → 👥 Band."],
+["^Tu as rejoint le groupe « (.+) »\\. Pour changer d’espace, touche « Groupe » en haut\\.$","You joined the band “$1”. To change space, tap “Band” at the top."],
 ["^« (.+) » copiée dans 🎵 Chansons\\.$","“$1” copied to 🎵 Songs."],
 ["^Voir les dates passées \\((.+)\\)$","Show past dates ($1)"],
 ["^(.+) invitation\\(s\\) envoyée\\(s\\)$","$1 invitation(s) sent"],

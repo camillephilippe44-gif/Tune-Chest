@@ -14,6 +14,8 @@ import {
   splitQuery,
 } from "../../src/js/features/shared-documents/musician-search.js";
 import { canInvite, canRemove, findRole } from "../../src/js/features/shared-documents/roles.js";
+import { readContent, writeContent } from "../../src/js/features/shared-documents/content.js";
+import { detach, hasJoined } from "../../src/js/bridges/sharing.js";
 import { fillPool, findInPools } from "../../src/js/features/shared-documents/pool.js";
 
 test("sortes de partages", () => {
@@ -116,4 +118,23 @@ test("chercher un musicien ne tient pas compte des accents", () => {
       ["1", "2"],
     );
   }
+});
+
+test("rejoint sur invitation : vrai aussi pour la copie gardée après un départ", () => {
+  const joined = { band: 1, sh: { id: "a", own: false }, shb: {} };
+  const created = { band: 1, sh: { id: "b", own: true }, shb: {} };
+  assert.ok(hasJoined(joined));
+  assert.ok(!hasJoined(created) && !hasJoined({ band: 1 }));
+  detach(joined);
+  detach(created);
+  assert.deepEqual(joined, { band: 1, jn: 1 });
+  assert.deepEqual(created, { band: 1 });
+});
+
+test("« rejoint » reste sur mon appareil, sans partir vers les autres membres", () => {
+  const band = { band: 1, name: "Trio", jn: 1, sh: { id: "a", own: true } };
+  assert.ok(!("jn" in readContent(band)));
+  writeContent(band, { band: 1, name: "Quartet" });
+  assert.equal(band.jn, 1);
+  assert.equal(band.name, "Quartet");
 });

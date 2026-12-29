@@ -125,6 +125,7 @@ export const addTuneContexts = (set) => app.addTuneContexts(set);
 
 // Groupes
 export const canUseBandSpace = () => app.navigation.canUseSpace("b");
+export const canCreateBand = () => app.navigation.canCreateBand();
 export const canUseTeachingSpace = () => app.navigation.canUseSpace("e");
 export const getBands = () => app.listBands();
 export const getBandSetName = (band, set) => app.getBandSetName(band, set);
