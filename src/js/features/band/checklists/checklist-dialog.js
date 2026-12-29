@@ -1,6 +1,6 @@
 /** Fenêtre d'une liste à cocher, du groupe ou à moi seul. */
 import { openDialog } from "../../../shared/dom.js";
-import { confirmAction, saveData, translate } from "../../../bridges/common.js";
+import { askText, confirmAction, saveData, translate } from "../../../bridges/common.js";
 import { fillEventChoice } from "../accounts/parts.js";
 import { render } from "../templates.js";
 import { createRowMaker } from "./checklist-rows.js";
@@ -22,16 +22,16 @@ export function openChecklist({ band, source, id, refresh }) {
   const { refs } = render("checklist-dialog");
   const close = openDialog(refs.dialog, refresh);
   const createRows = createRowMaker({ change, getAuthor: source.getAuthor });
-  const { n: name, it: items } = source.find(id);
+  const { it: items } = source.find(id);
   refs.close.addEventListener("click", close);
-  refs.name.textContent = name;
+  refs.rename.addEventListener("click", rename);
   refs.add.addEventListener("click", add);
   refs.text.addEventListener("keydown", (event) => {
     if (event.key === "Enter") add();
   });
   refs.uncheck.addEventListener("click", () => change(uncheckAll));
   refs.suggestionsPart.open = !items.length;
-  refs.copyName.value = `${name} (${translate("copie")})`;
+  showName();
   if (source.isShared && band.ev.length) fillEventChoice(refs.event, band);
   else refs.event.remove();
   refs.copy.addEventListener("click", copy);
@@ -48,6 +48,21 @@ export function openChecklist({ band, source, id, refresh }) {
     edit(list);
     saveData();
     draw();
+  }
+
+  function showName() {
+    const { n: name } = source.find(id);
+    refs.name.textContent = name;
+    refs.copyName.value = `${name} (${translate("copie")})`;
+  }
+
+  async function rename() {
+    const name = (await askText("Nom de la liste :", source.find(id)?.n))?.trim();
+    if (!name) return;
+    change((list) => {
+      list.n = name;
+      showName();
+    });
   }
 
   function add() {

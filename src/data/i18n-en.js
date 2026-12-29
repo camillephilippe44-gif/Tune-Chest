@@ -888,6 +888,8 @@ export const EN2={
 "grille écrite":"grid written",
 "grille du morceau":"the tune’s grid",
 "pas encore de grille":"no grid yet",
+"Renommer la liste":"Rename the list",
+"Nom de la liste :":"List name:",
 "✏️ Renommer la suite":"✏️ Rename the set",
 "✓ au répertoire":"✓ in repertoire",
 "＋ Depuis une collection":"＋ From a collection",
