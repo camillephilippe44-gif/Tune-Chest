@@ -60,9 +60,9 @@ export function refreshToolbar(session, refs, settings) {
 /** Ce que les boutons ▲ ▼ vont déplacer. */
 function showShiftTarget(score, { shiftTarget }) {
   const count = listNotesToShift(score).length;
-  shiftTarget.textContent = score.selection?.isRange
-    ? `${count} notes choisies`
-    : "Toute la partition, ou les notes choisies avec « Plusieurs »";
+  if (!score.selection) shiftTarget.textContent = "Toute la partition (aucune note choisie)";
+  else if (count === 1) shiftTarget.textContent = "La note choisie seulement";
+  else shiftTarget.textContent = `${count} notes choisies seulement`;
 }
 
 /** Bouton « Parenthèses », dans deux panneaux : allumé si toutes les notes choisies en ont. */

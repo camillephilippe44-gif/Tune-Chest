@@ -42,13 +42,19 @@ export function watchGestures(session, refs, { say, speaker, braceChoice, tabCur
   listen(paper, "pointerdown", (event) => {
     if (event.pointerType !== "mouse") return;
     const { score } = session;
+    const isShifted = event.shiftKey && score.selection && !session.isChoosingBars;
+    // D'abord la tablature : quand elle est seule, les notes de la portée sont cachées dessous.
+    const tabNote = isShifted && tabCursor?.findNote(event.clientX, event.clientY);
     const note = findNoteAt(score.notes, event.clientX, event.clientY);
-    if (!note) {
+    if (tabNote) {
+      extendWithMouse(tabNote);
+      event.preventDefault();
+    } else if (!note) {
       frame.start(event);
       event.preventDefault();
     } else if (session.isChoosingBars) {
       // Le clic choisit la mesure : rien ne se déplace.
-    } else if (event.shiftKey && score.selection) {
+    } else if (isShifted) {
       extendWithMouse(note);
       event.preventDefault();
     } else if (groupDrag.start(note, event)) event.preventDefault();
@@ -127,7 +133,10 @@ export function watchGestures(session, refs, { say, speaker, braceChoice, tabCur
   // Tablature : un clic choisit la note et la corde, même là où il n'y a pas de chiffre.
   listen(paper, "click", ({ clientX, clientY }) => {
     if (session.isChoosingBars || Date.now() - lastGesture < IGNORED_CLICK_DELAY) return;
-    tabCursor?.placeAt(clientX, clientY);
+    const { score } = session;
+    const note = session.isExtending && score.selection && tabCursor?.findNote(clientX, clientY);
+    if (note) session.apply(extendTo(score, score.notes.indexOf(note)));
+    else tabCursor?.placeAt(clientX, clientY);
   });
 
   /** Note touchée, signalée par abcjs. */

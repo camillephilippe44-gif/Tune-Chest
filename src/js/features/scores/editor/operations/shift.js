@@ -2,6 +2,7 @@
 import { DEGREE_COUNT, readPitch, writePitch } from "../../../../shared/abc/pitches.js";
 import { applyEdits, listSelectedNotes, warn } from "../abc/score.js";
 import { restorePitches } from "./keep-pitches.js";
+import { moveNote } from "./pitch.js";
 
 const OCTAVE = 12;
 /** Du do le plus grave d'un violoncelle au do le plus aigu d'un piano. */
@@ -17,13 +18,15 @@ const MESSAGES = {
   "-7": "Une octave plus bas.",
 };
 
-/** Notes à décaler : plusieurs notes choisies, sinon toutes. Une seule se déplace déjà au doigt. */
+/** Notes à décaler : celles qui sont choisies, même une seule ; sans choix, toutes. */
 export const listNotesToShift = (score) =>
-  score.selection?.isRange ? listSelectedNotes(score) : score.notes;
+  score.selection ? listSelectedNotes(score) : score.notes;
 
 /** `steps` : nombre de degrés, 7 pour une octave. */
 export function shiftNotes(score, steps) {
   const { abc, notes, selection } = score;
+  // Une seule des deux notes d’une double note.
+  if (selection && score.head != null) return moveNote(score, steps);
   const moved = listNotesToShift(score);
   if (!moved.some(({ isRest }) => !isRest)) return warn("Il n’y a pas de note à déplacer.");
   const isOctave = steps % DEGREE_COUNT === 0;
@@ -49,6 +52,7 @@ export function shiftNotes(score, steps) {
     selection: null,
     followUps: [restorePitches(expected)],
     ...(selected.length && { selectNotes: [selected[0], selected[selected.length - 1]] }),
+    isHeard: selected.length === 1,
     message: MESSAGES[steps],
   };
 }

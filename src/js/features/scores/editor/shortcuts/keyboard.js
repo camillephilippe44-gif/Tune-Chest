@@ -10,7 +10,12 @@ import {
   selectNextNote,
 } from "../operations/navigation.js";
 import { moveNote } from "../operations/pitch.js";
-import { hasCommand, isPressingButton } from "../../../../shared/keyboard.js";
+import {
+  hasCommand,
+  hasModifier,
+  isPressingButton,
+  isTyping,
+} from "../../../../shared/keyboard.js";
 import { isHelpOpen, showShortcuts } from "./help.js";
 import { findTabAction, readDigit } from "./tablature-keys.js";
 
@@ -51,6 +56,9 @@ const LENGTHS = ["1/1", "1/2", "1/4", "1/8", "1/16"];
 /** Signes qui demandent la touche Alt sur certains claviers. */
 const ALT_SIGNS = /^[~|#]$/;
 
+/** Une liste, comme celle des tonalités, n’est pas un texte. */
+const isTypingText = (event) => isTyping(event) && event.target.tagName !== "SELECT";
+
 /**
  * `insertPitch(degré, isReplacing)` écrit une note ; `tabCursor` : curseur de la tablature, s'il y en
  * a une. Rend la fonction qui arrête l'écoute.
@@ -59,7 +67,17 @@ export function watchKeyboard(session, editor, { insertPitch, tabCursor }) {
   document.addEventListener("keydown", readKey);
   return () => document.removeEventListener("keydown", readKey);
 
+  /** Espace sert à la lecture, même juste après un clic sur un bouton ou une liste. */
+  function isPlayKey(event) {
+    const isInEditor = event.target === document.body || editor.contains(event.target);
+    return event.key === " " && isInEditor && !hasModifier(event) && !isTypingText(event);
+  }
   function readKey(event) {
+    if (isPlayKey(event) && !isHelpOpen() && !document.querySelector(ABC_TEXT)) {
+      event.preventDefault();
+      if (!event.repeat) press("playSelection");
+      return;
+    }
     if (document.querySelector(ABC_TEXT) || event.target.matches?.(FIELDS)) return;
     if (event.defaultPrevented || isPressingButton(event)) return;
     if (isHelpOpen() && event.key !== "Escape" && event.key !== "?") return;

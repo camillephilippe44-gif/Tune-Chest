@@ -24,6 +24,7 @@ import {
   replaceText,
   warn,
 } from "../abc/score.js";
+import { regroup } from "./grouping.js";
 import { editNote } from "./pitch.js";
 
 const TRIPLET = "(3";
@@ -68,6 +69,7 @@ function isInsideTriplet(score) {
 const replaceFrom = ({ abc, selection: { start } }, end, first, others, message) => ({
   abc: replaceText(abc, start, end, first + others),
   selection: { start, end: start + first.trimEnd().length },
+  followUps: [regroup],
   message,
 });
 const getSelectedEndSpace = ({ abc, selection }) =>

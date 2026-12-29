@@ -17,6 +17,7 @@ import {
   selectNote,
   warn,
 } from "../abc/score.js";
+import { DEGREE_COUNT } from "../../../../shared/abc/pitches.js";
 import { setStringMark } from "../../../../shared/abc/strings.js";
 import { regroup } from "./grouping.js";
 
@@ -60,7 +61,9 @@ function moveHead(note, head, steps) {
   const others = heads.filter((_, index) => index !== head).map(getPitch);
   let pitch = getPitch(heads[head]) + steps;
   while (others.includes(pitch)) pitch += Math.sign(steps);
-  return changeHeads(note, head, (one) => withPitch(one, pitch));
+  // D’une octave, c’est la même note : son altération reste.
+  const isSameName = (pitch - getPitch(heads[head])) % DEGREE_COUNT === 0;
+  return changeHeads(note, head, (one) => withPitch(one, pitch, isSameName ? one.accidental : ""));
 }
 
 export const setAccidental = (score, accidental) =>

@@ -34,6 +34,7 @@ export function createTabCursor(session, { paper }, { strings, noteInput, say, i
     refresh,
     touchStaff,
     placeAt,
+    findNote,
     typeDigit,
     changeString,
     moveToString,
@@ -85,6 +86,10 @@ export function createTabCursor(session, { paper }, { strings, noteInput, say, i
   function touchStaff() {
     isOn = isAlways;
     draw();
+  }
+  /** Note dont le chiffre est ici, ou `undefined` hors de la tablature. */
+  function findNote(x, y) {
+    return findPlace(paper, session.score.notes, strings.length, { x, y })?.note;
   }
   /** Rend `true` si l'endroit touché est dans la tablature. */
   function placeAt(x, y) {

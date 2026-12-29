@@ -1,9 +1,13 @@
 /** Liaison d'expression, de la note choisie à la suivante : `(AB)`. */
 import { applyEdits, getSelectedIndex, replaceText, warn } from "../abc/score.js";
 
+const HELP =
+  "Liaison d’expression : deux notes différentes, jouées liées, dans le même souffle ou coup " +
+  "d’archet. Touche d’abord la première des deux.";
+
 export function toggleSlur(score) {
   const { abc, notes, selection } = score;
-  if (!selection) return null;
+  if (!selection || selection.isRange) return warn(HELP);
   const { start } = selection;
   if (/^\((?!\d)/.test(abc.slice(start, selection.end))) return removeSlur(abc, selection);
   const next = notes[getSelectedIndex(score) + 1];
@@ -14,7 +18,7 @@ export function toggleSlur(score) {
       { start: next.textEnd, end: next.textEnd, text: ")" },
     ]),
     selection,
-    message: "Liaison d’expression jusqu’à la note suivante.",
+    message: "Liaison d’expression : cette note et la suivante sont jouées liées.",
   };
 }
 

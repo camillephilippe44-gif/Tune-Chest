@@ -36,7 +36,7 @@ const navigation = await load("editor/operations/navigation");
 
 const HEAD = "X:1\nM:4/4\nL:1/8\nK:G\n";
 const NOTE =
-  /(?:\([23]|"[^"]*"|\{[^}]*\}|[.~(])*(?:\[[A-Ga-g]+\]|[\^_=]?[A-Ga-gz][,']*)[\d/]*[-)]*/g;
+  /(?:\([23]|"[^"]*"|\{[^}]*\}|[.~(])*(?:\[[A-Ga-g^_=]+\]|[\^_=]?[A-Ga-gz][,']*)[\d/]*[-)]*/g;
 
 /** Partition lue sans abcjs : assez pour ces exemples. `index` : note choisie. */
 function createScore(music, index = null, { head = HEAD, meter = { num: 4, den: 4 } } = {}) {
@@ -753,5 +753,14 @@ test("décaler : seulement les notes choisies, et rien sans note", () => {
   const result = shiftNotes(score, 7);
   assert.equal(getMusic(result), "Abc'd");
   assert.deepEqual(result.selectNotes, [1, 2]);
+  assert.equal(getMusic(shiftNotes(createScore("A^Bcd", 1), 7)), "A^bcd");
+  const double = { ...createScore("[^GB]2 c", 0), head: 0 };
+  assert.equal(getMusic(shiftNotes(double, 7)), "[^gB]2 c");
   assert.equal(shiftNotes(createScore("z4"), 7).isWarning, true);
+});
+
+test("ligatures : un triolet reste entier et séparé des notes voisines", () => {
+  const regrouped = (music) => getMusic(regroup(createScore(music, 0)));
+  assert.equal(regrouped("A,2A,(3G,A,B,DGF"), "A,2 A, (3G,A,B, DGF");
+  assert.equal(regrouped("B2 (3ABcde fg"), "B2 (3ABc defg");
 });

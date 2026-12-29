@@ -8,6 +8,8 @@ const SKIP_SECONDS = 5;
 export function mountPlayerShortcuts() {
   document.addEventListener("keydown", (event) => {
     if (getActiveTab() !== "dic" || isTyping(event) || isPressingButton(event)) return;
+    // L'éditeur de partition, ouvert par-dessus, a sa propre lecture.
+    if (document.querySelector(".score-editor")) return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     const player = getCurrentPlayer();
     if (!player) return;

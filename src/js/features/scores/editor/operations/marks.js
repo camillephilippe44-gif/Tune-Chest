@@ -7,6 +7,7 @@ import {
   getSelectedIndex,
   getWrittenLength,
   readSelectedNote,
+  warn,
 } from "../abc/score.js";
 import { isSameLength } from "../../../../shared/abc/lengths.js";
 import { editNote } from "./pitch.js";
@@ -62,17 +63,21 @@ export function toggleMark(score, name) {
   };
 }
 
+const TIE_HELP =
+  "Liaison de tenue : deux notes de même hauteur, jouées comme une seule plus longue. " +
+  "Touche d’abord la première des deux.";
+
 /** Liaison tenue : la note continue sur la suivante. */
 export function toggleTie(score) {
   const note = readSelectedNote(score);
-  if (!isSounding(note)) return null;
+  if (!isSounding(note)) return warn(TIE_HELP);
   const isTied = note.suffix.startsWith(TIE);
   const suffix = isTied ? note.suffix.slice(TIE.length) : TIE + note.suffix;
   return {
     ...editNote(score, () => ({ ...note, suffix })),
     message: isTied
       ? "Liaison retirée."
-      : "Note liée à la suivante (garde la même hauteur pour la suivante).",
+      : "Liaison de tenue : la note continue sur la suivante, de même hauteur.",
   };
 }
 

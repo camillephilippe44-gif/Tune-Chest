@@ -14,6 +14,8 @@ import {
 
 const EIGHTH = 1 / 8;
 const TOLERANCE = 1e-6;
+const TRIPLET_START = /\(3(?::\d*){0,2}/;
+const TRIPLET_COUNT = 3;
 
 const isThreeEight = (meter) => meter?.num === 3 && meter.den === 8;
 
@@ -24,7 +26,8 @@ export function getGroupLength(meter) {
 }
 
 /**
- * Relie et sépare les notes de la mesure comme le veut le chiffrage.
+ * Relie et sépare les notes de la mesure comme le veut le chiffrage. Un triolet reste entier et à
+ * part : pris dans une plus longue barre, il serait surmonté d'un crochet penché.
  * `position` : dans la mesure à revoir ; sinon celle de la note choisie. Rend `null` si rien ne change.
  */
 export function regroup(score, position = null) {
@@ -37,6 +40,7 @@ export function regroup(score, position = null) {
   const barLength = getBarLength(meter);
   const isPickup = first === 0 && total <= barLength / 2 + TOLERANCE;
 
+  const groupLength = getGroupLength(meter);
   const edits = [];
   let time = isPickup ? barLength - total : 0;
   for (let index = first; index < last; index++) {
@@ -48,11 +52,21 @@ export function regroup(score, position = null) {
     const areShort = [note, next].every(
       ({ length, isRest }) => length <= EIGHTH + TOLERANCE && !isRest,
     );
-    const text = areShort && !isGroupEnd(start, time, getGroupLength(meter)) ? "" : " ";
+    const isJoined = isTogether(abc, notes, index) ?? !isGroupEnd(start, time, groupLength);
+    const text = areShort && isJoined ? "" : " ";
     if (space !== text) edits.push({ start: note.textEnd, end: next.textStart, text });
   }
   if (!edits.length) return null;
   return { abc: applyEdits(abc, edits), selection: moveSelection(selection, edits) };
+}
+
+/** `true` dans un triolet, `false` à son début ou à sa fin ; ailleurs, `null` : le temps décide. */
+function isTogether(abc, notes, index) {
+  const isStart = (note) => Boolean(note) && TRIPLET_START.test(abc.slice(note.start, note.end));
+  for (let place = 0; place < TRIPLET_COUNT; place++) {
+    if (isStart(notes[index - place])) return place < TRIPLET_COUNT - 1;
+  }
+  return isStart(notes[index + 1]) ? false : null;
 }
 
 function findNearestIndex(notes, position) {
