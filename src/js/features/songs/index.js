@@ -23,6 +23,7 @@ import {
 import { createSongButtons, createSongCard } from "./song-card.js";
 import { convertCellGrid, hasCellGrid } from "./song-grid.js";
 import { saveSongScore } from "./score/song-score.js";
+import { songParts } from "./song-parts.js";
 import { songSettings } from "./song-settings.js";
 import { openSongInfo } from "./song-info.js";
 import { openSongPicker } from "./song-picker.js";
@@ -46,6 +47,7 @@ provide({
   copySongDetails: copyDetails,
   createSongCard,
   songSettings,
+  songParts,
   saveSongScore,
 
   // Grille d'une chanson (js/features/free-sheet/)

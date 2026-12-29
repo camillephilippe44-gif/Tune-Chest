@@ -14,6 +14,7 @@ import { openChecklists } from "./checklists/checklists-window.js";
 import { openNotepad } from "./notepad/notepad.js";
 import { openBandOptions } from "./options-dialog.js";
 import { createBandPhoto } from "./photo.js";
+import { createPracticePage } from "./practice/practice-page.js";
 import { convertArrangements } from "./repertoire/arrangements.js";
 import { createRepertoire } from "./repertoire/repertoire.js";
 import { setCurrency } from "./accounts/money.js";
@@ -35,6 +36,7 @@ const PARTS = {
   r: createRepertoire,
   s: createSetlists,
   m: createAccounts,
+  p: createPracticePage,
 };
 
 /** Bloc-notes et listes à cocher du groupe choisi ; rendent `false` sans groupe. */
@@ -53,7 +55,7 @@ function showWindow(open) {
 
 export function showBand() {
   const tab = getActiveTab();
-  if (/^bd[atrsm]$/.test(tab)) view.v = tab[2];
+  if (/^bd[atrsmp]$/.test(tab)) view.v = tab[2];
   syncSharedDocuments();
   const bands = getBands();
   if (view.c >= bands.length) view.c = 0;

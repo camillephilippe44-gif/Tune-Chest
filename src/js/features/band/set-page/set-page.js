@@ -3,10 +3,12 @@ import { addOptions, setCssVariables } from "../../../shared/dom.js";
 import { createDurationField } from "../../../shared/duration/duration-field.js";
 import { createRandomId } from "../../../shared/ids.js";
 import { listRhythms, saveData, scrollToTop, translate } from "../../../bridges/common.js";
+import { practiseTitles } from "../../../bridges/practice.js";
 import { categoryLabel, rhythmColor } from "../../../bridges/setlists.js";
 import { openActionSheet } from "../../../bridges/songs.js";
 import { copyData } from "../../../shared/lists.js";
 import { moveToBin, SET } from "../bin.js";
+import { toSetTitle } from "../practice/practice-page.js";
 import { openPicker } from "../repertoire/picker.js";
 import { bindReserve } from "../repertoire/reserve.js";
 import {
@@ -44,6 +46,7 @@ export function createSetPage(band, set, refresh) {
   setCssVariables(refs.main, { "--rc": rhythmColor(getSetRhythm(band, set)) });
   refs.back.addEventListener("click", goBack);
   refs.options.addEventListener("click", () => openOptions());
+  refs.practise.addEventListener("click", practise);
   refs.name.value = set.name || "";
   refs.name.placeholder = listSetTitles(band, set) || translate("Nom du set");
   saveOnInput(refs.name, "name", (text) => text.trim());
@@ -68,6 +71,11 @@ export function createSetPage(band, set, refresh) {
 
   function saveOnInput(input, name, clean) {
     input.addEventListener("input", () => change(name, clean(input.value)));
+  }
+
+  function practise() {
+    const { item, name } = toSetTitle(band, page.getSet());
+    practiseTitles(name, [item], { onClose: redraw });
   }
 
   function redraw() {

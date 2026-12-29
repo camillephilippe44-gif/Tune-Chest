@@ -28,7 +28,7 @@ import { openStoreDialog } from "./setlists/store-setlist.js";
 import { findBandItem, getBands, isBandTab, updateView, view } from "./store.js";
 
 provide({
-  // Appelée par js/bridges/screens.js : onglets « bda », « bdt », « bdr », « bds » et « bdm ».
+  // Appelée par js/bridges/screens.js : onglets « bda », « bdt », « bdr », « bds », « bdp » et « bdm ».
   showBandScreen: showBand,
 
   openBandNotepad: showNotepad,

@@ -26,6 +26,8 @@ export const prepareRecordingSound = (recording) => app.recorder.prepareSound(re
 export const openTemporaryRecording = (recording, listening) =>
   app.recorder.openTemporary(recording, listening);
 export const pauseRecording = () => app.recorder.pause();
+/** Pause simple : le son reste prêt dans le lecteur du bas. */
+export const pauseBottomRecording = () => app.recorder.pauseSound();
 
 // Lecteur du bas, partagé avec celui des liens (js/features/link-player/)
 export const closeBottomPlayer = () => app.closeLinkPlayer();

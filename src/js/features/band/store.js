@@ -7,6 +7,7 @@ const VIEW_KEY = "tc_bdv";
 /**
  * Vue en cours, gardée sur l'appareil. Noms courts, déjà enregistrés sur les appareils :
  * `c` position du groupe, `v` écran (a agenda, t tâches, r répertoire, s setlists, m comptes),
+ * ou p, « Réviser » ;
  * `r` partie du répertoire (u sets, m morceaux, c chansons, k en commun), `s` set ouvert,
  * `past` dates passées montrées, `mine` seulement mes tâches,
  * `off` musiciens écartés et `min` nombre voulu dans « En commun », `fs` taille des grilles.
@@ -35,7 +36,7 @@ const LISTS = ["ev", "todo", "songs", "sl", "rt", "rs", "zs", "polls", "sls"].co
 );
 
 export const getBands = () => getCollection("bands");
-export const isBandTab = () => /^(band|bd[atcrsm])$/.test(getActiveTab());
+export const isBandTab = () => /^(band|bd[atcrsmp])$/.test(getActiveTab());
 
 /** Morceau ou chanson de l'un des groupes. */
 export function findBandItem(id) {

@@ -10,6 +10,7 @@ import {
   findKnownAttachment,
   openRecording,
   openTemporaryRecording,
+  pauseBottomRecording,
   pauseRecording,
 } from "../../bridges/recorder.js";
 import { isDriveVideo } from "../../shared/google-drive.js";
@@ -33,16 +34,20 @@ const CANNOT_READ =
 
 const getPlayer = () => document.getElementById(PLAYER_ID);
 
-/** Réponse immédiate si possible : Safari ne lance le son que pendant le toucher. */
-export function openLink(url, name) {
+/**
+ * Réponse immédiate si possible : Safari ne lance le son que pendant le toucher. `isPaused` : le
+ * lecteur s'ouvre tout prêt, sans jouer.
+ */
+export function openLink(url, name, { isPaused = false } = {}) {
   const link = describeLink(url);
   if (!link || link.kind === EXTERNAL || link.site === YOUTUBE) {
     window.open(url, "_blank", "noopener");
     return;
   }
   const open = (recording) => {
-    if (recording) openRecording(recording, true);
+    if (recording) openRecording(recording, !isPaused);
     else openPlayer(url, name, link);
+    if (isPaused) keepQuiet();
     rememberLink(url);
   };
   const known = findKnownAttachment(toAttachmentKey(url));
@@ -65,6 +70,20 @@ export function bindListenButton(button, { url, name, hasLabel }) {
     if (isListening(button)) closePlayer();
     else openLink(url, name);
   });
+}
+
+/** Avant tout son : l'élément audio vient d'être créé. */
+function keepQuiet() {
+  const audio = getPlayer()?.querySelector("audio");
+  if (!audio) return;
+  audio.autoplay = false;
+  audio.preload = "metadata";
+}
+
+/** Le lecteur reste ouvert, à sa place dans l'enregistrement. */
+export function pausePlayer() {
+  getPlayer()?.querySelector("audio")?.pause();
+  pauseBottomRecording();
 }
 
 const toAttachmentKey = (url) => `u:${url}`;
@@ -148,6 +167,7 @@ function createAudio(source, onError) {
   audio.addEventListener("error", () => audio.isConnected && onError());
   // À la fin, « ■ » redevient « ▶ » ; le lecteur reste ouvert pour réécouter.
   audio.addEventListener("ended", () => refreshListenButtons());
+  audio.addEventListener("play", stopPlayback);
   audio.addEventListener("play", () => refreshListenButtons(getPlayer()?.dataset.url));
   return audio;
 }

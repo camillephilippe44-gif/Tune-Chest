@@ -1,0 +1,205 @@
+/* « Réviser » : plein écran, sous l'entraînement (80) et la grille en grand (84) */
+.practice {
+  z-index: 79;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--st);
+  background: var(--bg);
+  color: var(--fg);
+}
+body:has(#zply) .practice {
+  padding-bottom: var(--zplh, 0px);
+}
+.practice button {
+  margin: 0;
+}
+
+.practice-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--bd);
+}
+.practice-bar button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 10px;
+}
+.practice-navigation {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.practice-navigation > button:disabled {
+  opacity: 0.35;
+}
+.practice-navigation.is-alone {
+  display: none;
+}
+.practice-navigation > .practice-position {
+  border-color: transparent;
+  background: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-options {
+  flex: none;
+  max-width: 720px;
+  padding: 6px 14px 12px;
+  border-bottom: 1px solid var(--bd);
+}
+.practice-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.practice-option > span {
+  flex: 1 1 0;
+}
+.practice-option > button {
+  min-width: 52px;
+  min-height: 40px;
+}
+.practice-wide {
+  width: 100%;
+  min-height: 44px;
+}
+
+.practice-pages {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+}
+.practice-page {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 14px 14px calc(28px + env(safe-area-inset-bottom, 0px));
+  overflow: hidden auto;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.practice-content {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* Titre, écoute, ce que je sais, ce que je veux voir */
+.practice-heading {
+  padding-left: 10px;
+  border-left: 6px solid var(--item-color);
+}
+.practice-heading > h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.practice-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.practice-buttons:empty {
+  display: none;
+}
+.practice-buttons > button {
+  min-height: 44px;
+}
+.practice-content > select {
+  margin-top: 8px;
+}
+/* Le lecteur du bas est déjà ouvert */
+body:has(#zply) .practice-listen {
+  display: none;
+}
+.practice-mark.on {
+  border-color: var(--ac);
+  color: var(--ac);
+  font-weight: 700;
+}
+.practice-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-top: 8px;
+}
+.practice-choice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.practice-choice > input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+/* Paroles, grille, partitions, notes */
+.practice-part {
+  margin-top: 14px;
+}
+.practice-lyrics {
+  font-size: var(--lyrics-size);
+}
+.practice-grid {
+  margin-top: 6px;
+  font-size: var(--practice-size);
+}
+.practice-sound {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.practice-sound > div {
+  flex: 1 1 220px;
+}
+.practice-score {
+  margin-top: 12px;
+}
+.practice-score-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.practice-score-heading > span {
+  flex: 1 1 0;
+}
+.practice-score-heading > button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+/* Une partition se lit toujours en noir sur blanc. */
+.practice-paper {
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+}
+.practice-note {
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+}
+.practice-part > textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 6px 0 0;
+  font-family: inherit;
+}
+.practice-next {
+  margin-top: 22px !important;
+  text-align: right;
+}

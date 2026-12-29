@@ -1,0 +1,51 @@
+<!-- Fenêtre « Réviser » : une page par titre, qui défile de côté -->
+<template id="practice">
+  <div class="overlay practice" role="dialog" aria-label="Réviser" data-ref="practice">
+    <div class="practice-bar">
+      <button data-ref="close">‹ Retour</button>
+      <div class="practice-navigation" data-ref="navigation">
+        <button aria-label="Titre précédent" title="Titre précédent" data-ref="previous">‹</button>
+        <button
+          class="practice-position"
+          aria-label="Tous les titres"
+          title="Tous les titres"
+          data-ref="position"
+        ></button>
+        <button aria-label="Titre suivant" title="Titre suivant" data-ref="next">›</button>
+      </div>
+      <button
+        aria-label="Affichage"
+        title="Affichage"
+        aria-expanded="false"
+        data-ref="toggleOptions"
+      >
+        Aa
+      </button>
+    </div>
+    <div class="practice-options" hidden data-ref="options">
+      <div class="practice-option">
+        <span>Taille du texte</span>
+        <button aria-label="Texte plus petit" data-ref="smaller">A−</button>
+        <button aria-label="Texte plus grand" data-ref="larger">A+</button>
+      </div>
+      <label class="practice-option">
+        <span>Grosses notes (2 mesures par ligne)</span>
+        <input type="checkbox" data-ref="largeNotes" />
+      </label>
+      <div data-ref="severalTitles">
+        <label class="practice-option">
+          <span>Masquer les titres que je sais</span>
+          <input type="checkbox" data-ref="hideKnown" />
+        </label>
+        <button class="practice-wide" data-ref="sameParts">
+          Même affichage pour les autres sets ou chansons
+        </button>
+      </div>
+    </div>
+    <div class="practice-pages" data-ref="pages"></div>
+  </div>
+</template>
+
+<template id="practice-page">
+  <section class="practice-page" data-ref="page"></section>
+</template>

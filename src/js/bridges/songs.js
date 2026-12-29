@@ -73,7 +73,8 @@ export function redrawSongScreens(tab) {
 
 // Liens et enregistrements
 /** Ouvre un lien dans son appli, ou dans le lecteur en bas de l'écran (link-player/). */
-export const openLink = (url, name) => app.openLink(url, name);
+/** `isPaused` : le lecteur s'ouvre tout prêt, sans jouer. */
+export const openLink = (url, name, options) => app.openLink(url, name, options);
 /** Bouton « ▶ » puis « ■ » d'un lien : `{ url, name, hasLabel }`. */
 export const bindListenButton = (button, link) => app.bindListenButton(button, link);
 export const createSongAttachments = (song) => app.recorder.createAttachments(`g:${song.id}`);

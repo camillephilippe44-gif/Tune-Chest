@@ -16,6 +16,7 @@ import repertoire from "./repertoire/repertoire.html";
 import setPage from "./set-page/set-page.html";
 import songPage from "./song-page/song-page.html";
 import notepad from "./notepad/notepad.html";
+import practice from "./practice/practice.html";
 import proposals from "./setlists/proposals.html";
 import setlists from "./setlists/setlists.html";
 import settings from "./settings/settings.html";
@@ -33,6 +34,7 @@ export const render = loadTemplates(
       contacts,
       checklists,
       notepad,
+      practice,
       settings,
       substitutes,
       copyHome,

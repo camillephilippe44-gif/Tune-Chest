@@ -49,6 +49,7 @@ export const TC_KEYS = {
   tc_sgfs: "réglages d’affichage des paroles",
   tc_slfs: "setlist en plein écran : tonalités et capos affichés",
   tc_sgpr: "réglages d’impression des chansons",
+  tc_prat: "Réviser : taille du texte et dernière révision",
   tc_print: "réglages d’impression des partitions",
   tc_fsv: "réglages de la partition en plein écran",
   // accords, grilles, diagrammes

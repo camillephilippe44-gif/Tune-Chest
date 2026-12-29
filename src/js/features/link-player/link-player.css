@@ -17,7 +17,7 @@
 }
 
 /* Par-dessus une chanson ou une grille en plein écran */
-body:has(.free-window, .song-view, .guest-page) #zply {
+body:has(.free-window, .song-view, .guest-page, .practice) #zply {
   bottom: 0;
   z-index: 85;
   padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));

@@ -53,6 +53,7 @@ const ADD = [
 const BAND = [
   ["bdr", "🎶 Répertoire du groupe"],
   ["bds", "🎤 Setlists du groupe"],
+  ["bdp", "🔁 Réviser"],
   ["live", "🎬 Live"],
   ["bda", "📅 Agenda"],
   ["bdm", "💶 Frais"],
@@ -191,6 +192,7 @@ const SESSION_TOOLS_BUTTON = createToolsButton([
   { id: "rnd", label: "Aléatoire", icon: "dice" },
 ]);
 const BAND_TOOLS_BUTTON = createToolsButton([
+  { id: "bdp", label: "Réviser", icon: "repeat" },
   TUNER,
   { id: "met", label: "Métronome", icon: "metronome" },
   { id: NOTEPAD, label: "Bloc-notes", icon: "text" },

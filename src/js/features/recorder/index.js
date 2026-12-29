@@ -14,6 +14,7 @@ import { deviceId, getDeviceName, renameDevice } from "./devices/identity.js";
 import { answerTransferRequests } from "./devices/transfer.js";
 import { AUDIO_FILE_TYPES, createTemporaryRecording, importAudioFile } from "./import-file.js";
 import { openBottomPlayer, openTemporary, stopBottomPlayer } from "./player/bottom-player.js";
+import { pauseCurrentPlayer } from "./player/current.js";
 import { mountPlayerShortcuts } from "./player/keyboard.js";
 import { preparePlaybackSession } from "./player/sound/audio-session.js";
 import { loadBufferSound, unlockBufferSound } from "./player/sound/buffer-sound.js";
@@ -53,6 +54,7 @@ provide({
     openRecording,
     openTemporary,
     pause: stopBottomPlayer,
+    pauseSound: pauseCurrentPlayer,
     pickTune,
     prepareSound: loadBufferSound,
     unlockSound: unlockBufferSound,

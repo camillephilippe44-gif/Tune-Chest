@@ -13,6 +13,7 @@ import "./features/exchange/index.js";
 import "./features/ceilidh/index.js";
 import "./features/songs/index.js";
 import "./features/link-player/index.js";
+import "./features/practice/index.js";
 import "./features/band/index.js";
 import "./features/guest-concerts/index.js";
 import "./features/free-sheet/index.js";

@@ -5,9 +5,11 @@ import { createCapoChoices } from "../../../shared/capo/capo-choice.js";
 import { changeMySet, getMySet } from "../../../services/my-sets.js";
 import { saveData, scrollToTop, translate } from "../../../bridges/common.js";
 import { getSongSettings } from "../../../bridges/band.js";
+import { practiseTitles } from "../../../bridges/practice.js";
 import { createSongButtons } from "../../../bridges/setlists.js";
 import { createSongAttachments } from "../../../bridges/songs.js";
 import { canUseCapo } from "../my-instruments.js";
+import { toSongTitle } from "../practice/practice-page.js";
 import { bindReserve } from "../repertoire/reserve.js";
 import { createSongPlayers, mountPlayers } from "../set-page/players.js";
 import { mountSingers } from "./singers.js";
@@ -32,6 +34,10 @@ export function createSongPage(band, song, refresh) {
   setCssVariables(refs.main, { "--rc": settings.getColor(song) });
   refs.back.addEventListener("click", goBack);
   refs.options.addEventListener("click", () => settings.openMenu(page.getSong(), redraw));
+  refs.practise.addEventListener("click", () => {
+    const { item, name } = toSongTitle(page.getSong());
+    practiseTitles(name, [item], { onClose: redraw });
+  });
   for (const input of content.querySelectorAll("[data-field]")) bindField(input);
   refs.key.addEventListener("change", redraw);
   mountSingers(refs, page);

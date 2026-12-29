@@ -18,6 +18,7 @@ import {
   shareSetlistText,
 } from "../../../bridges/band.js";
 import { saveData, toast, toastWarning } from "../../../bridges/common.js";
+import { practiseSetlist } from "../../../bridges/practice.js";
 import {
   describeEvent,
   describeItems,
@@ -78,6 +79,8 @@ function createPage(band, setlist, refresh) {
     rewindLive();
     openLive(setlist);
   });
+  refs.practise.hidden = !setlist.items.length;
+  refs.practise.addEventListener("click", () => practiseSetlist(setlist, { onClose: refresh }));
   refs.fullScreen.addEventListener("click", () => openSetlistFullScreen(setlist));
   refs.proposals.append(
     ...listOpenProposals(setlist).map((proposal) => createProposalCard(proposal, refresh)),

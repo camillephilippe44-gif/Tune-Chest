@@ -1,0 +1,34 @@
+<!-- Onglet « Réviser » du groupe -->
+<template id="practice-home">
+  <button class="p band-wide practice-last" data-ref="last">
+    <span>▶ Reprendre</span>
+    <span class="practice-last-name notr" translate="no" data-ref="lastName"></span>
+  </button>
+  <button class="band-wide" data-ref="toReview"></button>
+  <div class="card" data-ref="setlistsPart">
+    <b>🎤 Setlists</b>
+    <div data-ref="setlists"></div>
+  </div>
+  <div class="card">
+    <b>🎶 Sets et chansons</b>
+    <input
+      type="search"
+      class="band-search"
+      placeholder="Rechercher un titre…"
+      aria-label="Rechercher un titre"
+      data-ref="search"
+    />
+    <div data-ref="titles"></div>
+  </div>
+</template>
+
+<template id="practice-row">
+  <button class="practice-row" data-ref="row">
+    <span class="practice-row-text">
+      <b class="notr" translate="no" data-ref="name"></b>
+      <span class="mut notr" data-ref="detail"></span>
+    </span>
+    <span data-ref="mark"></span>
+    <span class="mut" aria-hidden="true">›</span>
+  </button>
+</template>

@@ -1,0 +1,47 @@
+/* Onglet « Réviser » du groupe */
+.practice-last {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+}
+.practice-last-name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 400;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.practice-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 7px 4px 7px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--bd);
+  border-left: 4px solid var(--item-color, transparent);
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.practice-row:last-child {
+  border-bottom: 0;
+}
+.practice-row-text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.practice-row-text > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.practice-row-text > .mut {
+  font-size: var(--fs-s, 12.5px);
+}

@@ -66,7 +66,7 @@ test("espace Session : Reconnaître, accordeur et aléatoire dans « Outils »",
   );
   assert.deepEqual(
     listTools("b").map(({ id }) => id),
-    ["tun", "met", "notepad"],
+    ["bdp", "tun", "met", "notepad"],
   );
   assert.deepEqual(ids(listShortcuts("s")), ["tun", "rnd"]);
   assert.deepEqual(listShortcuts("b"), []);
@@ -95,6 +95,7 @@ test("un seul bouton de la barre est marqué", () => {
   assert.equal(selected({ space: "b", tab: "met" }), "tools");
   assert.equal(selected({ space: "b", tab: "dic" }), "dic");
   assert.equal(selected({ space: "b", tab: "bdt" }), "organise");
+  assert.equal(selected({ space: "b", tab: "bdp" }), "tools");
 });
 
 test("titres : vides pour les écrans qui ont le leur", () => {

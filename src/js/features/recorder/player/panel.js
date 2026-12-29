@@ -5,7 +5,7 @@
  * route (d'abord l'élément audio, prêt tout de suite, puis le son chargé en mémoire). Sans son, le
  * lecteur montre sa forme d'onde, où l'on peut déjà choisir sa place ou une section.
  */
-import { notify } from "../../../bridges/common.js";
+import { notify, stopPlayback } from "../../../bridges/common.js";
 import { holdScreen } from "../../../bridges/scores.js";
 import { createMiniTransport } from "../../../shared/mini-transport/mini-transport.js";
 import { getPeaks } from "../audio/peaks.js";
@@ -148,6 +148,7 @@ function skip(player, seconds) {
 }
 
 async function play(player) {
+  stopPlayback();
   preparePlaybackSession();
   // Avant le son : sur un vieil iPhone, garder l'écran allumé couperait un son déjà lancé.
   holdScreen(PLAYBACK, true);

@@ -1,0 +1,100 @@
+<!-- Page d'un titre dans « Réviser » -->
+<template id="practice-title">
+  <div class="practice-content">
+    <div class="practice-heading" data-ref="heading">
+      <h2 class="notr" translate="no" data-ref="title"></h2>
+      <div class="mut notr" data-ref="detail"></div>
+    </div>
+    <div class="practice-buttons">
+      <button class="p practice-listen" hidden data-ref="listen">▶ Écouter</button>
+      <button class="practice-mark" data-ref="known">✅ Je le sais</button>
+      <button class="practice-mark" data-ref="toReview">🔁 À revoir</button>
+    </div>
+    <select
+      class="practice-wide"
+      aria-label="Enregistrement à écouter"
+      translate="no"
+      hidden
+      data-ref="recording"
+    ></select>
+    <div class="practice-buttons" data-ref="outside"></div>
+    <div class="practice-choices" role="group" aria-label="À afficher" data-ref="choices"></div>
+    <div data-ref="parts"></div>
+    <button class="practice-wide practice-next" translate="no" data-ref="next"></button>
+  </div>
+</template>
+
+<template id="practice-choice">
+  <label class="practice-choice" data-ref="choice">
+    <input type="checkbox" data-ref="box" />
+    <span data-ref="label"></span>
+  </label>
+</template>
+
+<template id="practice-link">
+  <button translate="no" data-ref="button"></button>
+</template>
+
+<template id="practice-empty">
+  <p class="mut">
+    Rien à afficher pour l’instant. Ajoute une partition, une grille ou des paroles sur la page de
+    ce titre, dans Répertoire.
+  </p>
+</template>
+<template id="practice-hidden">
+  <p class="mut">Coche au-dessus ce que tu veux voir.</p>
+</template>
+
+<template id="practice-lyrics">
+  <section class="practice-part">
+    <button data-ref="version"></button>
+    <div class="practice-lyrics" data-ref="lyrics"></div>
+  </section>
+</template>
+
+<template id="practice-grid">
+  <section class="practice-part">
+    <b translate="no" data-ref="title"></b>
+    <i data-ref="choice"></i>
+    <div class="practice-grid zgv" data-ref="grid"></div>
+  </section>
+</template>
+
+<template id="practice-scores">
+  <section class="practice-part" data-abcv="sc">
+    <div class="practice-sound">
+      <button class="tg" data-l="▶ Tout" title="Tout écouter" data-ref="playAll">▶ Tout</button>
+      <div data-ref="tempos"></div>
+    </div>
+    <div data-ref="scores"></div>
+  </section>
+</template>
+
+<template id="practice-score">
+  <div class="practice-score">
+    <div class="practice-score-heading">
+      <span>
+        <b translate="no" data-ref="title"></b>
+        &#32;
+        <span class="mut" translate="no" data-ref="key"></span>
+      </span>
+      <button class="tg" data-l="▶" aria-label="Écouter" title="Écouter" data-ref="play">▶</button>
+      <button aria-label="S’entraîner" title="S’entraîner" data-ref="train">🎯</button>
+    </div>
+    <div class="practice-paper" data-ref="score"></div>
+    <p class="mut" data-ref="noScore">Pas encore de partition.</p>
+  </div>
+</template>
+
+<template id="practice-notes">
+  <section class="practice-part">
+    <p class="practice-note" translate="no" data-ref="shared"></p>
+    <div data-ref="capos"></div>
+    <textarea
+      rows="3"
+      placeholder="Mes rappels à moi : accordage, doigtés, départ…"
+      aria-label="Mes notes"
+      data-ref="own"
+    ></textarea>
+  </section>
+</template>

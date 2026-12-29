@@ -759,6 +759,7 @@
   "Ça ne pourra plus être restauré.",
   "Écrire les accords ${label} dans la partition de « ${tune.title} » ?",
   "à la fin de la partition.",
+  "practice-position",
   "écran (a agenda, t tâches, r répertoire, s setlists), *",
   "écran (a agenda, t tâches, r répertoire, s setlists, m comptes), *",
   "↩ ${titles.length} déjà dans ta collection : ${shorten(titles, MAX_LISTED.known)}",
