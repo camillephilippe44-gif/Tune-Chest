@@ -5,17 +5,36 @@ import { createRepertoireButtons } from "../../../shared/repertoires.js";
 import { importFromBand } from "../../../bridges/band.js";
 import { getTunes, stopPlayback } from "../../../bridges/common.js";
 import { render } from "../templates.js";
-import { createOwnedFinder, hasSameKey, listGroups, pickSongs, pickTunes } from "./choices.js";
+import { shortenKeys } from "../repertoire/keys.js";
+import {
+  countWithoutScore,
+  createOwnedFinder,
+  listGroups,
+  NO_SCORE,
+  OTHER_KEY,
+  OTHER_VERSION,
+  pickSongs,
+  pickTunes,
+  SAME,
+} from "./choices.js";
+
+const SIGNS = {
+  [SAME]: () => "✓ Déjà chez moi",
+  [OTHER_VERSION]: () => "Déjà chez moi, autre version",
+  [NO_SCORE]: () => "Déjà chez moi, sans partition",
+  [OTHER_KEY]: ({ keys }, { key }) =>
+    `Déjà chez moi en ${keys.join(", ")}, ici en ${shortenKeys(key)}`,
+};
 
 export function openCopyDialog(band) {
   stopPlayback();
   const { refs } = render("copy-home");
   const close = openDialog(refs.dialog);
-  const isOwned = createOwnedFinder(getTunes());
-  // Les chansons ne sont pas cochées d'avance : tout le monde ne chante pas.
+  const findOwned = createOwnedFinder(getTunes());
+  // Les chansons ne sont pas cochées d'avance (tout le monde ne chante pas), ni ce que j'ai déjà.
   const groups = listGroups(band).map((group) => ({
     ...group,
-    chosen: new Set(group.areSongs ? [] : group.entries),
+    chosen: new Set(group.entries.filter(({ tune }) => tune && !findOwned(tune))),
   }));
   let contexts = [];
 
@@ -23,6 +42,9 @@ export function openCopyDialog(band) {
   refs.all.addEventListener("click", () => chooseTunes(true));
   refs.none.addEventListener("click", () => chooseTunes(false));
   refs.confirm.addEventListener("click", copy);
+  const hiddenCount = countWithoutScore(band);
+  if (hiddenCount) refs.withoutScore.textContent = describeHidden(hiddenCount);
+  else refs.withoutScore.remove();
   refs.groups.append(...groups.map(createGroup));
   drawContexts();
   update();
@@ -31,6 +53,8 @@ export function openCopyDialog(band) {
     const { content, refs: parts } = render("copy-group");
     parts.name.textContent = group.name;
     parts.name.translate = !group.isOwnName;
+    const owned = group.entries.filter(({ tune }) => tune && findOwned(tune)).length;
+    parts.owned.textContent = owned ? `${owned} déjà chez moi` : "";
     parts.group.classList.toggle("is-songs", Boolean(group.areSongs));
     parts.checked.addEventListener("change", () => {
       group.chosen = new Set(parts.checked.checked ? group.entries : []);
@@ -51,7 +75,11 @@ export function openCopyDialog(band) {
   function createEntry(entry, group) {
     const { refs: parts } = render("copy-entry");
     parts.title.textContent = entry.title;
-    if (!entry.tune || !isOwned(entry.tune)) parts.owned.remove();
+    const owned = entry.tune && findOwned(entry.tune);
+    if (owned) {
+      parts.sign.textContent = SIGNS[owned.kind](owned, entry.tune);
+      parts.sign.classList.toggle("is-different", owned.kind !== SAME);
+    } else parts.sign.remove();
     parts.checked.addEventListener("change", () => {
       if (parts.checked.checked) group.chosen.add(entry);
       else group.chosen.delete(entry);
@@ -89,16 +117,20 @@ export function openCopyDialog(band) {
     refs.contexts.replaceChildren(...buttons);
   }
 
-  function copy() {
+  async function copy() {
     const { tunes, songs } = copyData(listChosen());
-    close();
-    importFromBand({
+    // Demande, pour un morceau que j'ai autrement, quelle version garder ; annuler revient ici.
+    const isDone = await importFromBand({
       from: band.name,
       tunes,
       songs: songs.map((song) => ({ ...song, ctx: contexts })),
       contexts,
-      // Même titre dans une autre tonalité : une version de plus. Rien n'est remplacé.
-      isNewVersion: ({ mine, received }) => !mine.abc || !hasSameKey(mine, received),
     });
+    if (isDone) close();
   }
 }
+
+const describeHidden = (count) =>
+  count > 1
+    ? `${count} titres sans partition ne sont pas proposés.`
+    : "1 titre sans partition n’est pas proposé.";

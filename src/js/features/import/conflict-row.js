@@ -25,7 +25,9 @@ function describeConflict({ kind, mine, received }) {
   if (kind === "grid") {
     return "Même partition, mais la grille d’accords reçue est différente de la tienne.";
   }
-  return `Tu as déjà ce morceau (${describeVersion(mine)}). Version reçue : ${describeVersion(received)}.`;
+  const versions = [mine, received].map(describeVersion);
+  const text = `Tu as déjà ce morceau (${versions[0]}). Version reçue : ${versions[1]}.`;
+  return text.replace(/\.\.$/, ".");
 }
 
 const describeVersion = ({ key, bars }) => (bars ? `${key}, ${bars} mes.` : key);

@@ -204,11 +204,15 @@
 }
 .bottom-recording-player .recording-player {
   margin: 0;
+  padding: 6px 10px 8px;
   border: 0;
 }
 .bottom-recording-player .trim-row,
 .bottom-recording-player [data-ref="recognize"],
-.compact :is(.waveform, .waveform-scroll, .player-loop),
-.compact .player-settings > :not(.volume-setting) {
+.recording-player .player-mini,
+.compact :is(.waveform, .waveform-scroll, .player-transport, .player-loop, .player-settings) {
   display: none;
+}
+.compact .recording-player .player-mini {
+  display: block;
 }

@@ -1,0 +1,18 @@
+<!-- Lecteur condensé : lecture / pause, barre de lecture, temps. -->
+<template id="mini-transport">
+  <div class="mini-transport" data-ref="row">
+    <button class="p mini-transport-play" aria-label="Lecture" data-ref="play">▶</button>
+    <div class="mini-transport-bar" data-ref="bar">
+      <input
+        type="range"
+        min="0"
+        max="1"
+        step="0.1"
+        value="0"
+        aria-label="Position dans le morceau"
+        data-ref="position"
+      />
+    </div>
+    <span class="mini-transport-time" data-ref="time"></span>
+  </div>
+</template>

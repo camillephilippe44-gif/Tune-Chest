@@ -13,9 +13,10 @@ import { startChannel } from "./devices/channel.js";
 import { deviceId, getDeviceName, renameDevice } from "./devices/identity.js";
 import { answerTransferRequests } from "./devices/transfer.js";
 import { AUDIO_FILE_TYPES, createTemporaryRecording, importAudioFile } from "./import-file.js";
-import { openBottomPlayer, stopBottomPlayer } from "./player/bottom-player.js";
+import { openBottomPlayer, openTemporary, stopBottomPlayer } from "./player/bottom-player.js";
 import { mountPlayerShortcuts } from "./player/keyboard.js";
 import { preparePlaybackSession } from "./player/sound/audio-session.js";
+import { loadBufferSound, unlockBufferSound } from "./player/sound/buffer-sound.js";
 import { pickTune } from "./recognition/tune-picker.js";
 import { enableAutomaticScan, isAutomaticScanOn } from "./recognition/scan-store.js";
 import { watchScans } from "./screen/recognition-row.js";
@@ -50,9 +51,11 @@ provide({
     isRecording,
     listRecordings,
     openRecording,
-    openTemporary: openBottomPlayer,
+    openTemporary,
     pause: stopBottomPlayer,
     pickTune,
+    prepareSound: loadBufferSound,
+    unlockSound: unlockBufferSound,
   },
   // Session audio de l'iPhone (js/bridges/audio.js).
   preparePlaybackSession,

@@ -1,7 +1,7 @@
 /**
  * Lecteur d'un lien. Les vidéos YouTube et les services de musique s'ouvrent dans leur appli ;
- * un enregistrement audio se lit ici. Si le fichier a déjà été importé dans le dictaphone, c'est
- * le lecteur du dictaphone qui s'ouvre (vitesse, boucle A-B).
+ * un enregistrement audio se lit ici, dans un lecteur condensé. Si le fichier a déjà été importé dans
+ * le dictaphone, c'est le lecteur du dictaphone qui s'ouvre (vitesse, boucle A-B).
  */
 import { followPanelSize, releasePanelSpace } from "../../shared/bottom-panel.js";
 import { loadTemplates, setCssVariables } from "../../shared/dom.js";
@@ -14,6 +14,7 @@ import {
 } from "../../bridges/recorder.js";
 import { isDriveVideo } from "../../shared/google-drive.js";
 import { AUDIO, describeLink, EXTERNAL, GOOGLE_DRIVE, YOUTUBE } from "../../shared/links.js";
+import { mountMiniAudio } from "./direct-audio.js";
 import { mountImportButton } from "./import-button.js";
 import html from "./link-player.html";
 import {
@@ -88,7 +89,7 @@ function openPlayer(url, name, link) {
   const isDrive = link.site === GOOGLE_DRIVE;
   refs.driveHelp.hidden = !isDrive || Boolean(link.direct);
   if (link.direct) mountDirectAudio(refs, link);
-  else refs.player.replaceWith(createMedia(link, () => (refs.error.hidden = false)));
+  else showMedia(refs, link, () => (refs.error.hidden = false));
   refs.error.textContent = CANNOT_READ;
   const source = {
     key: toAttachmentKey(url),
@@ -97,7 +98,7 @@ function openPlayer(url, name, link) {
     isDrive,
   };
   mountImportButton(refs, source, (recording) => {
-    if (recording.isTemporary) openTemporaryRecording(recording);
+    if (recording.isTemporary) openTemporaryRecording(recording, getListening(refs.panel));
     else openRecording(recording);
     rememberLink(url);
   });
@@ -106,17 +107,39 @@ function openPlayer(url, name, link) {
 }
 
 /** Le fichier lui-même, sans deuxième toucher ; sinon (vidéo, clé refusée) le lecteur du site. */
-function mountDirectAudio({ panel, player, driveHelp }, link) {
+function mountDirectAudio(refs, link) {
   const showDrivePlayer = () => {
     if (!audio.isConnected) return;
     audio.pause();
-    audio.replaceWith(createMedia(link));
-    driveHelp.hidden = false;
-    fitDriveFrame(panel);
+    showMedia(refs, link);
+    refs.driveHelp.hidden = false;
+    refs.settings.hidden = true;
+    refs.importing.hidden = false;
+    fitDriveFrame(refs.panel);
   };
   const audio = createAudio(link.direct, showDrivePlayer);
-  player.replaceWith(audio);
+  showAudio(refs, audio);
   isDriveVideo(link.direct).then((isVideo) => isVideo && showDrivePlayer());
+}
+
+/** Moment écouté, pour continuer dans l'autre lecteur : `{ time, isPlaying }`. */
+function getListening(panel) {
+  const audio = panel.querySelector("audio");
+  return { time: audio?.currentTime || 0, isPlaying: Boolean(audio) && !audio.paused };
+}
+
+function showAudio({ panel, media }, audio) {
+  panel.classList.add("mini");
+  media.replaceChildren(mountMiniAudio(audio));
+}
+
+function showMedia(refs, link, onError) {
+  if (link.kind === AUDIO) {
+    showAudio(refs, createAudio(link.source, onError));
+    return;
+  }
+  refs.panel.classList.remove("mini");
+  refs.media.replaceChildren(createFrame(link));
 }
 
 function createAudio(source, onError) {
@@ -129,8 +152,7 @@ function createAudio(source, onError) {
   return audio;
 }
 
-function createMedia(link, onError) {
-  if (link.kind === AUDIO) return createAudio(link.source, onError);
+function createFrame(link) {
   const { content, refs } = render(link.site === GOOGLE_DRIVE ? "drive-frame" : "site-frame");
   refs.frame.src = link.source;
   if (link.site !== GOOGLE_DRIVE) setCssVariables(refs.frame, { "--height": `${link.height}px` });

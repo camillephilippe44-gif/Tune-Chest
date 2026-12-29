@@ -18,8 +18,13 @@ export const importRecording = (file, key) => app.recorder.importAudioFile(file,
 /** Un son à écouter sans le garder sur l'appareil. Rend l'enregistrement, ou rien. */
 export const createTemporaryRecording = (file, id) =>
   app.recorder.createTemporaryRecording(file, id);
-/** L'ouvre dans le lecteur du bas ; il quitte la mémoire à la fermeture. */
-export const openTemporaryRecording = (recording) => app.recorder.openTemporary(recording);
+/** À appeler pendant le toucher : l'iPhone laissera partir le son une fois le fichier chargé. */
+export const unlockRecordingSound = () => app.recorder.unlockSound();
+/** Décode le son d'avance : le lecteur s'ouvre ensuite sans attente. */
+export const prepareRecordingSound = (recording) => app.recorder.prepareSound(recording);
+/** L'ouvre déplié, à partir de `{ time, isPlaying }` ; il quitte la mémoire à la fermeture. */
+export const openTemporaryRecording = (recording, listening) =>
+  app.recorder.openTemporary(recording, listening);
 export const pauseRecording = () => app.recorder.pause();
 
 // Lecteur du bas, partagé avec celui des liens (js/features/link-player/)

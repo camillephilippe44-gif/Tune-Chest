@@ -57,7 +57,22 @@ body:has(#zply) main {
   padding: 0;
 }
 
-.link-player audio,
+.link-player-header .link-player-settings {
+  min-height: 36px;
+  padding: 5px 10px;
+  border-radius: 18px;
+  font-size: var(--fs-s, 12.5px);
+}
+/* Lecteur condensé : le lien se réduit à sa flèche */
+.link-player.mini .link-player-header a span {
+  display: none;
+}
+.link-player.mini .link-player-header a {
+  padding: 10px 8px;
+  font-size: 16px;
+  text-decoration: none;
+}
+
 .link-player-site {
   display: block;
   width: 100%;

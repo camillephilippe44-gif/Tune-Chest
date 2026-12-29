@@ -8,9 +8,10 @@
         <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
       </div>
       <p class="mut band-copy-help">
-        Coche ce que tu joues. Touche ▸ pour choisir morceau par morceau. Rien de ce que tu as déjà
-        n’est remplacé.
+        Coche ce que tu joues. Touche ▸ pour choisir morceau par morceau. Ce que tu as déjà n’est
+        pas coché.
       </p>
+      <p class="mut band-small band-copy-help" data-ref="withoutScore"></p>
       <div class="row">
         <button data-ref="all">☑ Tout cocher</button>
         <button data-ref="none">☐ Tout décocher</button>
@@ -28,6 +29,7 @@
     <summary>
       <input type="checkbox" aria-label="Tout le set" data-ref="checked" />
       <b class="band-grow" data-ref="name"></b>
+      <span class="mut band-small band-copy-owned" data-ref="owned"></span>
       <span class="mut band-small" data-ref="count"></span>
       <span class="band-copy-arrow" aria-hidden="true">▸</span>
     </summary>
@@ -38,7 +40,9 @@
 <template id="copy-entry">
   <label class="band-copy-entry" data-ref="row">
     <input type="checkbox" data-ref="checked" />
-    <span class="band-grow" translate="no" data-ref="title"></span>
-    <span class="mut band-small" data-ref="owned">✓ chez toi</span>
+    <span class="band-grow">
+      <span translate="no" data-ref="title"></span>
+      <span class="band-small band-copy-sign" data-ref="sign"></span>
+    </span>
   </label>
 </template>

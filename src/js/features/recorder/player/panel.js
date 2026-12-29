@@ -7,6 +7,7 @@
  */
 import { notify } from "../../../bridges/common.js";
 import { holdScreen } from "../../../bridges/scores.js";
+import { createMiniTransport } from "../../../shared/mini-transport/mini-transport.js";
 import { getPeaks } from "../audio/peaks.js";
 import { formatDuration } from "../format.js";
 import { getCurrentPlayer, setCurrentPlayer } from "./current.js";
@@ -64,6 +65,7 @@ export function createPlayer(recording, { wake = () => {} } = {}) {
   refs.name.textContent = recording.name;
   refs.time.textContent = formatTime(player.state.time, recording.dur);
   mountTransport(player);
+  mountMini(player);
   mountLoopControls(player);
   mountSoundSettings(player);
   mountZoom(player);
@@ -77,7 +79,6 @@ function useSound(player, sound) {
   if (player.sound) ignoreSound(player.sound);
   player.sound = sound;
   sound.onStateChange = () => showState(player);
-  sound.onPreparing = (part) => showPreparing(player.refs.preparing, part);
   // Déjà en lecture (liste redessinée) : il garde sa place.
   if (sound.isPaused) sound.currentTime = player.state.time;
   setCurrentPlayer(player);
@@ -96,11 +97,10 @@ function releaseSound(player) {
   ignoreSound(sound);
   player.sound = null;
   showState(player);
-  showPreparing(player.refs.preparing, null);
   refresh(player);
 }
 
-const ignoreSound = (sound) => Object.assign(sound, { onStateChange() {}, onPreparing() {} });
+const ignoreSound = (sound) => Object.assign(sound, { onStateChange() {} });
 
 function runEveryFrame(player, sound) {
   const step = () => {
@@ -123,6 +123,12 @@ function mountTransport(player) {
   toStart.addEventListener("click", () => {
     player.seek(getActiveLoop(player.state.loop, player.duration)?.start || 0);
   });
+}
+
+/** Montré à la place du reste quand le lecteur du bas est condensé. */
+function mountMini(player) {
+  player.mini = createMiniTransport({ onToggle: player.toggle, onSeek: player.seek });
+  player.refs.mini.append(player.mini.row);
 }
 
 function toggle(player, wake) {
@@ -173,21 +179,16 @@ function updateScreen() {
   holdScreen(PLAYBACK, Boolean(sound) && !sound.isPaused);
 }
 
-function showState({ refs, sound }) {
+function showState(player) {
+  const { refs, sound } = player;
   setTimeout(updateScreen, SCREEN_CHECK_MS);
   const isPlaying = Boolean(sound) && !sound.isPaused;
   refs.play.textContent = isPlaying ? "⏸\uFE0E" : "▶";
   refs.play.setAttribute("aria-label", isPlaying ? "Pause" : "Lecture");
+  refreshTime(player);
 }
 
 const formatTime = (time, duration) => `${formatDuration(time)} / ${formatDuration(duration)}`;
-
-function showPreparing(element, part) {
-  element.hidden = part === null;
-  if (part === null) return;
-  const percent = Math.round(part * 100);
-  element.textContent = `⏳ Préparation de la vitesse / hauteur… ${percent} %`;
-}
 
 // Forme d'onde
 async function showWaveform(player) {
@@ -225,6 +226,9 @@ function refresh(player) {
 function refreshTime(player) {
   const { sound, refs, duration, time, peaks, baseGain } = player;
   refs.time.textContent = formatTime(time, duration);
+  if (refs.mini.clientWidth) {
+    player.mini.show({ time, duration, isPlaying: Boolean(sound) && !sound.isPaused });
+  }
   if (!refs.canvas.clientWidth) return;
   const view = player.getView();
   const getLevels = (shown, barCount) => {

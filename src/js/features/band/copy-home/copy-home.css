@@ -59,3 +59,16 @@
 .band-copy .band-wide {
   flex: none;
 }
+
+/* « Déjà chez moi », sous le titre */
+.band-copy-sign {
+  display: block;
+  color: var(--mut);
+}
+.band-copy-sign.is-different {
+  color: var(--act);
+  font-weight: 600;
+}
+.band-copy-owned {
+  flex: none;
+}

@@ -4,10 +4,21 @@
   <div id="zply" class="link-player" role="region" aria-label="Lecteur" data-ref="panel">
     <div class="link-player-header">
       <b translate="no" data-ref="name"></b>
-      <a target="_blank" rel="noopener" data-ref="link">Ouvrir le lien ↗</a>
+      <a target="_blank" rel="noopener" title="Ouvrir le lien" data-ref="link">
+        <span>Ouvrir le lien</span>
+        ↗
+      </a>
+      <button
+        class="link-player-settings"
+        title="Vitesse, boucle A-B, hauteur, volume"
+        hidden
+        data-ref="settings"
+      >
+        🎚 Réglages
+      </button>
       <button aria-label="Fermer le lecteur" title="Fermer le lecteur" data-ref="close">✕</button>
     </div>
-    <i data-ref="player"></i>
+    <div data-ref="media"></div>
     <label class="link-player-import" data-ref="importing">
       🎚
       <span data-ref="importLabel">Lire dans le lecteur ReelMate (vitesse, boucle A-B)</span>
@@ -23,7 +34,7 @@
 </template>
 
 <template id="audio">
-  <audio controls autoplay playsinline data-ref="audio"></audio>
+  <audio autoplay playsinline data-ref="audio"></audio>
 </template>
 
 <template id="drive-frame">

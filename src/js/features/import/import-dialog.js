@@ -17,13 +17,14 @@ export function askImport(received, conflicts, newTunes) {
     const { dialog, ...refs } = render("dialog").refs;
     let answer = null;
     const close = openDialog(dialog, () => resolve(answer));
-    refs.title.textContent = describeContent(received);
+    refs.title.textContent = received.placedIn ? "⬇ Copier chez moi" : describeContent(received);
     const rows = conflicts.map((conflict) => createConflictRow(render, conflict, received.from));
     // Un morceau seul : « Où le ranger » suffit à dire s'il est à apprendre.
     const isSingleTune = received.tunes.length === 1 && !received.sets?.length;
-    const asksEach = received.from && !isSingleTune;
+    const asksPlace = received.from && !received.placedIn;
+    const asksEach = asksPlace && !isSingleTune;
     const readLearning = fillNewTunes(refs, render, asksEach ? newTunes : []);
-    const options = received.from
+    const options = asksPlace
       ? fillDestination(refs, received, (isToLearn) => (refs.newPart.hidden = isToLearn))
       : removeOptions(refs);
     fillConflicts(refs, rows);

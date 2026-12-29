@@ -1,13 +1,13 @@
 /**
  * Lecture depuis la mémoire : l'enregistrement est décodé une fois. Boucles exactes, déplacements
- * sans « sautes », ralenti et transposition de qualité, calculés d'avance.
+ * sans « sautes ». Ralenti ou transposé, il passe par stretched-source.js, en direct.
  */
 import { decodeAudio } from "../../audio/decode.js";
 import { readFrameIndex } from "../../audio/frames.js";
-import { speedUp, stretchTime } from "../../audio/stretch.js";
 import { readWavHeader } from "../../audio/wav.js";
 import { isAac, isMp3, isWav } from "../../format.js";
 import { createContext, createOutput, rampGain, wakeUp } from "./output.js";
+import { installStretching, StretchedSource } from "./stretched-source.js";
 
 /** Au-delà d'un quart d'heure, le son décodé prendrait trop de mémoire. */
 const MAX_SECONDS = 900;
@@ -37,11 +37,12 @@ export function unlockBufferSound() {
 const toKey = ({ id, blob, u: changedAt = 0 }) => `${id}|${blob.size}|${changedAt}`;
 export const isBufferReady = (recording) => lastLoaded?.key === toKey(recording);
 
-/** Rend un `BufferSound`, ou `null` si l'enregistrement est trop long ou illisible. */
+/** Rend un `BufferSound`, ou `null` : enregistrement trop long, illisible, ou vieux navigateur. */
 export async function loadBufferSound(recording) {
   if (!canBeBuffered(recording)) return null;
   if (isBufferReady(recording)) return lastLoaded;
-  pauseBufferSound();
+  forgetBufferSound();
+  if (!(await installStretching(getOutput().context))) return null;
   try {
     const sampleRate = await findSampleRate(recording);
     const buffer = await decodeAudio(await recording.blob.arrayBuffer(), [sampleRate]);
@@ -57,6 +58,7 @@ export const pauseBufferSound = () => lastLoaded?.pause();
 /** Libère la mémoire prise par le dernier enregistrement chargé. */
 export function forgetBufferSound() {
   pauseBufferSound();
+  lastLoaded?.release();
   lastLoaded = null;
 }
 
@@ -73,18 +75,15 @@ class BufferSound {
     this.buffer = buffer;
     this.samples = buffer.getChannelData(0);
     this.sampleRate = buffer.sampleRate;
-    /** Son ralenti ou transposé ; `timeScale` : secondes d'origine par seconde de ce son. */
-    this.processed = null;
-    this.timeScale = 1;
     this.speed = 1;
     this.pitch = 1;
-    this.preparation = 0;
     this.pausedAt = 0;
     this.isPaused = true;
+    /** Lecture en cours : `{ startedAt, offset, rate, isStretched, setLoop, stop }`. */
     this.playing = null;
+    this.stretched = null;
     this.loop = null;
     this.onStateChange = () => {};
-    this.onPreparing = () => {};
   }
 
   get duration() {
@@ -92,14 +91,14 @@ class BufferSound {
   }
   get currentTime() {
     if (this.isPaused || !this.playing) return this.pausedAt;
-    const { source, startedAt, offset } = this.playing;
+    const { startedAt, offset, rate } = this.playing;
     const elapsed = Math.max(0, this.output.context.currentTime - startedAt);
-    let position = offset + elapsed;
-    if (source.loop && position > source.loopEnd) {
-      const length = source.loopEnd - source.loopStart;
-      position = source.loopStart + ((position - source.loopStart) % length);
+    let time = offset + elapsed * rate;
+    if (this.loop && time > this.loop.end) {
+      const { start, end } = this.loop;
+      time = start + ((time - start) % (end - start));
     }
-    return Math.min(this.duration, position * this.timeScale);
+    return Math.min(this.duration, time);
   }
   set currentTime(time) {
     this.moveTo(Math.max(0, Math.min(this.duration, time)));
@@ -123,41 +122,71 @@ class BufferSound {
     if (this.isPaused) return;
     this.pausedAt = this.currentTime;
     this.isPaused = true;
-    this.stopSource();
+    this.stopPlaying();
     this.onStateChange();
   }
 
   start(time) {
-    this.stopSource();
+    this.stopPlaying();
+    this.playing = this.isChanged() ? this.startStretched(time) : this.startOriginal(time);
+  }
+  isChanged() {
+    return this.speed !== 1 || this.pitch !== 1;
+  }
+  startOriginal(time) {
     const { context, input } = this.output;
     const source = context.createBufferSource();
     const fade = context.createGain();
-    source.buffer = this.processed || this.buffer;
+    source.buffer = this.buffer;
     fade.gain.value = 0;
     source.connect(fade);
     fade.connect(input);
-    this.applyLoop(source);
     const startedAt = context.currentTime + START_DELAY_SECONDS;
-    const offset = Math.min(source.buffer.duration - 0.001, time / this.timeScale);
+    const offset = Math.min(this.duration - 0.001, time);
+    const setLoop = (loop) => {
+      source.loop = Boolean(loop);
+      if (loop) Object.assign(source, { loopStart: loop.start, loopEnd: loop.end });
+    };
+    const stop = () => {
+      rampGain(fade, 0, FADE_MS, context);
+      source.stop(context.currentTime + (FADE_MS + 3) / 1000);
+    };
+    setLoop(this.loop);
     source.start(startedAt, offset);
     rampGain(fade, 1, FADE_MS, { currentTime: startedAt });
-    this.playing = { source, fade, startedAt, offset };
-    source.onended = () => this.finish(source);
+    const playing = { startedAt, offset, rate: 1, isStretched: false, setLoop, stop };
+    source.onended = () => this.playing === playing && this.finish();
+    return playing;
   }
-  stopSource() {
-    if (!this.playing) return;
-    const { source, fade } = this.playing;
-    const { context } = this.output;
+  startStretched(time) {
+    const { context, input } = this.output;
+    this.stretched ??= new StretchedSource(context, this.buffer, input, () => this.finish());
+    const { stretched, speed, pitch, loop } = this;
+    stretched.start(time, { speed, pitch, loop });
+    return {
+      startedAt: context.currentTime,
+      offset: time,
+      rate: speed,
+      isStretched: true,
+      setLoop: (newLoop) => stretched.setLoop(newLoop),
+      stop: () => stretched.stop(),
+    };
+  }
+  stopPlaying() {
+    this.playing?.stop();
     this.playing = null;
-    rampGain(fade, 0, FADE_MS, context);
-    source.stop(context.currentTime + (FADE_MS + 3) / 1000);
   }
-  finish(source) {
-    if (this.playing?.source !== source || this.isPaused) return;
+  finish() {
+    if (!this.playing || this.isPaused) return;
     this.playing = null;
     this.pausedAt = this.duration;
     this.isPaused = true;
     this.onStateChange();
+  }
+  /** Libère la copie du son faite pour le ralenti ; elle se refait au besoin. */
+  release() {
+    this.stretched?.release();
+    this.stretched = null;
   }
 
   setVolume(volume) {
@@ -168,51 +197,33 @@ class BufferSound {
   setLoop(loop) {
     const wanted = loop && loop.end > loop.start + SHORTEST_LOOP_SECONDS ? loop : null;
     if (wanted?.start === this.loop?.start && wanted?.end === this.loop?.end) return;
+    const time = this.currentTime;
     this.loop = wanted && { ...wanted };
     if (!this.playing) return;
-    const time = this.currentTime;
     const isOutside = wanted && (time < wanted.start || time > wanted.end);
-    if (isOutside) this.start(wanted.start);
-    else this.applyLoop(this.playing.source);
-  }
-  applyLoop(source) {
-    source.loop = Boolean(this.loop);
-    if (!this.loop) return;
-    source.loopStart = this.loop.start / this.timeScale;
-    source.loopEnd = this.loop.end / this.timeScale;
+    if (isOutside) {
+      this.start(wanted.start);
+      return;
+    }
+    this.playing.setLoop(this.loop);
+    this.countFrom(time);
   }
   /** Rien à surveiller : la boucle est faite par la sortie audio. */
   update() {}
 
-  /** `pitch` : rapport de fréquence. Le son garde l'ancien réglage pendant le calcul. */
-  async setSpeed(speed, pitch) {
-    const preparation = ++this.preparation; // Un calcul encore en cours ne servira plus.
-    const isCurrent = () => preparation === this.preparation;
-    if (speed === this.speed && pitch === this.pitch) {
-      this.onPreparing(null);
-      return;
-    }
-    if (speed === 1 && pitch === 1) {
-      this.useProcessed(null, { speed, pitch });
-      return;
-    }
-    this.onPreparing(0);
-    const stretched = await stretchTime(this.samples, this.sampleRate, pitch / speed, (part) => {
-      if (isCurrent()) this.onPreparing(part);
-    });
-    if (!isCurrent()) return;
-    const samples = pitch === 1 ? stretched : speedUp(stretched, pitch);
-    const length = Math.max(1, samples.length);
-    const buffer = this.output.context.createBuffer(1, length, this.sampleRate);
-    buffer.copyToChannel(samples, 0);
-    this.useProcessed(buffer, { speed, pitch });
-  }
-  useProcessed(buffer, { speed, pitch }) {
+  /** `pitch` : rapport de fréquence. S'entend tout de suite, sans quitter sa place. */
+  setSpeed(speed, pitch) {
+    if (speed === this.speed && pitch === this.pitch) return;
     const time = this.currentTime;
-    this.processed = buffer;
-    this.timeScale = buffer ? speed : 1;
     Object.assign(this, { speed, pitch });
-    this.moveTo(time);
-    this.onPreparing(null);
+    if (!this.playing) return;
+    if (this.playing.isStretched && this.isChanged()) {
+      this.stretched.change({ speed, pitch });
+      this.countFrom(time);
+      this.playing.rate = speed;
+    } else this.start(time);
+  }
+  countFrom(time) {
+    Object.assign(this.playing, { offset: time, startedAt: this.output.context.currentTime });
   }
 }

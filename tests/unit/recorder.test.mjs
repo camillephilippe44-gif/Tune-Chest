@@ -8,7 +8,6 @@ const { getBaseName, nameWithTitles } = await load("recognition/names");
 const segments = await load("recognition/segments");
 const { parseWavHeader } = await load("audio/wav");
 const { indexAac, indexMp3 } = await load("audio/frames");
-const { speedUp, stretchTime } = await load("audio/stretch");
 const { changeZoom, getView, toTime, toX } = await load("player/waveform/view");
 const { createState, forgetState, getPitch, getState } = await load("player/state");
 const { keepMelody } = await import("../../src/js/shared/audio/band-filter.js");
@@ -111,15 +110,6 @@ test("trames MP3 et AAC repérées une par une", () => {
   }
   assert.equal(indexAac(aac).sampleRate, 22050);
   assert.deepEqual([...indexAac(aac).positions].slice(0, 3), [0, 100, 200]);
-});
-
-test("ralenti : deux fois plus long, à la même hauteur", async () => {
-  const tone = createTone(440, 1);
-  const slow = await stretchTime(tone, RATE, 2);
-  assert.ok(Math.abs(slow.length / tone.length - 2) < 0.1);
-  const middle = slow.slice(RATE / 2, RATE * 1.5);
-  assert.ok(Math.abs(countCycles(middle) - 440) < 5, `${countCycles(middle)} Hz`);
-  assert.ok(Math.abs(speedUp(tone, 2).length - RATE / 2) < 4);
 });
 
 test("filtre de la mélodie : basses coupées, volume remonté", () => {

@@ -1,7 +1,8 @@
 /* Import : où ranger, et morceaux déjà présents */
 
 .import-dialog {
-  z-index: 76;
+  /* Au-dessus de « Copier chez moi », qui attend la réponse. */
+  z-index: 96;
 }
 
 .import-intro {

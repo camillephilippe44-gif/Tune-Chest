@@ -107,7 +107,6 @@ export class ElementSound {
     this.loop = null;
     this.isSeeking = false;
     this.onStateChange = () => {};
-    this.onPreparing = () => {};
     this.load(`${id}|${blob.size}|${changedAt}`, blob);
     this.element.onplay = () => this.onStateChange();
     this.element.onpause = () => this.onStateChange();

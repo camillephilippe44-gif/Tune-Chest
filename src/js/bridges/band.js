@@ -38,14 +38,17 @@ export function copyToOwnTunes(tune, bandName) {
   const { by, ...copy } = JSON.parse(JSON.stringify(tune));
   app.importMusicianTunes([{ ...copy, id: String(Date.now()) }], [], bandName);
 }
-/** Copie sans autre question ; `choice` : voir js/features/import/import-catalogue.js. */
-export const importFromBand = ({ contexts, isNewVersion, ...content }) =>
+/**
+ * Copie, en demandant seulement quelle version garder ; `contexts` : répertoires choisis.
+ * Rend une promesse : `false` si la personne annule.
+ */
+export const importFromBand = ({ contexts, ...content }) =>
   app.importCatalogue({
     app: "tune-chest",
     v: 2,
     sets: [],
     ...content,
-    choice: { contexts, isNewVersion },
+    placedIn: contexts,
     onImported: () => {},
   });
 export { getTuneKey } from "../core/tunes/titles.js";

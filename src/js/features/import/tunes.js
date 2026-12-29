@@ -197,6 +197,7 @@ function mergeOtherVersion(mine, received, from, choice) {
 function replaceVersion(mine, received) {
   mine.abc = received.abc;
   mine.key = received.key;
+  mine.pk = received.pk;
   if (received.rhythm !== "?") mine.rhythm = received.rhythm;
   for (const field of ["parts", "bars", "src", "sty", "comp"]) {
     if (received[field]) mine[field] = received[field];

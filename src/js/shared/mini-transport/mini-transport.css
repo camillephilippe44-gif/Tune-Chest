@@ -1,0 +1,76 @@
+.mini-transport {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0 2px;
+}
+.mini-transport-play {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 17px;
+}
+.mini-transport.is-loading .mini-transport-play {
+  animation: mini-transport-loading 1s ease-in-out infinite alternate;
+}
+@keyframes mini-transport-loading {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* Dessinée ici : la même partout. Le curseur du navigateur, invisible, sert au clavier. */
+.mini-transport-bar {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 40px;
+  cursor: pointer;
+  touch-action: none;
+}
+.mini-transport-bar::before,
+.mini-transport-bar::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+}
+.mini-transport-bar::before {
+  right: 0;
+  left: 0;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--ac) calc(var(--part, 0) * 100%),
+    var(--bd) calc(var(--part, 0) * 100%)
+  );
+  transform: translateY(-50%);
+}
+.mini-transport-bar::after {
+  left: calc(var(--part, 0) * 100%);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ac);
+  transform: translate(-50%, -50%);
+}
+.mini-transport-bar input {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.mini-transport-bar:has(input:focus-visible)::after {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+.mini-transport-time {
+  flex: none;
+  font-size: var(--fs-s, 12.5px);
+  font-variant-numeric: tabular-nums;
+}
