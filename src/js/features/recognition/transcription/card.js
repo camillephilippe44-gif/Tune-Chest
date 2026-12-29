@@ -12,13 +12,12 @@ import {
   saveData,
   toast,
 } from "../../../bridges/common.js";
-import { MODE_SHIFTS, parseKey } from "../../../shared/music/keys.js";
+import { parseKey } from "../../../shared/music/keys.js";
 import { recognition, UNKNOWN } from "../state.js";
 import { render } from "../templates.js";
 import { transcribe } from "./abc.js";
 import { getMeter } from "./meters.js";
 
-const MODES = ["maj", "min", "dor", "mix"];
 const FEWEST_NOTES = 6;
 
 /** Rend `{ content, afterShown }` ; `afterShown()` dessine la partition, une fois à l'écran. */
@@ -34,6 +33,7 @@ export function createTranscription({ notes }) {
       rhythm: isKnown ? recognition.rhythm : undefined,
       key: readChosenKey(recognition.key),
       firstPosition,
+      beat: recognition.beat,
     });
     renderScore(refs.score, removeTitle(written.abc));
   };
@@ -57,12 +57,12 @@ export function createTranscription({ notes }) {
 
 const removeTitle = (abc) => abc.replace(/^T:.*\n/m, "");
 
-/** « E dor » → `{ note: 4, mode: "dor" }` ; rien si la tonalité est à deviner. */
+/** « E dor » → `{ note: 4, mode: "dor", tonic: "E" }` ; rien si la tonalité est à deviner. */
 function readChosenKey(key) {
   const parsed = parseKey(key);
-  return parsed
-    ? { note: parsed.note, mode: MODES.find((mode) => MODE_SHIFTS[mode] === parsed.shift) }
-    : undefined;
+  if (!parsed) return undefined;
+  const [tonic, mode] = key.split(" ");
+  return { note: parsed.note, mode, tonic };
 }
 
 async function correct(abc) {

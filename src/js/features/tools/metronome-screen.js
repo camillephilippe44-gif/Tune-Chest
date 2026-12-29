@@ -28,7 +28,7 @@ import {
   nextAccent,
   PRESETS,
   slower,
-  TAPS_NEEDED,
+  describeTaps,
   TIME_SIGNATURES,
 } from "./tempo.js";
 
@@ -89,9 +89,7 @@ function mountTempo({ tempo, slider, slower: slowerButton, faster: fasterButton,
     taps = addTap(taps, performance.now());
     const tapped = getTappedTempo(taps);
     if (tapped) change(tapped);
-    const missing = Math.max(0, TAPS_NEEDED - taps.length);
-    const progress = tapped ? "✓" : "●".repeat(taps.length) + "○".repeat(missing);
-    tap.textContent = `👆 Tap ${progress}`;
+    tap.textContent = `👆 Tap ${describeTaps(taps)}`;
   });
   draw();
 }

@@ -16,21 +16,17 @@ import {
   record,
   stopRecording,
 } from "./recording/recorder.js";
+import { mountKeyChoice } from "./key-choice.js";
 import { createResults } from "./results.js";
 import { hasCountdown, recognition, setCountdown, setTranscribing, UNKNOWN } from "./state.js";
 import { render } from "./templates.js";
+import { mountTempoChoice } from "./tempo-choice.js";
 import { createTranscription } from "./transcription/card.js";
 import { mountVideoLink } from "./video/video-link.js";
 
 const RECORD = "⏺ Enregistrer";
 const CANCEL = "✕ Annuler";
 const STOP = "⏹ Arrêter";
-const KEYS = [
-  ...["D maj", "G maj", "A maj", "C maj", "F maj", "Bb maj", "E maj"],
-  ...["E min", "A min", "B min", "D min", "G min"],
-  ...["E dor", "A dor", "D dor", "G dor"],
-  ...["A mix", "D mix", "G mix"],
-];
 const PLAY_A_LITTLE =
   "Enregistrement… joue au moins 10 secondes (arrêt auto après 3 s de silence).";
 const PLAY_ALL = "Enregistrement… joue tout le morceau (arrêt auto après 3 s de silence).";
@@ -50,7 +46,9 @@ function showRecorder(isTranscribing) {
   if (setTranscribing(isTranscribing)) cancelRecording();
   const { content, refs: newRefs } = render("screen");
   refs = newRefs;
-  const useless = isTranscribing ? [refs.advice, refs.videoAdvice] : [refs.transcribing];
+  const useless = isTranscribing
+    ? [refs.advice, refs.videoAdvice]
+    : [refs.transcribing, refs.tempoChoice];
   for (const element of useless) element.remove();
   fillChoices();
   fillRecorder();
@@ -63,21 +61,20 @@ function showRecorder(isTranscribing) {
 }
 
 function fillChoices() {
-  const { countdown, rhythm, key } = refs;
+  const { countdown, rhythm } = refs;
   countdown.checked = hasCountdown();
+  if (recognition.isTranscribing) mountTempoChoice(refs);
   countdown.addEventListener("change", () => setCountdown(countdown.checked));
   const toOption = (value) => ({ value, label: value });
   if (recognition.isTranscribing) askForChoices();
   addOptions(rhythm, listBlankRhythms().map(toOption));
-  addOptions(key, KEYS.map(toOption));
   selectValue(rhythm, recognition.rhythm);
-  selectValue(key, recognition.key);
   rhythm.addEventListener("change", () => {
     recognition.rhythm = rhythm.value;
     writeAgain();
   });
-  key.addEventListener("change", () => {
-    recognition.key = key.value;
+  mountKeyChoice(refs, recognition.key, (chosen) => {
+    recognition.key = chosen;
     writeAgain();
   });
 }
@@ -95,7 +92,8 @@ function hasChoices() {
   const { isTranscribing, rhythm, key } = recognition;
   if (!isTranscribing || (rhythm && key)) return true;
   say("Choisis d’abord le rythme et la tonalité, ou « Je ne sais pas ».");
-  (rhythm ? refs.key : refs.rhythm).focus();
+  const missingKey = refs.otherKey.hidden ? refs.key : refs.tonic;
+  (rhythm ? missingKey : refs.rhythm).focus();
   return false;
 }
 /** Le rythme ou la tonalité a changé : les mêmes notes s'écrivent autrement. */
@@ -118,6 +116,7 @@ function fillRecorder() {
       return;
     }
     say("Lecture du fichier…");
+    recognition.beat = null;
     const bytes = await file.arrayBuffer();
     refs.file.value = "";
     processFile(bytes, 0, display);
@@ -175,7 +174,7 @@ async function startRecording({
   withCountdown = hasCountdown(),
 } = {}) {
   stopPlayback();
-  recognition.analysis = null;
+  Object.assign(recognition, { analysis: null, beat: null });
   refs.results.replaceChildren();
   let samples = null;
   let wasStarted = false;
@@ -189,8 +188,9 @@ async function startRecording({
       {
         onReady: showButtons,
         onCount: showCount,
-        onStart() {
+        onStart(beat) {
           wasStarted = true;
+          recognition.beat = beat;
           showButtons();
           say(recognition.isTranscribing ? PLAY_ALL : PLAY_A_LITTLE);
         },
@@ -201,6 +201,7 @@ async function startRecording({
       },
       {
         hasCountdown: withCountdown,
+        tempo: recognition.isTranscribing ? recognition.tempo : null,
         longest: recognition.isTranscribing ? LONGEST_TUNE_SECONDS : undefined,
       },
     );
@@ -216,6 +217,8 @@ async function startRecording({
 }
 
 function showCount(number) {
+  // Petit téléphone : le nombre serait sous la barre du bas.
+  refs.status.scrollIntoView({ block: "center" });
   const { content, refs: countRefs } = render("count");
   countRefs.count.textContent = number;
   refs.status.replaceChildren(content);

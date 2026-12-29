@@ -18,7 +18,12 @@ import { prepareBase } from "../../src/js/features/recognition/session/tune-base
 import { describeShift } from "../../src/js/features/recognition/shift.js";
 import { transcribe, writeAbc } from "../../src/js/features/recognition/transcription/abc.js";
 import { readMelody } from "../../src/js/shared/music/abc-melody.js";
-import { countFifths, parseKey, readSignature } from "../../src/js/shared/music/keys.js";
+import {
+  countFifths,
+  listTonics,
+  parseKey,
+  readSignature,
+} from "../../src/js/shared/music/keys.js";
 
 const RATE = 16000;
 
@@ -232,4 +237,58 @@ test("messages du lecteur YouTube", async () => {
   assert.equal(readMessage("autre chose"), null);
   assert.ok(isYoutubeOrigin("https://www.youtube-nocookie.com"));
   assert.ok(!isYoutubeOrigin("https://youtube.com.exemple.fr"));
+});
+
+test("tonalités : 15 notes de départ dans chacun des 7 modes", () => {
+  for (const mode of ["maj", "min", "dor", "mix", "lyd", "phr", "loc"]) {
+    assert.equal(listTonics(mode).length, 15, mode);
+  }
+  assert.ok(listTonics("maj").includes("B"));
+  assert.equal(Object.keys(readSignature("Gb maj")).length, 6);
+  assert.deepEqual(readSignature("Gb maj").B, -1);
+});
+
+test("partition écrite : les notes entendues se relisent dans toutes les tonalités", () => {
+  // Gamme chromatique et retours : chaque altération doit tenir, ou s'annuler, dans la mesure.
+  const pitches = Array.from({ length: 32 }, (_, index) => 60 + ((index * 5 + (index >> 2)) % 24));
+  const notes = pitches.map((p, index) => ({ p, t: index * 0.2, d: 0.19 }));
+  for (const mode of ["maj", "min", "dor", "mix", "lyd", "phr", "loc"]) {
+    for (const tonic of listTonics(mode)) {
+      const key = { note: parseKey(tonic).note, mode, tonic };
+      const abc = writeAbc(notes, { rhythm: "reel", key });
+      assert.match(abc, new RegExp(`^K:${tonic}${mode}$`, "m"));
+      assert.deepEqual(readMelody(abc).pitches, pitches, `${tonic} ${mode}`);
+    }
+  }
+});
+
+const EIGHTH = 0.2;
+const COUNTED_JIG = { interval: 3 * EIGHTH, first: 0.4 };
+const delay = (notes, seconds) => notes.map((note) => ({ ...note, t: note.t + seconds }));
+
+test("tempo tapé : le décompte place le premier temps, et la note d'élan avant", () => {
+  const options = { rhythm: "jig", key: G_MAJOR, beat: COUNTED_JIG };
+  const onBeat = transcribe(delay(hear(JIG), 0.45), options);
+  assert.equal(onBeat.firstPosition, 0);
+  const withPickup = transcribe(delay(hear(`D|${JIG}`), 0.22), options);
+  assert.equal(withPickup.firstPosition, 5);
+  assert.match(getMusicLines(withPickup.abc), /^D\| B2G AGE \| GED/);
+});
+
+test("tempo tapé : sans effet si l'on joue à une tout autre vitesse", () => {
+  const notes = delay(hear(JIG), 0.45);
+  const beat = { interval: 1.1, first: 0.4 };
+  assert.equal(
+    transcribe(notes, { rhythm: "jig", key: G_MAJOR, beat }).abc,
+    transcribe(notes, { rhythm: "jig", key: G_MAJOR }).abc,
+  );
+});
+
+test("tempo tapé : un reel se bat à la blanche ou à la noire", () => {
+  const notes = delay(hear("G2BG dGBG|G2Bd edBA|G2BG dGBd|egfa gedB|", { meter: "4/4" }), 0.4);
+  for (const length of [4, 2]) {
+    const beat = { interval: length * EIGHTH, first: 0.4 };
+    const { abc } = transcribe(notes, { rhythm: "reel", key: G_MAJOR, beat });
+    assert.match(getMusicLines(abc), /G2BG dGBG \| G2Bd edBA/);
+  }
 });

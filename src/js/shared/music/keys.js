@@ -44,6 +44,35 @@ export function parseKey(key) {
 
 export const countFifths = ({ note, shift }) => MAJOR_FIFTHS[toNote(note - shift)];
 
+/** Toutes les écritures d'une note de départ, en montant depuis do. */
+const TONICS = [
+  ...["C", "B#", "C#", "Db", "D", "D#", "Eb", "E", "Fb", "F", "E#"],
+  ...["F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B", "Cb"],
+];
+const MOST_FIFTHS = 7;
+const isPossible = (fifths) => Math.abs(fifths) <= MOST_FIFTHS;
+/** Peut dépasser 7 : « D# maj » n'a pas d'armure. */
+function countNamedFifths(key) {
+  const [, letter, accidental] = KEY.exec(key);
+  const alteration = { "#": 1, b: -1 }[accidental] || 0;
+  const natural = MAJOR_FIFTHS[LETTER_NOTES[letter.toUpperCase()]];
+  return natural + 7 * alteration - MAJOR_FIFTHS[parseKey(key).shift];
+}
+/** Comme `countFifths`, mais d'après le nom écrit : « Gb maj » a 6 bémols, « F# maj » 6 dièses. */
+export function countWrittenFifths(key) {
+  const fifths = countNamedFifths(key);
+  return isPossible(fifths) ? fifths : countFifths(parseKey(key));
+}
+/** Les 15 notes de départ possibles d'un mode : celles dont l'armure existe. */
+export const listTonics = (mode) =>
+  TONICS.filter((tonic) => isPossible(countNamedFifths(`${tonic}${mode}`)));
+/** Écriture la plus simple d'une note de départ : le moins d'altérations à la clé. */
+export function spellTonic(note, mode) {
+  const names = listTonics(mode).filter((tonic) => parseKey(tonic).note === note);
+  const count = (tonic) => Math.abs(countWrittenFifths(`${tonic}${mode}`));
+  return names.reduce((best, tonic) => (count(tonic) < count(best) ? tonic : best));
+}
+
 /** Armure : `{ F: 1, C: 1 }` pour deux dièses. */
 export function getSignature(fifths) {
   const letters = fifths > 0 ? SHARP_ORDER.slice(0, fifths) : FLAT_ORDER.slice(0, -fifths);
@@ -61,4 +90,4 @@ export function spellScale(fifths) {
 }
 /** Notes altérées à la clé d'une tonalité : `{ F: 1 }` pour « Gmaj ». */
 export const readSignature = (key) =>
-  getSignature(countFifths(parseKey(key) || { note: 0, shift: 0 }));
+  getSignature(parseKey(key) ? countWrittenFifths(String(key)) : 0);

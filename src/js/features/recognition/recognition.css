@@ -37,6 +37,44 @@
   margin: 0;
 }
 
+.recognition-tempo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.recognition-tempo > button {
+  flex: 1 1 170px;
+  min-height: 46px;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+.recognition-tempo-value {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.recognition-tempo-value[hidden],
+.recognition-recorder .recognition-countdown[hidden] {
+  display: none;
+}
+.recognition-tempo-value button {
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+}
+.recognition-tempo-value b {
+  min-width: 2.2em;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.recognition-tempo p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
 .recognition-choices select {
   flex: 1 1 120px;
 }

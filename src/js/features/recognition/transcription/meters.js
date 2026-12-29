@@ -1,8 +1,11 @@
 /** Mesures des rythmes, et place habituelle des notes longues dans les partitions. */
 
-const COMMON_TIME = { length: 8, meter: "4/4", group: 4, beat: 2 };
-const WALTZ_TIME = { length: 6, meter: "3/4", group: 2, beat: 2 };
-/** En croches : mesure, notes reliées par une barre, et temps. */
+const COMMON_TIME = { length: 8, meter: "4/4", group: 4, beat: 2, taps: [4, 2] };
+const WALTZ_TIME = { length: 6, meter: "3/4", group: 2, beat: 2, taps: [2, 6] };
+/**
+ * En croches : mesure, notes reliées par une barre, temps, et ce qu'on bat du pied quand on tape le
+ * tempo (un reel se bat à la blanche ou à la noire).
+ */
 const METERS = {
   reel: COMMON_TIME,
   "single reel": COMMON_TIME,
@@ -10,10 +13,10 @@ const METERS = {
   march: COMMON_TIME,
   barndance: COMMON_TIME,
   strathspey: COMMON_TIME,
-  jig: { length: 6, meter: "6/8", group: 3, beat: 3 },
-  "slip jig": { length: 9, meter: "9/8", group: 3, beat: 3 },
-  slide: { length: 12, meter: "12/8", group: 3, beat: 3 },
-  polka: { length: 4, meter: "2/4", group: 2, beat: 2 },
+  jig: { length: 6, meter: "6/8", group: 3, beat: 3, taps: [3] },
+  "slip jig": { length: 9, meter: "9/8", group: 3, beat: 3, taps: [3] },
+  slide: { length: 12, meter: "12/8", group: 3, beat: 3, taps: [3] },
+  polka: { length: 4, meter: "2/4", group: 2, beat: 2, taps: [2, 4] },
   waltz: WALTZ_TIME,
   mazurka: WALTZ_TIME,
   polska: WALTZ_TIME,

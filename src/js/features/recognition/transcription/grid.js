@@ -11,6 +11,11 @@ const TEMPO_STEP = 1.04;
 const EIGHTHS = Array.from({ length: 42 }, (_, i) => SHORTEST_EIGHTH * TEMPO_STEP ** i);
 /** Coût pour passer au tempo voisin, puis au suivant. */
 const TEMPO_COSTS = [0, 2.5, 5];
+/** Le tempo tapé n'est pas suivi au plus juste : 5 pas, environ 20 % de plus ou de moins. */
+const NEAR_TEMPO_STEPS = 5;
+/** Coût par croche d'écart avec le premier temps du décompte. */
+const COUNT_COST = 2.5;
+const MOST_COUNT_COST = 8;
 const LONGEST = 8;
 /** Petites notes d'ornement, en part de croche. */
 const ORNAMENT = 0.42;
@@ -60,8 +65,10 @@ const createPart = (pitches, length) => ({ pitches, length });
 /**
  * Rend `{ events: [{ start, length, pitches }], cost }` : `start` en croches depuis le début de la
  * première mesure ; trois hauteurs = un triolet. `firstPosition` : place imposée à la première note.
+ * `beat` : temps tapés avant de jouer, `{ interval, first }` en secondes (state.js), ou `null`.
  */
-export function placeOnGrid(notes, meter, firstPosition = null) {
+export function placeOnGrid(notes, meter, { firstPosition = null, beat = null } = {}) {
+  const tempos = listTempos(meter, beat);
   const gaps = notes.map((note, i) => (i + 1 < notes.length ? notes[i + 1].t - note.t : note.d));
   const width = meter.length * EIGHTHS.length;
   const costs = Array.from({ length: notes.length + 1 }, () =>
@@ -70,14 +77,15 @@ export function placeOnGrid(notes, meter, firstPosition = null) {
   const steps = Array.from({ length: notes.length + 1 }, () => new Array(width));
   for (let position = 0; position < meter.length; position++) {
     if (firstPosition !== null && position !== firstPosition) continue;
-    costs[0].fill(
-      getStartCost(position, meter),
-      position * EIGHTHS.length,
-      (position + 1) * EIGHTHS.length,
-    );
+    for (const tempo of tempos) {
+      const cost = getStartCost(position, meter);
+      costs[0][position * EIGHTHS.length + tempo] = beat
+        ? getCountedStartCost({ position, cost, eighth: EIGHTHS[tempo] }, meter, beat, notes[0].t)
+        : cost;
+    }
   }
   for (let index = 0; index < notes.length; index++) {
-    for (let tempo = 0; tempo < EIGHTHS.length; tempo++) {
+    for (const tempo of tempos) {
       for (const writing of listWritings(notes, gaps, index, EIGHTHS[tempo])) {
         advance({ index, tempo, writing });
       }
@@ -95,7 +103,7 @@ export function placeOnGrid(notes, meter, firstPosition = null) {
       const cost = before + writing.cost + placement;
       TEMPO_COSTS.forEach((tempoCost, change) => {
         for (const nextTempo of new Set([tempo - change, tempo + change])) {
-          if (nextTempo < 0 || nextTempo >= EIGHTHS.length) continue;
+          if (!tempos.includes(nextTempo)) continue;
           const state = next * EIGHTHS.length + nextTempo;
           if (cost + tempoCost >= costs[target][state]) continue;
           costs[target][state] = cost + tempoCost;
@@ -118,6 +126,29 @@ export function placeOnGrid(notes, meter, firstPosition = null) {
     }
     return { events: toEvents(writings, Math.floor(state / EIGHTHS.length)), cost };
   }
+}
+
+/** Tempos essayés : tous, ou ceux proches du tempo tapé. Aucun s'il est hors de portée. */
+function listTempos({ taps }, beat) {
+  const all = [...EIGHTHS.keys()];
+  if (!beat) return all;
+  const steps = taps.map((length) => {
+    const eighth = beat.interval / length;
+    return Math.log(eighth / SHORTEST_EIGHTH) / Math.log(TEMPO_STEP);
+  });
+  return all.filter((tempo) => steps.some((step) => Math.abs(tempo - step) <= NEAR_TEMPO_STEPS));
+}
+
+/**
+ * Le décompte dit où tombe le premier temps : une note d'élan arrive juste avant. Si la personne
+ * commence bien plus tard, on ne sait plus : seules les habitudes comptent.
+ */
+function getCountedStartCost({ position, cost, eighth }, { length }, { first }, time) {
+  const played = (time - first) / eighth;
+  if (played < -length || played > length) return cost;
+  const gap = Math.abs(played - position) % length;
+  const distance = Math.min(gap, length - gap);
+  return Math.min(MOST_COUNT_COST, COUNT_COST * distance) + 0.3 * cost;
 }
 
 /** On commence d'habitude au début d'une mesure, ou par une ou deux notes d'élan. */

@@ -54,7 +54,17 @@
       <div data-ref="video"></div>
       <p role="status" data-ref="linkMessage"></p>
     </details>
-    <label class="mut recognition-countdown">
+    <div class="recognition-tempo" data-ref="tempoChoice">
+      <button data-ref="tap"></button>
+      <span class="recognition-tempo-value" data-ref="tempoValue">
+        <button aria-label="Moins vite" data-ref="slower">−</button>
+        <b data-ref="tempo"></b>
+        <button aria-label="Plus vite" data-ref="faster">＋</button>
+        <button aria-label="Sans tempo" title="Sans tempo" data-ref="clearTempo">✕</button>
+      </span>
+      <p class="mut" data-ref="tempoHelp"></p>
+    </div>
+    <label class="mut recognition-countdown" data-ref="countdownChoice">
       <input type="checkbox" class="sw" data-ref="countdown" />
       Décompte avant d’enregistrer
     </label>
@@ -65,6 +75,12 @@
       <select aria-label="Tonalité" data-ref="key">
         <option value="">Tonalité : auto</option>
       </select>
+    </div>
+    <div class="row recognition-choices" data-ref="otherKey" hidden>
+      <select class="notr" translate="no" aria-label="Note de départ" data-ref="tonic">
+        <option value="">Note ?</option>
+      </select>
+      <select aria-label="Mode" data-ref="mode"></select>
     </div>
     <div class="row recognition-buttons">
       <button class="p" data-ref="record">⏺ Enregistrer</button>

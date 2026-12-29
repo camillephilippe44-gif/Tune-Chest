@@ -9,6 +9,13 @@ export const recognition = {
   /** Rythme et tonalité choisis ; vides, ou « ? » : devinés. */
   rhythm: "",
   key: "",
+  /** Tempo tapé avant d'écrire une partition, ou `null` ; il donne la vitesse du décompte. */
+  tempo: null,
+  /**
+   * Temps du dernier enregistrement, en secondes : `{ interval, first }`, `first` étant le temps qui
+   * suit le décompte ; `null` sans tempo tapé.
+   */
+  beat: null,
   /** Écran « Écrire une partition », au lieu de « Reconnaître ». */
   isTranscribing: false,
   isBusy: false,
@@ -22,6 +29,6 @@ export const setCountdown = (isOn) => writeSettingText(NO_COUNTDOWN_KEY, isOn ? 
 /** Passe de « Reconnaître » à « Écrire une partition », ou l'inverse. Rend `true` si ça change. */
 export function setTranscribing(isTranscribing) {
   if (recognition.isTranscribing === isTranscribing) return false;
-  Object.assign(recognition, { isTranscribing, analysis: null, rhythm: "", key: "" });
+  Object.assign(recognition, { isTranscribing, analysis: null, beat: null, rhythm: "", key: "" });
   return true;
 }
