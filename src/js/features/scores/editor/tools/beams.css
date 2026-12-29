@@ -1,0 +1,55 @@
+/* Éditeur de partition, onglet « Barres des croches ». */
+.beam-tools {
+  display: grid;
+  gap: 5px;
+}
+.beam-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.beam-row button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 54px;
+  padding: 2px;
+  border-radius: 10px;
+  font-size: var(--fs-s, 12.5px);
+  line-height: 1.1;
+  touch-action: manipulation;
+}
+.beam-row.is-low button {
+  min-height: 42px;
+  font-weight: 600;
+}
+.beam-row button.on {
+  border-color: var(--ac);
+  background: var(--soft);
+  color: var(--act);
+  font-weight: 600;
+}
+.beam-row button:disabled {
+  opacity: 0.35;
+}
+.beam-target {
+  color: var(--mut);
+  font-size: var(--fs-s, 12.5px);
+  text-align: center;
+}
+
+/* Piano ou tablature : le choix et « Ajouter / Remplacer » sur une seule ligne */
+.instrument-head {
+  display: flex;
+  gap: 6px;
+}
+.instrument-head .seg {
+  flex: 3 1 0;
+  min-width: 0;
+}
+.instrument-head .instrument-choice {
+  flex-grow: 2;
+}

@@ -76,6 +76,7 @@ export const TC_KEYS = {
   tc_fxview: "vue de l’éditeur de partitions",
   tc_fxloop: "lecture en boucle dans l’éditeur",
   tc_fxpan: "panneau de l’éditeur de partitions",
+  tc_fxkey: "piano ou manche dans l’éditeur de partitions",
   tc_fxmin: "éditeur de partitions réduit",
   tc_fxclip: "presse-papiers de notes",
   sessioncat_ink: "stylet : couleur et épaisseur",

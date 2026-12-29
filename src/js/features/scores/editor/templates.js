@@ -3,6 +3,7 @@ import bubbleHtml from "./gestures/gestures.html";
 import shortcutsHtml from "./shortcuts/shortcuts.html";
 import textHtml from "./abc-text.html";
 import barsHtml from "./tools/bars.html";
+import beamsHtml from "./tools/beams.html";
 import selectionHtml from "./tools/selection.html";
 import dockHtml from "./tools/dock.html";
 import instrumentsHtml from "./tools/instruments.html";
@@ -18,6 +19,7 @@ export const render = loadTemplates(
     notesHtml,
     marksHtml,
     barsHtml,
+    beamsHtml,
     selectionHtml,
     instrumentsHtml,
     bubbleHtml,

@@ -8,13 +8,13 @@ import { findWrongBars, summarizeCheck } from "./bar-check.js";
 import { openAbcText } from "./abc-text.js";
 import { warn } from "./abc/score.js";
 import { addAfterSelection, deleteSelection } from "./operations/add.js";
+import { groupBeams, joinChosen, splitChosen, toggleBeam } from "./operations/beams.js";
 import { putBarLine, setField, toggleEnding } from "./operations/bars.js";
 import { copySelection, pasteNotes } from "./operations/clipboard.js";
 import { deleteBar } from "./operations/delete-bar.js";
 import { unrollRepeats } from "./operations/unroll-repeats.js";
 import { selectHead, toggleDouble } from "./operations/double-note.js";
 import { toggleGrace } from "./operations/grace.js";
-import { toggleBeam } from "./operations/grouping.js";
 import { setLength, toggleDot, toggleRest, toggleSplit } from "./operations/lengths.js";
 import { toggleMark, toggleRoll, toggleTie } from "./operations/marks.js";
 import { selectAll, selectBar, selectNextBar, selectNextNote } from "./operations/navigation.js";
@@ -41,7 +41,10 @@ const OPERATIONS = {
   toggleTriplet,
   toggleTie,
   toggleSlur,
-  toggleBeam,
+  toggleBeam: (score, side) => toggleBeam(score, Number(side)),
+  joinChosen,
+  splitChosen,
+  groupBeams,
   toggleRoll,
   toggleMark,
   toggleGrace,

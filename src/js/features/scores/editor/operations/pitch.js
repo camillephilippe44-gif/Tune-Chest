@@ -30,10 +30,17 @@ export function editNote(score, change) {
   if (!changed || changed.isWarning) return changed;
   return {
     ...replaceSelection(score, writeNote(changed)),
-    followUps: [regroup],
+    // Les barres corrigées à la main restent, sauf quand le rythme change.
+    followUps: hasSameRhythm(note, changed) ? [] : [regroup],
     isHeard: true,
   };
 }
+
+const TUPLET_START = /\(\d/;
+const hasSameRhythm = (note, changed) =>
+  note.length === changed.length &&
+  isRest(note) === isRest(changed) &&
+  TUPLET_START.test(note.prefix) === TUPLET_START.test(changed.prefix);
 
 /** Change la note simple ; dans une double note, celle de numéro `head`, ou toutes sans numéro. */
 function changeHeads(note, head, change) {

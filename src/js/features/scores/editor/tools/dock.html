@@ -67,17 +67,43 @@
           <circle cx="16" cy="14.5" r="1.6" fill="currentColor" />
         </svg>
       </button>
-      <button data-action="showPanel" data-value="piano" aria-label="Clavier" title="Clavier">
-        🎹
+      <button
+        data-action="showPanel"
+        data-value="beams"
+        aria-label="Barres des croches"
+        title="Barres des croches"
+      >
+        <svg class="line-icon" width="28" height="26" viewBox="0 0 28 26" aria-hidden="true">
+          <ellipse
+            cx="4"
+            cy="21"
+            rx="3"
+            ry="2.2"
+            transform="rotate(-20 4 21)"
+            fill="currentColor"
+          />
+          <line x1="6.8" y1="20" x2="6.8" y2="6" />
+          <ellipse
+            cx="18"
+            cy="21"
+            rx="3"
+            ry="2.2"
+            transform="rotate(-20 18 21)"
+            fill="currentColor"
+          />
+          <line x1="20.8" y1="20" x2="20.8" y2="6" />
+          <path d="M6.8 6H20.8" stroke-width="3" />
+        </svg>
       </button>
       <button
-        data-ref="fretboardTab"
         data-action="showPanel"
-        data-value="fretboard"
-        aria-label="Manche (tablature)"
-        title="Manche (tablature)"
+        data-value="instrument"
+        data-ref="instrumentTab"
+        aria-label="Clavier"
+        title="Clavier"
       >
-        <span class="glyph is-small">TAB</span>
+        🎹
+        <span class="glyph is-small" data-ref="fretboardLabel">TAB</span>
       </button>
     </div>
   </div>

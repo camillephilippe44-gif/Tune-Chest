@@ -2,12 +2,16 @@
 import { readSettingText, writeSettingText } from "../../../../shared/storage.js";
 
 const PANEL_KEY = "tc_fxpan";
+/** Piano ou manche : le dernier choisi, montré par l’onglet commun aux deux. */
+const INSTRUMENT_KEY = "tc_fxkey";
+const INSTRUMENTS = ["piano", "fretboard"];
 const REDUCED_KEY = "tc_fxmin";
 /** Noms gardés sur l'appareil. */
 const STORED_NAMES = {
   notes: "n",
   selection: "s",
   bars: "m",
+  beams: "b",
   piano: "k",
   fretboard: "f",
 };
@@ -26,11 +30,20 @@ export function createPanels(refs, settings) {
   const isAvailable = (name) => panels.some(({ dataset }) => dataset.panel === name);
   let isPianoShown = false;
 
-  function showPanel(name) {
+  function getInstrument() {
+    const isFretboard = readSettingText(INSTRUMENT_KEY) === STORED_NAMES.fretboard;
+    return isFretboard && isAvailable("fretboard") ? "fretboard" : "piano";
+  }
+  /** `wanted` : un panneau, ou `instrument` pour le piano ou le manche. */
+  function showPanel(wanted) {
+    const name = wanted === "instrument" ? getInstrument() : wanted;
+    const isInstrument = INSTRUMENTS.includes(name);
+    if (isInstrument) writeSettingText(INSTRUMENT_KEY, STORED_NAMES[name]);
     writeSettingText(PANEL_KEY, STORED_NAMES[name]);
     for (const panel of panels) panel.hidden = panel.dataset.panel !== name;
     for (const tab of editor.querySelectorAll('[data-action="showPanel"]')) {
-      tab.classList.toggle("on", tab.dataset.value === name);
+      const { value } = tab.dataset;
+      tab.classList.toggle("on", value === name || (isInstrument && value === "instrument"));
     }
     if (name === "piano" && !isPianoShown) {
       isPianoShown = true;
@@ -47,7 +60,7 @@ export function createPanels(refs, settings) {
     showPanel,
     showFirstPanel({ isEmpty, isTablature }) {
       if (isTablature && isAvailable("fretboard")) showPanel("fretboard");
-      else showPanel(isEmpty ? "piano" : readStoredPanel(isAvailable));
+      else showPanel(isEmpty ? "instrument" : readStoredPanel(isAvailable));
     },
     toggleTools() {
       const isReduced = !editor.classList.contains("is-reduced");

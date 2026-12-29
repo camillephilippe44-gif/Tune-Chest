@@ -13,7 +13,8 @@ const { breakLines, joinLines, toOriginalPosition } = await load("editor/abc/lin
 const { findWrongBars, describeWrongBar } = await load("editor/bar-check");
 const { createHistory } = await load("editor/history");
 const { setBarsPerLine } = await import("../../src/js/shared/abc/bars-per-line.js");
-const { regroup, toggleBeam } = await load("editor/operations/grouping");
+const { regroup } = await load("editor/operations/grouping");
+const { groupBeams, joinChosen, splitChosen, toggleBeam } = await load("editor/operations/beams");
 const { moveNote, replacePitch, setAccidental } = await load("editor/operations/pitch");
 const { shiftNotes } = await load("editor/operations/shift");
 const { setLength, toggleDot, toggleRest, toggleSplit } = await load("editor/operations/lengths");
@@ -763,4 +764,35 @@ test("ligatures : un triolet reste entier et séparé des notes voisines", () =>
   const regrouped = (music) => getMusic(regroup(createScore(music, 0)));
   assert.equal(regrouped("A,2A,(3G,A,B,DGF"), "A,2 A, (3G,A,B, DGF");
   assert.equal(regrouped("B2 (3ABcde fg"), "B2 (3ABc defg");
+});
+
+test("barres des croches : relier, séparer, avec avant ou après", () => {
+  const eighths = createScore("AB cd ef ga");
+  assert.equal(getMusic(joinChosen(select(eighths, 1, 4))), "A Bcde f ga");
+  assert.equal(getMusic(splitChosen(select(eighths, 0, 2))), "A B cd ef ga");
+  assert.equal(getMusic(splitChosen(createScore("ABcd", 1))), "A B cd");
+  assert.equal(getMusic(toggleBeam(createScore("AB cd", 2), -1)), "ABcd");
+  assert.equal(getMusic(toggleBeam(createScore("ABcd", 2), -1)), "AB cd");
+  assert.equal(toggleBeam(createScore("A2B", 0)).isWarning, true);
+  assert.equal(toggleBeam(createScore("AB", 0), -1).isWarning, true);
+  assert.equal(joinChosen(select(createScore("A2 B2"), 0, 1)).isWarning, true);
+});
+
+test("barres des croches : refaire les groupes, partout ou sur ce qui est choisi", () => {
+  const score = createScore("A Bcdefga|ABc defga|");
+  assert.equal(getMusic(groupBeams(score, "auto")), "ABcd efga|ABcd efga|");
+  assert.equal(
+    getMusic(groupBeams(createScore("ABcdefga|ABcdefga|", 9), "2")),
+    "ABcdefga|AB cd ef ga|",
+  );
+  assert.equal(getMusic(groupBeams(select(createScore("ABcdefga"), 0, 3), "2")), "AB cdefga");
+  assert.equal(getMusic(groupBeams(select(createScore("ABcdefga"), 1, 6), "3")), "ABcd efga");
+  assert.equal(getMusic(groupBeams(createScore("ABcdef"), "3")), "ABc def");
+  assert.equal(getMusic(groupBeams(createScore("AB c/d/e/f/ g2ab"), "auto")), "AB c/d/e/f/ g2 ab");
+  assert.equal(getMusic(groupBeams(createScore("A3/2 B/ c3/2 d/ e4"), "auto")), "A3/2B/ c3/2d/ e4");
+});
+
+test("changer la hauteur garde les barres corrigées à la main", () => {
+  assert.deepEqual(moveNote(createScore("A Bcd", 0), 1).followUps, []);
+  assert.equal(setLength(createScore("A Bcd", 0), [1, 4]).followUps.length, 1);
 });

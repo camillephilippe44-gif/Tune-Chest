@@ -1,5 +1,4 @@
 /** Ligatures : en ABC, deux notes collées sont reliées, deux notes séparées ne le sont pas. */
-import { hasBarLine } from "../abc/notes.js";
 import {
   applyEdits,
   areInSameBar,
@@ -9,10 +8,11 @@ import {
   getWrittenLength,
   isCompound,
   readNoteAt,
-  warn,
 } from "../abc/score.js";
 
-const EIGHTH = 1 / 8;
+const HALF = 1 / 2;
+const QUARTER = 1 / 4;
+const SIXTEENTH = 1 / 16;
 const TOLERANCE = 1e-6;
 const TRIPLET_START = /\(3(?::\d*){0,2}/;
 const TRIPLET_COUNT = 3;
@@ -22,7 +22,7 @@ const isThreeEight = (meter) => meter?.num === 3 && meter.den === 8;
 /** Durée d'un groupe de croches : 3 croches en ternaire, 4 en 4/4, 2 sinon. */
 export function getGroupLength(meter) {
   if (isCompound(meter) || isThreeEight(meter)) return 3 / 8;
-  return getBarLength(meter) === 1 ? 1 / 2 : 1 / 4;
+  return getBarLength(meter) === 1 ? HALF : QUARTER;
 }
 
 /**
@@ -34,30 +34,63 @@ export function regroup(score, position = null) {
   const { abc, notes, selection, meter } = score;
   const target = position ?? (selection && !selection.isRange ? selection.start : null);
   if (target == null || !meter || !notes.length) return null;
-  const { first, last } = findBar(score, findNearestIndex(notes, target));
-  const lengths = notes.slice(first, last + 1).map(({ length }) => length);
-  const total = lengths.reduce((sum, length) => sum + length, 0);
-  const barLength = getBarLength(meter);
-  const isPickup = first === 0 && total <= barLength / 2 + TOLERANCE;
+  const edits = listGroupEdits(score, findBar(score, findNearestIndex(notes, target)));
+  if (!edits.length) return null;
+  return { abc: applyEdits(abc, edits), selection: moveSelection(selection, edits) };
+}
 
-  const groupLength = getGroupLength(meter);
+/**
+ * Changements entre deux notes d'une mesure. `length` : durée d'un groupe ; sans elle, celle du
+ * chiffrage. `isPartial` : ce n'est qu'un morceau de mesure, compté depuis sa première note.
+ */
+export function listGroupEdits({ abc, notes, meter }, { first, last }, { length, isPartial } = {}) {
+  const lengths = notes.slice(first, last + 1).map((note) => note.length);
+  const total = lengths.reduce((sum, one) => sum + one, 0);
+  const barLength = getBarLength(meter);
+  const isPickup = !isPartial && first === 0 && total <= barLength / 2 + TOLERANCE;
+
   const edits = [];
-  let time = isPickup ? barLength - total : 0;
+  const origin = isPickup ? barLength - total : 0;
+  let time = origin;
   for (let index = first; index < last; index++) {
     const start = time;
     time += lengths[index - first];
-    const [note, next] = [notes[index], notes[index + 1]];
-    const space = abc.slice(note.textEnd, next.textStart);
-    if (!/^[ \t]*$/.test(space)) continue;
-    const areShort = [note, next].every(
-      ({ length, isRest }) => length <= EIGHTH + TOLERANCE && !isRest,
-    );
+    const space = getSpaceAfter(abc, notes, index);
+    if (space == null) continue;
+    const groupLength = length ?? getLengthAt(lengths, origin, start, meter);
     const isJoined = isTogether(abc, notes, index) ?? !isGroupEnd(start, time, groupLength);
-    const text = areShort && isJoined ? "" : " ";
-    if (space !== text) edits.push({ start: note.textEnd, end: next.textStart, text });
+    const canBeJoined = hasBeam(abc, notes[index]) && hasBeam(abc, notes[index + 1]);
+    const text = canBeJoined && isJoined ? "" : " ";
+    const edit = { start: notes[index].textEnd, end: notes[index + 1].textStart, text };
+    if (space !== text) edits.push(edit);
   }
-  if (!edits.length) return null;
-  return { abc: applyEdits(abc, edits), selection: moveSelection(selection, edits) };
+  return edits;
+}
+
+/** Des doubles-croches dans une demi-mesure de 4 croches : un groupe par temps, plus lisible. */
+function getLengthAt(lengths, origin, start, meter) {
+  const groupLength = getGroupLength(meter);
+  if (groupLength !== HALF) return groupLength;
+  const group = Math.floor(start / HALF + TOLERANCE);
+  let time = origin;
+  const hasSixteenth = lengths.some((length) => {
+    const isInGroup = Math.floor(time / HALF + TOLERANCE) === group;
+    time += length;
+    return isInGroup && length <= SIXTEENTH + TOLERANCE;
+  });
+  return hasSixteenth ? QUARTER : HALF;
+}
+
+/** Espace écrite entre une note et la suivante ; `null` s'il y a autre chose, comme une barre. */
+export function getSpaceAfter(abc, notes, index) {
+  const space = abc.slice(notes[index].textEnd, notes[index + 1].textStart);
+  return /^[ \t]*$/.test(space) ? space : null;
+}
+
+/** Croche ou plus courte, même pointée ; pas un silence. */
+export function hasBeam(abc, note) {
+  const written = readNoteAt(abc, note);
+  return !note.isRest && Boolean(written) && getWrittenLength(abc, written) < QUARTER - TOLERANCE;
 }
 
 /** `true` dans un triolet, `false` à son début ou à sa fin ; ailleurs, `null` : le temps décide. */
@@ -119,21 +152,4 @@ export function isBarFull(score) {
     if (index && !areInSameBar(abc, notes[index - 1], notes[index])) break;
   }
   return Math.abs(length - getBarLength(meter)) < TOLERANCE;
-}
-
-/** Relie la note choisie à la suivante, ou les sépare. */
-export function toggleBeam({ abc, notes, selection }) {
-  if (!selection) return null;
-  const next = notes[findNoteIndex(notes, selection.start) + 1];
-  if (!next) return warn("Il n’y a pas de note après.");
-  if (hasBarLine(abc.slice(selection.start, next.start))) {
-    return warn("La note suivante est dans une autre mesure.");
-  }
-  const space = /\s*$/.exec(abc.slice(selection.start, next.start))[0];
-  const edit = { start: next.start - space.length, end: next.start, text: space ? "" : " " };
-  return {
-    abc: applyEdits(abc, [edit]),
-    selection,
-    message: space ? "Notes reliées par une barre." : "Notes séparées.",
-  };
 }

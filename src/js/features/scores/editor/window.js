@@ -49,7 +49,7 @@ const HELP = {
     "Touche un chiffre, puis tape la case au clavier, ou touche le manche (TAB) en bas pour " +
     "changer la note (✏️ Remplacer) ou en ajouter une (＋ Ajouter).",
   empty:
-    "Partition vide : choisis une durée, puis joue les notes sur le clavier 🎹. Les barres de " +
+    "Partition vide : choisis une durée, puis joue les notes en bas, au 🎹. Les barres de " +
     "mesure se placent toutes seules.",
 };
 
@@ -193,15 +193,17 @@ function createWindow(tune, strings) {
   const { content, refs } = render("score-editor");
   const dock = render("editor-tools");
   Object.assign(refs, dock.refs);
-  const names = ["notes", "selection", "bars", "piano"];
+  const names = ["notes", "selection", "bars", "beams", "piano"];
   if (strings) names.push("fretboard");
-  else refs.fretboardTab.remove();
+  else refs.fretboardLabel.remove();
   refs.panels.before(render("note-line").content);
   for (const name of names) {
     const panel = render(`panel-${name}`);
     Object.assign(refs, panel.refs);
     refs.panels.append(panel.content);
   }
+  if (strings) setTitle(refs.instrumentTab, "Piano ou tablature");
+  else refs.instrumentChoice.remove();
   refs.title.textContent = tune.title;
   // L'annotation au stylet (js/features/ink/) est rangée avec le morceau.
   if (tune.id != null) {
@@ -213,6 +215,11 @@ function createWindow(tune, strings) {
   refs.editor.append(dock.content);
   document.body.append(content);
   return refs;
+}
+
+function setTitle(button, title) {
+  button.title = title;
+  button.setAttribute("aria-label", title);
 }
 
 const describeDraft = (tuneId, { title }, options, abc) => ({

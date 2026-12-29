@@ -1,9 +1,15 @@
 <!-- Clavier de piano et manche (tablature) pour écrire les notes. -->
 <template id="panel-piano">
   <div data-panel="piano">
-    <div class="seg input-mode">
-      <button data-action="setInputMode" data-value="add" class="on">＋ Ajouter</button>
-      <button data-action="setInputMode" data-value="replace">✏️ Remplacer</button>
+    <div class="instrument-head">
+      <div class="seg input-mode instrument-choice" data-ref="instrumentChoice">
+        <button data-action="showPanel" data-value="piano">🎹 Piano</button>
+        <button data-action="showPanel" data-value="fretboard">TAB</button>
+      </div>
+      <div class="seg input-mode">
+        <button data-action="setInputMode" data-value="add" class="on">＋ Ajouter</button>
+        <button data-action="setInputMode" data-value="replace">✏️ Remplacer</button>
+      </div>
     </div>
     <div class="piano-scroll" data-ref="pianoScroller">
       <div class="piano" data-ref="piano"></div>
@@ -17,9 +23,15 @@
 <template id="black-key"><button class="black-key" data-ref="key"></button></template>
 <template id="panel-fretboard">
   <div data-panel="fretboard">
-    <div class="seg input-mode">
-      <button data-action="setInputMode" data-value="add" class="on">＋ Ajouter</button>
-      <button data-action="setInputMode" data-value="replace">✏️ Remplacer</button>
+    <div class="instrument-head">
+      <div class="seg input-mode instrument-choice">
+        <button data-action="showPanel" data-value="piano">🎹 Piano</button>
+        <button data-action="showPanel" data-value="fretboard">TAB</button>
+      </div>
+      <div class="seg input-mode">
+        <button data-action="setInputMode" data-value="add" class="on">＋ Ajouter</button>
+        <button data-action="setInputMode" data-value="replace">✏️ Remplacer</button>
+      </div>
     </div>
     <div class="fretboard-scroll">
       <div class="fretboard" data-ref="fretboard">

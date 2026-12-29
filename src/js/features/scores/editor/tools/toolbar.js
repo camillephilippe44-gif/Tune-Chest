@@ -11,6 +11,7 @@ import {
   readSelectedNote,
 } from "../abc/score.js";
 import { isOptional } from "../../../../shared/abc/optional-notes.js";
+import { showBeams } from "./beams.js";
 import { showDoubleNote } from "./double-note.js";
 import { describeSelectedNote } from "./selected-note.js";
 
@@ -51,6 +52,7 @@ export function refreshToolbar(session, refs, settings) {
     : "Afficher sur une seule ligne qui défile";
   refs.editor.classList.toggle("is-line", session.isLine);
   showShiftTarget(score, refs);
+  showBeams(score, refs);
   refs.unrollTarget.textContent = describeUnrolling(score);
   showLength(score, refs, note, settings.length);
   showField(refs.key, score.abc);
