@@ -101,7 +101,10 @@
   font-size: 18px;
   font-weight: 400;
 }
-.is-editing .free-row-label.on {
+.is-editing .free-mark.is-proposal {
+  opacity: 0.32;
+}
+.is-editing :is(.free-row-label, .free-mark).on {
   background: color-mix(in srgb, var(--ac) 28%, transparent);
 }
 .is-editing .free-bars .grid-bar {

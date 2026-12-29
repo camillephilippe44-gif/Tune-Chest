@@ -273,7 +273,7 @@ export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {}
       handle.replaceChildren(...updated);
       return;
     }
-    updated.forEach((label, index) => (shown[index].textContent = label.textContent));
+    updated.forEach((label, index) => shown[index].replaceWith(label));
   }
 
   /** On écrit un titre ou un texte : le panneau se ferme sans redessiner, pour garder le curseur. */
@@ -284,6 +284,6 @@ export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {}
     for (const element of root.querySelectorAll(".is-selected, .on")) {
       element.classList.remove("is-selected", "on");
     }
-    for (const mark of root.querySelectorAll(".free-chosen-part")) mark.remove();
+    for (const mark of root.querySelectorAll(".chosen-place")) mark.remove();
   }
 }

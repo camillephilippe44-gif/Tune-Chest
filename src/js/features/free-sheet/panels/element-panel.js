@@ -3,7 +3,6 @@ import { duplicateElement, removeElement, swapElement } from "../element-actions
 import {
   BARS,
   changeBarCount,
-  changeRepeats,
   countRows,
   DIAGRAMS,
   getLabel,
@@ -14,6 +13,7 @@ import {
   setOffset,
   TITLE,
 } from "../elements.js";
+import { canExtendMark, findMark, REPEATS, setMark, setMarkExtended } from "../right-marks.js";
 import { createButton } from "../button.js";
 import { render } from "../templates.js";
 import { createAddButtons } from "./add-buttons.js";
@@ -87,7 +87,6 @@ function createBarsSettings(editor, element, { showLabel }) {
   );
 
   refs.barCount.textContent = element.m.length;
-  refs.repeats.textContent = `×${element.rp || 1}`;
   const connect = (button, change, step) =>
     button.addEventListener("click", () => {
       change(element, step);
@@ -95,7 +94,35 @@ function createBarsSettings(editor, element, { showLabel }) {
     });
   connect(refs.fewerBars, changeBarCount, -1);
   connect(refs.moreBars, changeBarCount, 1);
-  connect(refs.fewerRepeats, changeRepeats, -1);
-  connect(refs.moreRepeats, changeRepeats, 1);
+  mountMark(refs, editor, element, row);
   return content;
+}
+
+/** À droite de la ligne : « ×2 », « ×3 »… ou un petit texte, et l'accolade sur la ligne suivante. */
+function mountMark(refs, editor, element, row) {
+  const mark = findMark(element, row);
+  const write = (text) => {
+    setMark(element, row, text);
+    editor.update();
+  };
+  refs.repeats.replaceWith(
+    ...REPEATS.map((text) => {
+      const isOn = mark?.text === text;
+      return createButton(text, () => write(isOn ? "" : text), { isOn });
+    }),
+  );
+  refs.markText.value = REPEATS.includes(mark?.text) ? "" : mark?.text || "";
+  refs.markText.addEventListener("change", () => write(refs.markText.value));
+  refs.markText.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") refs.markText.blur();
+  });
+  const isBraced = mark?.span > 1;
+  refs.brace.classList.toggle("p", isBraced);
+  refs.brace.ariaPressed = String(isBraced);
+  refs.brace.hidden = countRows(element) < 2;
+  refs.brace.disabled = !isBraced && !canExtendMark(element, row);
+  refs.brace.addEventListener("click", () => {
+    setMarkExtended(element, row, !isBraced);
+    editor.update();
+  });
 }

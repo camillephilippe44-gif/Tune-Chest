@@ -1,13 +1,15 @@
 /**
  * Éléments d'une feuille (grille libre) : `sheet.e`, dans l'ordre où ils se lisent.
+ * Repères à droite des mesures : right-marks.js.
  *
  * Suite de mesures `{ id, k: "s", m: mesures, lb: repère, l2: repères des autres lignes,
- * rp: répétitions, of: cases vides au début, ts: chiffrage }` ; titre `h` et texte `n` avec `tx` ;
+ * of: cases vides au début, ts: chiffrage }` ; titre `h` et texte `n` avec `tx` ;
  * écriture au stylet `i` ; diagrammes `d` avec `d: [{ id, n: accord, f: position, t: instrument }]`.
  * Tous peuvent porter des traits au stylet : `ink`. Aucun accès à l'écran.
  */
 import { createRandomId } from "../../shared/ids.js";
 import { copyData } from "../../shared/lists.js";
+import { splitBar } from "../../shared/music/bar-places.js";
 
 export const BARS = "s";
 export const TITLE = "h";
@@ -18,14 +20,15 @@ export const DIAGRAMS = "d";
 export const MAX_BARS = 64;
 export const MAX_LABEL_LENGTH = 24;
 const BARS_PER_ROW = 4;
-const MAX_REPEATS = 16;
 
 const clamp = (value, lowest, highest) => Math.max(lowest, Math.min(highest, value));
 export const isBars = ({ k: kind }) => kind === BARS;
 
-export function createElement(kind, barCount = 0) {
+/** `beats` : découpage de toutes les mesures du bloc (js/shared/music/bar-places.js). */
+export function createElement(kind, barCount = 0, beats = [0]) {
   const element = { id: createRandomId("e"), k: kind };
-  if (kind === BARS) return { ...element, m: Array.from({ length: barCount }, () => []) };
+  if (kind === BARS)
+    return { ...element, m: Array.from({ length: barCount }, () => splitBar([], beats).bar) };
   return kind === DIAGRAMS ? { ...element, d: [] } : { ...element, tx: "" };
 }
 
@@ -73,12 +76,6 @@ export function changeBarCount(element, change) {
   if (change > 0 && element.m.length < MAX_BARS) element.m.push([]);
   if (change < 0 && element.m.length > 1) element.m.pop();
   setOffset(element, element.of || 0);
-}
-
-export function changeRepeats(element, change) {
-  const repeats = clamp((element.rp || 1) + change, 1, MAX_REPEATS);
-  if (repeats > 1) element.rp = repeats;
-  else delete element.rp;
 }
 
 /** Toutes les mesures de la feuille, dans l'ordre : `[{ elementId, barIndex }]`. */

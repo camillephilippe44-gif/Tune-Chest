@@ -1,5 +1,6 @@
 /**
- * Accords d'une mesure. Une mesure est une liste de temps : `["D", "%", "G", "A"]`.
+ * Places des accords dans une mesure, pour les deux éditeurs de grille.
+ * Une mesure est une liste de temps : `["D", "%", "G", "A"]`.
  * `%` prolonge l'accord d'avant (ou répète la mesure d'avant), `""` est une case à remplir.
  * Une « part » est la place d'un accord dans la mesure. Aucun accès à l'écran.
  */
@@ -20,6 +21,10 @@ export const SPLITS = [
   { shape: "1/3,2/3", beats: [0, 1, "%"] },
   { shape: "1/3,1/3,1/3", beats: [0, 1, 2] },
 ];
+/** Découpages proposés pour tout un bloc de mesures. */
+export const BLOCK_SPLITS = SPLITS.filter(({ shape }) =>
+  ["1", "1/2,1/2", "1/4,1/4,1/4,1/4"].includes(shape),
+);
 const USUAL_BEATS = { 1: [0], 2: [0, 1], 3: [0, "%", 1, 2], 4: [0, 1, 2, 3] };
 const CHORD = /^([A-G][#b]?)([^/<>^_]*)(?:\/([A-G][#b]?))?([<>^_]*)$/;
 
@@ -40,6 +45,23 @@ export const isPlayedChord = (chord) => isChord(chord) && chord !== SILENCE;
 export function getBeatIndex(bar, part) {
   const parts = listParts(bar);
   return (parts[part] || parts[0]).index;
+}
+
+/** Part qui contient ce temps. */
+export const getPartAt = (bar, beatIndex) =>
+  Math.max(0, listParts(bar).filter(({ index }) => index <= beatIndex).length - 1);
+
+/**
+ * Part à remplir après l'accord écrit à ce temps : la prochaine vide, sinon la première vide, sinon
+ * la suivante. -1 : la mesure est remplie jusqu'au bout.
+ */
+export function findNextPart(bar, beatIndex) {
+  const parts = listParts(bar);
+  const isEmpty = ({ chord }) => !chord;
+  const nextEmpty = parts.findIndex((part) => isEmpty(part) && part.index > beatIndex);
+  if (nextEmpty >= 0) return nextEmpty;
+  const firstEmpty = parts.findIndex(isEmpty);
+  return firstEmpty >= 0 ? firstEmpty : parts.findIndex(({ index }) => index > beatIndex);
 }
 
 const clean = (bar) => (bar.length > 1 || bar[0] ? bar : []);

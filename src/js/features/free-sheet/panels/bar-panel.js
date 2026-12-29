@@ -9,7 +9,7 @@ import { createChordName } from "../../../bridges/songs.js";
 import { formatChord } from "../../../shared/chord-notation.js";
 import { stripChordTiming } from "../../../shared/chord-timing.js";
 import * as barActions from "../bar-actions.js";
-import { readChord, SPLITS, toggleQuality } from "../bars.js";
+import { readChord, SPLITS, toggleQuality } from "../../../shared/music/bar-places.js";
 import { createButton } from "../button.js";
 import { addChordDiagram } from "../element-actions.js";
 import { listBars } from "../elements.js";
@@ -107,16 +107,19 @@ function mountSplits(editor, container) {
 function mountChordChanges(editor, refs, target) {
   const { state } = editor;
   const chord = target && readChord(target.chord);
-  refs.chosenChord.append(target ? createChordName(editor.showChord(target.chord)) : "–");
+  refs.chosenChord.append(
+    target ? createChordName(editor.showChordIn(target.elementId, target.chord)) : "–",
+  );
   refs.timing.classList.toggle("p", state.isTimingOpen);
   refs.timing.ariaPressed = String(state.isTimingOpen);
   refs.timing.addEventListener("click", () => {
+    barActions.returnToWritten(editor);
     Object.assign(state, { isTimingOpen: !state.isTimingOpen, choice: "" });
     editor.redraw();
   });
   refs.diagram.disabled = !target;
   refs.diagram.addEventListener("click", () =>
-    addChordDiagram(editor, editor.showChord(stripChordTiming(target.chord))),
+    addChordDiagram(editor, editor.showChordIn(target.elementId, stripChordTiming(target.chord))),
   );
   refs.bass.disabled = !target;
   refs.bass.classList.toggle("p", Boolean(chord?.bass));

@@ -9,7 +9,7 @@ import {
 } from "../../../shared/chord-timing.js";
 import { formatChord } from "../../../shared/chord-notation.js";
 import { getTimedChord, placeChordOn, resetTiming, shiftChosenChord } from "../bar-actions.js";
-import { getBeatIndex, isChord, SILENCE } from "../bars.js";
+import { getBeatIndex, isChord, SILENCE } from "../../../shared/music/bar-places.js";
 import { render } from "../templates.js";
 import { METERS, readMeter } from "../meters.js";
 

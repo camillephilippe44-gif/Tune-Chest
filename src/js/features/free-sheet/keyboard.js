@@ -1,6 +1,6 @@
 /** Raccourcis du clavier : Échap, Ctrl+Z, flèches, et les accords par leur lettre. */
 import { changeChord, eraseSelectedChord, writeChord } from "./bar-actions.js";
-import { addSeventh, toggleQuality } from "./bars.js";
+import { addSeventh, toggleQuality } from "../../shared/music/bar-places.js";
 import { NO_INK } from "./editor.js";
 
 const FIELDS = "input, textarea, select";

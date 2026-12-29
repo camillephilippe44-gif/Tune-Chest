@@ -265,3 +265,35 @@
 .leave-dialog .is-dangerous {
   color: var(--danger);
 }
+
+/* Découpages de la mesure */
+.bar-splits {
+  display: flex;
+  gap: 5px;
+  padding: 6px 0 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bar-splits[hidden],
+.is-reduced .bar-splits {
+  display: none;
+}
+.bar-splits button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  min-height: 38px;
+  margin: 0;
+  padding: 0;
+  border-radius: 10px;
+}
+.bar-splits svg {
+  width: 28px;
+  height: 21px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.11;
+}

@@ -1,5 +1,5 @@
 /** Changements de mesures dans une grille. Aucun accès à l'écran. */
-import { copyData, last } from "../../../shared/lists.js";
+import { copyData } from "../../../shared/lists.js";
 import { BLOCK_SIZE, countBlocks, getRepeat, listIndexes, setRepeats } from "./blocks.js";
 
 const isEmpty = (bar) => !bar?.length;
@@ -80,10 +80,4 @@ export function unfoldBlock(grid, block) {
   repeats.splice(block, 1, ...Array(count).fill(1));
   setRepeats(grid, repeats);
   return true;
-}
-
-/** Rang du dernier vrai accord d'une mesure (« % » ne compte pas), ou -1. */
-export function findLastChord(bar) {
-  const chord = last(bar.filter((name) => name !== "%"));
-  return chord === undefined ? -1 : bar.lastIndexOf(chord);
 }

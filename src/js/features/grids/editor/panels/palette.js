@@ -3,7 +3,6 @@ import { SAME_CHORD, SILENCE } from "../../../../shared/chord-timing.js";
 import { notify } from "../../../../bridges/common.js";
 import { formatChord } from "../../../../shared/chord-notation.js";
 import { createRest } from "../../drawing/chord-label.js";
-import { findLastChord } from "../../model/bar-edits.js";
 import { changeType, getType } from "../../model/chord-name.js";
 import { previewChord } from "../../playback/preview.js";
 import { render } from "../../templates.js";
@@ -27,7 +26,7 @@ export function createChordButtons(chords, editor, { hasTitle = false } = {}) {
 export function mountSpecialChords({ same, silence, erase }, editor) {
   same.addEventListener("click", () => editor.addChord(SAME_CHORD));
   silence.addEventListener("click", () => editor.addChord(SILENCE));
-  erase.addEventListener("click", () => editor.setBar(editor.getBar().slice(0, -1)));
+  erase.addEventListener("click", () => editor.eraseLastChord());
 }
 
 export function createSpecialChords(editor) {
@@ -37,7 +36,7 @@ export function createSpecialChords(editor) {
   return content;
 }
 
-/** Types d'accords : touchent le dernier accord de la mesure ; toucher le même type le retire. */
+/** Types d'accords : changent le dernier accord écrit ; toucher le même type le retire. */
 export function createTypeButtons(editor) {
   const { content, refs } = render("chord-types");
   refs.buttons.append(
@@ -58,15 +57,9 @@ export function createTypeButtons(editor) {
   return content;
 }
 
-/** `missingMessage` : ce qu'on dit si la mesure n'a pas d'accord. */
+/** Le dernier accord écrit, même si l'on est passé à la mesure suivante. */
 export function changeLastChord(editor, missingMessage, change) {
-  const bar = [...editor.getBar()];
-  const index = findLastChord(bar);
-  if (index < 0) {
-    notify(missingMessage);
-    return;
-  }
-  bar[index] = change(bar[index]);
-  previewChord(bar[index]);
-  editor.setBar(bar);
+  const changed = editor.changeLastChord(change);
+  if (changed) previewChord(changed);
+  else notify(missingMessage);
 }

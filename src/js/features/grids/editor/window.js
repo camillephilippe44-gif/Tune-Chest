@@ -24,6 +24,7 @@ import { mountPanel } from "./panels/panel.js";
 import { mountPlayer } from "./player.js";
 import { preferences, toggleOptions } from "./preferences.js";
 import { openSession } from "./session.js";
+import { mountSplits } from "./split-buttons.js";
 import { drawStatus } from "./status.js";
 import { mountVersions } from "./versions.js";
 import { readGridFromScore } from "../score/read-chords.js";
@@ -208,6 +209,7 @@ function drawVersion(editorWindow, session, { tune, grid, index }) {
     barTools.draw,
     view.draw,
     barLine.draw,
+    mountSplits(refs.splits, editor),
     mountPanel(refs, editor, editorWindow),
     player.showLabel,
   );

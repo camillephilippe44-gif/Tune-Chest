@@ -2,9 +2,9 @@
  * Version de grille en cours d'écriture : ce qui est choisi, les changements et leur enregistrement.
  * Les parties de la fenêtre lisent l'éditeur et l'appellent ; `redraw` les redessine toutes.
  */
-import { notify, saveData, toast } from "../../../bridges/common.js";
+import { saveData, toast } from "../../../bridges/common.js";
 import { transposeChord } from "../../../shared/music/chord-names.js";
-import { MAX_CHORDS } from "../model/bar-text.js";
+import { createBarWriting } from "../model/bar-writing.js";
 import { createSelection, keepInside, listSelected, selectBar } from "../model/selection.js";
 import { createHistory } from "./history.js";
 import { listHabitualChords } from "../habits.js";
@@ -13,6 +13,7 @@ import { listHabitualChords } from "../habits.js";
 export function createEditor({ tune, grid, index }, { onRedraw, onRecord, onAdvance }) {
   const history = createHistory(grid);
   const selection = createSelection();
+  const writing = createBarWriting({ grid, selection });
 
   const editor = {
     tune,
@@ -38,9 +39,29 @@ export function createEditor({ tune, grid, index }, { onRedraw, onRecord, onAdva
       grid.m[selection.current] = chords;
       editor.commit();
     },
-    canAddChord,
     addChord,
     goToBar,
+
+    // Places d'une mesure découpée (model/bar-writing.js)
+    getPlaces: writing.getPlaces,
+    getBarAt: writing.getBarAt,
+    forgetPlaces: writing.reset,
+    choosePart: writing.choosePart,
+    chooseSplit(beats) {
+      editor.isFollowing = false;
+      writing.chooseSplit(beats);
+      editor.commit();
+    },
+    /** Rend l'accord changé, ou `null` s'il n'y en a pas. */
+    changeLastChord(change) {
+      const changed = writing.changeLast(change);
+      if (changed) editor.commit();
+      return changed;
+    },
+    eraseLastChord() {
+      writing.erase();
+      editor.commit();
+    },
     listSelected: () => listSelected(selection),
 
     /** Enregistre sans redessiner. */
@@ -59,29 +80,17 @@ export function createEditor({ tune, grid, index }, { onRedraw, onRecord, onAdva
   };
   return editor;
 
-  /** Rend `false`, et le dit, si la mesure est pleine. */
-  function canAddChord() {
-    if (editor.getBar().length < MAX_CHORDS) return true;
-    notify("Cette mesure a déjà 4 accords.");
-    return false;
-  }
-
-  /** Ajoute un accord entendu à la fin de la mesure ; pleine, on passe à la suivante. */
+  /** Écrit un accord entendu dans la place choisie ; mesure remplie, on passe à la suivante. */
   function addChord(chord) {
-    if (!canAddChord()) return;
-    const bar = editor.getBar();
-    grid.m[selection.current] = [...bar, chord];
-    const isFull = bar.length + 1 === MAX_CHORDS;
-    if (isFull && selection.current < grid.m.length - 1) {
-      selectBar(selection, selection.current + 1);
-      onAdvance();
-    }
+    editor.isFollowing = false;
+    if (writing.write(chord)) onAdvance();
     editor.commit();
   }
 
   function goToBar(step) {
     const target = selection.current + step;
     editor.isFollowing = false;
+    writing.reset();
     selectBar(selection, Math.max(0, Math.min(grid.m.length - 1, target)));
     onRedraw();
   }

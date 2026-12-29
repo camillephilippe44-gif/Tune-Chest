@@ -1,5 +1,7 @@
 /** La grille dans l'éditeur : dessin, mesures choisies, suivi de la lecture. */
 import { createBarGrid } from "../drawing/bar-grid.js";
+import { listParts } from "../../../shared/music/bar-places.js";
+import { findTouchedPlace } from "../drawing/chosen-place.js";
 import { selectBar, touchBar } from "../model/selection.js";
 import { clearCursor, showCursor } from "../playback/cursor.js";
 import { settings } from "../settings.js";
@@ -20,10 +22,24 @@ export function mountGrid({ dialog, grid: container, handwritingHelp }, editor) 
   container.addEventListener("click", (event) => {
     const bar = event.target.closest(".grid-bar[data-bar]");
     if (!bar) return;
+    const index = Number(bar.dataset.bar);
     editor.isFollowing = false;
-    touchBar(selection, Number(bar.dataset.bar), { extends: event.shiftKey });
+    if (canChoosePart(index, event)) {
+      const { bar: places } = editor.getPlaces();
+      editor.choosePart(findTouchedPlace(places, bar, event, editor.grid.ts));
+    } else {
+      editor.forgetPlaces();
+      touchBar(selection, index, { extends: event.shiftKey });
+    }
     editor.redraw();
   });
+  /** Dans la mesure déjà choisie, toucher un accord choisit sa place. */
+  const canChoosePart = (index, { shiftKey }) =>
+    !shiftKey &&
+    !selection.range &&
+    !selection.isExtending &&
+    index === selection.current &&
+    listParts(editor.getPlaces().bar).length > 1;
   watchDragSelection(container, editor, markSelected);
   return { draw, drawBars, follow, scrollToSelection };
 
@@ -40,6 +56,8 @@ export function mountGrid({ dialog, grid: container, handwritingHelp }, editor) 
       createBarGrid(editor.grid, {
         isEditable: true,
         selection: new Set(editor.listSelected()),
+        places: selection.range ? null : editor.getPlaces(),
+        getBar: editor.getBarAt,
         textSize: Math.min(settings.textSize, LARGEST_TEXT),
       }),
     );

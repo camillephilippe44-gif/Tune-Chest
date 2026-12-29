@@ -5,7 +5,7 @@ import {
   listUsualChords,
   readHandwriting,
 } from "../../bridges/sheet.js";
-import { fillBar, listParts } from "./bars.js";
+import { fillBar, listParts } from "../../shared/music/bar-places.js";
 import { render } from "./templates.js";
 
 /** Attente après le dernier trait, avant de lire ce qui est écrit. */

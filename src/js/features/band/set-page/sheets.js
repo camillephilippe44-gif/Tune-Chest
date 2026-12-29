@@ -1,22 +1,18 @@
-/** Grilles d'un set : celle du set entier et celle de chaque morceau, une par musicien. */
+/** Grilles d'un set, une par musicien : celle du set entier, et celle de chaque morceau sur sa carte. */
 import {
   createSheetChoice,
   createSetSheet,
   findShownSheet,
   openFreeSheet,
 } from "../../../bridges/band.js";
-import { describeSetItems, hasSheet, listSetParts } from "../repertoire/sets.js";
-import { render } from "../templates.js";
+import { listSetParts } from "../repertoire/sets.js";
 
 export function mountSheets(refs, page) {
   const { band, set } = page;
-  const entries = describeSetItems(band, set);
   const open = (id, options) => openFreeSheet(id, { ...options, onClose: page.redraw });
   /** Une autre grille s'affiche ici ; la mienne, à écrire, s'ouvre en grand. */
   const showChosen = (options) => (options.isEditing ? open(set.id, options) : page.redraw());
   mountSetSheet();
-  if (entries.length < 2) refs.tuneSheets.remove();
-  else refs.tuneSheets.append(...entries.map(createTuneButton));
 
   function mountSetSheet() {
     const shown = findShownSheet(set.id);
@@ -33,12 +29,27 @@ export function mountSheets(refs, page) {
       if (event.key === "Enter") open(set.id);
     });
   }
+}
 
-  function createTuneButton({ item, title }) {
-    const { button, title: name } = render("tune-sheet").refs;
-    name.textContent = title;
-    button.classList.toggle("sgok", hasSheet(item));
-    button.addEventListener("click", () => open(`${set.id}/${item.id}`));
-    return button;
+/** Grille d'un morceau, sur sa carte : un bouton pour l'écrire, puis la grille à toucher. */
+export function mountTuneSheet({ writeTuneSheet, tuneSheet }, { band, set, redraw }, { item }) {
+  // Un seul morceau : sa grille est celle du set, déjà montrée plus bas.
+  const isAlone = set.it.length < 2;
+  const id = isAlone ? set.id : `${set.id}/${item.id}`;
+  const shown = findShownSheet(id);
+  const open = () => openFreeSheet(id, { isEditing: !shown, onClose: redraw });
+  const label = shown ? "Voir la grille de ce morceau" : "Écrire la grille de ce morceau";
+  Object.assign(writeTuneSheet, { ariaLabel: label, title: label });
+  writeTuneSheet.classList.toggle("sgok", Boolean(shown));
+  writeTuneSheet.addEventListener("click", open);
+  if (!shown || isAlone) {
+    tuneSheet.remove();
+    return;
   }
+  const parts = listSetParts(band, { ...set, it: [item] });
+  tuneSheet.append(createSetSheet(shown.sheet, parts));
+  tuneSheet.addEventListener("click", open);
+  tuneSheet.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") open();
+  });
 }

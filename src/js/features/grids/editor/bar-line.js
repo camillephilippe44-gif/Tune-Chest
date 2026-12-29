@@ -18,6 +18,14 @@ export function mountBarLine(refs, editor, { onType }) {
     drawChordDetails(refs.chordDetails, editor);
     onType();
   });
+  refs.chords.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    event.stopPropagation();
+    refs.next.click();
+    editor.scrollToSelection();
+    refs.chords.select();
+  });
   refs.barNumber.addEventListener("click", () => {
     preferences.areBarToolsOpen = !preferences.areBarToolsOpen;
     if (!preferences.areBarToolsOpen) selectBar(selection, selection.current);

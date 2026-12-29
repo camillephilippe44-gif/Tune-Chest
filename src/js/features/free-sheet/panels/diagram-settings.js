@@ -9,7 +9,7 @@ import {
 import { listUsualChords } from "../../../bridges/sheet.js";
 import { createChordName } from "../../../bridges/songs.js";
 import { stripChordTiming } from "../../../shared/chord-timing.js";
-import { SILENCE } from "../bars.js";
+import { SILENCE } from "../../../shared/music/bar-places.js";
 import { createButton } from "../button.js";
 import { addDiagram, changeDiagram, createNewDiagram } from "../element-actions.js";
 import { listWrittenChords } from "../elements.js";

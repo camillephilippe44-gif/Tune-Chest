@@ -1,4 +1,6 @@
 /** Boutons « ＋ 4 mesures », « ＋ Titre »… sous la feuille ou sous l'élément choisi. */
+import { createSplitIcon } from "../../../bridges/sheet.js";
+import { BLOCK_SPLITS } from "../../../shared/music/bar-places.js";
 import { createButton } from "../button.js";
 import { ANNOTATE } from "../editor.js";
 import { addElement } from "../element-actions.js";
@@ -19,11 +21,13 @@ export function createAddButtons(editor, { openInk, focusText }) {
     refs.counts.append(
       ...OTHER_COUNTS.map((count) => createButton(count, () => addElement(editor, BARS, count))),
     );
+    refs.splits.replaceWith(createBlockSplits(editor));
     refs.cancel.addEventListener("click", () => choose(""));
     return content;
   }
 
   const { content, refs } = render("add-buttons");
+  refs.splits.replaceWith(createBlockSplits(editor));
   for (const button of content.querySelectorAll("[data-bars]")) {
     const count = Number(button.dataset.bars);
     button.addEventListener("click", () => addElement(editor, BARS, count));
@@ -37,5 +41,29 @@ export function createAddButtons(editor, { openInk, focusText }) {
   }
   refs.otherCount.addEventListener("click", () => choose("count"));
   refs.pen.addEventListener("click", () => openInk(ANNOTATE));
+  return content;
+}
+
+/** Type de mesure du prochain bloc : 1, 2 ou 4 accords par mesure. */
+function createBlockSplits(editor) {
+  const { state } = editor;
+  const { content, refs } = render("block-splits");
+  refs.buttons.append(
+    ...BLOCK_SPLITS.map(({ shape, beats }) => {
+      const isOn = state.blockSplit.length === beats.length;
+      const button = createButton(
+        createSplitIcon(shape),
+        () => {
+          state.blockSplit = beats;
+          editor.redraw();
+        },
+        { isOn },
+      );
+      button.append(beats.length);
+      button.ariaLabel = `Accords par mesure : ${beats.length}`;
+      button.ariaPressed = String(isOn);
+      return button;
+    }),
+  );
   return content;
 }

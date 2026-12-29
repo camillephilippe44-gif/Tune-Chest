@@ -30,6 +30,10 @@ export function describeSplit(bar) {
 }
 export const createSlantedCell = (bar, { semitones, spelling }) =>
   app.grids.createDiagonalBar(bar.length ? bar : [""], { capo: semitones, spelling });
+/** Colore la place à remplir d'une case coupée en biais. */
+export const createPlaceMark = (bar, part) => app.grids.createPlaceMark(bar, part);
+/** Place de l'accord le plus proche du doigt. */
+export const findTouchedPlace = (bar, cell, event) => app.grids.findTouchedPlace(bar, cell, event);
 /** Adapte la taille des accords à celle des cases. */
 export const fitSlantedCells = (root) => app.grids.fitGrids(root);
 

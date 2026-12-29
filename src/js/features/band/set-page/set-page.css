@@ -234,25 +234,14 @@
 .band-sheet-preview .free-item {
   grid-template-columns: 30px minmax(0, 1fr) 24px;
 }
-.band-sheet-preview .free-handle b {
-  font-size: 11px;
+.band-sheet-preview .free-mark.is-braced b {
+  font-size: 10.5px;
 }
 .band-write-sheet {
   margin-top: 8px;
 }
-.band-tune-sheets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-.band-tune-sheets > .mut {
-  flex: 1 0 100%;
-}
-.band-tune-sheets > button {
-  min-height: 40px;
-  margin: 0;
-  overflow-wrap: anywhere;
+.band-tune-sheet {
+  max-height: 220px;
 }
 .band-recording {
   display: flex;

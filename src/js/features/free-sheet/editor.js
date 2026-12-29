@@ -2,12 +2,12 @@
  * Feuille en cours d'écriture : ce qui est choisi, l'historique, et l'enregistrement.
  *
  * `state.selection` : `null`, un élément `{ elementId, row, diagramId }`, ou une mesure
- * `{ elementId, barIndex, part }`. `state.lastPart` : place du dernier accord écrit.
+ * `{ elementId, barIndex, part }`. `state.lastPart` : place du dernier accord écrit dans la mesure.
  */
 import { saveData } from "../../bridges/common.js";
 import { getCapoShift, isKnownKey } from "../../bridges/sheet.js";
 import { transposeChord } from "../../shared/music/chord-names.js";
-import { getBeatIndex, isPlayedChord } from "./bars.js";
+import { getBeatIndex, isPlayedChord } from "../../shared/music/bar-places.js";
 import { listBars, removeEmptyBlocks } from "./elements.js";
 import { getSetShift } from "./set-capos.js";
 import { createHistory } from "./history.js";
@@ -30,6 +30,10 @@ export function createEditor(target, isEditing, { onChange, onRecord }) {
     inkMode: NO_INK,
     selection: null,
     lastPart: null,
+    /** Découpage des mesures du prochain bloc ajouté. */
+    blockSplit: [0],
+    /** Dernier accord écrit, quand on est passé à la mesure suivante : voir `advance`. */
+    written: null,
     /** Choix ouvert dans un panneau : `count`, `chord`, `bass`, ou rien. */
     choice: "",
     isTimingOpen: false,
@@ -55,7 +59,10 @@ export function createEditor(target, isEditing, { onChange, onRecord }) {
     // Mesure choisie
     getBar,
     setBar,
+    setBarAt,
     goToBar,
+    advance,
+    getWritten,
     getChosenChord,
 
     // Accords : écrits tels qu'on les entend, montrés dans la position du capo
@@ -97,7 +104,7 @@ export function createEditor(target, isEditing, { onChange, onRecord }) {
     if (!sheet) return;
     setSheet(findSubject(target), sheet);
     keepValidSelection();
-    state.lastPart = null;
+    Object.assign(state, { lastPart: null, written: null });
     saveData();
     onChange();
   }
@@ -112,7 +119,7 @@ export function createEditor(target, isEditing, { onChange, onRecord }) {
   }
 
   function select(selection) {
-    Object.assign(state, { selection, choice: "" });
+    Object.assign(state, { selection, choice: "", written: null });
     if (selection?.barIndex != null) state.lastPart = null;
     onChange();
   }
@@ -130,29 +137,64 @@ export function createEditor(target, isEditing, { onChange, onRecord }) {
   }
 
   function setBar(bar) {
-    editor.getSelectedElement().m[state.selection.barIndex] = bar;
+    setBarAt(state.selection, bar);
+  }
+  function setBarAt({ elementId, barIndex }, bar) {
+    editor.findElement(elementId).m[barIndex] = bar;
   }
 
   /** `step` : 1 pour la mesure suivante, -1 pour la précédente. */
   function goToBar(step) {
+    const target = findNeighbour(step);
+    if (target) select({ ...target, part: 0 });
+  }
+
+  /** Mesure remplie : on écrit la suivante, et le dernier accord peut encore être changé. */
+  function advance(part) {
+    const next = findNeighbour(1);
+    if (!next) return;
+    const { elementId, barIndex } = state.selection;
+    state.selection = { ...next, part: 0 };
+    state.lastPart = null;
+    state.written = { elementId, barIndex, part, next: JSON.stringify(next) };
+  }
+
+  /** `{ elementId, barIndex, part, bar }`, tant que l'on n'a rien choisi ni écrit d'autre. */
+  function getWritten() {
+    const { written, selection, lastPart } = state;
+    if (!written || !selection || lastPart != null) return null;
+    const { elementId, barIndex } = selection;
+    const bar = editor.findElement(written.elementId)?.m?.[written.barIndex];
+    const isNext = written.next === JSON.stringify({ elementId, barIndex });
+    return isNext && bar?.length ? { ...written, bar } : null;
+  }
+
+  function findNeighbour(step) {
     const { elementId, barIndex } = state.selection;
     const bars = listBars(editor.getElements());
     const position = bars.findIndex(
       (bar) => bar.elementId === elementId && bar.barIndex === barIndex,
     );
     const target = bars[position + step];
-    if (target) select({ ...target, part: 0 });
+    return target && { elementId: target.elementId, barIndex: target.barIndex };
   }
 
-  /** Accord à modifier : le dernier écrit dans la mesure, sinon celui de la case choisie. */
+  /** Accord à modifier : le dernier écrit, sinon celui de la case choisie. */
   function getChosenChord() {
+    const written = getWritten();
+    if (written) {
+      const { bar, part, elementId, barIndex } = written;
+      const chord = bar[getBeatIndex(bar, part)];
+      return isPlayedChord(chord) ? { part, chord, elementId, barIndex } : null;
+    }
     const bar = getBar();
     if (!bar?.length) return null;
     const { lastPart, selection } = state;
     const hasLast = lastPart != null && bar[getBeatIndex(bar, lastPart)];
     const part = hasLast ? lastPart : selection.part;
     const chord = bar[getBeatIndex(bar, part)];
-    return isPlayedChord(chord) ? { part, chord } : null;
+    const { elementId, barIndex } = selection;
+    return isPlayedChord(chord) ? { part, chord, elementId, barIndex } : null;
   }
 
   /** Tonalité des accords proposés, comme « E dor ». */

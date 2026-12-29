@@ -73,7 +73,7 @@
 }
 .part-label {
   display: flex;
-  flex: 0 0 1.5em;
+  flex: 0 0 1.3em;
   align-items: center;
   justify-content: center;
   margin-right: 5px;
@@ -81,7 +81,7 @@
   border-right: 0;
   border-radius: 8px 0 0 8px;
   color: var(--ac);
-  font-size: 0.85em;
+  font-size: 1.1em;
   font-weight: 800;
   line-height: 1;
 }
@@ -89,7 +89,7 @@
   border-right: 2px solid var(--ac);
   border-left: 0;
   border-radius: 0 8px 8px 0;
-  font-size: 0.7em;
+  font-size: 0.85em;
   writing-mode: vertical-rl;
   white-space: nowrap;
   overflow: hidden;

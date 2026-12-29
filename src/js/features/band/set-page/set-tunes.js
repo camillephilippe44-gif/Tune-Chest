@@ -9,6 +9,7 @@ import { describeSetItems, UNKNOWN } from "../repertoire/sets.js";
 import { changeSetTunes } from "../repertoire/tune-instruments.js";
 import { render } from "../templates.js";
 import { createTunePlayers } from "./players.js";
+import { mountTuneSheet } from "./sheets.js";
 import { createTuneOpening } from "./tune-opening.js";
 import { openTuneOptions, replaceTune } from "./tune-options.js";
 
@@ -49,6 +50,7 @@ function createSetTune(page, entry, index) {
     changeSetTunes(set, () => set.it.splice(index, 1));
     page.redraw();
   });
+  mountTuneSheet(refs, page, entry);
   mountRhythm(refs, page, entry);
   mountKeys(refs, page, entry);
   refs.players.append(...createTunePlayers(page, index));

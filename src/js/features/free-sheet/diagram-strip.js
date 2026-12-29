@@ -1,6 +1,6 @@
 /** Diagrammes des accords d'une feuille, en haut quand on la lit. */
 import { areDiagramsShown, createDiagramStrip } from "../../bridges/diagrams.js";
-import { isPlayedChord } from "./bars.js";
+import { isPlayedChord } from "../../shared/music/bar-places.js";
 import { isBars } from "./elements.js";
 
 /** `showChord(id, chord)` : accord à jouer avec le capo. Rend une liste vide sans accord. */

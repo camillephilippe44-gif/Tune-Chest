@@ -2,6 +2,7 @@
 
 <template id="add-buttons">
   <div class="free-add">
+    <i data-ref="splits"></i>
     <button class="sf" data-bars="4">＋ 4 mesures</button>
     <button class="sf" data-bars="8">＋ 8 mesures</button>
     <button data-ref="otherCount">＋ Autre…</button>
@@ -14,8 +15,17 @@
 
 <template id="bar-count">
   <div class="free-add">
+    <i data-ref="splits"></i>
     <span class="mut">Combien de mesures ?</span>
     <span class="free-choices" data-ref="counts"></span>
     <button aria-label="Annuler" data-ref="cancel">✕</button>
+  </div>
+</template>
+
+<!-- Type de mesure du bloc à ajouter -->
+<template id="block-splits">
+  <div class="free-block-splits">
+    <span class="mut">Accords par mesure</span>
+    <span class="free-splits" data-ref="buttons"></span>
   </div>
 </template>

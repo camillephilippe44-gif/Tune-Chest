@@ -37,15 +37,30 @@
     />
   </div>
   <div class="free-scroll" data-ref="usualLabels"></div>
+  <div class="free-mark-settings">
+    <span class="mut">À droite</span>
+    <i data-ref="repeats"></i>
+    <input
+      placeholder="ou un texte"
+      aria-label="Texte à droite de la ligne"
+      maxlength="24"
+      autocomplete="off"
+      translate="no"
+      data-ref="markText"
+    />
+    <button
+      aria-label="Accolade : aussi sur la ligne suivante"
+      title="Accolade : aussi sur la ligne suivante"
+      data-ref="brace"
+    >
+      } 2 lignes
+    </button>
+  </div>
   <div class="free-counts">
     <span>Mesures</span>
     <button aria-label="Une mesure de moins" data-ref="fewerBars">−</button>
     <b data-ref="barCount"></b>
     <button aria-label="Une mesure de plus" data-ref="moreBars">＋</button>
-    <span>Répéter</span>
-    <button aria-label="Une fois de moins" data-ref="fewerRepeats">−</button>
-    <b data-ref="repeats"></b>
-    <button aria-label="Une fois de plus" data-ref="moreRepeats">＋</button>
   </div>
 </template>
 

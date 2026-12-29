@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   EMPTY_REMOVED,
-  findLastChord,
   pasteBars,
   removeBars,
   SAME_REMOVED,
@@ -120,8 +119,6 @@ test("coller allonge la grille, enlever garde la reprise des blocs restants", ()
   assert.deepEqual([long.m.length, long.rep], [8, [2]]);
   removeBars(long, [0, 1, 2, 3, 4, 5, 6, 7]);
   assert.deepEqual(long.m, [[]]);
-  assert.equal(findLastChord(["G", "D", "%"]), 1);
-  assert.equal(findLastChord(["%"]), -1);
 });
 
 test("choisir des mesures : une, une suite, un bloc", () => {

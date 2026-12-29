@@ -1,0 +1,120 @@
+/** Dessin d'une suite de mesures : repères à gauche, mesures, répétitions et textes à droite. */
+import { setCssVariables } from "../../shared/dom.js";
+import { areCellsSlanted, createPlaceMark, createSlantedCell } from "../../bridges/sheet.js";
+import { createChordName } from "../../bridges/songs.js";
+import { transposeChord } from "../../shared/music/chord-names.js";
+import { listParts } from "../../shared/music/bar-places.js";
+import { countRows, getLabel, getOffset } from "./elements.js";
+import { findMark, listMarks, REPEAT_TWICE } from "./right-marks.js";
+import { render } from "./templates.js";
+
+/** Nombre de signes : au-delà, le texte est plus petit, puis écrit à la verticale. */
+const LARGE_LENGTH = 2;
+const FLAT_LENGTH = 3;
+const ONE_LINE_LENGTH = 7;
+
+export function createBars(element, options) {
+  const { isEditing, isSelected, selection } = options;
+  const template = render("bars");
+  const { bars, handle, repeats } = template.refs;
+  const offset = getOffset(element);
+  bars.classList.toggle("is-diagonal", areCellsSlanted());
+
+  if (offset) {
+    const space = document.createElement("span");
+    space.className = "free-offset";
+    setCssVariables(space, { "--offset": offset });
+    if (element.lb || isEditing) space.append(createLabel(element, 0));
+    bars.append(space);
+  } else handle.append(...createLabels(element, isEditing, isSelected && selection));
+
+  bars.append(
+    ...element.m.map((bar, index) => {
+      const isChosen = isSelected && selection.barIndex === index;
+      return createBar(bar, index, { ...options, part: isChosen ? selection.part || 0 : null });
+    }),
+  );
+  repeats.append(...createMarks(element, isEditing, isSelected && selection));
+  return template;
+}
+
+function createLabels(element, isEditing, selection) {
+  const rowCount = countRows(element);
+  if (rowCount === 1) return element.lb ? [createLabel(element, 0)] : [];
+  const selectedRow =
+    selection && selection.barIndex == null ? Math.min(selection.row || 0, rowCount - 1) : null;
+  return Array.from({ length: rowCount }, (_, row) => {
+    const label = createLabel(element, row);
+    label.classList.add("free-row-label");
+    label.classList.toggle("on", row === selectedRow);
+    return label;
+  });
+}
+
+const createLabel = (element, row) => createSideText(getLabel(element, row));
+
+/** Texte dans la marge : grand s'il est court, à la verticale s'il est long. */
+function createSideText(text) {
+  const label = document.createElement("b");
+  const { length } = [...text];
+  label.textContent = text;
+  label.translate = false;
+  label.classList.toggle("is-large", length > 0 && length <= LARGE_LENGTH);
+  label.classList.toggle("is-vertical", length > FLAT_LENGTH);
+  label.classList.toggle("is-small", length > ONE_LINE_LENGTH);
+  return label;
+}
+
+/** À droite : « ×2 » ou un texte. En écriture, une ligne sans rien propose « ×2 », en clair. */
+function createMarks(element, isEditing, selection) {
+  const selectedRow = selection && selection.barIndex == null ? selection.row || 0 : null;
+  const marks = listMarks(element);
+  if (isEditing) {
+    for (let row = 0; row < countRows(element); row++) {
+      if (!findMark(element, row)) marks.push({ row, span: 1, isProposal: true });
+    }
+  }
+  return marks.map(({ row, span, text = REPEAT_TWICE, isProposal }) => {
+    const mark = document.createElement(isEditing ? "button" : "span");
+    mark.className = "free-mark";
+    mark.classList.toggle("is-braced", span > 1);
+    mark.classList.toggle("is-proposal", Boolean(isProposal));
+    const isChosen = selectedRow !== null && selectedRow >= row && selectedRow < row + span;
+    mark.classList.toggle("on", isChosen && !isProposal);
+    setCssVariables(mark, { "--row": row + 1, "--span": span });
+    mark.append(createSideText(text));
+    if (!isEditing) return mark;
+    mark.dataset.mark = row;
+    mark.ariaLabel = isProposal ? "Jouer cette ligne 2 fois" : "Régler le texte de droite";
+    mark.title = mark.ariaLabel;
+    return mark;
+  });
+}
+
+/** `part` : place choisie dans la mesure, ou `null` si ce n'est pas la mesure choisie. */
+function createBar(bar, index, { semitones = 0, spelling, part }) {
+  const cell = document.createElement("div");
+  cell.className = "grid-bar";
+  cell.classList.toggle("is-selected", part != null);
+  cell.dataset.bar = index;
+  const parts = listParts(bar);
+  if (areCellsSlanted()) {
+    if (part != null && parts.length > 1) cell.append(createPlaceMark(bar, part));
+    cell.append(createSlantedCell(bar, { semitones, spelling }));
+    return cell;
+  }
+  cell.append(
+    ...parts.map(({ chord, length }, position) => {
+      const place = document.createElement("div");
+      place.className = "bar-chord";
+      place.classList.toggle("is-chosen", parts.length > 1 && position === part);
+      setCssVariables(place, { "--beats": length });
+      if (chord) {
+        const name = transposeChord(chord, -semitones, spelling);
+        place.append(createChordName(name));
+      }
+      return place;
+    }),
+  );
+  return cell;
+}

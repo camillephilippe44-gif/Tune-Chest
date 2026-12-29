@@ -2,6 +2,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  canExtendMark,
+  listMarks,
+  setMark,
+  setMarkExtended,
+} from "../../src/js/features/free-sheet/right-marks.js";
+import {
   addSeventh,
   eraseChord,
   fillBar,
@@ -15,11 +21,10 @@ import {
   toggleQuality,
   typeIntoBar,
   writeChordName,
-} from "../../src/js/features/free-sheet/bars.js";
+} from "../../src/js/shared/music/bar-places.js";
 import {
   BARS,
   changeBarCount,
-  changeRepeats,
   countRows,
   createElement,
   DIAGRAMS,
@@ -55,14 +60,10 @@ test("une suite de mesures se range par lignes de quatre, décalage compris", ()
   assert.equal(countRows({ k: TITLE, tx: "a" }), 1);
 });
 
-test("une suite garde au moins une mesure, et se répète 16 fois au plus", () => {
+test("une suite garde au moins une mesure", () => {
   const element = createElement(BARS, 1);
   changeBarCount(element, -1);
   assert.equal(element.m.length, 1);
-  for (let count = 0; count < 20; count++) changeRepeats(element, 1);
-  assert.equal(element.rp, 16);
-  for (let count = 0; count < 20; count++) changeRepeats(element, -1);
-  assert.equal("rp" in element, false);
 });
 
 test("chaque ligne a son repère ; un repère vidé ne laisse pas de trace", () => {
@@ -182,4 +183,37 @@ test("accords tapés : le découpage choisi est gardé tant que la mesure est vi
   assert.deepEqual(typeIntoBar(["", "", "%", ""], ["Am", "D"]), ["Am", "D"]);
   assert.deepEqual(typeIntoBar(["A", "%", "%", "D"], ["A", "D"]), ["A", "D"]);
   assert.deepEqual(typeIntoBar([], ["A"]), ["A"]);
+});
+
+test("à droite : « ×2 » pour une ligne, puis deux avec l'accolade, ou un texte", () => {
+  const element = createElement(BARS, 12);
+  setMark(element, 1, "×2");
+  assert.deepEqual(listMarks(element), [{ row: 1, text: "×2", span: 1 }]);
+  setMark(element, 2, "fin");
+  setMarkExtended(element, 1, true);
+  assert.deepEqual(listMarks(element), [{ row: 1, text: "×2", span: 2 }]);
+  assert.equal(canExtendMark(element, 1), false);
+  setMark(element, 2, " ralentir ");
+  assert.deepEqual(element.rm, { 1: { t: "ralentir", n: 2 } });
+  setMarkExtended(element, 2, false);
+  setMark(element, 1, "");
+  assert.deepEqual(Object.keys(element).sort(), ["id", "k", "m"]);
+});
+
+test("à droite : une ancienne répétition vaut pour toute la suite, sans déborder", () => {
+  const element = { ...createElement(BARS, 8), rp: 3 };
+  assert.deepEqual(listMarks(element), [{ row: 0, text: "×3", span: 2 }]);
+  setMark(element, 1, "×2");
+  assert.deepEqual([element.rp, element.rm], [undefined, { 0: { t: "×2", n: 2 } }]);
+  changeBarCount(element, -1);
+  for (let count = 0; count < 4; count++) changeBarCount(element, -1);
+  assert.deepEqual(listMarks(element), [{ row: 0, text: "×2", span: 1 }]);
+});
+
+test("un bloc de mesures prend le découpage choisi", () => {
+  assert.deepEqual(createElement(BARS, 2, [0, 1]).m, [
+    ["", ""],
+    ["", ""],
+  ]);
+  assert.deepEqual(createElement(BARS, 2).m, [[], []]);
 });

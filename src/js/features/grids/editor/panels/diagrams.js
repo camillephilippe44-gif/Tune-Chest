@@ -81,7 +81,7 @@ function useFavorite(index, editor) {
     return;
   }
   const favorite = getFavorite(index);
-  if (!favorite || !editor.canAddChord()) return;
+  if (!favorite) return;
   const { chord, position } = favorite;
   keepPosition(editor.grid, chord, position);
   const frets = readFrets(position, getOpenStrings(getInstrument()).length);
@@ -90,7 +90,7 @@ function useFavorite(index, editor) {
 }
 
 function useDiagram(button, editor) {
-  if (wasDiagramPressed(button) || !editor.canAddChord()) return;
+  if (wasDiagramPressed(button)) return;
   const chord = button.dataset.dgn;
   playChordPosition(editor.grid, chord);
   editor.addChord(editor.hearChord(chord));
@@ -100,7 +100,6 @@ function createChord(editor) {
   openChordEditor({
     onFavoriteChange: editor.redraw,
     onConfirm(chord, position) {
-      if (!editor.canAddChord()) return;
       keepPosition(editor.grid, chord, position);
       toast("▦ Accord ajouté", `${chord} · mesure ${editor.selection.current + 1}`);
       editor.addChord(editor.hearChord(chord));

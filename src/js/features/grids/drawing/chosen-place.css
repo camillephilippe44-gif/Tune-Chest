@@ -1,0 +1,18 @@
+/* Place à remplir dans une mesure découpée (éditeur de grille et grilles libres) */
+.chosen-place {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  box-sizing: border-box;
+  width: var(--width);
+  height: var(--height);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ac) 32%, transparent);
+}
+.grid-editor .grid-bar.is-selected .bar-chord.is-chosen {
+  background: color-mix(in srgb, var(--ac) 32%, transparent);
+}
+/* La lecture a choisi une autre mesure sans redessiner. */
+.grid-editor .grid-bar:not(.is-selected) .chosen-place {
+  display: none;
+}

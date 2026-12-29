@@ -4,29 +4,34 @@ import { getCopiedBars, playChord, readTypedChords, setCopiedBars } from "../../
 import { copyData } from "../../shared/lists.js";
 import {
   eraseChord,
+  findNextPart,
   getBeatIndex,
+  getPartAt,
   isPlayedChord,
-  listParts,
   readChord,
   setChord,
   splitBar,
   typeIntoBar,
   writeChordName,
-} from "./bars.js";
+} from "../../shared/music/bar-places.js";
 import { removeElement } from "./element-actions.js";
 import { listBars, MAX_BARS, setOffset } from "./elements.js";
 import { moveChord, moveChordTo } from "./timing.js";
 
 const MAX_TYPED_CHORDS = 4;
 
-/** Écrit un accord dans la case choisie, et passe à la case suivante de la mesure. */
+/** Écrit un accord dans la case choisie, et passe à la suivante ; remplie, à la mesure d'après. */
 export function writeChord(editor, chord) {
   const { state } = editor;
   const { selection } = state;
   const bar = editor.getBar();
-  editor.setBar(setChord(bar, selection.part, chord));
-  state.lastPart = selection.part;
-  if (selection.part < listParts(bar).length - 1) selection.part++;
+  const beat = getBeatIndex(bar, selection.part);
+  const filled = setChord(bar, selection.part, chord);
+  editor.setBar(filled);
+  state.lastPart = getPartAt(filled, beat);
+  const nextPart = findNextPart(filled, beat);
+  if (nextPart >= 0) selection.part = nextPart;
+  else if (!state.isTimingOpen) editor.advance(state.lastPart);
   state.choice = "";
   if (isPlayedChord(chord)) playChord(chord);
   editor.update();
@@ -42,7 +47,8 @@ export function changeChord(editor, change) {
   const chord = readChord(target.chord);
   if (!chord) return;
   const name = writeChordName(change(chord));
-  editor.setBar(setChord(editor.getBar(), target.part, name + chord.timing));
+  const bar = editor.findElement(target.elementId).m[target.barIndex];
+  editor.setBarAt(target, setChord(bar, target.part, name + chord.timing));
   playChord(name);
   editor.update();
 }
@@ -52,11 +58,21 @@ export function applySplit(editor, beats) {
   editor.setBar(bar);
   editor.state.selection.part = part;
   editor.state.lastPart = lastPart;
+  editor.state.written = null;
   editor.update();
+}
+
+/** Revient au dernier accord écrit, si l'on était passé à la mesure suivante. */
+export function returnToWritten({ state, getWritten }) {
+  const written = getWritten();
+  if (!written) return;
+  const { elementId, barIndex, part } = written;
+  Object.assign(state, { selection: { elementId, barIndex, part }, lastPart: part, written: null });
 }
 
 export function eraseSelectedChord(editor) {
   const { state } = editor;
+  returnToWritten(editor);
   const current = editor.getBar();
   if (!current?.length) return;
   const { bar, part } = eraseChord(current, state.selection.part, state.lastPart);

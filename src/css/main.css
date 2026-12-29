@@ -124,6 +124,7 @@
 @import "../js/features/sessions/common/common.css";
 @import "../js/features/sessions/repertoire/repertoire.css";
 @import "../js/features/grids/drawing/drawing.css";
+@import "../js/features/grids/drawing/chosen-place.css";
 @import "../js/features/grids/screen/screen.css";
 @import "../js/features/grids/full-screen/viewer.css";
 @import "../js/features/grids/create/create.css";

@@ -3,7 +3,7 @@ import { createRest, listUsualChords } from "../../../bridges/sheet.js";
 import { createChordName } from "../../../bridges/songs.js";
 import { stripChordTiming } from "../../../shared/chord-timing.js";
 import { changeChord, eraseSelectedChord, writeChord } from "../bar-actions.js";
-import { CONTINUES, listParts, SILENCE, toggleBass } from "../bars.js";
+import { CONTINUES, listParts, SILENCE, toggleBass } from "../../../shared/music/bar-places.js";
 import { createButton } from "../button.js";
 import { listWrittenChords } from "../elements.js";
 import { render } from "../templates.js";
@@ -45,10 +45,13 @@ function openChoice(editor, choice) {
 
 function createNotes(editor) {
   const isBass = editor.state.choice === "bass";
+  // La basse va sous un accord déjà écrit, peut-être dans un autre bloc.
+  const { elementId } = (isBass && editor.getChosenChord()) || editor.state.selection;
+  const hear = (note) => editor.hearChordIn(elementId, note);
   const { content, refs } = render("notes");
   refs.title.textContent = isBass ? "Basse" : "Autre accord";
   refs.back.before(
-    ...NOTES.map((shownNote) => createButton(shownNote, () => choose(editor.hearChord(shownNote)))),
+    ...NOTES.map((shownNote) => createButton(shownNote, () => choose(hear(shownNote)))),
   );
   refs.back.addEventListener("click", () => openChoice(editor, ""));
   return content;

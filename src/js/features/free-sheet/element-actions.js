@@ -9,7 +9,7 @@ import { BARS, copyElement, createElement, DIAGRAMS } from "./elements.js";
 export function addElement(editor, kind, barCount) {
   const { state } = editor;
   const elements = editor.getElements();
-  const element = createElement(kind, barCount);
+  const element = createElement(kind, barCount, state.blockSplit);
   const { elementId, barIndex } = state.selection || {};
   const isAfter = elementId && barIndex == null;
   const position = elements.findIndex(({ id }) => id === elementId) + 1;

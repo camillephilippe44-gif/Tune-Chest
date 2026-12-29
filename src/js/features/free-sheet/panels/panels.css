@@ -31,6 +31,25 @@
   text-align: center;
 }
 
+.free-block-splits {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.free-add .free-block-splits .mut {
+  flex: none;
+}
+.free-block-splits .free-splits {
+  display: flex;
+  gap: 5px;
+}
+.free-block-splits .free-splits button {
+  gap: 6px;
+  padding: 4px 12px;
+}
+
 /* Liste qui défile de côté */
 .free-scroll {
   display: flex;
@@ -105,8 +124,26 @@
   font-size: 16px;
   text-align: center;
 }
-.free-counts b + button + span {
-  margin-left: auto;
+.free-mark-settings {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-top: 8px;
+  font-size: var(--fs-m, 13.5px);
+}
+.free-mark-settings button {
+  flex: none;
+  min-width: 38px;
+  min-height: 40px;
+  padding: 0 7px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.free-mark-settings input {
+  flex: 1 1 60px;
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
 }
 
 /* Mesure choisie */
