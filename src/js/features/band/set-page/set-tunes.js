@@ -9,6 +9,7 @@ import { describeSetItems, UNKNOWN } from "../repertoire/sets.js";
 import { changeSetTunes } from "../repertoire/tune-instruments.js";
 import { render } from "../templates.js";
 import { createTunePlayers } from "./players.js";
+import { createTuneOpening } from "./tune-opening.js";
 import { openTuneOptions, replaceTune } from "./tune-options.js";
 
 export const createSetTunes = (page) =>
@@ -18,8 +19,10 @@ function createSetTune(page, entry, index) {
   const { content, refs } = render("set-tune");
   setCssVariables(refs.row, { "--rc": rhythmColor(entry.rhythm || UNKNOWN) });
   refs.title.textContent = entry.title;
+  const opening = createTuneOpening(page, entry);
+  refs.line.after(opening.element);
   mountTunePanel({
-    triggers: [refs.open],
+    triggers: [refs.open, opening.score].filter(Boolean),
     anchor: refs.line,
     key: `${page.set.id}/${entry.item.id}`,
     tuneId: entry.tune?.id,
@@ -28,6 +31,7 @@ function createSetTune(page, entry, index) {
     onSearch: () => replaceTune(page, entry),
     onToggle(isOpen) {
       refs.arrow.textContent = isOpen ? "▴" : "▾";
+      opening.element.hidden = isOpen;
     },
   });
   refs.edit.addEventListener("click", () => openTuneOptions(page, entry));

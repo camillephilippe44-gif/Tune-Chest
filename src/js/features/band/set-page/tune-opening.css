@@ -1,0 +1,35 @@
+/* Début de la partition, sous chaque morceau d'un set. */
+.band-tune-opening {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 8px;
+}
+.band-tune-opening[hidden],
+.band-tune-without-score[hidden] {
+  display: none;
+}
+.band-tune-opening > button {
+  flex: none;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+}
+/* La hauteur du dessin se calcule sur la largeur de ce cadre, sans le bouton ▶. */
+.band-tune-score-frame {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* Une partition se lit toujours en noir sur blanc. */
+.band-tune-score {
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+}
+.band-tune-without-score {
+  margin: 0 0 8px 20px;
+  border-style: dashed;
+  color: var(--mut);
+}

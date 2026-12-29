@@ -172,6 +172,26 @@
   </div>
 </template>
 
+<!-- Début de la partition d'un morceau : le toucher la déplie en entier. -->
+<template id="tune-opening">
+  <div class="band-tune-opening" data-abcv="sc" data-ref="opening">
+    <button class="tg" data-l="▶" aria-label="Écouter" title="Écouter" data-ref="play">▶</button>
+    <div class="band-tune-score-frame">
+      <div
+        class="band-tune-score"
+        role="button"
+        tabindex="0"
+        aria-label="Voir la partition"
+        data-ref="score"
+      ></div>
+    </div>
+  </div>
+</template>
+
+<template id="tune-without-score">
+  <button class="band-tune-without-score" data-ref="search">🔎 Trouver sa partition</button>
+</template>
+
 <!-- Instrument d'un musicien sur un morceau : la liste est posée, invisible, sur la pastille. -->
 <template id="tune-player">
   <label class="band-tune-player">

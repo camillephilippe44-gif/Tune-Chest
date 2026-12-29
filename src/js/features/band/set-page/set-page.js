@@ -26,6 +26,7 @@ import { mountPersonal } from "./personal.js";
 import { mountRecordings } from "./recordings.js";
 import { createSetTunes } from "./set-tunes.js";
 import { mountSheets } from "./sheets.js";
+import { drawOpenings } from "./tune-opening.js";
 
 const NO_SET = null;
 
@@ -73,6 +74,7 @@ export function createSetPage(band, set, refresh) {
     const position = window.scrollY;
     saveData();
     refresh();
+    drawOpenings();
     window.scrollTo(0, position);
   }
 

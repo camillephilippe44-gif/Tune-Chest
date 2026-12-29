@@ -589,6 +589,7 @@ export const EN2={
 "Ajouter l’enregistrement":"Add the recording",
 "Ouvrir le lien ↗":"Open the link ↗",
 "Lecteur":"Player",
+"🔎 Trouver sa partition":"🔎 Find its score",
 "Rien ne se lance ? Dans Google Drive, le fichier doit être partagé avec « Tous les utilisateurs disposant du lien ».":"Nothing plays? In Google Drive, the file must be shared with “Anyone with the link”.",
 "Lecture impossible ici : vérifie que le lien est public et qu’il mène bien à un fichier audio, ou touche « Ouvrir le lien ».":"Can’t play it here: check that the link is public and leads to an audio file, or tap “Open the link”.",
 "Ce n’est pas un lien valable : copie l’adresse complète du fichier.":"This is not a valid link: copy the file’s full address.",
