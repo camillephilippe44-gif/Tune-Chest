@@ -7,7 +7,9 @@ import {
   describeLink,
   EMBEDDED,
   EXTERNAL,
+  findPlayableLink,
   getLinkIcon,
+  listSongLinks,
 } from "../../src/js/shared/links.js";
 
 test("un texte qui n'est pas une adresse n'est pas un lien", () => {
@@ -62,4 +64,14 @@ test("symbole d'un lien", () => {
     "https://soundcloud.com/a/b": "▶",
   };
   for (const [url, icon] of Object.entries(icons)) assert.equal(getLinkIcon(url), icon, url);
+});
+
+test("premier lien à écouter ici : ni YouTube, ni service de musique", () => {
+  const drive = { u: "https://drive.google.com/file/d/abc/view" };
+  const others = ["https://youtu.be/dQw4w9WgXcQ", "https://music.apple.com/fr/album/1", "essai"];
+  const links = others.map((u) => ({ u }));
+  assert.equal(findPlayableLink([...links, drive]), drive);
+  assert.equal(findPlayableLink(links), undefined);
+  assert.deepEqual(listSongLinks({ link: drive.u }), [drive]);
+  assert.deepEqual(listSongLinks({}), []);
 });

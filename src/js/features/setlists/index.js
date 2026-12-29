@@ -5,6 +5,7 @@ import { createPresentationTimes } from "./duration/presentation-times.js";
 import { createDurationSummary } from "./duration/summary.js";
 import { addNote, createItems } from "./editor.js";
 import { openFullScreen } from "./full-screen.js";
+import { mountListenButton } from "./listen.js";
 import { showLiveScreen } from "./live-screen.js";
 import { showSetlistsScreen } from "./screen.js";
 import { mountPreview } from "./preview/preview.js";
@@ -26,6 +27,7 @@ provide({
     exportPdf: (setlist) => openOutputDialog(setlist, EXPORT),
     printSetlist: (setlist) => openOutputDialog(setlist, PRINT),
     openFullScreen,
+    mountListenButton,
     mountPreview,
     openReminder,
     resetItems,

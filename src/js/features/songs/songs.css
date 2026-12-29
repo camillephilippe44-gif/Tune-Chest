@@ -18,6 +18,10 @@ button.song-full-button {
   line-height: 1;
 }
 
+.song-listen:not(.p) {
+  color: var(--act);
+}
+.song-listen,
 .song-edit {
   flex: none;
   min-width: 40px;

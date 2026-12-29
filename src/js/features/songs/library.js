@@ -145,12 +145,6 @@ export function updateInSetlists(song, field) {
   }
 }
 
-/** Liens de la chanson : `{ u, n }` (adresse, nom). L'ancien lien unique est repris. */
-export function getLinks(song) {
-  if (song.links?.length) return song.links;
-  return song.link ? [{ u: song.link }] : [];
-}
-
 /** « 🎤 Rémi + chœurs Cam » : qui chante la chanson dans le groupe. */
 export function describeSinger({ lead, bv: backing } = {}) {
   const leads = readSingers(lead).join(", ");

@@ -91,6 +91,19 @@ function getFileName({ pathname }) {
   }
 }
 
+/** Liens d'une chanson, `[{ u: adresse, n: nom }]` ; les anciennes n'en ont qu'un, dans `link`. */
+export function listSongLinks(song) {
+  if (song.links?.length) return song.links;
+  return song.link ? [{ u: song.link }] : [];
+}
+
+/** Premier lien qui s'écoute dans l'appli : ni vidéo YouTube, ni service de musique. */
+export const findPlayableLink = (links) =>
+  links.find(({ u: url }) => {
+    const { kind = EXTERNAL, site } = describeLink(url) || {};
+    return kind !== EXTERNAL && site !== YOUTUBE;
+  });
+
 /** Complète une adresse tapée sans « https:// ». */
 export const completeLink = (text) => (/^https?:/i.test(text) ? text : `https://${text}`);
 

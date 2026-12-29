@@ -7,6 +7,7 @@ import { formatTimeAgo } from "../../../shared/dates.js";
 import {
   createSetlistDuration,
   exportSetlistPdf,
+  mountSetlistListening,
   mountSetlistPreview,
   openSetlistReminder,
   openSetlistFullScreen,
@@ -140,6 +141,7 @@ function createLine(line, item, { setlist, index, getColor, refresh }) {
     refs.transition.append(createTransition(line, getColor));
     refs.transition.addEventListener("click", () => openSetlistReminder(item, line.title, refresh));
   } else refs.transition.remove();
+  mountSetlistListening(refs.listen, item, line.title);
   if (line.k === NOTE) refs.toggle.remove();
   else {
     const { text: trigger, toggle } = refs;

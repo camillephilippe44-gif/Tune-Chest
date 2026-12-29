@@ -6,6 +6,7 @@ import { setCssVariables } from "../../shared/dom.js";
 import { getItemColor } from "../../bridges/setlists.js";
 import { createItemDetails } from "./item-details.js";
 import { moveItem, NOTE } from "./items.js";
+import { mountListenButton } from "./listen.js";
 import { canPreview } from "./preview/content.js";
 import { mountPreview } from "./preview/preview.js";
 import { NONE, resetItems, state } from "./state.js";
@@ -50,6 +51,7 @@ export function createItemCard({ setlist, item, index, line, getColor, refresh }
     saveAndRefresh();
   });
 
+  mountListenButton(refs.listen, item, line.title);
   if (canPreview(item)) {
     const itemKey = item.uid || index;
     const trigger = refs.text;

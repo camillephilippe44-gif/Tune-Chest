@@ -1,7 +1,12 @@
 /** Carte d'une chanson et ses boutons : les mêmes dans Chansons, Live, setlists et Groupe. */
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { confirmAction, notify, saveData, toast } from "../../bridges/common.js";
-import { moveToBandTrash, openActionSheet, openSongGrid } from "../../bridges/songs.js";
+import {
+  bindListenButton,
+  moveToBandTrash,
+  openActionSheet,
+  openSongGrid,
+} from "../../bridges/songs.js";
 import { openLyricsFinder } from "./find/lyrics-finder.js";
 import { copyToOwnSongs, deleteSong, describeSong, findBand, isOwnSong } from "./library.js";
 import { openPrintDialog } from "./print/print-dialog.js";
@@ -18,6 +23,7 @@ import { openVersionsMenu } from "./versions-menu.js";
 import { hasLyrics } from "./lyrics-versions.js";
 import { followInstruments } from "../../shared/instruments/instruments.js";
 import { createInstrumentBadges } from "../../shared/instruments/badges.js";
+import { findPlayableLink, listSongLinks } from "../../shared/links.js";
 import { openSongView } from "./view/song-view.js";
 
 /**
@@ -38,6 +44,9 @@ export function buildSongCard(song, onChange, options = {}) {
   const musicians = hasInstruments && followInstruments([song.ins])[0];
   if (musicians) refs.instruments.append(createInstrumentBadges(musicians));
   else refs.instruments.remove();
+  const recording = findPlayableLink(listSongLinks(song));
+  if (recording) bindListenButton(refs.listen, { url: recording.u, name: song.title });
+  else refs.listen.remove();
   if (onEdit) refs.edit.addEventListener("click", onEdit);
   else refs.edit.remove();
   if (song.pub) refs.more.append(" 🌍");

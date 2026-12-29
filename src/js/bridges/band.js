@@ -77,6 +77,8 @@ export const createPresentationTimes = (setlist) =>
 export const openSetlistReminder = (item, title, onClose) =>
   app.setlistTools.openReminder(item, title, onClose);
 /** Toucher `trigger` déplie, dans `card`, un aperçu de l'élément (paroles, partitions, grilles). */
+export const mountSetlistListening = (button, item, name) =>
+  app.setlistTools.mountListenButton(button, item, name);
 export const mountSetlistPreview = (card, options) => app.setlistTools.mountPreview(card, options);
 export const addSetlistNote = (setlist, refresh) => app.setlistTools.addNote(setlist, refresh);
 export const openSetlistFullScreen = (setlist) => app.setlistTools.openFullScreen(setlist);

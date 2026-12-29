@@ -1,12 +1,11 @@
 /** Liens d'une chanson : en ouvrir un, le nommer, en ajouter, en retirer. */
 import { saveData, translate } from "../../bridges/common.js";
 import { openLink } from "../../bridges/songs.js";
-import { describeLink, getLinkIcon } from "../../shared/links.js";
-import { getLinks } from "./library.js";
+import { describeLink, getLinkIcon, listSongLinks } from "../../shared/links.js";
 import { render } from "./templates.js";
 
 export function fillLinks(container, song) {
-  const links = getLinks(song);
+  const links = listSongLinks(song);
   const redraw = () => fillLinks(container, song);
   container.replaceChildren(
     ...links.map((link) => createLink(link, song, links, redraw)),

@@ -7,10 +7,10 @@ import {
   openLink,
   openSongGrid,
 } from "../../../bridges/songs.js";
-import { describeLink, getLinkIcon } from "../../../shared/links.js";
+import { describeLink, getLinkIcon, listSongLinks } from "../../../shared/links.js";
 import { createChordControls } from "../chord-controls.js";
 import { openLyricsEditor } from "../editor/lyrics-editor.js";
-import { describeSong, getLinks, isVisitedSong } from "../library.js";
+import { describeSong, isVisitedSong } from "../library.js";
 import { fitLines, listFittedLines } from "../fit-lines.js";
 import { createLyrics } from "../lyrics-view.js";
 import { createSongScore, hasScore } from "../score/song-score.js";
@@ -175,7 +175,7 @@ export function openSongView(song, { part: askedPart, isFullScreen, onChange = (
   }
 
   function drawLinks() {
-    const links = getLinks(song);
+    const links = listSongLinks(song);
     if (!links.length) refs.links.remove();
     for (const { u: url, n: name } of links) {
       const button = document.createElement("button");

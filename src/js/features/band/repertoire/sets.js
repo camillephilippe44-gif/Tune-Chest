@@ -110,6 +110,7 @@ function describeSet(band, set) {
     sheet: findShownSheet(set, set.id),
     duration: set.du || 0,
     note: set.nt || "",
+    recordings: set.au || [],
     instruments: set.ins || "",
     bandInstruments: listWrittenInstruments(band),
   };

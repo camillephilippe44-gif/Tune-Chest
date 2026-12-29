@@ -21,6 +21,11 @@
   text-align: center;
 }
 
+/* Quatre boutons pendant la préparation : ▶ prend un peu de place au titre. */
+.title-card:has(.title-card-listen ~ .setlist-preview-toggle ~ button) {
+  --side-width: 130px;
+}
+
 /* Titre : la suite d'un titre sur une autre ligne est décalée */
 .title-card-text {
   overflow-wrap: anywhere;
@@ -117,6 +122,9 @@
   gap: 2px;
   align-items: center;
   justify-content: flex-end;
+}
+.title-card-listen:not(.p) {
+  color: var(--act);
 }
 .title-card-buttons > button {
   flex: none;
