@@ -47,17 +47,23 @@ function openMenu(isOpen) {
   drawNavigation();
 }
 
-/** Bouton du menu : un onglet, ou le bloc-notes du groupe, ouvert par-dessus l'écran. */
+/** Bouton du menu : un onglet, ou le bloc-notes du groupe. */
 function useMenu(id) {
   if (id !== NOTEPAD) return chooseTab(id);
   openMenu(false);
+  showNotepad();
+}
+
+/** Le bloc-notes s'ouvre par-dessus l'écran ; sans groupe, l'agenda propose d'en créer un. */
+function showNotepad() {
   if (!openBandNotepad()) chooseTab("bda");
 }
 
-/** Bouton de la barre : un onglet, le menu ou la Communauté. */
+/** Bouton de la barre : un onglet, le menu, la Communauté ou le bloc-notes du groupe. */
 function useBar(id) {
   if (id === "more") openMenu(!isMenuOpen());
   else if (id === "comm") openCommunity();
+  else if (id === NOTEPAD) showNotepad();
   else chooseTab(id);
 }
 

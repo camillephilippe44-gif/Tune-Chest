@@ -21,7 +21,7 @@ const NOTHING_TO_LEARN =
   " ou touche « À apprendre » sur un morceau.";
 const NO_TUNE =
   "Aucun morceau pour l’instant. Touche ＋ Ajouter pour en chercher un par son " +
-  "titre, ou Reconnaître pour le retrouver en le jouant.";
+  "titre, ou Outils puis Reconnaître pour le retrouver en le jouant.";
 
 export function drawList() {
   const list = document.getElementById("list");

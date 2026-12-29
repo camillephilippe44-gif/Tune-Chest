@@ -1,6 +1,6 @@
 /** Tous les onglets de l'appli, et leur place dans le menu, la barre du bas et les sous-onglets. */
 
-/** Bloc-notes du groupe : une fenêtre ouverte depuis le menu, pas un écran. */
+/** Bloc-notes du groupe : une fenêtre ouverte depuis « Outils » ou le menu, pas un écran. */
 export const NOTEPAD = "notepad";
 
 const REPERTOIRE = [
@@ -179,15 +179,18 @@ const ORGANISE_BUTTON = {
     { id: "bdt", label: "Tâches", icon: "task" },
   ],
 };
-const TOOLS_BUTTON = {
-  id: "tools",
-  label: "Outils",
-  icon: "wrench",
-  tabs: [
-    { id: "tun", label: "Accordeur", icon: "tuning-fork" },
-    { id: "met", label: "Métronome", icon: "metronome" },
-  ],
-};
+const TUNER = { id: "tun", label: "Accordeur", icon: "tuning-fork" };
+const createToolsButton = (tabs) => ({ id: "tools", label: "Outils", icon: "wrench", tabs });
+const SESSION_TOOLS_BUTTON = createToolsButton([
+  { id: "rec", label: "Reconnaître", icon: "microphone" },
+  TUNER,
+  { id: "rnd", label: "Aléatoire", icon: "dice" },
+]);
+const BAND_TOOLS_BUTTON = createToolsButton([
+  TUNER,
+  { id: "met", label: "Métronome", icon: "metronome" },
+  { id: NOTEPAD, label: "Bloc-notes", icon: "text" },
+]);
 const BARS = {
   s: [
     { id: "cat", label: "Morceaux", icon: "music" },
@@ -195,7 +198,7 @@ const BARS = {
     { id: "songs", label: "Chansons", icon: "text" },
     { id: "add", label: "Ajouter", isMain: true },
     { id: "dic", label: "Dictaphone", icon: "record" },
-    { id: "rec", label: "Reconnaître", icon: "microphone" },
+    SESSION_TOOLS_BUTTON,
     MENU_BUTTON,
   ],
   b: [
@@ -204,7 +207,7 @@ const BARS = {
     { id: "live", label: "Live", icon: "screen" },
     { id: "dic", label: "Dictaphone", icon: "record" },
     ORGANISE_BUTTON,
-    TOOLS_BUTTON,
+    BAND_TOOLS_BUTTON,
     MENU_BUTTON,
   ],
   e: [
