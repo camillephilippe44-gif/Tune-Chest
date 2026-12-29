@@ -3,6 +3,9 @@
  * `base` : dernière version commune ; `local` : cet appareil ; `remote` : le serveur.
  * Sans base (premier échange), rien n'est jamais considéré comme supprimé.
  */
+import { getItemKey, indexItems, isObject } from "../core/replace-content.js";
+
+export { isObject };
 
 /** Même contenu ; l'ordre des clés d'un objet ne compte pas, car le serveur ne le garde pas. */
 export function isSameData(a, b) {
@@ -16,9 +19,6 @@ export function isSameData(a, b) {
 }
 /** Une valeur `undefined` n'est pas enregistrée : elle compte comme absente. */
 const listKeys = (object) => Object.keys(object).filter((key) => object[key] !== undefined);
-
-export const isObject = (value) =>
-  Boolean(value) && typeof value === "object" && !Array.isArray(value);
 
 /** Si les deux ont changé la même valeur, cet appareil l'emporte. */
 export function mergeChanges(base, local, remote) {
@@ -58,26 +58,6 @@ function mergeLists(base, local, remote) {
 
 // Listes d'objets : morceaux, suites, chansons…
 const hasOnlyNamedItems = (list) => list.every((item) => getItemKey(item) !== null);
-
-function getItemKey(item) {
-  if (!isObject(item)) return null;
-  if (item.id != null) return `i:${item.id}`;
-  if (item.uid != null) return `u:${item.uid}`;
-  return item.name != null ? `n:${item.name}` : null;
-}
-
-/** Range les objets par clé ; deux objets de même clé restent deux objets. */
-function indexItems(list) {
-  const counts = new Map();
-  const items = new Map();
-  for (const item of list) {
-    const key = getItemKey(item);
-    const count = (counts.get(key) || 0) + 1;
-    counts.set(key, count);
-    items.set(count > 1 ? `${key}#${count}` : key, item);
-  }
-  return items;
-}
 
 /** Garde l'ordre de cet appareil, sauf si seul l'autre côté a déplacé quelque chose. */
 function mergeNamedItems(base, local, remote) {

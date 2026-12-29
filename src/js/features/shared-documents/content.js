@@ -3,6 +3,7 @@ import { getSets, getSongs, getTunes, copySongDetails } from "../../bridges/comm
 import { getPublicGrid } from "../../bridges/grids.js";
 import { getSetCategory } from "../../bridges/setlists.js";
 import { copyData } from "../../shared/lists.js";
+import { replaceContent } from "../../core/replace-content.js";
 import { BAND, getKind, SETLIST } from "./kinds.js";
 import { fillBandPool, fillPool } from "./pool.js";
 
@@ -76,8 +77,7 @@ export function writeContent(shared, content) {
   const isSetlist = getKind(shared) === SETLIST && (shared.items || !content.sets);
   if (!isSetlist) {
     const { sh: sharing, shb: base, jn: isJoined } = shared;
-    for (const key of Object.keys(shared)) delete shared[key];
-    Object.assign(shared, copyData(content));
+    replaceContent(shared, copyData(content));
     if (sharing) shared.sh = sharing;
     if (base) shared.shb = base;
     if (isJoined) shared.jn = 1;

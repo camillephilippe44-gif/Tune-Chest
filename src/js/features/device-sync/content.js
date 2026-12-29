@@ -12,6 +12,7 @@ import {
 } from "../../bridges/profiles.js";
 import { getData } from "../../bridges/common.js";
 import { captureDeleted } from "../../bridges/trash.js";
+import { copyData } from "../../shared/lists.js";
 import { readBase } from "./base.js";
 import { moveToMain, packOwnAccount, packProfiles, pickOwnCatalogue } from "./profiles.js";
 
@@ -41,7 +42,7 @@ function writeOwnCatalogue(content) {
 
 /** Ce qu'un autre appareil a supprimé va dans la corbeille de celui-ci. */
 function replaceKeepingDeleted(catalogue) {
-  const before = { ...getData() };
+  const before = copyData(getData());
   replaceCatalogue(catalogue);
   captureDeleted(before);
 }

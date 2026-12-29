@@ -1,5 +1,6 @@
 /** Catalogue du profil ouvert : lecture au lancement, enregistrement à chaque changement. */
 import { KEY, STORAGE } from "../core/storage.js";
+import { replaceContent } from "../core/replace-content.js";
 import { getCurrentProfileId, OPENED_PROFILE } from "./profiles.js";
 import { upgradeCatalogue } from "./upgrade-catalogue.js";
 
@@ -71,8 +72,7 @@ function writeCatalogue(key, content) {
 
 /** Remplace tout le contenu du catalogue ouvert, sans prévenir la synchro. */
 export function replaceCatalogue(content) {
-  for (const key of Object.keys(catalogue)) if (!(key in content)) delete catalogue[key];
-  Object.assign(catalogue, JSON.parse(JSON.stringify(content)));
+  replaceContent(catalogue, JSON.parse(JSON.stringify(content)));
   storeCatalogue(getCurrentProfileId(), catalogue);
 }
 

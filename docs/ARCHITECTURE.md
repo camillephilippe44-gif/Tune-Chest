@@ -110,7 +110,7 @@ La version est écrite **à un seul endroit** : `src/js/version.js`.
 - **Chercher un morceau partout** : `databases/search/tune-choice.js` (`mountTuneChoice`) rend le morceau choisi sans toucher au catalogue ; la fenêtre du groupe (`band/repertoire/picker.js`) s'en sert pour ajouter ou remplacer.
 - **Réglages** : clés `tc_*` et `sessioncat_*` de `localStorage`. Chacune est déclarée, avec son rôle, dans `core/storage.js` (`TC_KEYS`) ; un test échoue sinon. Leurs noms, comme les champs courts du catalogue, restent tels quels : ils sont sur les appareils et sur le serveur.
 - **Enregistrements** : IndexedDB, dans `features/recorder/storage/`. Le volume est ajusté pendant la prise de son (`shared/audio/auto-gain.js`), avant le MP3 ; la reconnaissance remonte aussi un son trop faible. Le micro est lu dans le fil du son (`features/tools/microphone.worklet.js`), qui ne perd aucun bloc ; entre deux usages il reste en veille, car l'iPhone redemande l'autorisation pour un micro rouvert.
-- **Synchro** (`features/device-sync/`) : fusion à trois (`shared/merge.js`), écriture par `tc_sync_push` avec un numéro de révision. Sauvegarde complète 2 min après un changement, 10 gardées par compte.
+- **Synchro** (`features/device-sync/`) : fusion à trois (`shared/merge.js`), rangée sans changer les objets que tient une fenêtre ouverte (`core/replace-content.js`), écriture par `tc_sync_push` avec un numéro de révision. Sauvegarde complète 2 min après un changement, 10 gardées par compte.
 - **Serveur** : schéma dans [`supabase/schema.sql`](../supabase/schema.sql), sécurité dans [`supabase/SECURITE.md`](../supabase/SECURITE.md).
 
 ## Charge réseau
