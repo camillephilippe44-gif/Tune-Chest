@@ -1,0 +1,113 @@
+/** Découper une mesure au stylet : le trait devient la forme la plus proche. */
+import assert from "node:assert/strict";
+import test from "node:test";
+import { SPLITS, splitBar } from "../../src/js/shared/music/bar-places.js";
+import {
+  addStroke,
+  readShape,
+  readStroke,
+  recutBar,
+} from "../../src/js/shared/music/drawn-splits.js";
+
+const RISING = [
+  [-0.85, -0.7],
+  [0.1, 0.05],
+  [0.8, 0.9],
+];
+const FALLING = [
+  [-0.9, 0.8],
+  [0.85, -0.75],
+];
+const HALF_DOWN = [
+  [0.05, 0],
+  [0.8, -0.85],
+];
+const HALF_UP_LEFT = [
+  [-0.8, 0.85],
+  [-0.05, 0.05],
+];
+const ANGLE = [
+  [0.85, 0.8],
+  [0.05, 0],
+  [0.8, -0.85],
+];
+const TOP_LINE = [
+  [0, 0.9],
+  [0.05, 0.05],
+];
+const vertical = (x) => [
+  [x, 0.9],
+  [x + 0.05, -0.9],
+];
+
+/** Trace plusieurs traits à la suite, comme dans l'éditeur. */
+function draw(strokes, { bar = [], ...options } = {}) {
+  let drawn;
+  let shape = readShape(bar, options.isTriple);
+  let current = bar;
+  for (const stroke of strokes) {
+    const added = addStroke(current, stroke, { ...options, drawn });
+    drawn = added.rays;
+    if (!added.shape) continue;
+    ({ shape } = added);
+    current = recutBar(current, shape, options.isTriple);
+  }
+  return { shape, bar: current };
+}
+
+test("chaque découpage se relit dans la mesure", () => {
+  for (const { shape, beats } of SPLITS) assert.equal(readShape(splitBar([], beats).bar), shape);
+  assert.equal(readShape(["D", "G"], true), "2/3,1/3");
+});
+
+test("une diagonale coupe en deux, dans un sens comme dans l'autre", () => {
+  assert.equal(draw([RISING]).shape, "1/2,1/2");
+  assert.equal(draw([[...RISING].reverse()]).shape, "1/2,1/2");
+  assert.equal(draw([FALLING]).shape, "1/2,1/2");
+});
+
+test("une croix coupe en quatre, quel que soit l'ordre des traits", () => {
+  assert.equal(draw([RISING, FALLING]).shape, "1/4,1/4,1/4,1/4");
+  assert.equal(draw([FALLING, RISING]).shape, "1/4,1/4,1/4,1/4");
+});
+
+test("les formes intermédiaires", () => {
+  assert.equal(draw([RISING, HALF_DOWN]).shape, "1/2,1/4,1/4");
+  assert.equal(draw([RISING, HALF_UP_LEFT]).shape, "1/4,1/4,1/2");
+  assert.equal(draw([ANGLE]).shape, "3/4,1/4");
+  assert.equal(draw([ANGLE.map(([x, y]) => [-x, y])]).shape, "1/4,3/4");
+  assert.equal(draw([TOP_LINE, HALF_DOWN]).shape, "2/3,1/3");
+});
+
+test("mesure à trois temps : une diagonale, puis une croix", () => {
+  assert.equal(draw([RISING], { isTriple: true }).shape, "2/3,1/3");
+  assert.equal(draw([RISING, FALLING], { isTriple: true }).shape, "1/3,1/3,1/3");
+});
+
+test("un trait vertical coupe là où il est", () => {
+  assert.equal(draw([vertical(0)]).shape, "1/2,1/2");
+  assert.equal(draw([vertical(0.45)]).shape, "3/4,1/4");
+  assert.equal(draw([vertical(0), vertical(0.5)]).shape, "1/2,1/4,1/4");
+});
+
+test("les accords gardent leur place dans le temps", () => {
+  assert.deepEqual(draw([RISING], { bar: ["D"] }).bar, ["D", ""]);
+  assert.deepEqual(draw([HALF_DOWN], { bar: ["D", "G"] }).bar, ["D", "%", "G", ""]);
+  assert.deepEqual(draw([FALLING], { bar: ["D", "G"] }).bar, ["D", "", "G", ""]);
+});
+
+test("un petit trait, ou un trait qui sort de la case, ne découpe rien", () => {
+  const horizontal = [
+    [-0.9, 0],
+    [0.9, 0.05],
+  ];
+  const far = [
+    [-0.9, -0.9],
+    [3, 3],
+  ];
+  const short = [
+    [0, 0],
+    [0.2, 0.2],
+  ];
+  for (const stroke of [horizontal, far, short]) assert.equal(readStroke(stroke), null);
+});

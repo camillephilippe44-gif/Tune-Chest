@@ -1,0 +1,176 @@
+/**
+ * Découper une mesure en la dessinant : un trait au stylet devient le découpage qui lui ressemble.
+ * Aucun accès à l'écran.
+ *
+ * Coordonnées de -1 à 1 dans la case, le haut vers 1. Un découpage est fait de demi-traits qui
+ * partent du centre, vers un coin ou vers le haut.
+ */
+import { CONTINUES, isChord, listParts, SPLITS, splitBar } from "./bar-places.js";
+
+const [TOP_LEFT, TOP_RIGHT] = ["tl", "tr"];
+const [BOTTOM_LEFT, BOTTOM_RIGHT] = ["bl", "br"];
+const TOP = "t";
+/** Direction de chaque demi-trait, et sa longueur jusqu'au bord. */
+const RAYS = {
+  [TOP_LEFT]: [-1, 1],
+  [TOP_RIGHT]: [1, 1],
+  [BOTTOM_LEFT]: [-1, -1],
+  [BOTTOM_RIGHT]: [1, -1],
+  [TOP]: [0, 1],
+};
+
+const WHOLE = "1";
+const HALVES = "1/2,1/2";
+const QUARTERS = "1/4,1/4,1/4,1/4";
+const MIDDLE_LONG = "1/4,1/2,1/4";
+const THIRDS = "1/3,1/3,1/3";
+const LONG_THEN_SHORT = "2/3,1/3";
+const SHORT_THEN_LONG = "1/3,2/3";
+
+/** Demi-traits de chaque forme, dans l'ordre alphabétique. */
+const SHAPES = {
+  [WHOLE]: "",
+  [HALVES]: "bl,tr",
+  "3/4,1/4": "br,tr",
+  "1/4,3/4": "bl,tl",
+  "1/2,1/4,1/4": "bl,br,tr",
+  "1/4,1/4,1/2": "bl,tl,tr",
+  [MIDDLE_LONG]: "bl,br,tl",
+  [QUARTERS]: "bl,br,tl,tr",
+  [LONG_THEN_SHORT]: "br,t",
+  [SHORT_THEN_LONG]: "bl,t",
+  [THIRDS]: "bl,br,t",
+};
+/** Dans l'autre sens de lecture, le trait du haut à droite remplace celui du bas à gauche. */
+const COUNTERCLOCKWISE_MIDDLE_LONG = "br,tl,tr";
+/** Dessins inachevés, ou tracés dans l'autre sens : la forme la plus proche. */
+const NEAREST = {
+  tr: HALVES,
+  bl: HALVES,
+  "br,tl": HALVES,
+  br: "3/4,1/4",
+  tl: "1/4,3/4",
+  "bl,br": "1/2,1/4,1/4",
+  "tl,tr": "1/4,1/4,1/2",
+};
+
+/** Un demi-trait est reconnu s'il suit sa direction, du centre presque jusqu'au bord. */
+const WIDEST_GAP = 0.32;
+const NEAR_CENTER = 0.45;
+const NEAR_EDGE = 0.55;
+/** Un trait vertical, de haut en bas, coupe la mesure à cet endroit. */
+const WIDEST_VERTICAL = 0.4;
+const VERTICAL_REACH = 0.5;
+/** Au-delà de la case, ce n'est plus un découpage. */
+const FARTHEST = 1.6;
+const STEPS_BETWEEN_POINTS = 8;
+
+const getBeats = (wanted) => SPLITS.find(({ shape }) => shape === wanted).beats;
+/** Début de chaque accord, en part de la mesure. */
+const listStarts = (beats) =>
+  beats.flatMap((beat, index) => (beat === CONTINUES ? [] : [index / beats.length]));
+
+/** Découpage écrit dans une mesure, tel qu'il est dessiné. */
+export function readShape(bar, isTriple = false) {
+  const parts = listParts(bar);
+  if (parts.length === 1) return WHOLE;
+  const total = parts.reduce((sum, { length }) => sum + length, 0);
+  const written = parts.map(({ index }) => index / total).join();
+  const found = SPLITS.find(({ beats }) => listStarts(beats).join() === written)?.shape;
+  if (isTriple && (found === HALVES || !found)) {
+    return parts.length === 2 ? LONG_THEN_SHORT : THIRDS;
+  }
+  return found || QUARTERS;
+}
+
+/** Rapproche les points d'un trait rapide. */
+function fillGaps(points) {
+  return points.flatMap(([x, y], index) => {
+    const [nextX, nextY] = points[index + 1] || [x, y];
+    return Array.from({ length: STEPS_BETWEEN_POINTS }, (_, step) => {
+      const progress = step / STEPS_BETWEEN_POINTS;
+      return [x + (nextX - x) * progress, y + (nextY - y) * progress];
+    });
+  });
+}
+
+function hasRay(points, [towardX, towardY]) {
+  const length = Math.hypot(towardX, towardY);
+  const along = points
+    .filter(([x, y]) => Math.abs(x * towardY - y * towardX) / length < WIDEST_GAP)
+    .map(([x, y]) => (x * towardX + y * towardY) / length ** 2)
+    .filter((distance) => distance > 0);
+  return Math.min(...along) < NEAR_CENTER && Math.max(...along) > NEAR_EDGE;
+}
+
+/** Lit un trait : `{ cut }` pour une verticale, `{ rays }` sinon ; `null` s'il ne découpe rien. */
+export function readStroke(stroke) {
+  const points = fillGaps(stroke);
+  if (points.some((point) => point.some((value) => Math.abs(value) > FARTHEST))) return null;
+  const across = points.map(([x]) => x);
+  const up = points.map(([, y]) => y);
+  const [left, right] = [Math.min(...across), Math.max(...across)];
+  const isTall = Math.min(...up) < -VERTICAL_REACH && Math.max(...up) > VERTICAL_REACH;
+  if (isTall && right - left < WIDEST_VERTICAL) return { cut: ((left + right) / 2 + 1) / 2 };
+  const rays = Object.keys(RAYS).filter((name) => hasRay(points, RAYS[name]));
+  return rays.length ? { rays } : null;
+}
+
+function findShape(rays, { isTriple, isCounterclockwise }) {
+  const has = (name) => rays.has(name);
+  const hasCorner = has(TOP_LEFT) || has(TOP_RIGHT);
+  if (has(TOP) && (isTriple || !hasCorner)) {
+    if (has(BOTTOM_LEFT) && has(BOTTOM_RIGHT)) return THIRDS;
+    if (has(BOTTOM_RIGHT)) return LONG_THEN_SHORT;
+    return has(BOTTOM_LEFT) ? SHORT_THEN_LONG : null;
+  }
+  const corners = [...rays].filter((name) => name !== TOP).sort();
+  const drawn = corners.join();
+  if (isTriple) {
+    if (corners.length > 2) return THIRDS;
+    return drawn === SHAPES["1/4,3/4"] ? SHORT_THEN_LONG : LONG_THEN_SHORT;
+  }
+  if (drawn === COUNTERCLOCKWISE_MIDDLE_LONG) return isCounterclockwise ? MIDDLE_LONG : QUARTERS;
+  return Object.keys(SHAPES).find((shape) => SHAPES[shape] === drawn) || NEAREST[drawn];
+}
+
+function cutAt(shape, cut, isTriple) {
+  const isThirds = isTriple || shape.includes("/3");
+  const places = isThirds ? [1 / 3, 2 / 3] : [1 / 4, 1 / 2, 3 / 4];
+  const distances = places.map((place) => Math.abs(place - cut));
+  const place = places[distances.indexOf(Math.min(...distances))];
+  const starts = [...new Set([...listStarts(getBeats(shape)), place])].sort((a, b) => a - b);
+  return SPLITS.find(({ beats }) => listStarts(beats).join() === starts.join()).shape;
+}
+
+/**
+ * Ajoute un trait à une mesure. `drawn` : demi-traits déjà tracés dans cette mesure, s'ils sont plus
+ * précis que sa forme. Rend `{ shape, rays }` ; `shape` vaut `null` tant que le dessin est inachevé.
+ */
+export function addStroke(bar, stroke, { isTriple = false, isCounterclockwise = false, drawn }) {
+  const read = readStroke(stroke);
+  if (!read) return null;
+  const current = readShape(bar, isTriple);
+  if (read.cut !== undefined) return { shape: cutAt(current, read.cut, isTriple), rays: null };
+  const known = drawn || SHAPES[current].split(",").filter(Boolean);
+  const rays = new Set([...known, ...read.rays]);
+  return { shape: findShape(rays, { isTriple, isCounterclockwise }), rays: [...rays] };
+}
+
+/** Découpe la mesure : chaque accord garde sa place dans le temps quand elle existe encore. */
+export function recutBar(bar, shape, isTriple = false) {
+  const current = getBeats(readShape(bar, isTriple));
+  const beats = getBeats(shape);
+  const { bar: written } = splitBar(bar, current);
+  const chords = new Map(
+    listParts(written)
+      .filter(({ chord }) => isChord(chord))
+      .map(({ chord, index }) => [index / Math.max(1, written.length), chord]),
+  );
+  const starts = listStarts(beats);
+  if ([...chords.keys()].some((start) => !starts.includes(start))) return splitBar(bar, beats).bar;
+  if (shape === WHOLE) return [...chords.values()];
+  return beats.map((beat, index) =>
+    beat === CONTINUES ? CONTINUES : chords.get(index / beats.length) || "",
+  );
+}

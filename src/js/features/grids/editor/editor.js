@@ -52,6 +52,11 @@ export function createEditor({ tune, grid, index }, { onRedraw, onRecord, onAdva
       writing.chooseSplit(beats);
       editor.commit();
     },
+    drawBar(index, bar) {
+      editor.isFollowing = false;
+      writing.drawBar(index, bar);
+      editor.commit();
+    },
     /** Rend l'accord changé, ou `null` s'il n'y en a pas. */
     changeLastChord(change) {
       const changed = writing.changeLast(change);

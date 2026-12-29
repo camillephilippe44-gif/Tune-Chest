@@ -8,6 +8,7 @@
  */
 import {
   eraseChord,
+  findFirstEmptyPart,
   findNextPart,
   getBeatIndex,
   getPartAt,
@@ -32,7 +33,7 @@ export function createBarWriting({ grid, selection }) {
   const isWrittenBefore = () =>
     written?.index === selection.current - 1 && written.text === toText(written.index);
 
-  return { getBarAt, getPlaces, choosePart, chooseSplit, write, changeLast, erase, reset };
+  return { getBarAt, getPlaces, choosePart, chooseSplit, drawBar, write, changeLast, erase, reset };
 
   /** Mesure avec ses places vides. */
   function getBarAt(index) {
@@ -81,6 +82,13 @@ export function createBarWriting({ grid, selection }) {
     }
     const { bar, part, lastPart } = splitBar(getPlaces().bar, beats);
     keepPlace(bar, part, lastPart);
+  }
+
+  /** Mesure découpée à la main : on la choisit, et l'on écrit dans sa première place vide. */
+  function drawBar(index, bar) {
+    selectBar(selection, index);
+    reset();
+    keepPlace(bar, findFirstEmptyPart(bar), null);
   }
 
   /** Une mesure dont les accords ne rempliraient pas exactement ce découpage reste telle quelle. */

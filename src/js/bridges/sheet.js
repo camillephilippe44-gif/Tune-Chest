@@ -37,6 +37,8 @@ export const findTouchedPlace = (bar, cell, event) => app.grids.findTouchedPlace
 /** Adapte la taille des accords à celle des cases. */
 export const fitSlantedCells = (root) => app.grids.fitGrids(root);
 
+/** Sens de lecture des mesures coupées en diagonales. */
+export const isCounterclockwise = () => app.grids.isCounterclockwise();
 /** Petit dessin d'un découpage, pour les boutons. */
 export const createSplitIcon = (shape) => app.grids.createSplitIcon(shape);
 

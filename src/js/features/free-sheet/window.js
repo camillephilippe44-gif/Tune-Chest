@@ -22,7 +22,7 @@ import { createAddButtons } from "./panels/add-buttons.js";
 import { createBarPanel } from "./panels/bar-panel.js";
 import { createElementPanel } from "./panels/element-panel.js";
 import { createInkPanel } from "./panels/ink-panel.js";
-import { mountSheetEditing } from "./sheet-editing.js";
+import { mountSheetEditing, watchDrawnSplits } from "./sheet-editing.js";
 import { describeSetShift } from "./set-capos.js";
 import { createSheet } from "./sheet-view.js";
 import { chooseStart, createSheetChoice } from "./sheet-choice.js";
@@ -80,6 +80,7 @@ export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {}
     renewBlank: () => (blankInk = createElement(INK)),
   });
   watchHandles(root, editor);
+  watchDrawnSplits(root, editor);
   const stopKeyboard = watchKeyboard(editor, { openInk, close });
   watchChordPress(root, (chord) => {
     if (!canWrite) return;

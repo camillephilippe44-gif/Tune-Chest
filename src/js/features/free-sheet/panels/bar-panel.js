@@ -1,4 +1,5 @@
 /** Panneau de la mesure choisie : découpage, accords proposés, type d'accord, basse. */
+import { ACCIDENTALS, getAccidental } from "../../../shared/music/accidentals.js";
 import {
   createSplitIcon,
   describeSplit,
@@ -127,7 +128,15 @@ function mountChordChanges(editor, refs, target) {
     state.choice = "bass";
     editor.redraw();
   });
+  const shownChord = target && editor.showChordIn(target.elementId, target.chord);
   refs.qualities.append(
+    ...ACCIDENTALS.map(({ accidental, label, title }) =>
+      createButton(label, () => barActions.changeAccidental(editor, accidental), {
+        label: title,
+        isOn: target && getAccidental(shownChord) === accidental,
+        isDisabled: !target,
+      }),
+    ),
     ...QUALITIES.map((quality) =>
       createButton(
         formatChord(`C${quality}`).slice(1),

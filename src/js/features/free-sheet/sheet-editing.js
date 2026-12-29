@@ -1,11 +1,34 @@
 /** Toucher la feuille pour choisir une mesure, une ligne ou un diagramme, et taper les textes. */
 import { saveData } from "../../bridges/common.js";
-import { findTouchedPlace } from "../../bridges/sheet.js";
+import { findTouchedPlace, isCounterclockwise } from "../../bridges/sheet.js";
+import { watchSplitPen } from "../../shared/ink/split-pen.js";
 import { listParts } from "../../shared/music/bar-places.js";
+import { drawBar } from "./bar-actions.js";
 import { BARS, countLines, countRows } from "./elements.js";
 import { findMark, REPEAT_TWICE, setMark } from "./right-marks.js";
 
 const FIELDS = "input, textarea";
+
+/** Un trait au stylet dans une mesure la découpe ; pas pendant qu'on annote ou qu'on écrit. */
+export function watchDrawnSplits(root, editor) {
+  const readPlace = (cell) => ({
+    elementId: cell.closest(".free-item").dataset.element,
+    barIndex: Number(cell.dataset.bar),
+  });
+  watchSplitPen(root, {
+    readBar(cell) {
+      const { isEditing, inkMode } = editor.state;
+      if (!isEditing || inkMode) return null;
+      const { elementId, barIndex } = readPlace(cell);
+      return {
+        key: `${elementId}/${barIndex}`,
+        bar: editor.findElement(elementId).m[barIndex],
+        isCounterclockwise: isCounterclockwise(),
+      };
+    },
+    onSplit: (cell, bar) => drawBar(editor, readPlace(cell), bar),
+  });
+}
 
 /** `leaveSelection` : on commence à taper dans un texte. */
 export function mountSheetEditing(body, editor, leaveSelection) {

@@ -1,9 +1,12 @@
 /** Ce qu'on fait à la mesure choisie. */
 import { notify, toast, translate } from "../../bridges/common.js";
 import { getCopiedBars, playChord, readTypedChords, setCopiedBars } from "../../bridges/sheet.js";
+import { stripChordTiming } from "../../shared/chord-timing.js";
 import { copyData } from "../../shared/lists.js";
+import { toggleAccidental } from "../../shared/music/accidentals.js";
 import {
   eraseChord,
+  findFirstEmptyPart,
   findNextPart,
   getBeatIndex,
   getPartAt,
@@ -46,11 +49,26 @@ export function changeChord(editor, change) {
   }
   const chord = readChord(target.chord);
   if (!chord) return;
-  const name = writeChordName(change(chord));
+  replaceChord(editor, target, writeChordName(change(chord)) + chord.timing);
+}
+
+function replaceChord(editor, target, chord) {
   const bar = editor.findElement(target.elementId).m[target.barIndex];
-  editor.setBarAt(target, setChord(bar, target.part, name + chord.timing));
-  playChord(name);
+  editor.setBarAt(target, setChord(bar, target.part, chord));
+  playChord(stripChordTiming(chord));
   editor.update();
+}
+
+/** Dièse ou bémol, sur l'accord tel qu'il se lit avec le capo. */
+export function changeAccidental(editor, accidental) {
+  const target = editor.getChosenChord();
+  if (!target) {
+    notify("Touche d’abord un accord, puis son type.");
+    return;
+  }
+  const { elementId, chord } = target;
+  const shown = toggleAccidental(editor.showChordIn(elementId, chord), accidental);
+  replaceChord(editor, target, editor.hearChordIn(elementId, shown));
 }
 
 export function applySplit(editor, beats) {
@@ -59,6 +77,14 @@ export function applySplit(editor, beats) {
   editor.state.selection.part = part;
   editor.state.lastPart = lastPart;
   editor.state.written = null;
+  editor.update();
+}
+
+/** Mesure découpée à la main : on la choisit, et l'on écrit dans sa première place vide. */
+export function drawBar(editor, place, bar) {
+  editor.setBarAt(place, bar);
+  const selection = { ...place, part: findFirstEmptyPart(bar) };
+  Object.assign(editor.state, { selection, lastPart: null, written: null, choice: "" });
   editor.update();
 }
 

@@ -11,7 +11,12 @@ import { openNewGrid } from "./create/new-grid.js";
 import { fitGrids, watchGrids } from "./drawing/auto-fit.js";
 import { createBarGrid } from "./drawing/bar-grid.js";
 import { createChordLabel, createRest } from "./drawing/chord-label.js";
-import { createDiagonalBar, createSplitIcon, splitBar } from "./drawing/diagonal-bar.js";
+import {
+  createDiagonalBar,
+  createSplitIcon,
+  isCounterclockwise,
+  splitBar,
+} from "./drawing/diagonal-bar.js";
 import { createPlaceMark, findTouchedPlace } from "./drawing/chosen-place.js";
 import { createGridMark, createOriginBadge } from "./drawing/origin-badge.js";
 import { openGridEditor } from "./editor/window.js";
@@ -64,6 +69,7 @@ provide({
     createSplitIcon,
     findTouchedPlace,
     fitGrids,
+    isCounterclockwise,
     getBarStyle,
     getDisplayedAbc,
     getOrigin,

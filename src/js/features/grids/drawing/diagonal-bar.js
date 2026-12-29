@@ -11,7 +11,7 @@ const SVG = "http://www.w3.org/2000/svg";
 const SIZES = { 1: 1, 2: 0.86 };
 const SMALL_SIZE = 0.72;
 
-const isCounterclockwise = () => settings.direction === COUNTERCLOCKWISE;
+export const isCounterclockwise = () => settings.direction === COUNTERCLOCKWISE;
 
 export const splitBar = (bar, meter) => splitDiagonally(bar, meter, isCounterclockwise());
 

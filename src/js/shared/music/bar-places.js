@@ -64,6 +64,13 @@ export function findNextPart(bar, beatIndex) {
   return firstEmpty >= 0 ? firstEmpty : parts.findIndex(({ index }) => index > beatIndex);
 }
 
+/** Première part vide, sinon la première. */
+export const findFirstEmptyPart = (bar) =>
+  Math.max(
+    0,
+    listParts(bar).findIndex(({ chord }) => !chord),
+  );
+
 const clean = (bar) => (bar.length > 1 || bar[0] ? bar : []);
 
 export function setChord(bar, part, chord) {

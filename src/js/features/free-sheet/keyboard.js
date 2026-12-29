@@ -1,5 +1,5 @@
 /** Raccourcis du clavier : Échap, Ctrl+Z, flèches, et les accords par leur lettre. */
-import { changeChord, eraseSelectedChord, writeChord } from "./bar-actions.js";
+import { changeAccidental, changeChord, eraseSelectedChord, writeChord } from "./bar-actions.js";
 import { addSeventh, toggleQuality } from "../../shared/music/bar-places.js";
 import { NO_INK } from "./editor.js";
 
@@ -48,6 +48,7 @@ export function watchKeyboard(editor, { openInk, close }) {
       ArrowLeft: () => editor.goToBar(-1),
       Backspace: () => eraseSelectedChord(editor),
       Delete: () => eraseSelectedChord(editor),
+      "#": () => changeAccidental(editor, "#"),
       m: () => changeChord(editor, (chord) => toggleQuality(chord, "m")),
       7: () => changeChord(editor, addSeventh),
     }[key];

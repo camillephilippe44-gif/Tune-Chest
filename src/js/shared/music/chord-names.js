@@ -4,6 +4,8 @@ import { NOTE_NAMES, toNote } from "./keys.js";
 
 export const SHARP_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 export const FLAT_NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+/** Écritures rares des touches blanches. */
+const RARE_NAMES = { "B#": 0, Fb: 4, "E#": 5, Cb: 11 };
 /** Écriture imposée : bémols ou dièses. */
 export const FLATS = "f";
 export const SHARPS = "s";
@@ -13,6 +15,7 @@ const ROOT_AND_TYPE = /^([A-G][#b]?)([^/]*)/;
 
 /** « F# » → 6 ; rien si ce n'est pas une note. */
 export function getNoteNumber(name) {
+  if (name in RARE_NAMES) return RARE_NAMES[name];
   const number = [SHARP_NAMES, FLAT_NAMES]
     .map((names) => names.indexOf(name))
     .find((index) => index >= 0);

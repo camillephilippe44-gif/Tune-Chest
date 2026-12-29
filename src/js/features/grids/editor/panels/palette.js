@@ -1,6 +1,7 @@
 /** Boutons d'accords, communs aux panneaux. */
 import { SAME_CHORD, SILENCE } from "../../../../shared/chord-timing.js";
 import { notify } from "../../../../bridges/common.js";
+import { ACCIDENTALS, toggleAccidental } from "../../../../shared/music/accidentals.js";
 import { formatChord } from "../../../../shared/chord-notation.js";
 import { createRest } from "../../drawing/chord-label.js";
 import { changeType, getType } from "../../model/chord-name.js";
@@ -40,6 +41,18 @@ export function createSpecialChords(editor) {
 export function createTypeButtons(editor) {
   const { content, refs } = render("chord-types");
   refs.buttons.append(
+    ...ACCIDENTALS.map(({ accidental, label, title }) => {
+      const button = document.createElement("button");
+      button.textContent = label;
+      button.title = title;
+      button.ariaLabel = title;
+      button.addEventListener("click", () =>
+        changeLastChord(editor, "Touche d’abord un accord, puis son type.", (chord) =>
+          editor.hearChord(toggleAccidental(editor.showChord(chord), accidental)),
+        ),
+      );
+      return button;
+    }),
     ...listQuickTypes().map(({ type, label, title }) => {
       const button = document.createElement("button");
       button.textContent = label;
