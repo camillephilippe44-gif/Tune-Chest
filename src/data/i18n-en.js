@@ -4743,7 +4743,7 @@ export const EN2={
 "Une note ou plusieurs entre parenthèses : on peut ne pas les jouer":"One or more notes in parentheses: you can leave them out",
 "Mettre entre parenthèses":"Put in parentheses",
 "Ajoute d’abord des sets ou des chansons dans le répertoire du groupe.":"First add sets or songs to the band’s repertoire.",
-"Coche au-dessus ce que tu veux voir.":"Tick above what you want to see.",
+"Touche au-dessus ce que tu veux voir.":"Tap above what you want to see.",
 "Enregistrement à écouter":"Recording to play",
 "Grosses notes (2 mesures par ligne)":"Large notes (2 bars per line)",
 "Masquer les titres que je sais":"Hide the titles I know",
@@ -4820,7 +4820,9 @@ export const EN2={
 "Par 4":"By 4",
 "Piano ou tablature":"Piano or tab",
 "🎹 Piano":"🎹 Piano",
-"TAB":"TAB"
+"TAB":"TAB",
+"Ensuite":"Next",
+"Dernier titre":"Last title"
 },EP=[["^🗄 Voir aussi en réserve \\((.+)\\)$","🗄 Also show in reserve ($1)"],
 ["^(\\d+) frais$","$1 expenses"],
 ["^(.+) chanson\\(s\\) ajoutée\\(s\\) dans Mes chansons\\.$","$1 song(s) added to My songs."],

@@ -21,13 +21,17 @@ import {
 
 const HIGHEST_CAPO = 11;
 
-/** Rangée complète ; le capo seul sans accord, si on connaît la tonalité ; sinon `null`. */
-export function createChordControls(song, onChange) {
+/**
+ * Rangée complète ; le capo seul sans accord, si on connaît la tonalité ; sinon `null`.
+ * `isCapoHidden` : sans le choix du capo, montré à part.
+ */
+export function createChordControls(song, onChange, { isCapoHidden = false } = {}) {
+  const hasCapo = !isCapoHidden && canUseCapo(song);
   const isWithChords = hasChords(getShownLyrics(song));
   const isWithGrid = hasGrid(song);
   const { content, refs } = render("chord-controls");
   if (!isWithChords && !isWithGrid) {
-    if (!readKeyChord(song.key) || !canUseCapo(song)) return null;
+    if (!readKeyChord(song.key) || !hasCapo) return null;
     refs.chords.remove();
     refs.controls.append(createCapoControls(song, onChange));
     return content;
@@ -42,7 +46,7 @@ export function createChordControls(song, onChange) {
   } else refs.chords.remove();
   if (!areChordsHidden(song) || isWithGrid) {
     refs.controls.append(createTransposition(song, onChange));
-    if (canUseCapo(song)) refs.controls.append(createCapoControls(song, onChange));
+    if (hasCapo) refs.controls.append(createCapoControls(song, onChange));
   }
   return content;
 }

@@ -10,6 +10,7 @@ export const SCORES = "s";
 export const GRID = "g";
 export const LYRICS = "p";
 export const NOTES = "n";
+export const CAPO = "c";
 
 export const KNOWN = "ok";
 export const TO_REVIEW = "re";

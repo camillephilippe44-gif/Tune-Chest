@@ -5,22 +5,21 @@
       <h2 class="notr" translate="no" data-ref="title"></h2>
       <div class="mut notr" data-ref="detail"></div>
     </div>
-    <div class="practice-buttons">
-      <button class="p practice-listen" hidden data-ref="listen">▶ Écouter</button>
-      <button class="practice-mark" data-ref="known">✅ Je le sais</button>
+    <div class="practice-marks">
+      <button class="practice-mark is-known" data-ref="known">✅ Je le sais</button>
       <button class="practice-mark" data-ref="toReview">🔁 À revoir</button>
     </div>
-    <select
-      class="practice-wide"
-      aria-label="Enregistrement à écouter"
-      translate="no"
-      hidden
-      data-ref="recording"
-    ></select>
-    <div class="practice-buttons" data-ref="outside"></div>
+    <div class="practice-sources" data-ref="outside">
+      <button class="p practice-listen" hidden data-ref="listen">▶ Écouter</button>
+      <select
+        aria-label="Enregistrement à écouter"
+        translate="no"
+        hidden
+        data-ref="recording"
+      ></select>
+    </div>
     <div class="practice-choices" role="group" aria-label="À afficher" data-ref="choices"></div>
     <div data-ref="parts"></div>
-    <button class="practice-wide practice-next" translate="no" data-ref="next"></button>
   </div>
 </template>
 
@@ -29,6 +28,13 @@
     <input type="checkbox" data-ref="box" />
     <span data-ref="label"></span>
   </label>
+</template>
+
+<!-- Une carte par partie : paroles, grille, partitions, notes -->
+<template id="practice-card">
+  <section class="practice-card" data-ref="card">
+    <h3 data-ref="name"></h3>
+  </section>
 </template>
 
 <template id="practice-link">
@@ -42,32 +48,32 @@
   </p>
 </template>
 <template id="practice-hidden">
-  <p class="mut">Coche au-dessus ce que tu veux voir.</p>
+  <p class="mut">Touche au-dessus ce que tu veux voir.</p>
 </template>
 
 <template id="practice-lyrics">
-  <section class="practice-part">
+  <div class="practice-part">
     <button data-ref="version"></button>
     <div class="practice-lyrics" data-ref="lyrics"></div>
-  </section>
+  </div>
 </template>
 
 <template id="practice-grid">
-  <section class="practice-part">
+  <div class="practice-part">
     <b translate="no" data-ref="title"></b>
     <i data-ref="choice"></i>
     <div class="practice-grid zgv" data-ref="grid"></div>
-  </section>
+  </div>
 </template>
 
 <template id="practice-scores">
-  <section class="practice-part" data-abcv="sc">
+  <div class="practice-part" data-abcv="sc">
     <div class="practice-sound">
       <button class="tg" data-l="▶ Tout" title="Tout écouter" data-ref="playAll">▶ Tout</button>
       <div data-ref="tempos"></div>
     </div>
     <div data-ref="scores"></div>
-  </section>
+  </div>
 </template>
 
 <template id="practice-score">
@@ -86,15 +92,23 @@
   </div>
 </template>
 
+<template id="practice-capo">
+  <div class="practice-capo" data-ref="row">
+    <span translate="no" data-ref="name"></span>
+    <span class="practice-capo-key" translate="no" data-ref="playedKey"></span>
+    <b data-ref="fret"></b>
+  </div>
+</template>
+
 <template id="practice-notes">
-  <section class="practice-part">
+  <div class="practice-part">
     <p class="practice-note" translate="no" data-ref="shared"></p>
-    <div data-ref="capos"></div>
     <textarea
-      rows="3"
+      class="practice-own-note"
+      rows="1"
       placeholder="Mes rappels à moi : accordage, doigtés, départ…"
       aria-label="Mes notes"
       data-ref="own"
     ></textarea>
-  </section>
+  </div>
 </template>

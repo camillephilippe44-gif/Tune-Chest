@@ -17,9 +17,10 @@ body:has(#zply) .practice {
 .practice-bar {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px 8px;
   padding: 6px 10px;
   border-bottom: 1px solid var(--bd);
 }
@@ -43,6 +44,60 @@ body:has(#zply) .practice {
   border-color: transparent;
   background: none;
   font-variant-numeric: tabular-nums;
+}
+
+/* Titre suivant : un encart fin, à la couleur du set ou de la chanson */
+.practice-bar > .practice-next {
+  display: flex;
+  flex: 1 0 100%;
+  order: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--item-color, var(--mut)) 13%, var(--card));
+  text-align: left;
+}
+.practice-bar > .practice-next[hidden] {
+  display: none;
+}
+.practice-next-label {
+  flex: none;
+  color: var(--mut);
+  font-size: var(--fs-s, 12.5px);
+}
+.practice-next > b {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-l, 15px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.practice-next > svg {
+  flex: none;
+  fill: none;
+  stroke: var(--item-color, var(--mut));
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.practice-next:disabled {
+  opacity: 1;
+}
+.practice-next:disabled > svg {
+  display: none;
+}
+@media (min-width: 640px) {
+  .practice-bar {
+    flex-wrap: nowrap;
+  }
+  .practice-bar > .practice-next {
+    flex: 0 1 340px;
+    order: 0;
+  }
 }
 
 .practice-options {
@@ -82,7 +137,7 @@ body:has(#zply) .practice {
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding: 14px 14px calc(28px + env(safe-area-inset-bottom, 0px));
+  padding: 14px 12px calc(28px + env(safe-area-inset-bottom, 0px));
   overflow: hidden auto;
   scroll-snap-align: start;
   scroll-snap-stop: always;
@@ -90,116 +145,4 @@ body:has(#zply) .practice {
 .practice-content {
   max-width: 900px;
   margin: 0 auto;
-}
-
-/* Titre, écoute, ce que je sais, ce que je veux voir */
-.practice-heading {
-  padding-left: 10px;
-  border-left: 6px solid var(--item-color);
-}
-.practice-heading > h2 {
-  margin: 0;
-  font-size: 22px;
-  line-height: 1.2;
-}
-.practice-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-.practice-buttons:empty {
-  display: none;
-}
-.practice-buttons > button {
-  min-height: 44px;
-}
-.practice-content > select {
-  margin-top: 8px;
-}
-/* Le lecteur du bas est déjà ouvert */
-body:has(#zply) .practice-listen {
-  display: none;
-}
-.practice-mark.on {
-  border-color: var(--ac);
-  color: var(--ac);
-  font-weight: 700;
-}
-.practice-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 16px;
-  margin-top: 8px;
-}
-.practice-choice {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-}
-.practice-choice > input {
-  width: 20px;
-  height: 20px;
-  margin: 0;
-}
-
-/* Paroles, grille, partitions, notes */
-.practice-part {
-  margin-top: 14px;
-}
-.practice-lyrics {
-  font-size: var(--lyrics-size);
-}
-.practice-grid {
-  margin-top: 6px;
-  font-size: var(--practice-size);
-}
-.practice-sound {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.practice-sound > div {
-  flex: 1 1 220px;
-}
-.practice-score {
-  margin-top: 12px;
-}
-.practice-score-heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.practice-score-heading > span {
-  flex: 1 1 0;
-}
-.practice-score-heading > button {
-  flex: none;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-}
-/* Une partition se lit toujours en noir sur blanc. */
-.practice-paper {
-  margin-top: 4px;
-  overflow: hidden;
-  border-radius: 8px;
-  background: #fff;
-  color: #111;
-}
-.practice-note {
-  margin: 0 0 8px;
-  white-space: pre-wrap;
-}
-.practice-part > textarea {
-  box-sizing: border-box;
-  width: 100%;
-  margin: 6px 0 0;
-  font-family: inherit;
-}
-.practice-next {
-  margin-top: 22px !important;
-  text-align: right;
 }

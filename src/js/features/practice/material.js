@@ -5,10 +5,11 @@ import {
   getItemSet,
   getItemSong,
   getSongSettings,
+  getSongParts,
   isGridFilled,
 } from "../../bridges/practice.js";
 import { listSongLinks } from "../../shared/links.js";
-import { GRID, LYRICS, NOTES, SCORES } from "../../services/my-practice.js";
+import { CAPO, GRID, LYRICS, NOTES, SCORES } from "../../services/my-practice.js";
 
 const BAND_SET = "z";
 const SONG = "c";
@@ -43,14 +44,22 @@ function listOwnTunes(item, setlist) {
 
 export const hasTuneGrid = ({ sheet, grid }) => Boolean(sheet) || isGridFilled(grid);
 
-/** Parties que l'on peut montrer, dans l'ordre de la page. */
-export function listParts({ set, song, tunes }) {
+/** Mes capos : `[{ title, key, capo }]` ; vide si je n'en ai mis aucun. */
+export function listCapos({ set, song }) {
+  const capos = song ? [{ title: "", key: "", capo: getSongParts().getCapo(song) }] : set?.parts;
+  return capos?.some(({ capo }) => capo) ? capos : [];
+}
+
+/** Parties que l'on peut montrer, dans l'ordre de la page : les partitions, plus longues, à la fin. */
+export function listParts(material) {
+  const { set, song, tunes } = material;
   const { hasGrid, hasLyrics } = getSongSettings();
   const available = {
+    [CAPO]: listCapos(material).length,
     [LYRICS]: song && hasLyrics(song),
     [GRID]: song ? hasGrid(song) : set?.sheet || tunes.some(hasTuneGrid),
     [SCORES]: song ? song.abc : tunes.some(({ abc }) => abc),
     [NOTES]: set || song,
   };
-  return [LYRICS, GRID, SCORES, NOTES].filter((part) => available[part]);
+  return [CAPO, NOTES, LYRICS, GRID, SCORES].filter((part) => available[part]);
 }

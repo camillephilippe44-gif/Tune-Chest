@@ -5,6 +5,7 @@ import { getLinkIcon } from "../../shared/links.js";
 import { describeItems, fitGrids, getItemColor, openLink } from "../../bridges/practice.js";
 import { openFreeSheet } from "../../bridges/band.js";
 import {
+  CAPO,
   getMark,
   GRID,
   isPartShown,
@@ -16,16 +17,18 @@ import {
   TO_REVIEW,
   toggleMark,
 } from "../../services/my-practice.js";
+import { createCapos } from "./capos.js";
 import { createGrids } from "./grids.js";
 import { changeSource, listOutsideLinks, listSources, pickSource } from "./listening.js";
 import { createLyrics, createSongControls, fitLyrics } from "./lyrics.js";
 import { listParts, readMaterial } from "./material.js";
-import { createNotes } from "./notes.js";
+import { createNotes, fitNotes } from "./notes.js";
 import { createScores, drawScores } from "./scores.js";
 import { getTextSize } from "./settings.js";
 import { render } from "./templates.js";
 
 const PART_NAMES = {
+  [CAPO]: "Capo",
   [LYRICS]: "📝 Paroles",
   [GRID]: "🎸 Grille",
   [SCORES]: "🎼 Partitions",
@@ -33,8 +36,7 @@ const PART_NAMES = {
 };
 
 /**
- * Remplit la page, déjà à l'écran. `actions` : `{ redraw, listen(source), next, goNext }` ;
- * `next` : nom du titre suivant.
+ * Remplit la page, déjà à l'écran. `actions` : `{ redraw, listen(source) }`.
  */
 export function fillPage(page, title, actions) {
   const material = readMaterial(title);
@@ -47,8 +49,6 @@ export function fillPage(page, title, actions) {
   mountListening(refs, title, material, actions);
   refs.choices.append(...(parts.length > 1 ? parts : []).map(createChoice));
   refs.parts.append(...createParts());
-  setTextOrRemove(refs.next, actions.next && `${actions.next} ›`);
-  refs.next.addEventListener("click", actions.goNext);
   setCssVariables(page, { "--practice-size": `${getTextSize()}px` });
   page.replaceChildren(content);
   drawPage(page);
@@ -70,9 +70,12 @@ export function fillPage(page, title, actions) {
     const shown = parts.filter((part) => isPartShown(title.key, part));
     if (!shown.length) return [render("practice-hidden").content];
     const context = { key: title.key, redraw: actions.redraw, openSheet };
-    const isTransposed = material.song && (shown.includes(LYRICS) || shown.includes(GRID));
-    const controls = isTransposed ? [createSongControls(material, context)] : [];
-    return [...controls, ...shown.flatMap((part) => CREATORS[part](material, context))];
+    // Accords et transposition valent pour les paroles et la grille : juste avant la première.
+    const transposed = material.song && shown.find((part) => part === LYRICS || part === GRID);
+    return shown.flatMap((part) => {
+      const card = createCard(part, material, context);
+      return part === transposed ? [createSongControls(material, context), card] : [card];
+    });
   }
 
   function openSheet(id) {
@@ -81,11 +84,19 @@ export function fillPage(page, title, actions) {
 }
 
 const CREATORS = {
+  [CAPO]: createCapos,
   [LYRICS]: createLyrics,
   [GRID]: createGrids,
   [SCORES]: createScores,
   [NOTES]: createNotes,
 };
+
+function createCard(part, material, context) {
+  const { card, name } = render("practice-card").refs;
+  name.textContent = PART_NAMES[part];
+  card.append(...[CREATORS[part](material, context)].flat());
+  return card;
+}
 
 function describeDetail({ item, setlist }) {
   const [{ sub, tag }] = describeItems({ ...setlist, items: [item] });
@@ -97,6 +108,7 @@ export function drawPage(page) {
   drawScores(page);
   fitGrids(page);
   fitLyrics(page);
+  fitNotes(page);
 }
 
 function mountMarks({ known, toReview }, key, redraw) {

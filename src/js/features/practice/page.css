@@ -1,0 +1,210 @@
+/* Page d'un titre dans « Réviser » (page.html) */
+
+/* Titre, ce que je sais, enregistrements */
+.practice-heading {
+  padding-left: 12px;
+  border-left: 5px solid var(--item-color);
+  border-radius: 3px;
+}
+.practice-heading > h2 {
+  margin: 0;
+  font-size: 23px;
+  line-height: 1.2;
+}
+.practice-marks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 4px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--mut) 12%, transparent);
+}
+.practice-mark {
+  --mark-color: var(--act);
+  min-height: 44px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: var(--mut);
+}
+.practice-mark.is-known {
+  --mark-color: var(--ok);
+}
+.practice-mark.on {
+  background: var(--card);
+  box-shadow: var(--sh);
+  color: var(--mark-color);
+  font-weight: 700;
+}
+.practice-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.practice-sources > * {
+  min-height: 44px;
+}
+.practice-sources > select {
+  flex: 1 1 150px;
+  min-width: 0;
+  margin: 0;
+}
+/* Le lecteur du bas est déjà ouvert */
+body:has(#zply) .practice-listen {
+  display: none;
+}
+
+/* Ce que je veux voir : des pastilles, allumées ou éteintes */
+.practice-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+.practice-choices:empty {
+  display: none;
+}
+.practice-choice {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  max-width: 50%;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--bd);
+  border-radius: 22px;
+  color: var(--mut);
+  font-size: var(--fs-m, 13.5px);
+  cursor: pointer;
+}
+.practice-choice:has(:checked) {
+  border-color: transparent;
+  background: var(--soft);
+  color: var(--act);
+  font-weight: 600;
+}
+.practice-choice:has(:focus-visible) {
+  outline: 2px solid var(--ac);
+  outline-offset: 2px;
+}
+.practice-choice > input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+}
+
+/* Une carte par partie */
+.practice-card {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  background: var(--card);
+}
+.practice-content .song-controls {
+  margin: 12px 0 0;
+}
+.practice-card > h3 {
+  margin: 0;
+  color: var(--mut);
+  font-size: var(--fs-m, 13.5px);
+  font-weight: 600;
+}
+/* Paroles, grille, partitions, notes */
+.practice-part {
+  margin-top: 8px;
+}
+.practice-lyrics {
+  font-size: var(--lyrics-size);
+}
+.practice-grid {
+  margin-top: 6px;
+  font-size: var(--practice-size);
+}
+.practice-sound {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.practice-sound > div {
+  flex: 1 1 220px;
+}
+.practice-score {
+  margin-top: 12px;
+}
+.practice-score + .practice-score {
+  padding-top: 8px;
+  border-top: 1px solid var(--bd);
+}
+.practice-score-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.practice-score-heading > span {
+  flex: 1 1 0;
+}
+.practice-score-heading > button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+/* Une partition se lit toujours en noir sur blanc. */
+.practice-paper {
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+}
+.practice-capo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+}
+.practice-capo > span:first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.practice-capo-key {
+  color: var(--play);
+  font-weight: 600;
+}
+.practice-capo > b {
+  min-width: 74px;
+  padding: 5px 10px;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--act);
+  font-size: var(--fs-m, 13.5px);
+  text-align: center;
+}
+.practice-capo > .is-none {
+  background: none;
+  color: var(--mut);
+  font-weight: 400;
+}
+.practice-note {
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+}
+.practice-part > textarea {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--height, auto);
+  min-height: 44px;
+  margin: 6px 0 0;
+  overflow: hidden;
+  resize: none;
+  background: var(--bg);
+  font-family: inherit;
+}

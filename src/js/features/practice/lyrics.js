@@ -14,9 +14,9 @@ export function createLyrics({ song }, { redraw }) {
   return content;
 }
 
-/** Transposition et capo : pour les paroles comme pour la grille. */
+/** Transposition, pour les paroles comme pour la grille ; le capo se choisit sur la chanson. */
 export const createSongControls = ({ song }, { redraw }) =>
-  getSongParts().createControls(song, redraw) || "";
+  getSongParts().createControls(song, redraw, { isCapoHidden: true }) || "";
 
 export function fitLyrics(page) {
   for (const holder of page.querySelectorAll(".practice-lyrics")) {

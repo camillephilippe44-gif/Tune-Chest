@@ -1,6 +1,7 @@
 /** Fenêtre « Réviser » : une page par titre, qu'on fait glisser de côté comme dans le Live. */
 import { stopPlayback } from "../../bridges/common.js";
-import { closeBottomPlayer, openActionSheet } from "../../bridges/practice.js";
+import { closeBottomPlayer, getItemColor, openActionSheet } from "../../bridges/practice.js";
+import { setCssVariables } from "../../shared/dom.js";
 import { findTopWindow, hasModifier, isPressingButton, isTyping } from "../../shared/keyboard.js";
 import { turnPage } from "../../shared/turn-page.js";
 import { getMark, KNOWN, TO_REVIEW } from "../../services/my-practice.js";
@@ -28,6 +29,7 @@ export function openWindow({ name, titles, startKey, onTitle = () => {}, onClose
   refs.close.addEventListener("click", close);
   refs.previous.addEventListener("click", () => move(-1));
   refs.next.addEventListener("click", () => move(1));
+  refs.upcoming.addEventListener("click", () => move(1));
   refs.position.addEventListener("click", openList);
   refs.pages.addEventListener("scroll", () => {
     clearTimeout(settling);
@@ -98,14 +100,22 @@ export function openWindow({ name, titles, startKey, onTitle = () => {}, onClose
     refs.position.textContent = `${view.index + 1} / ${view.titles.length} ▾`;
     refs.previous.disabled = view.index === 0;
     refs.next.disabled = view.index >= view.titles.length - 1;
+    showUpcoming(view.titles[view.index + 1]);
+  }
+
+  /** Encart du titre suivant ; au dernier, il garde sa place pour que rien ne saute. */
+  function showUpcoming(title) {
+    refs.upcoming.disabled = !title;
+    refs.upcoming.hidden = view.titles.length < 2;
+    refs.upcomingLabel.textContent = title ? "Ensuite" : "Dernier titre";
+    refs.upcomingName.textContent = title?.name ?? "";
+    setCssVariables(refs.upcoming, { "--item-color": title ? getItemColor(title.item) : "" });
   }
 
   function fill(index) {
     if (!view.titles[index] || view.filled.has(index)) return;
     view.filled.add(index);
     fillPage(refs.pages.children[index], view.titles[index], {
-      next: view.titles[index + 1]?.name,
-      goNext: () => move(1),
       redraw: () => redraw(index),
       listen: (source) => source.open(true),
     });

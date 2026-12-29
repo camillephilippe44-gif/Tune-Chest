@@ -1,27 +1,27 @@
-/** Notes du groupe, à lire ; mes notes et mes capos, à changer sur place. */
-import { changeMyCapo, changeMySet, getMySet } from "../../services/my-sets.js";
-import { createCapoChoices } from "../../shared/capo/capo-choice.js";
-import { setTextOrRemove } from "../../shared/dom.js";
+/** Notes du groupe, à lire ; mes notes, à changer sur place. */
+import { changeMySet, getMySet } from "../../services/my-sets.js";
+import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { saveData } from "../../bridges/common.js";
 import { render } from "./templates.js";
 
-export function createNotes({ set, setId, song }, { key, redraw }) {
+export function createNotes({ set, song }, { key }) {
   const { content, refs } = render("practice-notes");
   setTextOrRemove(refs.shared, song ? song.notes : set.note);
-  if (set?.canUseCapo) refs.capos.append(...createCapos(setId, set.parts, redraw));
   refs.own.value = getMySet(key).nt || "";
   refs.own.addEventListener("input", () => {
     changeMySet(key, "nt", refs.own.value.trim() ? refs.own.value : "");
     saveData();
+    fitNote(refs.own);
   });
   return content;
 }
 
-function createCapos(setId, parts, redraw) {
-  const ids = parts.map(({ id }) => id);
-  return createCapoChoices(parts, (id, fret) => {
-    changeMyCapo(setId, ids, id, fret);
-    saveData();
-    redraw();
-  });
+/** Mes notes en entier, sur une seule ligne tant qu'elles sont vides. */
+export function fitNotes(page) {
+  page.querySelectorAll(".practice-own-note").forEach(fitNote);
+}
+function fitNote(field) {
+  setCssVariables(field, { "--height": "auto" });
+  const borders = field.offsetHeight - field.clientHeight;
+  setCssVariables(field, { "--height": `${field.scrollHeight + borders}px` });
 }
