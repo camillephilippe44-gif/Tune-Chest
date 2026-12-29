@@ -12,7 +12,11 @@ import { createGuestConcerts } from "../../../bridges/guest-concerts.js";
 import { updateView, view } from "../store.js";
 import { createMessage, render } from "../templates.js";
 
-const NOTHING_PLANNED = "Rien de prévu. Ajoute la prochaine répétition ou le prochain concert.";
+const NOTHING_PLANNED =
+  "Rien de prévu. Ajoute une répétition ou un concert. Un concert pas encore " +
+  "confirmé ? Concert en option. Pas encore de date ? Sondage de dates.";
+const INVITE_OTHERS =
+  "Pour inviter les autres musiciens : touche ⋯ à côté du nom du groupe, puis ＋ Ajouter un musicien.";
 
 export function createAgenda(band, refresh) {
   const { content, refs } = render("agenda");
@@ -35,6 +39,7 @@ export function createAgenda(band, refresh) {
   refs.upcoming.append(
     ...(upcoming.length ? upcoming.map(toCard) : [createMessage(NOTHING_PLANNED)]),
   );
+  if (!band.sh && !upcoming.length) refs.upcoming.append(createMessage(INVITE_OTHERS));
   if (past.length) {
     refs.togglePast.textContent = view.past
       ? "Masquer les dates passées"

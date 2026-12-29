@@ -13,7 +13,8 @@ import { openBandSettings } from "../settings/settings-dialog.js";
 import { listPseudos } from "../members.js";
 import { createMessage, render } from "../templates.js";
 
-const NO_EXPENSE = "Aucun frais. Ajoute un trajet, ou pars de vos totaux actuels.";
+const NO_EXPENSE =
+  "Aucun frais. Note un trajet, un repas ou un achat : l’appli calcule ce que chacun doit recevoir.";
 
 export function createExpenses(band, refresh) {
   const { content, refs } = render("expenses");

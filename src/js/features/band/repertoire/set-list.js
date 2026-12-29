@@ -29,8 +29,8 @@ import {
 } from "./sets.js";
 
 const NO_SET =
-  "Aucun set. Donne-lui un nom, ajoute les morceaux, la durée, une note, " +
-  "et écris sa grille comme sur une feuille.";
+  "Aucun set pour l’instant. Un set, ce sont des morceaux joués à la file : crée le premier " +
+  "avec ＋ Ajouter…, ou prends-le dans tes suites.";
 
 export const SET_PART = {
   emptyMessage: NO_SET,

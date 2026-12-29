@@ -43,8 +43,8 @@ const TEXTS = {
     new: "🎤 Annoncer un concert",
     edit: "🎤 Modifier le concert",
     name: "Titre (groupe, spectacle…)",
-    nameExample: "ex. Poppy Seeds en concert",
-    infoExample: "ex. Poppy Seeds (musique irlandaise) · entrée 8 € · réservation conseillée",
+    nameExample: "ex. Les Voisins en concert",
+    infoExample: "ex. Les Voisins (musique irlandaise) · entrée 8 € · réservation conseillée",
     add: "Annoncer le concert",
   },
 };

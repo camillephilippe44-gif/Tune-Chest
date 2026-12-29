@@ -52,7 +52,7 @@ function createButton(text, onClick) {
 
 async function askNewName() {
   const answer = await askText(
-    "Nom du nouveau répertoire (ex. : Session de Port-Louis, Poppy Seeds, Bal…)",
+    "Nom du nouveau répertoire (ex. : Session du jeudi, Mariages, Bal…)",
   );
   return (answer || "").trim();
 }

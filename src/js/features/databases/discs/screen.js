@@ -19,8 +19,8 @@ const RETURN_LABELS = {
 };
 const RETURN_TO_TUNE = "← Retour au morceau";
 const NO_DISCS =
-  "Pas de discographie en mémoire. Dans « Ajouter un morceau », touche « Mettre à jour " +
-  "The Session » (elle charge aussi les disques).";
+  "Les disques ne sont pas encore chargés. Dans ＋ Ajouter, touche « Télécharger The " +
+  "Session » : les disques viennent avec les morceaux.";
 
 export async function showDiscScreen() {
   const { content, refs } = render("disc-screen");

@@ -21,7 +21,12 @@ export function drawList() {
   const list = document.getElementById("slist");
   if (!list) return;
   if (!getSets().length) {
-    list.replaceChildren(createMessage("Aucune suite enregistrée."));
+    list.replaceChildren(
+      createMessage(
+        "Aucune suite pour l’instant. Une suite, ce sont des morceaux joués à la file, " +
+          "sans s’arrêter. Crée la première avec ＋ Nouvelle suite.",
+      ),
+    );
     return;
   }
   const entries = findSets();
