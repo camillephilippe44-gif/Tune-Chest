@@ -2,7 +2,7 @@
  * Ce que chaque lecteur garde tant que l'appli est ouverte, par enregistrement : réglages du son,
  * section A–B, zoom et place de la lecture. Plusieurs lecteurs peuvent être ouverts à la fois.
  */
-export const NORMAL_SETTINGS = { speed: 1, semitones: 0, cents: 0, volume: 1 };
+export const NORMAL_SETTINGS = { speed: 1, semitones: 0, cents: 0 };
 const NO_LOOP = { start: null, end: null, isOn: false };
 
 const states = new Map();

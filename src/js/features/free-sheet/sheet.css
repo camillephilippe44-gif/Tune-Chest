@@ -96,7 +96,10 @@
   padding: 0.6em 0.22em;
 }
 .free-handle b.is-small .part-pill {
-  border-radius: 14px;
+  padding: 0.25em 0.15em;
+  border-radius: 9px;
+  font-size: 0.88em;
+  overflow-wrap: normal;
 }
 .free-offset .part-pill {
   padding-inline: 0.45em;

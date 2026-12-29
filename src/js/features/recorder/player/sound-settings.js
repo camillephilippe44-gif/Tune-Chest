@@ -1,5 +1,6 @@
-/** Réglages du son : vitesse, hauteur, volume. */
+/** Réglages du son : vitesse, hauteur ; le volume a sa barre à part (js/shared/volume/). */
 import { readSettingText, writeSettingText } from "../../../shared/storage.js";
+import { getVolume } from "../../../shared/volume/volume-setting.js";
 import { getPitch, NORMAL_SETTINGS } from "./state.js";
 import { render } from "./templates.js";
 
@@ -22,7 +23,7 @@ export function applySettings({ sound, baseGain, state: { settings } }) {
   if (!sound) return;
   sound.setFine(isFine());
   sound.setSpeed(settings.speed, getPitch(settings));
-  sound.setVolume(settings.volume * baseGain);
+  sound.setVolume(getVolume() * baseGain);
 }
 
 export function mountSoundSettings(player) {
@@ -48,7 +49,6 @@ export function mountSoundSettings(player) {
   refs.lower.addEventListener("click", () => changeSemitones(-1));
   refs.higher.addEventListener("click", () => changeSemitones(1));
   refs.cents.addEventListener("input", () => change({ cents: Number(refs.cents.value) }));
-  refs.volume.addEventListener("input", () => change({ volume: Number(refs.volume.value) / 100 }));
   refs.fine.addEventListener("click", () => {
     writeSettingText(FINE_KEY, isFine() ? "0" : "1");
     change({});
@@ -62,7 +62,6 @@ const withSign = (value) => (value > 0 ? `+${value}` : String(value));
 function showSettings(refs, settings) {
   const { semitones, cents } = settings;
   const speed = Math.round(settings.speed * 100);
-  const volume = Math.round(settings.volume * 100);
   refs.speed.value = speed;
   refs.speedLabel.textContent = `${speed} %`;
   for (const choice of refs.speedChoices.children) {
@@ -73,6 +72,4 @@ function showSettings(refs, settings) {
   refs.semitones.textContent = withSign(semitones);
   refs.cents.value = cents;
   refs.centsLabel.textContent = `${withSign(cents)} ct`;
-  refs.volume.value = volume;
-  refs.volumeLabel.textContent = `${volume} %`;
 }

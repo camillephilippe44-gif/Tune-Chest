@@ -6,7 +6,7 @@
  */
 import { notify } from "../../../../bridges/common.js";
 import { onSoundCopied } from "../../storage/stored-sounds.js";
-import { createContext, createOutput, rampGain, wakeUp } from "./output.js";
+import { createContext, createOutput, rampGain, wakeUp } from "../../../../shared/audio/output.js";
 import workletSource from "./pitch-shift.worklet.js";
 
 const FADE_OUT_MS = 20;

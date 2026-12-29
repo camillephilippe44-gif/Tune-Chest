@@ -1,5 +1,6 @@
 /** Fenêtre de vérification des morceaux reconnus dans un enregistrement. */
 import { openDialog } from "../../../../shared/dom.js";
+import { createAudioVolume } from "../../../../shared/volume/audio-volume.js";
 import { loadMelodyPool, parseAbc } from "../../../../bridges/search.js";
 import {
   confirmAction,
@@ -72,6 +73,7 @@ function openAudioDialog({ dialog, close: closeButton, audio }, { blob }) {
     URL.revokeObjectURL(url);
   });
   audio.src = url;
+  audio.after(createAudioVolume(audio, { isShared: true }));
   closeButton.addEventListener("click", close);
   return close;
 }

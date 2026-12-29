@@ -1,4 +1,4 @@
-<!-- Lecteur condensé : lecture / pause, barre de lecture, temps. -->
+<!-- Lecteur condensé : lecture / pause, barre de lecture, temps et volume. -->
 <template id="mini-transport">
   <div class="mini-transport" data-ref="row">
     <button class="p mini-transport-play" aria-label="Lecture" data-ref="play">▶</button>
@@ -13,6 +13,8 @@
         data-ref="position"
       />
     </div>
-    <span class="mini-transport-time" data-ref="time"></span>
+    <div class="time-and-volume" data-ref="side">
+      <span class="mini-transport-time" data-ref="time"></span>
+    </div>
   </div>
 </template>

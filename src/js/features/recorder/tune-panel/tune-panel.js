@@ -1,5 +1,6 @@
 /** Ce que les enregistrements ont appris d'un morceau, sur sa carte ouverte. */
 import { loadTemplates, setTextOrRemove } from "../../../shared/dom.js";
+import { createAudioVolume } from "../../../shared/volume/audio-volume.js";
 import { openVersionEditor } from "../../../bridges/recorder.js";
 import {
   confirmAction,
@@ -34,6 +35,7 @@ export async function fillTunePanel(container, tuneId) {
 
   const { content, refs } = render("panel");
   const listen = createListener(refs.audio);
+  refs.audio.after(createAudioVolume(refs.audio, { isShared: true }));
   for (const version of versions) {
     const recording = findById(version.d);
     refs.versions.append(createVersion({ tune, version, recording, listen }));

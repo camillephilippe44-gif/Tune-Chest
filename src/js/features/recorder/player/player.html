@@ -4,7 +4,7 @@
   <div class="recording-player" data-ref="panel">
     <div class="player-header">
       <b translate="no" data-ref="name"></b>
-      <button title="Vitesse, hauteur, volume, rogner, reconnaître" data-ref="toggleSettings">
+      <button title="Vitesse, hauteur, rogner, reconnaître" data-ref="toggleSettings">
         🎚 Réglages
       </button>
       <button class="xb" aria-label="Fermer le lecteur" title="Fermer le lecteur" data-ref="close">
@@ -55,7 +55,9 @@
       <button aria-label="Avancer de 5 secondes" title="Avancer de 5 s (→)" data-ref="forward">
         +5 s
       </button>
-      <span class="player-time" data-ref="time"></span>
+      <div class="time-and-volume">
+        <span class="player-time" data-ref="time"></span>
+      </div>
     </div>
 
     <div class="player-row player-loop">
@@ -104,11 +106,6 @@
         <span>Réglage fin</span>
         <input type="range" min="-50" max="50" step="1" aria-label="Réglage fin" data-ref="cents" />
         <b data-ref="centsLabel"></b>
-      </div>
-      <div class="player-setting volume-setting">
-        <span>🔊 Volume</span>
-        <input type="range" min="0" max="200" step="5" aria-label="Volume" data-ref="volume" />
-        <b data-ref="volumeLabel"></b>
       </div>
       <div class="player-row">
         <button data-ref="reset">↺ Réglages d’origine</button>

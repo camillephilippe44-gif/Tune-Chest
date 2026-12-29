@@ -15,6 +15,7 @@
 @import "../js/shared/capo/capo-choice.css";
 @import "../js/shared/duration/duration-field.css";
 @import "../js/shared/mini-transport/mini-transport.css";
+@import "../js/shared/volume/volume.css";
 @import "../js/shared/transition/transition.css";
 @import "../js/shared/score-view/score-view.css";
 @import "../js/shared/score-view/part-braces.css";

@@ -145,7 +145,7 @@ function mountDirectAudio(refs, link) {
     refs.importing.hidden = false;
     fitDriveFrame(refs.panel);
   };
-  const audio = createAudio(link.direct, showDrivePlayer);
+  const audio = createAudio(link.direct, showDrivePlayer, { isShared: true });
   showAudio(refs, audio);
   isDriveVideo(link.direct).then((isVideo) => isVideo && showDrivePlayer());
 }
@@ -170,8 +170,10 @@ function showMedia(refs, link, onError) {
   refs.media.replaceChildren(createFrame(link));
 }
 
-function createAudio(source, onError) {
+/** `isShared` : le site laisse ReelMate traiter le son, pour régler son volume (Google Drive). */
+function createAudio(source, onError, { isShared = false } = {}) {
   const { audio } = render("audio").refs;
+  if (isShared) audio.crossOrigin = "anonymous";
   audio.src = source;
   audio.addEventListener("error", () => audio.isConnected && onError());
   // À la fin, « ■ » redevient « ▶ » ; le lecteur reste ouvert pour réécouter.

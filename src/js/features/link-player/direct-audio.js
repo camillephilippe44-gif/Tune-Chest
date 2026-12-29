@@ -1,6 +1,8 @@
 /** Son d'un lien, lu en continu depuis son site, avec le lecteur condensé de l'appli. */
 import { createMiniTransport } from "../../shared/mini-transport/mini-transport.js";
+import { createAudioVolume } from "../../shared/volume/audio-volume.js";
 
+/** Moments où le lecteur se redessine. */
 const EVENTS = [
   "timeupdate",
   "durationchange",
@@ -20,6 +22,7 @@ export function mountMiniAudio(audio) {
       else audio.play().catch((error) => console.warn("Lecture refusée", error));
     },
     onSeek: (time) => (audio.currentTime = time),
+    volumeBar: createAudioVolume(audio, { isShared: Boolean(audio.crossOrigin) }),
   });
   const update = () =>
     show({

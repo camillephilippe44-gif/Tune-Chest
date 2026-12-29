@@ -8,6 +8,7 @@
 import { notify, stopPlayback } from "../../../bridges/common.js";
 import { holdScreen } from "../../../bridges/scores.js";
 import { createMiniTransport } from "../../../shared/mini-transport/mini-transport.js";
+import { createVolumeBar } from "../../../shared/volume/volume-bar.js";
 import { getPeaks } from "../audio/peaks.js";
 import { formatDuration } from "../format.js";
 import { getCurrentPlayer, setCurrentPlayer } from "./current.js";
@@ -116,7 +117,8 @@ function runEveryFrame(player, sound) {
 
 // Lecture
 function mountTransport(player) {
-  const { play: playButton, toStart, back, forward } = player.refs;
+  const { play: playButton, toStart, back, forward, time } = player.refs;
+  time.after(createVolumeBar(() => applySettings(player)));
   playButton.addEventListener("click", player.toggle);
   back.addEventListener("click", () => player.skip(-SKIP_SECONDS));
   forward.addEventListener("click", () => player.skip(SKIP_SECONDS));
@@ -127,7 +129,8 @@ function mountTransport(player) {
 
 /** Montré à la place du reste quand le lecteur du bas est condensé. */
 function mountMini(player) {
-  player.mini = createMiniTransport({ onToggle: player.toggle, onSeek: player.seek });
+  const volumeBar = createVolumeBar(() => applySettings(player));
+  player.mini = createMiniTransport({ onToggle: player.toggle, onSeek: player.seek, volumeBar });
   player.refs.mini.append(player.mini.row);
 }
 

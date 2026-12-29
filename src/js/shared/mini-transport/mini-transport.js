@@ -13,10 +13,14 @@ const formatTime = (seconds) => {
   return `${toMinutes(total)}:${padSeconds(total)}`;
 };
 
-/** Rend `{ row, show }` ; `show` reçoit `{ time, duration, isPlaying, isLoading }`. */
-export function createMiniTransport({ onToggle, onSeek }) {
+/**
+ * `volumeBar` : barre de volume du son, s'il peut en avoir une.
+ * Rend `{ row, show }` ; `show` reçoit `{ time, duration, isPlaying, isLoading }`.
+ */
+export function createMiniTransport({ onToggle, onSeek, volumeBar }) {
   const { refs } = render("mini-transport");
   const { row, play, bar, position } = refs;
+  if (volumeBar) refs.side.append(volumeBar);
   let shown = { time: 0, duration: 0, isPlaying: false, isLoading: false };
   let isDragging = false;
 

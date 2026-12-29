@@ -1,0 +1,42 @@
+/* Petite barre de volume ; la piste est celle de mini-transport.css, en plus fin. */
+.volume-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 92px;
+  cursor: pointer;
+  touch-action: none;
+}
+.volume-bar > i {
+  flex: none;
+  color: var(--mut);
+  font-size: 13px;
+  font-style: normal;
+}
+.volume-bar .mini-transport-bar {
+  height: 26px;
+}
+.volume-bar .mini-transport-bar::before {
+  height: 4px;
+}
+.volume-bar .mini-transport-bar::after {
+  width: 12px;
+  height: 12px;
+}
+/* Sous un lecteur du navigateur */
+audio + .volume-bar {
+  width: 160px;
+  margin: 2px 0 0 auto;
+}
+audio[hidden] + .volume-bar {
+  display: none;
+}
+
+/* Le minutage, et le volume juste dessous */
+.time-and-volume {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}

@@ -6,7 +6,7 @@ import { decodeAudio } from "../../audio/decode.js";
 import { readFrameIndex } from "../../audio/frames.js";
 import { readWavHeader } from "../../audio/wav.js";
 import { isAac, isMp3, isWav } from "../../format.js";
-import { createContext, createOutput, rampGain, wakeUp } from "./output.js";
+import { createContext, createOutput, rampGain, wakeUp } from "../../../../shared/audio/output.js";
 import { installStretching, StretchedSource } from "./stretched-source.js";
 
 /** Au-delà d'un quart d'heure, le son décodé prendrait trop de mémoire. */
