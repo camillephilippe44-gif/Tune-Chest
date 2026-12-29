@@ -13,6 +13,7 @@ import {
   openRecording,
   pauseRecording,
 } from "../../bridges/recorder.js";
+import { isDriveVideo } from "../../shared/google-drive.js";
 import { AUDIO, describeLink, EXTERNAL, GOOGLE_DRIVE, YOUTUBE } from "../../shared/links.js";
 import html from "./link-player.html";
 import {
@@ -85,21 +86,41 @@ function openPlayer(url, name, link) {
   refs.link.href = url;
   refs.close.addEventListener("click", closePlayer);
   const isDrive = link.site === GOOGLE_DRIVE;
-  if (!isDrive) refs.driveHelp.remove();
-  refs.player.replaceWith(createMedia(link, () => (refs.error.hidden = false)));
+  refs.driveHelp.hidden = !isDrive || Boolean(link.direct);
+  if (link.direct) mountDirectAudio(refs, link);
+  else refs.player.replaceWith(createMedia(link, () => (refs.error.hidden = false)));
   refs.error.textContent = CANNOT_READ;
   mountImport(refs, url, isDrive);
   document.body.append(refs.panel);
   followPanelSize(refs.panel, () => fitDriveFrame(refs.panel));
 }
 
+/** Le fichier lui-même, sans deuxième toucher ; sinon (vidéo, clé refusée) le lecteur du site. */
+function mountDirectAudio({ panel, player, driveHelp }, link) {
+  const showDrivePlayer = () => {
+    if (!audio.isConnected) return;
+    audio.pause();
+    audio.replaceWith(createMedia(link));
+    driveHelp.hidden = false;
+    fitDriveFrame(panel);
+  };
+  const audio = createAudio(link.direct, showDrivePlayer);
+  player.replaceWith(audio);
+  isDriveVideo(link.direct).then((isVideo) => isVideo && showDrivePlayer());
+}
+
+function createAudio(source, onError) {
+  const { audio } = render("audio").refs;
+  audio.src = source;
+  audio.addEventListener("error", () => audio.isConnected && onError());
+  // À la fin, « ■ » redevient « ▶ » ; le lecteur reste ouvert pour réécouter.
+  audio.addEventListener("ended", () => refreshListenButtons());
+  audio.addEventListener("play", () => refreshListenButtons(getPlayer()?.dataset.url));
+  return audio;
+}
+
 function createMedia(link, onError) {
-  if (link.kind === AUDIO) {
-    const { content, refs } = render("audio");
-    refs.audio.src = link.source;
-    refs.audio.addEventListener("error", () => refs.audio.isConnected && onError());
-    return content;
-  }
+  if (link.kind === AUDIO) return createAudio(link.source, onError);
   const { content, refs } = render(link.site === GOOGLE_DRIVE ? "drive-frame" : "site-frame");
   refs.frame.src = link.source;
   if (link.site !== GOOGLE_DRIVE) setCssVariables(refs.frame, { "--height": `${link.height}px` });

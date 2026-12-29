@@ -24,6 +24,9 @@ test("Google Drive : un fichier se lit dans la page, un dossier s'ouvre dans le 
   assert.equal(file.source, "https://drive.google.com/file/d/abc_1-2/preview?resourcekey=0-x");
   const byId = describeLink("https://docs.google.com/uc?id=xyz").source;
   assert.equal(byId, "https://drive.google.com/file/d/xyz/preview");
+  assert.equal(file.direct, null);
+  const { direct } = describeLink("https://drive.google.com/file/d/abc_1-2/view");
+  assert.match(direct, /\/files\/abc_1-2\?alt=media&key=/);
   assert.equal(describeLink("https://drive.google.com/drive/folders/abc").kind, EXTERNAL);
 });
 

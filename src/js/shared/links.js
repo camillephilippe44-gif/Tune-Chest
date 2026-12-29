@@ -2,6 +2,7 @@
  * Liens vers un enregistrement (Google Drive, YouTube, Apple Music…) : le son reste chez le site.
  * Calcul pur, testé par tests/unit/links.test.mjs.
  */
+import { getDriveFileUrl } from "./google-drive.js";
 
 /** Fichier audio lu par notre lecteur. */
 export const AUDIO = "audio";
@@ -22,7 +23,8 @@ const AUDIO_FILE = /\.(mp3|m4a|aac|wav|ogg|opus|flac|mp4|mov)$/i;
 
 /**
  * Rend `{ kind, site, source, height, fileName }`, ou `null` si ce n'est pas un lien.
- * `source` : adresse à lire ; `height` : hauteur du lecteur du site.
+ * `source` : adresse à lire ; `height` : hauteur du lecteur du site ; `direct` : adresse du fichier
+ * lui-même, à essayer avant le lecteur du site.
  */
 export function describeLink(link) {
   let url;
@@ -53,7 +55,9 @@ function describeDrive(url) {
   const key = url.searchParams.get("resourcekey");
   const query = key ? `?resourcekey=${encodeURIComponent(key)}` : "";
   const source = `https://drive.google.com/file/d/${id}/preview${query}`;
-  return { kind: EMBEDDED, site: GOOGLE_DRIVE, source, height: 130 };
+  // Un ancien lien protégé par une clé ne se lit que dans le lecteur de Google.
+  const direct = key ? null : getDriveFileUrl(id);
+  return { kind: EMBEDDED, site: GOOGLE_DRIVE, source, height: 130, direct };
 }
 
 function describeDropbox(url) {
