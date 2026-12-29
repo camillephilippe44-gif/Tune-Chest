@@ -1,4 +1,5 @@
 /** « En commun » : morceaux que les musiciens du groupe connaissent déjà. */
+import { getFirstName } from "../first-names.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { setCssVariables } from "../../../shared/dom.js";
 import { describeError, normalizeTitle, saveData, translate } from "../../../bridges/common.js";
@@ -26,7 +27,10 @@ export function createCommonTunes(band) {
   async function load() {
     screen.append(createMessage("Chargement…"));
     try {
-      const others = await loadCatalogs(band);
+      const others = (await loadCatalogs(band)).map((other) => ({
+        ...other,
+        pseudo: getFirstName(other.pseudo),
+      }));
       const me = { userId: ME, pseudo: translate("Moi"), catalog: getOwnCatalog() };
       draw([me, ...others]);
     } catch (error) {

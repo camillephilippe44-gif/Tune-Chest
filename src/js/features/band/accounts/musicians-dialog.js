@@ -1,4 +1,5 @@
 /** Musiciens du groupe : titulaires, qui comptent dans les frais, et remplaçants. */
+import { findByFirstName, getFirstName } from "../first-names.js";
 import { openDialog, setTextOrRemove } from "../../../shared/dom.js";
 import { saveData } from "../../../bridges/common.js";
 import { listPseudos } from "../members.js";
@@ -20,7 +21,7 @@ export function openMusiciansDialog(band, refresh) {
   draw();
 
   function add() {
-    const name = refs.name.value.trim();
+    const name = findByFirstName(refs.name.value.trim());
     if (!name) return;
     if (!listMusicians(band, listPseudos(band)).includes(name)) {
       // Un remplaçant ajouté ici devient titulaire.
@@ -39,7 +40,7 @@ export function openMusiciansDialog(band, refresh) {
   function createRow(name) {
     const { content, refs: row } = render("musician-row");
     const settings = findMusician(band, name);
-    row.name.textContent = name;
+    row.name.textContent = getFirstName(name);
     if (settings?.sub) row.isIncluded.remove();
     const home = !settings?.sub && settings?.dep && `🏠 ${settings.dep.n}`;
     setTextOrRemove(

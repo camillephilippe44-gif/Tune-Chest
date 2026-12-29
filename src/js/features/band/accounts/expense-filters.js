@@ -19,7 +19,8 @@ const LINKS = {
   none: ({ kind, name }) => kind === DAY || (kind === THEME && !name),
 };
 
-export function filterExpenses(expenses, filters, readLink) {
+/** `getName` : nom affiché pour un musicien, celui qu'on écrit pour le chercher. */
+export function filterExpenses(expenses, filters, readLink, getName = (name) => name) {
   const { who, kind, link: wantedLink, period, status } = filters;
   const words = splitWords(filters.text);
   return expenses.filter((expense) => {
@@ -29,7 +30,7 @@ export function filterExpenses(expenses, filters, readLink) {
     if (period && !expense.d?.startsWith(period)) return false;
     const link = readLink(expense);
     if (wantedLink && !LINKS[wantedLink](link)) return false;
-    return !words.length || matchesWords(expense, link, words);
+    return !words.length || matchesWords({ ...expense, w: getName(expense.w) }, link, words);
   });
 }
 

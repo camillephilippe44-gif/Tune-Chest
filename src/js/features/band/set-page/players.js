@@ -1,4 +1,5 @@
 /** Qui joue quel instrument, morceau par morceau ; les pastilles du set s'en déduisent. */
+import { getFirstName } from "../first-names.js";
 import { addOptions } from "../../../shared/dom.js";
 import {
   findInstrumentCodes,
@@ -66,7 +67,7 @@ const listPlayedCodes = (band, position) =>
 
 function createPlayerBadge(band, position, { code, isChange = false, onChoose }) {
   const { content, refs } = render("tune-player");
-  refs.name.textContent = getPlayerName(band, position) || position + 1;
+  refs.name.textContent = getFirstName(getPlayerName(band, position)) || position + 1;
   refs.code.textContent = code.replace("-", "→") || "?";
   refs.code.classList.toggle("is-change", isChange);
   refs.code.classList.toggle("is-unknown", !code);
@@ -95,7 +96,10 @@ export function mountPlayers({ players, addPlayer }, { band, redraw }) {
     refs.unnamed.textContent = `${translate("Musicien")} ${position + 1}`;
     addOptions(
       refs.name,
-      [...new Set([...names, name])].filter(Boolean).map((value) => ({ value, label: value })),
+      [...new Set([...names, name])].filter(Boolean).map((value) => ({
+        value,
+        label: getFirstName(value),
+      })),
     );
     if (isRemovable) addOptions(refs.name, [{ value: REMOVED, label: translate("✕ Retirer") }]);
     refs.name.value = name;

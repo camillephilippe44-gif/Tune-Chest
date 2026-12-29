@@ -1,4 +1,5 @@
 /** Tâches du groupe : `{ id, tx: texte, who: pour qui, d: échéance, by, ok: faite, okb: par qui }`. */
+import { getFirstName } from "./first-names.js";
 import { addOptions, setTextOrRemove } from "../../shared/dom.js";
 import { confirmAction, formatLongDay, saveData } from "../../bridges/common.js";
 import { createId, getMyPseudo } from "../../bridges/sharing.js";
@@ -12,7 +13,7 @@ export function createTasks(band, refresh) {
   const pseudo = getMyPseudo();
   addOptions(
     refs.person,
-    listPseudos(band).map((name) => ({ value: name, label: `@${name}` })),
+    listPseudos(band).map((name) => ({ value: name, label: getFirstName(name) })),
   );
   refs.add.addEventListener("click", add);
   refs.text.addEventListener("keydown", (event) => {
@@ -67,7 +68,7 @@ export function createTasks(band, refresh) {
       saveData();
       refresh();
     });
-    setTextOrRemove(parts.person, task.who && `@${task.who}`);
+    setTextOrRemove(parts.person, getFirstName(task.who));
     parts.details.append(describeTask(task));
     parts.remove.addEventListener("click", async () => {
       if (!(await confirmAction("Supprimer cette tâche ?"))) return;
@@ -79,13 +80,14 @@ export function createTasks(band, refresh) {
   }
 }
 
-function describeTask({ who, d: day, by: author, ok: isDone, okb: doer }) {
+function describeTask({ who, d: day, by: author, ok: isDone, okb }) {
+  const doer = getFirstName(okb);
   const details = [
     who ? "" : "Tout le monde",
     day && `avant le ${formatLongDay(day)}`,
-    author && `par ${author}`,
+    author && `par ${getFirstName(author)}`,
     isDone && doer && `fait par ${doer}`,
   ];
-  // « @Nom » est écrit à part : la suite commence quand même par un point de séparation.
+  // Le prénom est écrit à part : la suite commence quand même par un point de séparation.
   return details.filter((detail, index) => detail || (who && !index)).join(" · ");
 }

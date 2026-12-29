@@ -1,4 +1,5 @@
 /** Setlists du groupe : la liste, à venir puis passées. */
+import { getFirstName } from "../first-names.js";
 import { setTextOrRemove } from "../../../shared/dom.js";
 import { formatTimeAgo } from "../../../shared/dates.js";
 import { getSetlists, goToTab, saveData } from "../../../bridges/common.js";
@@ -70,7 +71,7 @@ function createCard(setlist, refresh) {
   setTextOrRemove(refs.proposals, proposals && `💡 ${proposals} proposition(s)`);
   if (!findDraft(setlist, getMyPseudo())) refs.draft.remove();
   if (setlist.mod?.by) {
-    refs.author.textContent = setlist.mod.by;
+    refs.author.textContent = getFirstName(setlist.mod.by);
     refs.date.textContent = formatTimeAgo(setlist.mod.at);
   } else refs.change.remove();
   refs.card.addEventListener("click", () => showSetlist(setlist.id, refresh));

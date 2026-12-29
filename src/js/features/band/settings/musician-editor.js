@@ -1,4 +1,5 @@
 /** Fenêtre d'un musicien : titulaire ou remplaçant, instruments, départ habituel, agenda Google. */
+import { getFirstName } from "../first-names.js";
 import { listRecentPlaces } from "../accounts/expenses.js";
 import { openForm } from "../accounts/parts.js";
 import { mountPlaceField } from "../accounts/place-field.js";
@@ -17,7 +18,7 @@ export function openMusicianEditor(band, musician, refresh) {
   const role = mountChoice(refs.role, musician.sub ? SUBSTITUTE : HOLDER, showRole);
   showRole(role.getValue());
   const doNothing = () => {};
-  refs.name.textContent = musician.id;
+  refs.name.textContent = getFirstName(musician.id);
   refs.instruments.value = musician.ins || "";
   refs.calendar.value = musician.gc || "";
   const home = mountPlaceField(refs.home, refs.homePlaces, {

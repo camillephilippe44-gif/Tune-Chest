@@ -1,4 +1,5 @@
 /** Fenêtre « Appeler un remplaçant » pour une date : à qui demander, et ce qu'ils ont répondu. */
+import { getFirstName } from "../first-names.js";
 import { openDialog, setTextOrRemove } from "../../../shared/dom.js";
 import { completeLink, describeLink } from "../../../shared/links.js";
 import {
@@ -46,7 +47,7 @@ export function openCallDialog(band, getTarget, refresh) {
   refs.event.textContent = [`${formatLongDay(event.d)}${hour}`, event.ti, event.lieu]
     .filter(Boolean)
     .join(" · ");
-  if (absent.length) refs.absent.textContent = absent.join(", ");
+  if (absent.length) refs.absent.textContent = absent.map(getFirstName).join(", ");
   else refs.absentLine.remove();
   mountFolder(refs, getTarget);
   mountSubstituteSearch(refs, band, draw);
@@ -64,7 +65,7 @@ export function openCallDialog(band, getTarget, refresh) {
 
   function createCall({ name, status, row, note }) {
     const { content, refs: line } = render("call");
-    line.name.textContent = name;
+    line.name.textContent = getFirstName(name);
     line.state.textContent = STATES[status];
     if (row) line.noted.remove();
     for (const button of line.noted.querySelectorAll("[data-answer]")) {
@@ -91,7 +92,7 @@ export function openCallDialog(band, getTarget, refresh) {
   function createSubstitute(musician) {
     const { content, refs: line } = render("substitute");
     const canInvite = Boolean(musician.uid && band.sh);
-    line.name.textContent = musician.id;
+    line.name.textContent = getFirstName(musician.id);
     setTextOrRemove(line.details, musician.ins);
     line.call.textContent = canInvite ? "📨 Inviter" : "📤 Envoyer un message";
     line.call.addEventListener("click", async () => {
@@ -111,7 +112,7 @@ export function openCallDialog(band, getTarget, refresh) {
     sendMessageToFriend(uid, writeMessage(true));
     await loadCalls(band).catch(ignoreOffline);
     draw();
-    toast("📨 Invitation envoyée", name);
+    toast("📨 Invitation envoyée", getFirstName(name));
   }
 
   function noteAndWrite({ id: name }) {
@@ -126,7 +127,7 @@ export function openCallDialog(band, getTarget, refresh) {
     return writeCallMessage({
       copy: buildConcertCopy(band, target, packSong),
       day: formatLongDay(target.event.d) + (target.event.h ? ` · ${target.event.h}` : ""),
-      replaced: target.absent,
+      replaced: target.absent.map(getFirstName),
       address: hasAccount && new URL("./", window.location.href).href,
     });
   }

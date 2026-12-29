@@ -1,4 +1,5 @@
 /** Fenêtre d'un frais : un trajet, dont les kilomètres se calculent, ou un autre achat. */
+import { getFirstName } from "../first-names.js";
 import { addOptions, selectValue } from "../../../shared/dom.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
 import { getCurrentDay } from "../agenda/events.js";
@@ -28,7 +29,7 @@ export function openExpenseEditor(band, expense, { eventId }, refresh) {
   if (expense && !names.includes(expense.w)) names.push(expense.w);
   addOptions(
     refs.who,
-    names.map((name) => ({ value: name, label: name })),
+    names.map((name) => ({ value: name, label: getFirstName(name) })),
   );
   selectValue(refs.who, expense?.w || getMyPseudo());
   refs.day.value = expense?.d || getCurrentDay();

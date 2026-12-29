@@ -1,4 +1,5 @@
 /** Chansons du groupe : en créer une, ou en prendre dans les siennes. */
+import { getFirstName } from "./first-names.js";
 import { openDialog, setTextOrRemove } from "../../shared/dom.js";
 import { createRandomId } from "../../shared/ids.js";
 import { getSongs, notify, saveData } from "../../bridges/common.js";
@@ -51,7 +52,7 @@ function describeTitle(song) {
     rhythm: song.r || SONGS,
     rhythms: song.r ? [song.r] : [],
     keys: listKeyLabels(song.key),
-    singers: [...readSingers(song[LEAD]), ...readSingers(song[BACKING])],
+    singers: [...readSingers(song[LEAD]), ...readSingers(song[BACKING])].map(getFirstName),
     duration: song.du,
   };
 }

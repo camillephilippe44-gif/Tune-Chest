@@ -1,4 +1,5 @@
 /** « Voir les agendas de chacun » : un lien par date qu'on est en train de choisir. */
+import { getFirstName } from "../first-names.js";
 import { formatShortDay } from "../../../bridges/common.js";
 import { listMusicians } from "../accounts/expenses.js";
 import { listPseudos } from "../members.js";
@@ -14,8 +15,11 @@ export function mountCalendarLinks(place, band) {
   }
   const { content, refs } = render("calendar-links");
   const missing = listWithoutCalendar(band, listMusicians(band, listPseudos(band)));
-  refs.legend.textContent = calendars.map(({ dot, name }) => `${dot} ${name}`).join("  ");
-  if (missing.length) refs.missing.textContent = `Agenda inconnu : ${missing.join(", ")}`;
+  refs.legend.textContent = calendars
+    .map(({ dot, name }) => `${dot} ${getFirstName(name)}`)
+    .join("  ");
+  if (missing.length)
+    refs.missing.textContent = `Agenda inconnu : ${missing.map(getFirstName).join(", ")}`;
   else refs.missing.remove();
   place.replaceChildren(content);
   return (days) => {

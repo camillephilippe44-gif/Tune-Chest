@@ -3,6 +3,7 @@
  * Suite (s), morceau (m), chanson (c), set du groupe (z) ou titre de partie (t).
  * Les champs nm et nsub remplacent le titre et le détail affichés.
  */
+import { writeFirstNames } from "../../bridges/band-names.js";
 import { getKeyLabel } from "../../shared/music/tune-keys.js";
 import { getMyReminder } from "../../services/my-sets.js";
 import {
@@ -124,7 +125,7 @@ export function describeItems({ items }) {
   return items.map((item, index) => {
     const line = {
       k: item.k,
-      who: describeWho(item),
+      who: describeWho({ ...item, who: writeFirstNames(item.who) }),
       speaker: item.who?.trim() || "",
       isChained: Boolean(item.en),
       isOnIntro: Boolean(item.io),

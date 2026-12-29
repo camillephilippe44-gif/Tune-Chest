@@ -1,4 +1,5 @@
 /** Fenêtre « Corbeille du groupe ». */
+import { getFirstName } from "./first-names.js";
 import { openDialog } from "../../shared/dom.js";
 import { formatTimeAgo } from "../../shared/dates.js";
 import { confirmAction } from "../../bridges/common.js";
@@ -20,7 +21,7 @@ export function openBinDialog(band, onClose) {
     const { content, refs: row } = render("bin-item");
     const name = getItemName(band, entry);
     row.name.textContent = `${getKindIcon(entry.k)} ${name}`;
-    row.author.textContent = entry.by || "?";
+    row.author.textContent = getFirstName(entry.by) || "?";
     row.date.textContent = formatTimeAgo(entry.at);
     row.restore.addEventListener("click", () => {
       restoreFromBin(band, entry.id);

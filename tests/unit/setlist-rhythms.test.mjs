@@ -11,6 +11,7 @@ const SETS = {
 provide({
   translation: { language: "fr", translate: (text) => text },
   findBandSet: (id) => ({ name: id, titles: id, parts: [], tunes: [], ...SETS[id] }),
+  writeBandFirstNames: (text) => text,
   getSetCategoryLabel: (category) => category,
 });
 const { describeItems } = await import("../../src/js/features/songs/setlist-items.js");

@@ -1,4 +1,5 @@
 /** Entre deux titres : une pastille « ＋ Présentation », qui montre ensuite ce qu'on a choisi. */
+import { getMusicianFirstName } from "../../../bridges/band-names.js";
 import { createTransition, hasTransition } from "../../../shared/transition/transition.js";
 import { NOTE } from "../items.js";
 import { render } from "../templates.js";
@@ -9,7 +10,7 @@ export function createTransitionBar({ setlist, item, index, line, getColor, refr
   const { content, refs } = render("transition-bar");
   const canChain = (index > 0 && item.k !== NOTE) || line.isChained;
   if (hasTransition(line)) {
-    refs.open.replaceChildren(createTransition(line, getColor));
+    refs.open.replaceChildren(createTransition(line, getColor, getMusicianFirstName));
     refs.open.classList.add("is-chosen");
     refs.open.title = "Changer la présentation";
   }

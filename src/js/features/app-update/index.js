@@ -1,4 +1,5 @@
 /** Version de l'appli : numéro affiché, annonce d'une nouvelle version, bouton « Actualiser ». */
+import { VERSION_LABEL } from "../../version.js";
 import { provide } from "../../bridges/registry.js";
 import { isTestVersion } from "../../shared/app-version.js";
 import { getVersionCode } from "../../bridges/common.js";
@@ -30,9 +31,18 @@ async function showVersion() {
 document.getElementById("gear").addEventListener("click", showVersion);
 document.getElementById("refapp").addEventListener("click", refreshApp);
 
-/** À côté du profil, dans la version de test seulement : elle change souvent. */
+function createVersionTag() {
+  const tag = document.createElement("small");
+  tag.className = "version-tag";
+  tag.translate = false;
+  tag.textContent = VERSION_LABEL;
+  return tag;
+}
+
+/** À côté du profil, dans la version de test seulement : elle change souvent. Son numéro dessous. */
 const quickRefresh = document.getElementById("quick-refresh");
 quickRefresh.hidden = !isTestVersion();
+quickRefresh.append(createVersionTag());
 quickRefresh.addEventListener("click", refreshApp);
 
 watchNewVersions();

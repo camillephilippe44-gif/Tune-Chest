@@ -1,4 +1,5 @@
 /** Chant principal et chœurs d'une chanson : un ou plusieurs prénoms, à toucher. */
+import { getFirstName, readFirstNames } from "../first-names.js";
 import { askText } from "../../../bridges/common.js";
 import { BACKING, LEAD, listSingers, readSingers, toggleSinger } from "../../../shared/singers.js";
 import { listMusicians } from "../accounts/expenses.js";
@@ -19,7 +20,7 @@ export function mountSingers(refs, page) {
     };
     const { add } = render("new-singer").refs;
     add.addEventListener("click", async () => {
-      const [name] = readSingers(await askText("Prénom :", ""));
+      const [name] = readSingers(readFirstNames(await askText("Prénom :", "")));
       if (name && !readSingers(page.getSong()[field]).includes(name)) toggle(name);
     });
     return [...names.map((name) => createSinger(name, singing.includes(name), toggle)), add];
@@ -28,7 +29,7 @@ export function mountSingers(refs, page) {
 
 function createSinger(name, isSinging, toggle) {
   const { singer } = render("singer").refs;
-  singer.textContent = name;
+  singer.textContent = getFirstName(name);
   singer.classList.toggle("on", isSinging);
   singer.ariaPressed = String(isSinging);
   singer.addEventListener("click", () => toggle(name));

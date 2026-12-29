@@ -1,4 +1,5 @@
 /** Fenêtre « Présentation » : qui parle avant un titre, quoi dire, combien de temps. */
+import { findMusicianByFirstName, getMusicianFirstName } from "../../../bridges/band-names.js";
 import { openDialog, setCssVariables } from "../../../shared/dom.js";
 import { joinPresenters, splitPresenters } from "../../../shared/transition/presenters.js";
 import { saveData } from "../../../bridges/common.js";
@@ -53,7 +54,7 @@ export function openTransitionDialog({ setlist, item, line, canChain, onClose })
     const { content, refs: row } = render("transition-name");
     const chosen = splitPresenters(item.who);
     const isChosen = chosen.includes(name);
-    row.name.textContent = name;
+    row.name.textContent = getMusicianFirstName(name);
     row.name.ariaPressed = String(isChosen);
     setCssVariables(row.name, { "--presenter": getColor(name) });
     row.name.addEventListener("click", () => {
@@ -66,7 +67,7 @@ export function openTransitionDialog({ setlist, item, line, canChain, onClose })
 
   /** Quelqu'un qui n'est pas membre du groupe dans l'appli. */
   function addOther() {
-    const added = splitPresenters(refs.other.value);
+    const added = splitPresenters(refs.other.value).map(findMusicianByFirstName);
     refs.other.value = "";
     for (const name of added) if (!names.includes(name)) names.push(name);
     write("who", joinPresenters([...new Set([...splitPresenters(item.who), ...added])]));

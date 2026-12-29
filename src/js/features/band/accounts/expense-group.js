@@ -1,4 +1,5 @@
 /** Un groupe de frais à déplier : son nom, ce que chacun a payé et le total. */
+import { getFirstName } from "../first-names.js";
 import { formatMonth, translate } from "../../../bridges/common.js";
 import { render } from "../templates.js";
 import { DAY, EVENT, listDestinations, MONTH, MUSICIAN, THEME } from "./expense-groups.js";
@@ -38,7 +39,7 @@ export function createGroupItems(band, group, { toLine, refresh }) {
 
 function describeGroup(group) {
   const { kind, name, day, items } = group;
-  if (kind === MUSICIAN) return `👤 ${name}`;
+  if (kind === MUSICIAN) return `👤 ${getFirstName(name)}`;
   if (kind === MONTH) return day ? formatMonth(day) : translate("Sans date");
   if (kind !== DAY) return describeLink(group);
   const places = listDestinations(items).join(", ");
@@ -47,5 +48,7 @@ function describeGroup(group) {
 
 function describeShares({ kind, items, shares }) {
   if (kind === MUSICIAN) return `${items.length} frais`;
-  return shares.map(({ n: name, c: amount }) => `${name} ${formatAmount(amount)}`).join(" · ");
+  return shares
+    .map(({ n: name, c: amount }) => `${getFirstName(name)} ${formatAmount(amount)}`)
+    .join(" · ");
 }

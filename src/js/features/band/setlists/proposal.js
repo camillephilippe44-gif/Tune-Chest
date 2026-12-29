@@ -1,4 +1,5 @@
 /** Proposition de changement : l'écrire à l'abri, puis en décider ensemble. */
+import { getFirstName } from "../first-names.js";
 import { formatTimeAgo } from "../../../shared/dates.js";
 import { setTextOrRemove } from "../../../shared/dom.js";
 import { askText, confirmAction, saveData, toast, toastWarning } from "../../../bridges/common.js";
@@ -74,11 +75,14 @@ function createSentPage(band, setlist, proposal, refresh) {
   const isMine = proposal.by === me;
   refs.back.addEventListener("click", () => showSetlist(setlist.id, refresh));
   refs.original.textContent = setlist.name;
-  setTextOrRemove(refs.author, proposal.by && `· ${proposal.by}`);
+  setTextOrRemove(refs.author, proposal.by && `· ${getFirstName(proposal.by)}`);
   refs.date.textContent = formatTimeAgo(proposal.at);
   setTextOrRemove(refs.message, proposal.msg && `« ${proposal.msg} »`);
   const agreements = Object.keys(proposal.yes || {});
-  setTextOrRemove(refs.agreements, agreements.length && `👍 ${agreements.join(", ")}`);
+  setTextOrRemove(
+    refs.agreements,
+    agreements.length && `👍 ${agreements.map(getFirstName).join(", ")}`,
+  );
   refs.replies.append(...(proposal.rep || []).map(createReply));
 
   const update = (change) => () => {
@@ -146,7 +150,7 @@ function mountDiscussion(refs, proposal, me, update) {
 function keepApart(band, setlist, proposal, refresh) {
   const me = getMyPseudo();
   const isSameName = proposal.name === setlist.name;
-  const name = isSameName ? `${setlist.name} (${proposal.by || "2"})` : proposal.name;
+  const name = isSameName ? `${setlist.name} (${getFirstName(proposal.by) || "2"})` : proposal.name;
   const copy = createSetlist({ ...applyProposal(setlist, proposal), name }, me);
   band.sls.push(copy);
   closeProposal(setlist, proposal, KEPT_APART, me);
@@ -156,11 +160,11 @@ function keepApart(band, setlist, proposal, refresh) {
 }
 
 const describeSignature = ({ by: author, at: date }) =>
-  [author, formatTimeAgo(date)].filter(Boolean).join(" · ");
+  [getFirstName(author), formatTimeAgo(date)].filter(Boolean).join(" · ");
 
 function createReply({ by: author, at: date, tx: text }) {
   const { content, refs } = render("proposal-reply");
-  setTextOrRemove(refs.author, author);
+  setTextOrRemove(refs.author, getFirstName(author));
   refs.date.textContent = formatTimeAgo(date);
   refs.text.textContent = text;
   return content;

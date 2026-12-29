@@ -1,4 +1,5 @@
 /** Chansons de la personne, des groupes et des setlists partagées : recherche, ajout, copie. */
+import { getMusicianFirstName } from "../../bridges/band-names.js";
 import { createRandomId } from "../../shared/ids.js";
 import {
   getSetlists,
@@ -147,8 +148,8 @@ export function updateInSetlists(song, field) {
 
 /** « 🎤 Rémi + chœurs Cam » : qui chante la chanson dans le groupe. */
 export function describeSinger({ lead, bv: backing } = {}) {
-  const leads = readSingers(lead).join(", ");
-  const others = readSingers(backing).join(", ");
+  const leads = readSingers(lead).map(getMusicianFirstName).join(", ");
+  const others = readSingers(backing).map(getMusicianFirstName).join(", ");
   const parts = [leads, others && `${translate("chœurs")} ${others}`].filter(Boolean);
   return parts.length ? `🎤 ${parts.join(" + ")}` : "";
 }

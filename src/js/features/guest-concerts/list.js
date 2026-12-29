@@ -1,4 +1,5 @@
 /** Cartes des concerts où l'on remplace : répondre, puis ouvrir la page du concert. */
+import { getMusicianFirstName, loadNamesOf } from "../../bridges/band-names.js";
 import {
   checkInbox,
   confirmAction,
@@ -30,7 +31,10 @@ export function createList({ onlyInvited = false } = {}) {
   /** Deux touches de suite ne doivent pas envoyer deux réponses. */
   let isReplying = false;
   draw();
-  loadConcerts().then(draw);
+  loadConcerts()
+    .then(draw)
+    .then(() => loadNamesOf(getConcerts().map(({ created_by: author }) => author)))
+    .then((hasNewNames) => hasNewNames && draw());
   return container;
 
   function draw() {
@@ -53,7 +57,7 @@ export function createList({ onlyInvited = false } = {}) {
     refs.kind.textContent = describeKind(concert);
     refs.date.textContent = `📅 ${describeDay(event)}`;
     setTextOrRemove(refs.place, event.lieu && `📍 ${event.lieu}`);
-    setTextOrRemove(refs.caller, concert.created_pseudo);
+    setTextOrRemove(refs.caller, getMusicianFirstName(concert.created_pseudo));
     if (concert.status !== INVITED || !concert.created_pseudo) refs.callerLine.remove();
     showState(refs, concert);
     refs.open.addEventListener("click", () => openConcert(concert.id, draw));

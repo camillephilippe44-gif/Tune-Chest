@@ -1,4 +1,5 @@
 /** Fenêtre « Anciennes versions » : versions remplacées et propositions terminées. */
+import { getFirstName } from "../first-names.js";
 import { formatTimeAgo } from "../../../shared/dates.js";
 import { openDialog, setTextOrRemove } from "../../../shared/dom.js";
 import { saveData, toast } from "../../../bridges/common.js";
@@ -40,7 +41,7 @@ export function openHistory(band, setlist, refresh) {
   function createVersion(version, index) {
     const { content, refs: row } = render("setlist-version");
     row.reason.textContent = REASONS[version.a];
-    setTextOrRemove(row.author, version.by);
+    setTextOrRemove(row.author, getFirstName(version.by));
     row.date.textContent = formatTimeAgo(version.at);
     // Ce qui a changé ensuite : jusqu'à la version suivante, ou jusqu'à aujourd'hui.
     const next = versions[index - 1]?.c || takeContent(setlist);
@@ -69,7 +70,7 @@ export function openHistory(band, setlist, refresh) {
 
   function createClosedProposal(proposal) {
     const { content, refs: row } = render("closed-proposal");
-    setTextOrRemove(row.author, proposal.by);
+    setTextOrRemove(row.author, getFirstName(proposal.by));
     row.date.textContent = formatTimeAgo(proposal.at);
     row.open.addEventListener("click", () => {
       close();

@@ -1,4 +1,5 @@
 /** Ligne d'un frais dans une liste. */
+import { getFirstName } from "../first-names.js";
 import { REFUND, TRIP } from "./expenses.js";
 import { createLine, formatRecordDay } from "./parts.js";
 
@@ -12,7 +13,7 @@ export function createExpenseLine(expense, onOpen, link) {
     title: isTrip ? `🚗 ${route || comment || "Trajet"}` : describeAmount(kind, comment),
     details: [
       formatRecordDay(expense),
-      who,
+      getFirstName(who),
       isTrip && `${km} km`,
       isTrip && route && comment,
       link,

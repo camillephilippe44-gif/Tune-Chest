@@ -1,4 +1,5 @@
 /** Ce qu'une option montre en plus d'un sondage : lieu, contact, et la validation du concert. */
+import { getFirstName } from "../first-names.js";
 import { setTextOrRemove } from "../../../shared/dom.js";
 import { confirmAction, saveData, toast, translate } from "../../../bridges/common.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
@@ -34,8 +35,9 @@ export function mountValidation(parts, band, option, date, refresh) {
   const getTarget = () => findTarget(band, date.id) || describeOptionTarget(option, date);
   showCalls(parts, band, getTarget, refresh);
   parts.validate.addEventListener("click", async () => {
-    const question = unsure.length
-      ? `Sans « Oui » pour l’instant : ${unsure.join(", ")}. Valider ce concert quand même ?`
+    const missing = unsure.map(getFirstName).join(", ");
+    const question = missing
+      ? `Sans « Oui » pour l’instant : ${missing}. Valider ce concert quand même ?`
       : "L’organisateur a confirmé ? Le concert entre dans l’agenda du groupe.";
     if (!(await confirmAction(question))) return;
     band.ev.push(toConcert(option, date));

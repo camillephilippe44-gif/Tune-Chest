@@ -1,40 +1,87 @@
-/** Prénoms des musiciens du groupe, gardés sur l'appareil pour un concert sans réseau. */
+/**
+ * Prénoms des musiciens du groupe, gardés sur l'appareil pour un concert sans réseau. Les données
+ * du groupe gardent les pseudos : seul l'affichage change.
+ */
 import { getMyId, requestServer } from "../../bridges/common.js";
 import { readSetting, writeSetting } from "../../shared/storage.js";
-import { loadMembers } from "./members.js";
+import { getMembers, listPseudos, loadMembers } from "./members.js";
+import { writeShortName } from "./short-names.js";
+import { getBands, view } from "./store.js";
 
-const STORAGE_KEY = "tc_bdn";
-/** Le prénom de chaque pseudo. */
-const firstNames = readSetting(STORAGE_KEY, {});
-/** Groupes déjà demandés depuis l'ouverture de l'appli. */
-const askedBands = new Set();
+const FIRST_NAMES_KEY = "tc_bdn";
+const LAST_NAMES_KEY = "tc_bdl";
+/** Le prénom et le nom de chaque pseudo. */
+const firstNames = readSetting(FIRST_NAMES_KEY, {});
+const lastNames = readSetting(LAST_NAMES_KEY, {});
+/** Comptes déjà demandés depuis l'ouverture de l'appli. */
+const askedIds = new Set();
 
-/** Prénom connu, sinon le nom reçu : un pseudo, ou un prénom écrit à la main. */
-export const getFirstName = (name) => (Object.hasOwn(firstNames, name) && firstNames[name]) || name;
+/** « Rémi, Tom », « ↳ Enchaîner + Rémi »… */
+const SEPARATORS = /(\s*[,;&+/]\s*|\s+et\s+)/;
 
-/** Une demande par groupe et par ouverture ; rend vrai si un prénom a changé. */
+const read = (names, id) => (Object.hasOwn(names, id) && names[id]) || "";
+const describe = (id) => ({ id, first: read(firstNames, id), last: read(lastNames, id) });
+
+/** Pseudos et noms écrits à la main du groupe affiché, remplaçants compris. */
+function listIds() {
+  const band = getBands()[view.c] || getBands()[0];
+  if (!band) return [];
+  const added = (band.mus || []).filter(({ x: isRemoved }) => !isRemoved).map(({ id }) => id);
+  return [...new Set([...listPseudos(band), ...added])];
+}
+
+/** Nom à écrire à la place d'un pseudo ; un nom écrit à la main reste tel quel. */
+export function getFirstName(id) {
+  return id ? writeShortName(describe(id), listIds().map(describe)) : "";
+}
+
+/** Le contraire : le pseudo de celui dont on a écrit le prénom, sinon le nom écrit. */
+export function findByFirstName(name) {
+  const isSame = (id) => getFirstName(id).toLowerCase() === name.toLowerCase();
+  return listIds().find(isSame) || name;
+}
+
+const changeNames = (text, change) =>
+  String(text || "")
+    .split(SEPARATORS)
+    .map((part, index) => (index % 2 ? part : change(part)))
+    .join("");
+/** Un texte qui réunit plusieurs musiciens, avec leurs prénoms ; et le contraire. */
+export const writeFirstNames = (text) => changeNames(text, getFirstName);
+export const readFirstNames = (text) => changeNames(text, findByFirstName);
+
+/** Prénoms d'un groupe ; rend vrai s'il y a du nouveau. */
 export async function loadFirstNames(band) {
-  if (!getMyId() || askedBands.has(band.id)) return false;
-  askedBands.add(band.id);
+  const known = getMembers(band);
+  const members = known.length ? known : await loadMembers(band);
+  const added = (band.mus || []).map(({ uid }) => uid);
+  return loadNamesOf([getMyId(), ...members.map(({ user_id: userId }) => userId), ...added]);
+}
+
+/** Une seule demande par compte et par ouverture ; rend vrai s'il y a du nouveau. */
+export async function loadNamesOf(userIds) {
+  if (!getMyId()) return false;
+  const missing = [...new Set(userIds)].filter((id) => id && !askedIds.has(id));
+  if (!missing.length) return false;
+  for (const id of missing) askedIds.add(id);
   try {
-    const members = await loadMembers(band);
-    const accounts = [...members.map(({ user_id: userId }) => userId), getMyId()];
-    const added = (band.mus || []).map(({ uid }) => uid);
-    const ids = [...new Set([...accounts, ...added])].filter(Boolean);
-    const path = `/rest/v1/members?select=pseudo,prenom&user_id=in.(${ids.join(",")})`;
+    const path = `/rest/v1/members?select=pseudo,prenom,nom&user_id=in.(${missing.join(",")})`;
     return remember((await requestServer(path)) || []);
   } catch {
-    askedBands.delete(band.id);
+    for (const id of missing) askedIds.delete(id);
     return false;
   }
 }
 
 function remember(rows) {
-  const before = JSON.stringify(firstNames);
-  for (const { pseudo, prenom } of rows) {
-    if (pseudo) firstNames[pseudo] = (prenom || "").trim();
+  const before = JSON.stringify([firstNames, lastNames]);
+  for (const { pseudo, prenom, nom } of rows) {
+    if (!pseudo) continue;
+    firstNames[pseudo] = (prenom || "").trim();
+    lastNames[pseudo] = (nom || "").trim();
   }
-  if (JSON.stringify(firstNames) === before) return false;
-  writeSetting(STORAGE_KEY, firstNames);
+  if (JSON.stringify([firstNames, lastNames]) === before) return false;
+  writeSetting(FIRST_NAMES_KEY, firstNames);
+  writeSetting(LAST_NAMES_KEY, lastNames);
   return true;
 }

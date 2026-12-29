@@ -1,4 +1,5 @@
 /** Fenêtre des lignes retirées des comptes : rien n'est effacé, chacun peut les remettre. */
+import { getFirstName } from "../first-names.js";
 import { openDialog } from "../../../shared/dom.js";
 import { formatTimeAgo } from "../../../shared/dates.js";
 import { confirmAction, saveData } from "../../../bridges/common.js";
@@ -54,7 +55,7 @@ function openRemovedDialog(band, lists, onClose) {
   function createResetRow(reset) {
     const { content, refs: row } = render("removed-line");
     row.name.textContent = `🧹 Remise à zéro · ${reset.records.length} lignes`;
-    row.author.textContent = reset.by || "?";
+    row.author.textContent = getFirstName(reset.by) || "?";
     row.date.textContent = formatTimeAgo(reset.at);
     row.restore.addEventListener("click", async () => {
       const question =
@@ -72,7 +73,7 @@ function openRemovedDialog(band, lists, onClose) {
     const amount = getAmount(record);
     const name = record.n || record.to?.n || "?";
     row.name.textContent = `${icon} ${name}${amount == null ? "" : ` · ${formatAmount(amount)}`}`;
-    row.author.textContent = record.x.by || "?";
+    row.author.textContent = getFirstName(record.x.by) || "?";
     row.date.textContent = formatTimeAgo(record.x.at);
     row.restore.addEventListener("click", () => {
       restoreRecord(record);

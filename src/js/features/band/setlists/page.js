@@ -1,4 +1,5 @@
 /** Une setlist du groupe : libre pendant la préparation, protégée une fois validée. */
+import { getFirstName } from "../first-names.js";
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { createChangeCount } from "../../../shared/instruments/badges.js";
 import { fillTitleCard } from "../../../shared/title-card/title-card.js";
@@ -112,7 +113,9 @@ function mountValidated(refs, setlist, refresh) {
   refs.name.textContent = setlist.name;
   setTextOrRemove(refs.event, describeEvent(setlist));
   setTextOrRemove(refs.notes, setlist.nt);
-  refs.validator.textContent = [author, formatTimeAgo(date)].filter(Boolean).join(" · ");
+  refs.validator.textContent = [getFirstName(author), formatTimeAgo(date)]
+    .filter(Boolean)
+    .join(" · ");
   const draft = findDraft(setlist, getMyPseudo());
   if (draft) refs.propose.textContent = "✏️ Continuer ma proposition";
   refs.propose.addEventListener("click", () => {
@@ -138,7 +141,7 @@ function createLine(line, item, { setlist, index, getColor, refresh }) {
   refs.line.classList.toggle("is-note", line.k === NOTE);
   fillTitleCard(refs, line);
   if (hasTransition(line)) {
-    refs.transition.append(createTransition(line, getColor));
+    refs.transition.append(createTransition(line, getColor, getFirstName));
     refs.transition.addEventListener("click", () => openSetlistReminder(item, line.title, refresh));
   } else refs.transition.remove();
   mountSetlistListening(refs.listen, item, line.title);
@@ -154,10 +157,13 @@ function createLine(line, item, { setlist, index, getColor, refresh }) {
 function createProposalCard(proposal, refresh) {
   const { content, refs } = render("proposal-card");
   const agreements = Object.keys(proposal.yes || {});
-  setTextOrRemove(refs.author, proposal.by && `· ${proposal.by}`);
+  setTextOrRemove(refs.author, proposal.by && `· ${getFirstName(proposal.by)}`);
   refs.date.textContent = formatTimeAgo(proposal.at);
   setTextOrRemove(refs.message, proposal.msg && `« ${proposal.msg} »`);
-  setTextOrRemove(refs.agreements, agreements.length && `👍 ${agreements.join(", ")}`);
+  setTextOrRemove(
+    refs.agreements,
+    agreements.length && `👍 ${agreements.map(getFirstName).join(", ")}`,
+  );
   refs.open.addEventListener("click", () => showProposal(proposal.id, refresh));
   return content;
 }

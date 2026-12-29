@@ -1,4 +1,5 @@
 /** Morceaux du groupe dans son répertoire (title-list.js). */
+import { getFirstName } from "../first-names.js";
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { playTunes } from "../../../bridges/common.js";
 import { copyToOwnTunes, editTuneGrid, viewTuneGrid } from "../../../bridges/band.js";
@@ -79,6 +80,10 @@ function createCard(band, tune, refresh) {
 }
 
 const describeTune = (tune) =>
-  [tune.rhythm !== UNKNOWN && tune.rhythm, getKeyLabel(tune), tune.by && `ajouté par ${tune.by}`]
+  [
+    tune.rhythm !== UNKNOWN && tune.rhythm,
+    getKeyLabel(tune),
+    tune.by && `ajouté par ${getFirstName(tune.by)}`,
+  ]
     .filter(Boolean)
     .join(" · ");

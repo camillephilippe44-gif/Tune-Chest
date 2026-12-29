@@ -1,4 +1,5 @@
 /** Frais du groupe, en liste ou en tableau : filtres, et regroupement par date, musicien ou mois. */
+import { getFirstName } from "../first-names.js";
 import { addOptions, selectValue } from "../../../shared/dom.js";
 import { formatMonth } from "../../../bridges/common.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
@@ -8,7 +9,14 @@ import { createMessage, render } from "../templates.js";
 import { openExpenseEditor } from "./expense-editor.js";
 import { countFilters, filterExpenses, listPeriods, NO_FILTER } from "./expense-filters.js";
 import { createExpenseGroup } from "./expense-group.js";
-import { BY_EVENT, BY_MONTH, createLinkReader, groupExpenses, NO_GROUP } from "./expense-groups.js";
+import {
+  BY_EVENT,
+  BY_MONTH,
+  BY_MUSICIAN,
+  createLinkReader,
+  groupExpenses,
+  NO_GROUP,
+} from "./expense-groups.js";
 import { createExpenseLine } from "./expense-line.js";
 import { createExpenseTable } from "./expense-table.js";
 import { formatAmount, addUp } from "./money.js";
@@ -87,7 +95,7 @@ export function createExpenseList(band, musicians, refresh) {
     refs.filterCount.textContent = `${filterCount || ""} ${isPanelOpen ? "▴" : "▾"}`;
     refs.clear.hidden = !filterCount;
 
-    const expenses = filterExpenses(all, filters, readLink);
+    const expenses = filterExpenses(all, filters, readLink, getFirstName);
     const total = formatAmount(addUp(expenses.map(({ c }) => c)));
     refs.count.textContent = `${expenses.length} frais · ${total}`;
     refs.rows.hidden = !isTable();
@@ -99,6 +107,9 @@ export function createExpenseList(band, musicians, refresh) {
   function drawList(expenses) {
     const isFlat = refs.grouping.value === NO_GROUP;
     groups = isFlat ? [] : groupExpenses(expenses, refs.grouping.value, readLink);
+    if (refs.grouping.value === BY_MUSICIAN) {
+      groups.sort((a, b) => compareFirstNames(a.name, b.name));
+    }
     refs.toggleAll.hidden = groups.length < 2;
     refs.toggleAll.textContent = isAllOpen() ? "Tout replier" : "Tout déplier";
     const items = isFlat ? expenses.map(toLine) : groups.map(toGroup);
@@ -157,15 +168,17 @@ export function createExpenseList(band, musicians, refresh) {
 const isTable = () => view.et === TABLE;
 const getTableRows = () => (view.er === BY_MONTH ? BY_MONTH : BY_EVENT);
 
+const compareFirstNames = (a, b) => getFirstName(a).localeCompare(getFirstName(b));
+
 /** Musiciens et périodes où il y a des frais ; mes frais d'abord. */
 function fillChoices(refs, expenses) {
   const me = getMyPseudo();
-  const names = [...new Set(expenses.map(({ w }) => w))].sort((a, b) => a.localeCompare(b));
+  const names = [...new Set(expenses.map(({ w }) => w))].sort(compareFirstNames);
   const others = names.filter((name) => name !== me);
   if (names.includes(me)) addOptions(refs.who, [{ value: me, label: "Mes frais" }]);
   addOptions(
     refs.who,
-    others.map((name) => ({ value: name, label: name })),
+    others.map((name) => ({ value: name, label: getFirstName(name) })),
   );
   const { years, months } = listPeriods(expenses);
   addOptions(refs.period, [

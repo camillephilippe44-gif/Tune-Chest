@@ -1,4 +1,5 @@
 /** Carte d'une répétition ou d'un concert : date, lieu, qui vient, notes de répétition. */
+import { getFirstName } from "../first-names.js";
 import { setTextOrRemove } from "../../../shared/dom.js";
 import { formatLongDay, openBandSetlist, saveData, translate } from "../../../bridges/common.js";
 import { listConcertDetails } from "../../../core/concerts.js";
@@ -87,7 +88,9 @@ function showSetlists(refs, band, event, refresh) {
 }
 
 function describeAnswers(event) {
-  const { coming, absent } = listAnswers(event);
+  const answers = listAnswers(event);
+  const coming = answers.coming.map(getFirstName);
+  const absent = answers.absent.map(getFirstName);
   return [coming.length && `✅ ${coming.join(", ")}`, absent.length && `❌ ${absent.join(", ")}`]
     .filter(Boolean)
     .join(" · ");
@@ -101,7 +104,7 @@ function showNotes(refs, band, notes) {
   const lines = [
     [refs.worked, describeNotes(band, notes, WORKED)],
     [refs.toReview, describeNotes(band, notes, TO_REVIEW)],
-    [refs.notesAuthor, notes.by],
+    [refs.notesAuthor, getFirstName(notes.by)],
   ];
   for (const [element, text] of lines) {
     if (text) element.textContent = text;

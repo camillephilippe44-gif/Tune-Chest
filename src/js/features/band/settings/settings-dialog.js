@@ -1,4 +1,5 @@
 /** Page « Réglages du groupe » : musiciens, frais, devise et coordonnées. */
+import { getFirstName } from "../first-names.js";
 import { addOptions, openDialog, selectValue } from "../../../shared/dom.js";
 import { confirmAction, getLocale, saveData, toast, translate } from "../../../bridges/common.js";
 import { listMusicians } from "../accounts/expenses.js";
@@ -29,8 +30,8 @@ export function openBandSettings(band, refresh) {
   mountReset(refs, band, close);
 
   function showMusicians() {
-    const substitutes = listSubstitutes(band).map(({ id }) => `🔄 ${id}`);
-    const names = [...listMusicians(band, listPseudos(band)), ...substitutes];
+    const substitutes = listSubstitutes(band).map(({ id }) => `🔄 ${getFirstName(id)}`);
+    const names = [...listMusicians(band, listPseudos(band)).map(getFirstName), ...substitutes];
     refs.names.textContent = names.join(", ");
   }
 }

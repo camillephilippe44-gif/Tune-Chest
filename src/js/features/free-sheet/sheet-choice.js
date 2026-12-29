@@ -1,4 +1,5 @@
 /** Grilles d'un set du groupe : regarder celle d'un autre, écrire la sienne, ou partir d'une copie. */
+import { getMusicianFirstName } from "../../bridges/band-names.js";
 import { changeMySet } from "../../services/my-sets.js";
 import { addOptions } from "../../shared/dom.js";
 import { GROUP, isSheetFilled, listSheets, startSheet } from "../../shared/member-sheets.js";
@@ -14,7 +15,9 @@ const WRITE_MINE = "+";
 function nameSheet({ owner, by }) {
   if (owner === GROUP) return translate("Grille du groupe");
   if (owner === getWriter()) return translate("Ma grille");
-  return by ? `${translate("Grille de")} ${by}` : translate("Grille d’un autre musicien");
+  return by
+    ? `${translate("Grille de")} ${getMusicianFirstName(by)}`
+    : translate("Grille d’un autre musicien");
 }
 
 /** `onChoose({ owner, isEditing })` ; `null` s'il n'y a que ma grille, ou aucune. */

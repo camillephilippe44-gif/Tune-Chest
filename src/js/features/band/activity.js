@@ -1,4 +1,5 @@
 /** Fil du groupe : qui a retiré ou restauré quelque chose, lancé un sondage, retenu une date. */
+import { getFirstName } from "./first-names.js";
 import { formatTimeAgo } from "../../shared/dates.js";
 
 import { createId, getMyPseudo } from "../../bridges/sharing.js";
@@ -55,7 +56,7 @@ export const findLatestActivity = ({ log = [] }) =>
 export function createActivityLine(entry) {
   const { content, refs } = render("activity-line");
   refs.icon.textContent = getIcon(entry);
-  if (entry.by) refs.author.textContent = entry.by;
+  if (entry.by) refs.author.textContent = getFirstName(entry.by);
   else refs.author.remove();
   refs.sentence.textContent = SENTENCES[entry.a]?.[entry.k] || "";
   refs.name.textContent = entry.n;

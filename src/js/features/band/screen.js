@@ -151,8 +151,9 @@ async function refreshFromServer(band) {
   const redraw = () => {
     if (isBandTab() && !document.querySelector(OPEN_WINDOW)) showBand();
   };
-  loadMembers(band, redraw);
-  loadFirstNames(band);
+  loadMembers(band, redraw)
+    .then(() => loadFirstNames(band))
+    .then((hasChanged) => hasChanged && redraw());
   if (view.v === "a") {
     // Sans connexion, ou avant l'ouverture du service : la dernière liste connue reste affichée.
     loadCalls(band).then(

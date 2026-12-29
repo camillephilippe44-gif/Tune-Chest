@@ -29,8 +29,7 @@ export function listSetlistMusicians(setlist) {
   const band = findSetlistBand(setlist);
   return band ? app.listBandMusicians(band) : [];
 }
-/** Prénom d'un musicien du groupe, sinon son pseudo. */
-export const getMusicianFirstName = (name) => app.getBandFirstName(name);
+export { getMusicianFirstName } from "./band-names.js";
 /** Demande les prénoms du groupe ; rend vrai s'il y a du nouveau. */
 export async function loadMusicianFirstNames(setlist) {
   const band = findSetlistBand(setlist);

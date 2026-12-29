@@ -1,4 +1,5 @@
 /** Frais en tableau : une ligne par date ou par mois, une colonne par musicien, puis le total. */
+import { getFirstName } from "../first-names.js";
 import { setTextOrRemove } from "../../../shared/dom.js";
 import { formatMonth, translate } from "../../../bridges/common.js";
 import { describeEventType } from "../agenda/events.js";
@@ -14,7 +15,7 @@ export function createExpenseTable(band, groups, names, { openKeys, toLine, refr
   const { rows, totals, total } = tabulate(groups, names);
   refs.corner.textContent = getCurrencySymbol();
   refs.names.append(
-    ...names.map((name) => createCell("th", name, { isName: true })),
+    ...names.map((name) => createCell("th", getFirstName(name), { isName: true })),
     createCell("th", translate("Total"), { isTotal: true }),
   );
   refs.rows.append(...rows.flatMap(createRow));

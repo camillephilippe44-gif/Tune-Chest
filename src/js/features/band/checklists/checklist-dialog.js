@@ -1,4 +1,5 @@
 /** Fenêtre d'une liste à cocher. */
+import { getFirstName } from "../first-names.js";
 import { openDialog } from "../../../shared/dom.js";
 import { confirmAction, toastWarning, saveData } from "../../../bridges/common.js";
 import { createId, getMyPseudo } from "../../../bridges/sharing.js";
@@ -65,7 +66,7 @@ export function openChecklist(band, list, refresh) {
     row.row.classList.toggle("is-done", Boolean(item.ok));
     row.text.textContent = item.tx;
     row.isDone.checked = Boolean(item.ok);
-    row.by.textContent = item.okb || "";
+    row.by.textContent = getFirstName(item.okb);
     row.isDone.addEventListener("change", () => {
       delete item.okb;
       if (row.isDone.checked) {

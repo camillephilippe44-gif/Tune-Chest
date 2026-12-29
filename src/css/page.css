@@ -160,6 +160,20 @@ h1 small {
   display: none;
 }
 
+/* Numéro de la version de test, sous le bouton « Actualiser » */
+.version-tag {
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  color: var(--mut);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
 /* Petit téléphone */
 @media (max-width: 420px) {
   .hdr {

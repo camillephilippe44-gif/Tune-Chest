@@ -1,4 +1,5 @@
 /** Répartir les frais, et revoir ou annuler une ancienne répartition. */
+import { getFirstName } from "../first-names.js";
 import { openDialog } from "../../../shared/dom.js";
 import { confirmAction, formatLongDay, saveData, toast } from "../../../bridges/common.js";
 import { getCurrentDay } from "../agenda/events.js";
@@ -55,7 +56,7 @@ export function openSplitHistory(band, split, refresh) {
 function showShares(refs, shares) {
   for (const { n: name, c: total, due } of shares) {
     const { content, refs: row } = render("expense-share");
-    row.name.textContent = name;
+    row.name.textContent = getFirstName(name);
     row.total.textContent = formatAmount(total);
     row.due.textContent = formatAmount(due);
     refs.shares.append(content);

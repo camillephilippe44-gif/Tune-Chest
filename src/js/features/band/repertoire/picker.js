@@ -2,6 +2,7 @@
  * Fenêtre qui choisit des morceaux ou des suites : dans ma collection, celle d'un membre, le
  * répertoire du groupe (pour un set), ou partout, avec The Session et les autres bases.
  */
+import { getFirstName } from "../first-names.js";
 import { addOptions, openDialog, setCssVariables } from "../../../shared/dom.js";
 import { getSets, getTunes, normalizeTitle, saveData, translate } from "../../../bridges/common.js";
 import { getRhythmColor } from "../../../bridges/tune.js";
@@ -81,8 +82,9 @@ export function openPicker(
     if (!band.sh) return;
     const catalogs = await loadCatalogs(band).catch(() => []);
     for (const { userId, pseudo, catalog } of catalogs) {
+      const name = getFirstName(pseudo);
       if (catalog) collections[userId] = catalog;
-      const label = catalog ? pseudo : `${pseudo} (${translate("collection non visible")})`;
+      const label = catalog ? name : `${name} (${translate("collection non visible")})`;
       addOptions(refs.collection, [{ value: userId, label }]);
       refs.collection.lastElementChild.disabled = !catalog;
     }

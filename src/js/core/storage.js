@@ -101,6 +101,7 @@ export const TC_KEYS = {
   tc_bdv: "vue de l’agenda du groupe",
   tc_bdm: "membres des groupes (cache)",
   tc_bdn: "prénoms des musiciens des groupes (cache)",
+  tc_bdl: "noms de famille des musiciens des groupes (cache)",
   tc_bdg: "remplaçants appelés (cache)",
   tc_gcv: "concerts où je remplace un musicien (cache)",
   tc_gcs: "concerts où je remplace un musicien : dernière version vue",

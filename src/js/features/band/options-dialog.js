@@ -1,4 +1,5 @@
 /** Fenêtre « ⋯ » du groupe : membres, photo, nom, autres groupes. */
+import { getFirstName } from "./first-names.js";
 import { openDialog, setTextOrRemove } from "../../shared/dom.js";
 import { formatTimeAgo } from "../../shared/dates.js";
 import { askText, confirmAction, describeError, notify, saveData } from "../../bridges/common.js";
@@ -50,7 +51,7 @@ function describeMembers(refs, band) {
   const members = getMembers(band);
   if (members.length) refs.members.replaceChildren(...members.map(createMember));
   const { by: author, at: date } = band.sh;
-  setTextOrRemove(refs.author, author && `${author},`);
+  setTextOrRemove(refs.author, author && `${getFirstName(author)},`);
   if (author) refs.date.textContent = formatTimeAgo(date);
   else refs.lastChange.remove();
 }
@@ -59,7 +60,7 @@ function createMember({ role, pseudo, status }, index) {
   const { content, refs } = render("band-member");
   refs.icon.textContent = role === "owner" ? "👑" : "👤";
   if (role !== "admin") refs.admin.remove();
-  refs.pseudo.textContent = pseudo || "?";
+  refs.pseudo.textContent = getFirstName(pseudo) || "?";
   if (status !== "invited") refs.invited.remove();
   if (index) content.prepend(" · ");
   return content;

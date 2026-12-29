@@ -1,4 +1,5 @@
 /** Champ « Ajouter un remplaçant » : un musicien qui a un compte ReelMate, ou juste un nom. */
+import { findByFirstName, loadNamesOf } from "../first-names.js";
 import { setTextOrRemove } from "../../../shared/dom.js";
 import { isSignedIn, saveData, toastWarning } from "../../../bridges/common.js";
 import { searchMusicians } from "../../../bridges/sharing.js";
@@ -35,13 +36,14 @@ export function mountSubstituteSearch({ search, found }, band, onAdded) {
   }
 
   function drawFound(musicians) {
-    const withAccount = musicians.map(({ user_id: uid, pseudo, prenom, nom }) =>
-      createChoice(pseudo, [prenom, nom].filter(Boolean).join(" "), () => add(pseudo, uid)),
-    );
+    const withAccount = musicians.map(({ user_id: uid, pseudo, prenom, nom }) => {
+      const fullName = [prenom, nom].filter(Boolean).join(" ");
+      return createChoice(fullName || pseudo, fullName && pseudo, () => add(pseudo, uid));
+    });
     const name = query;
     found.replaceChildren(
       ...withAccount,
-      createChoice(name, "sans compte ReelMate", () => add(name)),
+      createChoice(name, "sans compte ReelMate", () => add(findByFirstName(name))),
     );
   }
 
@@ -56,6 +58,7 @@ export function mountSubstituteSearch({ search, found }, band, onAdded) {
     musician.sub = 1;
     if (uid) musician.uid = uid;
     saveData();
+    if (uid) loadNamesOf([uid]).then((hasChanged) => hasChanged && onAdded(musician));
     search.value = "";
     query = "";
     found.replaceChildren();

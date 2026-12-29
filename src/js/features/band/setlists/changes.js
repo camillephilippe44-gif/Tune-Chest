@@ -1,4 +1,5 @@
 /** Montre ce qui change entre deux versions d'une setlist. */
+import { writeFirstNames } from "../first-names.js";
 import { describeWho } from "../../../shared/set-presenter.js";
 import { describeLongDuration } from "../../../shared/duration/duration.js";
 import { setTextOrRemove } from "../../../shared/dom.js";
@@ -47,7 +48,9 @@ function describeChanges(before, after) {
 }
 
 const describeReminder = (item) =>
-  [describeWho(item), item.txt, item.ins].filter(Boolean).join(" / ");
+  [describeWho({ ...item, who: writeFirstNames(item.who) }), item.txt, item.ins]
+    .filter(Boolean)
+    .join(" / ");
 
 function createLine({ status, number, title, reminder }) {
   const { content, refs } = render("change-line");

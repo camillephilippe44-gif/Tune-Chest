@@ -2,6 +2,7 @@
  * Bloc-notes du groupe : des notes libres, que chaque membre peut écrire et modifier.
  * `band.nts` : `{ id, n: texte, by, at, eb: modifiée par, ea: modifiée le }`.
  */
+import { getFirstName } from "../first-names.js";
 import { openDialog, setCssVariables } from "../../../shared/dom.js";
 import { formatTimeAgo } from "../../../shared/dates.js";
 import { saveData } from "../../../bridges/common.js";
@@ -67,7 +68,7 @@ export function openNotepad(band, refresh) {
 
 const getDate = ({ ea: changedAt, at }) => changedAt || at || "";
 const describeNote = (note) =>
-  [note.eb || note.by, formatTimeAgo(getDate(note))].filter(Boolean).join(" · ");
+  [getFirstName(note.eb || note.by), formatTimeAgo(getDate(note))].filter(Boolean).join(" · ");
 
 /** Le champ grandit avec son texte. */
 function fitHeight(field) {

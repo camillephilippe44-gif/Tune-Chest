@@ -1,4 +1,5 @@
 /** Fenêtre des membres d'un partage : inviter, retirer, arrêter le partage ou le quitter. */
+import { getMusicianFirstName, loadNamesOf } from "../../bridges/band-names.js";
 import { openDialog, setTextOrRemove } from "../../shared/dom.js";
 import {
   confirmAction,
@@ -47,6 +48,7 @@ async function drawMembers(container, shared, close) {
     container.replaceChildren(content);
     return;
   }
+  if (getKind(shared) === BAND) await loadNamesOf(members.map(({ user_id: userId }) => userId));
   const myRole = findRole(members, getMyId());
   const isOwner = myRole === OWNER;
   shared.sh.own = isOwner;
@@ -75,10 +77,15 @@ async function drawMembers(container, shared, close) {
   container.replaceChildren(content);
 }
 
+/** Dans un groupe, chacun est nommé par son prénom. */
+const nameMember = (shared, pseudo) =>
+  (getKind(shared) === BAND ? getMusicianFirstName(pseudo) : pseudo) || "?";
+
 /** Sans être le créateur, on ne peut pas inviter : la fenêtre dit qui le peut. */
 function createCreatorNotice(shared, members) {
   const { content, refs } = render("creator-only");
-  refs.creator.textContent = members.find(({ role }) => role === OWNER)?.pseudo || "?";
+  const { pseudo } = members.find(({ role }) => role === OWNER) || {};
+  refs.creator.textContent = nameMember(shared, pseudo);
   if (getKind(shared) !== BAND) refs.askForRole.remove();
   return content;
 }
@@ -89,7 +96,7 @@ function createMember({ user_id: userId, pseudo, role, status }, { shared, myRol
   const isMe = userId === getMyId();
   if (role === OWNER) refs.role.textContent = "👑";
   if (role !== ADMIN) refs.admin.remove();
-  refs.name.textContent = pseudo || "?";
+  refs.name.textContent = nameMember(shared, pseudo);
   if (!isMe) refs.me.remove();
   if (status !== "invited") refs.invited.remove();
   if (isMe || !canRemove(myRole, role)) refs.remove.remove();
@@ -158,10 +165,10 @@ function mountSearch({ search, found }, { id, members, redraw }) {
     }
   }
 
-  async function invite({ user_id: userId, pseudo }) {
+  async function invite({ user_id: userId, pseudo, prenom }) {
     try {
       await inviteMember(id, userId);
-      toast("👥 Invitation envoyée", pseudo);
+      toast("👥 Invitation envoyée", prenom || pseudo);
     } catch (error) {
       const isKnown = /duplicate|23505/.test(`${error.message}${error.code}`);
       notify(isKnown ? "Déjà membre ou déjà invité(e)." : describeError(error));
@@ -173,8 +180,8 @@ function mountSearch({ search, found }, { id, members, redraw }) {
 function createFoundMusician(musician, onChoice) {
   const { content, refs } = render("found");
   const fullName = [musician.prenom, musician.nom].filter(Boolean).join(" ");
-  refs.pseudo.textContent = musician.pseudo;
-  setTextOrRemove(refs.fullName, fullName && ` · ${fullName}`);
+  refs.name.textContent = fullName || musician.pseudo;
+  setTextOrRemove(refs.pseudo, fullName && ` · ${musician.pseudo}`);
   refs.add.addEventListener("click", () => onChoice(musician));
   return content;
 }

@@ -1,4 +1,5 @@
 /** Premiers frais : une ligne « Départ » par musicien, avec son total d'avant ReelMate. */
+import { getFirstName } from "../first-names.js";
 import { openDialog } from "../../../shared/dom.js";
 import { notify, saveData, translate } from "../../../bridges/common.js";
 import { getCurrentDay } from "../agenda/events.js";
@@ -13,7 +14,7 @@ export function openStartDialog(band, names, refresh) {
   refs.close.addEventListener("click", close);
   const fields = names.map((name) => {
     const { content, refs: row } = render("start-amount");
-    row.name.textContent = name;
+    row.name.textContent = getFirstName(name);
     refs.amounts.append(content);
     return { name, input: row.amount };
   });

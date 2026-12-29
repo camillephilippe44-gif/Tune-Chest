@@ -1,4 +1,5 @@
 /** Carte d'un sondage de dates : réponses de chacun, et la meilleure date marquée d'une étoile. */
+import { getFirstName } from "../first-names.js";
 import { setTextOrRemove } from "../../../shared/dom.js";
 import { saveData, translate } from "../../../bridges/common.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
@@ -37,7 +38,7 @@ function createOpenPoll(band, poll, refresh) {
   const openMenu = isOption(poll) ? openOptionMenu : openPollMenu;
   refs.menu.addEventListener("click", () => openMenu(band, poll, refresh));
   showOptionDetails(refs, band, poll);
-  if (poll.by) refs.author.textContent = poll.by;
+  if (poll.by) refs.author.textContent = getFirstName(poll.by);
   else refs.proposedBy.remove();
   refs.help.textContent = pseudo ? "Réponds pour chaque date" : "Choisis ton pseudo pour répondre";
 
@@ -45,7 +46,7 @@ function createOpenPoll(band, poll, refresh) {
   refs.dates.append(...dates.map(createDate));
   const voters = Object.keys(poll.v || {});
   const waiting = listHolders(band).filter((name) => !voters.includes(name));
-  if (waiting.length) refs.waitingNames.textContent = waiting.join(", ");
+  if (waiting.length) refs.waitingNames.textContent = waiting.map(getFirstName).join(", ");
   else refs.waiting.remove();
   return content;
 
@@ -67,9 +68,9 @@ function createOpenPoll(band, poll, refresh) {
       });
     }
     const voterGroups = [
-      yes.length && `✅ ${yes.join(", ")}`,
-      maybe.length && `🤔 ${maybe.join(", ")}`,
-      no.length && `❌ ${no.join(", ")}`,
+      yes.length && `✅ ${yes.map(getFirstName).join(", ")}`,
+      maybe.length && `🤔 ${maybe.map(getFirstName).join(", ")}`,
+      no.length && `❌ ${no.map(getFirstName).join(", ")}`,
     ];
     setTextOrRemove(parts.voters, voterGroups.filter(Boolean).join(" · "));
     if (isOption(poll)) mountValidation(parts, band, poll, date, refresh);

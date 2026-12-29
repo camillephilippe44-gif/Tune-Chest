@@ -1,4 +1,5 @@
 /** Envoyer les fiches techniques : prépare un mail, que la personne relit et envoie elle-même. */
+import { getFirstName } from "../first-names.js";
 import { openDialog } from "../../../shared/dom.js";
 import { formatLongDay, toastWarning } from "../../../bridges/common.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
@@ -48,7 +49,7 @@ export function openSendSheet(band, event, refresh) {
       contactName: contact?.n,
       sheets: sheets.filter((sheet) => chosen.has(sheet)),
       event: { day: formatLongDay(event.d), place: event.lieu },
-      author: getMyPseudo(),
+      author: getFirstName(getMyPseudo()),
       details: listContactLines(band),
     });
     refs.write.href = toMailLink(refs.mail.value.trim(), mail);

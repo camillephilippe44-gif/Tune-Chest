@@ -1,7 +1,8 @@
 /** Fenêtre « Infos de la chanson » : titre, artiste, tonalité, capo, tempo, liens, notes. */
+import { getMusicianFirstName, readFirstNames, writeFirstNames } from "../../bridges/band-names.js";
 import { openDialog } from "../../shared/dom.js";
 import { createDurationField } from "../../shared/duration/duration-field.js";
-import { listSingers } from "../../shared/singers.js";
+import { BACKING, LEAD, listSingers } from "../../shared/singers.js";
 import { getActiveTab, saveData } from "../../bridges/common.js";
 import { listBandMusicians, redrawSongScreens } from "../../bridges/songs.js";
 import { canUseCapo } from "./capo-use.js";
@@ -59,7 +60,9 @@ function mountSinger(refs, song) {
   const band = findBand(song);
   if (band)
     refs.singers.append(
-      ...listSingers(listBandMusicians(band), band.songs).map((name) => new Option(name, name)),
+      ...listSingers(listBandMusicians(band), band.songs)
+        .map(getMusicianFirstName)
+        .map((name) => new Option(name, name)),
     );
   else {
     refs.singer.remove();
@@ -75,9 +78,12 @@ function redrawScreen() {
 function bindField(input, song) {
   const { field } = input.dataset;
   if (field === "capo" && findBand(song)) return;
-  input.value = song[field] ?? "";
+  // La chanson garde les pseudos ; la fenêtre montre les prénoms.
+  const hasNames = [LEAD, BACKING].includes(field);
+  input.value = (hasNames ? writeFirstNames(song[field]) : song[field]) ?? "";
   input.addEventListener("input", () => {
-    const value = readField(field, input.value);
+    const text = hasNames ? readFirstNames(input.value) : input.value;
+    const value = readField(field, text);
     if (field === "title" && !value) return;
     if (value) song[field] = value;
     else delete song[field];

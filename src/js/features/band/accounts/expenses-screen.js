@@ -1,4 +1,5 @@
 /** Comptes → Frais : totaux de chacun, répartition, derniers frais et anciennes répartitions. */
+import { getFirstName } from "../first-names.js";
 import { createExpenseList } from "./expense-list.js";
 import { createLine } from "./parts.js";
 import { openExpenseEditor } from "./expense-editor.js";
@@ -41,7 +42,7 @@ export function createExpenses(band, refresh) {
     ...splits.map((split) =>
       createLine({
         title: `Répartition du ${formatShortDay(split.d)}`,
-        details: [split.by],
+        details: [getFirstName(split.by)],
         amount: sumDue(split.t),
         onOpen: () => openSplitHistory(band, split, refresh),
       }),
@@ -52,7 +53,7 @@ export function createExpenses(band, refresh) {
 
 function createShare({ n: name, c: total, due }) {
   const { content, refs } = render("expense-share");
-  refs.name.textContent = name;
+  refs.name.textContent = getFirstName(name);
   refs.total.textContent = formatAmount(total);
   refs.due.textContent = formatAmount(due);
   return content;
