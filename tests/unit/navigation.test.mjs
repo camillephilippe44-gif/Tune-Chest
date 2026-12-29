@@ -50,7 +50,7 @@ test("espace Groupe : ordre des boutons, Live pour tous, Céilí pour les testeu
   assert.ok(!bandTabs(false).includes("setlist"));
   assert.deepEqual(
     bar({ space: "b" }).map(({ id }) => id),
-    ["bdr", "bds", "live", "dic", "bda", "bdm", "more"],
+    ["bdr", "bds", "live", "dic", "organise", "tools", "more"],
   );
 });
 
@@ -78,14 +78,14 @@ test("un seul bouton de la barre est marqué", () => {
   assert.equal(selected({ tab: "mus" }), undefined);
   assert.equal(selected({ space: "b", tab: "mus" }), undefined);
   assert.equal(selected({ space: "e", tab: "mus" }), "comm");
-  assert.equal(selected({ space: "b", tab: "bdm" }), "bdm");
+  assert.equal(selected({ space: "b", tab: "bdm" }), "organise");
   assert.equal(selected({ tab: "newset" }), "add");
   assert.equal(selected({ tab: "grid" }), "more");
   assert.equal(selected({ tab: "cat", isMenuOpen: true }), "more");
   assert.equal(selected({ space: "b", tab: "setlist" }), "bds");
-  assert.equal(selected({ space: "b", tab: "met" }), "more");
+  assert.equal(selected({ space: "b", tab: "met" }), "tools");
   assert.equal(selected({ space: "b", tab: "dic" }), "dic");
-  assert.equal(selected({ space: "b", tab: "bdt" }), "more");
+  assert.equal(selected({ space: "b", tab: "bdt" }), "organise");
 });
 
 test("titres : vides pour les écrans qui ont le leur", () => {

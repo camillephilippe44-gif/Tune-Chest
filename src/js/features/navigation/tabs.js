@@ -168,6 +168,26 @@ export function listMenu(space, isTester) {
 const BAR_TABS = { setlist: "bds", subs: "sets" };
 const COMMUNITY_BUTTON = { id: "comm", label: "Communauté", icon: "people" };
 const MENU_BUTTON = { id: "more", label: "Menu", icon: "menu" };
+/** Boutons qui ouvrent un petit menu au-dessus de la barre (bar-choice.js). */
+const ORGANISE_BUTTON = {
+  id: "organise",
+  label: "Organiser",
+  icon: "calendar",
+  tabs: [
+    { id: "bda", label: "Agenda", icon: "calendar" },
+    { id: "bdm", label: "Frais", icon: "coins" },
+    { id: "bdt", label: "Tâches", icon: "task" },
+  ],
+};
+const TOOLS_BUTTON = {
+  id: "tools",
+  label: "Outils",
+  icon: "wrench",
+  tabs: [
+    { id: "tun", label: "Accordeur", icon: "tuning-fork" },
+    { id: "met", label: "Métronome", icon: "metronome" },
+  ],
+};
 const BARS = {
   s: [
     { id: "cat", label: "Morceaux", icon: "music" },
@@ -183,8 +203,8 @@ const BARS = {
     { id: "bds", label: "Setlists", icon: "list" },
     { id: "live", label: "Live", icon: "screen" },
     { id: "dic", label: "Dictaphone", icon: "record" },
-    { id: "bda", label: "Agenda", icon: "calendar" },
-    { id: "bdm", label: "Frais", icon: "coins" },
+    ORGANISE_BUTTON,
+    TOOLS_BUTTON,
     MENU_BUTTON,
   ],
   e: [
@@ -207,7 +227,8 @@ export function listBar({ space, isTester, tab, isMenuOpen }) {
   const list = LEARNING_LINKS.find(({ learning }) => learning === tab)?.list;
   const barTab = BAR_TABS[tab] || list;
   const wanted = [barTab, tab, group];
-  const current = wanted.map((id) => buttons.find((button) => button.id === id)).find(Boolean);
+  const holds = (button, id) => button.id === id || button.tabs?.some((one) => one.id === id);
+  const current = wanted.map((id) => buttons.find((button) => holds(button, id))).find(Boolean);
   const isMarkedOnTop = group === "comm" && !buttons.includes(COMMUNITY_BUTTON);
   const other = isMarkedOnTop ? null : MENU_BUTTON;
   const selected = isMenuOpen ? MENU_BUTTON : current || other;

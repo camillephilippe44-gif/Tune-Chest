@@ -6,6 +6,7 @@ import { listScreens, prepareMusicians, quitSetSelection } from "../../bridges/s
 import { stopPlayback } from "../../bridges/common.js";
 import { canUseSpace } from "./access.js";
 import { rememberPlace, rememberTab } from "./back.js";
+import { closeBarChoice } from "./bar-choice.js";
 import { mountBottomBar } from "./bottom-bar.js";
 import { drawNavigation } from "./draw.js";
 import { mountHeader } from "./header.js";
@@ -22,6 +23,7 @@ function goTo(tab) {
   forgetDiscSearch();
   quitSetSelection();
   closeMenu();
+  closeBarChoice();
   stopPlayback();
   showCurrentScreen();
   scrollToTop();
@@ -40,6 +42,7 @@ function chooseSpace(space) {
 }
 
 function openMenu(isOpen) {
+  closeBarChoice();
   toggleMenu(isOpen);
   drawNavigation();
 }

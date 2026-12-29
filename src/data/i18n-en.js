@@ -675,6 +675,7 @@ export const EN2={
 "Pour tout le groupe":"For the whole band",
 "✏️ Modifier la partition du groupe":"✏️ Edit the band’s score",
 "Amis":"Friends",
+"Organiser":"Organise",
 "🔀 Changer la version":"🔀 Change version",
 "Touche une partition pour la voir en entier. Ton choix vaut pour tout le groupe ; la version d’avant se reprend avec ✏️ Modifier.":"Tap a score to see it in full. Your choice applies to the whole band; the previous version can be brought back with ✏️ Edit.",
 "The Session : la base n’est pas chargée sur cet appareil. Charge-la dans « Ajouter un morceau ».":"The Session: the database isn’t loaded on this device. Load it in “Add a tune”.",

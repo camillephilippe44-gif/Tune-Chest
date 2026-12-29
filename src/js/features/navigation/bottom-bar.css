@@ -89,3 +89,80 @@
   justify-content: space-around;
   min-width: 0;
 }
+
+/* Bouton qui ouvre un petit menu : une flèche près de son icône */
+#tbar .has-choice::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: calc(50% + 15px);
+  width: 5px;
+  height: 5px;
+  border-top: 1.6px solid currentcolor;
+  border-left: 1.6px solid currentcolor;
+  transform: rotate(45deg);
+}
+#tbar .has-choice[aria-expanded="true"] {
+  color: var(--act);
+}
+#tbar .has-choice[aria-expanded="true"]::after {
+  top: 6px;
+  transform: rotate(225deg);
+}
+
+/* Le fond reste sous la barre, qui répond encore ; toucher ailleurs referme. */
+.bar-choice-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+}
+.bar-choice {
+  position: fixed;
+  bottom: calc(var(--bar-height) + 8px);
+  left: var(--left);
+  z-index: 48;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 22%);
+  transform-origin: bottom center;
+  animation: bar-choice-open 0.14s ease-out;
+}
+.bar-choice button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  min-width: 148px;
+  min-height: 46px;
+  margin: 0;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  font-weight: 600;
+}
+.bar-choice button svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.bar-choice button.on {
+  background: color-mix(in srgb, var(--ac) 12%, var(--card));
+  color: var(--act);
+}
+@keyframes bar-choice-open {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar-choice {
+    animation: none;
+  }
+}
