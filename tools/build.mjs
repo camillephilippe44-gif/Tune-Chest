@@ -8,6 +8,8 @@
  * - index.html : annonce sa version, et l'ajoute aux adresses de ses fichiers (`?v=tc-v612`), pour ne
  *   jamais mélanger deux versions quand GitHub Pages garde d'anciennes copies (ADR 0006).
  * - vendor/ (bibliothèques tierces) : copié tel quel.
+ * - ReelMate Band et ReelMate Teach : le même programme, dans band/ et teach/, avec le nom, les
+ *   icônes et le QR code de channels/<canal>/band/ et teach/ (ADR 0008).
  *
  * Usage : node tools/build.mjs [public|beta] [dossier de sortie]
  * Par défaut : canal beta, dossier dist/ (jamais versionné).
@@ -40,6 +42,25 @@ const CHANNEL_ICONS = {
     '"apple-touch-icon-3.png"': '"apple-touch-icon-b1.png"',
   },
 };
+
+/** Applis à part, chacune dans son dossier ; `color` : bord de l'écran au démarrage. */
+const APPS = [
+  {
+    folder: "band",
+    name: "ReelMate Band",
+    color: "#0b6b67",
+    title: "ReelMate Band, l’appli des groupes de musique",
+    summary: "Agenda, répertoire, setlists et mode Live, partagés entre musiciens.",
+  },
+  {
+    folder: "teach",
+    name: "ReelMate Teach",
+    color: "#6a3d9a",
+    title: "ReelMate Teach, l’appli des cours de musique",
+    summary: "Une fiche par élève : morceaux travaillés, devoirs, vidéos et questions.",
+  },
+];
+const isAppFolder = (name) => APPS.some(({ folder }) => folder === name);
 
 /** Le plus ancien Safari visé : esbuild n'écrit rien que cette version ne comprendrait pas. */
 const COMMON_OPTIONS = { target: "safari15", charset: "utf8", minify: true, sourcemap: true };
@@ -111,14 +132,58 @@ function writePage(outputDir, channel) {
 /** Les commentaires et les retours à la ligne entre deux balises ne servent qu'à la lisibilité. */
 const compactPage = (page) => page.replace(/<!-- [\s\S]*? -->/g, "").replace(/>\s*\n\s*</g, "><");
 
+/** Même programme que ReelMate, sans les plans du code (.map), déjà dans le sien. */
+function writeApp(outputDir, channel, app) {
+  const target = path.join(outputDir, app.folder);
+  for (const name of fs.readdirSync(outputDir).filter((entry) => !isAppFolder(entry))) {
+    fs.cpSync(path.join(outputDir, name), path.join(target, name), {
+      recursive: true,
+      filter: (file) => !file.endsWith(".map"),
+    });
+  }
+  fs.cpSync(path.join(ROOT, "channels", channel, app.folder), target, { recursive: true });
+  const file = path.join(target, "index.html");
+  fs.writeFileSync(file, nameApp(fs.readFileSync(file, "utf8"), channel, app));
+}
+
+function nameApp(page, channel, { folder, name, color, title, summary }) {
+  const address = "https://camillephilippe44-gif.github.io/Tune-Chest/";
+  const setMeta = (key, value) => [
+    new RegExp(`(<meta\\s+(?:name|property)="${key}"\\s+content=")[^"]*"`),
+    `$1${value}"`,
+  ];
+  const changes = [
+    [/<title>[^<]*/, `<title>${name}`],
+    setMeta("description", summary),
+    setMeta("og:site_name", name),
+    setMeta("og:title", title),
+    setMeta("og:description", summary),
+    setMeta("og:url", `${address}${folder}/`),
+    setMeta("og:image", `${address}${folder}/icon-512-3.png`),
+    setMeta("apple-mobile-web-app-title", name),
+    setMeta("theme-color", color),
+    // Les icônes de Band et Teach gardent le même nom dans la version de test.
+    ...Object.entries(CHANNEL_ICONS[channel]).map(([icon, ownIcon]) => [ownIcon, icon]),
+  ];
+  return changes.reduce((text, [found, replacement]) => {
+    if (text.search(found) < 0) throw new Error(`Introuvable dans index.html : ${found}`);
+    return text.replace(found, replacement);
+  }, page);
+}
+
 async function main() {
   const { channel, outputDir } = parseArguments();
   prepareOutput(outputDir);
   const built = ["js", "css", "data", "sw.js"].map((name) => path.join(SRC, name));
   fs.cpSync(SRC, outputDir, { recursive: true, filter: (file) => !built.includes(file) });
-  fs.cpSync(path.join(ROOT, "channels", channel), outputDir, { recursive: true });
+  const channelDir = path.join(ROOT, "channels", channel);
+  fs.cpSync(channelDir, outputDir, {
+    recursive: true,
+    filter: (file) => !isAppFolder(path.relative(channelDir, file)),
+  });
   await buildScripts(outputDir);
   writePage(outputDir, channel);
+  for (const app of APPS) writeApp(outputDir, channel, app);
   console.log(`Canal ${channel} assemblé dans ${outputDir}`);
 }
 

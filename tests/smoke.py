@@ -154,7 +154,13 @@ def main():
         if r != '[true,true,0]': err.append(f"[impression] attendu les paroles et leur style dans une page à part, sans imprimer l'appli elle-même ; obtenu {r}")
         else: print("  ✓ impression : chanson préparée dans une page à part")
 
-        etape[0] = "gestes dans l'espace Groupe"
+        etape[0] = "page d'accès de ReelMate Band"
+        page.goto(url + "band/"); pret(page)
+        r = page.evaluate("()=>[!!document.querySelector('.access-card'),getComputedStyle(document.getElementById('tbar')).display,document.title]")
+        if not r[0] or r[1] != "none" or "Band" not in r[2]: err.append(f"[accès] attendu la page d'accès sans barre du bas ; obtenu {r}")
+        else: print("  ✓ ReelMate Band : fermée à qui n'y a pas droit, avec sa page d'accès")
+
+        etape[0] = "gestes dans ReelMate Band"
         try:
             page.evaluate("()=>{ReelMate.app.roles.setRole(ReelMate.app.getMyId(),{beta:1});ReelMate.app.activeTab='band';ReelMate.app.showCurrentScreen()}"); page.wait_for_timeout(300)
             page.fill("#bdn", "Groupe du test"); page.click("#bdc"); page.wait_for_timeout(300)
@@ -165,7 +171,8 @@ def main():
         if r != '[true,["Tâche du test"],true]': err.append(f"[gestes groupe] attendu un groupe créé avec une tâche visible ; obtenu {r}")
         else: print("  ✓ groupe : création du groupe, ajout d'une tâche, affichage")
 
-        etape[0] = "gestes dans l'espace Enseignement"
+        etape[0] = "gestes dans ReelMate Teach"
+        page.goto(url + "teach/"); pret(page)
         try:
             page.evaluate("()=>{ReelMate.app.roles.setRole(ReelMate.app.getMyId(),{beta:1});ReelMate.app.activeTab='crs';ReelMate.app.showCurrentScreen()}"); page.wait_for_timeout(300)
             page.fill(".teach-new-name", "Élève du test"); page.click("[data-ref=addStudent]"); page.wait_for_timeout(300)
@@ -177,6 +184,7 @@ def main():
         else: print("  ✓ enseignement : nouvel élève, nouveau cours, affichage")
 
         etape[0] = "gestes dans les setlists du groupe"
+        page.goto(url + "band/"); pret(page)
         try:
             page.evaluate("()=>{const a=ReelMate.app,c=ReelMate.getCatalogue();a.roles.setRole(a.getMyId(),{beta:1});(c.bands??=[]).push({band:1,name:'Groupe setlist',ev:[],todo:[],songs:[{id:'gs1',title:'Chanson du groupe au titre bien trop long pour tenir sur une seule ligne, même sur un très grand écran de spectacle',ctx:[]}],sl:[]});a.updateBandView({c:c.bands.length-1,l:null,lp:null});a.activeTab='bds';a.showCurrentScreen()}"); page.wait_for_timeout(300)
             page.fill("#v [data-ref=newName]", "Setlist du test"); page.click("#v [data-ref=create]"); page.wait_for_timeout(300)
@@ -212,6 +220,7 @@ def main():
         if r != '[2,1,[2000,0]]': err.append(f"[gestes comptes] attendu deux totaux de départ puis une répartition 20 € / 0 € ; obtenu {r}")
         else: print("  ✓ comptes du groupe : totaux de départ, répartition, historique")
 
+        page.goto(url); pret(page)
         etape[0] = "onglets de la communauté (hors connexion)"
         try:
             r = page.evaluate("async()=>{const o=[];for(const t of ['mus','ses','agd','inb']){ReelMate.app.activeTab=t;ReelMate.app.showCurrentScreen();await new Promise(z=>setTimeout(z,300));o.push(document.getElementById('v').innerText.trim().length>20)}ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();return JSON.stringify(o)}")

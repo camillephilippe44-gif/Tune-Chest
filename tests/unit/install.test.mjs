@@ -1,13 +1,39 @@
 /** Message de présentation de l'appli (src/js/features/install/message.js). */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { APP_URL, createEmailLink, writeMessage } from "../../src/js/features/install/message.js";
+import {
+  createEmailLink,
+  getPublicUrl,
+  writeMessage,
+} from "../../src/js/features/install/message.js";
 
-test("le message donne une seule fois le lien public", () => {
-  const message = writeMessage((line) => line);
-  assert.equal(message.split(APP_URL).length, 2);
-  assert.ok(!/beta|enseign/i.test(message));
-  assert.match(message, /groupes, en cours de développement/);
+const SITE = "https://camillephilippe44-gif.github.io/Tune-Chest/";
+
+/** Le message, comme s'il était écrit depuis l'appli ouverte à cette adresse. */
+function writeFrom(pathname) {
+  const before = globalThis.location;
+  globalThis.location = { pathname };
+  try {
+    return { url: getPublicUrl(), message: writeMessage((line) => line) };
+  } finally {
+    globalThis.location = before;
+  }
+}
+
+test("ReelMate se présente avec sa version publique, donnée une seule fois", () => {
+  const { url, message } = writeFrom("/Tune-Chest/beta/");
+  assert.equal(url, SITE);
+  assert.equal(message.split(`\n${url}\n`).length, 2);
+  assert.ok(!/beta|enseign|groupe/i.test(message));
+});
+
+test("Band et Teach se présentent avec leur nom et la version ouverte", () => {
+  const band = writeFrom("/Tune-Chest/beta/band/");
+  assert.equal(band.url, `${SITE}beta/band/`);
+  assert.match(band.message, /ReelMate Band/);
+  const teach = writeFrom("/Tune-Chest/teach/");
+  assert.equal(teach.url, `${SITE}teach/`);
+  assert.match(teach.message, /ReelMate Teach/);
 });
 
 test("l'email garde les retours à la ligne et les accents", () => {

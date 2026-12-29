@@ -851,5 +851,9 @@
   "Catalogues non gardés",
   "Dernière sauvegarde inconnue",
   "select=user_id,pseudo,updated_at&user_id=neq.${myId}",
-  "tunechest-catalogues-amis"
+  "tunechest-catalogues-amis",
+  "Accès non retenu",
+  "Demande gardée pour plus tard",
+  "Demande non retenue",
+  "🔑 Demande d’accès à ${appName}. À ouvrir dans Modération."
 ]

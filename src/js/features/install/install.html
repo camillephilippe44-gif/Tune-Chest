@@ -4,7 +4,7 @@
   <div class="install-banner" data-ref="banner">
     <img src="icon-192-3.png" alt="" />
     <div class="install-banner-text">
-      <b>Installe ReelMate</b>
+      <b data-ref="name"></b>
       <br />
       <span class="mut" data-ref="description">
         Une icône sur ton écran d’accueil, comme une vraie appli.
@@ -19,9 +19,9 @@
 
 <template id="screen">
   <div class="card install-share">
-    <b class="install-title">📲 ReelMate</b>
+    <b class="install-title" translate="no" data-ref="name"></b>
     <p class="mut">Fais scanner ce QR code pour installer l’appli sur un autre téléphone.</p>
-    <img class="install-qr" src="qr.svg" alt="QR code vers ReelMate" />
+    <img class="install-qr" src="qr.svg" alt="QR code vers cette appli" />
     <p class="mut install-url" data-ref="url"></p>
     <div class="row install-actions">
       <button data-ref="copyLink">🔗 Copier le lien</button>
@@ -29,7 +29,7 @@
   </div>
 
   <div class="card">
-    <b>💬 Présenter ReelMate</b>
+    <b data-ref="present"></b>
     <p class="mut install-status">
       Un message tout prêt, avec le lien et l’installation : WhatsApp, email, SMS…
     </p>
@@ -67,7 +67,7 @@
 </template>
 
 <template id="already-installed">
-  <b>✅ ReelMate est installée sur cet appareil</b>
+  <b>✅ L’appli est installée sur cet appareil</b>
   <p class="mut install-status">
     Pour l’installer sur un autre appareil, scanne le QR code ci-dessus.
   </p>
@@ -76,7 +76,7 @@
 <template id="one-tap">
   <b>⬇️ Installer sur cet appareil</b>
   <p class="mut install-status">Un geste, et l’icône arrive sur ton écran d’accueil.</p>
-  <button class="p install-now" data-ref="install">📲 Installer ReelMate</button>
+  <button class="p install-now" data-ref="install">📲 Installer l’appli</button>
 </template>
 
 <template id="by-hand">
@@ -110,5 +110,5 @@
 
 <template id="how-computer">
   Dans Chrome ou Edge, clique sur l’icône d’installation à droite de la barre d’adresse (ou menu ⋮ →
-  « Installer ReelMate »).
+  « Installer »).
 </template>

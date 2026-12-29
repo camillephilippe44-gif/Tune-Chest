@@ -1,6 +1,7 @@
 /** Bandeau « Installe ReelMate », en bas de l'écran. */
 import { createInstructions, isPhoneOrTablet, render } from "./instructions.js";
 import { canPromptInstall, promptInstall } from "./prompt.js";
+import { getAppName } from "../../shared/apps.js";
 import { isInstalledApp } from "../../shared/device.js";
 
 const DISMISSED_KEY = "tc_instx";
@@ -14,6 +15,7 @@ export function showInstallBanner() {
   if (!canPromptInstall() && !isPhoneOrTablet()) return;
 
   const { content, refs } = render("banner");
+  refs.name.textContent = `Installe ${getAppName()}`;
   if (canPromptInstall()) {
     refs.install.addEventListener("click", promptInstall);
   } else {

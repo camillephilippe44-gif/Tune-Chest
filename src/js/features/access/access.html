@@ -1,0 +1,59 @@
+<!-- Page d'accès à Band et Teach -->
+<template id="access-screen">
+  <div class="card access-card">
+    <img src="icon-192-3.png" alt="" />
+    <h2 translate="no" data-ref="name"></h2>
+    <p class="mut" data-ref="summary"></p>
+    <div class="access-state" data-ref="state"></div>
+    <a class="access-other" data-ref="other">Ouvrir ReelMate, l’appli des sessions ›</a>
+  </div>
+</template>
+
+<template id="signed-out">
+  <p>Connecte-toi avec ton compte ReelMate : c’est le même pour toutes les applis.</p>
+  <button class="p" data-ref="signIn">Se connecter ou créer un compte</button>
+</template>
+
+<template id="loading"><p class="mut">Vérification de ton accès…</p></template>
+
+<template id="offline">
+  <p>Pas de connexion : ton accès n’a pas pu être vérifié.</p>
+  <button class="p" data-ref="retry">↻ Réessayer</button>
+</template>
+
+<template id="closed">
+  <p>Cette appli s’ouvre sur invitation ou sur demande.</p>
+  <button class="p" data-ref="ask">Demander l’accès</button>
+  <button data-ref="messages">💬 J’ai reçu une invitation</button>
+</template>
+
+<template id="asked">
+  <p>✅ Ta demande est partie. L’appli s’ouvrira ici dès qu’elle sera acceptée.</p>
+  <button data-ref="retry">↻ Vérifier maintenant</button>
+  <button data-ref="messages">💬 J’ai reçu une invitation</button>
+</template>
+
+<!-- Annonce, dans ReelMate -->
+<template id="moved">
+  <div class="overlay sheet-backdrop access-moved" data-ref="dialog">
+    <div class="sheet">
+      <h3>Une appli pour chaque usage</h3>
+      <p>
+        Ce qui était dans un autre espace a maintenant sa propre appli, avec le même compte. Tout y
+        est déjà.
+      </p>
+      <div data-ref="apps"></div>
+      <p class="mut">
+        Pour avoir son icône : ouvre le lien dans Safari ou Chrome, puis installe-la comme ReelMate.
+      </p>
+      <button class="p" data-ref="close">Compris</button>
+    </div>
+  </div>
+</template>
+<template id="moved-app">
+  <div class="access-app" data-ref="row">
+    <b translate="no" data-ref="name"></b>
+    <a class="btn" data-ref="open">Ouvrir</a>
+    <button data-ref="copy">🔗 Copier le lien</button>
+  </div>
+</template>

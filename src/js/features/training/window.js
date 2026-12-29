@@ -7,7 +7,7 @@ import {
   updateWakeLock,
 } from "../../bridges/training.js";
 import { readRhythmTempo } from "../../core/rhythm-tempos.js";
-import { isPressingButton, isTyping } from "../../shared/keyboard.js";
+import { isWritingSpace } from "../../shared/keyboard.js";
 import { enablePinchZoom } from "../../shared/pinch-zoom.js";
 import { clearCursor, showCursor } from "../../shared/playback/cursor.js";
 import { isPlaying } from "../../shared/playback/player.js";
@@ -102,7 +102,7 @@ export function openTrainingWindow(title, pieces) {
       event.preventDefault();
       event.stopPropagation();
       close();
-    } else if (event.key === " " && !isTyping(event) && !isPressingButton(event)) {
+    } else if (event.key === " " && !isWritingSpace(event)) {
       event.preventDefault();
       start();
     }

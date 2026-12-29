@@ -6,6 +6,7 @@ export const SHORTCUTS = [
       ["1 … 7", "Boutons de la barre du bas, de gauche à droite"],
       ["/  ou  Ctrl/⌘ K", "Aller dans la recherche"],
       ["↑ ↓ puis Entrée", "Choisir un résultat de la recherche"],
+      ["Espace", "Écouter / arrêter"],
       ["Tab", "Passer d’un bouton à l’autre ; Entrée pour appuyer"],
       ["Échap", "Fermer la fenêtre ouverte"],
       ["⌘/Ctrl Z", "Annuler la dernière suppression"],
@@ -52,7 +53,7 @@ export const SHORTCUTS = [
     title: "Setlist de chansons (Live)",
     shortcuts: [
       ["← →", "Chanson précédente / suivante"],
-      ["Espace, Page ↑ ↓", "Suite de la chanson, puis chanson suivante"],
+      ["Page ↑ ↓", "Suite de la chanson, puis chanson suivante"],
       ["+ −", "Taille du texte"],
     ],
   },

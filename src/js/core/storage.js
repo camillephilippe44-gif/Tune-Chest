@@ -33,8 +33,10 @@ export const TC_KEYS = {
   // affichage et navigation
   sessioncat_lang: "langue (fr / en)",
   sessioncat_wide: "deux colonnes sur grand écran",
-  tc_space: "espace en cours (Session / Groupe / Enseignement)",
-  tc_spl: "dernier onglet ouvert dans chaque espace",
+  tc_space: "(ancien, avant la 6.39) espace en cours ; lu une fois pour annoncer Band et Teach",
+  tc_spl: "dernier onglet ouvert dans Band et dans Teach",
+  tc_rights: "applis permises, pour les ouvrir sans connexion",
+  tc_asked: "accès demandé à Band ou à Teach",
   tc_resume: "(sessionStorage) écran à rouvrir après une mise à jour",
   tc_fresh: "(sessionStorage) dernier rechargement parce que la page n’était pas à jour (date)",
   tc_stgo: "rubrique ouverte dans les réglages",

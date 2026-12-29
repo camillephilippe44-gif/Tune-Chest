@@ -1,5 +1,5 @@
 /** Onglet Élèves : la liste, ou la fiche ouverte. */
-import { formatLongDay, notify, scrollToTop, showScreen } from "../../bridges/common.js";
+import { canTeach, formatLongDay, notify, scrollToTop, showScreen } from "../../bridges/common.js";
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { getMyPseudo, syncSharedDocuments } from "../../bridges/sharing.js";
 import { countHomeworkToDo, getLastLessonDay, getLastMessage } from "./lessons.js";
@@ -38,7 +38,10 @@ function createStudentList() {
 
   const { content, refs } = render("students-screen");
   refs.students.append(...students.map(createCard));
-  if (!students.length) refs.students.append(createEmptyMessage("Aucun élève pour l’instant."));
+  const isOnlyStudent = !canTeach() && !taught.length;
+  if (isOnlyStudent) refs.creation.remove();
+  else if (!students.length)
+    refs.students.append(createEmptyMessage("Aucun élève pour l’instant."));
   fillOrRemove(refs.workshops, workshops);
   fillOrRemove(refs.attended, attended);
   wireCreation(refs);

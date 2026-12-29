@@ -5,11 +5,14 @@ import {
   getTheSessionDate,
 } from "../../bridges/search.js";
 import { getLocale, goToTab, toast } from "../../bridges/common.js";
+import { getCurrentApp, SESSION } from "../../shared/apps.js";
 import { render } from "./templates.js";
 
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
+/** Dans ReelMate seulement : Band et Teach servent aux groupes et aux cours. */
 export function offerTheSession() {
+  if (getCurrentApp() !== SESSION) return;
   const date = getTheSessionDate();
   if (date && Date.now() - date < MAX_AGE_MS) return;
   if (!navigator.onLine || document.getElementById("tsofr")) return;

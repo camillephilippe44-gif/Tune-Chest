@@ -1,4 +1,5 @@
 /** Message prêt à partager pour prévenir les musiciens d'un concert en option. */
+import { BAND, getAppUrl } from "../../../shared/apps.js";
 import { openDialog } from "../../../shared/dom.js";
 import { toast, toastWarning } from "../../../bridges/common.js";
 import { render } from "../templates.js";
@@ -21,13 +22,12 @@ export function openMessage(text, { title, help } = {}) {
 
 function writeMessage(band, option) {
   const what = [option.ti, option.lieu].filter(Boolean).join(", ");
-  const address = new URL("./", window.location.href).href.split("?")[0];
   return [
     `🎤 ${band.name} : concert en option${what ? ` (${what})` : ""}`,
     ...option.o.map((date) => `• ${describePollDate(date)}`),
     "",
-    "Es-tu disponible ? Réponds dans ReelMate, espace Groupe → Agenda :",
-    address,
+    "Es-tu disponible ? Réponds dans ReelMate Band → Agenda :",
+    getAppUrl(BAND),
   ].join("\n");
 }
 

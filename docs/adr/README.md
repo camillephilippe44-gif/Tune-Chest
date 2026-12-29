@@ -11,6 +11,7 @@ Un ADR (*Architecture Decision Record*) est une page courte qui explique **un ch
 | [0005](0005-logique-pure-en-scripts-classiques.md) | Logique pure en scripts classiques testés, en attendant les modules ES | Terminée (23/12/2026), remplacée par 0007 |
 | [0006](0006-branches-et-publication.md) | Une branche par version, publication par GitHub Actions | Acceptée |
 | [0007](0007-code-lisible-et-compilation.md) | Code lisible, HTML / CSS / JS séparés, compilation avant publication | Acceptée |
+| [0008](0008-trois-applis.md) | Trois applis (ReelMate, Band, Teach) faites du même code | Acceptée, en version de test |
 
 Statuts : Proposée → Acceptée (validée par Camille) → Remplacée par NNNN.
 

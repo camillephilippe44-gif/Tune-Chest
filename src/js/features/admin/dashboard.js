@@ -12,7 +12,7 @@ const SCREENS = {
   "a:gridview": "🎸 Grille en plein écran",
   "a:diag": "🎼 Éditeur de diagrammes",
 };
-const SPACES = { s: "🎻 Session", b: "👥 Groupe", e: "🎓 Enseignement" };
+const SPACES = { s: "🎻 ReelMate", b: "👥 Band", e: "🎓 Teach" };
 const LANGUAGES = { fr: "🇫🇷 Français", en: "🇬🇧 English" };
 
 export async function openDashboard() {

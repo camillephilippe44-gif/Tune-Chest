@@ -7,3 +7,9 @@ export function setCurrentPlayer(player) {
 /** Rien si le lecteur n'est plus dans la page. */
 export const getCurrentPlayer = () => (current?.panel.isConnected ? current : null);
 export const pauseCurrentPlayer = () => current?.sound?.pause();
+/** Lecture ou pause ; rend `false` sans lecteur ouvert. */
+export function toggleCurrentPlayer() {
+  const player = getCurrentPlayer();
+  player?.toggle();
+  return Boolean(player);
+}

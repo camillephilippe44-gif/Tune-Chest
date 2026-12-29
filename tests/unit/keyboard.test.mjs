@@ -7,13 +7,24 @@ import {
   listSelected,
   selectBar,
 } from "../../src/js/features/grids/model/selection.js";
-import { hasCommand } from "../../src/js/shared/keyboard.js";
+import { hasCommand, isPressingButton, isWritingSpace } from "../../src/js/shared/keyboard.js";
 import { turnPage } from "../../src/js/shared/turn-page.js";
 
 test("⌘ ou Ctrl, mais pas AltGr", () => {
   assert.equal(hasCommand({ metaKey: true }), true);
   assert.equal(hasCommand({ ctrlKey: true, altKey: false }), true);
   assert.equal(hasCommand({ ctrlKey: true, altKey: true }), false);
+});
+
+test("espace : jamais un bouton ; un espace dans un texte, la lecture ailleurs", () => {
+  const button = { tagName: "BUTTON", matches: () => true };
+  assert.equal(isPressingButton({ key: " ", target: button }), false);
+  assert.equal(isPressingButton({ key: "Enter", target: button }), true);
+  assert.equal(isWritingSpace({ target: button }), false);
+  assert.equal(isWritingSpace({ target: { tagName: "SELECT" } }), false);
+  assert.equal(isWritingSpace({ target: { tagName: "INPUT", type: "checkbox" } }), false);
+  assert.equal(isWritingSpace({ target: { tagName: "INPUT", type: "search" } }), true);
+  assert.equal(isWritingSpace({ target: { tagName: "TEXTAREA" } }), true);
 });
 
 test("Majuscule + flèches : la suite de mesures grandit, rétrécit et change de côté", () => {

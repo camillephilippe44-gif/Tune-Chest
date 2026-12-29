@@ -48,9 +48,10 @@ export async function joinSharing(invitation, onDone) {
   else notify(describeJoined(kind, shared));
   onDone();
   if (kind === BAND) showBand(shared);
+  if (kind === COURSE) goToTab("crs");
 }
 
-/** On entre directement dans le groupe rejoint. */
+/** On entre directement dans le groupe rejoint, dans ReelMate Band. */
 function showBand(band) {
   updateBandView({ c: getBands().indexOf(band), s: null, l: null, lp: null });
   goToTab("bda");
@@ -98,10 +99,10 @@ function importTunes(tunes) {
 
 function describeJoined(kind, { name, prof: teacher }) {
   if (kind === COURSE) {
-    return `Tu as rejoint les cours de ${teacher || "ton professeur"} : espace 🎓 Enseignement.`;
+    return `Tu as rejoint les cours de ${teacher || "ton professeur"}.`;
   }
   if (kind === BAND) {
-    return `Tu as rejoint le groupe « ${name} ». Pour changer d’espace, touche « Groupe » en haut.`;
+    return `Tu as rejoint le groupe « ${name} ».`;
   }
   if (kind === CEILIDH) return `Programme « ${name} » ajouté.`;
   return `Setlist « ${name} » ajoutée.`;

@@ -26,7 +26,7 @@ import {
   playWithChords,
   setLooping,
 } from "../../../bridges/grids.js";
-import { isPressingButton } from "../../../shared/keyboard.js";
+import { isWritingSpace } from "../../../shared/keyboard.js";
 import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
 import { transposeChord } from "../../../shared/music/chord-names.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
@@ -48,7 +48,6 @@ import { measureScore } from "../score/measure-score.js";
 
 const LAST_CAPO = 7;
 const REDRAW_DELAY = 250;
-const FIELDS = "input, select, textarea";
 
 /** `subject` : identifiant d'un morceau, ou le morceau d'un autre musicien, qu'on ne peut que lire. */
 export function openGridViewer(subject, { version = 0, startsNow = false } = {}) {
@@ -229,8 +228,7 @@ function openWindow(dialog, { draw, togglePlayback }) {
     timer = setTimeout(draw, REDRAW_DELAY);
   };
   const readKey = (event) => {
-    if (isPressingButton(event)) return;
-    if (event.key !== " " || event.target.matches?.(FIELDS)) return;
+    if (event.key !== " " || isWritingSpace(event)) return;
     event.preventDefault();
     togglePlayback();
   };

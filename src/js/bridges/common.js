@@ -4,6 +4,7 @@ import { HELP, HELP_EN } from "../../data/help.js";
 import { rankRhythm, RHYTHM_ORDER } from "../core/rhythms.js";
 import { getOpenAccount } from "../services/account.js";
 import { getCatalogue, saveCatalogue } from "../services/catalogue.js";
+import { getCurrentApp } from "../shared/apps.js";
 import { PUBLIC_VERSIONS, VERSION_CODE, VERSION_LABEL } from "../version.js";
 import { createTempoControl, createTempoControls } from "../shared/playback/rhythm-tempo.js";
 import { play, stopPlayback } from "../shared/playback/player.js";
@@ -94,11 +95,6 @@ export function addSet(set) {
   saveData();
 }
 
-/** Revient à l'espace Session, où sont Mes morceaux et À apprendre. */
-export function goToSessionSpace() {
-  app.activeSpace = "s";
-}
-
 // Chansons et setlists
 export const getSongs = () => getCollection("songs");
 export const openSong = (song, options) => app.openSongView(song, options);
@@ -127,6 +123,10 @@ export const addTuneContexts = (set) => app.addTuneContexts(set);
 export const canUseBandSpace = () => app.navigation.canUseSpace("b");
 export const canCreateBand = () => app.navigation.canCreateBand();
 export const canUseTeachingSpace = () => app.navigation.canUseSpace("e");
+/** Droit de créer des fiches d'élèves ; un élève invité voit seulement les siennes. */
+export const canTeach = () => app.navigation.canTeach();
+/** Premier écran de l'appli ouverte. */
+export const getFirstTab = () => app.navigation.getFirstTab();
 export const getBands = () => app.listBands();
 export const getBandSetName = (band, set) => app.getBandSetName(band, set);
 export const openBandSets = (bandIndex) => openBandRepertoire(bandIndex, "s");
@@ -168,8 +168,8 @@ export const getVersionCode = () => VERSION_CODE;
 export const getVersionLabel = () => app.appUpdate.describeVersion(VERSION_CODE);
 /** Code → numéro affiché, pour les versions que cette appli connaît. */
 export const getInstalledLabels = () => ({ ...PUBLIC_VERSIONS, [VERSION_CODE]: VERSION_LABEL });
-/** Espace affiché : `s` (Session), `b` (Groupe) ou `e` (Enseignement). */
-export const getSpace = () => app.activeSpace;
+/** Appli ouverte : `s` (ReelMate), `b` (Band) ou `e` (Teach). */
+export const getSpace = getCurrentApp;
 /** Nom d'un onglet avec son symbole, ou rien s'il n'existe pas. */
 export const findTabName = (id) => app.navigation.findTabName(id);
 

@@ -3,6 +3,7 @@ import { getFilters, getOpenTuneId, setOpenTuneId } from "../../bridges/catalog.
 import { getCurrentProfileId } from "../../bridges/profiles.js";
 import { getOpenSections } from "../../bridges/startup.js";
 import { getActiveTab } from "../../bridges/common.js";
+import { getCurrentApp } from "../../shared/apps.js";
 import { restoreScroll } from "../../shared/restore-scroll.js";
 
 const STORAGE_KEY = "tc_resume";
@@ -28,7 +29,8 @@ function readPlace() {
     const place = JSON.parse(sessionStorage.getItem(STORAGE_KEY));
     sessionStorage.removeItem(STORAGE_KEY);
     const isRecent = place && Date.now() - place.t < MAX_AGE_MS;
-    return isRecent && place.p === getCurrentProfileId() ? place : null;
+    const isHere = place?.p === getCurrentProfileId() && place.app === getCurrentApp();
+    return isRecent && isHere ? place : null;
   } catch {
     return null;
   }
@@ -39,6 +41,7 @@ export function savePlaceOnExit() {
     const { links, versions } = getOpenSections();
     const place = {
       t: Date.now(),
+      app: getCurrentApp(),
       p: getCurrentProfileId(),
       tab: getActiveTab(),
       open: getOpenTuneId(),

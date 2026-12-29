@@ -6,8 +6,8 @@ const TEACHING = "teach";
 
 const ROLES = [
   { name: "beta", label: "🧪 Testeur", title: "🧪 Testeur" },
-  { name: BAND, label: "👥 Groupe", title: "👥 Espace Groupe" },
-  { name: TEACHING, label: "🎓 Enseignement", title: "🎓 Espace Enseignement" },
+  { name: BAND, label: "👥 Band", title: "👥 ReelMate Band" },
+  { name: TEACHING, label: "🎓 Teach", title: "🎓 ReelMate Teach" },
   { name: "superbeta", label: "🛠️ Créateur", title: "🛠️ Créateur" },
   { name: "honor", label: "👑 Honneur", title: "👑 Membre d’honneur" },
   { name: BLOCKED, label: "⛔ Bloqué", title: "⛔ Blocage" },

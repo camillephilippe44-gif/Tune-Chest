@@ -9,7 +9,7 @@ import { restoreScroll } from "../../shared/restore-scroll.js";
 import { setTextOrRemove } from "../../shared/dom.js";
 import { closeMenu, isMenuOpen } from "./menu.js";
 import { showCurrentScreen } from "./screens.js";
-import { setSpace, state } from "./state.js";
+import { state } from "./state.js";
 import { findTabName, getMarkedTab } from "./tabs.js";
 import { render } from "./templates.js";
 import { createTrail } from "./trail.js";
@@ -37,7 +37,6 @@ export const rememberTab = () => trail.remember(readPlace());
 function readPlace() {
   return {
     tab: state.tab,
-    space: state.space,
     scroll: Math.round(window.scrollY),
     openTuneId: getOpenTuneId(),
     filters: { ...getFilters() },
@@ -60,7 +59,6 @@ function showPlace(place) {
   stopPlayback();
   quitSetSelection();
   closeMenu();
-  setSpace(place.space);
   state.tab = place.tab;
   setOpenTuneId(place.openTuneId);
   Object.assign(getFilters(), place.filters);

@@ -22,6 +22,7 @@ const SCREENS = {
   newsong: () => app.showNewSongScreen(),
   rec: () => app.showRecognitionScreen(),
   wri: () => app.showTranscriptionScreen(),
+  access: () => app.access.showScreen(),
   inst: () => app.showInstallScreen(),
   help: () => app.showHelpScreen(),
   rnd: () => app.showRandomScreen(),
@@ -50,6 +51,8 @@ const SCREENS = {
   crq: () => app.showQuestionsScreen(),
 };
 
+/** La réponse du serveur est arrivée pendant que la page d'accès est ouverte. */
+export const refreshAccessScreen = () => app.access.refresh();
 export const listScreens = () => Object.keys(SCREENS);
 export const drawScreen = (tab) => SCREENS[tab]();
 

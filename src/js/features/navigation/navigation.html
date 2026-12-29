@@ -57,15 +57,16 @@
 <template id="space">
   <button data-ref="button">
     <i data-ref="icon"></i>
-    <b data-ref="name"></b>
+    <b translate="no" data-ref="name"></b>
     <small data-ref="summary"></small>
   </button>
 </template>
 
-<!-- Espace affiché, sous le nom de l'appli -->
+<!-- « Band » ou « Teach », sous « ReelMate » ; la flèche ouvre le menu des applis -->
 <template id="space-name">
-  <span data-ref="name"></span>
+  <span translate="no" data-ref="name"></span>
   <svg
+    data-ref="arrow"
     class="ic"
     viewBox="0 0 24 24"
     fill="none"

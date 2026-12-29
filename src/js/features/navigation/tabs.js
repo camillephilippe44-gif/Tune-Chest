@@ -1,5 +1,7 @@
 /** Tous les onglets de l'appli, et leur place dans le menu, la barre du bas et les sous-onglets. */
 
+/** Page montrée à qui n'a pas encore accès à Band ou à Teach (features/access/). */
+export const ACCESS_TAB = "access";
 /** Bloc-notes du groupe : une fenêtre ouverte depuis « Outils » ou le menu, pas un écran. */
 export const NOTEPAD = "notepad";
 /** Listes à cocher : une fenêtre aussi, ouverte depuis « Organiser » ou le menu. */
@@ -42,7 +44,7 @@ const LEARNING_LINKS = [
 const ACTIONS = [
   ["add", "＋ Ajouter un morceau"],
   ["rec", "🎙 Reconnaître un morceau"],
-  ["inst", "📲 Installer et partager ReelMate"],
+  ["inst", "📲 Installer et partager"],
 ];
 const ADD = [
   ["add", "🔍 Morceau"],
@@ -76,10 +78,8 @@ export const SESSIONS_TAB = "agd";
 const HIDDEN_FROM_MENU = ["setlist"];
 /** Réservé aux testeurs. */
 export const TESTER_TABS = ["kelly"];
-/** Propres à l'espace Session. */
+/** Propres à ReelMate. */
 const SESSION_TABS = ["rnd", "agd"];
-/** Onglets de l'espace Session retrouvés en y revenant. */
-export const REMEMBERED_SESSION_TABS = [...REPERTOIRE, ...LEARNING].map(([id]) => id);
 /** Écrans qui écrivent eux-mêmes leur titre. */
 const TITLED_TABS = ["grid", "disco"];
 /** Titres différents du nom de l'onglet. */
@@ -118,7 +118,7 @@ export function findTitleLink(id) {
     : { tab: link.list, name: link.name, isBack: true };
 }
 
-/** Espace auquel un onglet appartient : `s`, `b`, `e`, ou `null` s'il est commun à tous. */
+/** Appli à laquelle un onglet appartient : `s`, `b`, `e`, ou `null` s'il est commun à toutes. */
 export function findSpace(id, currentSpace) {
   if (id === "songs") return currentSpace === "s" ? "s" : "b";
   if (id === "band" || has(BAND, id)) return "b";
@@ -138,13 +138,13 @@ export function findSubTabs(id, space) {
 const hasBarButton = (space, id) => BARS[space].some((button) => button.id === id);
 export const getMarkedTab = (id) => PARENT_TABS[id] || id;
 
-/** Onglets d'un groupe, `[id, nom]`, dans l'espace affiché. */
+/** Onglets d'un groupe, `[id, nom]`, dans l'appli ouverte. */
 export function listSubTabs(group, space) {
   const tabs = { tools: TOOLS, comm: COMMUNITY, add: ADD, learn: LEARNING }[group];
   return keepAvailable(tabs, space, true).filter(([id]) => findSubTabs(id, space) === group);
 }
 
-/** Raccourcis en grand, sous le choix de l'espace ; aucun hors de l'espace Session. */
+/** Raccourcis en grand, sous le choix de l'appli ; aucun dans Band ni Teach. */
 export const listShortcuts = (space) => (space === "s" ? SESSION_SHORTCUTS : []);
 
 /** Menu : `[{ title, tabs: [[id, nom]] }]`. */

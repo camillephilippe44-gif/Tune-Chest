@@ -1,8 +1,10 @@
-/** Haut de l'écran : espace affiché sous le nom de l'appli, Communauté, sous-onglets et titre. */
+/** Haut de l'écran : nom et couleur de l'appli, Communauté, sous-onglets et titre. */
 import { createIcon } from "../../shared/icons/icons.js";
 import { translate } from "../../bridges/common.js";
-import { hasSeveralSpaces, SESSION, SPACES } from "./access.js";
-import { getShownSpace, state } from "./state.js";
+import { setTextOrRemove } from "../../shared/dom.js";
+import { SESSION } from "../../shared/apps.js";
+import { APPS, hasSeveralApps } from "./access.js";
+import { state } from "./state.js";
 import {
   findSubTabs,
   findTitle,
@@ -14,7 +16,7 @@ import {
 import { addCount, render } from "./templates.js";
 
 const getSubTabs = () => document.getElementById("vseg");
-const getSpaceName = () => document.getElementById("spl");
+const getAppNameHolder = () => document.getElementById("spl");
 const getTitle = () => document.getElementById("vt");
 const getSessionsButton = () => document.getElementById("agb");
 const getCommunityButton = () => document.getElementById("imb");
@@ -26,7 +28,7 @@ export function mountHeader({ onSubTab, onAppName, onSessions, onCommunity, onTi
     const button = target.closest("[data-sg]");
     if (button) onSubTab(button.dataset.sg);
   });
-  getSpaceName().parentElement.addEventListener("click", ({ target }) => {
+  getAppNameHolder().parentElement.addEventListener("click", ({ target }) => {
     if (!target.closest("button")) onAppName();
   });
   // Juste après une publication, la page peut être l'ancienne, sans ce bouton.
@@ -39,8 +41,8 @@ export function mountHeader({ onSubTab, onAppName, onSessions, onCommunity, onTi
 }
 
 export function drawHeader(counts) {
-  drawSpaceName();
-  const group = findSubTabs(state.tab, getShownSpace());
+  drawAppName();
+  const group = findSubTabs(state.tab, state.space);
   const isSessions = getMarkedTab(state.tab) === SESSIONS_TAB;
   drawSessionsButton(isSessions);
   drawCommunityButton(counts.inb, group === "comm" && !isSessions);
@@ -51,11 +53,11 @@ export function drawHeader(counts) {
   else getTitle().before(getSubTabs());
 }
 
-/** Raccourci vers « Sessions / concerts », dans l'espace Session seulement. */
+/** Raccourci vers « Sessions / concerts », dans ReelMate seulement. */
 function drawSessionsButton(isSelected) {
   const button = getSessionsButton();
   if (!button) return;
-  button.hidden = getShownSpace() !== SESSION;
+  button.hidden = state.space !== SESSION;
   button.classList.toggle("on", isSelected);
 }
 
@@ -73,7 +75,7 @@ function drawCommunityButton(messageCount, isSelected) {
 
 function drawTitle(counts) {
   const tab = getMarkedTab(state.tab);
-  const title = translate(findTitle(tab, getShownSpace())).replace(/^\S+\s/, "");
+  const title = translate(findTitle(tab, state.space)).replace(/^\S+\s/, "");
   const link = title && findTitleLink(tab);
   getTitle().replaceChildren(...(title ? [title] : []), ...(link ? [createLink(link)] : []));
 
@@ -87,20 +89,25 @@ function drawTitle(counts) {
   }
 }
 
-/** Le nom de l'espace, et sa couleur sur toute l'appli (spaces.css). */
-function drawSpaceName() {
+/**
+ * « Band » ou « Teach » en grand sous « ReelMate », et la couleur de l'appli (spaces.css). ReelMate
+ * n'a la sienne que pour qui a plusieurs applis.
+ */
+function drawAppName() {
   const page = document.documentElement;
-  if (!hasSeveralSpaces()) {
+  const isSession = state.space === SESSION;
+  if (isSession && !hasSeveralApps()) {
     delete page.dataset.space;
-    getSpaceName().replaceChildren();
+    getAppNameHolder().replaceChildren();
     return;
   }
-  const isNewColor = page.dataset.space !== getShownSpace();
-  page.dataset.space = getShownSpace();
+  const isNewColor = page.dataset.space !== state.space;
+  page.dataset.space = state.space;
   if (isNewColor) colorBrowserBar(page);
   const { content, refs } = render("space-name");
-  refs.name.textContent = SPACES.find(({ id }) => id === getShownSpace()).name;
-  getSpaceName().replaceChildren(content);
+  setTextOrRemove(refs.name, !isSession && APPS.find(({ id }) => id === state.space).name);
+  if (!hasSeveralApps()) refs.arrow.remove();
+  getAppNameHolder().replaceChildren(content);
 }
 
 /** Haut de l'écran sur Android et dans Safari. */
@@ -113,7 +120,7 @@ function createSubTabs(group, counts) {
   const { content, refs } = render("sub-tabs");
   const current = getMarkedTab(state.tab);
   refs.tabs.append(
-    ...listSubTabs(group, getShownSpace()).map(([id, name]) => {
+    ...listSubTabs(group, state.space).map(([id, name]) => {
       const { button, icon } = render("sub-tab").refs;
       const space = name.indexOf(" ");
       button.dataset.sg = id;

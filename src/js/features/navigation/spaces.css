@@ -1,6 +1,6 @@
 /*
- * Une couleur par espace, pour savoir d'un coup d'œil où l'on est : bandeau du haut, barre du bas et
- * menu. `data-space` est écrit par header.js, seulement si la personne a plusieurs espaces.
+ * Une couleur par appli, pour savoir d'un coup d'œil où l'on est : bandeau du haut, barre du bas et
+ * menu. `data-space` est écrit par header.js ; ReelMate ne l'a que pour qui a plusieurs applis.
  * `--space` : fond, sous du texte blanc ; `--space-ink` : texte et icônes, sur le fond de l'appli.
  */
 [data-space="s"] {
@@ -75,7 +75,7 @@ html[data-space] body::before {
   pointer-events: none;
 }
 
-/* Le nom de l'espace en grand, celui de l'appli au-dessus. */
+/* « Band » ou « Teach » en grand, « ReelMate » au-dessus. */
 html[data-space] h1 {
   margin: 0;
   color: #fff;
@@ -92,14 +92,14 @@ html[data-space] #spl {
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
-/* « Enseignement » est long. */
-html[data-space="e"] #spl {
-  font-size: 18.5px;
+/* ReelMate n'a pas de second nom : le sien est grand, avec la flèche du menu. */
+html[data-space="s"] h1 {
+  font-size: 19px;
 }
-@media (max-width: 355px) {
-  html[data-space="e"] #spl {
-    font-size: 16px;
-  }
+html[data-space="s"] .app-name > span {
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
 }
 html[data-space] #spl .ic {
   flex: none;
@@ -115,7 +115,7 @@ html[data-space] :is(#tbar button.on, #tbar .has-choice[aria-expanded="true"], .
   color: var(--space-ink);
 }
 
-/* Menu : chaque espace avec sa couleur, celui où l'on est entièrement coloré */
+/* Menu : chaque appli avec sa couleur, celle où l'on est entièrement colorée */
 #nav .spaces button {
   border-color: color-mix(in srgb, var(--space) 40%, var(--bd));
   background: color-mix(in srgb, var(--space) 9%, var(--card));

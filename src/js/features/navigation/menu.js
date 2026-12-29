@@ -1,8 +1,8 @@
-/** Menu complet, qui monte du bas : espaces, puis tous les onglets de l'espace affiché. */
+/** Menu complet, qui monte du bas : les applis de la personne, puis tous les onglets de celle-ci. */
 import { createIcon } from "../../shared/icons/icons.js";
 import { isTester } from "../../bridges/roles.js";
-import { hasSeveralSpaces, listSpaces } from "./access.js";
-import { getShownSpace, state } from "./state.js";
+import { hasSeveralApps, listApps } from "./access.js";
+import { state } from "./state.js";
 import { listMenu, listShortcuts } from "./tabs.js";
 import { addCount, render } from "./templates.js";
 
@@ -14,15 +14,15 @@ const getMenu = () => document.getElementById("nav");
 export const isMenuOpen = () => document.body.classList.contains(OPEN);
 export const closeMenu = () => document.body.classList.remove(OPEN);
 
-/** `onToggle(isOpen)`, `onTab(id)`, `onSpace(id)`. */
-export function mountMenu({ onToggle, onTab, onSpace }) {
+/** `onToggle(isOpen)`, `onTab(id)`, `onApp(id)`. */
+export function mountMenu({ onToggle, onTab, onApp }) {
   const { content, refs } = render("backdrop");
   refs.backdrop.addEventListener("click", () => onToggle(false));
   document.body.append(content);
   getMenu().addEventListener("click", ({ target }) => {
     const button = target.closest("button");
     if (!button) return;
-    if (button.dataset.sp) onSpace(button.dataset.sp);
+    if (button.dataset.sp) onApp(button.dataset.sp);
     else if (button.dataset.t) onTab(button.dataset.t);
     else onToggle(false);
   });
@@ -33,11 +33,11 @@ export function toggleMenu(isOpen) {
 }
 
 export function drawMenu(counts) {
-  const groups = listMenu(getShownSpace(), isTester());
+  const groups = listMenu(state.space, isTester());
   getMenu().replaceChildren(
     render("menu-header").content,
-    ...(hasSeveralSpaces() ? [createSpaces()] : []),
-    ...listShortcuts(getShownSpace()).map(createShortcut),
+    ...(hasSeveralApps() ? [createApps()] : []),
+    ...listShortcuts(state.space).map(createShortcut),
     ...groups.flatMap(({ title, tabs }) => [
       createTitle(title),
       ...tabs.map(([id, name]) => createButton(id, name, counts[id])),
@@ -67,13 +67,13 @@ function createShortcut([id, name]) {
   return button;
 }
 
-function createSpaces() {
+function createApps() {
   const { content, refs } = render("spaces");
-  refs.spaces.append(...listSpaces().map(createSpace));
+  refs.spaces.append(...listApps().map(createAppButton));
   return content;
 }
 
-function createSpace({ id, icon, name, summary }) {
+function createAppButton({ id, icon, name, summary }) {
   const { refs } = render("space");
   refs.button.dataset.sp = id;
   refs.button.dataset.space = id;

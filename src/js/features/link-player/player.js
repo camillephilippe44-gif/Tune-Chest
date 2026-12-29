@@ -86,6 +86,15 @@ export function pausePlayer() {
   pauseBottomRecording();
 }
 
+/** Lecture ou pause du lien ouvert ; rend `false` s'il n'y a pas de son à soi (Drive, SoundCloud…). */
+export function togglePlayer() {
+  const audio = getPlayer()?.querySelector("audio");
+  if (!audio) return false;
+  if (audio.paused) audio.play().catch((error) => console.warn("Lecture refusée", error));
+  else audio.pause();
+  return true;
+}
+
 const toAttachmentKey = (url) => `u:${url}`;
 
 export function closePlayer() {

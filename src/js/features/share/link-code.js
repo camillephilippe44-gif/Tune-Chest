@@ -26,7 +26,7 @@ export async function decodeShare(text) {
   return JSON.parse(new TextDecoder().decode(content));
 }
 
-export const createShareLink = (code) => `${location.origin}${location.pathname}#tc=${code}`;
+export const createShareLink = (code) => `${getAppUrl(SESSION)}#tc=${code}`;
 
 async function transform(bytes, stream) {
   const writer = stream.writable.getWriter();

@@ -1,10 +1,15 @@
-/** Navigation : onglet affiché, espaces, barre du bas, menu et sous-onglets. */
+/** Navigation : onglet affiché, applis, barre du bas, menu et sous-onglets. */
 import { provide, provideState } from "../../bridges/registry.js";
 import { openBandChecklists, openBandNotepad } from "../../bridges/band.js";
 import { forgetDiscSearch } from "../../bridges/sets.js";
-import { listScreens, prepareMusicians, quitSetSelection } from "../../bridges/screens.js";
+import {
+  listScreens,
+  prepareMusicians,
+  quitSetSelection,
+  refreshAccessScreen,
+} from "../../bridges/screens.js";
 import { stopPlayback } from "../../bridges/common.js";
-import { canCreateBand, canUseSpace } from "./access.js";
+import { canCreateBand, canTeach, canUseSpace, hasSeveralApps, listApps } from "./access.js";
 import { rememberPlace, rememberTab } from "./back.js";
 import { closeBarChoice } from "./bar-choice.js";
 import { mountBottomBar } from "./bottom-bar.js";
@@ -13,11 +18,17 @@ import { mountHeader } from "./header.js";
 import { closeMenu, isMenuOpen, mountMenu, toggleMenu } from "./menu.js";
 import { showCurrentScreen } from "./screens.js";
 import { scrollToTop } from "./scroll.js";
-import { getLastTab, getShownSpace, setSpace, state } from "./state.js";
-import { CHECKLISTS, findTabName, listSubTabs, NOTEPAD, SESSIONS_TAB } from "./tabs.js";
+import { findOtherApp, openApp } from "./other-app.js";
+import { getFirstTab, state } from "./state.js";
+import { ACCESS_TAB, CHECKLISTS, findTabName, listSubTabs, NOTEPAD, SESSIONS_TAB } from "./tabs.js";
 
-/** Change d'onglet, et repart du haut de l'écran. */
+/** Change d'onglet, et repart du haut de l'écran ; un onglet d'une autre appli l'ouvre. */
 function goTo(tab) {
+  const otherApp = findOtherApp(tab);
+  if (otherApp) {
+    openApp(otherApp, tab);
+    return;
+  }
   prepareMusicians(tab);
   state.tab = tab;
   forgetDiscSearch();
@@ -35,10 +46,17 @@ function chooseTab(tab) {
   goTo(tab);
 }
 
-function chooseSpace(space) {
-  rememberTab();
-  setSpace(space);
-  goTo(getLastTab(space));
+function chooseApp(app) {
+  if (app === state.space) openMenu(false);
+  else openApp(app);
+}
+
+/** Le droit d'ouvrir Band ou Teach arrive du serveur après le premier écran, ou change. */
+function refreshNavigation() {
+  const wasClosed = state.tab === ACCESS_TAB;
+  drawNavigation();
+  if (wasClosed !== (state.tab === ACCESS_TAB)) showCurrentScreen();
+  else if (wasClosed) refreshAccessScreen();
 }
 
 function openMenu(isOpen) {
@@ -71,10 +89,10 @@ function useBar(id) {
 }
 
 /** Les messages et les sessions ont chacun leur accès : la Communauté s'ouvre sur les musiciens. */
-const openCommunity = () => chooseTab(listSubTabs("comm", getShownSpace())[0][0]);
+const openCommunity = () => chooseTab(listSubTabs("comm", state.space)[0][0]);
 
 mountBottomBar(useBar);
-mountMenu({ onToggle: openMenu, onTab: useMenu, onSpace: chooseSpace });
+mountMenu({ onToggle: openMenu, onTab: useMenu, onApp: chooseApp });
 mountHeader({
   onAppName: () => openMenu(true),
   onSessions: () => chooseTab(SESSIONS_TAB),
@@ -87,8 +105,18 @@ mountHeader({
 
 provide({
   // Pour tous les écrans (js/bridges/common.js).
-  navigation: { canCreateBand, canUseSpace, findTabName, listScreens, rememberPlace },
-  drawNavigation,
+  navigation: {
+    canCreateBand,
+    canTeach,
+    canUseSpace,
+    findTabName,
+    getFirstTab,
+    hasSeveralApps,
+    listApps,
+    listScreens,
+    rememberPlace,
+  },
+  drawNavigation: refreshNavigation,
   goToTab: goTo,
   showCurrentScreen,
   scrollToTop,
@@ -99,12 +127,6 @@ provideState({
     get: () => state.tab,
     set(tab) {
       state.tab = tab;
-    },
-  },
-  activeSpace: {
-    get: () => state.space,
-    set(space) {
-      state.space = space;
     },
   },
 });

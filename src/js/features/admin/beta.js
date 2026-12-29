@@ -1,5 +1,6 @@
 /** Version de test (adresse en /beta/) : repère à l'écran, et passage d'une version à l'autre. */
 import { isTestVersion } from "../../shared/app-version.js";
+import { getAppName, getOtherVersionPath } from "../../shared/apps.js";
 import { getVersionLabel, isAdministrator } from "../../bridges/common.js";
 import { render } from "./templates.js";
 
@@ -11,7 +12,7 @@ export function getFullVersionLabel() {
 
 export function markBeta() {
   if (!isTestVersion()) return;
-  document.title = "ReelMate β";
+  document.title = `${getAppName()} β`;
   document.body.append(render("beta-badge").content);
 }
 
@@ -19,6 +20,8 @@ export function markBeta() {
 export function drawVersionLink() {
   const container = document.getElementById("betabox");
   container.replaceChildren();
-  if (isTestVersion()) container.append(render("public-version").content);
-  else if (isAdministrator()) container.append(render("beta-version").content);
+  if (!isTestVersion() && !isAdministrator()) return;
+  const { link } = render(isTestVersion() ? "public-version" : "beta-version").refs;
+  link.href = getOtherVersionPath();
+  container.append(link);
 }

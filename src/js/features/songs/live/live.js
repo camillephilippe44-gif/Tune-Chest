@@ -117,7 +117,6 @@ export function openLive(setlist) {
       ArrowLeft: () => move(-1),
       PageDown: () => turn(1),
       PageUp: () => turn(-1),
-      " ": () => turn(event.shiftKey ? -1 : 1),
       "+": () => resize(SIZE_STEP),
       "-": () => resize(-SIZE_STEP),
       Escape: close,
@@ -128,7 +127,7 @@ export function openLive(setlist) {
     action();
   }
 
-  /** Espace, ou pédale tourne-page : la suite de la chanson, puis la chanson suivante. */
+  /** Page ↑ ↓, ou pédale tourne-page : la suite de la chanson, puis la chanson suivante. */
   function turn(direction) {
     const page = refs.pages.children[currentPage];
     if (!turnPage(page, direction)) move(direction);

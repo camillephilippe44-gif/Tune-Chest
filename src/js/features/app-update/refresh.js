@@ -1,10 +1,6 @@
 /** Recharge l'appli dans sa dernière version : oublie les fichiers gardés sur l'appareil. */
-import { isTestVersion } from "../../shared/app-version.js";
+import { isOwnCache, readAppPath } from "../../shared/apps.js";
 import { notify } from "../../bridges/common.js";
-
-/** Caches de la version de test (js/sw.js) ; ceux de l'autre version ne sont pas touchés. */
-const TEST_PREFIX = "b-";
-const BADGE_CACHE = "tc-badge";
 
 export async function refreshApp() {
   notify("Actualisation…");
@@ -23,12 +19,11 @@ async function forgetServiceWorker() {
   }
 }
 
+/** Seulement ceux de cette appli (src/sw.js). */
 async function forgetFiles() {
   try {
     const names = await caches.keys();
-    const own = names.filter(
-      (name) => name !== BADGE_CACHE && name.startsWith(TEST_PREFIX) === isTestVersion(),
-    );
+    const own = names.filter((name) => isOwnCache(name, readAppPath(location.pathname)));
     await Promise.all(own.map((name) => caches.delete(name)));
   } catch (error) {
     console.warn("Fichiers gardés", error);

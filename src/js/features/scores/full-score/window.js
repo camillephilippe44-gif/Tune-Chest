@@ -2,7 +2,7 @@
 import { loadTemplates } from "../../../shared/dom.js";
 import { displayTitle, findTune, stopPlayback } from "../../../bridges/common.js";
 import { playWithScore, preparePlayback, updateWakeLock } from "../../../bridges/scores.js";
-import { hasModifier, isPressingButton, isTyping } from "../../../shared/keyboard.js";
+import { hasModifier, isPressingButton, isWritingSpace } from "../../../shared/keyboard.js";
 import { togglePlayback } from "../../../bridges/tune.js";
 import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
 import { rememberDrawnScore } from "../../../shared/score-view/drawn-scores.js";
@@ -105,7 +105,7 @@ export function openFullScore(tuneId) {
       event.preventDefault();
       if (refs.options.hidden) close();
       else showOptions(false);
-    } else if (key === " " && !isTyping(event) && !refs.options.contains(event.target)) {
+    } else if (key === " " && !isWritingSpace(event)) {
       event.preventDefault();
       togglePlay();
     } else if (key === "+" || key === "=") change({ sz: changeSize(settings, 1) });

@@ -9,6 +9,7 @@ import {
 } from "../../shared/keyboard.js";
 import { clickFocused, keepFocusInWindow } from "./focus.js";
 import { toggleHelp } from "./help.js";
+import { readPlayKey, watchPlayKey } from "./play-key.js";
 import { readScrollKey } from "./reading-keys.js";
 import { readSetListKey } from "./set-list.js";
 import { readTuneListKey } from "./tune-list.js";
@@ -18,6 +19,7 @@ const WITH_OWN_SHORTCUTS = ".score-editor, .grid-editor, #svmod, .training-windo
 const OPEN_MENU = ".navo #nav";
 const CLOSE_BUTTONS = '[aria-label="Fermer"], .xb';
 
+watchPlayKey();
 // Sur `window` : les écrans, qui écoutent `document`, répondent d'abord.
 window.addEventListener("keydown", (event) => {
   if (event.defaultPrevented) return;
@@ -25,7 +27,7 @@ window.addEventListener("keydown", (event) => {
     keepFocusInWindow(event);
     return;
   }
-  if (clickFocused(event) || isPressingButton(event)) return;
+  if (clickFocused(event) || isPressingButton(event) || readPlayKey(event)) return;
   if (document.querySelector(".score-editor")) return;
   readScrollKey(event);
   if (event.defaultPrevented) return;

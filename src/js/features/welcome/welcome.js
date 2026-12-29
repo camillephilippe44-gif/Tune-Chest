@@ -1,12 +1,15 @@
 /** Première ouverture : créer un compte, se connecter, ou continuer sans compte. */
 import { STORAGE } from "../../bridges/profiles.js";
 import { isSignedIn, openAccount } from "../../bridges/common.js";
+import { getCurrentApp, SESSION } from "../../shared/apps.js";
 import { render } from "./templates.js";
 
 /** Réponse donnée : `new`, `log`, `no`, ou `acct` si un compte était déjà connecté. */
 const ANSWER_KEY = "tc_welcome";
 
+/** Band et Teach ont leur page d'accès (features/access/). */
 export function welcomeOnce() {
+  if (getCurrentApp() !== SESSION) return;
   if (localStorage.getItem(ANSWER_KEY)) return;
   if (isSignedIn()) {
     localStorage.setItem(ANSWER_KEY, "acct");

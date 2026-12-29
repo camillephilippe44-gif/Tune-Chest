@@ -4,7 +4,6 @@ import {
   getActiveTab,
   getData,
   getSongs,
-  goToSessionSpace,
   goToTab,
   openTab,
   rememberPlace,
@@ -79,9 +78,8 @@ export function findOutsideCatalog(id) {
   return getSongs().find((song) => song.id === id) || app.sharedDocuments.findSong(id) || undefined;
 }
 
-/** Même chose depuis un autre espace (Groupe, Enseignement). */
+/** Même chose depuis un autre écran, avec « ‹ Retour ». */
 export function openTuneCard(tune) {
   rememberPlace();
-  goToSessionSpace();
   showTuneInCatalog(tune);
 }

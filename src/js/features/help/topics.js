@@ -1,17 +1,18 @@
 /** Rubriques de l'aide visibles par cette personne. */
+import { hasSeveralApps } from "../../bridges/access.js";
 import { canUseBandSpace, canUseTeachingSpace, getHelpSections } from "../../bridges/common.js";
 
-/** Articles réservés à ceux qui ont accès à l'espace dont ils parlent. */
+/** Articles montrés seulement dans l'appli dont ils parlent. */
 const RESTRICTED_TITLES = [
   {
-    pattern: /^(Les trois espaces|The three spaces)/,
-    isAllowed: () => canUseBandSpace() || canUseTeachingSpace(),
+    pattern: /^(Les trois applis|The three apps)/,
+    isAllowed: hasSeveralApps,
   },
   {
-    pattern: /^(Espace Groupe|Répertoire du groupe|Band (space|repertoire))/,
+    pattern: /^(ReelMate Band|Répertoire du groupe|Band repertoire)/,
     isAllowed: canUseBandSpace,
   },
-  { pattern: /^(Espace Enseignement|Teaching space)/, isAllowed: canUseTeachingSpace },
+  { pattern: /^ReelMate Teach/, isAllowed: canUseTeachingSpace },
 ];
 
 const isVisible = ({ title }) =>

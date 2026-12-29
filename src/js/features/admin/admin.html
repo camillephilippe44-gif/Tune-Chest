@@ -23,7 +23,7 @@
 </template>
 
 <template id="public-version">
-  <a class="settings-row version-link" href="../">
+  <a class="settings-row version-link" data-ref="link">
     <i>↩</i>
     <span>
       Version publique
@@ -34,7 +34,7 @@
 </template>
 
 <template id="beta-version">
-  <a class="settings-row version-link" href="./beta/">
+  <a class="settings-row version-link" data-ref="link">
     <i>🧪</i>
     <span>
       Version de test (β)
@@ -85,11 +85,11 @@
       personne.
     </p>
     <div class="mut admin-roles-help">
-      👥 Groupe / 🎓 Enseignement : ouvre cet espace à la personne (Session est ouvert à tous) ;
-      rien ne le montre aux autres · 🧪 Testeur : voit les fonctions en test (onglet 💃 Céilí…) et
-      les espaces Groupe et Enseignement · 🛠️ Créateur : testeur, avec 🛠️ sur sa photo · 👑 Membre
-      d’honneur : couronne sur sa photo dans la liste des musiciens · ⛔ Bloqué : son catalogue, ses
-      messages et ses posts sont masqués, et il ne peut plus rien publier.
+      👥 Band / 🎓 Teach : ouvre cette appli à la personne (ReelMate est ouverte à tous ; un
+      musicien ou un élève invité entre sans cette case) · 🧪 Testeur : voit les fonctions en test
+      (onglet 💃 Céilí…), ReelMate Band et ReelMate Teach · 🛠️ Créateur : testeur, avec 🛠️ sur sa
+      photo · 👑 Membre d’honneur : couronne sur sa photo dans la liste des musiciens · ⛔ Bloqué :
+      son catalogue, ses messages et ses posts sont masqués, et il ne peut plus rien publier.
     </div>
     <input class="admin-search" placeholder="Chercher un pseudo, un nom" data-ref="search" />
     <div data-ref="members"></div>

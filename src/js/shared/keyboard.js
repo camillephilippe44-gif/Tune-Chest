@@ -11,14 +11,17 @@ export function isTypingIn(element) {
 }
 export const isTyping = (event) => isTypingIn(event.target);
 
+/** Espace dans un texte ; partout ailleurs, une liste comprise, elle sert à la lecture. */
+export const isWritingSpace = (event) => isTyping(event) && event.target.tagName !== "SELECT";
+
 /** ⌘ sur Mac, Ctrl ailleurs. Ctrl + Alt est la touche AltGr de Windows : elle écrit un signe. */
 export const hasCommand = ({ metaKey, ctrlKey, altKey }) => metaKey || (ctrlKey && !altKey);
 export const hasModifier = ({ metaKey, ctrlKey, altKey }) => metaKey || ctrlKey || altKey;
 
 const REACHED_WITH_TAB = ":is(button, a, summary, [role='button'], [tabindex='0']):focus-visible";
-/** Espace et Entrée actionnent d'abord le bouton atteint avec la touche Tab. */
+/** Entrée actionne d'abord le bouton atteint avec la touche Tab ; espace, jamais. */
 export const isPressingButton = ({ key, target }) =>
-  (key === " " || key === "Enter") && Boolean(target?.matches?.(REACHED_WITH_TAB));
+  key === "Enter" && Boolean(target?.matches?.(REACHED_WITH_TAB));
 
 /** Fenêtre ouverte par-dessus les autres, ou `null`. */
 export function findTopWindow() {

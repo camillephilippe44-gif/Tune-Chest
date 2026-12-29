@@ -1,33 +1,51 @@
 /**
- * Trois espaces : Session, Groupe et Enseignement ; même compte, une barre du bas pour chacun.
- * Session est ouvert à tous. Les deux autres s'ouvrent au cas par cas, dans la Modération ; Groupe
- * s'ouvre aussi à qui a accepté l'invitation d'un groupe.
+ * Qui a droit à quelle appli. ReelMate est ouverte à tous. Band et Teach s'ouvrent au cas par cas,
+ * dans la Modération, ou à qui a accepté l'invitation d'un groupe ou d'un professeur.
  */
-import { getRole, isRoleKnown, isTester } from "../../bridges/roles.js";
-import { getBands, getMyId } from "../../bridges/common.js";
+import { areRolesLoaded, getRole, isRoleKnown, isTester } from "../../bridges/roles.js";
+import { getBands, getData, getMyId } from "../../bridges/common.js";
 import { hasJoined } from "../../bridges/sharing.js";
+import { BAND, getCurrentApp, SESSION, TEACHING } from "../../shared/apps.js";
+import { keepRights, readRights } from "./kept-rights.js";
 
-export const SESSION = "s";
-export const BAND_SPACE = "b";
-export const TEACHING_SPACE = "e";
-
-export const SPACES = [
-  { id: SESSION, icon: "🎻", name: "Session", summary: "Répertoire, suites, sessions" },
-  { id: BAND_SPACE, icon: "👥", name: "Groupe", summary: "Agenda, répertoire, tâches, live" },
-  { id: TEACHING_SPACE, icon: "🎓", name: "Enseignement", summary: "Élèves, cours, questions" },
+export const APPS = [
+  { id: SESSION, icon: "🎻", name: "ReelMate", summary: "Répertoire, suites, sessions" },
+  { id: BAND, icon: "👥", name: "Band", summary: "Agenda, répertoire, tâches, live" },
+  { id: TEACHING, icon: "🎓", name: "Teach", summary: "Élèves, cours, questions" },
 ];
-
-export function canUseSpace(space) {
-  if (space === SESSION || isTester()) return true;
-  if (space === BAND_SPACE) return canCreateBand() || getBands().some(hasJoined);
-  const { plus: hasBand, teach: hasTeaching } = getRole(getMyId());
-  // Sur une base ancienne, sans la colonne « teach », un seul rôle ouvre les deux espaces.
-  return space === TEACHING_SPACE && Boolean(isRoleKnown("teach") ? hasTeaching : hasBand);
-}
 
 /** Un musicien seulement invité joue dans son groupe ; en créer un autre demande l'accès. */
 export const canCreateBand = () => isTester() || Boolean(getRole(getMyId()).plus);
+/** De même, un élève invité voit ses cours, sans créer de fiches. */
+export function canTeach() {
+  const { plus: hasBand, teach: hasTeaching } = getRole(getMyId());
+  // Sur une base ancienne, sans la colonne « teach », un seul rôle ouvre les deux applis.
+  return isTester() || Boolean(isRoleKnown("teach") ? hasTeaching : hasBand);
+}
 
-export const listSpaces = () => SPACES.filter(({ id }) => canUseSpace(id));
-/** Sans autre espace que Session, on ne parle pas d'espaces. */
-export const hasSeveralSpaces = () => listSpaces().length > 1;
+const RIGHTS = {
+  [SESSION]: () => true,
+  [BAND]: () => canCreateBand() || getBands().some(hasJoined),
+  [TEACHING]: () => canTeach() || (getData().studs || []).some(hasJoined),
+};
+
+/** Sans connexion, le serveur ne dit rien : le dernier droit connu sur cet appareil compte. */
+export const canOpenApp = (app) =>
+  RIGHTS[app]() || (!areRolesLoaded() && readRights(getMyId()).includes(app));
+
+export const listApps = () => APPS.filter(({ id }) => canOpenApp(id));
+export const hasSeveralApps = () => listApps().length > 1;
+
+/** L'appli ouverte montre ses propres écrans, et eux seuls. */
+export const canUseSpace = (space) => space === getCurrentApp() && canOpenApp(space);
+/** Band ou Teach, ouverte par quelqu'un qui n'y a pas droit : la page d'accès (features/access/). */
+export const isClosed = () => !canOpenApp(getCurrentApp());
+
+export function rememberRights() {
+  if (areRolesLoaded() && getMyId()) {
+    keepRights(
+      getMyId(),
+      listApps().map(({ id }) => id),
+    );
+  }
+}

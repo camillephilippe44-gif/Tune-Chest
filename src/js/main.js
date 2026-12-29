@@ -21,6 +21,7 @@ import "./features/teach/index.js";
 import "./features/setlists/index.js";
 import "./features/roles/index.js";
 import "./features/navigation/index.js";
+import "./features/access/index.js";
 import "./features/welcome/index.js";
 import "./features/install/index.js";
 import "./features/help/index.js";

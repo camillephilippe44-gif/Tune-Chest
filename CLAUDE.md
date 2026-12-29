@@ -7,7 +7,7 @@ Le propriétaire (Camille) n'est pas développeur : réponds en français, simpl
 ## Structure
 
 - `src/js/features/` : les écrans, un dossier par écran (JS, gabarits HTML et CSS séparés) ; `src/js/bridges/` : ce que les écrans se prêtent (un écran n'en importe jamais un autre ; `registry.js` : `provide`, `app`) ; `src/js/shared/` : outils communs ; `src/js/services/` : données (catalogue, compte, Supabase), sans écran ; `src/js/core/` : logique pure et registre des clés de stockage `TC_KEYS` (`storage.js`, toute nouvelle clé s'y déclare) ; `src/js/version.js` : la version ; `src/css/` : style commun ; `src/data/` : traductions anglaises (`i18n-en.js`), aide FR/EN (`help.js`), positions d'accords (`dgdb.js`) ; `src/vendor/` : bibliothèques tierces intactes (MP3, QR codes). Carte complète : `docs/ARCHITECTURE.md`. **Le code n'existe qu'une fois, dans `src/`.**
-- `channels/beta/`, `channels/public/` : manifeste et icônes propres à chaque version.
+- `channels/beta/`, `channels/public/` : manifeste et icônes propres à chaque version ; leurs sous-dossiers `band/` et `teach/` : ceux de ReelMate Band et ReelMate Teach, même code à une autre adresse ([ADR 0008](docs/adr/0008-trois-applis.md), `src/js/shared/apps.js`).
 - `src/sw.js` : service worker (hors connexion, notifications). Son cache suit `VERSION_CODE` tout seul.
 - `tools/build.mjs` : assemble `src/` + `channels/<canal>/` dans `dist/` (jamais versionné) ; `.github/workflows/publication.yml` publie `main` sur `/Tune-Chest/` et `beta` sur `/Tune-Chest/beta/`.
 - `tools/check.py` : vérifications automatiques (aussi lancées par GitHub, `.github/workflows/verifications.yml`).

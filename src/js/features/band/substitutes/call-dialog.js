@@ -1,4 +1,5 @@
 /** Fenêtre « Appeler un remplaçant » pour une date : à qui demander, et ce qu'ils ont répondu. */
+import { getAppUrl, SESSION } from "../../../shared/apps.js";
 import { getFirstName } from "../first-names.js";
 import { openDialog, setTextOrRemove } from "../../../shared/dom.js";
 import { completeLink, describeLink } from "../../../shared/links.js";
@@ -128,7 +129,7 @@ export function openCallDialog(band, getTarget, refresh) {
       copy: buildConcertCopy(band, target, packSong),
       day: formatLongDay(target.event.d) + (target.event.h ? ` · ${target.event.h}` : ""),
       replaced: target.absent.map(getFirstName),
-      address: hasAccount && new URL("./", window.location.href).href,
+      address: hasAccount && getAppUrl(SESSION),
     });
   }
   const openCallMessage = (hasAccount) =>

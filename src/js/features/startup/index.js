@@ -3,30 +3,32 @@ import { refreshAdminMenu } from "../../bridges/account.js";
 import { setOpenTuneId } from "../../bridges/catalog.js";
 import { applyMeters, showLanguage } from "../../bridges/startup.js";
 import { countPublishedTunes, countRenamedReels } from "../../services/catalogue.js";
-import { openTab, toast } from "../../bridges/common.js";
+import { getFirstTab, openTab, toast } from "../../bridges/common.js";
 import { restorePlace, savePlaceOnExit } from "./last-place.js";
+import { takeAskedTab } from "./asked-tab.js";
 import { openTestAccess } from "./test-access.js";
 
-const FIRST_TAB = "cat";
 const ANNOUNCEMENT_DELAY_MS = 1500;
 
 refreshAdminMenu();
 applyMeters();
 showLanguage();
-restorePlace(showFirstScreen);
+const askedTab = takeAskedTab();
+if (askedTab) showFirstScreen(askedTab);
+else restorePlace(showFirstScreen);
 savePlaceOnExit();
 openTestAccess();
 if (countRenamedReels()) setTimeout(announceRenamedReels, ANNOUNCEMENT_DELAY_MS);
 if (countPublishedTunes()) setTimeout(announcePublishedTunes, ANNOUNCEMENT_DELAY_MS);
 
 /** Un écran qui échoue ne doit pas empêcher l'appli de s'ouvrir. */
-function showFirstScreen(tab = FIRST_TAB) {
+function showFirstScreen(tab = getFirstTab()) {
   try {
     openTab(tab);
   } catch (error) {
     console.error(error);
     setOpenTuneId(null);
-    openTab(FIRST_TAB);
+    openTab(getFirstTab());
   }
 }
 

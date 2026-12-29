@@ -2,7 +2,7 @@
 import { createIcon } from "../../shared/icons/icons.js";
 import { isTester } from "../../bridges/roles.js";
 import { isChoiceOpen, toggleBarChoice } from "./bar-choice.js";
-import { getShownSpace, state } from "./state.js";
+import { state } from "./state.js";
 import { listBar } from "./tabs.js";
 import { addCount, render } from "./templates.js";
 
@@ -23,7 +23,7 @@ export function mountBottomBar(onSelect) {
 
 export function drawBottomBar(counts, isMenuOpen) {
   const buttons = listBar({
-    space: getShownSpace(),
+    space: state.space,
     isTester: isTester(),
     tab: state.tab,
     isMenuOpen,

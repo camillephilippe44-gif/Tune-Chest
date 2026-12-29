@@ -1,4 +1,4 @@
-/** Touche Tab : elle reste dans la fenêtre ouverte. Entrée et espace : comme un clic. */
+/** Touche Tab : elle reste dans la fenêtre ouverte. Entrée : comme un clic. */
 import { findTopWindow } from "../../shared/keyboard.js";
 
 const FOCUSABLE = [
@@ -10,8 +10,9 @@ const FOCUSABLE = [
   "summary",
   '[tabindex="0"]',
 ].join(", ");
-/** Cartes et titres cliquables : le navigateur ne les actionne pas lui-même. */
-const CLICKABLE = '[tabindex="0"]:not(button, a, input, select, textarea, summary)';
+/** Cartes, titres et cases à cocher : le navigateur ne les actionne pas lui-même avec Entrée. */
+const CLICKABLE =
+  '[tabindex="0"]:not(button, a, input, select, textarea, summary), input[type="checkbox"]';
 
 export function keepFocusInWindow(event) {
   const openWindow = findTopWindow();
@@ -33,7 +34,7 @@ export function keepFocusInWindow(event) {
 /** Rend `true` si la touche a actionné l'élément choisi. */
 export function clickFocused(event) {
   const { key, target } = event;
-  if (key !== "Enter" && key !== " ") return false;
+  if (key !== "Enter") return false;
   if (!(target instanceof HTMLElement) || !target.matches(CLICKABLE)) return false;
   event.preventDefault();
   target.click();

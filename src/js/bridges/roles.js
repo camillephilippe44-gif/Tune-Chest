@@ -7,6 +7,8 @@ export async function loadRoles() {
   await app.loadRoles();
   return { error: app.roles.isLoaded() ? "" : app.roles.getError() || "?" };
 }
+export const getRolesError = () => app.roles.getError();
+export const areRolesLoaded = () => app.roles.isLoaded();
 /** `{ beta, honor, blocked, superbeta, plus, teach }`, vide sans rôle. */
 export const getRole = (userId) => app.roles.getRole(userId);
 export const rememberRole = (userId, role) => app.roles.setRole(userId, role);
