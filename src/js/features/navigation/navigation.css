@@ -127,10 +127,6 @@
   text-align: center;
 }
 
-#nav .spaces button.on {
-  border-color: var(--ac);
-}
-
 .spaces button i,
 #nav .spaces button .ic {
   font-size: 24px;
@@ -146,10 +142,6 @@
   font-size: 11px;
   font-weight: 400;
   line-height: 1.25;
-}
-
-.spaces button.on small {
-  color: var(--act);
 }
 
 /* Raccourcis, juste sous l'espace */

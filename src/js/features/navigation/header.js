@@ -87,14 +87,26 @@ function drawTitle(counts) {
   }
 }
 
+/** Le nom de l'espace, et sa couleur sur toute l'appli (spaces.css). */
 function drawSpaceName() {
+  const page = document.documentElement;
   if (!hasSeveralSpaces()) {
+    delete page.dataset.space;
     getSpaceName().replaceChildren();
     return;
   }
+  const isNewColor = page.dataset.space !== getShownSpace();
+  page.dataset.space = getShownSpace();
+  if (isNewColor) colorBrowserBar(page);
   const { content, refs } = render("space-name");
   refs.name.textContent = SPACES.find(({ id }) => id === getShownSpace()).name;
   getSpaceName().replaceChildren(content);
+}
+
+/** Haut de l'écran sur Android et dans Safari. */
+function colorBrowserBar(page) {
+  const color = getComputedStyle(page).getPropertyValue("--space").trim();
+  if (color) document.querySelector('meta[name="theme-color"]').content = color;
 }
 
 function createSubTabs(group, counts) {

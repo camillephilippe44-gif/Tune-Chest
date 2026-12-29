@@ -12,6 +12,7 @@
   font:
     700 11px/1 system-ui,
     sans-serif;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 60%);
   opacity: 0.85;
   pointer-events: none;
   transform: translateX(-50%);

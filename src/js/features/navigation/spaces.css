@@ -1,0 +1,134 @@
+/*
+ * Une couleur par espace, pour savoir d'un coup d'œil où l'on est : bandeau du haut, barre du bas et
+ * menu. `data-space` est écrit par header.js, seulement si la personne a plusieurs espaces.
+ * `--space` : fond, sous du texte blanc ; `--space-ink` : texte et icônes, sur le fond de l'appli.
+ */
+[data-space="s"] {
+  --space: #b94f0b;
+  --space-ink: #9a420a;
+}
+[data-space="b"] {
+  --space: #0b6b67;
+  --space-ink: #0b6b67;
+}
+[data-space="e"] {
+  --space: #6a3d9a;
+  --space-ink: #6a3d9a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) [data-space="s"],
+  :root:not([data-theme="light"])[data-space="s"] {
+    --space-ink: #f5a566;
+  }
+  :root:not([data-theme="light"]) [data-space="b"],
+  :root:not([data-theme="light"])[data-space="b"] {
+    --space-ink: #5fcbc3;
+  }
+  :root:not([data-theme="light"]) [data-space="e"],
+  :root:not([data-theme="light"])[data-space="e"] {
+    --space-ink: #c6a4f0;
+  }
+}
+:root[data-theme="dark"] [data-space="s"],
+:root[data-theme="dark"][data-space="s"] {
+  --space-ink: #f5a566;
+}
+:root[data-theme="dark"] [data-space="b"],
+:root[data-theme="dark"][data-space="b"] {
+  --space-ink: #5fcbc3;
+}
+:root[data-theme="dark"] [data-space="e"],
+:root[data-theme="dark"][data-space="e"] {
+  --space-ink: #c6a4f0;
+}
+
+/* Bandeau du haut : la couleur va jusqu'aux bords de l'écran, derrière l'heure et la batterie. */
+html[data-space] .hdr {
+  margin: -6px 0 12px;
+  padding: 10px 0 6px;
+  background: var(--space);
+  box-shadow: 0 0 0 100vmax var(--space);
+  clip-path: inset(-120px -100vmax 0);
+  color: #fff;
+}
+html[data-space] .hdr :is(.hbt, .version-tag) {
+  color: #fff;
+}
+html[data-space] .hdr .hbt.on {
+  background: rgb(255 255 255 / 22%);
+}
+html[data-space] #imb .nb {
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* Sous l'heure et la batterie, la couleur reste quand la page défile. */
+html[data-space] body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 43;
+  height: var(--st);
+  background: var(--space);
+  pointer-events: none;
+}
+
+/* Le nom de l'espace en grand, celui de l'appli au-dessus. */
+html[data-space] h1 {
+  margin: 0;
+  color: #fff;
+  font-size: 14px;
+}
+html[data-space] .app-name > img {
+  width: 36px;
+  height: 36px;
+}
+html[data-space] #spl {
+  gap: 4px;
+  color: #fff;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+/* « Enseignement » est long. */
+html[data-space="e"] #spl {
+  font-size: 18.5px;
+}
+@media (max-width: 355px) {
+  html[data-space="e"] #spl {
+    font-size: 16px;
+  }
+}
+html[data-space] #spl .ic {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* Barre du bas : un trait et le bouton choisi */
+html[data-space] #tbar {
+  border-top: 3px solid var(--space);
+}
+html[data-space] :is(#tbar button.on, #tbar .has-choice[aria-expanded="true"], .bar-choice .on) {
+  color: var(--space-ink);
+}
+
+/* Menu : chaque espace avec sa couleur, celui où l'on est entièrement coloré */
+#nav .spaces button {
+  border-color: color-mix(in srgb, var(--space) 40%, var(--bd));
+  background: color-mix(in srgb, var(--space) 9%, var(--card));
+  color: var(--space-ink);
+}
+#nav .spaces button .ic {
+  color: inherit;
+}
+#nav .spaces button.on {
+  border-color: var(--space);
+  background: var(--space);
+}
+#nav .spaces button.on,
+#nav .spaces button.on small {
+  color: #fff;
+}

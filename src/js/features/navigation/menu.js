@@ -76,6 +76,7 @@ function createSpaces() {
 function createSpace({ id, icon, name, summary }) {
   const { refs } = render("space");
   refs.button.dataset.sp = id;
+  refs.button.dataset.space = id;
   refs.button.classList.toggle("on", state.space === id);
   refs.icon.textContent = icon;
   refs.name.textContent = name;
