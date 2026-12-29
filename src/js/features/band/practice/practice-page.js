@@ -11,7 +11,7 @@ import { sortSetlists } from "../setlists/versions.js";
 import { createMessage, render } from "../templates.js";
 
 const HEADING = "t";
-const NOTHING = "Ajoute d’abord des sets ou des chansons dans le répertoire du groupe.";
+const NOTHING = "Ajoute d’abord des suites ou des chansons dans le répertoire du groupe.";
 const NOT_FOUND = "Aucun titre trouvé.";
 const MARKS = { [KNOWN]: "✅", [TO_REVIEW]: "🔁" };
 

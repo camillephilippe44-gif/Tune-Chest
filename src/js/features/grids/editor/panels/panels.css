@@ -198,9 +198,6 @@
 .panel-row > .is-narrow {
   flex: none;
 }
-.panel-row .part-name-label {
-  min-width: 96px;
-}
 .panel-form {
   margin: 6px 0;
   padding: 10px 12px;

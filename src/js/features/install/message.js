@@ -45,7 +45,7 @@ const PRESENTATIONS = {
     "",
     "Tout le groupe au même endroit, gratuit et sans pub :",
     "📅 les répétitions, les concerts et qui est disponible",
-    "🎶 le répertoire commun : morceaux, sets, chansons et enregistrements",
+    "🎶 le répertoire commun : morceaux, suites, chansons et enregistrements",
     "🎤 les setlists, préparées ensemble, et le mode Live pour la scène",
     "✅ les tâches, les frais et le bloc-notes partagés",
     "",

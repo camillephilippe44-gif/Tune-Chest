@@ -74,7 +74,8 @@ function createMember({ role, pseudo, status }, index) {
   return content;
 }
 
-async function manageMembers(band, refresh) {
+/** Partage le groupe s'il ne l'est pas encore, puis ouvre la liste des membres. */
+export async function manageMembers(band, refresh) {
   try {
     if (!band.sh && !(await startSharing(band))) return;
     refresh();

@@ -39,7 +39,7 @@ export function mountOptions(refs, { titles, getTitle, redraw, show }) {
     );
     saveData();
     redraw();
-    toast(isSong(current) ? "Même affichage pour les chansons" : "Même affichage pour les sets");
+    toast(isSong(current) ? "Même affichage pour les chansons" : "Même affichage pour les suites");
   });
   hideKnown.addEventListener("change", () => {
     const left = titles.filter(({ key }) => getMark(key) !== KNOWN);

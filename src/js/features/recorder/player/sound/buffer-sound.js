@@ -82,6 +82,7 @@ class BufferSound {
     /** Lecture en cours : `{ startedAt, offset, rate, isStretched, setLoop, stop }`. */
     this.playing = null;
     this.stretched = null;
+    this.isFine = false;
     this.loop = null;
     this.onStateChange = () => {};
   }
@@ -160,8 +161,13 @@ class BufferSound {
   }
   startStretched(time) {
     const { context, input } = this.output;
-    this.stretched ??= new StretchedSource(context, this.buffer, input, () => this.finish());
-    const { stretched, speed, pitch, loop } = this;
+    const { isFine, speed, pitch, loop } = this;
+    this.stretched ??= new StretchedSource(context, this.buffer, {
+      destination: input,
+      isFine,
+      onEnded: () => this.finish(),
+    });
+    const { stretched } = this;
     stretched.start(time, { speed, pitch, loop });
     return {
       startedAt: context.currentTime,
@@ -222,6 +228,16 @@ class BufferSound {
       this.countFrom(time);
       this.playing.rate = speed;
     } else this.start(time);
+  }
+  /** Ralenti de meilleure qualité, ou rapide ; change en route, sans quitter sa place. */
+  setFine(isFine) {
+    if (isFine === this.isFine) return;
+    const time = this.currentTime;
+    this.isFine = isFine;
+    const isHeard = Boolean(this.playing?.isStretched);
+    if (isHeard) this.stopPlaying();
+    this.release();
+    if (isHeard) this.start(time);
   }
   countFrom(time) {
     Object.assign(this.playing, { offset: time, startedAt: this.output.context.currentTime });

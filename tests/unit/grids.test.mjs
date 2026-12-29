@@ -53,8 +53,8 @@ import {
 const createBars = (count, chord) => Array.from({ length: count }, () => (chord ? [chord] : []));
 
 test("décalage d'un accord : lu, écrit, et sa place dans la mesure", () => {
-  assert.deepEqual(readChordTiming("G>>"), { name: "G", eighths: 2, beats: 0 });
-  assert.deepEqual(readChordTiming("Am7^<"), { name: "Am7", eighths: -1, beats: -1 });
+  assert.deepEqual(readChordTiming("G>>"), { name: "G", eighths: 2, beats: 0, color: "" });
+  assert.deepEqual(readChordTiming("Am7^<"), { name: "Am7", eighths: -1, beats: -1, color: "" });
   assert.equal(writeChordTiming("D/F#", -1, 1), "D/F#<_");
   assert.deepEqual(listChordStarts(["G", "D"], 1), [0, 4]);
   assert.deepEqual(listChordStarts(["G", "D<"], 1), [0, 3]);

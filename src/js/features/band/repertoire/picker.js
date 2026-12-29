@@ -24,8 +24,8 @@ const OWN = "me";
 const BAND = "rt";
 const EVERYWHERE = "all";
 
-const TITLES = { [TUNES]: "Ajouter des morceaux", [SETS]: "Créer un set depuis une suite" };
-const ALREADY_THERE = { [TUNES]: "✓ au répertoire", [SETS]: "✓ dans les sets" };
+const TITLES = { [TUNES]: "Ajouter des morceaux", [SETS]: "Ajouter une de mes suites" };
+const ALREADY_THERE = { [TUNES]: "✓ au répertoire", [SETS]: "✓ dans les suites" };
 
 /**
  * `kind` : TUNES ou SETS. `onTunes` : reçoit les morceaux choisis, pour les mettre dans un set ;
@@ -51,7 +51,7 @@ export function openPicker(
   const drawDatabases = (options) =>
     searchDatabases(isEverywhere() ? refs.search.value : "", options);
 
-  refs.title.textContent = onTunes ? "Ajouter au set" : TITLES[kind];
+  refs.title.textContent = onTunes ? "Ajouter à la suite" : TITLES[kind];
   if (isReplacing) refs.title.textContent = "Mettre à la place";
   refs.close.addEventListener("click", close);
   if (onTunes && !isReplacing) {

@@ -1,9 +1,15 @@
-/** Son ralenti ou transposé en direct (time-stretch.worklet.js), dans la page. */
-import workletSource from "./time-stretch.worklet.js";
+/**
+ * Son ralenti ou transposé en direct : rapide (time-stretch.worklet.js) ou de meilleure qualité, en
+ * stéréo et plus lourd (fine-stretch.worklet.js).
+ */
+import fineSource from "./fine-stretch.worklet.js";
+import quickSource from "./time-stretch.worklet.js";
 
 const OUTLINE_STEP = 8;
 /** Silence ajouté à la fin : la dernière fenêtre peut dépasser. */
 const MARGIN_SECONDS = 0.2;
+/** Au-delà, la meilleure qualité reste en mono : deux voies prendraient trop de mémoire. */
+const LONGEST_STEREO_SECONDS = 480;
 
 /** Sorties audio où le calcul est installé : une promesse, qui donne `false` si c'est impossible. */
 const installations = new WeakMap();
@@ -15,7 +21,7 @@ export function installStretching(context) {
 
 async function install(context) {
   if (!context.audioWorklet) return false;
-  const url = URL.createObjectURL(new Blob([workletSource], { type: "text/javascript" }));
+  const url = URL.createObjectURL(new Blob([quickSource, fineSource], { type: "text/javascript" }));
   try {
     await context.audioWorklet.addModule(url);
     return true;
@@ -29,28 +35,28 @@ async function install(context) {
 
 export class StretchedSource {
   /** `installStretching` doit avoir répondu `true`. `onEnded` : le morceau est fini. */
-  constructor(context, buffer, destination, onEnded) {
+  constructor(context, buffer, { destination, isFine, onEnded }) {
     this.rate = buffer.sampleRate;
     this.run = 0;
-    this.node = new AudioWorkletNode(context, "time-stretch", {
+    const channels = isFine ? listChannels(buffer) : [mixChannels(buffer)];
+    this.node = new AudioWorkletNode(context, isFine ? "fine-stretch" : "time-stretch", {
       numberOfInputs: 0,
-      outputChannelCount: [1],
+      outputChannelCount: [channels.length],
     });
     this.node.port.onmessage = ({ data }) => data.ended === this.run && onEnded();
     this.node.connect(destination);
-    const samples = mixChannels(buffer);
+    const sound = { type: "load", length: buffer.length, rate: this.rate };
+    if (isFine) {
+      const buffers = channels.map((samples) => samples.buffer);
+      this.send({ ...sound, channels }, buffers);
+      return;
+    }
+    const [samples] = channels;
     const outline = simplify(samples);
-    this.send(
-      {
-        type: "load",
-        samples,
-        outline,
-        length: buffer.length,
-        rate: this.rate,
-        outlineStep: OUTLINE_STEP,
-      },
-      [samples.buffer, outline.buffer],
-    );
+    this.send({ ...sound, samples, outline, outlineStep: OUTLINE_STEP }, [
+      samples.buffer,
+      outline.buffer,
+    ]);
   }
 
   send(message, transferred = []) {
@@ -85,6 +91,14 @@ export class StretchedSource {
   toSamples(loop) {
     return loop && { start: loop.start * this.rate, end: loop.end * this.rate };
   }
+}
+
+/** Copies des deux voies, ou d'une seule pour un son mono ou très long. */
+function listChannels(buffer) {
+  const isStereo = buffer.numberOfChannels === 2 && buffer.duration <= LONGEST_STEREO_SECONDS;
+  return isStereo
+    ? [0, 1].map((index) => buffer.getChannelData(index).slice())
+    : [mixChannels(buffer)];
 }
 
 /** Toutes les voies ensemble : un instrument enregistré d'un seul côté reste audible. */

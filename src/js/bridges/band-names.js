@@ -10,3 +10,5 @@ export const writeFirstNames = (text) => app.writeBandFirstNames(text);
 export const readFirstNames = (text) => app.readBandFirstNames(text);
 /** Demande les prénoms de ces comptes ; rend vrai s'il y a du nouveau. */
 export const loadNamesOf = (userIds) => app.loadBandNamesOf(userIds);
+/** Pareil, à partir des pseudos. */
+export const loadNamesOfPseudos = (pseudos) => app.loadBandNamesOfPseudos(pseudos);

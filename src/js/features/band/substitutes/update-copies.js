@@ -5,6 +5,7 @@
 import { isSameData } from "../../../shared/merge.js";
 import { packSong } from "../../../bridges/setlists.js";
 import { getCurrentDay } from "../agenda/events.js";
+import { listMemberPseudos, loadMembers } from "../members.js";
 import { getBands, normalizeBand } from "../store.js";
 import { buildConcertCopy, markAsGone } from "./concert-copy.js";
 import { fetchCopies, isNotReady, updateCopy } from "./server.js";
@@ -28,12 +29,15 @@ export async function updateSubstituteCopies() {
 
 async function updateBandCopies(band) {
   const rows = await fetchCopies(band.sh.id);
-  if (rows.length) normalizeBand(band);
+  if (!rows.length) return;
+  normalizeBand(band);
+  await loadMembers(band);
+  const pseudos = listMemberPseudos(band);
   for (const { id, event_id: eventId, data } of rows) {
     // Un concert passé reste tel qu'il a été joué.
     if (data.ev?.d < getCurrentDay()) continue;
     const target = findTarget(band, eventId);
-    const copy = target ? buildConcertCopy(band, target, packSong) : markAsGone(data);
+    const copy = target ? buildConcertCopy(band, target, packSong, pseudos) : markAsGone(data);
     if (!isSameData(copy, data)) await updateCopy(id, copy);
   }
 }

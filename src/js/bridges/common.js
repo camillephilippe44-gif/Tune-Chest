@@ -188,7 +188,8 @@ export const toast = (message, detail) => showSuccess(translate(message), detail
 /** Message d'attention : ce qui était demandé n'a pas été fait. */
 export const toastWarning = (message, detail) => showWarning(translate(message), detail);
 /** Demande une confirmation. Rend une promesse : `true` si la personne accepte. */
-export const confirmAction = (question) => app.dialogs.confirmAction(question);
+/** `labels` : `{ accept, cancel }`, noms des boutons à la place de « OK » et « Annuler ». */
+export const confirmAction = (question, labels) => app.dialogs.confirmAction(question, labels);
 /** Demande un texte ; `initialText` est déjà écrit dans le champ. */
 export const askText = (question, initialText) => app.dialogs.askText(question, initialText);
 /** `fr` ou `en`. */

@@ -231,3 +231,7 @@ button.expense-group {
   gap: 10px;
   margin: 6px 0;
 }
+.row.account-first-rate {
+  align-items: center;
+  margin: 0;
+}

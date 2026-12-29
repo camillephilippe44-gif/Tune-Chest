@@ -9,6 +9,7 @@ import {
   getFirstName,
   loadFirstNames,
   loadNamesOf,
+  loadNamesOfPseudos,
   readFirstNames,
   writeFirstNames,
 } from "./first-names.js";
@@ -47,6 +48,7 @@ provide({
   // js/bridges/band-names.js
   findBandMusicianByName: findByFirstName,
   loadBandNamesOf: loadNamesOf,
+  loadBandNamesOfPseudos: loadNamesOfPseudos,
   readBandFirstNames: readFirstNames,
   writeBandFirstNames: writeFirstNames,
   updateSubstituteCopies,

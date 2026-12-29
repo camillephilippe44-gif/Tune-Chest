@@ -13,7 +13,7 @@ const LAST_NAMES_KEY = "tc_bdl";
 /** Le prénom et le nom de chaque pseudo. */
 const firstNames = readSetting(FIRST_NAMES_KEY, {});
 const lastNames = readSetting(LAST_NAMES_KEY, {});
-/** Comptes déjà demandés depuis l'ouverture de l'appli. */
+/** Comptes et pseudos déjà demandés depuis l'ouverture de l'appli. */
 const askedIds = new Set();
 
 /** « Rémi, Tom », « ↳ Enchaîner + Rémi »… */
@@ -59,13 +59,18 @@ export async function loadFirstNames(band) {
 }
 
 /** Une seule demande par compte et par ouverture ; rend vrai s'il y a du nouveau. */
-export async function loadNamesOf(userIds) {
+export const loadNamesOf = (userIds) => loadNames("user_id", userIds);
+/** Pareil, à partir des pseudos : un remplaçant ne connaît pas les comptes du groupe. */
+export const loadNamesOfPseudos = (pseudos) => loadNames("pseudo", pseudos);
+
+async function loadNames(column, userIds) {
   if (!getMyId()) return false;
   const missing = [...new Set(userIds)].filter((id) => id && !askedIds.has(id));
   if (!missing.length) return false;
   for (const id of missing) askedIds.add(id);
   try {
-    const path = `/rest/v1/members?select=pseudo,prenom,nom&user_id=in.(${missing.join(",")})`;
+    const list = missing.map((id) => encodeURIComponent(JSON.stringify(String(id)))).join(",");
+    const path = `/rest/v1/members?select=pseudo,prenom,nom&${column}=in.(${list})`;
     return remember((await requestServer(path)) || []);
   } catch {
     for (const id of missing) askedIds.delete(id);

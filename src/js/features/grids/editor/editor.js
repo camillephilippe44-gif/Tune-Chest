@@ -63,6 +63,7 @@ export function createEditor({ tune, grid, index }, { onRedraw, onRecord, onAdva
       if (changed) editor.commit();
       return changed;
     },
+    getLastChord: writing.getLastChord,
     eraseLastChord() {
       writing.erase();
       editor.commit();

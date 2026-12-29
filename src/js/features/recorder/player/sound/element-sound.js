@@ -168,6 +168,9 @@ export class ElementSound {
     }
   }
 
+  /** Le navigateur fait lui-même le ralenti : une seule qualité. */
+  setFine() {}
+
   /** `loop` : `{ start, end }`, ou `null`. */
   setLoop(loop) {
     this.loop = loop;

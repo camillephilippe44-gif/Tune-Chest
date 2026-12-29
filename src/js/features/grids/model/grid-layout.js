@@ -1,10 +1,12 @@
 /**
- * Découpe une grille pour l'affichage. Rend des blocs `{ title, part, hasGap, rows }` :
- * `title` = section d'une chanson, `part` = lettre d'une partie (A, A′…), encadrée devant ses lignes.
+ * Découpe une grille pour l'affichage. Rend des blocs `{ title, part, place, hasGap, rows }` :
+ * `title` = section d'une chanson, `part` = lettre d'une partie (A, A′…), encadrée devant ses lignes ;
+ * `place` = hauteur de cette lettre, de 0 en haut à 1 en bas.
  * Une ligne : `{ start, end, hasGap, repeat }` ; `repeat` est écrit au bout de la ligne s'il existe.
  */
 import { last } from "../../../shared/lists.js";
 import { getBarsPerLine, hasRepeats } from "./blocks.js";
+import { getPartPosition } from "./part-labels.js";
 import { listParts, listRows } from "./parts.js";
 
 export function layOutGrid(grid) {
@@ -12,7 +14,7 @@ export function layOutGrid(grid) {
   const { sn: sections } = grid;
   if (sections?.n === barCount && !hasRepeats(grid)) return layOutSections(grid, sections.i);
   const parts = listParts(grid);
-  return parts ? layOutParts(parts) : [{ rows: listRows(grid).map(describeRow) }];
+  return parts ? layOutParts(grid, parts) : [{ rows: listRows(grid).map(describeRow) }];
 }
 
 /** Dernière ligne d'un bloc joué plusieurs fois : on y écrit « ×2 ». */
@@ -37,7 +39,7 @@ function layOutSections(grid, sections) {
   });
 }
 
-function layOutParts(rows) {
+function layOutParts(grid, rows) {
   const groups = [];
   for (const row of rows) {
     if (last(groups)?.[0].group === row.group) last(groups).push(row);
@@ -48,6 +50,7 @@ function layOutParts(rows) {
     const previous = index ? last(groups[index - 1]) : null;
     return {
       part: first.label,
+      place: (getPartPosition(grid, first.group, group.length) + 1) / (2 * group.length),
       hasGap: Boolean(previous) && (first.isBlockStart || previous.part !== first.part),
       rows: group.map(describeRow),
     };

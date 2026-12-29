@@ -5,7 +5,7 @@ import { RESERVE } from "./reserve.js";
 import { SETS, SONGS, TUNES } from "./title-order.js";
 
 const LABELS = {
-  [SETS]: "Sets",
+  [SETS]: "Suites",
   [SONGS]: "Chansons",
   [TUNES]: "Morceaux",
   [RESERVE]: "En réserve",

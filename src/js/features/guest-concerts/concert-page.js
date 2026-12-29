@@ -2,6 +2,7 @@
 import { openDialog, setTextOrRemove } from "../../shared/dom.js";
 import { getDestination, listConcertDetails } from "../../core/concerts.js";
 import { formatLongDay, translate } from "../../bridges/common.js";
+import { loadNamesOfPseudos } from "../../bridges/band-names.js";
 import { addToPhoneCalendar } from "../../bridges/guest-concerts.js";
 import { openLink } from "../../bridges/songs.js";
 import { describeKind } from "./concerts.js";
@@ -19,7 +20,7 @@ export function openConcert(id, onClose) {
   const { refs } = render("concert-page");
   const close = openDialog(refs.dialog, onClose);
   refs.close.addEventListener("click", close);
-  const { band, ev: event, fol: folder, sls: setlists } = concert.data;
+  const { band, ev: event, fol: folder, mb: members = [], sls: setlists } = concert.data;
   refs.band.textContent = band;
   refs.kind.textContent = describeKind(concert);
   setTextOrRemove(refs.title, event.ti && ` · ${event.ti}`);
@@ -40,7 +41,13 @@ export function openConcert(id, onClose) {
   refs.folder.addEventListener("click", () => openLink(folder, band));
   mountNote(refs.note, id, GENERAL);
   if (setlists.length) refs.noSetlist.remove();
-  refs.setlists.append(...setlists.map((setlist) => createSetlist(id, setlist, close)));
+  const drawSetlists = () =>
+    refs.setlists.replaceChildren(...setlists.map((setlist) => createSetlist(id, setlist, close)));
+  drawSetlists();
+  // Les prénoms arrivent après, la première fois ; ils sont ensuite gardés sur l'appareil.
+  loadNamesOfPseudos(members).then((hasNewNames) => {
+    if (hasNewNames && refs.dialog.isConnected) drawSetlists();
+  });
 }
 
 function createSetlist(concertId, { n: name, ok: isValidated, it: items }, onLeave) {

@@ -107,7 +107,7 @@ export function openCallDialog(band, getTarget, refresh) {
 
   async function inviteOnline({ id: name, uid }) {
     const target = getTarget();
-    const copy = buildConcertCopy(band, target, packSong);
+    const copy = buildConcertCopy(band, target, packSong, listMemberPseudos(band));
     const send = () => invite(band.sh.id, target.event.id, uid, copy);
     if (!(await tryTo(send))) return;
     sendMessageToFriend(uid, writeMessage(true));

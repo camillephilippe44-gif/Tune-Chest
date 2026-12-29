@@ -195,3 +195,20 @@
 .neighbours .tsxl {
   margin-top: 4px;
 }
+
+/* Titre trouvé en ligne, avant de charger sa partition */
+.online-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  text-align: left;
+}
+.online-result-text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.online-result-text .mut {
+  display: block;
+}

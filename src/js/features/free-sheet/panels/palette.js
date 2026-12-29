@@ -1,8 +1,9 @@
 /** Accords à toucher : ceux de la feuille, ceux de la tonalité, ou les notes une par une. */
 import { createRest, listUsualChords } from "../../../bridges/sheet.js";
 import { createChordName } from "../../../bridges/songs.js";
+import { createColorDots } from "../../../shared/chord-colors/chord-colors.js";
 import { stripChordTiming } from "../../../shared/chord-timing.js";
-import { changeChord, eraseSelectedChord, writeChord } from "../bar-actions.js";
+import { changeChord, changeColor, eraseSelectedChord, writeChord } from "../bar-actions.js";
 import { CONTINUES, listParts, SILENCE, toggleBass } from "../../../shared/music/bar-places.js";
 import { createButton } from "../button.js";
 import { listWrittenChords } from "../elements.js";
@@ -14,6 +15,7 @@ const MAX_USED_CHORDS = 12;
 export function createPalette(editor) {
   const { state } = editor;
   if (state.choice === "chord" || state.choice === "bass") return createNotes(editor);
+  if (state.choice === "color") return createColors(editor);
 
   const { content, refs } = render("palette");
   const createChord = (chord) =>
@@ -41,6 +43,14 @@ function listUsedChords(editor) {
 function openChoice(editor, choice) {
   editor.state.choice = choice;
   editor.redraw();
+}
+
+function createColors(editor) {
+  const { content, refs } = render("chord-colors");
+  const { chord } = editor.getChosenChord() || {};
+  refs.back.before(...createColorDots(chord, (change) => changeColor(editor, change)));
+  refs.back.addEventListener("click", () => openChoice(editor, ""));
+  return content;
 }
 
 function createNotes(editor) {

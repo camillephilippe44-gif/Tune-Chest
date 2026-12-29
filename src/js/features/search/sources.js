@@ -126,7 +126,7 @@ function searchBandSets(band, bandIndex, query) {
     .filter((name) => matches(name, query))
     .map((name) => ({
       label: name,
-      detail: `🎤 ${translate("Set")} · ${band.name || ""}`,
+      detail: `🎤 ${translate("Suite")} · ${band.name || ""}`,
       open: () => openBandSets(bandIndex),
     }));
 }

@@ -67,6 +67,9 @@
       >
         ▦
       </button>
+      <button aria-label="Couleur de l’accord" title="Couleur de l’accord" data-ref="color">
+        🎨
+      </button>
       <button data-ref="bass">/ basse</button>
       <span class="free-choices" data-ref="qualities"></span>
     </div>
@@ -90,6 +93,13 @@
 <template id="notes">
   <div class="tool-panel-help mut" data-ref="title"></div>
   <div class="free-palette" data-ref="notes">
+    <button aria-label="Retour" data-ref="back">↩</button>
+  </div>
+</template>
+
+<template id="chord-colors">
+  <div class="tool-panel-help mut">Couleur de l’accord</div>
+  <div class="chord-color-dots" data-ref="dots">
     <button aria-label="Retour" data-ref="back">↩</button>
   </div>
 </template>

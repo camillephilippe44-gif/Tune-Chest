@@ -1,0 +1,24 @@
+<!-- Petit guide d'un groupe qui vient d'être créé. -->
+
+<template id="first-steps">
+  <div class="card band-first-steps">
+    <div class="row band-first-steps-title">
+      <b class="band-grow">🧭 Premiers pas</b>
+      <button class="xb" aria-label="Masquer le guide" title="Masquer le guide" data-ref="hide">
+        ✕
+      </button>
+    </div>
+    <div data-ref="steps"></div>
+  </div>
+</template>
+
+<template id="first-step">
+  <button class="band-first-step" data-ref="step">
+    <span class="band-first-step-mark" data-ref="mark"></span>
+    <span class="band-grow">
+      <b data-ref="title"></b>
+      <span class="mut" data-ref="help"></span>
+    </span>
+    <span aria-hidden="true">›</span>
+  </button>
+</template>

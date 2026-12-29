@@ -1,8 +1,10 @@
-/** Onglet « Couleurs » : accords moins attendus, autre accord, note de basse. */
+/** Onglet « Couleurs » : accord écrit en couleur, accords moins attendus, note de basse. */
+import { createColorDots } from "../../../../shared/chord-colors/chord-colors.js";
 import { stripChordTiming } from "../../../../shared/chord-timing.js";
 import { addOptions } from "../../../../shared/dom.js";
 import { listColorChords, listKeyChords } from "../../../../shared/music/key-chords.js";
 import { changeBass, splitName } from "../../model/chord-name.js";
+import { notify } from "../../../../bridges/common.js";
 import { previewChord } from "../../playback/preview.js";
 import { render } from "../../templates.js";
 import { CHORD_TYPES, NOTES } from "../chord-types.js";
@@ -14,6 +16,11 @@ const choices = { root: "", type: "", bass: "" };
 export function createColorsPanel(editor) {
   const { tune, showChord, hearChord } = editor;
   const { content, refs } = render("colors-panel");
+  refs.dots.append(
+    ...createColorDots(editor.getLastChord(), (change) => {
+      if (!editor.changeLastChord(change)) notify("Touche d’abord un accord dans la mesure.");
+    }),
+  );
   const colors = listColorChords(tune.key);
   refs.colorChords.append(...createChordButtons(colors, editor, { hasTitle: true }));
   refs.types.replaceWith(createTypeButtons(editor));

@@ -2,6 +2,7 @@
 import { addOptions, selectValue } from "../../../shared/dom.js";
 import { describeLongDuration } from "../../../shared/duration/duration.js";
 import { openActionSheet } from "../../../bridges/songs.js";
+import { areUnfolded, foldCard, makeFoldable, setUnfolded } from "../folds/title-folds.js";
 import { updateView, view } from "../store.js";
 import { createMessage, render } from "../templates.js";
 import { CURRENT, EVERYTHING, keepPlace, RESERVE } from "./reserve.js";
@@ -56,6 +57,7 @@ export function createTitleList(band, parts, page) {
   mountPlaces();
   mountOrder();
   mountFilters();
+  mountFolding();
   draw();
   return content;
 
@@ -109,6 +111,19 @@ export function createTitleList(band, parts, page) {
     });
   }
 
+  /** Toutes les cartes d'un coup ; chacune a aussi son « ▾ ». */
+  function mountFolding() {
+    const showLabel = () => {
+      refs.foldAll.textContent = areUnfolded() ? "Tout replier" : "Tout déplier";
+    };
+    refs.foldAll.addEventListener("click", () => {
+      setUnfolded(!areUnfolded());
+      for (const card of cards.values()) foldCard(card, !areUnfolded());
+      showLabel();
+    });
+    showLabel();
+  }
+
   function change(name, value) {
     state.filters[name] = value;
     draw();
@@ -154,6 +169,7 @@ export function createTitleList(band, parts, page) {
   function getCard(title) {
     if (!cards.has(title)) {
       const card = title.createCard();
+      makeFoldable(card);
       card.classList.toggle("is-in-reserve", title.isInReserve);
       cards.set(title, card);
     }

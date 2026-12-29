@@ -7,13 +7,13 @@ import { render } from "./templates.js";
 const FOCUS_DELAY_MS = 30;
 
 /** Rend une promesse : `true` si la personne accepte, sinon `false`. */
-export const askYesNo = (question) => openQuestion(question, null);
+export const askYesNo = (question, labels) => openQuestion(question, null, labels);
 
 /** Rend une promesse : le texte écrit, ou `null` si la personne annule. */
 export const askText = (question, initialText) => openQuestion(question, String(initialText ?? ""));
 
-/** `initialText` : `null` s'il n'y a rien à écrire. */
-function openQuestion(question, initialText) {
+/** `initialText` : `null` s'il n'y a rien à écrire ; `labels` : noms des boutons, s'ils changent. */
+function openQuestion(question, initialText, labels = {}) {
   const { refs } = render("question");
   const { dialog, text, field, cancel, accept } = refs;
   const hasField = initialText !== null;
@@ -24,6 +24,8 @@ function openQuestion(question, initialText) {
   if (hasField) field.value = initialText;
   else field.remove();
   if (isDangerous(message) && !hasField) accept.textContent = "Oui";
+  if (labels.accept) accept.textContent = translate(labels.accept);
+  if (labels.cancel) cancel.textContent = translate(labels.cancel);
 
   return new Promise((resolve) => {
     let answer = hasField ? null : false;

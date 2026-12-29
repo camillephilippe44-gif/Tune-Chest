@@ -122,6 +122,12 @@ function mountChordChanges(editor, refs, target) {
   refs.diagram.addEventListener("click", () =>
     addChordDiagram(editor, editor.showChordIn(target.elementId, stripChordTiming(target.chord))),
   );
+  refs.color.disabled = !target;
+  refs.color.classList.toggle("p", state.choice === "color");
+  refs.color.addEventListener("click", () => {
+    state.choice = state.choice === "color" ? "" : "color";
+    editor.redraw();
+  });
   refs.bass.disabled = !target;
   refs.bass.classList.toggle("p", Boolean(chord?.bass));
   refs.bass.addEventListener("click", () => {

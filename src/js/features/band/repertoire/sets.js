@@ -70,7 +70,7 @@ export const listSetTitles = (band, set) =>
 
 /** Le nom écrit garde ses articles ; il s'affiche et se range sans eux. */
 export const getSetName = (band, set) =>
-  cleanSetName(set.name) || listSetTitles(band, set) || translate("Set sans nom");
+  cleanSetName(set.name) || listSetTitles(band, set) || translate("Suite sans nom");
 
 /** Set de l'un des groupes, prêt à montrer dans une setlist ; `null` s'il n'existe plus. */
 export function findBandSet(bands, id) {

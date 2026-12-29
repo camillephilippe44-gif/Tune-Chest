@@ -31,7 +31,7 @@ export const FULL = "e";
 /** `parse` rend les intervalles de l'accord : `{ intervals: [0, 4, 7] }`. */
 export function simplifyChord(chord, level, parse) {
   if (level === FULL) return chord;
-  const { name, eighths, beats } = readChordTiming(chord);
+  const { name, eighths, beats, color } = readChordTiming(chord);
   if (!name || name === SAME_CHORD || name === SILENCE) return chord;
   const parts = /^([A-G][#b]?)[^/]*(?:\/([A-G][#b]?))?$/.exec(name);
   const parsed = parts && parse(name);
@@ -39,7 +39,7 @@ export function simplifyChord(chord, level, parse) {
   const [, root, bass] = parts;
   const type = getSimpleType(new Set(parsed.intervals), level);
   const shownBass = level === NORMAL ? bass : "";
-  return writeChordTiming(joinName({ root, type, bass: shownBass }), eighths, beats);
+  return writeChordTiming(joinName({ root, type, bass: shownBass }), eighths, beats, color);
 }
 
 function getSimpleType(intervals, level) {
@@ -64,8 +64,8 @@ export function simplifyBar(bar, level, parse) {
   return bar.map((chord) => {
     if (chord === SAME_CHORD) return chord;
     const simple = simplifyChord(chord, level, parse);
-    const { name, eighths, beats } = readChordTiming(simple);
-    if (name === previous && !eighths && !beats) return SAME_CHORD;
+    const { name, eighths, beats, color } = readChordTiming(simple);
+    if (name === previous && !eighths && !beats && !color) return SAME_CHORD;
     previous = name;
     return simple;
   });

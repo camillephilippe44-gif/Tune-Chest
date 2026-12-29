@@ -93,6 +93,7 @@ export const TC_KEYS = {
   tc_tun: "réglages de l’accordeur",
   tc_dcd: "décompte avant un enregistrement",
   tc_dpadv: "réglages avancés du lecteur dépliés",
+  tc_dpfine: "ralenti de meilleure qualité dans le lecteur",
   tc_dgeo: "noter le lieu des enregistrements",
   tc_mg: "volume ajouté au micro de cet appareil, d'après le dernier enregistrement",
   tc_rq: "qualité des enregistrements",

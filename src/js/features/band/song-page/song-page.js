@@ -8,6 +8,8 @@ import { getSongSettings } from "../../../bridges/band.js";
 import { practiseTitles } from "../../../bridges/practice.js";
 import { createSongButtons } from "../../../bridges/setlists.js";
 import { createSongAttachments } from "../../../bridges/songs.js";
+import { formatDuration } from "../../../shared/duration/duration.js";
+import { mountPageParts, summarizeNote } from "../folds/page-parts.js";
 import { canUseCapo } from "../my-instruments.js";
 import { toSongTitle } from "../practice/practice-page.js";
 import { bindReserve } from "../repertoire/reserve.js";
@@ -51,6 +53,11 @@ export function createSongPage(band, song, refresh) {
   mountPersonal();
   settings.fillLinks(refs.links, song);
   refs.attachments.replaceWith(createSongAttachments(song));
+  mountPageParts(content, {
+    d: [song.key, formatDuration(song.du)].filter(Boolean).join(" · "),
+    m: summarizeNote(getMySet(`song/${song.id}`).nt),
+    n: summarizeNote(song.notes),
+  });
   return content;
 
   /** Un champ vide est retiré ; une chanson garde toujours un titre. */

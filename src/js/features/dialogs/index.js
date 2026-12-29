@@ -5,9 +5,12 @@ import { isUndoableDeletion } from "./questions.js";
 import { showUndoBar } from "./undo-bar.js";
 import { mountUndoShortcut, prepareUndo } from "./undo-deletion.js";
 
-/** Rend une promesse. Une suppression qu'on peut annuler est acceptée sans poser la question. */
-async function confirmAction(question) {
-  if (!isUndoableDeletion(String(question ?? ""))) return askYesNo(question);
+/**
+ * Rend une promesse. Une suppression qu'on peut annuler est acceptée sans poser la question.
+ * `labels` : `{ accept, cancel }`, à la place de OK et Annuler.
+ */
+async function confirmAction(question, labels) {
+  if (!isUndoableDeletion(String(question ?? ""))) return askYesNo(question, labels);
   prepareUndo(question);
   return true;
 }

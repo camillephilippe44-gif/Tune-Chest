@@ -33,7 +33,18 @@ export function createBarWriting({ grid, selection }) {
   const isWrittenBefore = () =>
     written?.index === selection.current - 1 && written.text === toText(written.index);
 
-  return { getBarAt, getPlaces, choosePart, chooseSplit, drawBar, write, changeLast, erase, reset };
+  return {
+    getBarAt,
+    getPlaces,
+    choosePart,
+    chooseSplit,
+    drawBar,
+    write,
+    getLastChord,
+    changeLast,
+    erase,
+    reset,
+  };
 
   /** Mesure avec ses places vides. */
   function getBarAt(index) {
@@ -127,11 +138,18 @@ export function createBarWriting({ grid, selection }) {
     return last < 0 ? null : { bar, part: last };
   }
 
+  /** Accord que `changeLast` changerait, ou `null`. */
+  function getLastChord() {
+    const last = findLast();
+    const chord = last && listParts(last.bar)[last.part].chord;
+    return isChord(chord) ? chord : null;
+  }
+
   /** Change le dernier accord, même si l'on est passé à la mesure suivante. Rend l'accord changé. */
   function changeLast(change) {
     const last = findLast();
-    const chord = last && listParts(last.bar)[last.part].chord;
-    if (!isChord(chord)) return null;
+    const chord = getLastChord();
+    if (!chord) return null;
     const changed = change(chord);
     const bar = setChord(last.bar, last.part, changed);
     if (last.isBefore) {

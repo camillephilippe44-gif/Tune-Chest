@@ -1,0 +1,74 @@
+/* Parties repliables des pages de suite et de chanson */
+.band-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  list-style: none;
+  cursor: pointer;
+}
+.band-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.band-fold > summary > b {
+  flex: none;
+}
+.band-fold > summary::after {
+  color: var(--mut);
+  content: "▾";
+}
+.band-fold[open] > summary::after {
+  content: "▴";
+}
+.band-fold-hint {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mut);
+  font-size: var(--fs-m, 13.5px);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-fold[open] .band-fold-hint {
+  visibility: hidden;
+}
+.band-fold > .band-set-details {
+  margin-top: 8px;
+}
+
+/* Cartes du répertoire : le nom d'abord, les boutons sous « ▾ » */
+.title-fold {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--mut);
+  box-shadow: none;
+}
+.foldable-title.is-folded {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.foldable-title.is-folded .row,
+.foldable-title.is-folded.band-set > button:not(.title-fold, .band-listen),
+.foldable-title.is-folded .band-set-text > div {
+  display: none;
+}
+.foldable-title.band-set {
+  flex-wrap: wrap;
+}
+.foldable-title.band-set > button {
+  order: 2;
+  flex: 1 1 0;
+}
+.foldable-title.is-folded.band-set > .band-listen,
+.foldable-title.band-set > .title-fold {
+  order: 1;
+  flex: none;
+}
+.foldable-title:not(.is-folded) > .band-set-text {
+  flex-basis: calc(100% - 60px);
+}

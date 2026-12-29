@@ -1,7 +1,9 @@
 /** Ralenti et transposition en direct (src/js/features/recorder/player/sound/time-stretch.worklet.js). */
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
+const SOUND = new URL("../../src/js/features/recorder/player/sound/", import.meta.url);
 const RATE = 16000;
 const QUANTUM = 128;
 let TimeStretch = null;
@@ -86,4 +88,37 @@ test("boucle : la lecture reste entre A et B ; l'arrêt rend le silence", () => 
   listen(0.1);
   assert.ok(listen(0.1).every((sample) => sample === 0));
   assert.deepEqual(processor.port.sent, []);
+});
+
+test("son fidèle : même hauteur, deux voies gardées, sans claquement au déplacement", async () => {
+  const quick = await readFile(new URL("time-stretch.worklet.js", SOUND), "utf8");
+  const fine = await readFile(new URL("fine-stretch.worklet.js", SOUND), "utf8");
+  // Les deux scripts forment un seul programme, comme dans stretched-source.js.
+  new Function(`${quick}\n${fine}`)();
+  const processor = new TimeStretch();
+  const send = (type, message) => processor.port.onmessage({ data: { type, ...message } });
+  const channels = [createTone(440, 3), createTone(660, 3)];
+  const settings = { run: 1, speed: 0.5, pitch: 1, loop: null };
+  send("load", { channels, length: 3 * RATE, rate: RATE });
+  send("start", { position: 0, ...settings });
+  const listen = (seconds) => {
+    const size = Math.floor((RATE * seconds) / QUANTUM) * QUANTUM;
+    const heard = [new Float32Array(size), new Float32Array(size)];
+    for (let start = 0; start < size; start += QUANTUM) {
+      processor.process([], [heard.map((one) => one.subarray(start, start + QUANTUM))]);
+    }
+    return heard;
+  };
+  listen(0.5);
+  const [left, right] = listen(1);
+  assert.ok(Math.abs(countCycles(left) - 440) < 5);
+  assert.ok(Math.abs(countCycles(right) - 660) < 7);
+  const level = Math.max(...left);
+  assert.ok(level > 0.36 && level < 0.44, `niveau ${level}`);
+  send("start", { position: 2 * RATE, ...settings });
+  const [moved] = listen(1);
+  const jumps = moved.map((one, index) => (index ? Math.abs(one - moved[index - 1]) : 0));
+  assert.ok(Math.max(...jumps) < 0.12);
+  listen(1.4);
+  assert.deepEqual(processor.port.sent, [{ ended: 1 }]);
 });

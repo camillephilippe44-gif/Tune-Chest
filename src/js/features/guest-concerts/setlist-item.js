@@ -1,5 +1,6 @@
 /** Titre d'une setlist reçue : il se déplie pour montrer morceaux, grille, liens et paroles. */
 import { SONG_COLOR } from "../../shared/song-color.js";
+import { writeFirstNames } from "../../bridges/band-names.js";
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { displayTitle, openSong, stopPlayback } from "../../bridges/common.js";
 import { createTuneDiscsButton } from "../../bridges/discography.js";
@@ -28,7 +29,7 @@ export function createItem(concertId, item, { number, onLeave }) {
   refs.number.textContent = `${number}.`;
   refs.title.textContent = item.t;
   setTextOrRemove(refs.details, [item.s, item.r].filter(Boolean).join(" · "));
-  setTextOrRemove(refs.reminder, [item.who, item.txt].filter(Boolean).join(" / "));
+  setTextOrRemove(refs.reminder, [writeFirstNames(item.who), item.txt].filter(Boolean).join(" / "));
   const showMine = (text) => {
     refs.mine.textContent = text && `📝 ${text}`;
   };
@@ -45,7 +46,7 @@ export function createItem(concertId, item, { number, onLeave }) {
 function createHeading({ t: title, who, txt }) {
   const { content, refs } = render("guest-heading");
   refs.title.textContent = title;
-  setTextOrRemove(refs.reminder, [who, txt].filter(Boolean).join(" / "));
+  setTextOrRemove(refs.reminder, [writeFirstNames(who), txt].filter(Boolean).join(" / "));
   return content;
 }
 

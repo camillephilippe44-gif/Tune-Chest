@@ -71,6 +71,16 @@ export function changeAccidental(editor, accidental) {
   replaceChord(editor, target, editor.hearChordIn(elementId, shown));
 }
 
+/** `change` reçoit et rend l'accord écrit, avec ses signes. */
+export function changeColor(editor, change) {
+  const target = editor.getChosenChord();
+  if (!target) return;
+  const bar = editor.findElement(target.elementId).m[target.barIndex];
+  editor.setBarAt(target, setChord(bar, target.part, change(target.chord)));
+  editor.state.choice = "";
+  editor.update();
+}
+
 export function applySplit(editor, beats) {
   const { bar, part, lastPart } = splitBar(editor.getBar(), beats);
   editor.setBar(bar);

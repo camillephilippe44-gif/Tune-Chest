@@ -43,9 +43,9 @@ export function createBarGrid(
     getBar,
     showsRepeats: hasRepeats(grid),
   };
-  for (const { title, part, hasGap, rows } of layOutGrid(grid)) {
+  for (const { title, part, place, hasGap, rows } of layOutGrid(grid)) {
     const lines = rows.map((row) => createRow(row, context));
-    if (part) element.append(createPart(part, hasGap, lines));
+    if (part) element.append(createPart(part, { place, hasGap }, lines));
     else if (title) element.append(createTitle(title), ...lines);
     else element.append(...lines);
   }
@@ -59,12 +59,15 @@ function createTitle(text) {
   return title;
 }
 
-function createPart(name, hasGap, lines) {
-  const { part, label, rows } = render("part").refs;
+function createPart(name, { place, hasGap }, lines) {
+  const { part, label, text, rows } = render("part").refs;
   part.classList.toggle("has-gap", hasGap);
-  label.classList.toggle("is-long", [...name].length > LONGEST_FLAT_LABEL);
+  const { length } = [...name];
+  label.classList.toggle("is-long", length > LONGEST_FLAT_LABEL);
+  label.classList.toggle("is-medium", length === LONGEST_FLAT_LABEL);
   label.title = `Partie ${name}`;
-  label.textContent = name;
+  text.textContent = name;
+  updateCssVariables(label, { "--place": place });
   rows.append(...lines);
   return part;
 }

@@ -1,5 +1,6 @@
 /** Nom d'un accord tel qu'on le lit dans une grille, avec les flèches de ses décalages. */
 import { readChordTiming, SILENCE } from "../../../shared/chord-timing.js";
+import { getColorName } from "../../../shared/chord-colors/chord-colors.js";
 import { formatChord, isBassBelow } from "../../../shared/chord-notation.js";
 import { render } from "../templates.js";
 
@@ -17,13 +18,21 @@ const EIGHTHS = {
 export const createRest = () => render("silence").content.querySelector(".rest");
 
 export function createChordLabel(chord) {
-  const { name, eighths, beats } = readChordTiming(chord);
+  const { name, eighths, beats, color } = readChordTiming(chord);
   if (name === SILENCE) return render("silence").content;
   const label = document.createDocumentFragment();
   label.append(createName(name));
   addArrow(label, eighths, EIGHTHS);
   addArrow(label, beats, BEATS);
-  return label;
+  return color ? createColored(label, getColorName(color)) : label;
+}
+
+function createColored(label, colorName) {
+  const colored = document.createElement("span");
+  colored.className = "chord-in-color";
+  colored.dataset.color = colorName;
+  colored.append(label);
+  return colored;
 }
 
 function createName(name) {

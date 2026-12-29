@@ -2,14 +2,16 @@
  * Copie d'un seul concert, la seule chose qu'un remplaçant reçoit du groupe. Calcul pur, testé.
  *
  * `{ v, band: nom, ev: { id, ty, d, h, ti, lieu, adr, info, opt… }, fol: dossier des enregistrements,
- * sls: [{ id, n: nom, ok, it: titres }], gone }`. Un titre : `{ id, k, t, s, r, who, txt, tu:
- * morceaux, nt: note, g: grille, l: liens, so: chanson }`.
+ * mb: pseudos des membres cités, pour écrire leurs prénoms, sls: [{ id, n: nom, ok, it: titres }],
+ * gone }`. Un titre : `{ id, k, t, s, r, who, txt, tu: morceaux, nt: note, g: grille, l: liens,
+ * so: chanson }`.
  *
  * Elle ne contient ni les comptes, ni les contacts, ni les réponses, ni les propositions. Elle ne
  * dépend que du groupe : tous les titulaires fabriquent exactement la même.
  */
 import { cleanSetName } from "../../../core/tunes/titles.js";
 import { describeWho } from "../../../shared/set-presenter.js";
+import { readSingers } from "../../../shared/singers.js";
 import { copyData } from "../../../shared/lists.js";
 import { listSheets } from "../../../shared/member-sheets.js";
 import { describeSetItems, getSetRhythm, listSetTitles } from "../repertoire/sets.js";
@@ -28,14 +30,16 @@ const isKnown = (value) => Boolean(value) && value !== "?";
 const pick = (source, names) =>
   Object.fromEntries(names.filter((name) => source[name]).map((name) => [name, source[name]]));
 
-/** `packSong(chanson)` : chanson prête à montrer. */
-export function buildConcertCopy(band, { event }, packSong) {
+/** `packSong(chanson)` : chanson prête à montrer ; `pseudos` : ceux des membres du groupe. */
+export function buildConcertCopy(band, { event }, packSong, pseudos = []) {
   const setlists = (band.sls || []).filter(({ ev: eventId }) => eventId === event.id);
+  const named = listNamed(setlists, pseudos);
   return copyData({
     v: FORMAT,
     band: band.name,
     ev: pick(event, EVENT_FIELDS),
     fol: event.fol || undefined,
+    mb: named.length ? named : undefined,
     sls: setlists.map(({ id, name, ok: validation, items = [] }) => ({
       id,
       n: name,
@@ -49,6 +53,12 @@ export function buildConcertCopy(band, { event }, packSong) {
       })),
     })),
   });
+}
+
+/** Seuls ceux dont le nom est écrit dans une setlist ; triés, pour une copie toujours pareille. */
+function listNamed(setlists, pseudos) {
+  const names = setlists.flatMap(({ items = [] }) => items).flatMap(({ who }) => readSingers(who));
+  return pseudos.filter((pseudo) => names.includes(pseudo)).sort();
 }
 
 /** Date supprimée ou pas retenue : le remplaçant doit le savoir. */

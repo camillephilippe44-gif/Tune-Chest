@@ -91,7 +91,7 @@ export function openExpenseEditor(band, expense, { eventId }, refresh) {
 
   function showCost() {
     const { km } = trip.getValues();
-    const cost = km > 0 ? computeTripCost(km, rate.getValue()) : 0;
+    const cost = km > 0 ? computeTripCost(km, rate.getValue() || 0) : 0;
     refs.cost.textContent = formatAmount(cost);
   }
 
@@ -115,6 +115,7 @@ export function openExpenseEditor(band, expense, { eventId }, refresh) {
     const { from, to, isReturn, km } = trip.getValues();
     if (!(km > 0)) return "Écris les kilomètres.";
     const centsPerKm = rate.getValue();
+    if (!centsPerKm) return "Écris le tarif au kilomètre de ton groupe.";
     const cost = computeTripCost(km, centsPerKm);
     return { ...common, fm: from, to, rt: isReturn ? 1 : null, km, r: centsPerKm, c: cost };
   }

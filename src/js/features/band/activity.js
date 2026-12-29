@@ -24,13 +24,13 @@ export const OPTION = "o";
 const SENTENCES = {
   [REMOVED]: {
     c: "a retiré la chanson",
-    s: "a retiré le set",
+    s: "a retiré la suite",
     m: "a retiré le morceau",
     l: "a retiré la setlist",
   },
   [RESTORED]: {
     c: "a restauré la chanson",
-    s: "a restauré le set",
+    s: "a restauré la suite",
     m: "a restauré le morceau",
     l: "a restauré la setlist",
   },

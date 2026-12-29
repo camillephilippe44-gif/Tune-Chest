@@ -2,15 +2,17 @@
 
 <template id="set-page">
   <div class="band-set-bar">
-    <button data-ref="back">‹ Sets</button>
+    <button data-ref="back">‹ Suites</button>
     <span class="band-grow"></span>
     <button data-ref="practise">🔁 Réviser</button>
     <button class="band-listen" data-ref="listen"></button>
-    <button aria-label="Options du set" title="Options du set" data-ref="options">⋯</button>
+    <button aria-label="Options de la suite" title="Options de la suite" data-ref="options">
+      ⋯
+    </button>
   </div>
   <div class="card band-set-main" data-ref="main">
     <label class="band-set-name">
-      <span>Nom du set</span>
+      <span>Nom de la suite</span>
       <input translate="no" data-ref="name" />
     </label>
     <div data-ref="tunes"></div>
@@ -33,44 +35,51 @@
     <button class="sf band-wide" data-ref="choose">🔎 Chercher un morceau</button>
   </div>
 
-  <div class="card band-set-details">
-    <label>
-      <span>Rythme</span>
-      <select data-ref="rhythm">
-        <option value="" data-ref="automatic">Auto</option>
-      </select>
-    </label>
-    <label>
-      <span>Durée</span>
-      <i data-ref="duration"></i>
-    </label>
-    <label>
-      <span>Répertoire</span>
-      <select data-ref="reserve">
-        <option value="">Joué en ce moment</option>
-        <option value="rsv">En réserve</option>
-      </select>
-    </label>
-    <label class="band-instruments" data-ref="freeInstruments">
-      <span>Instruments (vide = à choisir par morceau)</span>
-      <input data-ref="instruments" />
-    </label>
-    <div class="band-instruments" data-ref="playersField">
-      <span>Musiciens, dans l’ordre des pastilles</span>
-      <div class="band-players">
-        <i data-ref="players"></i>
-        <button aria-label="Ajouter un musicien" title="Ajouter un musicien" data-ref="addPlayer">
-          ＋
-        </button>
+  <details class="card band-fold" data-fold="d">
+    <summary>
+      <b>⚙ Réglages de la suite</b>
+      <span class="band-fold-hint"></span>
+    </summary>
+    <div class="band-set-details">
+      <label>
+        <span>Rythme</span>
+        <select data-ref="rhythm">
+          <option value="" data-ref="automatic">Auto</option>
+        </select>
+      </label>
+      <label>
+        <span>Durée</span>
+        <i data-ref="duration"></i>
+      </label>
+      <label>
+        <span>Répertoire</span>
+        <select data-ref="reserve">
+          <option value="">Joué en ce moment</option>
+          <option value="rsv">En réserve</option>
+        </select>
+      </label>
+      <label class="band-instruments" data-ref="freeInstruments">
+        <span>Instruments (vide = à choisir par morceau)</span>
+        <input data-ref="instruments" />
+      </label>
+      <div class="band-instruments" data-ref="playersField">
+        <span>Musiciens, dans l’ordre des pastilles</span>
+        <div class="band-players">
+          <i data-ref="players"></i>
+          <button aria-label="Ajouter un musicien" title="Ajouter un musicien" data-ref="addPlayer">
+            ＋
+          </button>
+        </div>
       </div>
     </div>
-  </div>
+  </details>
 
-  <div class="card">
-    <div class="band-set-bar">
-      <b class="band-grow">🎸 Grille</b>
-      <button data-ref="editSheet">✏️ Modifier</button>
-    </div>
+  <details class="card band-fold" data-fold="g">
+    <summary>
+      <b>🎸 Grille</b>
+      <span class="band-fold-hint"></span>
+    </summary>
+    <button class="band-edit-sheet" data-ref="editSheet">✏️ Modifier</button>
     <i data-ref="sheetChoice"></i>
     <div
       class="band-sheet-preview"
@@ -80,10 +89,13 @@
       data-ref="sheet"
     ></div>
     <button class="p band-wide band-write-sheet" data-ref="writeSheet">＋ Écrire la grille</button>
-  </div>
+  </details>
 
-  <div class="card">
-    <b>🔗 Liens et enregistrements</b>
+  <details class="card band-fold" data-fold="r">
+    <summary>
+      <b>🔗 Liens et enregistrements</b>
+      <span class="band-fold-hint"></span>
+    </summary>
     <div data-ref="recordings"></div>
     <div class="band-recording">
       <input
@@ -106,10 +118,13 @@
     </div>
     <div class="mut band-link-message" role="status" data-ref="linkMessage"></div>
     <i data-ref="attachments"></i>
-  </div>
+  </details>
 
-  <div class="card">
-    <b>🔒 Pour moi seul</b>
+  <details class="card band-fold" data-fold="m">
+    <summary>
+      <b>🔒 Pour moi seul</b>
+      <span class="band-fold-hint"></span>
+    </summary>
     <div class="mut" data-ref="helpWithCapo">
       Les autres membres ne voient ni mes capos ni mes notes.
     </div>
@@ -122,17 +137,20 @@
       aria-label="Mes notes"
       data-ref="ownNotes"
     ></textarea>
-  </div>
+  </details>
 
-  <div class="card">
-    <b>📝 Notes du groupe</b>
+  <details class="card band-fold" data-fold="n">
+    <summary>
+      <b>📝 Notes du groupe</b>
+      <span class="band-fold-hint"></span>
+    </summary>
     <textarea
       class="band-notes"
       rows="4"
       placeholder="Rappels d’arrangement : qui commence, nuances, fin…"
       data-ref="notes"
     ></textarea>
-  </div>
+  </details>
 </template>
 
 <template id="set-tune">
@@ -147,7 +165,9 @@
         ✏️
       </button>
       <button aria-label="Monter" title="Monter" data-ref="up">↑</button>
-      <button aria-label="Retirer du set" title="Retirer du set" data-ref="remove">✕</button>
+      <button aria-label="Retirer de la suite" title="Retirer de la suite" data-ref="remove">
+        ✕
+      </button>
     </div>
     <div class="band-set-tune-details">
       <span class="band-tune-rhythm" data-ref="rhythm"></span>

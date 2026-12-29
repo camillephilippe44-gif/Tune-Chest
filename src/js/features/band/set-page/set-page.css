@@ -237,6 +237,9 @@
 .band-sheet-preview .free-mark.is-braced b {
   font-size: 10.5px;
 }
+.band-edit-sheet {
+  margin-top: 6px;
+}
 .band-write-sheet {
   margin-top: 8px;
 }

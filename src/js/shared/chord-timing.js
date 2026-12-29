@@ -1,19 +1,22 @@
 /**
  * Décalages d'un accord dans sa mesure. Ils s'écrivent après son nom : `<` `>` une croche plus tôt
  * ou plus tard, `^` `_` un temps plus tôt ou plus tard. « G>> » arrive deux croches plus tard.
+ * Un dernier signe le met en couleur (COLOR, et js/shared/chord-colors/).
  *
  * Une mesure est la liste de ses accords ; « % » prolonge l'accord d'avant, « NC » est un silence.
  */
 export const SAME_CHORD = "%";
 export const SILENCE = "NC";
 
-const TIMING = /[<>^_]+$/;
-const ARROWS = { ">": "▶", "<": "◀", _: "→", "^": "←" };
+const TIMING = /[<>^_!=~&]+$/;
+const COLOR = /[!=~&]/;
+const COLOR_DOTS = { "!": "🔴", "=": "🔵", "~": "🟢", "&": "🟣" };
+const ARROWS = { ">": "▶", "<": "◀", _: "→", "^": "←", ...COLOR_DOTS };
 const TYPED_SILENCE = /(^|\s)(?:N\.?C\.?|silence|∅|𝄽)(?=[<>^_▶◀←→]*(\s|$))/gi;
 
 const countSigns = (signs, sign) => signs.split(sign).length - 1;
 
-/** Lit un accord décalé, comme `G>` : `{ name: "G", eighths: 1, beats: 0 }`. */
+/** Lit un accord décalé, comme `G>` : `{ name: "G", eighths: 1, beats: 0, color: "" }`. */
 export function readChordTiming(chord) {
   const text = String(chord);
   const signs = text.match(TIMING)?.[0] || "";
@@ -21,31 +24,39 @@ export function readChordTiming(chord) {
     name: text.slice(0, text.length - signs.length),
     eighths: countSigns(signs, ">") - countSigns(signs, "<"),
     beats: countSigns(signs, "_") - countSigns(signs, "^"),
+    color: signs.match(COLOR)?.[0] || "",
   };
 }
 
-export function writeChordTiming(name, eighths, beats) {
+export function writeChordTiming(name, eighths, beats, color = "") {
   const eighthSigns = (eighths > 0 ? ">" : "<").repeat(Math.abs(eighths || 0));
   const beatSigns = (beats > 0 ? "_" : "^").repeat(Math.abs(beats || 0));
-  return name + eighthSigns + beatSigns;
+  return name + eighthSigns + beatSigns + color;
+}
+
+/** `color` : signe de la couleur, ou rien pour revenir au noir. */
+export function setChordColor(chord, color) {
+  const { name, eighths, beats } = readChordTiming(chord);
+  return writeChordTiming(name, eighths, beats, color);
 }
 
 /** Accord écrit dans une grille, sans ses signes de décalage. */
 export const stripChordTiming = (chord) => readChordTiming(chord).name;
 
-/** Change le nom d'un accord et garde son décalage. */
+/** Change le nom d'un accord et garde son décalage et sa couleur. */
 export function renameChord(chord, rename) {
-  const { name, eighths, beats } = readChordTiming(chord);
-  return writeChordTiming(rename(name), eighths, beats);
+  const { name, eighths, beats, color } = readChordTiming(chord);
+  return writeChordTiming(rename(name), eighths, beats, color);
 }
 
 /** Accord tel qu'on le tape : les décalages deviennent des flèches. */
 export const formatTypedChord = (chord) =>
   String(chord).replace(TIMING, (signs) => [...signs].map((sign) => ARROWS[sign]).join(""));
 
-/** Texte tapé → signes de la grille : flèches et silences reconnus. */
+/** Texte tapé → signes de la grille : flèches, pastilles de couleur et silences reconnus. */
 export const readTypedText = (text) =>
-  String(text)
+  Object.entries(COLOR_DOTS)
+    .reduce((typed, [sign, dot]) => typed.replaceAll(dot, sign), String(text))
     .replace(TYPED_SILENCE, `$1${SILENCE}`)
     .replace(/[▶▸►]/g, ">")
     .replace(/[◀◂◄]/g, "<")

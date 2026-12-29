@@ -26,7 +26,7 @@ export const BLOCK_SPLITS = SPLITS.filter(({ shape }) =>
   ["1", "1/2,1/2", "1/4,1/4,1/4,1/4"].includes(shape),
 );
 const USUAL_BEATS = { 1: [0], 2: [0, 1], 3: [0, "%", 1, 2], 4: [0, 1, 2, 3] };
-const CHORD = /^([A-G][#b]?)([^/<>^_]*)(?:\/([A-G][#b]?))?([<>^_]*)$/;
+const CHORD = /^([A-G][#b]?)([^/<>^_!=~&]*)(?:\/([A-G][#b]?))?([<>^_!=~&]*)$/;
 
 /** Accords d'une mesure et leur durée : `[{ chord, length, index }]`. */
 export function listParts(bar) {

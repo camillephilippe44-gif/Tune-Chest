@@ -154,7 +154,20 @@ test("chaque groupe a ses tarifs, et un trajet noté garde le sien", () => {
     [31.5, 25, 20],
   );
   assert.equal(settings.listRates(createBand({}))[0].r, 20);
-  assert.equal(settings.listRates(createBand({ tar: [] })).length, 2);
+});
+
+test("un nouveau groupe écrit son propre tarif, et il est gardé", () => {
+  const band = createBand({ tar: [{ id: "t1", n: "Tarif du groupe" }] });
+  assert.deepEqual(settings.listRates(band), []);
+  assert.deepEqual(
+    settings.listRates(band, 20).map(({ r }) => r),
+    [20],
+  );
+  settings.saveFirstRate(band, 31.5);
+  assert.deepEqual(
+    settings.listRates(band).map(({ r }) => r),
+    [31.5],
+  );
 });
 
 test("un tarif au kilomètre peut avoir trois décimales", () => {

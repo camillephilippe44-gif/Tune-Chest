@@ -181,7 +181,8 @@
   min-height: 30px;
   padding: 4px 9px;
 }
-.speed-choices button.on {
+.speed-choices button.on,
+.fine-choice.on {
   border-color: var(--ac);
   background: var(--ac);
   color: var(--on);

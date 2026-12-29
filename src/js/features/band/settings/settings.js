@@ -4,7 +4,8 @@
  * `band.tar` : tarifs au kilomètre `{ id, n: nom, r: centimes du kilomètre }` ; `band.tfr` : types
  * de frais `{ id, n }` ; `band.tan` : thèmes des frais annexes `{ id, n }` ;
  * `band.dev` : devise ; `band.inf` : `{ ml, tel, web, adm: facturation }`.
- * Un groupe qui n'a rien réglé garde les valeurs de départ, qui ne sont pas enregistrées.
+ * Un groupe qui n'a rien réglé garde les valeurs de départ, qui ne sont pas enregistrées. Un groupe
+ * créé depuis la 6.40 n'a pas de tarif : il écrit le sien à son premier trajet, ou dans ses réglages.
  */
 export const DEFAULT_CURRENCY = "EUR";
 export const CURRENCIES = ["EUR", "GBP", "CHF", "USD", "CAD", "AUD", "DKK", "NOK", "SEK", "PLN"];
@@ -40,13 +41,19 @@ export function editChoices(band, name) {
 
 /**
  * Tarifs proposés pour un trajet. `usedRate` : celui d'un trajet déjà noté, gardé même s'il a
- * changé depuis dans les réglages.
+ * changé depuis dans les réglages. Vide si le groupe n'a encore fixé aucun tarif.
  */
 export function listRates(band, usedRate) {
-  const complete = listChoices(band, "tar").filter(({ r }) => r > 0);
-  const rates = complete.length ? complete : DEFAULT_RATES;
+  const rates = listChoices(band, "tar").filter(({ r }) => r > 0);
   if (!usedRate || rates.some(({ r }) => r === usedRate)) return rates;
   return [...rates, { id: "old", n: "Tarif de ce trajet", r: usedRate }];
+}
+
+/** Premier tarif du groupe, écrit en notant un trajet. */
+export function saveFirstRate(band, rate) {
+  const rates = editChoices(band, "tar");
+  if (rates.length) rates[0].r = rate;
+  else rates.push({ id: "t1", n: "Tarif du groupe", r: rate });
 }
 
 const listNames = (band, name) =>

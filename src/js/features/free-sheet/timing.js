@@ -9,9 +9,9 @@ const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
 
 /** `change` reçoit et rend le décalage `{ eighths, beats }`. */
 export function moveChord(chord, change) {
-  const { name, ...shift } = readChordTiming(chord);
+  const { name, color, ...shift } = readChordTiming(chord);
   const { eighths, beats } = change(shift);
-  return writeChordTiming(name, clamp(eighths, MAX_EIGHTHS), clamp(beats, MAX_BEATS));
+  return writeChordTiming(name, clamp(eighths, MAX_EIGHTHS), clamp(beats, MAX_BEATS), color);
 }
 
 /** Fait commencer l'accord à la croche `target`. `index` : son temps parmi les `count` de la mesure. */

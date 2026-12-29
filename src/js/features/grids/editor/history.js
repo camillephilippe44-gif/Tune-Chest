@@ -4,7 +4,7 @@ import { copyData, last } from "../../../shared/lists.js";
 const MAX_STATES = 150;
 /** Tapés à la suite, les accords ne font qu'une étape. */
 const TYPING_DELAY = 900;
-const PROPERTIES = ["m", "rep", "k", "pp", "ps", "capo", "src", "asig", "ok", "pn"];
+const PROPERTIES = ["m", "rep", "k", "pp", "ps", "capo", "src", "asig", "ok", "pn", "pl"];
 
 export function createHistory(grid) {
   const read = () => JSON.stringify(PROPERTIES.map((name) => grid[name] ?? null));

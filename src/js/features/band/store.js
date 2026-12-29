@@ -14,6 +14,7 @@ const VIEW_KEY = "tc_bdv";
  * `m` partie des comptes (f frais, v ventes, c compta, r réserves).
  * Frais : eg (regroupement, accounts/expense-groups.js), et (l liste, t tableau), er (lignes du
  * tableau : e dates, m mois).
+ * fo : parties ouvertes des pages de suite et de chanson (folds/) ; rd : cartes du répertoire dépliées.
  * Setlists : l (celle qui est ouverte), lp (la proposition ouverte), pl (les passées montrées),
  * pk (natures montrées dans « Répertoire ») et po (leur tri : n nom, r rythme, t type).
  * Le répertoire garde plusieurs parties dans r (uc : sets et chansons), et son tri dans ro.
@@ -60,7 +61,9 @@ export function normalizeBand(band) {
 
 export function createBand(name) {
   const bands = getBands();
-  bands.push({ band: 1, name, ev: [], todo: [], songs: [], sl: [] });
+  // gd : guide des premiers pas ; tar : un tarif au kilomètre que le groupe fixera lui-même.
+  const tar = [{ id: "t1", n: "Tarif du groupe" }];
+  bands.push({ band: 1, name, ev: [], todo: [], songs: [], sl: [], gd: 1, tar });
   updateView({ c: bands.length - 1 });
   saveData();
 }

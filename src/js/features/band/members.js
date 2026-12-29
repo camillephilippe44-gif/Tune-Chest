@@ -33,11 +33,15 @@ export async function loadMembers(band, onChange = () => {}) {
 export const listHolders = (band) =>
   listPseudos(band).filter((name) => !band.mus?.some(({ id, sub }) => id === name && sub));
 
-/** Pseudos des membres, dont le mien. */
-export function listPseudos(band) {
-  const pseudos = getMembers(band)
+/** Pseudos des membres, tels que le serveur les donne : les mêmes chez tout le monde. */
+export const listMemberPseudos = (band) =>
+  getMembers(band)
     .map(({ pseudo }) => pseudo)
     .filter(Boolean);
+
+/** Pseudos des membres, dont le mien. */
+export function listPseudos(band) {
+  const pseudos = listMemberPseudos(band);
   const mine = getMyPseudo();
   return mine && !pseudos.includes(mine) ? [mine, ...pseudos] : pseudos;
 }

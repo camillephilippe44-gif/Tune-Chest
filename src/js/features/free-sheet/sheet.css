@@ -82,6 +82,26 @@
   border-radius: 8px;
 }
 
+.free-item .free-handle b:has(.part-pill) {
+  max-width: 100%;
+}
+.free-handle b.is-large .part-pill {
+  font-size: 0.78em;
+}
+.free-handle b:not(.is-large, .is-vertical) .part-pill {
+  font-size: 0.72em;
+}
+.free-handle b.is-vertical .part-pill {
+  block-size: auto;
+  padding: 0.6em 0.22em;
+}
+.free-handle b.is-small .part-pill {
+  border-radius: 14px;
+}
+.free-offset .part-pill {
+  padding-inline: 0.45em;
+}
+
 /* Mesures : les classes `.bar-grid`, `.grid-bar`… viennent de js/features/grids/ */
 .free-bars.bar-grid {
   display: grid;

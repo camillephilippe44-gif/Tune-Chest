@@ -61,9 +61,11 @@ export async function removeConcert({ id }) {
 
 // Changements depuis la dernière visite
 const readSeen = () => readSetting(SEEN_KEY, {});
+/** Les pseudos des membres ne servent qu'à écrire les prénoms : ce n'est pas un changement. */
+const withoutMembers = ({ mb, ...data }) => data;
 export const hasChanged = ({ id, data }) => {
   const seen = readSeen()[id];
-  return Boolean(seen) && !isSameData(seen, data);
+  return Boolean(seen) && !isSameData(withoutMembers(seen), withoutMembers(data));
 };
 export function markAsSeen({ id, data }) {
   const known = Object.entries(readSeen()).filter(([knownId]) => findConcert(knownId));

@@ -46,7 +46,7 @@ function createHeldRow(index, editor) {
 
 function createRow(chord, index, editor) {
   const { content, refs } = render("chord-details");
-  const { name, eighths, beats } = readChordTiming(chord);
+  const { name, eighths, beats, color } = readChordTiming(chord);
   refs.number.textContent = `${index + 1}.`;
   refs.name.append(createChordLabel(editor.showChord(chord)));
   refs.remove.addEventListener("click", () => removeChord(editor, index));
@@ -59,6 +59,7 @@ function createRow(chord, index, editor) {
         name,
         clamp(newEighths, MAX_EIGHTHS),
         clamp(newBeats, MAX_BEATS),
+        color,
       );
       replaceChord(editor, index, moved);
     });

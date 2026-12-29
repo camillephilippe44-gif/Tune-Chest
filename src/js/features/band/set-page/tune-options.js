@@ -7,7 +7,7 @@ import { toSetItem } from "../repertoire/sets.js";
 /** `entry` : le morceau, tel que décrit par `describeSetItems`. */
 export function openTuneOptions(page, { item, tune, title }) {
   const actions = [
-    { label: "✏️ Changer son nom", detail: "Seulement dans ce set", action: rename },
+    { label: "✏️ Changer son nom", detail: "Seulement dans cette suite", action: rename },
     { label: "🔁 Mettre un autre morceau à la place", action: () => replaceTune(page, { item }) },
   ];
   if (tune && item.nm) {
@@ -19,7 +19,7 @@ export function openTuneOptions(page, { item, tune, title }) {
   const findCurrent = () => page.getSet()?.it.find(({ id }) => id === item.id);
 
   async function rename() {
-    const answer = await askText("Nom du morceau dans ce set :", title);
+    const answer = await askText("Nom du morceau dans cette suite :", title);
     const current = findCurrent();
     if (answer === null || answer === undefined || !current) return;
     renameSetItem(current, tune, answer.trim());

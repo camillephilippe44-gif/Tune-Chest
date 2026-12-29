@@ -100,6 +100,10 @@
 
 <!-- Couleurs -->
 <template id="colors-panel">
+  <div class="panel-row">
+    <span class="mut">Écrire l’accord en</span>
+    <div class="chord-color-dots" data-ref="dots"></div>
+  </div>
   <div data-ref="colors">
     <div class="mut palette-title">
       Accords de couleur&#32;
@@ -198,15 +202,21 @@
 <template id="part-names">
   <div class="panel-form">
     <div data-ref="rows"></div>
-    <div class="mut panel-help">Laisse vide pour garder la lettre automatique.</div>
+    <div class="mut panel-help">
+      Laisse vide pour garder la lettre automatique. ▲ ▼ : placer la lettre devant ses lignes.
+    </div>
   </div>
 </template>
 
 <template id="part-name">
-  <label class="panel-row">
-    <span class="mut part-name-label" data-ref="label"></span>
-    <input maxlength="24" data-ref="input" />
-  </label>
+  <div class="panel-row part-name-row">
+    <label>
+      <span class="mut part-name-label" data-ref="label"></span>
+      <input maxlength="24" data-ref="input" />
+    </label>
+    <button aria-label="Monter la lettre" title="Monter la lettre" data-ref="up">▲</button>
+    <button aria-label="Descendre la lettre" title="Descendre la lettre" data-ref="down">▼</button>
+  </div>
 </template>
 
 <template id="no-part">

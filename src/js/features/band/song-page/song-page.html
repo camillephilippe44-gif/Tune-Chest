@@ -18,55 +18,64 @@
     <div class="band-tune-players band-song-players" data-ref="instruments"></div>
   </div>
 
-  <div class="card band-set-details">
-    <label>
-      <span>Tonalité (ex. Am, D)</span>
-      <input autocomplete="off" translate="no" data-field="key" data-ref="key" />
-    </label>
-    <label>
-      <span>Durée</span>
-      <i data-ref="duration"></i>
-    </label>
-    <label>
-      <span>Répertoire</span>
-      <select data-ref="reserve">
-        <option value="">Joué en ce moment</option>
-        <option value="rsv">En réserve</option>
-      </select>
-    </label>
-    <div class="band-instruments">
-      <span>Chant principal</span>
-      <div class="band-singers" data-ref="lead"></div>
-    </div>
-    <div class="band-instruments">
-      <span>Chœurs</span>
-      <div class="band-singers" data-ref="backing"></div>
-    </div>
-    <label>
-      <span>Tempo (♩ par minute)</span>
-      <input type="number" inputmode="numeric" min="0" data-field="bpm" />
-    </label>
-    <label>
-      <span>Artiste / groupe</span>
-      <input autocomplete="off" translate="no" data-field="sub" />
-    </label>
-    <label>
-      <span>Auteur, compositeur</span>
-      <input autocomplete="off" translate="no" data-field="auth" />
-    </label>
-    <div class="band-instruments">
-      <span>Musiciens, dans l’ordre des pastilles</span>
-      <div class="band-players">
-        <i data-ref="players"></i>
-        <button aria-label="Ajouter un musicien" title="Ajouter un musicien" data-ref="addPlayer">
-          ＋
-        </button>
+  <details class="card band-fold" data-fold="d">
+    <summary>
+      <b>⚙ Réglages de la chanson</b>
+      <span class="band-fold-hint"></span>
+    </summary>
+    <div class="band-set-details">
+      <label>
+        <span>Tonalité (ex. Am, D)</span>
+        <input autocomplete="off" translate="no" data-field="key" data-ref="key" />
+      </label>
+      <label>
+        <span>Durée</span>
+        <i data-ref="duration"></i>
+      </label>
+      <label>
+        <span>Répertoire</span>
+        <select data-ref="reserve">
+          <option value="">Joué en ce moment</option>
+          <option value="rsv">En réserve</option>
+        </select>
+      </label>
+      <div class="band-instruments">
+        <span>Chant principal</span>
+        <div class="band-singers" data-ref="lead"></div>
+      </div>
+      <div class="band-instruments">
+        <span>Chœurs</span>
+        <div class="band-singers" data-ref="backing"></div>
+      </div>
+      <label>
+        <span>Tempo (♩ par minute)</span>
+        <input type="number" inputmode="numeric" min="0" data-field="bpm" />
+      </label>
+      <label>
+        <span>Artiste / groupe</span>
+        <input autocomplete="off" translate="no" data-field="sub" />
+      </label>
+      <label>
+        <span>Auteur, compositeur</span>
+        <input autocomplete="off" translate="no" data-field="auth" />
+      </label>
+      <div class="band-instruments">
+        <span>Musiciens, dans l’ordre des pastilles</span>
+        <div class="band-players">
+          <i data-ref="players"></i>
+          <button aria-label="Ajouter un musicien" title="Ajouter un musicien" data-ref="addPlayer">
+            ＋
+          </button>
+        </div>
       </div>
     </div>
-  </div>
+  </details>
 
-  <div class="card">
-    <b>🔒 Pour moi seul</b>
+  <details class="card band-fold" data-fold="m">
+    <summary>
+      <b>🔒 Pour moi seul</b>
+      <span class="band-fold-hint"></span>
+    </summary>
     <div class="mut" data-ref="helpWithCapo">
       Les autres membres ne voient ni mon capo ni mes notes.
     </div>
@@ -79,23 +88,29 @@
       aria-label="Mes notes"
       data-ref="ownNotes"
     ></textarea>
-  </div>
+  </details>
 
-  <div class="card">
-    <b>🔗 Liens et enregistrements</b>
+  <details class="card band-fold" data-fold="r">
+    <summary>
+      <b>🔗 Liens et enregistrements</b>
+      <span class="band-fold-hint"></span>
+    </summary>
     <div data-ref="links"></div>
     <i data-ref="attachments"></i>
-  </div>
+  </details>
 
-  <div class="card">
-    <b>📝 Notes du groupe</b>
+  <details class="card band-fold" data-fold="n">
+    <summary>
+      <b>📝 Notes du groupe</b>
+      <span class="band-fold-hint"></span>
+    </summary>
     <textarea
       class="band-notes"
       rows="4"
       placeholder="Rappels d’arrangement : qui commence, nuances, fin…"
       data-field="notes"
     ></textarea>
-  </div>
+  </details>
 </template>
 
 <!-- Un prénom à toucher : il chante, ou non -->

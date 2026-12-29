@@ -15,7 +15,8 @@ const OUTLINE_COMPARE_STEP = 2;
 class TimeStretch extends AudioWorkletProcessor {
   constructor() {
     super();
-    this.memory = new Float32Array(MEMORY_SIZE);
+    /** Une mémoire par voie ; ce ralenti n'en a qu'une. */
+    this.memories = [new Float32Array(MEMORY_SIZE)];
     /** Échantillons écrits et lus dans la mémoire, depuis le début. */
     this.written = 0;
     this.read = 0;
@@ -38,7 +39,7 @@ class TimeStretch extends AudioWorkletProcessor {
       (_, index) => 0.5 - 0.5 * Math.cos((Math.PI * index) / this.hop),
     );
     /** Fin de la dernière fenêtre, à mélanger au début de la suivante. */
-    this.tail = new Float32Array(this.hop);
+    this.tails = [new Float32Array(this.hop)];
   }
   start({ position, run, speed, pitch, loop }) {
     Object.assign(this, { nominal: position, run, speed, pitch, loop });
@@ -47,7 +48,7 @@ class TimeStretch extends AudioWorkletProcessor {
     this.isEnding = false;
     if (this.isPlaying) return;
     this.isPlaying = true;
-    this.tail.fill(0);
+    for (const tail of this.tails) tail.fill(0);
     this.read = this.written;
   }
   change({ speed, pitch }) {
@@ -63,25 +64,27 @@ class TimeStretch extends AudioWorkletProcessor {
     this.isReleased = true;
     this.samples = null;
     this.outline = null;
+    this.channels = null;
   }
 
   process(_, [output]) {
     if (this.isReleased) return false;
-    const [channel] = output;
     const step = this.isPlaying ? (this.pitch * this.rate) / sampleRate : 0;
-    for (let index = 0; index < channel.length; index++) {
+    for (let index = 0; index < output[0].length; index++) {
       if (this.isPlaying && this.read + 3 > this.written) this.writeWindow();
-      channel[index] = this.isPlaying ? this.readSample() : 0;
+      output.forEach((channel, number) => {
+        channel[index] = this.isPlaying ? this.readSample(this.memories[number]) : 0;
+      });
       this.read += step;
     }
     return true;
   }
 
   /** Courbe douce entre quatre échantillons : pas de grésillement quand le débit change. */
-  readSample() {
+  readSample(memory) {
     const index = Math.floor(this.read);
     const part = this.read - index;
-    const at = (shift) => this.memory[(index + shift + MEMORY_SIZE) % MEMORY_SIZE];
+    const at = (shift) => memory[(index + shift + MEMORY_SIZE) % MEMORY_SIZE];
     const [before, from, to, after] = [at(-1), at(0), at(1), at(2)];
     const slope = (to - before) / 2;
     const curve = before - 2.5 * from + 2 * to - after / 2;
@@ -96,7 +99,9 @@ class TimeStretch extends AudioWorkletProcessor {
     }
     const nominal = Math.round(this.nominal);
     const start = this.previous === null ? nominal : this.findBestStart(nominal);
-    const { samples, fade, tail, hop, memory } = this;
+    const { samples, fade, hop } = this;
+    const [memory] = this.memories;
+    const [tail] = this.tails;
     for (let index = 0; index < hop; index++) {
       const place = (this.written + index) % MEMORY_SIZE;
       memory[place] = tail[index] + samples[start + index] * fade[index];
@@ -117,10 +122,12 @@ class TimeStretch extends AudioWorkletProcessor {
   finish() {
     if (!this.isEnding) {
       this.isEnding = true;
-      for (let index = 0; index < this.hop; index++) {
-        this.memory[(this.written + index) % MEMORY_SIZE] = this.tail[index];
-      }
-      this.tail.fill(0);
+      this.tails.forEach((tail, number) => {
+        for (let index = 0; index < this.hop; index++) {
+          this.memories[number][(this.written + index) % MEMORY_SIZE] = tail[index];
+        }
+        tail.fill(0);
+      });
       this.written += this.hop;
       return;
     }

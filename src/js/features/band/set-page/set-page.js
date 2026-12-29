@@ -7,6 +7,10 @@ import { practiseTitles } from "../../../bridges/practice.js";
 import { categoryLabel, rhythmColor } from "../../../bridges/setlists.js";
 import { openActionSheet } from "../../../bridges/songs.js";
 import { copyData } from "../../../shared/lists.js";
+import { formatDuration } from "../../../shared/duration/duration.js";
+import { findShownSheet } from "../../../bridges/band.js";
+import { getMySet } from "../../../services/my-sets.js";
+import { countLinks, mountPageParts, summarizeNote } from "../folds/page-parts.js";
 import { moveToBin, SET } from "../bin.js";
 import { toSetTitle } from "../practice/practice-page.js";
 import { openPicker } from "../repertoire/picker.js";
@@ -48,7 +52,7 @@ export function createSetPage(band, set, refresh) {
   refs.options.addEventListener("click", () => openOptions());
   refs.practise.addEventListener("click", practise);
   refs.name.value = set.name || "";
-  refs.name.placeholder = listSetTitles(band, set) || translate("Nom du set");
+  refs.name.placeholder = listSetTitles(band, set) || translate("Nom de la suite");
   saveOnInput(refs.name, "name", (text) => text.trim());
   refs.tunes.append(...createSetTunes(page));
   mountTuneAdding();
@@ -58,6 +62,13 @@ export function createSetPage(band, set, refresh) {
   mountPersonal(refs, page);
   refs.notes.value = set.nt || "";
   saveOnInput(refs.notes, "nt", (text) => (text.trim() ? text : ""));
+  mountPageParts(content, {
+    d: [set.rh && categoryLabel(set.rh), formatDuration(set.du)].filter(Boolean).join(" · "),
+    g: findShownSheet(set.id) ? "" : translate("à écrire"),
+    r: countLinks(set.au),
+    m: summarizeNote(getMySet(set.id).nt),
+    n: summarizeNote(set.nt),
+  });
   return content;
 
   /** Change un champ du set ; un champ vide est retiré. */
@@ -103,9 +114,9 @@ export function createSetPage(band, set, refresh) {
 
   function openOptions() {
     openActionSheet(getSetName(band, set), [
-      { label: "⧉ Dupliquer le set", action: duplicate },
+      { label: "⧉ Dupliquer la suite", action: duplicate },
       {
-        label: "🗑 Supprimer le set",
+        label: "🗑 Supprimer la suite",
         action: () => {
           updateView({ s: NO_SET });
           const current = page.getSet();

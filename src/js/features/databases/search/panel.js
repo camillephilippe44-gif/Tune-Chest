@@ -4,11 +4,12 @@ import { listProfileTunes, listSharedTunes } from "../other-musicians.js";
 import { createTuneList } from "../results/list.js";
 import { render } from "../templates.js";
 import { isOldFormat } from "../the-session/update.js";
-import { loadTunes } from "../tunes.js";
+import { loadTunes, THE_SESSION } from "../tunes.js";
 import { showDiscResults } from "./disc-results.js";
 import { createDownload } from "./download.js";
 import { searchRecords } from "./engine.js";
 import { showFilterBar } from "./filter-bar.js";
+import { showOnlineResults, stopOnlineSearch } from "./online-results.js";
 import { acceptsRecord, hasFilters, keepOwned } from "./filters.js";
 
 const TUNES_ONLY = "t";
@@ -39,8 +40,8 @@ export function refreshSearch() {
  * cherche : tout, « t » morceaux, « a » artistes ou « d » disques. Rend `{ run, closeScore }`.
  */
 export function mountSearch(refs, getKind) {
-  const { heading, list: listElement } = render("results").refs;
-  refs.results.replaceChildren(heading, listElement);
+  const { heading, list: listElement, online } = render("results").refs;
+  refs.results.replaceChildren(online, heading, listElement);
   let records = [];
   const list = createTuneList(listElement, () => records);
   const panel = { run, closeScore: list.closeScore, isShown: () => refs.search.isConnected };
@@ -53,6 +54,10 @@ export function mountSearch(refs, getKind) {
     const query = searchText.trim();
     const tunes = await loadAllTunes();
     if (refs.search.value.trim() !== query) return;
+    stopOnlineSearch(online);
+    const isDownloaded = tunes.some(({ src }) => src === THE_SESSION);
+    const isForTunes = ![ARTISTS_ONLY, DISCS_ONLY].includes(getKind());
+    if (!isDownloaded && isForTunes) showOnlineResults(online, query);
     if (!tunes.length) {
       show([], createDownload("no-database", refreshSearch));
       return;
@@ -67,7 +72,8 @@ export function mountSearch(refs, getKind) {
     }
     const options = { source: getSource(refs.sources), accepts: hasFilters() && acceptsRecord };
     const found = keepOwned(searchRecords(tunes, query, options));
-    show(found, createHeading(found.length));
+    if (isDownloaded || found.length) show(found, createHeading(found.length));
+    else show([], createDownload("no-database", refreshSearch));
   }
 
   function show(newRecords, headingContent = "") {

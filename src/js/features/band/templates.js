@@ -12,6 +12,7 @@ import optionDialogs from "./agenda/option-dialogs.html";
 import screens from "./band.html";
 import checklists from "./checklists/checklists.html";
 import contacts from "./contacts/contacts.html";
+import firstSteps from "./first-steps/first-steps.html";
 import repertoire from "./repertoire/repertoire.html";
 import setPage from "./set-page/set-page.html";
 import songPage from "./song-page/song-page.html";
@@ -38,6 +39,7 @@ export const render = loadTemplates(
       settings,
       substitutes,
       copyHome,
+      firstSteps,
     )
     .join(""),
 );

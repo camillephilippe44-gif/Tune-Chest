@@ -2,7 +2,8 @@
  * Parties d'une grille (A, A′, B…), pour les écrire devant les lignes.
  *
  * Réglages de la grille : `pp` = longueur d'une partie (`off` : ne pas les montrer) ; `ps` = `split`
- * (toujours A puis A′) ou `span` (un seul A) ; `pn` = noms choisis, `{ groupe: nom }`.
+ * (toujours A puis A′) ou `span` (un seul A) ; `pn` = noms choisis, `{ groupe: nom }` ;
+ * `pl` = hauteur des lettres (part-labels.js).
  */
 import { readChordTiming, SAME_CHORD } from "../../../shared/chord-timing.js";
 import { last } from "../../../shared/lists.js";

@@ -5,6 +5,8 @@
 @import "./components.css";
 @import "./sections.css";
 @import "./tune-list.css";
+@import "../js/shared/chord-colors/chord-colors.css";
+@import "../js/shared/part-pill.css";
 @import "../js/shared/full-viewer.css";
 @import "../js/shared/toast/toast.css";
 @import "../js/shared/instruments/instruments.css";
@@ -41,6 +43,8 @@
 @import "../js/features/band/repertoire/repertoire.css";
 @import "../js/features/band/set-page/set-page.css";
 @import "../js/features/band/set-page/tune-opening.css";
+@import "../js/features/band/folds/folds.css";
+@import "../js/features/band/first-steps/first-steps.css";
 @import "../js/features/band/song-page/song-page.css";
 @import "../js/features/band/copy-home/copy-home.css";
 @import "../js/features/band/notepad/notepad.css";
@@ -124,6 +128,7 @@
 @import "../js/features/sessions/common/common.css";
 @import "../js/features/sessions/repertoire/repertoire.css";
 @import "../js/features/grids/drawing/drawing.css";
+@import "../js/features/grids/drawing/part-labels.css";
 @import "../js/features/grids/drawing/chosen-place.css";
 @import "../js/features/grids/screen/screen.css";
 @import "../js/features/grids/full-screen/viewer.css";
@@ -133,6 +138,7 @@
 @import "../js/features/grids/editor/status.css";
 @import "../js/features/grids/editor/handwriting.css";
 @import "../js/features/grids/editor/panels/panels.css";
+@import "../js/features/grids/editor/panels/part-names.css";
 @import "../js/features/help/help.css";
 @import "../js/features/import/import.css";
 @import "../js/features/install/install.css";

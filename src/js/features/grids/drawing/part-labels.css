@@ -1,0 +1,56 @@
+/* Noms des parties, devant leurs lignes : une pastille, sur un trait aussi haut que la partie. */
+.part-label {
+  position: relative;
+  display: flex;
+  flex: 0 0 1.55em;
+  align-items: center;
+  margin-right: 5px;
+  font-size: 1em;
+}
+.part-label::before {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: calc(50% - 1px);
+  width: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--space, #b94f0b) 45%, transparent);
+  content: "";
+}
+
+/* La pastille est à `--place` de la hauteur, de 0 à 1. */
+.part-label:not(.is-long) > .part-pill {
+  position: absolute;
+  top: calc(var(--place) * 100%);
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.part-label.is-medium > .part-pill {
+  font-size: 0.72em;
+}
+
+/* Un nom long s'écrit de bas en haut et ne dépasse jamais. */
+.part-label.is-long {
+  font-size: 0.8em;
+  flex-basis: 1.9em;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.part-label.is-long > .part-pill {
+  position: relative;
+  display: block;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  padding: 0.45em 0.6em;
+  padding-block: 0.22em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.part-label.is-long::after {
+  flex: var(--place) 1 0;
+  content: "";
+}
+.part-label.is-long > .part-spacer {
+  flex: calc(1 - var(--place)) 1 0;
+}

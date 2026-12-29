@@ -194,6 +194,17 @@
   <button class="account-place" translate="no" data-ref="choose"></button>
 </template>
 
+<!-- Premier trajet d'un groupe qui n'a pas encore de tarif -->
+<template id="first-rate">
+  <label class="mut">
+    Tarif au kilomètre du groupe
+    <span class="row account-first-rate">
+      <input class="agenda-field" inputmode="decimal" placeholder="ex. 0,25" data-ref="rate" />
+      <span class="band-fixed" data-ref="unit"></span>
+    </span>
+  </label>
+</template>
+
 <template id="rate-choice">
   <button data-ref="choose">
     <span data-ref="name"></span>

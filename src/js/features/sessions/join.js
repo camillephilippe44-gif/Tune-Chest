@@ -7,6 +7,7 @@ const PUBLISH_QUESTION =
   "Pour rejoindre une session, ton catalogue doit être visible par les autres musiciens " +
   "(morceaux, partitions, grilles, suites et niveaux ; tes commentaires, étoiles et ta liste " +
   "« à apprendre » restent privés).\n\nRendre ton catalogue visible et rejoindre ?";
+const PUBLISH_LABELS = { accept: "🌍 Rendre visible et rejoindre", cancel: "Pas maintenant" };
 
 /** Rend `false`, et le dit, si la personne n'a pas encore de pseudo. */
 export async function hasPseudo() {
@@ -21,7 +22,7 @@ export async function joinSession(sessionId) {
     openAccount();
     return false;
   }
-  if (!getAccount().pub && !(await confirmAction(PUBLISH_QUESTION))) return false;
+  if (!getAccount().pub && !(await confirmAction(PUBLISH_QUESTION, PUBLISH_LABELS))) return false;
   try {
     if (!getAccount().pub) await publishCatalogue();
     await addMe(sessionId);

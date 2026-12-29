@@ -12,7 +12,7 @@ const OPENS_IN_BROWSER =
   "Ce lien s’ouvrira dans le navigateur. Pour écouter dans l’appli, mets le lien du fichier " +
   "lui-même, pas celui d’un dossier.";
 const REMOVE_QUESTION =
-  "Retirer cet enregistrement du set ? Le fichier d’origine n’est pas supprimé.";
+  "Retirer cet enregistrement de la suite ? Le fichier d’origine n’est pas supprimé.";
 
 export function mountRecordings(refs, page) {
   mountListenButton(refs.listen, page);

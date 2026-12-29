@@ -29,15 +29,15 @@ import {
 } from "./sets.js";
 
 const NO_SET =
-  "Aucun set pour l’instant. Un set, ce sont des morceaux joués à la file : crée le premier " +
-  "avec ＋ Ajouter…, ou prends-le dans tes suites.";
+  "Aucune suite pour l’instant. Une suite, ce sont des morceaux joués à la file : crée la première " +
+  "avec ＋ Ajouter…, ou prends-la dans tes suites.";
 
 export const SET_PART = {
   emptyMessage: NO_SET,
   listActions: (band, page) => [
-    { label: "＋ Nouveau set", action: () => createSet(band, page) },
+    { label: "＋ Nouvelle suite", action: () => createSet(band, page) },
     {
-      label: "＋ Depuis une suite",
+      label: "＋ Depuis mes suites",
       action: () => openPicker(band, { kind: SETS, onClose: page.refresh }),
     },
   ],

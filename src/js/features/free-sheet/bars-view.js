@@ -65,7 +65,16 @@ function createBlockLabel(element) {
   return label;
 }
 
-const createLabel = (element, row) => createSideText(getLabel(element, row));
+/** Le nom est dans une pastille (js/shared/part-pill.css). */
+function createLabel(element, row) {
+  const label = createSideText(getLabel(element, row));
+  if (!label.textContent) return label;
+  const pill = document.createElement("span");
+  pill.className = "part-pill";
+  pill.append(...label.childNodes);
+  label.append(pill);
+  return label;
+}
 
 /** Texte dans la marge : grand s'il est court, à la verticale s'il est long. */
 function createSideText(text) {

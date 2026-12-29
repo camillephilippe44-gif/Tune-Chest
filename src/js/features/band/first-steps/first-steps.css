@@ -1,0 +1,39 @@
+/* Petit guide d'un groupe qui vient d'être créé */
+.band-first-steps {
+  border-color: var(--ac);
+}
+.row.band-first-steps-title {
+  align-items: center;
+  margin: 0;
+}
+.band-first-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 2px;
+  border: 0;
+  border-top: 1px solid var(--bd);
+  border-radius: 0;
+  background: none;
+  color: var(--fg);
+  text-align: left;
+  box-shadow: none;
+}
+.band-first-step .mut {
+  display: block;
+  font-size: var(--fs-s, 12.5px);
+  font-weight: 400;
+}
+.band-first-step-mark {
+  flex: none;
+  width: 24px;
+  color: var(--ac);
+  font-weight: 700;
+  text-align: center;
+}
+.band-first-step.is-done b {
+  color: var(--mut);
+  font-weight: 400;
+}

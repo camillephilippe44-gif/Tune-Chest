@@ -16,6 +16,7 @@ const QUESTION =
   "🌍 Nouveau : partage ton catalogue avec les autres musiciens (onglet Musiciens, " +
   "répertoires de session).\n\nTes commentaires, étoiles et ta liste « à apprendre » restent " +
   "privés. Tu peux le masquer à tout moment dans ⚙ → 👤 Compte.\n\nRendre ton catalogue visible ?";
+const LABELS = { accept: "🌍 Rendre visible", cancel: "🔒 Garder privé" };
 
 export function startPublication() {
   setTimeout(checkAtStart, START_DELAY_MS);
@@ -43,6 +44,6 @@ async function offerPublication() {
   if (!account || account.dead || account.pubOptOut || account.pubAsked) return;
   if (!getTunes().length || !(await loadPseudo())) return;
   updateAccount({ pubAsked: true });
-  if (await confirmAction(QUESTION)) publishAutomatically();
+  if (await confirmAction(QUESTION, LABELS)) publishAutomatically();
   else updateAccount({ pubOptOut: true });
 }

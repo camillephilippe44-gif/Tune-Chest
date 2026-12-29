@@ -12,7 +12,8 @@ import { loadFirstNames } from "./first-names.js";
 import { loadMembers } from "./members.js";
 import { openChecklists } from "./checklists/checklists-window.js";
 import { openNotepad } from "./notepad/notepad.js";
-import { openBandOptions } from "./options-dialog.js";
+import { createFirstSteps } from "./first-steps/first-steps.js";
+import { manageMembers, openBandOptions } from "./options-dialog.js";
 import { createBandPhoto } from "./photo.js";
 import { createPracticePage } from "./practice/practice-page.js";
 import { convertArrangements } from "./repertoire/arrangements.js";
@@ -88,6 +89,8 @@ export function showBand() {
     }
   }
   const screen = createHeader(band, bands);
+  const invite = () => manageMembers(band, showBand);
+  screen.append(createFirstSteps(band, { invite, refresh: showBand }) || "");
   screen.append((PARTS[view.v] || createSetlists)(band, showBand));
   showScreen(screen);
   refreshFromServer(band);

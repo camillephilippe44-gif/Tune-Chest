@@ -1,0 +1,21 @@
+/*
+ * Noms des parties, à gauche des deux sortes de grille : une pastille à la couleur de l'appli
+ * (js/features/navigation/spaces.css), pour ne pas les confondre avec les accords.
+ */
+.part-pill {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.45em;
+  max-inline-size: 100%;
+  block-size: 1.45em;
+  padding-inline: 0.22em;
+  border-radius: 999px;
+  background: var(--space, #b94f0b);
+  color: #fff;
+  font-weight: 800;
+  line-height: 1;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
