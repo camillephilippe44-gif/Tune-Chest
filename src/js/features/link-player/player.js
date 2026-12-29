@@ -136,6 +136,7 @@ function openPlayer(url, name, link) {
 
 /** Le fichier lui-même, sans deuxième toucher ; sinon (vidéo, clé refusée) le lecteur du site. */
 function mountDirectAudio(refs, link) {
+  let audio = null;
   const showDrivePlayer = () => {
     if (!audio.isConnected) return;
     audio.pause();
@@ -145,8 +146,12 @@ function mountDirectAudio(refs, link) {
     refs.importing.hidden = false;
     fitDriveFrame(refs.panel);
   };
-  const audio = createAudio(link.direct, showDrivePlayer, { isShared: true });
-  showAudio(refs, audio);
+  const start = (onError, options) => {
+    audio = createAudio(link.direct, onError, options);
+    showAudio(refs, audio);
+  };
+  // Si Google ne permet pas de traiter le son, on le lit tel quel, comme n'importe quel lien.
+  start(() => start(showDrivePlayer), { isShared: true });
   isDriveVideo(link.direct).then((isVideo) => isVideo && showDrivePlayer());
 }
 
