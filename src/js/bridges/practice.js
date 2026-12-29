@@ -28,5 +28,7 @@ export { openTraining, renderPlayableScore, togglePlayback } from "./tune.js";
 export { play } from "../shared/playback/player.js";
 /** Paroles, grille et boutons d'une chanson, chacun à part (js/features/songs/song-parts.js). */
 export const getSongParts = () => app.songParts;
+/** Accordeur dans une petite fenêtre, sans quitter le titre. */
+export const openTuner = () => app.openTunerWindow();
 /** Met en pause l'enregistrement du lecteur du bas, sans le fermer. */
 export const pauseRecordings = () => app.pauseLinkPlayer();

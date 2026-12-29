@@ -1,4 +1,4 @@
-/** Écran de l'accordeur : aiguille, note, cordes de l'instrument, réglages. */
+/** L'accordeur, sur son écran ou dans sa petite fenêtre : aiguille, note, cordes, réglages. */
 import { showScreen } from "../../bridges/common.js";
 import { addOptions, setCssVariables } from "../../shared/dom.js";
 import { readSetting, writeSetting } from "../../shared/storage.js";
@@ -18,11 +18,19 @@ const saveSettings = () =>
 const getTuning = () => TUNINGS[settings.tuning] || TUNINGS[CHROMATIC];
 
 export function showTunerScreen() {
+  const { content, refs } = createTuner(showTunerScreen);
+  refs.explanation.append(render(getTuning().explanation || "explain-default").content);
+  showScreen(content);
+  startTuner();
+}
+
+/** `redraw` : appelée quand on choisit un autre accordage. Rend `{ content, refs }`. */
+export function createTuner(redraw) {
   const { content, refs } = render("tuner");
   const stringElements = getTuning().strings.map(createString);
   if (stringElements.length) refs.strings.append(...stringElements);
   else refs.strings.remove();
-  mountSettings(refs);
+  mountSettings(refs, redraw);
   refs.toggle.addEventListener("click", () => {
     if (isTunerRunning()) stopTuner();
     else startTuner();
@@ -36,8 +44,7 @@ export function showTunerScreen() {
     },
     onStateChange: () => drawToggle(refs.toggle),
   });
-  showScreen(content);
-  startTuner();
+  return { content, refs };
 }
 
 function drawToggle(button) {
@@ -105,7 +112,7 @@ function getNeedleClass({ isInTune, isClose }) {
   return isClose ? "tuner-close" : "tuner-far";
 }
 
-function mountSettings({ tuning, reference, explanation }) {
+function mountSettings({ tuning, reference }, redraw) {
   const groups = new Map();
   for (const [id, { name, group }] of Object.entries(TUNINGS)) {
     if (!groups.has(group)) groups.set(group, createGroup(group));
@@ -117,7 +124,7 @@ function mountSettings({ tuning, reference, explanation }) {
     settings.tuning = tuning.value;
     saveSettings();
     stopTuner();
-    showTunerScreen();
+    redraw();
   });
 
   addOptions(
@@ -129,7 +136,6 @@ function mountSettings({ tuning, reference, explanation }) {
     settings.reference = Number(reference.value);
     saveSettings();
   });
-  explanation.append(render(getTuning().explanation || "explain-default").content);
 }
 
 function createGroup(label) {

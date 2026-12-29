@@ -11,7 +11,7 @@ const [TOP_LEFT, TOP_RIGHT] = ["tl", "tr"];
 const [BOTTOM_LEFT, BOTTOM_RIGHT] = ["bl", "br"];
 const TOP = "t";
 /** Direction de chaque demi-trait, et sa longueur jusqu'au bord. */
-const RAYS = {
+export const RAYS = {
   [TOP_LEFT]: [-1, 1],
   [TOP_RIGHT]: [1, 1],
   [BOTTOM_LEFT]: [-1, -1],
@@ -19,8 +19,8 @@ const RAYS = {
   [TOP]: [0, 1],
 };
 
-const WHOLE = "1";
-const HALVES = "1/2,1/2";
+export const WHOLE = "1";
+export const HALVES = "1/2,1/2";
 const QUARTERS = "1/4,1/4,1/4,1/4";
 const MIDDLE_LONG = "1/4,1/2,1/4";
 const THIRDS = "1/3,1/3,1/3";
@@ -65,9 +65,9 @@ const VERTICAL_REACH = 0.5;
 const FARTHEST = 1.6;
 const STEPS_BETWEEN_POINTS = 8;
 
-const getBeats = (wanted) => SPLITS.find(({ shape }) => shape === wanted).beats;
+export const getBeats = (wanted) => SPLITS.find(({ shape }) => shape === wanted).beats;
 /** Début de chaque accord, en part de la mesure. */
-const listStarts = (beats) =>
+export const listStarts = (beats) =>
   beats.flatMap((beat, index) => (beat === CONTINUES ? [] : [index / beats.length]));
 
 /** Découpage écrit dans une mesure, tel qu'il est dessiné. */
@@ -133,6 +133,14 @@ function findShape(rays, { isTriple, isCounterclockwise }) {
   if (drawn === COUNTERCLOCKWISE_MIDDLE_LONG) return isCounterclockwise ? MIDDLE_LONG : QUARTERS;
   return Object.keys(SHAPES).find((shape) => SHAPES[shape] === drawn) || NEAREST[drawn];
 }
+
+/** Demi-traits d'une forme, tels qu'ils sont dessinés. */
+export function listRays(shape, isCounterclockwise) {
+  const isMirrored = isCounterclockwise && shape === MIDDLE_LONG;
+  return (isMirrored ? COUNTERCLOCKWISE_MIDDLE_LONG : SHAPES[shape]).split(",").filter(Boolean);
+}
+export const findDrawnShape = (rays) =>
+  Object.keys(SHAPES).find((shape) => SHAPES[shape] === [...rays].sort().join());
 
 function cutAt(shape, cut, isTriple) {
   const isThirds = isTriple || shape.includes("/3");

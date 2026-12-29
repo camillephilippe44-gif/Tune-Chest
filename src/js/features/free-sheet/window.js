@@ -1,12 +1,7 @@
 /** Fenêtre d'une grille libre : une feuille vierge où poser des mesures, des titres et du texte. */
 import { updateCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { saveData, stopPlayback } from "../../bridges/common.js";
-import {
-  areDiagramsShown,
-  chooseChordPosition,
-  toggleDiagrams,
-  watchChordPress,
-} from "../../bridges/diagrams.js";
+import { chooseChordPosition, watchChordPress } from "../../bridges/diagrams.js";
 import { canUseSongCapo, createSongCapo, fitSlantedCells } from "../../bridges/sheet.js";
 import { syncSharedDocuments } from "../../bridges/sharing.js";
 import { keepScreenOn } from "../../bridges/songs.js";
@@ -14,15 +9,18 @@ import { enablePinchZoom } from "../../shared/pinch-zoom.js";
 import { createDiagrams } from "./diagram-strip.js";
 import { watchHandles } from "./drag.js";
 import { ANNOTATE, createEditor, NO_INK, WRITE_CHORDS } from "./editor.js";
-import { createElement, INK } from "./elements.js";
+import { createElement, INK, listBars } from "./elements.js";
+import { listSpan } from "./bar-span.js";
 import { mountHandwriting } from "./handwriting.js";
+import { createHeader } from "./header.js";
 import { createInkLayer } from "./ink-layer.js";
 import { watchKeyboard } from "./keyboard.js";
 import { createAddButtons } from "./panels/add-buttons.js";
 import { createBarPanel } from "./panels/bar-panel.js";
 import { createElementPanel } from "./panels/element-panel.js";
 import { createInkPanel } from "./panels/ink-panel.js";
-import { mountSheetEditing, watchDrawnSplits } from "./sheet-editing.js";
+import { createSpanPanel } from "./panels/span-panel.js";
+import { mountSheetEditing, watchDrawnSplits, watchSpan } from "./sheet-editing.js";
 import { describeSetShift } from "./set-capos.js";
 import { createSheet } from "./sheet-view.js";
 import { chooseStart, createSheetChoice } from "./sheet-choice.js";
@@ -34,7 +32,7 @@ import {
   getSheet,
   removeSheet,
 } from "./subject.js";
-import { getTextSize, zoomText } from "./text-size.js";
+import { getTextSize } from "./text-size.js";
 import { render } from "./templates.js";
 
 const WRITING_SIZE = 20;
@@ -71,9 +69,12 @@ export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {}
   });
   const { state } = editor;
   const actions = { openInk, focusText, showLabel };
+  const headerActions = { canWrite, close, draw, openInk, toggleEditing };
   /** Bloc d'écriture prêt en bas de la feuille ; ajouté seulement si on y écrit. */
   let blankInk = createElement(INK);
   let drawnSelection = "";
+  /** Lit ce qui vient d'être écrit au stylet dans une case. */
+  let finishWriting = null;
 
   const ink = createInkLayer(root, editor, {
     getBlank: () => blankInk,
@@ -81,6 +82,8 @@ export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {}
   });
   watchHandles(root, editor);
   watchDrawnSplits(root, editor);
+  watchSpan(root, editor);
+  root.addEventListener("pointerdown", (event) => finishWriting?.(event), true);
   const stopKeyboard = watchKeyboard(editor, { openInk, close });
   watchChordPress(root, (chord) => {
     if (!canWrite) return;
@@ -115,9 +118,16 @@ export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {}
     const { isEditing: isWriting, inkMode } = state;
     root.classList.toggle("is-editing", isWriting);
     root.classList.toggle("is-annotating", isWriting && inkMode === ANNOTATE);
-    root.replaceChildren(createHeader(subject), createBody(subject), ...createPanel());
+    const isRecognizing = isWriting && inkMode === WRITE_CHORDS && !state.span;
+    root.classList.toggle("is-recognizing", isRecognizing);
+    root.classList.toggle("is-writing-chords", isWriting && inkMode === WRITE_CHORDS);
+    root.replaceChildren(
+      createHeader(subject, editor, headerActions),
+      createBody(subject),
+      ...createPanel(),
+    );
     adaptTextSize();
-    if (isWriting && inkMode === WRITE_CHORDS) mountHandwriting(root, editor);
+    finishWriting = isRecognizing ? mountHandwriting(root, editor, refreshPanel) : null;
     restoreScroll();
     fitSlantedCells(root);
     if (!isWriting) enablePinchZoom(root.querySelector(".free-body"));
@@ -125,6 +135,13 @@ export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {}
       .querySelector(".grid-bar.is-selected, .free-item.is-selected")
       ?.scrollIntoView({ block: "nearest" });
     focusChords();
+  }
+
+  /** Le panneau seul : les cases où l'on écrit au stylet restent en place. */
+  function refreshPanel() {
+    root.querySelector(".tool-panel")?.remove();
+    root.append(...createPanel());
+    refreshUndoButtons();
   }
 
   /** La page garde sa place ; les listes du panneau aussi, tant que le choix reste le même. */
@@ -144,40 +161,13 @@ export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {}
     };
   }
 
-  function createHeader(subject) {
-    const { isEditing: isWriting, inkMode, selection } = state;
-    const { content, refs } = render(isWriting ? "writing-header" : "reading-header");
-    refs.close.addEventListener("click", close);
-    refs.title.textContent = subject.title;
-    refs.toggleEditing.addEventListener("click", toggleEditing);
-    if (!canWrite) refs.toggleEditing.remove();
-    if (!isWriting) {
-      refs.diagrams.classList.toggle("p", areDiagramsShown());
-      refs.diagrams.addEventListener("click", () => {
-        toggleDiagrams();
-        draw();
-      });
-      for (const button of content.querySelectorAll("[data-zoom]")) {
-        button.addEventListener("click", () => {
-          zoomText(Number(button.dataset.zoom));
-          draw();
-        });
-      }
-      return content;
-    }
-    // Pendant l'écriture d'une mesure, ces boutons sont dans le panneau.
-    if (selection?.barIndex != null && !inkMode) refs.undoButtons.remove();
-    refs.pen.classList.toggle("p", Boolean(inkMode));
-    refs.pen.addEventListener("click", () => openInk(inkMode ? NO_INK : ANNOTATE));
-    return content;
-  }
-
   function toggleEditing() {
     editor.removeEmptyBlocks();
     Object.assign(state, {
       isEditing: !state.isEditing,
       inkMode: NO_INK,
       selection: null,
+      span: null,
       choice: "",
     });
     editor.update();
@@ -187,6 +177,7 @@ export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {}
   function createBody({ song, parts = [] }) {
     const { isEditing: isWriting, inkMode, selection } = state;
     const { refs } = render("body");
+    const span = listSpan(editor.getElements(), state.span);
     const sheet = editor.getSheet();
     const elements = sheet.e;
     refs.choice.replaceWith((!isWriting && createSheetChoice(id, reopen)) || "");
@@ -199,11 +190,12 @@ export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {}
     if (elements.length || isAnnotating) {
       const shown = isAnnotating ? [...elements, blankInk] : elements;
       const shift = editor.getShift();
-      refs.sheet.append(createSheet({ e: shown }, { isEditing: isWriting, selection, ...shift }));
+      const chosen = span.length ? { span } : { selection };
+      refs.sheet.append(createSheet({ e: shown }, { isEditing: isWriting, ...chosen, ...shift }));
     } else refs.sheet.append(render("empty-sheet").content);
     if (!isWriting) return refs.body;
 
-    if (!inkMode && (!selection || selection.barIndex != null)) {
+    if (!inkMode && !state.span && (!selection || selection.barIndex != null)) {
       refs.sheet.append(createAddButtons(editor, actions));
     }
     mountSheetEditing(refs.body, editor, clearSelectionInPlace);
@@ -212,9 +204,11 @@ export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {}
 
   function createPanel() {
     if (!state.isEditing) return [];
-    if (state.inkMode) return [createInkPanel(editor, ink.pen, openInk)];
+    if (state.span) return [createSpanPanel(editor)];
+    const isBar = state.selection?.barIndex != null;
+    // Les accords s'écrivent au stylet ou se touchent en bas : le panneau de la mesure reste là.
+    if (state.inkMode && !isBar) return [createInkPanel(editor, ink.pen, openInk)];
     if (!editor.getSelectedElement()) return [];
-    const isBar = state.selection.barIndex != null;
     return [isBar ? createBarPanel(editor) : createElementPanel(editor, actions)];
   }
 
@@ -236,7 +230,11 @@ export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {}
   }
 
   function openInk(mode) {
-    Object.assign(state, { inkMode: mode, selection: null, choice: "" });
+    const { selection } = state;
+    const bar = selection?.barIndex == null ? listBars(editor.getElements())[0] : selection;
+    const isKept = mode !== ANNOTATE && (mode || selection);
+    const kept = isKept && bar ? { part: 0, ...bar } : null;
+    Object.assign(state, { inkMode: mode, selection: kept, span: null, choice: "" });
     ink.pen.isErasing = false;
     if (!mode) {
       editor.removeEmptyBlocks();

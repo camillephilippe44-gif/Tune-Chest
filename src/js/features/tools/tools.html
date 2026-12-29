@@ -123,6 +123,18 @@
   </div>
 </template>
 
+<template id="tuner-window">
+  <div class="overlay tuner-window" role="dialog" aria-label="Accordeur" data-ref="overlay">
+    <div class="tuner-window-box">
+      <div class="tuner-window-title">
+        <b>Accordeur</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div data-ref="tuner"></div>
+    </div>
+  </div>
+</template>
+
 <template id="tuner-string">
   <span data-ref="string">
     <span data-ref="letter"></span>

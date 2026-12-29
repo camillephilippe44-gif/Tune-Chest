@@ -31,13 +31,20 @@ export function writeChord(editor, chord) {
   const beat = getBeatIndex(bar, selection.part);
   const filled = setChord(bar, selection.part, chord);
   editor.setBar(filled);
-  state.lastPart = getPartAt(filled, beat);
-  const nextPart = findNextPart(filled, beat);
-  if (nextPart >= 0) selection.part = nextPart;
-  else if (!state.isTimingOpen) editor.advance(state.lastPart);
+  moveOn(editor, beat);
   state.choice = "";
   if (isPlayedChord(chord)) playChord(chord);
   editor.update();
+}
+
+/** Après l'accord écrit à ce temps : la prochaine place vide, sinon la mesure suivante. */
+export function moveOn(editor, beat) {
+  const { state } = editor;
+  const bar = editor.getBar();
+  state.lastPart = getPartAt(bar, beat);
+  const nextPart = findNextPart(bar, beat);
+  if (nextPart >= 0) state.selection.part = nextPart;
+  else if (!state.isTimingOpen) editor.advance(state.lastPart);
 }
 
 /** `change` reçoit et rend `{ root, quality, bass }`. */

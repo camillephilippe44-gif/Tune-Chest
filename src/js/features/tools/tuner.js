@@ -44,6 +44,13 @@ let wakeUpNeeded = false;
 let frame = 0;
 let listeners = { onNote() {}, onLevel() {}, onStatus() {}, onStateChange() {} };
 
+/** L'accordeur est à l'écran : son onglet, ou sa petite fenêtre (tuner-window.js). */
+let isInWindow = false;
+export function setTunerWindow(isOpen) {
+  isInWindow = isOpen;
+}
+const isShown = () => isInWindow || getActiveTab() === TAB;
+
 /** `onNote(hertz ou 0)`, `onLevel(volume)`, `onStatus(message)`, `onStateChange()`. */
 export function watchTuner(newListeners) {
   listeners = newListeners;
@@ -65,7 +72,7 @@ export async function startTuner(timeout = OPEN_TIMEOUT_MS) {
   } finally {
     opening = false;
   }
-  if (getActiveTab() !== TAB) return;
+  if (!isShown()) return;
 
   setRunning(true);
   listeners.onStatus(describeMicrophone(getMicrophoneName()));
@@ -196,7 +203,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 function fallAsleep() {
-  if (!running && getActiveTab() !== TAB) return;
+  if (!running && !isShown()) return;
   wakeUpNeeded ||= running;
   stopTuner();
   if (!hasMicrophoneListeners()) resetMicrophone();
@@ -204,7 +211,7 @@ function fallAsleep() {
 
 function wakeUp() {
   wakeUpNeeded = false;
-  if (getActiveTab() !== TAB) return;
+  if (!isShown()) return;
   setTimeout(async () => {
     lastRevival = 0;
     await startTuner(WAKE_TIMEOUT_MS);
@@ -213,7 +220,7 @@ function wakeUp() {
 }
 
 function checkWakeUp() {
-  if (getActiveTab() !== TAB || (running && getMicrophoneState() === "running")) return;
+  if (!isShown() || (running && getMicrophoneState() === "running")) return;
   stopTuner();
   resetMicrophone();
   listeners.onStatus(ASK_TO_RESUME);

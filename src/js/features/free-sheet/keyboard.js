@@ -1,6 +1,7 @@
 /** Raccourcis du clavier : Échap, Ctrl+Z, flèches, et les accords par leur lettre. */
 import { changeAccidental, changeChord, eraseSelectedChord, writeChord } from "./bar-actions.js";
 import { addSeventh, toggleQuality } from "../../shared/music/bar-places.js";
+import { clearSpan, copySpan, cutSpan, pasteOnSpan } from "./bar-span.js";
 import { NO_INK } from "./editor.js";
 
 const FIELDS = "input, textarea, select";
@@ -27,6 +28,12 @@ export function watchKeyboard(editor, { openInk, close }) {
       editor.move(event.shiftKey ? 1 : -1);
       return;
     }
+    if (state.span) {
+      const use = findSpanAction(event.key, isCommand);
+      if (use) event.preventDefault();
+      use?.(editor);
+      return;
+    }
     if (isCommand || event.altKey || state.selection?.barIndex == null) return;
     const action = findAction(event.key);
     if (!action) return;
@@ -34,9 +41,15 @@ export function watchKeyboard(editor, { openInk, close }) {
     action();
   }
 
+  function findSpanAction(key, isCommand) {
+    if (isCommand) return { c: copySpan, x: cutSpan, v: pasteOnSpan }[key.toLowerCase()];
+    return { Backspace: clearSpan, Delete: clearSpan }[key];
+  }
+
   /** Échap ferme d'abord le stylet, puis le panneau, puis la fenêtre. */
   function goBack() {
-    if (state.inkMode) openInk(NO_INK);
+    if (state.span) editor.select(null);
+    else if (state.inkMode) openInk(NO_INK);
     else if (state.selection) editor.select(null);
     else close();
   }

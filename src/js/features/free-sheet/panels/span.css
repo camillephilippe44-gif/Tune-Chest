@@ -1,0 +1,13 @@
+/* Plusieurs mesures choisies */
+.free-span-tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 0;
+}
+.free-span-tools button {
+  min-height: 44px;
+  padding: 2px 6px;
+  font-size: 15px;
+  white-space: nowrap;
+}

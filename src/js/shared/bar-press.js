@@ -1,17 +1,20 @@
 /**
- * Glisser pour choisir plusieurs mesures. Souris : tout de suite ; doigt et stylet : après un appui
- * bref, pour que la page défile normalement.
+ * Choisir plusieurs mesures d'une grille : un appui long, puis glisser ou toucher d'autres mesures.
+ * Avec une souris, glisser suffit. Avant l'appui long, la page défile normalement.
  */
-import { selectBar, selectRange } from "../model/selection.js";
-
-const PRESS_DELAY = 300;
+const TOUCH_DELAY = 300;
+const MOUSE_DELAY = 500;
 const PEN_TOLERANCE = 6;
 const FINGER_TOLERANCE = 10;
 /** Le clic qui suit un glisser ne choisit rien. */
 const IGNORED_CLICK_DELAY = 400;
+const BAR = ".grid-bar[data-bar]";
 
-export function watchDragSelection(container, editor, markSelected) {
-  const { selection } = editor;
+/**
+ * `canPress` reçoit l'événement et dit si on choisit des mesures ici ; `onChoose` reçoit la première et
+ * la dernière case, puis vrai après un appui long, et ne redessine rien ; `onEnd` : le doigt est levé.
+ */
+export function watchBarPress(container, { canPress, onChoose, onEnd }) {
   let drag = null;
   let endedAt = 0;
 
@@ -39,22 +42,24 @@ export function watchDragSelection(container, editor, markSelected) {
   });
 
   const findBar = (element) => {
-    const bar = element?.closest?.(".grid-bar[data-bar]");
-    return bar && container.contains(bar) ? Number(bar.dataset.bar) : null;
+    const bar = element?.closest?.(BAR);
+    return bar && container.contains(bar) ? bar : null;
   };
 
-  function start({ target, button, clientX: x, clientY: y, pointerType }) {
+  function start(event) {
+    if (drag) cancel();
+    const { target, button, clientX: x, clientY: y, pointerType } = event;
     const first = findBar(target);
-    if (first === null || button > 0 || target.closest("input")) return;
+    if (!first || button > 0 || !canPress(event)) return;
     const isMouse = pointerType === "mouse";
     drag = { first, last: first, x, y, pointerType, isReady: isMouse, isPressed: false };
-    if (isMouse) return;
-    drag.timer = setTimeout(() => {
-      drag.isReady = true;
-      drag.isPressed = true;
-      choose(first);
-      navigator.vibrate?.(8);
-    }, PRESS_DELAY);
+    drag.timer = setTimeout(press, isMouse ? MOUSE_DELAY : TOUCH_DELAY);
+  }
+
+  function press() {
+    Object.assign(drag, { isReady: true, isPressed: true });
+    choose(drag.last);
+    navigator.vibrate?.(8);
   }
 
   function follow({ clientX, clientY }) {
@@ -65,17 +70,14 @@ export function watchDragSelection(container, editor, markSelected) {
       return;
     }
     const bar = findBar(document.elementFromPoint(clientX, clientY));
-    if (bar === null || bar === drag.last) return;
-    drag.last = bar;
+    if (!bar || bar === drag.last) return;
     drag.isMoving = true;
     choose(bar);
   }
 
   function choose(bar) {
-    editor.isFollowing = false;
-    if (bar === drag.first) selectBar(selection, bar);
-    else selectRange(selection, drag.first, bar);
-    markSelected();
+    drag.last = bar;
+    onChoose(drag.first, bar, drag.isPressed);
   }
 
   function end() {
@@ -84,7 +86,7 @@ export function watchDragSelection(container, editor, markSelected) {
     cancel();
     if (!isMoving && !isPressed) return;
     endedAt = Date.now();
-    editor.redraw();
+    onEnd();
   }
 
   function cancel() {

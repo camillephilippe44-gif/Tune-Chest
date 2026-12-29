@@ -171,3 +171,35 @@
 .tuner-explanation {
   margin: 8px 0 0;
 }
+
+/* Petite fenêtre, par-dessus « Réviser » (79) : toucher à côté la ferme */
+.tuner-window {
+  z-index: 86;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgb(0 0 0 / 45%);
+}
+
+.tuner-window-box {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  max-height: 100%;
+  padding: 10px 14px 14px;
+  border-radius: 18px;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.tuner-window-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tuner-window .card {
+  margin: 8px 0 0;
+}

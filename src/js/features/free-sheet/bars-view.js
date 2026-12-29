@@ -15,7 +15,8 @@ const FLAT_LENGTH = 3;
 const ONE_LINE_LENGTH = 7;
 
 export function createBars(element, options) {
-  const { isEditing, isSelected, selection } = options;
+  const { isEditing, isSelected, selection, span = [] } = options;
+  const inSpan = span.filter(({ elementId }) => elementId === element.id);
   const template = render("bars");
   const { bars, handle, repeats } = template.refs;
   const offset = getOffset(element);
@@ -32,7 +33,9 @@ export function createBars(element, options) {
   bars.append(
     ...element.m.map((bar, index) => {
       const isChosen = isSelected && selection.barIndex === index;
-      return createBar(bar, index, { ...options, part: isChosen ? selection.part || 0 : null });
+      const isInSpan = inSpan.some(({ barIndex }) => barIndex === index);
+      const part = isChosen ? selection.part || 0 : null;
+      return createBar(bar, index, { ...options, part, isInSpan });
     }),
   );
   repeats.append(...createMarks(element, isEditing, isSelected && selection));
@@ -114,11 +117,11 @@ function createMarks(element, isEditing, selection) {
   });
 }
 
-/** `part` : place choisie dans la mesure, ou `null` si ce n'est pas la mesure choisie. */
-function createBar(bar, index, { semitones = 0, spelling, part }) {
+/** `part` : place choisie dans la mesure, ou `null` ; `isInSpan` : choisie avec d'autres. */
+export function createBar(bar, index, { semitones = 0, spelling, part = null, isInSpan }) {
   const cell = document.createElement("div");
   cell.className = "grid-bar";
-  cell.classList.toggle("is-selected", part != null);
+  cell.classList.toggle("is-selected", part != null || Boolean(isInSpan));
   cell.dataset.bar = index;
   const parts = listParts(bar);
   if (areCellsSlanted()) {

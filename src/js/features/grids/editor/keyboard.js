@@ -10,7 +10,7 @@ const WINDOWS_ABOVE = "#svmod, #cmmod, .chord-editor, .action-sheet-backdrop, .l
 const UNDO_FIELDS = 'textarea, input:not([type="range"])';
 
 /** Avec ⌘ ou Ctrl : outils des mesures choisies (bar-tools.js). */
-const BAR_TOOLS = { c: "copy", v: "paste", a: "all" };
+const BAR_TOOLS = { c: "copy", x: "cut", v: "paste", a: "all" };
 
 /**
  * `signal` arrête l'écoute quand la fenêtre se ferme ; `useBarTool(nom)` utilise un outil des mesures.
@@ -59,14 +59,7 @@ export function watchKeyboard({ chords, fullScreen }, editor, tools) {
   function findCommand(key, isShifted) {
     if (key === "z") return () => editor.move(isShifted ? 1 : -1);
     if (key === "y") return () => editor.move(1);
-    if (key === "x") return cut;
     return key in BAR_TOOLS ? () => useBarTool(BAR_TOOLS[key]) : null;
-  }
-  async function cut() {
-    const { current, range } = editor.selection;
-    await useBarTool("copy");
-    Object.assign(editor.selection, { current, range });
-    await useBarTool("clear");
   }
 
   function extend(step) {

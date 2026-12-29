@@ -1,5 +1,6 @@
 /** Changements de mesures dans une grille. Aucun accès à l'écran. */
 import { copyData } from "../../../shared/lists.js";
+import { placeCopies } from "../../../shared/music/bar-copies.js";
 import { BLOCK_SIZE, countBlocks, getRepeat, listIndexes, setRepeats } from "./blocks.js";
 
 const isEmpty = (bar) => !bar?.length;
@@ -20,6 +21,22 @@ export function pasteBars(grid, bars, start) {
   bars.forEach((bar, offset) => {
     grid.m[start + offset] = [...bar];
   });
+}
+
+/** Écrit la même suite juste après. Rend la première mesure de la copie. */
+export function duplicateBars(grid, first, last) {
+  const repeats = listRepeats(grid);
+  const start = last + 1;
+  const added = placeCopies(grid.m, start, copyData(grid.m.slice(first, start)));
+  if (start % BLOCK_SIZE === 0 && added % BLOCK_SIZE === 0) {
+    repeats.splice(start / BLOCK_SIZE, 0, ...Array(added / BLOCK_SIZE).fill(1));
+  }
+  const blocks = listIndexes(0, countBlocks(grid.m.length));
+  setRepeats(
+    grid,
+    blocks.map((block) => repeats[block] || 1),
+  );
+  return start;
 }
 
 /** Les blocs qui gardent au moins une mesure gardent leur reprise. */

@@ -1,5 +1,9 @@
-/** Tracer un découpage au stylet dans une mesure, sans rien ouvrir : le trait devient la forme. */
+/**
+ * Tracer un découpage au stylet dans une mesure, sans rien ouvrir : le trait devient la forme.
+ * Griffonner sur un trait l'enlève.
+ */
 import { addStroke, readShape, recutBar } from "../music/drawn-splits.js";
+import { eraseLines, isScribble, mergeBar } from "../music/erased-splits.js";
 import { createTracePath, listMoves, redrawTrace } from "./pen.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -9,11 +13,12 @@ const MIN_DISTANCE = 8;
 const HOLD_DELAY = 280;
 const IGNORED_CLICK_DELAY = 400;
 const TRACE_WIDTH = 3;
+const BAR = ".grid-bar[data-bar]";
 const LISTENING = { capture: true };
 
 /**
- * `readBar(cell)` : `{ key, bar, isTriple, isCounterclockwise }`, ou `null` si on n'y dessine pas ;
- * `onSplit(cell, bar)` : la mesure découpée. Sert aux deux éditeurs de grille.
+ * `readBar(cell)` : `{ key, bar, isTriple, isCounterclockwise, isSlanted }`, ou `null` si on n'y dessine
+ * pas ; `onSplit(cell, bar)` : la mesure découpée. Sert aux deux éditeurs de grille.
  */
 export function watchSplitPen(container, { readBar, onSplit }) {
   let gesture = null;
@@ -30,12 +35,12 @@ export function watchSplitPen(container, { readBar, onSplit }) {
 
   function start({ target, button, pointerType, pointerId, clientX, clientY }) {
     cancel();
-    const cell = target.closest?.(".grid-bar[data-bar]");
+    const cell = target.closest?.(BAR);
     if (pointerType !== "pen" || button > 0 || !cell || target.closest("input")) return;
     const read = readBar(cell);
     if (!read) return;
     const points = [[clientX, clientY]];
-    gesture = { cell, read, pointerId, points, box: cell.getBoundingClientRect() };
+    gesture = { cell, read, pointerId, points };
     gesture.startedAt = Date.now();
   }
 
@@ -66,17 +71,27 @@ export function watchSplitPen(container, { readBar, onSplit }) {
 
   function end(event) {
     if (event.pointerId !== gesture?.pointerId) return;
-    const { cell, read, points, path, box } = gesture;
+    const { cell, read, points, path } = gesture;
     cancel();
     if (!path) return;
     endedAt = Date.now();
     points.push([event.clientX, event.clientY]);
-    const { left, top, width, height } = box;
-    const stroke = points.map(([x, y]) => [
-      ((x - left) / width) * 2 - 1,
-      1 - ((y - top) / height) * 2,
-    ]);
-    split(cell, read, stroke);
+    if (isScribble(points)) erase(points, cell);
+    else split(cell, read, toCellUnits(points, cell));
+  }
+
+  /** On griffonne en débordant : la mesure rayée est celle du milieu du griffonnage. */
+  function erase(points, startCell) {
+    const middle = [0, 1].map((axis) => {
+      const values = points.map((point) => point[axis]);
+      return (Math.min(...values) + Math.max(...values)) / 2;
+    });
+    const cell = document.elementFromPoint(...middle)?.closest(BAR) || startCell;
+    const read = container.contains(cell) && readBar(cell);
+    const shape = read && eraseLines(read.bar, toCellUnits(points, cell), read);
+    if (!shape) return;
+    memory = null;
+    onSplit(cell, mergeBar(read.bar, shape));
   }
 
   function split(cell, { key, bar, isTriple, isCounterclockwise }, stroke) {
@@ -101,4 +116,10 @@ export function watchSplitPen(container, { readBar, onSplit }) {
   function ignoreClick(event) {
     if (Date.now() - endedAt < IGNORED_CLICK_DELAY) event.stopPropagation();
   }
+}
+
+/** De -1 à 1 dans la case, le haut vers 1. */
+function toCellUnits(points, cell) {
+  const { left, top, width, height } = cell.getBoundingClientRect();
+  return points.map(([x, y]) => [((x - left) / width) * 2 - 1, 1 - ((y - top) / height) * 2]);
 }

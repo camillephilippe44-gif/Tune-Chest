@@ -1,29 +1,60 @@
 /** Toucher la feuille pour choisir une mesure, une ligne ou un diagramme, et taper les textes. */
 import { saveData } from "../../bridges/common.js";
-import { findTouchedPlace, isCounterclockwise } from "../../bridges/sheet.js";
+import { areCellsSlanted, findTouchedPlace, isCounterclockwise } from "../../bridges/sheet.js";
+import { watchBarPress } from "../../shared/bar-press.js";
 import { watchSplitPen } from "../../shared/ink/split-pen.js";
 import { listParts } from "../../shared/music/bar-places.js";
 import { drawBar } from "./bar-actions.js";
+import { listSpan, setSpan } from "./bar-span.js";
+import { ANNOTATE } from "./editor.js";
 import { BARS, countLines, countRows } from "./elements.js";
 import { findMark, REPEAT_TWICE, setMark } from "./right-marks.js";
 
 const FIELDS = "input, textarea";
 
-/** Un trait au stylet dans une mesure la découpe ; pas pendant qu'on annote ou qu'on écrit. */
-export function watchDrawnSplits(root, editor) {
-  const readPlace = (cell) => ({
-    elementId: cell.closest(".free-item").dataset.element,
-    barIndex: Number(cell.dataset.bar),
+const readPlace = (cell) => ({
+  elementId: cell.closest(".free-item").dataset.element,
+  barIndex: Number(cell.dataset.bar),
+});
+
+/** Un appui long sur une mesure choisit plusieurs mesures : on glisse, ou on touche la dernière. */
+export function watchSpan(root, editor) {
+  const { state } = editor;
+  watchBarPress(root, {
+    canPress: ({ target, pointerType }) =>
+      state.isEditing &&
+      state.inkMode !== ANNOTATE &&
+      (pointerType === "touch" || !target.closest("input")),
+    onChoose(first, last) {
+      setSpan(editor, readPlace(first), readPlace(last));
+      const chosen = listSpan(editor.getElements(), state.span);
+      for (const cell of root.querySelectorAll(".is-bars [data-bar]")) {
+        const { elementId, barIndex } = readPlace(cell);
+        const isChosen = chosen.some(
+          (place) => place.elementId === elementId && place.barIndex === barIndex,
+        );
+        cell.classList.toggle("is-selected", isChosen);
+      }
+    },
+    onEnd: editor.redraw,
   });
+}
+
+/**
+ * Un trait au stylet dans une mesure la découpe, un griffonnage enlève un trait ; pas pendant qu'on
+ * annote ou qu'on écrit.
+ */
+export function watchDrawnSplits(root, editor) {
   watchSplitPen(root, {
     readBar(cell) {
-      const { isEditing, inkMode } = editor.state;
-      if (!isEditing || inkMode) return null;
+      const { isEditing, inkMode, span } = editor.state;
+      if (!isEditing || inkMode || span) return null;
       const { elementId, barIndex } = readPlace(cell);
       return {
         key: `${elementId}/${barIndex}`,
         bar: editor.findElement(elementId).m[barIndex],
         isCounterclockwise: isCounterclockwise(),
+        isSlanted: areCellsSlanted(),
       };
     },
     onSplit: (cell, bar) => drawBar(editor, readPlace(cell), bar),
@@ -34,11 +65,17 @@ export function watchDrawnSplits(root, editor) {
 export function mountSheetEditing(body, editor, leaveSelection) {
   const { state } = editor;
   body.addEventListener("click", (event) => {
-    if (state.inkMode) return;
     const { target } = event;
     const item = target.closest(".free-item");
     const elementId = item?.dataset.element;
     const bar = target.closest("[data-bar]");
+    // On écrit les accords au stylet : le doigt choisit encore les mesures.
+    if (state.inkMode === ANNOTATE || (state.inkMode && !bar)) return;
+    if (bar && state.span) {
+      setSpan(editor, state.span.anchor, readPlace(bar));
+      editor.redraw();
+      return;
+    }
     const diagram = target.closest("[data-diagram]");
     const mark = target.closest("[data-mark]");
     const handle = target.closest("button.free-handle");

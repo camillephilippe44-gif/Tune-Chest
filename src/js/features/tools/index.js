@@ -19,12 +19,15 @@ import {
 import { describeMicrophoneError } from "./microphone-stream.js";
 import { stopTuner } from "./tuner.js";
 import { showTunerScreen } from "./tuner-screen.js";
+import { openTunerWindow } from "./tuner-window.js";
 
 provide({
   // Appelés par js/bridges/screens.js : onglets « met » et « tun ».
   showMetronomeScreen,
   showTunerScreen,
   stopOtherTools,
+  // « Réviser » (js/bridges/practice.js)
+  openTunerWindow,
   // Pour la reconnaissance et le dictaphone (js/bridges/audio.js).
   microphone: {
     open: openMicrophone,

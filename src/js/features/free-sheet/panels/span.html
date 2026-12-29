@@ -1,0 +1,26 @@
+<!-- Panneau de plusieurs mesures choisies par un appui long -->
+<template id="span-panel">
+  <div class="tool-panel" data-ref="panel">
+    <div class="tool-panel-header">
+      <b data-ref="label"></b>
+      <button class="xb" aria-label="Désélectionner" title="Désélectionner" data-ref="close">
+        ✕
+      </button>
+    </div>
+    <div class="free-span-tools">
+      <button data-ref="copy">📋 Copier</button>
+      <button title="Copier puis vider ces mesures" data-ref="cut">✂︎ Couper</button>
+      <button title="Coller à partir de la première mesure choisie" data-ref="paste">
+        📥 Coller
+      </button>
+      <button title="Écrire la même chose juste après" data-ref="duplicate">⧉ Dupliquer</button>
+      <button title="Effacer les accords (les mesures restent)" data-ref="clear">⌫ Effacer</button>
+      <button class="free-danger" title="Enlever ces mesures de la grille" data-ref="remove">
+        🗑 Enlever
+      </button>
+    </div>
+    <div class="mut tool-panel-help">
+      Touche une autre mesure pour agrandir ou réduire la sélection.
+    </div>
+  </div>
+</template>

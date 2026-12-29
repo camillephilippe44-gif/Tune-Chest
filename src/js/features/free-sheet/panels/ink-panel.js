@@ -8,7 +8,7 @@ const WITH_PEN = "Écris au stylet, fais défiler la feuille avec le doigt.";
 const WITH_FINGER =
   "Écris au stylet ou au doigt. Les traits suivent les mesures quand tu les déplaces.";
 const CHORDS_HELP =
-  "Écris dans les cases : « D », ou « D G » pour deux accords. Le découpage choisi est gardé.";
+  "Écris un accord dans chaque case. Mesure entière : « D », ou « D G » pour la couper en deux.";
 
 export function createInkPanel(editor, pen, openInk) {
   const { refs } = render("ink-panel");

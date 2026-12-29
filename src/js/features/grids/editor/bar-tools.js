@@ -1,7 +1,8 @@
 /** Outils des mesures choisies : copier, coller, effacer, enlever, proposer d'autres accords. */
 import { confirmAction, notify } from "../../../bridges/common.js";
-import { clearBars, copyBars, pasteBars, removeBars } from "../model/bar-edits.js";
-import { selectBar, selectBlock, selectRange } from "../model/selection.js";
+import { clearBars, copyBars, duplicateBars, pasteBars, removeBars } from "../model/bar-edits.js";
+import { selectBar, selectBlock, selectFrom, selectRange } from "../model/selection.js";
+import { last } from "../../../shared/lists.js";
 import { render } from "../templates.js";
 import { clipboard } from "./clipboard.js";
 import { preferences } from "./preferences.js";
@@ -18,8 +19,10 @@ export function mountBarTools(container, editor) {
     },
     block: () => selectBlock(selection, grid.m.length),
     all: () => selectRange(selection, 0, grid.m.length - 1),
-    copy,
+    copy: () => copy("copiée"),
+    cut,
     paste,
+    duplicate,
     clear,
     remove,
     propose: editor.regenerate,
@@ -37,7 +40,7 @@ export function mountBarTools(container, editor) {
 
   function createTools() {
     const { content, refs } = render("bar-tools");
-    const { range, current, isExtending } = selection;
+    const { range, current, isExtending, isSelecting } = selection;
     const count = editor.listSelected().length;
     refs.label.textContent = describeSelection(range, current, isExtending, count);
     refs.extend.classList.toggle("p", isExtending);
@@ -50,6 +53,7 @@ export function mountBarTools(container, editor) {
     refs.paste.disabled = !copied;
     refs.paste.classList.toggle("p", copied > 0);
     refs.propose.textContent = `✨ ${count}`;
+    if (isSelecting) refs.extend.remove();
     if (!range) for (const button of [refs.single, refs.propose]) button.remove();
     for (const name of Object.keys(tools)) {
       refs[name].addEventListener("click", () => use(name));
@@ -57,14 +61,31 @@ export function mountBarTools(container, editor) {
     return content;
   }
 
-  function copy() {
+  /** `done` : « copiée » ou « coupée ». */
+  function copy(done) {
     clipboard.bars = copyBars(grid, editor.listSelected());
     selectBar(selection, selection.current);
     preferences.areBarToolsOpen = true;
     const count = clipboard.bars.length;
     const plural = writePlural(count);
-    const copied = `${count} mesure${plural} copiée${plural}`;
+    const copied = `${count} mesure${plural} ${done}${plural}`;
     notify(`${copied}. Touche la mesure de destination puis « Coller ».`);
+  }
+
+  /** Les mesures restent, vides. */
+  function cut() {
+    const selected = editor.listSelected();
+    copy("coupée");
+    clearBars(grid, selected);
+    editor.record();
+  }
+
+  /** La copie devient la sélection : on peut dupliquer encore. */
+  function duplicate() {
+    const selected = editor.listSelected();
+    const start = duplicateBars(grid, selected[0], last(selected));
+    selectFrom(selection, start, start + selected.length - 1);
+    editor.record();
   }
 
   function paste() {
@@ -104,6 +125,6 @@ export function mountBarTools(container, editor) {
 
 function describeSelection(range, current, isExtending, count) {
   if (isExtending) return "Touche la dernière mesure…";
-  if (range) return `Mes. ${range.first + 1}–${range.last + 1} (${count})`;
+  if (count > 1) return `Mes. ${range.first + 1}–${range.last + 1} (${count})`;
   return `Mes. ${current + 1}`;
 }

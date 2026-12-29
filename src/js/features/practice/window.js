@@ -1,6 +1,12 @@
 /** Fenêtre « Réviser » : une page par titre, qu'on fait glisser de côté comme dans le Live. */
 import { stopPlayback } from "../../bridges/common.js";
-import { closeBottomPlayer, getItemColor, openActionSheet } from "../../bridges/practice.js";
+import {
+  closeBottomPlayer,
+  getItemColor,
+  openActionSheet,
+  openTuner,
+  pauseRecordings,
+} from "../../bridges/practice.js";
 import { setCssVariables } from "../../shared/dom.js";
 import { findTopWindow, hasModifier, isPressingButton, isTyping } from "../../shared/keyboard.js";
 import { turnPage } from "../../shared/turn-page.js";
@@ -31,6 +37,11 @@ export function openWindow({ name, titles, startKey, onTitle = () => {}, onClose
   refs.next.addEventListener("click", () => move(1));
   refs.upcoming.addEventListener("click", () => move(1));
   refs.position.addEventListener("click", openList);
+  refs.tuner.addEventListener("click", () => {
+    // Le micro entendrait l'enregistrement.
+    pauseRecordings();
+    openTuner();
+  });
   refs.pages.addEventListener("scroll", () => {
     clearTimeout(settling);
     settling = setTimeout(settle, SETTLE_MS);

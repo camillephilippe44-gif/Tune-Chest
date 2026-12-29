@@ -2,7 +2,8 @@
  * Feuille en cours d'écriture : ce qui est choisi, l'historique, et l'enregistrement.
  *
  * `state.selection` : `null`, un élément `{ elementId, row, diagramId }`, ou une mesure
- * `{ elementId, barIndex, part }`. `state.lastPart` : place du dernier accord écrit dans la mesure.
+ * `{ elementId, barIndex, part }`. `state.span` : plusieurs mesures choisies (bar-span.js).
+ * `state.lastPart` : place du dernier accord écrit dans la mesure.
  */
 import { saveData } from "../../bridges/common.js";
 import { getCapoShift, isKnownKey } from "../../bridges/sheet.js";
@@ -29,6 +30,7 @@ export function createEditor(target, isEditing, { onChange, onRecord }) {
     isEditing,
     inkMode: NO_INK,
     selection: null,
+    span: null,
     lastPart: null,
     /** Découpage des mesures du prochain bloc ajouté. */
     blockSplit: [0],
@@ -110,6 +112,7 @@ export function createEditor(target, isEditing, { onChange, onRecord }) {
   }
 
   function keepValidSelection() {
+    state.span = null;
     const { selection } = state;
     if (!selection) return;
     const element = editor.getSelectedElement();
@@ -119,7 +122,7 @@ export function createEditor(target, isEditing, { onChange, onRecord }) {
   }
 
   function select(selection) {
-    Object.assign(state, { selection, choice: "", written: null });
+    Object.assign(state, { selection, span: null, choice: "", written: null });
     if (selection?.barIndex != null) state.lastPart = null;
     onChange();
   }

@@ -1,14 +1,14 @@
 /** La grille dans l'éditeur : dessin, mesures choisies, suivi de la lecture. */
 import { createBarGrid } from "../drawing/bar-grid.js";
+import { watchBarPress } from "../../../shared/bar-press.js";
 import { watchSplitPen } from "../../../shared/ink/split-pen.js";
 import { listParts } from "../../../shared/music/bar-places.js";
 import { findTouchedPlace } from "../drawing/chosen-place.js";
 import { isCounterclockwise } from "../drawing/diagonal-bar.js";
 import { countBeats } from "../model/diagonals.js";
-import { selectBar, touchBar } from "../model/selection.js";
+import { selectBar, selectFrom, selectRange, touchBar } from "../model/selection.js";
 import { clearCursor, showCursor } from "../playback/cursor.js";
 import { settings } from "../settings.js";
-import { watchDragSelection } from "./drag-selection.js";
 import { mountHandwriting } from "./handwriting.js";
 import { preferences } from "./preferences.js";
 
@@ -43,7 +43,18 @@ export function mountGrid({ dialog, grid: container, handwritingHelp }, editor) 
     !selection.isExtending &&
     index === selection.current &&
     listParts(editor.getPlaces().bar).length > 1;
-  watchDragSelection(container, editor, markSelected);
+  watchBarPress(container, {
+    canPress: ({ target }) => !target.closest("input"),
+    onChoose(firstCell, lastCell, isPressed) {
+      const [first, last] = [firstCell, lastCell].map((cell) => Number(cell.dataset.bar));
+      editor.isFollowing = false;
+      if (isPressed) selectFrom(selection, first, last);
+      else if (first === last) selectBar(selection, first);
+      else selectRange(selection, first, last);
+      markSelected();
+    },
+    onEnd: editor.redraw,
+  });
   watchSplitPen(container, {
     readBar(cell) {
       if (preferences.isHandwriting) return null;
@@ -53,6 +64,7 @@ export function mountGrid({ dialog, grid: container, handwritingHelp }, editor) 
         bar: editor.getBarAt(index),
         isTriple: countBeats(editor.grid.ts) === 3,
         isCounterclockwise: isCounterclockwise(),
+        isSlanted: settings.isDiagonal,
       };
     },
     onSplit: (cell, bar) => editor.drawBar(Number(cell.dataset.bar), bar),
