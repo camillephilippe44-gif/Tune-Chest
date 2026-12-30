@@ -11,9 +11,8 @@
   flex-direction: column;
   box-sizing: border-box;
   width: 100%;
-  max-width: 760px;
   height: 100%;
-  padding: 0 12px;
+  padding: 0 max(12px, (100% - 736px) / 2);
   overflow: auto;
 }
 .grid-editor-header {

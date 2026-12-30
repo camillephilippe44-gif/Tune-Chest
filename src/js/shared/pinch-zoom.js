@@ -11,8 +11,11 @@ const FULL_SCREENS = "#svmod, .full-score";
 
 const watched = new WeakSet();
 
-/** `scroller` : la zone qui défile. Le point entre les doigts reste en place. */
-export function enablePinchZoom(scroller) {
+/**
+ * `scroller` : la zone qui défile. Le point entre les doigts reste en place. `canZoom` : faux pendant
+ * qu'on écrit.
+ */
+export function enablePinchZoom(scroller, canZoom = () => true) {
   if (!scroller || watched.has(scroller)) return;
   watched.add(scroller);
   const reset = createResetButton();
@@ -47,7 +50,7 @@ export function enablePinchZoom(scroller) {
   scroller.addEventListener(
     "touchstart",
     ({ touches }) => {
-      if (touches.length === 2) start = { distance: measureDistance(touches), zoom };
+      if (touches.length === 2 && canZoom()) start = { distance: measureDistance(touches), zoom };
     },
     { passive: true },
   );
@@ -75,7 +78,7 @@ export function enablePinchZoom(scroller) {
   scroller.addEventListener(
     "wheel",
     (event) => {
-      if (!event.ctrlKey) return;
+      if (!event.ctrlKey || !canZoom()) return;
       event.preventDefault();
       const newZoom = limit(zoom * Math.exp(-event.deltaY / WHEEL_SPEED));
       zoomAround(toLocal({ x: event.clientX, y: event.clientY }), newZoom)();

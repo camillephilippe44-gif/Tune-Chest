@@ -1,9 +1,11 @@
 /**
  * Tracer un découpage au stylet dans une mesure, sans rien ouvrir : le trait devient la forme.
- * Griffonner sur un trait l'enlève.
+ * Griffonner sur un trait l'enlève, sur un accord l'efface.
  */
 import { addStroke, readShape, recutBar } from "../music/drawn-splits.js";
 import { eraseLines, isScribble, mergeBar } from "../music/erased-splits.js";
+import { isLongLine } from "./cut-line.js";
+import { eraseChords, findScribbledChords } from "./scribbled-chords.js";
 import { createTracePath, listMoves, redrawTrace } from "./pen.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -11,6 +13,8 @@ const SVG = "http://www.w3.org/2000/svg";
 const MIN_DISTANCE = 8;
 /** Plus court, un trait que rien ne reconnaît était un toucher un peu glissé. */
 const LONGEST_SLIP = 18;
+/** Dans une petite case, en part de sa hauteur. */
+const SLIP_SHARE = 0.4;
 /** Un trait part souvent un peu au-dessus ou au-dessous de la case, ou d'une case voisine. */
 const REACH = 40;
 /** Bord d'une case : ce qui est dessous n'est pas toujours la case. */
@@ -23,7 +27,8 @@ const LISTENING = { capture: true };
 
 /**
  * `readBar(cell)` : `{ key, bar, isTriple, isCounterclockwise, isSlanted }`, ou `null` si on n'y dessine
- * pas ; `onSplit(cell, bar)` : la mesure découpée. Sert aux deux éditeurs de grille.
+ * pas ; `onSplit(cell, bar)` : la mesure découpée. `isWriting` : on écrit les accords dans la
+ * case, seul un long trait découpe. Sert aux deux éditeurs de grille.
  */
 export function watchSplitPen(container, { readBar, onSplit }) {
   let gesture = null;
@@ -46,10 +51,12 @@ export function watchSplitPen(container, { readBar, onSplit }) {
     cancel();
     if (button > 0 || !target.closest) return;
     const cell = target.closest(BAR) || findNear(clientX, clientY);
-    if (!cell || !readBar(cell)) return;
+    const read = cell && readBar(cell);
+    if (!read) return;
     // Un titre ou un bouton juste au-dessus de la case : seul un vrai trait compte.
     const isOnControl = Boolean(target.closest(CONTROLS));
-    gesture = { target, cell, pointerId, isOnControl, points: [[clientX, clientY]] };
+    const { isWriting = false } = read;
+    gesture = { target, cell, pointerId, isOnControl, isWriting, points: [[clientX, clientY]] };
   }
 
   /** Sans cela, l'iPad attend de voir si c'est un défilement, un double toucher ou de l'écriture. */
@@ -62,14 +69,14 @@ export function watchSplitPen(container, { readBar, onSplit }) {
 
   function follow(event) {
     if (event.pointerId !== gesture?.pointerId) return;
-    const { points } = gesture;
-    if (!gesture.path) {
+    const { points, isWriting } = gesture;
+    if (!isWriting && !gesture.path) {
       const [[x, y]] = points;
       if (Math.hypot(event.clientX - x, event.clientY - y) < MIN_DISTANCE) return;
       showTrace();
     }
     points.push(...listMoves(event).map(({ clientX, clientY }) => [clientX, clientY]));
-    redrawTrace(gesture.path, { p: points, w: TRACE_WIDTH });
+    if (!isWriting) redrawTrace(gesture.path, { p: points, w: TRACE_WIDTH });
   }
 
   function showTrace() {
@@ -88,8 +95,12 @@ export function watchSplitPen(container, { readBar, onSplit }) {
 
   function end(event) {
     if (event.pointerId !== gesture?.pointerId) return;
-    const { cell: startCell, target, points, isOnControl, isTapLost } = gesture;
+    const { cell: startCell, target, points, isOnControl, isWriting, isTapLost } = gesture;
     cancel();
+    if (isWriting) {
+      cutWritten(startCell, points);
+      return;
+    }
     // Un trait très rapide n'a parfois qu'un départ et une arrivée.
     const isStopped = event.type === "pointercancel";
     if (!isStopped) points.push([event.clientX, event.clientY]);
@@ -103,9 +114,19 @@ export function watchSplitPen(container, { readBar, onSplit }) {
     const read = cell && readBar(cell);
     if (!read) return;
     const stroke = toCellUnits(points, cell);
-    const isDone = (isScribble(points) && erase(cell, read, stroke)) || split(cell, read, stroke);
+    const slip = Math.min(LONGEST_SLIP, cell.clientHeight * SLIP_SHARE);
+    const isTooShort = getReach(points) < slip && !isScribble(points);
+    const isDone = isTooShort
+      ? false
+      : (isScribble(points) && erase(cell, read, points)) || split(cell, read, stroke);
     if (isDone) endedAt = Date.now();
-    else if (!isOnControl && !isStopped && getReach(points) < LONGEST_SLIP) touch(target, event);
+    else if (!isOnControl && !isStopped && getReach(points) < slip) touch(target, event);
+  }
+
+  function cutWritten(startCell, points) {
+    const cell = findMiddle(points) || startCell;
+    const read = isLongLine(points, cell.clientHeight) && readBar(cell);
+    if (read) split(cell, read, toCellUnits(points, cell));
   }
 
   /** On déborde en traçant : la mesure est celle du milieu du trait. */
@@ -128,12 +149,14 @@ export function watchSplitPen(container, { readBar, onSplit }) {
     });
   }
 
-  /** Rend `false` si aucun trait n'est rayé. */
-  function erase(cell, read, stroke) {
-    const shape = eraseLines(read.bar, stroke, read);
-    if (!shape) return false;
+  /** L'accord visé, sinon le trait, sinon les accords recouverts ; `false` si rien n'est rayé. */
+  function erase(cell, read, points) {
+    const { bar } = read;
+    const { parts, isAimed } = findScribbledChords(cell, bar, points);
+    const shape = isAimed ? null : eraseLines(bar, toCellUnits(points, cell), read);
+    if (!shape && !parts.length) return false;
     memory = null;
-    onSplit(cell, mergeBar(read.bar, shape));
+    onSplit(cell, shape ? mergeBar(bar, shape) : eraseChords(bar, parts));
     return true;
   }
 
@@ -155,7 +178,9 @@ export function watchSplitPen(container, { readBar, onSplit }) {
   }
 
   function keepPageStill(event) {
-    if (gesture) event.preventDefault();
+    // Jamais sous le doigt : la page doit toujours pouvoir défiler.
+    const isPen = event.changedTouches[0]?.touchType === "stylus";
+    if (gesture && isPen && !gesture.isWriting) event.preventDefault();
   }
 
   /** Le toucher simulé (`touch`) passe toujours. */

@@ -1,0 +1,55 @@
+/* Barre de défilement toujours visible, à droite d'un éditeur de grille */
+.scroll-rail {
+  position: fixed;
+  top: var(--rail-top, 0);
+  right: 0;
+  z-index: 4;
+  display: none;
+  width: 34px;
+  height: var(--rail-height, 0);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.scroll-rail::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 14px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--bd);
+}
+.scroll-rail span {
+  position: absolute;
+  top: var(--thumb-top, 0);
+  right: 10px;
+  width: 10px;
+  height: var(--thumb-height, 48px);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ac) 55%, var(--bg));
+}
+html.has-pen .scroll-rail:not([hidden]) {
+  display: block;
+}
+
+@media (min-width: 700px) {
+  .scroll-rail:not([hidden]) {
+    display: block;
+  }
+}
+
+/* Avec un stylet, la grille sert à choisir et à tracer : on défile par les côtés */
+html.has-pen .free-window.is-editing:not(.is-annotating) .free-bars,
+html.has-pen .free-window.is-editing:not(.is-annotating) .free-bars .grid-bar,
+html.has-pen .grid-editor .grid-bar {
+  touch-action: none;
+}
+html.has-pen .free-window.is-editing .free-body {
+  padding-inline: 34px;
+}
+html.has-pen .grid-editor .grid-bar {
+  min-height: 56px;
+}

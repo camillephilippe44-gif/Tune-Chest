@@ -3,6 +3,7 @@
  * Android transforme l'écriture en texte, où l'on reconnaît les accords.
  */
 import { formatTypedChord } from "../../../shared/chord-timing.js";
+import { hasLineSign } from "../../../shared/ink/cut-line.js";
 import { settleViewport } from "../../../shared/viewport.js";
 import { listKeyChords } from "../../../shared/music/key-chords.js";
 import { readSymbols } from "../../../shared/music/chord-names.js";
@@ -27,13 +28,22 @@ export function mountHandwriting(container, editor) {
     let timer = null;
     input.ariaLabel = `Accords de la mesure ${index + 1}`;
     input.value = formatBar(grid.m[index].map(editor.showChord));
+    let lastText = input.value;
+    /** Où le stylet s'est posé dans la mesure, de 0 à 1. */
+    let touchedAt = 0.5;
 
     const read = ({ isDone }) => {
       clearTimeout(timer);
       timer = null;
       // La grille a été redessinée : cette case n'écrit plus rien.
       if (!input.isConnected) return;
+      if (hasLineSign(input.value, lastText)) {
+        input.value = lastText;
+        editor.cutBar(index, touchedAt);
+        return;
+      }
       const text = input.value.trim();
+      lastText = input.value;
       const { chords, isUnclear } = readHandwriting(text, keyChords, readSymbols);
       if (!text) grid.m[index] = [];
       else if (chords.length) grid.m[index] = chords.map(editor.hearChord);
@@ -41,8 +51,14 @@ export function mountHandwriting(container, editor) {
       input.classList.toggle("is-unclear", isUnclear || (Boolean(text) && !chords.length));
       reading.textContent = chords.map(formatTypedChord).join(" · ");
       editor.showCurrentBar();
-      if (isDone && chords.length && !isUnclear) input.value = formatBar(chords);
+      if (!isDone || !chords.length || isUnclear) return;
+      input.value = formatBar(chords);
+      lastText = input.value;
     };
+    input.addEventListener("pointerdown", ({ clientX }) => {
+      const { left, width } = bar.getBoundingClientRect();
+      touchedAt = (clientX - left) / width;
+    });
     input.addEventListener("input", () => {
       clearTimeout(timer);
       timer = setTimeout(() => read({ isDone: false }), READING_DELAY);

@@ -4,6 +4,10 @@
  */
 import { saveData, toast } from "../../../bridges/common.js";
 import { transposeChord } from "../../../shared/music/chord-names.js";
+import { cutBarAt } from "../../../shared/ink/cut-line.js";
+import { isCounterclockwise } from "../drawing/diagonal-bar.js";
+import { countBeats } from "../model/diagonals.js";
+import { settings } from "../settings.js";
 import { createBarWriting } from "../model/bar-writing.js";
 import { createSelection, keepInside, listSelected, selectBar } from "../model/selection.js";
 import { createHistory } from "./history.js";
@@ -56,6 +60,15 @@ export function createEditor({ tune, grid, index }, { onRedraw, onRecord, onAdva
       editor.isFollowing = false;
       writing.drawBar(index, bar);
       editor.commit();
+    },
+    /** `place` : de 0 à 1 dans la mesure. */
+    cutBar(index, place) {
+      const options = {
+        isTriple: countBeats(grid.ts) === 3,
+        isCounterclockwise: isCounterclockwise(),
+        isSlanted: settings.isDiagonal,
+      };
+      editor.drawBar(index, cutBarAt(editor.getBarAt(index), place, options));
     },
     /** Rend l'accord changé, ou `null` s'il n'y en a pas. */
     changeLastChord(change) {

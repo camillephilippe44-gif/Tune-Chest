@@ -17,7 +17,7 @@ const IGNORED_CLICK_DELAY = 350;
 export function watchHandles(root, editor) {
   let drag = null;
   let endedAt = 0;
-  const getBody = () => root.querySelector(".free-body");
+  const getBody = () => root.querySelector(".free-scroller");
 
   root.addEventListener("pointerdown", start);
   root.addEventListener("pointermove", follow);

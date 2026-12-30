@@ -1,6 +1,7 @@
 /** La grille dans l'éditeur : dessin, mesures choisies, suivi de la lecture. */
 import { createBarGrid } from "../drawing/bar-grid.js";
 import { watchBarPress } from "../../../shared/bar-press.js";
+import { mountScrollRail } from "../../../shared/scroll-rail/scroll-rail.js";
 import { watchSplitPen } from "../../../shared/ink/split-pen.js";
 import { listParts } from "../../../shared/music/bar-places.js";
 import { findTouchedPlace } from "../drawing/chosen-place.js";
@@ -55,10 +56,14 @@ export function mountGrid({ dialog, grid: container, handwritingHelp }, editor) 
     },
     onEnd: editor.redraw,
   });
+  mountScrollRail(dialog, {
+    scroller: ".grid-editor-page",
+    header: ".grid-editor-header",
+    footer: ".grid-editor-panel",
+  });
   // Toute la fenêtre : un trait peut partir un peu au-dessus de la grille.
   watchSplitPen(dialog, {
     readBar(cell) {
-      if (preferences.isHandwriting) return null;
       const index = Number(cell.dataset.bar);
       return {
         key: index,
@@ -66,6 +71,7 @@ export function mountGrid({ dialog, grid: container, handwritingHelp }, editor) 
         isTriple: countBeats(editor.grid.ts) === 3,
         isCounterclockwise: isCounterclockwise(),
         isSlanted: settings.isDiagonal,
+        isWriting: preferences.isHandwriting,
       };
     },
     onSplit: (cell, bar) => editor.drawBar(Number(cell.dataset.bar), bar),

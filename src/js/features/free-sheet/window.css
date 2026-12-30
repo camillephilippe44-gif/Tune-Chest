@@ -39,10 +39,17 @@
 .free-choices {
   display: contents;
 }
-.free-body {
+.free-scroller {
   flex: 1 1 0;
-  padding: 12px 8px 24px;
   overflow: auto;
+}
+.free-body {
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 12px 8px 24px;
+}
+.is-editing > .free-scroller > .free-body {
+  zoom: 1;
 }
 .free-capo {
   max-width: 640px;

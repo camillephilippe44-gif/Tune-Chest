@@ -31,6 +31,8 @@ export function guardFieldsFromPen() {
 function start() {
   if (isActive) return;
   isActive = true;
+  // Les grilles gardent alors leur milieu pour le stylet (shared/scroll-rail/).
+  document.documentElement.classList.add("has-pen");
   new MutationObserver(guardSoon).observe(document.body, { childList: true, subtree: true });
   for (const type of ["focus", "blur", "focusin", "focusout"]) {
     document.addEventListener(type, hideReopening, true);

@@ -2,14 +2,19 @@
  * Écrire les accords au stylet dans les cases (reconnus par « Griffonner » de l'iPad). Une mesure
  * découpée a une case par partie ; une mesure entière n'en a qu'une, où l'on peut en écrire deux.
  * Le doigt choisit la case, comme d'habitude, et les accords du panneau restent disponibles.
+ *
+ * On écrit vite, d'une case à l'autre : chaque case est lue pour elle-même, et rien ne se redessine
+ * tant que le stylet n'est pas au repos.
  */
 import {
   areCellsSlanted,
   describeSplit,
   formatTypedChord,
+  isCounterclockwise,
   listUsualChords,
   readHandwriting,
 } from "../../bridges/sheet.js";
+import { cutBarAt, hasLineSign } from "../../shared/ink/cut-line.js";
 import { readChordTiming, setChordColor } from "../../shared/chord-timing.js";
 import { setCssVariables } from "../../shared/dom.js";
 import { last } from "../../shared/lists.js";
@@ -26,6 +31,8 @@ import { render } from "./templates.js";
 
 /** Attente après le dernier trait, avant de lire ce qui est écrit. */
 const READING_DELAY = 600;
+/** Le stylet est au repos : l'écran peut bouger. */
+const RESTING_DELAY = 1100;
 const INPUTS = ".free-handwriting";
 
 /**
@@ -34,11 +41,36 @@ const INPUTS = ".free-handwriting";
  */
 export function mountHandwriting(root, editor, refreshPanel) {
   const { state } = editor;
-  let readPending = null;
+  /** Cases écrites, pas encore lues. */
+  const unread = new Set();
+  /** Ce qui attend que le stylet soit au repos. */
+  const waiting = new Set();
+  let restTimer;
   const redrawCells = [...root.querySelectorAll(".is-bars [data-bar]")].map(mountCell);
   return function finish({ target, pointerType }) {
-    if (pointerType === "touch" || !target.closest(INPUTS)) readPending?.();
+    if (waiting.size) waitForRest();
+    if (pointerType === "touch" || !target.closest(INPUTS)) for (const read of unread) read();
   };
+
+  /** `redraw` : à faire une fois le stylet au repos ; chaque nouveau trait repousse l'attente. */
+  function whenResting(redraw) {
+    waiting.add(redraw);
+    waitForRest();
+  }
+
+  function waitForRest() {
+    clearTimeout(restTimer);
+    restTimer = setTimeout(() => {
+      const redraws = [...waiting];
+      waiting.clear();
+      if (root.isConnected) for (const redraw of redraws) redraw();
+    }, RESTING_DELAY);
+  }
+
+  function refresh() {
+    showSelection();
+    refreshPanel();
+  }
 
   function showSelection() {
     for (const redraw of redrawCells) redraw();
@@ -62,6 +94,7 @@ export function mountHandwriting(root, editor, refreshPanel) {
     }
 
     function mountInputs() {
+      if (!cell.isConnected) return;
       const areas = listAreas(getBar());
       for (const input of cell.querySelectorAll(INPUTS)) input.remove();
       const inputs = areas.map((area, part) => createInput(area, part, areas.length));
@@ -82,10 +115,14 @@ export function mountHandwriting(root, editor, refreshPanel) {
       let timer;
       let lastText;
       let isFinger = false;
+      /** Où le stylet s'est posé dans la mesure, de 0 à 1. */
+      let touchedAt = 0.5;
       show();
 
-      input.addEventListener("pointerdown", ({ pointerType }) => {
+      input.addEventListener("pointerdown", ({ pointerType, clientX }) => {
         isFinger = pointerType === "touch";
+        const { left: start, width } = cell.getBoundingClientRect();
+        touchedAt = (clientX - start) / width;
       });
       // Au doigt, on choisit la case sans ouvrir le clavier.
       input.addEventListener("mousedown", (event) => {
@@ -96,21 +133,23 @@ export function mountHandwriting(root, editor, refreshPanel) {
       });
       input.addEventListener("focus", () => {
         choosePlace();
-        showSelection();
-        refreshPanel();
+        if (isFinger) refresh();
+        else whenResting(refresh);
       });
       input.addEventListener("input", () => {
         clearTimeout(timer);
-        readPending = readNow;
+        unread.add(readNow);
         timer = setTimeout(() => {
-          if (input.isConnected && readNow()) refreshPanel();
+          if (input.isConnected && readNow()) whenResting(refresh);
         }, READING_DELAY);
       });
       // Sans redessiner le panneau : on est peut-être en train d'y toucher un bouton.
       input.addEventListener("change", () => {
         if (!readNow()) return;
-        if (listParts(getBar()).length === count) show();
-        else mountInputs();
+        whenResting(() => {
+          if (listParts(getBar()).length !== count) mountInputs();
+          else if (input !== document.activeElement) show();
+        });
       });
       input.addEventListener("keydown", (event) => {
         if (event.key !== "Enter") return;
@@ -137,14 +176,29 @@ export function mountHandwriting(root, editor, refreshPanel) {
       /** Rend vrai si la mesure a pris ce qui est écrit. */
       function readNow() {
         clearTimeout(timer);
-        readPending = null;
+        unread.delete(readNow);
         if (input.value === lastText) return true;
         const bar = getBar();
+        if (bar && hasLineSign(input.value, lastText)) {
+          input.value = lastText;
+          cut(bar);
+          return true;
+        }
         const chords = bar && readChords(input, isWhole);
         if (!chords) return false;
         lastText = input.value;
         write(bar, chords);
         return true;
+      }
+
+      /** L'appareil a lu un trait : il découpe la mesure. */
+      function cut(bar) {
+        choosePlace();
+        const options = { isSlanted: areCellsSlanted(), isCounterclockwise: isCounterclockwise() };
+        editor.setBar(cutBarAt(bar, touchedAt, options));
+        editor.record();
+        whenResting(mountInputs);
+        whenResting(refresh);
       }
 
       /** Comme un accord touché dans le panneau : la place suivante est prête. */
@@ -162,7 +216,7 @@ export function mountHandwriting(root, editor, refreshPanel) {
           moveOn(editor, isWhole ? last(listParts(written)).index : getBeatIndex(written, part));
         }
         editor.record();
-        showSelection();
+        whenResting(refresh);
       }
     }
 

@@ -12,6 +12,7 @@ import { ANNOTATE, createEditor, NO_INK, WRITE_CHORDS } from "./editor.js";
 import { createElement, INK, listBars } from "./elements.js";
 import { listSpan } from "./bar-span.js";
 import { createComparison } from "./comparison/comparison.js";
+import { mountScrollRail } from "../../shared/scroll-rail/scroll-rail.js";
 import { mountHandwriting } from "./handwriting.js";
 import { createHeader } from "./header.js";
 import { createInkLayer } from "./ink-layer.js";
@@ -92,7 +93,10 @@ export function openFreeSheet(
   });
   watchHandles(root, editor);
   watchDrawnSplits(root, editor);
+  const findItem = (elementId) => root.querySelector(`[data-element="${elementId}"]`);
   watchSpan(root, editor);
+  const scroller = root.querySelector(".free-scroller");
+  mountScrollRail(root, { scroller: ".is-editing > .free-scroller" });
   root.addEventListener("pointerdown", (event) => finishWriting?.(event), true);
   const stopKeyboard = watchKeyboard(editor, { openInk, close });
   watchChordPress(root, (chord) => {
@@ -131,17 +135,17 @@ export function openFreeSheet(
     const isRecognizing = isWriting && inkMode === WRITE_CHORDS && !state.span;
     root.classList.toggle("is-recognizing", isRecognizing);
     root.classList.toggle("is-writing-chords", isWriting && inkMode === WRITE_CHORDS);
-    root.replaceChildren(
-      createHeader(subject, editor, headerActions),
-      createBody(subject),
-      ...createPanel(),
-    );
+    // Safari oublie le défilement qui suit si la zone qui défile est remplacée : elle reste.
+    for (const child of [...root.children]) if (child !== scroller) child.remove();
+    scroller.before(createHeader(subject, editor, headerActions));
+    scroller.replaceChildren(createBody(subject));
+    scroller.after(...createPanel());
     adaptTextSize();
     finishWriting = isRecognizing ? mountHandwriting(root, editor, refreshPanel) : null;
     restoreScroll();
     fitSlantedCells(root);
     drawSheetScores(root);
-    if (!isWriting) enablePinchZoom(root.querySelector(".free-body"));
+    enablePinchZoom(scroller, () => !state.isEditing);
     root
       .querySelector(".grid-bar.is-selected, .free-item.is-selected")
       ?.scrollIntoView({ block: "nearest" });
@@ -157,14 +161,14 @@ export function openFreeSheet(
 
   /** La page garde sa place ; les listes du panneau aussi, tant que le choix reste le même. */
   function rememberScroll() {
-    const top = root.querySelector(".free-body")?.scrollTop || 0;
+    const top = scroller.scrollTop;
     const lists = [...root.querySelectorAll(".free-scroll")].map(({ scrollLeft }) => scrollLeft);
     const { elementId = "", barIndex } = state.selection || {};
     const selection = elementId && `${elementId}${barIndex == null ? "" : " mesure"}`;
     const isSame = selection === drawnSelection;
     drawnSelection = selection;
     return () => {
-      root.querySelector(".free-body").scrollTop = top;
+      scroller.scrollTop = top;
       if (!isSame) return;
       root.querySelectorAll(".free-scroll").forEach((list, index) => {
         if (lists[index]) list.scrollLeft = lists[index];
@@ -274,10 +278,6 @@ export function openFreeSheet(
     const input = root.querySelector(".free-chord-input");
     input?.focus();
     input?.select();
-  }
-
-  function findItem(id) {
-    return root.querySelector(`[data-element="${id}"]`);
   }
 
   function focusText(id) {
