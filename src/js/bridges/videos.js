@@ -8,6 +8,9 @@ export const createLessonVideos = (lessonId) => app.videos.createLessonVideos(le
 export { releaseMicrophone } from "./audio.js";
 /** `[{ value, label }]` : tous mes cours, donnés ou reçus, du plus récent au plus ancien. */
 export const listLessons = () => app.listLessonChoices();
+/** Ouvre une adresse dans l'appli du site, ou dans le navigateur. */
+export const openSiteLink = (url) => app.openSiteLink(url);
+export { openActionSheet } from "./songs.js";
 /** Le dictaphone ou la reconnaissance se sert du micro. */
 export const isSoundRecording = () =>
   Boolean(app.recorder.isRecording() || app.recognition.isRecording());

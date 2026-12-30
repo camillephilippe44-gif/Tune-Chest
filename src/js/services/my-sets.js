@@ -10,6 +10,7 @@
  * Mes feuilles libres sur un titre : `pl` et `gl` ; celles d'une suite et d'un morceau sont sous
  * « suite/ » et « tune/ » (my-scores.js). Ce que je vois d'un titre dans le Live : `lv`, `lg`,
  * `ls`, et mon réglage de départ, `mySets.live` (my-live.js).
+ * Mes vidéos en ligne : « video/ » (features/videos/online/collection.js).
  * Mes listes à cocher : `mySets.lists = { ls }` (features/band/checklists/sources.js).
  * C'est dans son catalogue : les autres membres ne le voient pas, ses autres appareils si.
  */

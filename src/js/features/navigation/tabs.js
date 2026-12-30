@@ -8,7 +8,7 @@ export const NOTEPAD = "notepad";
 export const CHECKLISTS = "checklists";
 /** Mes devoirs, dans Teach : seulement du côté « J'apprends ». */
 export const HOMEWORK = "crh";
-/** Dans la barre de Teach ; ailleurs, ouvert depuis le dictaphone. */
+/** Dans la barre de Teach ; dans les Outils de ReelMate ; dans Band, depuis le dictaphone. */
 const VIDEOS = "vid";
 
 const REPERTOIRE = [
@@ -189,7 +189,10 @@ export function listMenu(space, isTester, isLearner) {
   }
   return [
     { ...repertoire, tabs: [...REPERTOIRE, ["songs", "🎵 Chansons"], ["pbin", "🗑 Corbeille"]] },
-    { title: "Outils de session", tabs: TOOLS.filter(([id]) => !has(SESSION_SHORTCUTS, id)) },
+    {
+      title: "Outils de session",
+      tabs: [...TOOLS.filter(([id]) => !has(SESSION_SHORTCUTS, id)), [VIDEOS, "🎥 Vidéos"]],
+    },
     { title: "Actions", tabs: ACTIONS },
     { title: "Communauté", tabs: COMMUNITY },
   ];
@@ -215,6 +218,7 @@ const TUNER = { id: "tun", label: "Accordeur", icon: "tuning-fork" };
 const createToolsButton = (tabs) => ({ id: "tools", label: "Outils", icon: "wrench", tabs });
 const SESSION_TOOLS_BUTTON = createToolsButton([
   { id: "rec", label: "Reconnaître", icon: "microphone" },
+  { id: VIDEOS, label: "Vidéos", icon: "video" },
   TUNER,
   { id: "rnd", label: "Aléatoire", icon: "dice" },
 ]);
@@ -273,7 +277,7 @@ export function listBar({ space, isTester, isLearner, tab, isMenuOpen }) {
   const group = findSubTabs(tab, space);
   const list = LEARNING_LINKS.find(({ learning }) => learning === tab)?.list;
   const barTab = BAR_TABS[tab] || list;
-  const wanted = [barTab, tab, group];
+  const wanted = [tab, barTab, group];
   const holds = (button, id) => button.id === id || button.tabs?.some((one) => one.id === id);
   const current = wanted.map((id) => buttons.find((button) => holds(button, id))).find(Boolean);
   const isMarkedOnTop = group === "comm" && !buttons.includes(COMMUNITY_BUTTON);

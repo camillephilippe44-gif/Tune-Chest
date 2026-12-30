@@ -132,6 +132,10 @@ export const recomputeStats = (tune) => Object.assign(tune, countPartsAndBars(tu
 /** Compte les suppressions voulues, pour que la synchro ne les prenne pas pour une perte. */
 export const declareDeletions = (count) => app.deviceSync.declareDeletions(count);
 
+// Vidéos (js/features/videos/)
+/** Garde un lien YouTube dans mes vidéos, et l'ouvre pour le travailler. */
+export const practiseOnline = (url, name) => app.videos.practiseOnline(url, name);
+
 // Fenêtres
 /** Ouvre l'éditeur ; `card` : si elle affiche l'ABC, l'éditeur s'ouvre sur l'ABC. */
 export function editScore(id, card) {

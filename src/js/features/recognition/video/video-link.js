@@ -1,10 +1,10 @@
 /** Lien YouTube collé : la vidéo joue dans la page et le micro l'écoute par le haut-parleur. */
 import { openMicrophone } from "../../../bridges/audio.js";
 import { completeLink, describeLink, YOUTUBE } from "../../../shared/links.js";
+import { followPlayer } from "../../../shared/youtube/player.js";
 import { isRecording, stopRecording } from "../recording/recorder.js";
 import { recognition } from "../state.js";
 import { render } from "../templates.js";
-import { followPlayer } from "./youtube-player.js";
 
 const LISTEN = "🎙 Écouter la vidéo";
 const CANCEL = "✕ Annuler";

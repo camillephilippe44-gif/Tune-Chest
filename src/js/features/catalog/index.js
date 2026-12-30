@@ -1,5 +1,6 @@
 /** Mes morceaux et À apprendre, et la carte de morceau commune à tous les écrans. */
 import { provide } from "../../bridges/registry.js";
+import { openLink } from "./open-link.js";
 import { toHtml } from "../../shared/dom.js";
 import { getTunes } from "../../bridges/common.js";
 import { findOutsideCatalog } from "../../bridges/catalog.js";
@@ -31,6 +32,7 @@ provide({
 
   // Rubriques dépliées, retrouvées après une mise à jour (js/features/startup/).
   openLinkSections: openSections.links,
+  openSiteLink: openLink,
   openVersionSections: openSections.versions,
 
   // Carte de morceau des autres écrans.

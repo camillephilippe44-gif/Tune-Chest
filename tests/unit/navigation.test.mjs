@@ -62,7 +62,7 @@ test("espace Session : Reconnaître, accordeur et aléatoire dans « Outils »",
   const listTools = (space) => bar({ space }).find(({ id }) => id === "tools").tabs;
   assert.deepEqual(
     listTools("s").map(({ id }) => id),
-    ["rec", "tun", "rnd"],
+    ["rec", "vid", "tun", "rnd"],
   );
   assert.deepEqual(
     listTools("b").map(({ id }) => id),
@@ -71,7 +71,7 @@ test("espace Session : Reconnaître, accordeur et aléatoire dans « Outils »",
   assert.deepEqual(ids(listShortcuts("s")), ["tun", "rnd"]);
   assert.deepEqual(listShortcuts("b"), []);
   const tools = listMenu("s", false).find(({ title }) => title === "Outils de session");
-  assert.deepEqual(ids(tools.tabs), ["dic", "met"]);
+  assert.deepEqual(ids(tools.tabs), ["dic", "met", "vid"]);
 });
 
 test("un seul bouton de la barre est marqué", () => {
@@ -111,11 +111,12 @@ test("Teach, côté élève : ses devoirs dans la barre, et ses propres noms", (
   assert.ok(!ids(listMenu("e", false)[0].tabs).includes("crh"));
 });
 
-test("vidéos : un onglet de Teach, ailleurs un écran du dictaphone", () => {
+test("vidéos : un onglet de Teach, un outil de ReelMate, un écran du dictaphone dans Band", () => {
   assert.equal(findSpace("vid", "e"), "e");
   assert.equal(findSpace("vid", "s"), null);
   assert.equal(findSpace("vid", "b"), null);
-  assert.equal(selected({ tab: "vid" }), "dic");
+  assert.equal(selected({ tab: "vid" }), "tools");
+  assert.equal(selected({ space: "b", tab: "vid" }), "dic");
   assert.equal(selected({ space: "e", tab: "vid" }), "vid");
   assert.equal(findTitle("vid", "s"), "🎥 Vidéos");
   assert.equal(findTitle("vid", "e"), "");

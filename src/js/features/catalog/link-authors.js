@@ -1,12 +1,8 @@
 /** Cherche la chaîne d'une vidéo, pour afficher « Benoît Volant » plutôt que « YouTube ». */
 import { saveData } from "../../bridges/common.js";
+import { fetchAbout } from "../../shared/youtube/about.js";
 import { findChannelName, isYouTube } from "./platforms.js";
 import { redrawList } from "./redraw.js";
-
-const SERVICES = [
-  "https://www.youtube.com/oembed?format=json&url=",
-  "https://noembed.com/embed?url=",
-];
 
 const asked = new Set();
 
@@ -25,15 +21,6 @@ export function findLinkAuthors(tune) {
 }
 
 async function fetchAuthor(url) {
-  for (const service of SERVICES) {
-    try {
-      const response = await fetch(service + encodeURIComponent(url));
-      if (!response.ok) continue;
-      const { author_name: name, author_url: channelUrl } = await response.json();
-      if (name) return findChannelName(channelUrl) || name;
-    } catch (error) {
-      console.warn("Auteur de la vidéo introuvable", error);
-    }
-  }
-  return "";
+  const { author, channelUrl } = await fetchAbout(url);
+  return author && (findChannelName(channelUrl) || author);
 }

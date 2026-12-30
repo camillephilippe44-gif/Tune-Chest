@@ -226,8 +226,8 @@ test("écart de tonalité expliqué", () => {
 });
 
 test("messages du lecteur YouTube", async () => {
-  const { isYoutubeOrigin, readMessage } =
-    await import("../../src/js/features/recognition/video/youtube-messages.js");
+  const { createCommand, isYoutubeOrigin, readInfo, readMessage } =
+    await import("../../src/js/shared/youtube/messages.js");
   const read = (message) => readMessage(JSON.stringify(message));
   assert.equal(read({ event: "onReady" }), "ready");
   assert.equal(read({ event: "infoDelivery", info: { playerState: 1 } }), "playing");
@@ -235,6 +235,9 @@ test("messages du lecteur YouTube", async () => {
   assert.equal(read({ event: "onStateChange", info: 0 }), "stopped");
   assert.equal(read({ event: "onError", info: 150 }), "refused");
   assert.equal(readMessage("autre chose"), null);
+  assert.deepEqual(readInfo('{"info":{"currentTime":3}}'), { currentTime: 3 });
+  assert.deepEqual(readInfo("autre chose"), {});
+  assert.match(createCommand("seekTo", [12, true]), /"args":\[12,true\]/);
   assert.ok(isYoutubeOrigin("https://www.youtube-nocookie.com"));
   assert.ok(!isYoutubeOrigin("https://youtube.com.exemple.fr"));
 });

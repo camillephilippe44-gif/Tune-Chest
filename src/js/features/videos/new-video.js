@@ -1,5 +1,6 @@
 /** Une nouvelle vidéo : filmée ici, ou choisie dans Photos ou Fichiers. */
 import { confirmAction, notify, toast } from "../../bridges/common.js";
+import { openActionSheet } from "../../bridges/videos.js";
 import { formatDuration } from "../../shared/media-format.js";
 import { canFilm } from "./camera.js";
 import { openFilmingWindow } from "./filming-window.js";
@@ -19,16 +20,34 @@ export function film(lessonId, onAdded) {
   openFilmingWindow(({ blob, dur, mime }) => keep({ blob, dur, mime, lessonId }, onAdded));
 }
 
-export function chooseFile(lessonId, onAdded) {
+/** `onWatch(file)` : proposer aussi de la regarder sans la garder. */
+export function chooseFile(lessonId, onAdded, onWatch) {
   const input = document.createElement("input");
   input.type = "file";
   input.accept = "video/*";
   input.addEventListener("change", () => {
     const [file] = input.files;
-    if (file) importFile(file, lessonId, onAdded);
+    if (!file) return;
+    const keepFile = () => importFile(file, lessonId, onAdded);
+    if (onWatch) askWhatToDo(file, keepFile, () => onWatch(file));
+    else keepFile();
   });
   input.click();
 }
+
+const askWhatToDo = ({ name }, keepFile, watch) =>
+  openActionSheet(name, [
+    {
+      label: "👁 Travailler sans la garder",
+      detail: "Rien n’est copié : elle disparaît en fermant l’appli",
+      action: watch,
+    },
+    {
+      label: "📥 Garder dans l’appli",
+      detail: "Une copie sur cet appareil, avec ses boucles",
+      action: keepFile,
+    },
+  ]);
 
 const askAboutSize = (size) =>
   `Cette vidéo fait ${size} Mo : elle prendra autant de place sur cet appareil. L’importer quand même ?`;

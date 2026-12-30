@@ -2,22 +2,28 @@
 
 <template id="screen">
   <div class="card video-new">
-    <button class="p" data-ref="film">🎥 Filmer</button>
+    <button class="p" data-ref="online">🔗 En ligne</button>
+    <button data-ref="film">🎥 Filmer</button>
     <button data-ref="choose">📂 Importer</button>
   </div>
   <p class="mut video-empty" hidden data-ref="empty">
     <span data-ref="forLessons">
       Filme ton professeur en fin de cours, puis revois le passage au ralenti.
     </span>
+    <span>
+      Colle le lien d’une vidéo YouTube pour apprendre dessus : tu la ralentis et tu répètes un
+      passage. Rien n’est téléchargé.
+    </span>
     <span data-ref="forAll">Filme un morceau ou un passage, puis revois-le au ralenti.</span>
     <span>
-      Les vidéos restent sur cet appareil : 📤 en garde une copie dans Photos, ou l’envoie.
+      Les vidéos filmées restent sur cet appareil : 📤 en garde une copie dans Photos, ou l’envoie.
     </span>
   </p>
   <div class="video-summary" hidden data-ref="summary">
     <b>Mes vidéos</b>
     <span class="mut" data-ref="size"></span>
   </div>
+  <div data-ref="passing"></div>
   <div data-ref="list"></div>
 </template>
 
@@ -33,14 +39,7 @@
 <template id="video-content">
   <div class="video-content" data-ref="content">
     <video controls playsinline preload="metadata" data-ref="film"></video>
-    <div class="video-speeds" role="group" aria-label="Vitesse" data-ref="speeds">
-      <b>🐢 Vitesse</b>
-      <button data-speed="0.5">50 %</button>
-      <button data-speed="0.7">70 %</button>
-      <button data-speed="0.85">85 %</button>
-      <button class="on" data-speed="1">100 %</button>
-    </div>
-    <div class="video-tools">
+    <div class="video-tools" data-ref="tools">
       <select aria-label="Cours" data-ref="lesson">
         <option value="">Joindre à un cours…</option>
       </select>
@@ -50,6 +49,60 @@
     </div>
   </div>
 </template>
+
+<template id="video-forget">
+  <button data-ref="button">✕ Fermer cette vidéo</button>
+</template>
+
+<!-- Vidéo en ligne : le lecteur du site, jamais une copie -->
+<template id="video-online">
+  <div class="video-content" data-ref="content">
+    <iframe
+      class="video-frame"
+      title="Vidéo"
+      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+      referrerpolicy="strict-origin-when-cross-origin"
+      data-ref="frame"
+    ></iframe>
+    <p class="mut" role="status" hidden data-ref="message"></p>
+    <div class="video-tools" data-ref="tools">
+      <button class="video-open" data-ref="open">↗ Ouvrir le site</button>
+      <button aria-label="Renommer" title="Renommer" data-ref="rename">✏️</button>
+      <button aria-label="Retirer" title="Retirer" data-ref="remove">🗑</button>
+    </div>
+  </div>
+</template>
+
+<!-- Vitesse et boucle, pour toutes les vidéos -->
+<template id="video-practice">
+  <div class="video-practice" data-ref="controls">
+    <div class="video-speeds" role="group" aria-label="Vitesse" data-ref="speeds">
+      <b>🐢 Vitesse</b>
+      <button data-speed="0.5">50 %</button>
+      <button data-speed="0.7">70 %</button>
+      <button data-speed="0.85">85 %</button>
+      <button data-speed="1">100 %</button>
+    </div>
+    <div class="video-loop">
+      <button title="Début de boucle à la position actuelle" data-ref="start">A</button>
+      <button title="Fin de boucle à la position actuelle" data-ref="end">B</button>
+      <button title="Répéter la section A–B" data-ref="toggle">🔁 Boucle</button>
+      <button aria-label="Effacer la boucle" title="Effacer la boucle" data-ref="clear">✕</button>
+      <span class="mut" data-ref="label"></span>
+    </div>
+    <div class="video-adjust" data-ref="adjust">
+      <span>A</span>
+      <button aria-label="Début un peu plus tôt" data-end="a" data-step="-0.25">−</button>
+      <button aria-label="Début un peu plus tard" data-end="a" data-step="0.25">+</button>
+      <span>B</span>
+      <button aria-label="Fin un peu plus tôt" data-end="b" data-step="-0.25">−</button>
+      <button aria-label="Fin un peu plus tard" data-end="b" data-step="0.25">+</button>
+      <button class="video-keep" data-ref="keep"></button>
+    </div>
+    <div class="video-passages" data-ref="passages"></div>
+  </div>
+</template>
+<template id="video-passage"><button data-ref="button"></button></template>
 
 <!-- Filmer, en plein écran -->
 <template id="filming">

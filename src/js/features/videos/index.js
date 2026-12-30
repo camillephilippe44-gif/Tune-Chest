@@ -1,9 +1,10 @@
 /** Vidéos de cours : filmer le professeur, revoir au ralenti, joindre à un cours. */
 import { provide } from "../../bridges/registry.js";
-import { unfold } from "./card.js";
+import { unfold } from "./folding-card.js";
 import { isFilming } from "./filming-window.js";
 import { createLessonVideos } from "./lesson-videos.js";
 import { BEST, getVideoQuality, isBestUseful, setVideoQuality } from "./quality.js";
+import { practiseOnline } from "./online/add-online.js";
 import { showVideos } from "./screen.js";
 import { deleteVideo, listVideos } from "./storage.js";
 
@@ -14,6 +15,8 @@ provide({
   videos: {
     createLessonVideos,
     isFilming,
+    // js/bridges/tune.js
+    practiseOnline,
     // js/bridges/storage-space.js
     list: listVideos,
     remove: deleteVideo,

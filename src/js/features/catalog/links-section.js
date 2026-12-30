@@ -7,7 +7,8 @@ import {
   saveData,
   toast,
 } from "../../bridges/common.js";
-import { createAttachments } from "../../bridges/tune.js";
+import { createAttachments, practiseOnline } from "../../bridges/tune.js";
+import { describeLink, YOUTUBE } from "../../shared/links.js";
 import { fillFriendLinks } from "./friend-links.js";
 import { findLinkAuthors } from "./link-authors.js";
 import { createLinkLabel, createSiteIcon } from "./link-label.js";
@@ -85,6 +86,12 @@ function createLink(tune, link) {
   if (link.from) refs.from.textContent = ` · de ${link.from}`;
   else refs.from.remove();
   refs.open.addEventListener("click", () => openLink(link.u));
+
+  const { site, source } = describeLink(link.u) || {};
+  if (site === YOUTUBE && source) {
+    const name = [displayTitle(tune.title), link.n || link.c].filter(Boolean).join(" · ");
+    refs.practise.addEventListener("click", () => practiseOnline(link.u, name));
+  } else refs.practise.remove();
 
   refs.favorite.textContent = link.fav ? "★" : "☆";
   refs.favorite.title = link.fav ? "Retirer de ma version préférée" : "Ma version préférée";
