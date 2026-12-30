@@ -86,14 +86,16 @@
   background: #000;
   color: #fff;
 }
-.filming > video {
+.filming > video,
+.filming > canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
-.filming > .is-mirrored {
+.is-mirrored > video,
+.is-mirrored > canvas {
   transform: scaleX(-1);
 }
 .filming-top {

@@ -49,7 +49,8 @@
 <!-- Filmer, en plein écran -->
 <template id="filming">
   <div class="overlay filming" role="dialog" aria-label="Filmer" data-ref="window">
-    <video autoplay muted playsinline data-ref="preview"></video>
+    <video autoplay muted playsinline data-ref="video"></video>
+    <canvas width="0" height="0" data-ref="canvas"></canvas>
     <p class="filming-silent" role="status" hidden data-ref="silent">
       🔇 Le micro est coupé : ce film n’aura pas de son. Ferme, puis rouvre cette fenêtre.
     </p>

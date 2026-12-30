@@ -867,5 +867,7 @@
   "Recueil non chargé",
   "Chercher sur ${platform.name}",
   "artiste,",
-  "· ${remoteCount} ailleurs"
+  "· ${remoteCount} ailleurs",
+  "Images de la caméra",
+  "onStuck(détail)"
 ]

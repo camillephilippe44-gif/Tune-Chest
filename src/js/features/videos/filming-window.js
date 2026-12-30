@@ -20,7 +20,7 @@ const REFUSED =
   "Caméra ou micro refusé. Autorise-les dans les réglages du téléphone, puis réessaie.";
 const NOT_FOUND = "Pas de caméra sur cet appareil. Tu peux importer une vidéo.";
 const SOUND_FIRST = "Un enregistrement est en cours : arrête-le avant de filmer.";
-const NO_IMAGE = "L’image ne s’affiche pas : touche l’écran, ou change de caméra avec 🔄.";
+const NO_IMAGE = "L’image ne s’affiche pas, mais tu peux filmer.";
 const TICK_MS = 500;
 
 let isOpen = false;
@@ -41,7 +41,7 @@ export async function openFilmingWindow(onFilmed) {
   let side = BACK;
   let stream = null;
   let timer = null;
-  const preview = createPreview(refs.preview, () => notify(NO_IMAGE));
+  const preview = createPreview(refs, (detail) => notify(`${NO_IMAGE} (${detail})`));
   document.body.append(refs.window);
 
   /** La fenêtre a pu être fermée pendant la question du téléphone. */
@@ -55,7 +55,7 @@ export async function openFilmingWindow(onFilmed) {
     }
     stream = opened;
     preview.show(stream);
-    refs.preview.classList.toggle("is-mirrored", side === FRONT);
+    refs.window.classList.toggle("is-mirrored", side === FRONT);
     refs.time.textContent = describeSize(getVideoSize(stream));
     showSound();
     for (const track of stream.getAudioTracks()) {
