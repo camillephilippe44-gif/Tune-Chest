@@ -1,0 +1,119 @@
+/* Ce que je vois dans le Live : choix pour un titre, réglage de départ, parties d'une grille */
+.live-choice-window {
+  z-index: 99;
+}
+.live-choice-part {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+  border-bottom: 1px solid var(--bd);
+}
+.live-choice-part > label {
+  display: flex;
+  flex: 1 1 0;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+}
+.live-choice-part > button {
+  flex: none;
+  width: auto;
+  margin: 0;
+}
+.live-choice :is(input[type="checkbox"]),
+.live-default input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+.live-choice-part:has(input:disabled) > label > span {
+  color: var(--mut);
+}
+.live-choice > button {
+  margin-top: 10px;
+}
+
+/* Réglage de départ */
+.live-defaults > summary {
+  min-height: 32px;
+  cursor: pointer;
+}
+.live-defaults > summary > .mut {
+  display: block;
+  font-size: var(--fs-m, 13.5px);
+}
+.live-defaults[open] > summary > .mut {
+  display: none;
+}
+.live-defaults-kind {
+  margin-top: 12px;
+}
+.live-defaults-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+.live-default {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Parties à toucher */
+.live-piece {
+  position: relative;
+  margin: 8px 0;
+  padding: 10px 10px 10px 40px;
+  border: 2px solid var(--bd);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.live-piece.on {
+  border-color: var(--ac);
+  background: var(--soft);
+}
+.live-piece-mark {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--bd);
+  border-radius: 6px;
+  color: transparent;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  transform: translateY(-50%);
+}
+.live-piece.on > .live-piece-mark {
+  border-color: var(--ac);
+  background: var(--ac);
+  color: var(--on);
+}
+.live-piece-content {
+  font-size: 16px;
+  pointer-events: none;
+}
+
+/* Une partition se lit toujours en noir sur blanc. */
+.live-score {
+  margin: 4px 0 14px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+}
+/* Sur une tablette, quelques mesures ne prennent pas toute la largeur. */
+.live-free-score {
+  max-width: 32em;
+}
+
+/* Ouvertes depuis le Live, au-dessus de lui */
+.live ~ :is(.free-window, .score-editor) {
+  z-index: 99;
+}

@@ -5,7 +5,8 @@
  * Suite de mesures `{ id, k: "s", m: mesures, lb: repère, l2: repères des autres lignes,
  * lp: hauteur du repère (left-labels.js),
  * of: cases vides au début, ts: chiffrage }` ; titre `h` et texte `n` avec `tx` ;
- * écriture au stylet `i` ; diagrammes `d` avec `d: [{ id, n: accord, f: position, t: instrument }]`.
+ * écriture au stylet `i` ; diagrammes `d` avec `d: [{ id, n: accord, f: position, t: instrument }]` ;
+ * portée `p` avec `abc`.
  * Tous peuvent porter des traits au stylet : `ink`. Aucun accès à l'écran.
  */
 import { createRandomId } from "../../shared/ids.js";
@@ -17,6 +18,7 @@ export const TITLE = "h";
 export const TEXT = "n";
 export const INK = "i";
 export const DIAGRAMS = "d";
+export const SCORE = "p";
 
 export const MAX_BARS = 64;
 export const MAX_LABEL_LENGTH = 24;
@@ -30,6 +32,7 @@ export function createElement(kind, barCount = 0, beats = [0]) {
   const element = { id: createRandomId("e"), k: kind };
   if (kind === BARS)
     return { ...element, m: Array.from({ length: barCount }, () => splitBar([], beats).bar) };
+  if (kind === SCORE) return element;
   return kind === DIAGRAMS ? { ...element, d: [] } : { ...element, tx: "" };
 }
 

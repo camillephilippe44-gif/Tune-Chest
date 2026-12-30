@@ -48,6 +48,7 @@ export const TC_KEYS = {
   tc_swing: "swing de la lecture (auto / oui / non)",
   tc_abcfs: "taille du texte ABC",
   tc_live: "réglages du mode Live",
+  tc_stage: "fond clair ou sombre des pleins écrans où l’on joue",
   tc_sgfs: "réglages d’affichage des paroles",
   tc_slfs: "setlist en plein écran : tonalités et capos affichés",
   tc_sgpr: "réglages d’impression des chansons",

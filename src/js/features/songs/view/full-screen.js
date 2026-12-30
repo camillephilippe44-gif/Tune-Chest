@@ -9,12 +9,10 @@ import {
   areChordsHidden,
   areVerseStartsLarge,
   GRID,
-  hasFullScreenColors,
-  invertFullScreen,
-  isFullScreenDark,
   LYRICS,
   toggleVerseStarts,
 } from "../view-settings.js";
+import { isStageDark } from "../../../shared/stage-theme.js";
 import { hasLyrics } from "../lyrics-versions.js";
 import { chooseLayout, findLargestSize } from "./text-layout.js";
 
@@ -60,15 +58,14 @@ export function openFullScreen(container, song, part, onClose = () => {}) {
     centerPage(page);
   }
 
-  /** Sans choix de la personne, le plein écran garde les couleurs de l'appli. */
+  /** Papier bien blanc, ou noir complet. */
   function showColors() {
-    if (!hasFullScreenColors()) return;
-    screen.classList.toggle("lydk", isFullScreenDark());
-    screen.classList.toggle("lylt", !isFullScreenDark());
+    screen.classList.toggle("lydk", isStageDark());
+    screen.classList.toggle("lylt", !isStageDark());
   }
 
+  /** Le choix vient de changer (js/features/stage-theme/). */
   function invert() {
-    invertFullScreen();
     showColors();
     showButtons();
   }

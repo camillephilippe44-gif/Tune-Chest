@@ -206,6 +206,11 @@
       <button aria-label="Texte plus grand" data-ref="bigger">A+</button>
       <button data-ref="exportPdf">Exporter</button>
       <button data-ref="print">Imprimer</button>
+      <button
+        aria-label="Fond clair ou sombre"
+        title="Fond clair ou sombre"
+        data-stage-theme
+      ></button>
       <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
       <span class="setlists-toolbar-choices">
         <select class="setlists-names" aria-label="Noms des morceaux" data-ref="names">
@@ -251,9 +256,8 @@
   <div class="card">
     <b>🎬 Live</b>
     <p class="mut">
-      Pour jouer sur scène : la setlist s’affiche d’abord, puis tu fais glisser pour passer, dans
-      l’ordre, aux paroles des chansons et aux grilles d’accords des suites. En haut de l’écran, tu
-      règles la taille du texte, la police et le fond clair ou sombre.
+      La setlist s’affiche d’abord : touche un titre pour l’ouvrir, ✕ pour revenir à la setlist, ou
+      fais glisser pour passer au suivant.
     </p>
     <div data-ref="launcher">
       <div class="row"><select class="setlists-grow" data-ref="setlist"></select></div>
@@ -263,6 +267,7 @@
       Crée d’abord une setlist : bouton Setlists, en bas de l’écran.
     </p>
   </div>
+  <i data-ref="defaults"></i>
   <div class="card">
     <b>📝 Paroles et textes</b>
     <p class="mut">Les chansons de ta bibliothèque, les mêmes que dans 🎵 Chansons.</p>

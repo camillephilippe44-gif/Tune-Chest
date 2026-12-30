@@ -198,3 +198,22 @@
     --presenter-text: var(--presenter);
   }
 }
+
+/* Petit téléphone : les boutons du haut restent sur une ligne. */
+@media (max-width: 389px) {
+  .setlists-toolbar {
+    right: 6px;
+    left: 6px;
+    gap: 4px;
+  }
+
+  .setlists-toolbar > button:not(.xb) {
+    padding: 6px;
+  }
+}
+
+@media (max-width: 340px) {
+  .setlists-toolbar > button:not(.xb) {
+    font-size: var(--fs-m, 13.5px);
+  }
+}

@@ -8,6 +8,7 @@ import { drawBar } from "./bar-actions.js";
 import { listSpan, setSpan } from "./bar-span.js";
 import { ANNOTATE } from "./editor.js";
 import { BARS, countLines, countRows } from "./elements.js";
+import { writeScoreBlock } from "./score-editing.js";
 import { findMark, REPEAT_TWICE, setMark } from "./right-marks.js";
 
 const FIELDS = "input, textarea";
@@ -79,9 +80,11 @@ export function mountSheetEditing(body, editor, leaveSelection) {
     const diagram = target.closest("[data-diagram]");
     const mark = target.closest("[data-mark]");
     const handle = target.closest("button.free-handle");
+    const score = target.closest(".free-score");
     if (bar) selectBar(elementId, bar, event);
     else if (diagram) selectDiagram(elementId, diagram.dataset.diagram);
     else if (mark) selectMark(elementId, Number(mark.dataset.mark));
+    else if (score) writeScoreBlock(editor, elementId);
     else if (handle) selectRow(elementId, handle, event);
     else if (state.selection && !target.closest(`${FIELDS}, button`)) editor.select(null);
   });

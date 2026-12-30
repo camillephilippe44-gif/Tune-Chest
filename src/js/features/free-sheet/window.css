@@ -243,3 +243,14 @@ html.penseen .free-window.is-annotating :is(.free-handle, .grid-bar) {
     overflow: auto;
   }
 }
+
+/* Partition libre : toucher une portée ouvre l'éditeur de partition, par-dessus */
+.is-editing .free-score {
+  cursor: pointer;
+}
+.is-annotating .free-score {
+  pointer-events: none;
+}
+.free-window ~ .score-editor {
+  z-index: 85;
+}

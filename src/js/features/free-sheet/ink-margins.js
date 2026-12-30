@@ -1,13 +1,13 @@
 /** Place à garder autour d'une feuille pour les traits au stylet qui dépassent. Calcul pur. */
 import { last } from "../../shared/lists.js";
-import { BARS, countRows, INK } from "./elements.js";
+import { BARS, countRows, INK, SCORE } from "./elements.js";
 
 /** Un trait est écrit en millièmes de la largeur de son élément. */
 export const INK_UNITS = 1000;
 /** Petit espace entre le trait et le bord. */
 const GAP = 6;
 /** Hauteur d'une ligne, en `em` : la même que dans sheet.css. */
-const ROW_HEIGHTS = { [BARS]: 3.1, [INK]: 5.5 };
+const ROW_HEIGHTS = { [BARS]: 3.1, [INK]: 5.5, [SCORE]: 5 };
 const USUAL_ROW_HEIGHT = 1.4;
 
 const listTraces = (elements) => elements.flatMap(({ ink }) => ink || []);

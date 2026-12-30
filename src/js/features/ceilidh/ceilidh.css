@@ -101,6 +101,14 @@
   z-index: 2;
 }
 
+.ceilidh-full-theme {
+  position: fixed;
+  top: calc(var(--st) + 8px);
+  left: 12px;
+  z-index: 2;
+  width: auto;
+}
+
 .ceilidh-full h2 {
   margin: 0 0 10px;
 }

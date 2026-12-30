@@ -1,8 +1,10 @@
-/** Mode Live : la setlist en grand, page par page, l'écran toujours allumé. */
+/** Mode Live : la setlist en grand, puis une page par titre, d'où l'on revient à la setlist. */
 import { setCssVariables } from "../../../shared/dom.js";
 import { fitLines, listFittedLines } from "../fit-lines.js";
 import { hasModifier, isPressingButton } from "../../../shared/keyboard.js";
 import { turnPage } from "../../../shared/turn-page.js";
+import { drawLiveScores } from "../../../bridges/live-view.js";
+import { fitGrids } from "../../../bridges/songs.js";
 import { render } from "../templates.js";
 import { createAutoScroll } from "./auto-scroll.js";
 import { createPage, listPages } from "./live-pages.js";
@@ -12,12 +14,15 @@ const SIZE_STEP = 2;
 const SMALLEST_LYRICS = 11;
 /** Les lettres de même largeur paraissent plus grandes. */
 const FIXED_WIDTH_RATIO = 0.82;
-let currentPage = 0;
+const SUMMARY = 0;
+/** Ouvertes par-dessus le Live : le clavier est à elles. */
+const WINDOWS = ".live ~ :is(.overlay, .free-window, .score-editor)";
+let currentPage = SUMMARY;
 let closeCurrent = () => {};
 
 /** Le Live reprend à la page où on l'a quitté ; ceci le remet au début. */
 export function rewindLive() {
-  currentPage = 0;
+  currentPage = SUMMARY;
 }
 
 export function openLive(setlist) {
@@ -26,7 +31,10 @@ export function openLive(setlist) {
   const { refs } = render("live");
   const autoScroll = createAutoScroll(() => refs.pages.children[currentPage]);
 
-  refs.close.addEventListener("click", close);
+  /** Pages dont les partitions sont dessinées. */
+  const drawn = new Set();
+
+  refs.close.addEventListener("click", goBack);
   refs.previous.addEventListener("click", () => move(-1));
   refs.next.addEventListener("click", () => move(1));
   refs.smaller.addEventListener("click", () => resize(-SIZE_STEP));
@@ -52,10 +60,12 @@ export function openLive(setlist) {
     const page = Math.min(currentPage, pages.length - 1);
     refs.pages.replaceChildren(
       ...pages.map((_, index) =>
-        createPage(setlist, pages, index, { goToPage: scrollToPage, redraw: redrawInPlace }),
+        createPage(setlist, pages, index, { goToPage: openPage, redraw: redrawInPlace }),
       ),
     );
     fitLyrics();
+    fitGrids(refs.pages);
+    drawn.clear();
     refs.pages.scrollLeft = page * refs.pages.clientWidth;
     showPosition();
   }
@@ -94,19 +104,48 @@ export function openLive(setlist) {
     const index = Math.max(0, Math.min(pages.length - 1, Math.round(scrollLeft / clientWidth)));
     if (index !== currentPage) autoScroll.restart();
     currentPage = index;
-    const title = pages[index].line?.title ?? "Setlist";
-    refs.position.textContent = `${index + 1} / ${pages.length} · ${title}`;
+    refs.position.textContent = index ? `${index}/${pages.length - 1}` : setlist.name;
+    const label = index ? "Revenir à la setlist" : "Fermer";
+    refs.live.classList.toggle("is-summary", !index);
+    refs.close.ariaLabel = label;
+    refs.close.title = `${label} (Échap)`;
+    if (index) markLast(index);
+    for (const near of [index, index + 1, index - 1]) drawScores(near);
+  }
+
+  /** Les partitions sont longues à dessiner : seulement la page à l'écran et ses voisines. */
+  function drawScores(index) {
+    const page = refs.pages.children[index];
+    if (!page || drawn.has(index)) return;
+    drawn.add(index);
+    drawLiveScores(page, liveSettings.textSize);
+  }
+
+  function markLast(index) {
+    refs.pages.querySelectorAll(".live-line").forEach((line, position) => {
+      line.classList.toggle("is-last", position === index - 1);
+    });
+  }
+
+  /** ✕ sur un titre : retour à la setlist, sans refaire défiler les autres pages. */
+  function goBack() {
+    if (currentPage === SUMMARY) close();
+    else refs.pages.scrollTo({ left: 0, behavior: "instant" });
   }
 
   function scrollToPage(index) {
     refs.pages.scrollTo({ left: index * refs.pages.clientWidth, behavior: "smooth" });
+  }
+  /** Depuis la setlist : tout de suite, quel que soit le titre. */
+  function openPage(index) {
+    refs.pages.scrollTo({ left: index * refs.pages.clientWidth, behavior: "instant" });
   }
   function move(step) {
     scrollToPage(Math.max(0, Math.min(pages.length - 1, currentPage + step)));
   }
 
   function handleKey(event) {
-    if (hasModifier(event) || isPressingButton(event)) return;
+    if (hasModifier(event) || isPressingButton(event) || document.querySelector(WINDOWS)) return;
     const actions = {
       ArrowRight: () => move(1),
       ArrowLeft: () => move(-1),
@@ -114,7 +153,7 @@ export function openLive(setlist) {
       PageUp: () => turn(-1),
       "+": () => resize(SIZE_STEP),
       "-": () => resize(-SIZE_STEP),
-      Escape: close,
+      Escape: goBack,
     };
     const action = actions[event.key];
     if (!action) return;

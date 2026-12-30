@@ -21,6 +21,7 @@ import { createElementPanel } from "./panels/element-panel.js";
 import { createInkPanel } from "./panels/ink-panel.js";
 import { createSpanPanel } from "./panels/span-panel.js";
 import { mountSheetEditing, watchDrawnSplits, watchSpan } from "./sheet-editing.js";
+import { drawSheetScores } from "./score-block.js";
 import { describeSetShift } from "./set-capos.js";
 import { createSheet } from "./sheet-view.js";
 import { chooseStart, createSheetChoice } from "./sheet-choice.js";
@@ -44,10 +45,10 @@ let closeOpened = null;
 
 /**
  * `id` et `owner` : voir `findSubject` ; sans `owner`, la grille que je regarde. `onClose` est
- * appelée quand la fenêtre se ferme. Une feuille vide s'ouvre pour écrire ; sans aucune grille sur
- * un set, je commence la mienne.
+ * appelée quand la fenêtre se ferme ; `title` : nom d'un titre hors groupe. Une feuille vide s'ouvre
+ * pour écrire ; sans aucune grille sur un set, je commence la mienne.
  */
-export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {} } = {}) {
+export function openFreeSheet(id, { owner, title, isEditing = false, onClose = () => {} } = {}) {
   stopPlayback();
   const reopen = (options) => openFreeSheet(id, { ...options, onClose });
   const shown = findShownSheet(id);
@@ -55,7 +56,7 @@ export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {}
     chooseStart(id, reopen);
     return;
   }
-  const target = { id, owner: owner || shown?.owner };
+  const target = { id, title, owner: owner || shown?.owner };
   const opened = findSubject(target);
   if (!opened) return;
   convertOldGrid(opened);
@@ -130,6 +131,7 @@ export function openFreeSheet(id, { owner, isEditing = false, onClose = () => {}
     finishWriting = isRecognizing ? mountHandwriting(root, editor, refreshPanel) : null;
     restoreScroll();
     fitSlantedCells(root);
+    drawSheetScores(root);
     if (!isWriting) enablePinchZoom(root.querySelector(".free-body"));
     root
       .querySelector(".grid-bar.is-selected, .free-item.is-selected")

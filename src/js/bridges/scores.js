@@ -50,3 +50,5 @@ export const holdScreen = (reason, isHeld) => app.holdScreen(reason, isHeld);
 export const alignChords = (root) => app.grids.alignChords(root);
 /** Mélodie d'une chanson, reprise d'un brouillon. */
 export const saveSongScore = (songId, abc) => app.saveSongScore(songId, abc);
+/** Portée d'une partition libre ; faux si elle n'existe plus. */
+export const saveFreeScore = (place, abc) => app.saveFreeScore(place, abc);

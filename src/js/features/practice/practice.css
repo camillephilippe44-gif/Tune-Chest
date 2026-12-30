@@ -46,6 +46,21 @@ body:has(#zply) .practice {
   font-variant-numeric: tabular-nums;
 }
 
+/* Téléphone : tout sur une ligne. */
+@media (max-width: 480px) {
+  .practice-bar {
+    gap: 6px 4px;
+    padding: 6px;
+  }
+  .practice-navigation {
+    gap: 0;
+  }
+  .practice-navigation > button {
+    min-width: 36px;
+    padding: 4px;
+  }
+}
+
 /* Titre suivant : un encart fin, à la couleur du set ou de la chanson */
 .practice-bar > .practice-next {
   display: flex;

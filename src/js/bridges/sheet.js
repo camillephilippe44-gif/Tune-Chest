@@ -20,6 +20,21 @@ export const getCapoShift = (song) => (song ? app.getSongShift(song) : { semiton
 export const canUseSongCapo = (song) => app.canUseSongCapo(song);
 export const createSongCapo = (song, onChange) => app.createCapoControls(song, onChange);
 
+// Portées d'une partition libre
+export { arrangeBars } from "../shared/abc/bars-per-line.js";
+export { renderPlayableScore } from "./tune.js";
+/** `place` : « feuille|élément », pour reprendre un brouillon. */
+export const openBlockEditor = ({ title, abc, place, onSave }) =>
+  app.openScoreEditor(null, {
+    title,
+    abc,
+    dk: "free",
+    tid: place,
+    blank: true,
+    fillsRests: true,
+    onSave,
+  });
+
 // Dessin d'une mesure (js/features/grids/drawing/)
 /** Réglage « Cases coupées en biais », comme dans les grilles irlandaises. */
 export const areCellsSlanted = () => app.grids.areBarsDiagonal();

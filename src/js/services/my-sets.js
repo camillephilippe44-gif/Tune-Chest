@@ -6,6 +6,8 @@
  * Mes rappels avant un titre de la setlist : `mySets["item/" + uid] = { nt }`.
  * Les paroles choisies et mes notes sur une chanson : `mySets["song/" + id] = { ly, nt }`
  * (features/songs/lyrics-versions.js, features/band/song-page/).
+ * Ma partition libre sur un titre : `pl` (my-scores.js) ; ce que j'en vois dans le Live : `lv`, `lg`,
+ * `ls`, et mon réglage de départ, `mySets.live` (my-live.js).
  * Mes listes à cocher : `mySets.lists = { ls }` (features/band/checklists/sources.js).
  * C'est dans son catalogue : les autres membres ne le voient pas, ses autres appareils si.
  */

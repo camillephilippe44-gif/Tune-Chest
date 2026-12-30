@@ -345,6 +345,18 @@ def main():
         if r != '[true,true,true,true,true]': err.append(f"[outils] attendu des résultats de recherche, le morceau touché ouvert même si son groupe est replié, un tirage aléatoire, la corbeille et la sauvegarde ; obtenu {r}")
         else: print("  ✓ recherche globale, tirage aléatoire, corbeille, fenêtre Sauvegarde")
 
+        etape[0] = "Live et couleurs"
+        r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));const q=s=>document.querySelector(s);const theme=()=>document.documentElement.dataset.theme||'auto';
+          const c=ReelMate.getCatalogue();const list={id:'essai-live',name:'Essai',items:[{k:'t',title:'Un'},{k:'c',title:'Deux',uid:'el1'}]};
+          ReelMate.app.openLive(list);await w(300);const line=q('.live-line');if(!line)return 'pas de setlist';line.click();await w(400);
+          const isOnTitle=/1.*1/.test(q('.live-position').textContent);q('.live [data-ref=close]').click();await w(400);const isBack=!!q('.live')&&q('.live-position').textContent==='Essai';
+          q('.live [data-ref=close]').click();await w(200);const isClosed=!q('.live');
+          const before=theme();ReelMate.app.setlistTools.openFullScreen(list);await w(200);const first=theme();q('[data-stage-theme]').click();await w(100);const second=theme();
+          q('[data-stage-theme]').click();q('.setlists-full-screen [data-ref=close]').click();await w(100);
+          return JSON.stringify([isOnTitle,isBack,isClosed,first!==second,theme()===before])}""")
+        if r != '[true,true,true,true,true]': err.append(f"[Live et couleurs] attendu un titre ouvert, le retour à la setlist, la fermeture, le changement clair / sombre et l'appli inchangée ; obtenu {r}")
+        else: print("  ✓ Live : titre, retour à la setlist ; bouton clair / sombre")
+
         etape[0] = "page pas à jour"
         # Juste après une publication : ancienne page, fichier disparu. L'appli doit se recharger une fois, toute seule.
         vieux = nav.new_context(service_workers="block"); vieux.route("**/*.supabase.co/**", lambda r: r.abort())

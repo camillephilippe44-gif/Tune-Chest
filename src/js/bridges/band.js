@@ -23,8 +23,11 @@ export const openFreeSheet = (id, options) => app.openFreeSheet(id, options);
 export const createSheetChoice = (id, onChoose) => app.createSheetChoice(id, onChoose);
 /** Grille que je regarde : `{ owner, by, sheet, canWrite }`, ou `null`. */
 export const findShownSheet = (id) => app.findShownSheet(id);
-/** Grille d'un set entier ; `parts` : ses morceaux, avec mon capo sur chacun. */
-export const createSetSheet = (sheet, parts) => app.createSetSheet(sheet, parts);
+/**
+ * Grille d'un set entier ; `parts` : ses morceaux, avec mon capo sur chacun ; `pieces` : les parties à
+ * montrer, sinon tout.
+ */
+export const createSetSheet = (sheet, parts, pieces) => app.createSetSheet(sheet, parts, pieces);
 /** `shift` : écart dû à mon capo (js/bridges/sheet.js). */
 export const createSheetPreview = (sheet, shift) => app.createFreeSheet(sheet, shift);
 export const createSetAttachments = (set) => app.recorder.createAttachments(`z:${set.id}`);

@@ -51,6 +51,21 @@
   color: var(--fg);
 }
 
+/* Sur la setlist : ce qui ne sert qu'aux titres laisse sa place à son nom. */
+.is-summary .live-only-title {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .live-bar {
+    gap: 3px;
+  }
+
+  .live-bar button:not(.xb) {
+    padding: 6px 8px;
+  }
+}
+
 .live-position {
   flex: 1 1 auto;
   min-width: 0;
@@ -75,7 +90,7 @@
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding: calc(var(--st) + 62px) 22px 70px;
+  padding: calc(var(--st) + 58px) 18px 70px;
   overflow-y: auto;
   font-size: var(--live-text-size);
   scroll-snap-align: start;
@@ -88,17 +103,6 @@
 }
 
 /* Sommaire */
-.live-setlist-name {
-  font-size: 1.6em;
-  font-weight: 700;
-}
-
-.live-event {
-  margin-bottom: 14px;
-  color: var(--mut);
-  font-size: 0.8em;
-}
-
 .live-heading {
   margin: 14px 0 6px;
   color: var(--mut);
@@ -110,11 +114,16 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  margin: 4px 0;
-  padding: 9px 0 9px 10px;
+  margin: 2px 0;
+  padding: 7px 0 7px 10px;
   border-bottom: 1px solid var(--bd);
   border-left: 8px solid var(--item-color);
   cursor: pointer;
+}
+
+/* Le titre d'où l'on revient */
+.live-line.is-last {
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
 }
 
 .live-number {
@@ -141,13 +150,6 @@
   font-size: 0.6em;
 }
 
-.live-hint {
-  margin-top: 22px;
-  color: var(--mut);
-  font-size: 0.7em;
-  text-align: center;
-}
-
 .live-remark {
   margin-top: 0.2em;
   color: var(--live-remark);
@@ -162,9 +164,15 @@
   border-left: 8px solid var(--item-color);
 }
 
-.live-title-position {
-  color: var(--mut);
-  font-size: 0.65em;
+.live-choose {
+  float: right;
+  width: auto;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0 0 4px 8px;
+  padding: 0;
+  border: 1px solid var(--bd);
+  background: var(--live-button);
 }
 
 .live-title-text {

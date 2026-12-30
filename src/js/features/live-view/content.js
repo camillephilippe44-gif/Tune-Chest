@@ -1,0 +1,132 @@
+/** Contenu d'un titre dans le Live : seulement les parties que j'ai choisi d'y voir. */
+import {
+  createSheetPreview,
+  displayTitle,
+  getSetCapoShift,
+  getSongParts,
+  listCapos,
+} from "../../bridges/live-view.js";
+import { getPieces } from "../../services/my-live.js";
+import { CAPO, FREE_SCORE, GRID, LYRICS, NOTES, SCORES } from "../../services/my-practice.js";
+import { getMyScore } from "../../services/my-scores.js";
+import { describeCapos } from "../../shared/capo/capos.js";
+import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
+import { listPartKeys } from "../../shared/music/tune-keys.js";
+import { transposeKeyName } from "../../shared/music/transpose-abc.js";
+import { listNotes, readTitle } from "./parts.js";
+import { createScore } from "./scores.js";
+import { applyPieces, listGridSources, listScoreSources } from "./sources.js";
+import { render } from "./templates.js";
+
+const NO_LYRICS =
+  "Pas encore de paroles pour cette chanson. Ajoute-les dans l’onglet Live → Paroles et textes.";
+const NOTHING_CHOSEN = "Rien n’est choisi pour ce titre : touche 👁 en haut.";
+const NOTHING = "Rien à afficher.";
+
+const CREATORS = {
+  [CAPO]: createCapo,
+  [NOTES]: ({ material, key }) => listNotes(material, key).map(createOwnText),
+  [LYRICS]: createLyrics,
+  [FREE_SCORE]: ({ key, gridSize }) => [
+    createSheet(createSheetPreview(getMyScore(key)), gridSize, "live-free-score"),
+  ],
+  [GRID]: createGrids,
+  [SCORES]: createScores,
+};
+
+/** `options` : `{ gridSize, isFixedWidth, redraw }`. */
+export function createContent(title, options) {
+  const { available, shown, ...described } = readTitle(title);
+  const context = { ...described, ...options, shown };
+  if (shown.length) {
+    const names = hasTuneNames(context) ? createTuneNames(context) : [];
+    return [...names, ...shown.flatMap((part) => CREATORS[part](context))];
+  }
+  const { song, tunes } = described.material;
+  if (tunes.length) return createTuneNames(context);
+  if (available.length) return [createMessage(NOTHING_CHOSEN)];
+  return [createMessage(song ? NO_LYRICS : NOTHING)];
+}
+
+function createCapo({ material, redraw }) {
+  const { song, set } = material;
+  if (song) return [getSongParts().createControls(song, redraw) || ""];
+  return listCapos(material).length ? [createOwnText(describeCapos(set.parts))] : [];
+}
+
+function createLyrics({ material, isFixedWidth }) {
+  const holder = document.createElement("div");
+  holder.className = "live-lyrics";
+  holder.classList.toggle("live-fixed-width", isFixedWidth);
+  holder.append(getSongParts().createLyrics(material.song));
+  return [holder];
+}
+
+function createGrids({ key, material, gridSize }) {
+  const sources = applyPieces(listGridSources(material, gridSize), getPieces(key, GRID));
+  return sources.flatMap((source) => {
+    const { tune, chosen, draw } = source;
+    if (!tune) return [createSheet(draw(chosen), gridSize)];
+    const grid = draw ? createSheet(draw(chosen), gridSize) : createNoGrid();
+    return [createTuneTitle(tune), grid];
+  });
+}
+
+function createSheet(drawing, size, ...names) {
+  const holder = document.createElement("div");
+  holder.classList.add("live-grid", "zgv", ...names);
+  setCssVariables(holder, { "font-size": `${size}px` });
+  holder.append(drawing);
+  return holder;
+}
+
+function createScores({ key, material }) {
+  const sources = applyPieces(listScoreSources(material), getPieces(key, SCORES));
+  return sources.flatMap(({ tune, chosen, draw }) => {
+    const score = createScore(draw(chosen));
+    return material.song ? [score] : [createTuneTitle(tune), score];
+  });
+}
+
+/** Une suite dont ni la grille ni les partitions ne donnent les morceaux : leurs titres d'abord. */
+const hasTuneNames = ({ material, shown }) =>
+  !material.song && !shown.includes(GRID) && !shown.includes(SCORES);
+const createTuneNames = ({ material }) => material.tunes.map(createTuneTitle);
+
+function createTuneTitle(tune) {
+  const { content, refs } = render("live-tune");
+  refs.title.textContent = displayTitle(tune.title);
+  setTextOrRemove(refs.details, describeKeys(tune));
+  return content;
+}
+
+/** « F#m / Emix », ou les tonalités jouées avec mon capo. */
+function describeKeys(tune) {
+  const { semitones } = tune.capo ? getSetCapoShift(tune.capo, tune.key) : { semitones: 0 };
+  const capo = !tune.sheet && !semitones && tune.grid?.capo;
+  const keys = [...new Set(listPartKeys(tune).filter(Boolean))]
+    .map((key) => transposeKeyName(key, -semitones))
+    .join(" / ");
+  return [keys, capo && `capo ${capo}`].filter(Boolean).join(" · ");
+}
+
+function createNoGrid() {
+  const { content, refs } = render("live-message");
+  refs.message.classList.add("live-no-grid");
+  refs.message.textContent = "Pas de grille pour ce morceau.";
+  return content;
+}
+
+function createMessage(text) {
+  const { content, refs } = render("live-message");
+  refs.message.textContent = text;
+  return content;
+}
+
+/** Texte écrit par une personne : il n'est pas traduit. */
+function createOwnText(text) {
+  const { content, refs } = render("live-message");
+  refs.message.classList.add("notr");
+  refs.message.textContent = text;
+  return content;
+}

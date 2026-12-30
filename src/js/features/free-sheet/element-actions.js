@@ -3,13 +3,25 @@ import { toast } from "../../bridges/common.js";
 import { findPosition, getInstrument, openChordEditor } from "../../bridges/diagrams.js";
 import { createRandomId } from "../../shared/ids.js";
 import { last } from "../../shared/lists.js";
-import { BARS, copyElement, createElement, DIAGRAMS } from "./elements.js";
+import { BARS, copyElement, createElement, DIAGRAMS, SCORE } from "./elements.js";
+import { createBlankScore } from "./score-block.js";
 
 /** Ajoute un élément sous celui qui est choisi, sinon à la fin. Rend l'élément. */
-export function addElement(editor, kind, barCount) {
+export const addElement = (editor, kind, barCount) =>
+  insertElement(editor, createElement(kind, barCount, editor.state.blockSplit));
+
+/** Portée de `barCount` mesures vides : même tonalité et même chiffrage que la portée d'avant. */
+export function addScoreBlock(editor, barCount) {
+  const previous = last(editor.getElements().filter(({ k: kind }) => kind === SCORE));
+  const { rhythm, keys } = editor.getSubject();
+  const abc = createBlankScore({ barCount, previous: previous?.abc, rhythm, key: keys[0] });
+  return insertElement(editor, { ...createElement(SCORE), abc });
+}
+
+function insertElement(editor, element) {
   const { state } = editor;
   const elements = editor.getElements();
-  const element = createElement(kind, barCount, state.blockSplit);
+  const { k: kind } = element;
   const { elementId, barIndex } = state.selection || {};
   const isAfter = elementId && barIndex == null;
   const position = elements.findIndex(({ id }) => id === elementId) + 1;

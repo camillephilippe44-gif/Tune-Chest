@@ -39,14 +39,18 @@ function writeSameNote(note) {
   return isRest(note) ? "c" : writeHead(note);
 }
 
+export function writeNewNote({ abc }, { accidental, pitch, fraction, openString }) {
+  const length = fromFraction(fraction, getUnit(abc));
+  return setStringMark("", openString) + accidental + writePitch(pitch) + length;
+}
+
 /**
  * Note jouée au clavier : ajoutée après la note choisie, ou à la fin. Une barre est ajoutée quand la
  * mesure est complète. `fraction` : durée, en fraction de ronde ; `name` : nom à afficher ;
  * `openString` : corde à écrire pour la tablature (shared/abc/strings.js).
  */
-export function insertNote(score, { accidental, pitch, fraction, name, openString }) {
-  const length = fromFraction(fraction, getUnit(score.abc));
-  const text = setStringMark("", openString) + accidental + writePitch(pitch) + length;
+export function insertNote(score, { fraction, name, ...written }) {
+  const text = writeNewNote(score, { ...written, fraction });
   const place = findInsertion(score, fraction);
   const start = place.position + place.space.length;
   return {

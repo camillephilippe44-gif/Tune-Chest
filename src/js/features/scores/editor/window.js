@@ -51,12 +51,15 @@ const HELP = {
   empty:
     "Partition vide : choisis une durée, puis joue les notes en bas, au 🎹. Les barres de " +
     "mesure se placent toutes seules.",
+  emptyBars:
+    "Choisis une durée, puis joue les notes en bas, au 🎹 : elles prennent la place des silences. " +
+    "Touche un silence pour écrire à cet endroit.",
 };
 
 /**
  * Corrige la partition d'un morceau, ou écrit une nouvelle partition si `options` est donné :
  * `{ title, abc, blank: partition vide permise, dk: sorte de brouillon, resume: brouillon repris,
- * tid: morceau du brouillon, onSave(abc) }`.
+ * tid: morceau du brouillon, fillsRests: les notes remplacent les silences, onSave(abc) }`.
  */
 export function openScoreEditor(tuneId, options = null) {
   const tune = options || findTune(tuneId);
@@ -72,6 +75,7 @@ export function openScoreEditor(tuneId, options = null) {
     inputMode: "add",
     isLooping: readSettingText(LOOP_KEY) !== "0",
     copied: readCopiedNotes(),
+    fillsRests: Boolean(options?.fillsRests),
   };
   const speaker = createSpeaker();
 
@@ -182,11 +186,12 @@ export function openScoreEditor(tuneId, options = null) {
   const helpWithStaff = strings ? HELP.scoreAndTablature : HELP.score;
   say(isTablatureOnly() ? HELP.tablature : helpWithStaff);
   panels.showFirstPanel({
-    isEmpty: Boolean(options?.blank) && !hasNotes(session.score.abc),
+    isEmpty: settings.fillsRests || (Boolean(options?.blank) && !hasNotes(session.score.abc)),
     isTablature: isTablatureOnly(),
   });
   session.draw();
-  if (options?.blank && !session.score.notes.length) say(HELP.empty);
+  if (options?.fillsRests) say(HELP.emptyBars);
+  else if (options?.blank && !session.score.notes.length) say(HELP.empty);
 }
 
 function createWindow(tune, strings) {

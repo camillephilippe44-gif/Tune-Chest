@@ -8,6 +8,7 @@ import {
   getLabel,
   getMaxOffset,
   INK,
+  SCORE,
   listLabels,
   setLabel,
   setOffset,
@@ -16,12 +17,19 @@ import {
 import { canExtendMark, findMark, REPEATS, setMark, setMarkExtended } from "../right-marks.js";
 import { canMoveLabel, hasLabelPerRow, moveLabel, setLabelPerRow } from "../left-labels.js";
 import { createButton } from "../button.js";
+import { writeScoreBlock } from "../score-editing.js";
 import { render } from "../templates.js";
 import { createAddButtons } from "./add-buttons.js";
 import { createDiagramSettings } from "./diagram-settings.js";
 
 const USUAL_LABELS = ["A", "A′", "B", "B′", "C", "C′", "Intro", "Break", "Fin"];
-const TITLES = { [BARS]: "", [TITLE]: "Titre", [DIAGRAMS]: "Diagrammes", [INK]: "Écriture" };
+const TITLES = {
+  [BARS]: "",
+  [TITLE]: "Titre",
+  [DIAGRAMS]: "Diagrammes",
+  [INK]: "Écriture",
+  [SCORE]: "Portée",
+};
 
 export function createElementPanel(editor, actions) {
   const { refs } = render("element-panel");
@@ -42,6 +50,7 @@ export function createElementPanel(editor, actions) {
 
   if (element.k === BARS) refs.settings.append(createBarsSettings(editor, element, actions));
   else if (element.k === DIAGRAMS) refs.settings.append(createDiagramSettings(editor, element));
+  else if (element.k === SCORE) refs.settings.append(createScoreSettings(editor, element));
   refs.add.replaceWith(createAddButtons(editor, actions));
   return refs.panel;
 
@@ -49,6 +58,12 @@ export function createElementPanel(editor, actions) {
     setOffset(element, (element.of || 0) + step);
     editor.update();
   }
+}
+
+function createScoreSettings(editor, { id }) {
+  const { content, refs } = render("score-settings");
+  refs.write.addEventListener("click", () => writeScoreBlock(editor, id));
+  return content;
 }
 
 /** Ligne choisie d'une suite de mesures, pour son texte de droite et, ligne par ligne, son repère. */

@@ -93,6 +93,8 @@
 @import "../js/features/songs/score/score.css";
 @import "../js/features/songs/print/print.css";
 @import "../js/features/songs/live/live.css";
+@import "../js/features/live-view/live-view.css";
+@import "../js/features/stage-theme/stage-theme.css";
 @import "../js/features/sets/sets.css";
 @import "../js/features/sets/set-card.css";
 @import "../js/features/sets/to-learn/to-learn.css";

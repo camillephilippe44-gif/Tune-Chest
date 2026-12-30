@@ -4,8 +4,9 @@ import { createTracePath } from "../../shared/ink/pen.js";
 import { getInstrumentName, isInstrument } from "../../bridges/chords.js";
 import { createDiagram } from "../../bridges/diagrams.js";
 import { createBars } from "./bars-view.js";
-import { BARS, countLines, countRows, DIAGRAMS, INK, TEXT, TITLE } from "./elements.js";
+import { BARS, countLines, countRows, DIAGRAMS, INK, SCORE, TEXT, TITLE } from "./elements.js";
 import { getEndMargins, getSideMargins, INK_UNITS } from "./ink-margins.js";
+import { createScoreBlock } from "./score-block.js";
 import { render } from "./templates.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -17,6 +18,7 @@ const CREATORS = {
   [TEXT]: createText,
   [INK]: createInk,
   [DIAGRAMS]: createDiagrams,
+  [SCORE]: createScoreBlock,
 };
 
 /**

@@ -5,7 +5,8 @@ import { clearSpan, copySpan, cutSpan, pasteOnSpan } from "./bar-span.js";
 import { NO_INK } from "./editor.js";
 
 const FIELDS = "input, textarea, select";
-const CHORD_EDITOR = ".chord-editor";
+/** Fenêtres ouvertes par-dessus la feuille : le clavier est à elles. */
+const EDITORS = ".chord-editor, .score-editor";
 
 /** Rend la fonction qui arrête l'écoute. */
 export function watchKeyboard(editor, { openInk, close }) {
@@ -14,7 +15,7 @@ export function watchKeyboard(editor, { openInk, close }) {
   return () => document.removeEventListener("keydown", readKey, true);
 
   function readKey(event) {
-    if (document.querySelector(CHORD_EDITOR)) return;
+    if (document.querySelector(EDITORS)) return;
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();

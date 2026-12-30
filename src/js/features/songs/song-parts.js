@@ -14,6 +14,8 @@ export const songParts = {
   createControls: createChordControls,
   createGrid: createSongGrid,
   getCapo,
+  /** Accords masqués : la grille l'est aussi, tant que rien n'est précisé pour le Live. */
+  areChordsHidden,
   createLyrics: (song) =>
     createLyrics(song, { shift: getShift(song), areChordsHidden: areChordsHidden(song) }),
   /** Aucune ligne coupée : `size`, ou plus petit si une ligne ne tient pas. */

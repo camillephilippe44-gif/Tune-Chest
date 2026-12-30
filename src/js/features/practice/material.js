@@ -9,7 +9,8 @@ import {
   isGridFilled,
 } from "../../bridges/practice.js";
 import { listSongLinks } from "../../shared/links.js";
-import { CAPO, GRID, LYRICS, NOTES, SCORES } from "../../services/my-practice.js";
+import { getMyScore } from "../../services/my-scores.js";
+import { CAPO, FREE_SCORE, GRID, LYRICS, NOTES, SCORES } from "../../services/my-practice.js";
 
 const BAND_SET = "z";
 const SONG = "c";
@@ -50,8 +51,11 @@ export function listCapos({ set, song }) {
   return capos?.some(({ capo }) => capo) ? capos : [];
 }
 
-/** Parties que l'on peut montrer, dans l'ordre de la page : les partitions, plus longues, à la fin. */
-export function listParts(material) {
+/**
+ * Parties que l'on peut montrer pour le titre `key`, dans l'ordre de la page : les partitions, plus
+ * longues, à la fin.
+ */
+export function listParts(material, key) {
   const { set, song, tunes } = material;
   const { hasGrid, hasLyrics } = getSongSettings();
   const available = {
@@ -60,6 +64,7 @@ export function listParts(material) {
     [GRID]: song ? hasGrid(song) : set?.sheet || tunes.some(hasTuneGrid),
     [SCORES]: song ? song.abc : tunes.some(({ abc }) => abc),
     [NOTES]: set || song,
+    [FREE_SCORE]: getMyScore(key),
   };
-  return [CAPO, NOTES, LYRICS, GRID, SCORES].filter((part) => available[part]);
+  return [CAPO, NOTES, LYRICS, FREE_SCORE, GRID, SCORES].filter((part) => available[part]);
 }

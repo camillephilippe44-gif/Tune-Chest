@@ -99,8 +99,11 @@ export function createActions(session, refs, tools) {
 
     setLength(value) {
       settings.length = value.split("/").map(Number);
-      if (session.score.selection) session.apply(setLength(session.score, settings.length));
-      else refresh();
+      // Partition libre : la durée choisie vaut pour la prochaine note, la mesure reste juste.
+      const isForNextNote = settings.fillsRests && settings.inputMode === "add";
+      if (session.score.selection && !isForNextNote) {
+        session.apply(setLength(session.score, settings.length));
+      } else refresh();
     },
     setField: (field, value) => session.apply(setField(session.score, field, value)),
 

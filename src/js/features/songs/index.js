@@ -24,10 +24,10 @@ import { createSongButtons, createSongCard } from "./song-card.js";
 import { convertCellGrid, hasCellGrid } from "./song-grid.js";
 import { saveSongScore } from "./score/song-score.js";
 import { songParts } from "./song-parts.js";
+import { createSongPreview } from "./song-preview.js";
 import { songSettings } from "./song-settings.js";
 import { openSongInfo } from "./song-info.js";
 import { openSongPicker } from "./song-picker.js";
-import { createSongContent } from "./live/live-pages.js";
 import { getSetShift, getShift } from "./transposition.js";
 import { openSongView } from "./view/song-view.js";
 
@@ -73,6 +73,6 @@ provide({
   openLyricsEditor,
   createSongButtons,
   openLive,
-  createSongPreview: createSongContent,
+  createSongPreview,
   rewindLive,
 });

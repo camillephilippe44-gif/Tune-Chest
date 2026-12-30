@@ -11,6 +11,8 @@ export const GRID = "g";
 export const LYRICS = "p";
 export const NOTES = "n";
 export const CAPO = "c";
+/** Ma partition libre (services/my-scores.js). */
+export const FREE_SCORE = "f";
 
 export const KNOWN = "ok";
 export const TO_REVIEW = "re";

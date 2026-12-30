@@ -14,6 +14,7 @@ export function createHeader(subject, { state }, actions) {
   refs.toggleEditing.addEventListener("click", toggleEditing);
   if (!canWrite) refs.toggleEditing.remove();
   if (!isWriting) {
+    if (subject.scoreKey) refs.diagrams.remove();
     refs.diagrams.classList.toggle("p", areDiagramsShown());
     refs.diagrams.addEventListener("click", () => {
       toggleDiagrams();
@@ -27,6 +28,7 @@ export function createHeader(subject, { state }, actions) {
     }
     return content;
   }
+  if (subject.scoreKey) refs.recognition.remove();
   // Pendant l'écriture d'une mesure, ces boutons sont dans le panneau.
   if (selection?.barIndex != null && !state.span) refs.undoButtons.remove();
   for (const [button, mode] of [

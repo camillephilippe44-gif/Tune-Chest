@@ -1,0 +1,81 @@
+<!-- Ce que je vois dans le Live, pour un titre : sur sa page, ou dans une fenêtre pendant le Live -->
+<template id="live-choice">
+  <div class="live-choice" data-ref="choice">
+    <div class="mut">Pour toi seul : chacun choisit ce qu’il voit pendant le Live.</div>
+    <div data-ref="parts"></div>
+    <button class="sf" data-ref="reset">↺ Reprendre mon réglage de départ</button>
+  </div>
+</template>
+
+<template id="live-choice-part">
+  <div class="live-choice-part">
+    <label>
+      <input type="checkbox" data-ref="box" />
+      <span data-ref="name"></span>
+    </label>
+    <button class="sf" data-ref="action"></button>
+  </div>
+</template>
+
+<template id="live-choice-window">
+  <div class="overlay sheet-backdrop live-choice-window" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>👁 Dans le Live</b>
+        <button class="xb" aria-label="Fermer" data-ref="close">✕</button>
+      </div>
+      <i data-ref="choice"></i>
+    </div>
+  </div>
+</template>
+
+<!-- Choisir une partie d'une grille ou d'une partition -->
+<template id="live-pieces">
+  <div class="overlay sheet-backdrop live-choice-window" data-ref="dialog">
+    <div class="sheet live-pieces">
+      <div class="row sheet-header">
+        <b data-ref="title"></b>
+        <button class="p" data-ref="done">Terminé</button>
+      </div>
+      <p class="mut">Touche ce que tu veux voir. Si rien n’est choisi, tout s’affiche.</p>
+      <div data-ref="pieces"></div>
+      <button class="sf" data-ref="reset">↺ Tout afficher</button>
+    </div>
+  </div>
+</template>
+
+<template id="live-piece">
+  <div class="live-piece" role="button" tabindex="0" aria-pressed="false" data-ref="piece">
+    <span class="live-piece-mark" aria-hidden="true">✓</span>
+    <div class="live-piece-content zgv" data-ref="content"></div>
+  </div>
+</template>
+
+<!-- Mon réglage de départ, dans l'onglet Live -->
+<template id="live-defaults">
+  <details class="card live-defaults">
+    <summary>
+      <b>👁 Ce que je vois</b>
+      <span class="mut" data-ref="hint"></span>
+    </summary>
+    <div class="mut">
+      Pour toi seul. Vaut pour tous les titres ; tu peux choisir autrement pour l’un d’eux, sur sa
+      page ou avec 👁 pendant le Live.
+    </div>
+    <div data-ref="kinds"></div>
+  </details>
+</template>
+
+<template id="live-defaults-kind">
+  <div class="live-defaults-kind" role="group" data-ref="group">
+    <b data-ref="title"></b>
+    <div class="live-defaults-parts" data-ref="parts"></div>
+  </div>
+</template>
+
+<template id="live-default">
+  <label class="live-default">
+    <input type="checkbox" data-ref="box" />
+    <span data-ref="name"></span>
+  </label>
+</template>

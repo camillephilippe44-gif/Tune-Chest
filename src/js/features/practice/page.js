@@ -2,10 +2,17 @@
 import { addOptions, setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { saveData } from "../../bridges/common.js";
 import { getLinkIcon } from "../../shared/links.js";
-import { describeItems, fitGrids, getItemColor, openLink } from "../../bridges/practice.js";
+import {
+  describeItems,
+  drawSheetScores,
+  fitGrids,
+  getItemColor,
+  openLink,
+} from "../../bridges/practice.js";
 import { openFreeSheet } from "../../bridges/band.js";
 import {
   CAPO,
+  FREE_SCORE,
   getMark,
   GRID,
   isPartShown,
@@ -18,6 +25,7 @@ import {
   toggleMark,
 } from "../../services/my-practice.js";
 import { createCapos } from "./capos.js";
+import { createFreeScore } from "./free-score.js";
 import { createGrids } from "./grids.js";
 import { changeSource, listOutsideLinks, listSources, pickSource } from "./listening.js";
 import { createLyrics, createSongControls, fitLyrics } from "./lyrics.js";
@@ -30,6 +38,7 @@ import { render } from "./templates.js";
 const PART_NAMES = {
   [CAPO]: "Capo",
   [LYRICS]: "📝 Paroles",
+  [FREE_SCORE]: "🎻 Ma partition",
   [GRID]: "🎸 Grille",
   [SCORES]: "🎼 Partitions",
   [NOTES]: "✏️ Notes",
@@ -40,7 +49,7 @@ const PART_NAMES = {
  */
 export function fillPage(page, title, actions) {
   const material = readMaterial(title);
-  const parts = listParts(material);
+  const parts = listParts(material, title.key);
   const { content, refs } = render("practice-title");
   setCssVariables(refs.heading, { "--item-color": getItemColor(title.item) });
   refs.title.textContent = title.name;
@@ -69,7 +78,7 @@ export function fillPage(page, title, actions) {
     if (!parts.length) return [render("practice-empty").content];
     const shown = parts.filter((part) => isPartShown(title.key, part));
     if (!shown.length) return [render("practice-hidden").content];
-    const context = { key: title.key, redraw: actions.redraw, openSheet };
+    const context = { key: title.key, name: title.name, redraw: actions.redraw, openSheet };
     // Accords et transposition valent pour les paroles et la grille : juste avant la première.
     const transposed = material.song && shown.find((part) => part === LYRICS || part === GRID);
     return shown.flatMap((part) => {
@@ -86,6 +95,7 @@ export function fillPage(page, title, actions) {
 const CREATORS = {
   [CAPO]: createCapos,
   [LYRICS]: createLyrics,
+  [FREE_SCORE]: createFreeScore,
   [GRID]: createGrids,
   [SCORES]: createScores,
   [NOTES]: createNotes,
@@ -106,6 +116,7 @@ function describeDetail({ item, setlist }) {
 /** Après un changement de largeur aussi. */
 export function drawPage(page) {
   drawScores(page);
+  drawSheetScores(page);
   fitGrids(page);
   fitLyrics(page);
   fitNotes(page);

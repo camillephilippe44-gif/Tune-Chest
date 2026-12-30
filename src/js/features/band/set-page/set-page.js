@@ -3,6 +3,7 @@ import { addOptions, setCssVariables } from "../../../shared/dom.js";
 import { createDurationField } from "../../../shared/duration/duration-field.js";
 import { createRandomId } from "../../../shared/ids.js";
 import { listRhythms, saveData, scrollToTop, translate } from "../../../bridges/common.js";
+import { createLiveChoice } from "../../../bridges/live-view.js";
 import { practiseTitles } from "../../../bridges/practice.js";
 import { categoryLabel, rhythmColor } from "../../../bridges/setlists.js";
 import { formatDuration } from "../../../shared/duration/duration.js";
@@ -58,6 +59,7 @@ export function createSetPage(band, set, refresh) {
   mountSheets(refs, page);
   mountRecordings(refs, page);
   mountPersonal(refs, page);
+  refs.live.replaceWith(createLiveChoice(toSetTitle(band, set)));
   refs.notes.value = set.nt || "";
   saveOnInput(refs.notes, "nt", (text) => (text.trim() ? text : ""));
   mountPageParts(content, {

@@ -13,7 +13,7 @@ import {
   saveData,
   toast,
 } from "../../../bridges/common.js";
-import { saveSongScore } from "../../../bridges/scores.js";
+import { saveFreeScore, saveSongScore } from "../../../bridges/scores.js";
 import { parseTune, recomputeStats } from "../../../bridges/tune.js";
 import { readChangedFields } from "../../../shared/music/abc-fields.js";
 import { correctScore } from "../../../shared/music/corrections.js";
@@ -45,6 +45,7 @@ export function showDraftCard() {
 function resume(draft) {
   if (draft.k === "tune") resumeCorrection(draft);
   else if (draft.k === "song") resumeSongScore(draft);
+  else if (draft.k === "free") resumeFreeScore(draft);
   else resumeNewTune(draft);
 }
 
@@ -81,6 +82,25 @@ function resumeSongScore({ title, tid: songId, abc }) {
     tid: songId,
     resume: true,
     blank: true,
+    onSave,
+  });
+}
+
+/** Portée d'une partition libre (features/free-sheet/). */
+function resumeFreeScore({ title, tid: place, abc }) {
+  const onSave = (written) => {
+    if (saveFreeScore(place, written)) notify("Partition libre enregistrée.");
+    else notify("Cette partition libre n’existe plus.");
+    redrawScreen();
+  };
+  openScoreEditor(null, {
+    title,
+    abc,
+    dk: "free",
+    tid: place,
+    resume: true,
+    blank: true,
+    fillsRests: true,
     onSave,
   });
 }

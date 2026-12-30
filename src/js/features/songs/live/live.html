@@ -2,17 +2,18 @@
 <template id="live">
   <div class="overlay live" data-ref="live">
     <div class="live-bar">
-      <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
-      <button aria-label="Page précédente" data-ref="previous">‹</button>
+      <button class="xb" data-ref="close">✕</button>
+      <button aria-label="Page précédente" class="live-only-title" data-ref="previous">‹</button>
       <span class="live-position" data-ref="position"></span>
       <button aria-label="Page suivante" data-ref="next">›</button>
       <button aria-label="Texte plus petit" data-ref="smaller">A−</button>
       <button aria-label="Texte plus grand" data-ref="larger">A+</button>
       <button aria-label="Fond clair ou sombre" data-ref="theme"></button>
-      <button aria-label="Police à largeur fixe" data-ref="font"></button>
+      <button class="live-only-title" aria-label="Police à largeur fixe" data-ref="font"></button>
       <button
         aria-label="Défilement automatique"
         title="Défilement automatique"
+        class="live-only-title"
         data-ref="autoScroll"
       >
         ⏬
@@ -29,13 +30,7 @@
 </template>
 
 <template id="live-summary">
-  <div class="live-setlist-name">
-    🎤
-    <span class="notr" data-ref="name"></span>
-  </div>
-  <div class="live-event notr" data-ref="event"></div>
   <div data-ref="lines"></div>
-  <p class="live-hint">Fais glisser vers la gauche pour passer à la page suivante.</p>
 </template>
 
 <template id="live-heading">
@@ -64,7 +59,14 @@
 
 <template id="live-title">
   <div class="live-title" data-ref="heading">
-    <div class="live-title-position" data-ref="number"></div>
+    <button
+      class="live-choose"
+      aria-label="Choisir ce que je vois"
+      title="Choisir ce que je vois"
+      data-ref="choose"
+    >
+      👁
+    </button>
     <div class="live-title-text notr" data-ref="title"></div>
     <span class="live-tag" data-ref="tag"></span>
     <span data-ref="instruments"></span>
@@ -86,15 +88,6 @@
 
 <template id="live-end">
   <div class="live-next live-end">Fin de la setlist 👏</div>
-</template>
-
-<template id="live-tune">
-  <div class="live-tune">
-    <b class="notr" data-ref="title"></b>
-    &#32;
-    <span data-ref="details"></span>
-  </div>
-  <div data-ref="grid"></div>
 </template>
 
 <template id="live-message">

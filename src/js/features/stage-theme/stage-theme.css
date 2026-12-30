@@ -1,0 +1,7 @@
+/* ☀️ / 🌙 : la couleur que donnera le bouton */
+[data-stage-theme]::before {
+  content: "🌙";
+}
+:root[data-theme="dark"] [data-stage-theme]::before {
+  content: "☀️";
+}

@@ -5,6 +5,7 @@ import { createCapoChoices } from "../../../shared/capo/capo-choice.js";
 import { changeMySet, getMySet } from "../../../services/my-sets.js";
 import { saveData, scrollToTop, translate } from "../../../bridges/common.js";
 import { getSongSettings } from "../../../bridges/band.js";
+import { createLiveChoice } from "../../../bridges/live-view.js";
 import { practiseTitles } from "../../../bridges/practice.js";
 import { createSongButtons } from "../../../bridges/setlists.js";
 import { createSongAttachments } from "../../../bridges/songs.js";
@@ -51,6 +52,7 @@ export function createSongPage(band, song, refresh) {
   refs.instruments.append(...createSongPlayers(page));
   mountPlayers(refs, page);
   mountPersonal();
+  refs.live.replaceWith(createLiveChoice(toSongTitle(song)));
   settings.fillLinks(refs.links, song);
   refs.attachments.replaceWith(createSongAttachments(song));
   mountPageParts(content, {

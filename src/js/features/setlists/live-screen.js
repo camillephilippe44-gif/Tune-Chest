@@ -9,6 +9,7 @@ import {
   saveData,
   showScreen,
 } from "../../bridges/common.js";
+import { createLiveDefaults } from "../../bridges/live-view.js";
 import { createSongCard, editLyrics, openLive, rewindLive } from "../../bridges/setlists.js";
 import { addOptions, selectValue } from "../../shared/dom.js";
 import { render } from "./templates.js";
@@ -17,6 +18,7 @@ let selectedIndex = 0;
 
 export function showLiveScreen() {
   const { content, refs } = render("live");
+  refs.defaults.replaceWith(createLiveDefaults());
   mountLauncher(refs);
   mountSongs(refs);
   showScreen(content);
