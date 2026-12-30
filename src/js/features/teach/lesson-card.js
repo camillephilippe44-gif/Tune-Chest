@@ -76,7 +76,7 @@ function createLink({ u: address, l: label }) {
   return content;
 }
 
-function createTask(sheet, task, refresh) {
+export function createTask(sheet, task, refresh) {
   const { content, refs } = render("task");
   refs.text.textContent = task.tx;
   refs.done.checked = Boolean(task.ok);

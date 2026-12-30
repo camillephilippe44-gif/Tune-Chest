@@ -1,7 +1,6 @@
 /** Réglages des enregistrements, et nom de cet appareil. */
 import { notify, toast } from "../../bridges/common.js";
 import { getRecorderSettings, getVideoSettings } from "../../bridges/settings.js";
-import { getCurrentApp, TEACHING } from "../../shared/apps.js";
 import { mountChoice } from "./choices.js";
 
 const YES = "1";
@@ -32,12 +31,7 @@ export function mountRecordingChoices() {
   });
 }
 
-/** Les vidéos de cours n'existent que dans Teach. */
 function mountVideoQuality() {
-  if (getCurrentApp() !== TEACHING) {
-    find("vidqrow").remove();
-    return;
-  }
   mountChoice("vidqsel", {
     read() {
       const { BEST, getVideoQuality, isBestUseful } = getVideoSettings();

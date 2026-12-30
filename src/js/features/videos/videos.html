@@ -1,4 +1,4 @@
-<!-- Vidéos de cours -->
+<!-- Vidéos -->
 
 <template id="screen">
   <div class="card video-new">
@@ -6,8 +6,13 @@
     <button data-ref="choose">📂 Importer</button>
   </div>
   <p class="mut video-empty" hidden data-ref="empty">
-    Filme ton professeur en fin de cours, puis revois le passage au ralenti. Les vidéos restent sur
-    cet appareil : 📤 en garde une copie dans Photos, ou l’envoie.
+    <span data-ref="forLessons">
+      Filme ton professeur en fin de cours, puis revois le passage au ralenti.
+    </span>
+    <span data-ref="forAll">Filme un morceau ou un passage, puis revois-le au ralenti.</span>
+    <span>
+      Les vidéos restent sur cet appareil : 📤 en garde une copie dans Photos, ou l’envoie.
+    </span>
   </p>
   <div class="video-summary" hidden data-ref="summary">
     <b>Mes vidéos</b>

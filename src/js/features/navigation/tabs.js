@@ -6,6 +6,10 @@ export const ACCESS_TAB = "access";
 export const NOTEPAD = "notepad";
 /** Listes à cocher : une fenêtre aussi, ouverte depuis « Organiser » ou le menu. */
 export const CHECKLISTS = "checklists";
+/** Mes devoirs, dans Teach : seulement du côté « J'apprends ». */
+export const HOMEWORK = "crh";
+/** Dans la barre de Teach ; ailleurs, ouvert depuis le dictaphone. */
+const VIDEOS = "vid";
 
 const REPERTOIRE = [
   ["cat", "🎶 Mes morceaux"],
@@ -72,6 +76,14 @@ const TEACHING = [
   ["vid", "🎥 Vidéos"],
   ["crq", "❓ Questions"],
 ];
+/** Teach, du côté « J'apprends » (js/shared/teaching-sides.js). */
+const COURSES_TAKEN = [
+  ["crs", "🎻 Mes profs"],
+  ["crl", "📅 Mes cours"],
+  [HOMEWORK, "📝 À travailler"],
+  ["vid", "🎥 Vidéos"],
+  ["crq", "❓ Questions"],
+];
 
 /** Sessions et concerts : aussi ouverts par leur icône, en haut de l'écran (header.js). */
 export const SESSIONS_TAB = "agd";
@@ -96,8 +108,9 @@ const keepAvailable = (tabs, space, isTester) =>
   tabs.filter(([id]) => isInSpace(space, id) && (isTester || !TESTER_TABS.includes(id)));
 
 /** Nom d'un onglet avec son symbole, ou rien s'il n'existe pas. */
-export function findTabName(id) {
-  const tabs = [REPERTOIRE, COMMUNITY, ACTIONS, TOOLS, ADD, BAND, TEACHING, LEARNING].flat();
+export function findTabName(id, isLearner) {
+  const teaching = isLearner ? COURSES_TAKEN : TEACHING;
+  const tabs = [REPERTOIRE, COMMUNITY, ACTIONS, TOOLS, ADD, BAND, teaching, LEARNING].flat();
   return tabs.find(([tabId]) => tabId === id)?.[1];
 }
 
@@ -105,6 +118,7 @@ export function findTabName(id) {
 export function findTitle(id, space) {
   const group = findSubTabs(id, space);
   if (group === "learn") return "📚 À apprendre";
+  if (id === VIDEOS && space !== "e") return "🎥 Vidéos";
   if (TITLED_TABS.includes(id) || group) return "";
   if (space === "b" && BAND_CHOICE_TABS.includes(id)) return "";
   if (TITLES[id]) return TITLES[id];
@@ -126,7 +140,8 @@ export function findTitleLink(id) {
 export function findSpace(id, currentSpace) {
   if (id === "songs") return currentSpace === "s" ? "s" : "b";
   if (id === "band" || has(BAND, id)) return "b";
-  return has(TEACHING, id) ? "e" : null;
+  if (id === VIDEOS && currentSpace !== "e") return null;
+  return has(TEACHING, id) || id === HOMEWORK ? "e" : null;
 }
 
 /**
@@ -151,8 +166,8 @@ export function listSubTabs(group, space) {
 /** Raccourcis en grand, sous le choix de l'appli ; aucun dans Band ni Teach. */
 export const listShortcuts = (space) => (space === "s" ? SESSION_SHORTCUTS : []);
 
-/** Menu : `[{ title, tabs: [[id, nom]] }]`. */
-export function listMenu(space, isTester) {
+/** Menu : `[{ title, tabs: [[id, nom]] }]`. `isLearner` : dans Teach, du côté élève. */
+export function listMenu(space, isTester, isLearner) {
   const shared = [
     { title: "Communauté", tabs: keepAvailable(COMMUNITY, space, true) },
     { title: "Outils", tabs: keepAvailable(TOOLS, space, true) },
@@ -163,7 +178,10 @@ export function listMenu(space, isTester) {
     const shown = tabs.filter(([id]) => !HIDDEN_FROM_MENU.includes(id));
     return [{ title: "Groupe", tabs: shown }, ...shared];
   }
-  if (space === "e") return [{ title: "Enseignement", tabs: TEACHING }, repertoire, ...shared];
+  if (space === "e") {
+    const teaching = { title: "Enseignement", tabs: TEACHING };
+    return [isLearner ? { title: "Cours", tabs: COURSES_TAKEN } : teaching, repertoire, ...shared];
+  }
   return [
     { ...repertoire, tabs: [...REPERTOIRE, ["songs", "🎵 Chansons"], ["pbin", "🗑 Corbeille"]] },
     { title: "Outils de session", tabs: TOOLS.filter(([id]) => !has(SESSION_SHORTCUTS, id)) },
@@ -173,7 +191,7 @@ export function listMenu(space, isTester) {
 }
 
 /** Écrans sans bouton à eux dans la barre du bas → bouton marqué. */
-const BAR_TABS = { setlist: "bds", subs: "sets" };
+const BAR_TABS = { setlist: "bds", subs: "sets", [VIDEOS]: "dic" };
 const COMMUNITY_BUTTON = { id: "comm", label: "Communauté", icon: "people" };
 const MENU_BUTTON = { id: "more", label: "Menu", icon: "menu" };
 /** Boutons qui ouvrent un petit menu au-dessus de la barre (bar-choice.js). */
@@ -229,14 +247,24 @@ const BARS = {
     COMMUNITY_BUTTON,
     MENU_BUTTON,
   ],
+  learner: [
+    { id: "crs", label: "Profs", icon: "student" },
+    { id: "crl", label: "Cours", icon: "lesson" },
+    { id: HOMEWORK, label: "À travailler", icon: "checklist" },
+    { id: VIDEOS, label: "Vidéos", icon: "video" },
+    { id: "crq", label: "Questions", icon: "question" },
+    { id: "cat", label: "Morceaux", icon: "music" },
+    MENU_BUTTON,
+  ],
 };
 
 /**
  * Boutons de la barre du bas ; `isSelected` : celui de l'onglet affiché, sinon « Menu ». La
  * Communauté sans bouton dans la barre est marquée en haut de l'écran (header.js).
  */
-export function listBar({ space, isTester, tab, isMenuOpen }) {
-  const buttons = BARS[space].filter(({ id }) => isTester || !TESTER_TABS.includes(id));
+export function listBar({ space, isTester, isLearner, tab, isMenuOpen }) {
+  const bar = BARS[isLearner ? "learner" : space];
+  const buttons = bar.filter(({ id }) => isTester || !TESTER_TABS.includes(id));
   const group = findSubTabs(tab, space);
   const list = LEARNING_LINKS.find(({ learning }) => learning === tab)?.list;
   const barTab = BAR_TABS[tab] || list;

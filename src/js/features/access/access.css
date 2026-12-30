@@ -13,7 +13,14 @@
 .access-card > h2 {
   margin: 12px 0 4px;
 }
-.access-state > button {
+.access-side {
+  margin-top: 18px;
+}
+.access-side > p {
+  margin: 4px 0 0;
+}
+.access-state > button,
+.access-side > button {
   width: 100%;
   min-height: 46px;
   margin: 8px 0 0;

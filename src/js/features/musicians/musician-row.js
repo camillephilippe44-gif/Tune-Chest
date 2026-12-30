@@ -15,6 +15,7 @@ import {
   isOnline,
 } from "../../bridges/musicians.js";
 import { isBannedByAdmin } from "../../bridges/roles.js";
+import { isLearning } from "../../bridges/teaching.js";
 import { createMemberButton } from "./space-member.js";
 import { render } from "./templates.js";
 
@@ -39,7 +40,9 @@ export function createMusicianRow(musician, { isBest }) {
   setTextOrRemove(refs.instruments, getInstruments(userId).join(", "));
   refs.catalogue.textContent = describeCatalogue(musician);
   refs.actions.append(createFriendButtons(userId));
-  if (getSpace() !== "s" && !isMe) refs.actions.append(createMemberButton(musician));
+  // Un élève n'ajoute personne à une fiche.
+  const canAdd = getSpace() !== "s" && !isLearning();
+  if (canAdd && !isMe) refs.actions.append(createMemberButton(musician));
   return row;
 }
 

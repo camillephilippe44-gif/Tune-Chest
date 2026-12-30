@@ -2,7 +2,14 @@
 import { goToTab, isSignedIn, openAccount, showScreen as show } from "../../bridges/common.js";
 import { requestAccess } from "../../bridges/access.js";
 import { areRolesLoaded, getRolesError, loadRoles } from "../../bridges/roles.js";
-import { BAND, getAppName, getAppPath, getCurrentApp, SESSION } from "../../shared/apps.js";
+import {
+  BAND,
+  getAppName,
+  getAppPath,
+  getCurrentApp,
+  SESSION,
+  TEACHING,
+} from "../../shared/apps.js";
 import { hasAsked, rememberRequest } from "./request.js";
 import { render } from "./templates.js";
 
@@ -38,7 +45,10 @@ function readState() {
 }
 
 function createState() {
-  const { content, refs } = render(shownState);
+  const isTeaching = getCurrentApp() === TEACHING;
+  const { content, refs } = render(
+    shownState === "closed" && isTeaching ? "closed-teaching" : shownState,
+  );
   refs.signIn?.addEventListener("click", openAccount);
   refs.retry?.addEventListener("click", loadRoles);
   refs.messages?.addEventListener("click", () => goToTab("inb"));

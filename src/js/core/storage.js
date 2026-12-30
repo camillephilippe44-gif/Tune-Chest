@@ -114,6 +114,8 @@ export const TC_KEYS = {
   tc_bdg: "remplaçants appelés (cache)",
   tc_gcv: "concerts où je remplace un musicien (cache)",
   tc_gcs: "concerts où je remplace un musicien : dernière version vue",
+  // cours
+  tc_tsd: "ReelMate Teach : côté affiché, j’enseigne ou j’apprends",
   // musiciens
   tc_abor: "abonnements : derniers musiciens consultés",
   // retours, erreurs, statistiques

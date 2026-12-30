@@ -175,6 +175,20 @@
   border-left: 3px solid var(--bd);
 }
 
+/* À travailler : le cours en titre, ses devoirs dessous */
+.teach-homework-lesson {
+  display: block;
+  width: 100%;
+  margin: 0 0 6px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.teach-homework-lesson > span {
+  display: block;
+}
+
 /* Fenêtres */
 .teach-dialog {
   z-index: 91;

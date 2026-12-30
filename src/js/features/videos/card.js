@@ -112,6 +112,11 @@ function mountLesson(select, video, redraw) {
   if (video.ls && !lessons.some(({ value }) => value === video.ls)) {
     lessons.push({ value: video.ls, label: "Cours supprimé" });
   }
+  // Sans aucun cours, rien à joindre.
+  if (!lessons.length) {
+    select.remove();
+    return;
+  }
   addOptions(select, lessons);
   select.value = video.ls || "";
   select.addEventListener("change", async () => {

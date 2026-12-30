@@ -1,5 +1,6 @@
-/** Onglet Vidéos : filmer un passage du cours, et le revoir plus lentement. */
-import { getActiveTab, showScreen } from "../../bridges/common.js";
+/** Écran Vidéos : filmer un passage, et le revoir plus lentement. Hors de Teach, depuis le dictaphone. */
+import { getActiveTab, getSpace, showScreen } from "../../bridges/common.js";
+import { TEACHING } from "../../shared/apps.js";
 import { formatMegabytes } from "../../shared/media-format.js";
 import { createVideoCard, unfold } from "./card.js";
 import { chooseFile, film } from "./new-video.js";
@@ -14,6 +15,7 @@ export async function showVideos() {
   };
   refs.film.addEventListener("click", () => film("", onAdded));
   refs.choose.addEventListener("click", () => chooseFile("", onAdded));
+  (getSpace() === TEACHING ? refs.forAll : refs.forLessons).remove();
   showScreen(content);
 
   const videos = await listVideos();

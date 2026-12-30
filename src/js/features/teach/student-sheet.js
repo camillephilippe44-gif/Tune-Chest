@@ -16,7 +16,7 @@ export function createStudentSheet(sheet, refresh) {
   const isTeacher = isTeacherOf(sheet);
   const { content, refs } = render("sheet");
 
-  refs.back.textContent = isTeacher ? "‹ Mes élèves" : "‹ Retour";
+  refs.back.textContent = isTeacher ? "‹ Mes élèves" : "‹ Mes profs";
   refs.back.addEventListener("click", () => {
     closeSheet();
     refresh();

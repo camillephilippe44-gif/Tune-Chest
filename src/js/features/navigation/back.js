@@ -4,6 +4,7 @@ import { getFilters, getOpenTuneId, setOpenTuneId } from "../../bridges/catalog.
 import { displayTitle, findTune, stopPlayback, translate } from "../../bridges/common.js";
 import { getConversation, setConversation } from "../../bridges/messages.js";
 import { quitSetSelection } from "../../bridges/screens.js";
+import { isLearning } from "../../bridges/teaching.js";
 import { findTopWindow } from "../../shared/keyboard.js";
 import { restoreScroll } from "../../shared/restore-scroll.js";
 import { setTextOrRemove } from "../../shared/dom.js";
@@ -52,7 +53,7 @@ function getPlaceName() {
   const tune = TUNE_TABS.includes(tab) && getOpenTuneId() && findTune(getOpenTuneId());
   if (tune) return displayTitle(tune.title);
   if (tab === "inb" && getConversation()?.p) return getConversation().p;
-  return translate(findTabName(getMarkedTab(tab)) || "").replace(/^\S+\s/, "");
+  return translate(findTabName(getMarkedTab(tab), isLearning()) || "").replace(/^\S+\s/, "");
 }
 
 function showPlace(place) {

@@ -1,8 +1,17 @@
 /** Haut de l'onglet : bouton rouge, décompte, durée et niveau pendant l'enregistrement. */
+import { TEACHING } from "../../../shared/apps.js";
 import { toMeterPercent } from "../../../shared/audio/sound-meter.js";
 import { updateCssVariables } from "../../../shared/dom.js";
 import { describeMicrophoneError, getMicrophoneLevel } from "../../../bridges/audio.js";
-import { confirmAction, notify, toast, translate } from "../../../bridges/common.js";
+import {
+  confirmAction,
+  getSpace,
+  goToTab,
+  notify,
+  rememberPlace,
+  toast,
+  translate,
+} from "../../../bridges/common.js";
 import {
   cancelRecording,
   getElapsedSeconds,
@@ -45,7 +54,13 @@ export function fillRecordPanel(panel, redraw) {
 
 function createReadyView(redraw) {
   const { content, refs } = render("ready");
-  const { start, countdown, file, message } = refs;
+  const { start, countdown, file, message, videos } = refs;
+  // Teach a déjà ses vidéos dans la barre du bas.
+  if (getSpace() === TEACHING) videos.remove();
+  videos.addEventListener("click", () => {
+    rememberPlace();
+    goToTab("vid");
+  });
   countdown.value = String(getCountdownLength());
   countdown.addEventListener("change", () => setCountdownLength(countdown.value));
   start.addEventListener("click", () => {

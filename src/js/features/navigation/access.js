@@ -11,7 +11,7 @@ import { keepRights, readRights } from "./kept-rights.js";
 export const APPS = [
   { id: SESSION, icon: "🎻", name: "ReelMate", summary: "Répertoire, suites, sessions" },
   { id: BAND, icon: "👥", name: "Band", summary: "Agenda, répertoire, tâches, live" },
-  { id: TEACHING, icon: "🎓", name: "Teach", summary: "Élèves, cours, questions" },
+  { id: TEACHING, icon: "🎓", name: "Teach", summary: "Cours donnés et reçus" },
 ];
 
 /** Un musicien seulement invité joue dans son groupe ; en créer un autre demande l'accès. */

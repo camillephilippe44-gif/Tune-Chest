@@ -98,6 +98,29 @@ test("un seul bouton de la barre est marqué", () => {
   assert.equal(selected({ space: "b", tab: "bdp" }), "tools");
 });
 
+test("Teach, côté élève : ses devoirs dans la barre, et ses propres noms", () => {
+  const options = { space: "e", isLearner: true };
+  assert.deepEqual(
+    bar(options).map(({ id }) => id),
+    ["crs", "crl", "crh", "vid", "crq", "cat", "more"],
+  );
+  assert.equal(selected({ ...options, tab: "crh" }), "crh");
+  assert.equal(findTabName("crs", true), "🎻 Mes profs");
+  assert.equal(findTabName("crs"), "🎓 Élèves");
+  assert.deepEqual(ids(listMenu("e", false, true)[0].tabs), ["crs", "crl", "crh", "vid", "crq"]);
+  assert.ok(!ids(listMenu("e", false)[0].tabs).includes("crh"));
+});
+
+test("vidéos : un onglet de Teach, ailleurs un écran du dictaphone", () => {
+  assert.equal(findSpace("vid", "e"), "e");
+  assert.equal(findSpace("vid", "s"), null);
+  assert.equal(findSpace("vid", "b"), null);
+  assert.equal(selected({ tab: "vid" }), "dic");
+  assert.equal(selected({ space: "e", tab: "vid" }), "vid");
+  assert.equal(findTitle("vid", "s"), "🎥 Vidéos");
+  assert.equal(findTitle("vid", "e"), "");
+});
+
 test("titres : vides pour les écrans qui ont le leur", () => {
   assert.equal(findTitle("cat"), "🎶 Mes morceaux");
   assert.equal(findTitle("sets"), "📑 Mes suites");

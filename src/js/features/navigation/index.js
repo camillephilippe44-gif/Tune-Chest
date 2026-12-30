@@ -9,6 +9,7 @@ import {
   refreshAccessScreen,
 } from "../../bridges/screens.js";
 import { stopPlayback } from "../../bridges/common.js";
+import { chooseTeachingSide, isLearning } from "../../bridges/teaching.js";
 import { canCreateBand, canTeach, canUseSpace, hasSeveralApps, listApps } from "./access.js";
 import { rememberPlace, rememberTab } from "./back.js";
 import { closeBarChoice } from "./bar-choice.js";
@@ -98,6 +99,10 @@ mountHeader({
   onSessions: () => chooseTab(SESSIONS_TAB),
   onCommunity: (hasMessages) => (hasMessages ? chooseTab("inb") : openCommunity()),
   onTitleLink: chooseTab,
+  onSide(side) {
+    chooseTeachingSide(side);
+    goTo(state.tab);
+  },
   onSubTab(tab) {
     if (tab !== state.tab) chooseTab(tab);
   },
@@ -109,7 +114,7 @@ provide({
     canCreateBand,
     canTeach,
     canUseSpace,
-    findTabName,
+    findTabName: (id) => findTabName(id, isLearning()),
     getFirstTab,
     hasSeveralApps,
     listApps,

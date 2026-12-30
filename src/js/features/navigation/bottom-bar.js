@@ -1,6 +1,7 @@
 /** Barre du bas. */
 import { createIcon } from "../../shared/icons/icons.js";
 import { isTester } from "../../bridges/roles.js";
+import { isLearning } from "../../bridges/teaching.js";
 import { isChoiceOpen, toggleBarChoice } from "./bar-choice.js";
 import { state } from "./state.js";
 import { listBar } from "./tabs.js";
@@ -25,6 +26,7 @@ export function drawBottomBar(counts, isMenuOpen) {
   const buttons = listBar({
     space: state.space,
     isTester: isTester(),
+    isLearner: isLearning(),
     tab: state.tab,
     isMenuOpen,
   });

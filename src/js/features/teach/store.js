@@ -17,7 +17,7 @@ export function closeSheet() {
 export const getSheets = () => getCollection("studs");
 /** Vrai pour les fiches dont la personne est le professeur. */
 export const isTeacherOf = (sheet) => !sheet.sh || sheet.sh.own;
-export const isTeachingTab = () => /^cr[slq]$/.test(getActiveTab());
+export const isTeachingTab = () => /^cr[slhq]$/.test(getActiveTab());
 
 /** Complète une fiche ancienne ou reçue : chaque liste existe. */
 export function normalizeSheet(sheet) {

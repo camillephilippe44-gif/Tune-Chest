@@ -13,6 +13,8 @@ import {
 import { updateBandView } from "../../bridges/band.js";
 import { closeCourseSheet, listCourseSheets, openImport } from "../../bridges/musicians.js";
 import { indexOwnTunes } from "../../bridges/sessions.js";
+import { chooseTeachingSide } from "../../bridges/teaching.js";
+import { LEARN } from "../../shared/teaching-sides.js";
 import { copyData } from "../../shared/lists.js";
 import { writeContent } from "./content.js";
 import { askWhatToDo, KEEP_ALL } from "./join-dialog.js";
@@ -48,13 +50,19 @@ export async function joinSharing(invitation, onDone) {
   else notify(describeJoined(kind, shared));
   onDone();
   if (kind === BAND) showBand(shared);
-  if (kind === COURSE) goToTab("crs");
+  if (kind === COURSE) showCourses();
 }
 
 /** On entre directement dans le groupe rejoint, dans ReelMate Band. */
 function showBand(band) {
   updateBandView({ c: getBands().indexOf(band), s: null, l: null, lp: null });
   goToTab("bda");
+}
+
+/** Dans ReelMate Teach, du côté « J'apprends ». */
+function showCourses() {
+  chooseTeachingSide(LEARN);
+  goToTab("crs");
 }
 
 /** Un groupe ou un cours se reconnaît à son contenu : le serveur a pu le ranger ailleurs. */

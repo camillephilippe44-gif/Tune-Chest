@@ -1,17 +1,10 @@
-/** Onglet Élèves : la liste, ou la fiche ouverte. */
-import { canTeach, formatLongDay, notify, scrollToTop, showScreen } from "../../bridges/common.js";
+/** Onglets « Élèves » et « Mes profs » : la liste, ou la fiche ouverte. */
+import { formatLongDay, goToTab, notify, scrollToTop, showScreen } from "../../bridges/common.js";
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { getMyPseudo, syncSharedDocuments } from "../../bridges/sharing.js";
 import { countHomeworkToDo, getLastLessonDay, getLastMessage } from "./lessons.js";
-import {
-  addSheet,
-  closeSheet,
-  getSheets,
-  isTeacherOf,
-  normalizeSheet,
-  openSheet,
-  view,
-} from "./store.js";
+import { addSheet, closeSheet, getSheets, isTeacherOf, openSheet, view } from "./store.js";
+import { isLearning, isOnShownSide, listShownSheets } from "./side.js";
 import { createStudentSheet } from "./student-sheet.js";
 import { createEmptyMessage, render } from "./templates.js";
 
@@ -21,30 +14,37 @@ const STUDENT_COLOR = "#2e9e5b";
 export function showStudentsScreen() {
   syncSharedDocuments();
   const sheet = getSheets()[view.sheetIndex];
-  if (sheet) {
+  if (sheet && isOnShownSide(sheet)) {
     showScreen(createStudentSheet(sheet, showStudentsScreen));
     return;
   }
   closeSheet();
-  showScreen(createStudentList());
+  showScreen(isLearning() ? createTeacherList() : createStudentList());
 }
 
 function createStudentList() {
-  const entries = getSheets().map((sheet, index) => ({ sheet: normalizeSheet(sheet), index }));
-  const taught = entries.filter(({ sheet }) => isTeacherOf(sheet));
+  const taught = listShownSheets();
   const students = taught.filter(({ sheet }) => !sheet.grp);
-  const workshops = taught.filter(({ sheet }) => sheet.grp);
-  const attended = entries.filter(({ sheet }) => !isTeacherOf(sheet));
-
   const { content, refs } = render("students-screen");
   refs.students.append(...students.map(createCard));
-  const isOnlyStudent = !canTeach() && !taught.length;
-  if (isOnlyStudent) refs.creation.remove();
-  else if (!students.length)
-    refs.students.append(createEmptyMessage("Aucun élève pour l’instant."));
-  fillOrRemove(refs.workshops, workshops);
-  fillOrRemove(refs.attended, attended);
+  if (!students.length) refs.students.append(createEmptyMessage("Aucun élève pour l’instant."));
+  fillOrRemove(
+    refs.workshops,
+    taught.filter(({ sheet }) => sheet.grp),
+  );
+  // Les explications ne servent qu'au début.
+  if (taught.length) for (const text of [refs.intro, refs.workshopNote]) text.remove();
   wireCreation(refs);
+  return content;
+}
+
+/** Côté élève : un professeur ou un atelier par carte. */
+function createTeacherList() {
+  const attended = listShownSheets();
+  const { content, refs } = render("teachers-screen");
+  refs.teachers.append(...attended.map(createCard));
+  if (attended.length) refs.empty.remove();
+  else refs.messages.addEventListener("click", () => goToTab("inb"));
   return content;
 }
 

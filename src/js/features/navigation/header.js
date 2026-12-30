@@ -1,11 +1,13 @@
 /** Haut de l'écran : nom et couleur de l'appli, Communauté, sous-onglets et titre. */
 import { createIcon } from "../../shared/icons/icons.js";
 import { translate } from "../../bridges/common.js";
+import { getTeachingSide, listTeachingSides } from "../../bridges/teaching.js";
 import { setTextOrRemove } from "../../shared/dom.js";
-import { SESSION } from "../../shared/apps.js";
+import { SESSION, TEACHING } from "../../shared/apps.js";
 import { APPS, hasSeveralApps } from "./access.js";
 import { state } from "./state.js";
 import {
+  findSpace,
   findSubTabs,
   findTitle,
   findTitleLink,
@@ -23,10 +25,11 @@ const getCommunityButton = () => document.getElementById("imb");
 
 let hasMessages = false;
 
-export function mountHeader({ onSubTab, onAppName, onSessions, onCommunity, onTitleLink }) {
+export function mountHeader({ onSubTab, onAppName, onSessions, onCommunity, onTitleLink, onSide }) {
   getSubTabs().addEventListener("click", ({ target }) => {
-    const button = target.closest("[data-sg]");
-    if (button) onSubTab(button.dataset.sg);
+    const button = target.closest("[data-sg], [data-side]");
+    if (button?.dataset.side) onSide(button.dataset.side);
+    else if (button) onSubTab(button.dataset.sg);
   });
   getAppNameHolder().parentElement.addEventListener("click", ({ target }) => {
     if (!target.closest("button")) onAppName();
@@ -46,7 +49,7 @@ export function drawHeader(counts) {
   const isSessions = getMarkedTab(state.tab) === SESSIONS_TAB;
   drawSessionsButton(isSessions);
   drawCommunityButton(counts.inb, group === "comm" && !isSessions);
-  getSubTabs().replaceChildren(...(group ? [createSubTabs(group, counts)] : []));
+  getSubTabs().replaceChildren(...(group ? [createSubTabs(group, counts)] : createSides()));
   drawTitle(counts);
   // « À apprendre » : son titre passe au-dessus de ses onglets.
   if (group === "learn") getTitle().after(getSubTabs());
@@ -114,6 +117,19 @@ function drawAppName() {
 function colorBrowserBar(page) {
   const color = getComputedStyle(page).getPropertyValue("--space").trim();
   if (color) document.querySelector('meta[name="theme-color"]').content = color;
+}
+
+/** « J'enseigne » et « J'apprends », en haut des écrans de cours, pour qui fait les deux. */
+function createSides() {
+  const isInCourses = findSpace(state.tab, state.space) === TEACHING;
+  if (!isInCourses || listTeachingSides().length < 2) return [];
+  const { content, refs } = render("sides");
+  for (const button of refs.sides.children) {
+    const isOn = button.dataset.side === getTeachingSide();
+    button.classList.toggle("on", isOn);
+    button.setAttribute("aria-pressed", String(isOn));
+  }
+  return [content];
 }
 
 function createSubTabs(group, counts) {
