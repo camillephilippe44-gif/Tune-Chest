@@ -144,22 +144,8 @@
 .color-palette {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
-.chord-type-buttons {
-  display: flex;
-  gap: 5px;
-  margin: 6px 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.chord-type-buttons::-webkit-scrollbar {
-  display: none;
-}
-.chord-type-buttons button {
-  flex: 1 0 44px;
-  min-height: 38px;
-  margin: 0;
-  padding: 5px 2px;
-  font-weight: 700;
+.chord-palette .is-small {
+  font-size: var(--fs-m, 13.5px);
 }
 .panel-content .chord-strip {
   margin: 0;

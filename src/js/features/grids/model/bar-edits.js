@@ -39,6 +39,18 @@ export function duplicateBars(grid, first, last) {
   return start;
 }
 
+/** Mesure vide juste après celle-ci. Rend son numéro. */
+export function insertBar(grid, index) {
+  const repeats = listRepeats(grid);
+  grid.m.splice(index + 1, 0, []);
+  const blocks = listIndexes(0, countBlocks(grid.m.length));
+  setRepeats(
+    grid,
+    blocks.map((block) => repeats[block] || 1),
+  );
+  return index + 1;
+}
+
 /** Les blocs qui gardent au moins une mesure gardent leur reprise. */
 export function removeBars(grid, indexes) {
   const removed = new Set(indexes);

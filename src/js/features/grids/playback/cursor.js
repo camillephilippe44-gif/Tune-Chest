@@ -1,5 +1,6 @@
 /** Mesure et accord entendus, montrés sur une grille dessinée. */
 import { findChordAt } from "../../../shared/chord-timing.js";
+import { last } from "../../../shared/lists.js";
 import { findPlayedBar } from "./played-bar.js";
 
 export function clearCursor(root) {
@@ -14,10 +15,12 @@ export function showCursor(root, { grid, score, time, partCount }) {
   const element = root.querySelector(`.grid-bar[data-bar="${bar}"]`);
   if (!element) return { bar, element: null };
   element.classList.add("is-playing");
-  const chords = element.querySelectorAll(".bar-chord");
+  const chords = [...element.querySelectorAll(".bar-chord")];
   if (grid.m[bar].length && chords.length) {
     const index = findChordAt(grid.m[bar], eighth, score.barLength);
-    chords[Math.min(chords.length - 1, index)].classList.add("is-playing");
+    // Un accord tenu n'a qu'une case, à partir de son premier temps.
+    const heard = chords.filter(({ dataset }) => Number(dataset.beat) <= index);
+    (last(heard) || chords[0]).classList.add("is-playing");
   }
   return { bar, element };
 }

@@ -3,7 +3,8 @@
  * Aucun accès à l'écran.
  *
  * Coordonnées de -1 à 1 dans la case, le haut vers 1. Un découpage est fait de demi-traits qui
- * partent du centre, vers un coin ou vers le haut.
+ * partent du centre, vers un coin ou vers le haut. En affichage classique, la mesure est coupée par
+ * des traits verticaux : seule compte la place du trait, même un peu penché ou trop court.
  */
 import { CONTINUES, isChord, listParts, SPLITS, splitBar } from "./bar-places.js";
 
@@ -64,6 +65,11 @@ const VERTICAL_REACH = 0.5;
 /** Au-delà de la case, ce n'est plus un découpage. */
 const FARTHEST = 1.6;
 const STEPS_BETWEEN_POINTS = 8;
+/** En affichage classique : hauteur du trait, largeur, et débordement permis en haut et en bas. */
+const UPRIGHT = { minHeight: 0.7, maxWidth: 0.8, farthest: 2.5 };
+/** Sur un trait déjà là, on ne coupe pas à côté. En trois temps, le milieu fait 2 + 1. */
+const SAME_PLACE = 0.06;
+const TRIPLE_MIDDLE = 0.45;
 
 export const getBeats = (wanted) => SPLITS.find(({ shape }) => shape === wanted).beats;
 /** Début de chaque accord, en part de la mesure. */
@@ -116,6 +122,18 @@ export function readStroke(stroke) {
   return rays.length ? { rays } : null;
 }
 
+/** Affichage classique : où le trait coupe la mesure, de 0 à 1 ; `null` s'il ne découpe rien. */
+export function readUprightCut(stroke) {
+  const across = stroke.map(([x]) => x);
+  const up = stroke.map(([, y]) => y);
+  const [left, right] = [Math.min(...across), Math.max(...across)];
+  const [bottom, top] = [Math.min(...up), Math.max(...up)];
+  const { minHeight, maxWidth, farthest } = UPRIGHT;
+  const isUpright = top - bottom >= minHeight && right - left <= maxWidth;
+  const isInside = left > -1 && right < 1 && bottom > -farthest && top < farthest;
+  return isUpright && isInside ? ((left + right) / 2 + 1) / 2 : null;
+}
+
 function findShape(rays, { isTriple, isCounterclockwise }) {
   const has = (name) => rays.has(name);
   const hasCorner = has(TOP_LEFT) || has(TOP_RIGHT);
@@ -142,12 +160,22 @@ export function listRays(shape, isCounterclockwise) {
 export const findDrawnShape = (rays) =>
   Object.keys(SHAPES).find((shape) => SHAPES[shape] === [...rays].sort().join());
 
+function findNearest(places, cut, isThirds) {
+  if (isThirds && places.length > 1) return places[cut < TRIPLE_MIDDLE ? 0 : 1];
+  const distances = places.map((place) => Math.abs(place - cut));
+  return places[distances.indexOf(Math.min(...distances))];
+}
+
+/** Coupe à la place libre la plus proche : un trait à droite du milieu, déjà coupé, vise le quart. */
 function cutAt(shape, cut, isTriple) {
   const isThirds = isTriple || shape.includes("/3");
-  const places = isThirds ? [1 / 3, 2 / 3] : [1 / 4, 1 / 2, 3 / 4];
-  const distances = places.map((place) => Math.abs(place - cut));
-  const place = places[distances.indexOf(Math.min(...distances))];
-  const starts = [...new Set([...listStarts(getBeats(shape)), place])].sort((a, b) => a - b);
+  const current = listStarts(getBeats(shape));
+  const places = (isThirds ? [1 / 3, 2 / 3] : [1 / 4, 1 / 2, 3 / 4]).filter(
+    (place) => !current.includes(place),
+  );
+  const isAlreadyCut = current.some((start) => Math.abs(start - cut) < SAME_PLACE);
+  if (isAlreadyCut || !places.length) return shape;
+  const starts = [...current, findNearest(places, cut, isThirds)].sort((a, b) => a - b);
   return SPLITS.find(({ beats }) => listStarts(beats).join() === starts.join()).shape;
 }
 
@@ -155,10 +183,18 @@ function cutAt(shape, cut, isTriple) {
  * Ajoute un trait à une mesure. `drawn` : demi-traits déjà tracés dans cette mesure, s'ils sont plus
  * précis que sa forme. Rend `{ shape, rays }` ; `shape` vaut `null` tant que le dessin est inachevé.
  */
-export function addStroke(bar, stroke, { isTriple = false, isCounterclockwise = false, drawn }) {
+export function addStroke(
+  bar,
+  stroke,
+  { isTriple = false, isCounterclockwise = false, isSlanted = true, drawn },
+) {
+  const current = readShape(bar, isTriple);
+  if (!isSlanted) {
+    const cut = readUprightCut(stroke);
+    return cut === null ? null : { shape: cutAt(current, cut, isTriple), rays: null };
+  }
   const read = readStroke(stroke);
   if (!read) return null;
-  const current = readShape(bar, isTriple);
   if (read.cut !== undefined) return { shape: cutAt(current, read.cut, isTriple), rays: null };
   const known = drawn || SHAPES[current].split(",").filter(Boolean);
   const rays = new Set([...known, ...read.rays]);

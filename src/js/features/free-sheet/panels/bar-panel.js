@@ -1,15 +1,18 @@
 /** Panneau de la mesure choisie : découpage, accords proposés, type d'accord, basse. */
 import { ACCIDENTALS, getAccidental } from "../../../shared/music/accidentals.js";
 import {
+  areCellsSlanted,
   createSplitIcon,
   describeSplit,
   formatTypedChord,
   getCopiedBars,
+  toggleSlantedCells,
 } from "../../../bridges/sheet.js";
 import { createChordName } from "../../../bridges/songs.js";
-import { formatChord } from "../../../shared/chord-notation.js";
+import { listChordQualities } from "../../../shared/music/chord-qualities.js";
 import { stripChordTiming } from "../../../shared/chord-timing.js";
 import * as barActions from "../bar-actions.js";
+import * as barTools from "../bar-tools.js";
 import { readChord, SPLITS, toggleQuality } from "../../../shared/music/bar-places.js";
 import { createButton } from "../button.js";
 import { addChordDiagram } from "../element-actions.js";
@@ -19,7 +22,8 @@ import { fillKeys } from "./keys.js";
 import { createPalette } from "./palette.js";
 import { createTimingPanel } from "./timing-panel.js";
 
-const QUALITIES = "m 7 m7 maj7 sus4 sus2 6 m6 9 add9 dim m7b5 aug 5".split(" ");
+/** Boutons de « Mes. ▾ », dans le même ordre que dans l'éditeur d'un morceau. */
+const TOOLS = { ...barActions, ...barTools };
 
 export function createBarPanel(editor) {
   const { content, refs } = render("bar-panel");
@@ -66,7 +70,7 @@ function mountTyping(editor, { chords: input }) {
   });
 }
 
-function mountBarTools(editor, { tools, barTools }) {
+function mountBarTools(editor, { tools, barTools: place }) {
   const { state } = editor;
   const { elementId, barIndex } = state.selection;
   const position = listBars(editor.getElements()).findIndex(
@@ -79,7 +83,7 @@ function mountBarTools(editor, { tools, barTools }) {
     editor.redraw();
   });
   if (!state.areBarToolsOpen) {
-    barTools.remove();
+    place.remove();
     return;
   }
   const { content, refs } = render("bar-tools");
@@ -88,9 +92,9 @@ function mountBarTools(editor, { tools, barTools }) {
   refs.paste.classList.toggle("p", copyCount > 0);
   if (copyCount) refs.paste.append(` (${copyCount})`);
   for (const button of content.querySelectorAll("[data-action]")) {
-    button.addEventListener("click", () => barActions[button.dataset.action](editor));
+    button.addEventListener("click", () => TOOLS[button.dataset.action](editor));
   }
-  barTools.replaceWith(content);
+  place.replaceWith(content);
 }
 
 function mountSplits(editor, container) {
@@ -101,6 +105,14 @@ function mountSplits(editor, container) {
         label: `Découper la mesure : ${shape.replace(/,/g, " + ")}`,
         isOn: shape === currentShape,
       }),
+    ),
+    createButton(
+      "⧄",
+      () => {
+        toggleSlantedCells();
+        editor.redraw();
+      },
+      { label: "Mesures en diagonales, ou cases classiques", isOn: areCellsSlanted() },
     ),
   );
 }
@@ -128,12 +140,6 @@ function mountChordChanges(editor, refs, target) {
     state.choice = state.choice === "color" ? "" : "color";
     editor.redraw();
   });
-  refs.bass.disabled = !target;
-  refs.bass.classList.toggle("p", Boolean(chord?.bass));
-  refs.bass.addEventListener("click", () => {
-    state.choice = "bass";
-    editor.redraw();
-  });
   const shownChord = target && editor.showChordIn(target.elementId, target.chord);
   refs.qualities.append(
     ...ACCIDENTALS.map(({ accidental, label, title }) =>
@@ -143,11 +149,11 @@ function mountChordChanges(editor, refs, target) {
         isDisabled: !target,
       }),
     ),
-    ...QUALITIES.map((quality) =>
+    ...listChordQualities().map(({ type, label, title }) =>
       createButton(
-        formatChord(`C${quality}`).slice(1),
-        () => barActions.changeChord(editor, (current) => toggleQuality(current, quality)),
-        { isOn: chord?.quality === quality, isDisabled: !target },
+        label,
+        () => barActions.changeChord(editor, (current) => toggleQuality(current, type)),
+        { label: title, isOn: chord?.quality === type, isDisabled: !target },
       ),
     ),
   );

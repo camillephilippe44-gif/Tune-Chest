@@ -38,6 +38,7 @@ export const openBlockEditor = ({ title, abc, place, onSave }) =>
 // Dessin d'une mesure (js/features/grids/drawing/)
 /** Réglage « Cases coupées en biais », comme dans les grilles irlandaises. */
 export const areCellsSlanted = () => app.grids.areBarsDiagonal();
+export const toggleSlantedCells = () => app.grids.toggleDiagonal();
 /** Découpage d'une mesure, et place de chaque accord : `[gauche, bas, droite, haut]` de -1 à 1. */
 export function describeSplit(bar) {
   const { shape, areas } = app.grids.splitBar(bar.length ? bar : [""]);

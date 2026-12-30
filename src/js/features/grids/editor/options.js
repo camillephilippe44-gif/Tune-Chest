@@ -11,6 +11,7 @@ import { preferences } from "./preferences.js";
 
 const LAST_CAPO = 10;
 
+/** Rend la fonction qui montre les options choisies. */
 export function mountOptions(container, editor, { editorWindow, onKeyChange }) {
   const { tune, grid } = editor;
   const { content, refs } = render("editor-options");
@@ -20,27 +21,11 @@ export function mountOptions(container, editor, { editorWindow, onKeyChange }) {
   refs.others.addEventListener("click", () =>
     openGridsOfOthers(tune.id, () => editorWindow.showVersion(listGrids(tune).length - 1)),
   );
-  mountToggle(
-    refs.diagonals,
-    () => settings.isDiagonal,
-    () => {
-      setDiagonal(!settings.isDiagonal);
-      editor.redraw();
-    },
-  );
-  mountToggle(
-    refs.handwriting,
-    () => preferences.isHandwriting,
-    () => {
-      preferences.isHandwriting = !preferences.isHandwriting;
-      editor.redraw();
-      if (!preferences.isHandwriting) return;
-      toast(
-        "✍️ Écriture à la main",
-        "Écris dans les cases avec le stylet : les accords sont reconnus tout seuls.",
-      );
-    },
-  );
+  refs.diagonals.addEventListener("click", () => {
+    setDiagonal(!settings.isDiagonal);
+    editor.redraw();
+  });
+  refs.handwriting.addEventListener("click", () => toggleHandwriting(editor));
 
   refs.public.checked = !grid.priv;
   refs.public.addEventListener("change", () => {
@@ -50,6 +35,21 @@ export function mountOptions(container, editor, { editorWindow, onKeyChange }) {
     toast(grid.priv ? "🔒 Grille privée" : "🌍 Visible", describeVisibility(grid));
   });
   container.replaceChildren(content);
+  return () => {
+    refs.diagonals.classList.toggle("p", settings.isDiagonal);
+    refs.handwriting.classList.toggle("p", preferences.isHandwriting);
+  };
+}
+
+/** Cases où écrire au stylet, ou grille ordinaire. */
+export function toggleHandwriting(editor) {
+  preferences.isHandwriting = !preferences.isHandwriting;
+  editor.redraw();
+  if (!preferences.isHandwriting) return;
+  toast(
+    "✍️ Écriture à la main",
+    "Écris dans les cases avec le stylet : les accords sont reconnus tout seuls.",
+  );
 }
 
 function describeVisibility(grid) {
@@ -57,15 +57,6 @@ function describeVisibility(grid) {
   return getOrigin(grid) === AUTOMATIC
     ? "Elle sera visible une fois gardée (✔ Garder)"
     : "Visible par les autres musiciens";
-}
-
-function mountToggle(button, isOn, toggle) {
-  const update = () => button.classList.toggle("p", isOn());
-  update();
-  button.addEventListener("click", () => {
-    toggle();
-    update();
-  });
 }
 
 function mountCapo({ capo: select, capoHelp }, editor) {

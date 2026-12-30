@@ -619,6 +619,7 @@
   "impossible",
   "infos,",
   "insertPitch(degré, isReplacing)",
+  "has-range",
   "is-main",
   "jour${statistics.streak > 1 ? \"s\" : \"\"} de suite",
   "joué ${interval} plus bas que la version (≈ ${playedKey})",

@@ -5,6 +5,7 @@ import { createColorDots } from "../../../shared/chord-colors/chord-colors.js";
 import { stripChordTiming } from "../../../shared/chord-timing.js";
 import { changeChord, changeColor, eraseSelectedChord, writeChord } from "../bar-actions.js";
 import { CONTINUES, listParts, SILENCE, toggleBass } from "../../../shared/music/bar-places.js";
+import { listColorChords } from "../../../shared/music/key-chords.js";
 import { createButton } from "../button.js";
 import { listWrittenChords } from "../elements.js";
 import { render } from "../templates.js";
@@ -29,6 +30,8 @@ export function createPalette(editor) {
   refs.other.addEventListener("click", () => openChoice(editor, "chord"));
   if (listParts(editor.getBar()).length > 1) refs.repeat.remove();
   refs.repeat.addEventListener("click", () => writeChord(editor, CONTINUES));
+  refs.bass.disabled = !editor.getChosenChord();
+  refs.bass.addEventListener("click", () => openChoice(editor, "bass"));
   refs.silence.append(createRest());
   refs.silence.addEventListener("click", () => writeChord(editor, SILENCE));
   refs.erase.addEventListener("click", () => eraseSelectedChord(editor));
@@ -53,6 +56,19 @@ function createColors(editor) {
   return content;
 }
 
+/** Accords moins attendus : un par demi-ton, depuis la tonique. */
+function createColorChords(editor) {
+  const chords = listColorChords(editor.getKey());
+  if (!chords.length) return [];
+  const { content, refs } = render("color-chords");
+  refs.chords.append(
+    ...chords.map((chord) =>
+      createButton(createChordName(editor.showChord(chord)), () => writeChord(editor, chord)),
+    ),
+  );
+  return [content];
+}
+
 function createNotes(editor) {
   const isBass = editor.state.choice === "bass";
   // La basse va sous un accord déjà écrit, peut-être dans un autre bloc.
@@ -64,6 +80,7 @@ function createNotes(editor) {
     ...NOTES.map((shownNote) => createButton(shownNote, () => choose(hear(shownNote)))),
   );
   refs.back.addEventListener("click", () => openChoice(editor, ""));
+  if (!isBass) content.append(...createColorChords(editor));
   return content;
 
   function choose(note) {

@@ -9,7 +9,7 @@ import { simplifyBar } from "../model/chord-name.js";
 import { layOutGrid } from "../model/grid-layout.js";
 import { settings } from "../settings.js";
 import { render } from "../templates.js";
-import { getPartAt, listParts } from "../../../shared/music/bar-places.js";
+import { listParts } from "../../../shared/music/bar-places.js";
 import { createPlaceMark } from "./chosen-place.js";
 import { createChordLabel } from "./chord-label.js";
 import { createDiagonalBar } from "./diagonal-bar.js";
@@ -93,7 +93,7 @@ function createBox(className) {
 function createBar(index, { grid, isEditable, selection, spelling, places, getBar }) {
   const isWriting = places?.index === index;
   const written = getBar ? getBar(index) : grid.m[index];
-  const parts = isWriting ? listParts(written) : [];
+  const partCount = isWriting ? listParts(written).length : 0;
   /** Mesure vide : on y tient l'accord d'avant. */
   const isHeld = !written.length && !isEditable && index > 0;
   const bar = createBox("grid-bar");
@@ -102,22 +102,25 @@ function createBar(index, { grid, isEditable, selection, spelling, places, getBa
   bar.dataset.bar = index;
 
   const chords = listShownChords(written, { isHeld, isEditable });
+  const parts = listParts(chords);
   const capo = grid.capo || 0;
   if (settings.isDiagonal) {
-    if (parts.length > 1) bar.append(createPlaceMark(written, places.part, grid.ts));
+    if (partCount > 1) bar.append(createPlaceMark(written, places.part, grid.ts));
     bar.append(createDiagonalBar(chords, { meter: grid.ts, capo, isHeld, spelling }));
     return bar;
   }
-  if (settings.widening && chords.length > 1) {
-    const extraChords = Math.min(MAX_COUNTED_CHORDS, chords.length) - 1;
+  if (settings.widening && parts.length > 1) {
+    const extraChords = Math.min(MAX_COUNTED_CHORDS, parts.length) - 1;
     const widening = (1 + WIDENING[settings.widening] * extraChords).toFixed(2);
     updateCssVariables(bar, { "--widening": widening });
   }
   bar.append(
-    ...chords.map((chord, beat) => {
+    ...parts.map(({ chord, length, index: beat }, part) => {
       const box = createBox("bar-chord");
       box.classList.toggle("is-held", isHeld);
-      const isChosen = parts.length > 1 && getPartAt(written, beat) === places.part;
+      box.dataset.beat = beat;
+      updateCssVariables(box, { "--beats": length });
+      const isChosen = partCount > 1 && part === places.part;
       box.classList.toggle("is-chosen", isChosen);
       box.append(createChordLabel(transposeChord(chord, -capo, spelling)));
       return box;

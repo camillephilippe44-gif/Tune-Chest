@@ -63,19 +63,43 @@
 
 <!-- Accords -->
 <template id="chords-panel">
-  <div data-ref="usual">
-    <div
-      class="mut palette-title"
-      title="Les accords que tu mets le plus souvent dans tes grilles dans ce mode, ramenés à cette tonalité"
-    >
-      ⭐ Tes habituels&#32;
-      <small>(d’après tes grilles dans ce mode)</small>
+  <div data-ref="palette">
+    <div data-ref="usual">
+      <div
+        class="mut palette-title"
+        title="Les accords que tu mets le plus souvent dans ce mode, ramenés à cette tonalité"
+      >
+        ⭐ Tes habituels&#32;
+        <small>(d’après tes grilles dans ce mode)</small>
+      </div>
+      <div class="chord-palette" data-ref="usualChords"></div>
+      <div class="mut palette-title">Accords de la tonalité</div>
     </div>
-    <div class="chord-palette" data-ref="usualChords"></div>
-    <div class="mut palette-title">Accords de la tonalité</div>
+    <div class="chord-palette" data-ref="keyChords"></div>
   </div>
-  <div class="chord-palette" data-ref="keyChords"></div>
   <div data-ref="types"></div>
+</template>
+
+<template id="chord-choice-buttons">
+  <button aria-label="Autre accord" title="Autre accord" data-ref="other">…</button>
+  <button class="is-small" title="Note de basse de l’accord" data-ref="bass">/ basse</button>
+</template>
+
+<template id="note-choice">
+  <div class="mut palette-title" data-ref="title"></div>
+  <div class="chord-palette"><button aria-label="Retour" data-ref="back">↩</button></div>
+</template>
+
+<template id="color-chords">
+  <div class="mut palette-title">Accords de couleur</div>
+  <div class="chord-palette" data-ref="chords"></div>
+</template>
+
+<template id="color-choice">
+  <div class="mut palette-title">Couleur de l’accord</div>
+  <div class="chord-color-dots">
+    <button aria-label="Retour" data-ref="back">↩</button>
+  </div>
 </template>
 
 <template id="special-chords">
@@ -91,11 +115,20 @@
 </template>
 
 <template id="chord-types">
-  <div
-    class="chord-type-buttons"
-    title="Change le type du dernier accord de la mesure"
-    data-ref="buttons"
-  ></div>
+  <div class="chord-type-line">
+    <span class="chosen-chord" translate="no" data-ref="chosen"></span>
+    <div
+      class="chord-type-buttons"
+      title="Change le type du dernier accord de la mesure"
+      data-ref="buttons"
+    ></div>
+    <button aria-label="Couleur de l’accord" title="Couleur de l’accord" data-ref="color">
+      🎨
+    </button>
+    <button aria-label="Position de cet accord" title="Position de cet accord" data-ref="diagram">
+      ▦
+    </button>
+  </div>
 </template>
 
 <!-- Couleurs -->

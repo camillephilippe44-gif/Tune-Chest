@@ -16,6 +16,15 @@
             💾 Enregistrer
           </button>
           <button
+            class="round-button recognition-button"
+            aria-label="Écrire les accords au stylet"
+            title="Écrire les accords au stylet : ils sont reconnus, et les accords du bas restent là"
+            translate="no"
+            data-ref="recognition"
+          >
+            Am
+          </button>
+          <button
             class="round-button"
             aria-label="Options de la grille"
             title="Options : versions, tonalité, capo, grille auto, visible…"
@@ -68,7 +77,6 @@
           <span data-ref="soundButtons"></span>
           <span data-ref="tempo"></span>
         </div>
-        <div data-ref="barTools"></div>
         <details class="handwriting-help" data-ref="handwritingHelp">
           <summary>
             ✍️
@@ -116,6 +124,7 @@
               data-ref="reduce"
             ></button>
           </div>
+          <div data-ref="barTools"></div>
           <div data-ref="chordDetails"></div>
           <div class="bar-splits" data-ref="splits"></div>
           <div class="panel-content" data-ref="content"></div>
@@ -229,7 +238,7 @@
 
 <!-- Outils des mesures choisies -->
 <template id="bar-tools">
-  <div class="bar-tools">
+  <div class="bar-tools" data-ref="tools">
     <b data-ref="label"></b>
     <button title="Revenir à une seule mesure" aria-label="Désélectionner" data-ref="single">
       ✕
@@ -238,8 +247,10 @@
     <button title="Copier puis vider ces mesures" data-ref="cut">✂︎ Couper</button>
     <button title="Coller à partir de la mesure sélectionnée" data-ref="paste"></button>
     <button title="Écrire la même chose juste après" data-ref="duplicate">⧉ Dupliquer</button>
+    <button data-ref="copyPrevious">📋 Copier la précédente</button>
     <button title="Effacer les accords (les mesures restent)" data-ref="clear">⌫ Effacer</button>
-    <button data-ref="remove">🗑 Enlever</button>
+    <button title="Ajouter une mesure après celle-ci" data-ref="insert">＋ Mesure</button>
+    <button class="is-dangerous" data-ref="remove">🗑 Enlever</button>
     <button
       title="Sélectionner de la mesure courante jusqu’à une autre (ou appui long sur une mesure)"
       data-ref="extend"

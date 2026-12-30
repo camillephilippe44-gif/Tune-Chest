@@ -1,11 +1,11 @@
-/** La scène : la setlist et les titres choisis, en plein écran, sans aucun bouton. */
+/** La scène : la setlist et les titres choisis, en plein écran ; seul bouton, un petit ✕ à tenir. */
 import { setCssVariables } from "../../../shared/dom.js";
 import { hasModifier, isPressingButton } from "../../../shared/keyboard.js";
 import { turnPage } from "../../../shared/turn-page.js";
 import { render } from "../templates.js";
 import { createAutoScroll } from "./auto-scroll.js";
 import { fitPage } from "./fit-page.js";
-import { listenToGestures } from "./gestures.js";
+import { listenToHold, listenToTouches } from "./gestures.js";
 import { isOnOneLine } from "./live-names.js";
 import { createSummaryPage, createTitlePage } from "./live-pages.js";
 import { liveSettings, TOUCH } from "./live-settings.js";
@@ -50,7 +50,8 @@ export function openStage({ setlist, titles, place, onMove, onLeave }) {
   for (const name of ["touchstart", "touchmove"]) {
     refs.pages.addEventListener(name, autoScroll.giveWay, { passive: true });
   }
-  const gestures = listenToGestures(refs.pages, { onHold: leave, onTouch: touch });
+  listenToTouches(refs.pages, touch);
+  const forgetHold = listenToHold(refs.leave, leave);
   document.addEventListener("keydown", handleKey);
   addEventListener("resize", fit);
   show(place || START);
@@ -203,7 +204,7 @@ export function openStage({ setlist, titles, place, onMove, onLeave }) {
   }
   function close() {
     autoScroll.stop();
-    gestures.stop();
+    forgetHold();
     clearTimeout(hinting);
     document.removeEventListener("keydown", handleKey);
     removeEventListener("resize", fit);

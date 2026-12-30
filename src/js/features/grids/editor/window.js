@@ -19,7 +19,7 @@ import { createEditor } from "./editor.js";
 import { mountGrid } from "./grid-view.js";
 import { watchKeyboard } from "./keyboard.js";
 import { askBeforeLeaving } from "./leave-dialog.js";
-import { mountOptions } from "./options.js";
+import { mountOptions, toggleHandwriting } from "./options.js";
 import { mountPanel } from "./panels/panel.js";
 import { mountPlayer } from "./player.js";
 import { preferences, toggleOptions } from "./preferences.js";
@@ -195,7 +195,11 @@ function drawVersion(editorWindow, session, { tune, grid, index }) {
   });
 
   mountVersions(refs.versions, editor, editorWindow);
-  mountOptions(refs.optionPanel, editor, { editorWindow, onKeyChange: showKey });
+  const showOptionChoices = mountOptions(refs.optionPanel, editor, {
+    editorWindow,
+    onKeyChange: showKey,
+  });
+  refs.recognition.addEventListener("click", () => toggleHandwriting(editor));
   const player = mountPlayer(refs, editor);
   const view = mountGrid({ dialog, ...refs }, editor);
   editor.scrollToSelection = view.scrollToSelection;
@@ -203,9 +207,15 @@ function drawVersion(editorWindow, session, { tune, grid, index }) {
   player.followWith((time, score) => {
     if (view.follow(time, score)) barLine.show();
   });
+  editor.showCurrentBar = () => {
+    view.markSelected();
+    barLine.show();
+  };
   const barTools = mountBarTools(refs.barTools, editor);
   draws.push(
     () => drawStatus(refs, editor),
+    showOptionChoices,
+    () => refs.recognition.classList.toggle("p", preferences.isHandwriting),
     barTools.draw,
     view.draw,
     barLine.draw,

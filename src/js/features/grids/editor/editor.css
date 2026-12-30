@@ -78,6 +78,16 @@
   font-size: 17px;
 }
 
+.recognition-button {
+  font-size: var(--fs-m, 13.5px);
+  font-weight: 700;
+}
+@media (max-width: 599px) {
+  .recognition-button {
+    display: none;
+  }
+}
+
 /* Versions et options : cachées en partie tant que ⚙ n'est pas touché */
 .grid-editor-line {
   display: flex;
@@ -197,35 +207,6 @@
   width: 100%;
   min-width: 0;
   margin: 0;
-}
-
-/* Outils des mesures choisies */
-.bar-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-  margin: 0 0 2px;
-  padding: 4px 0 6px;
-  border-bottom: 1px dashed var(--bd);
-}
-.bar-tools b {
-  flex: none;
-  font-size: var(--fs-s, 12.5px);
-  white-space: nowrap;
-}
-.bar-tools button {
-  flex: none;
-  min-height: 30px;
-  margin: 0;
-  padding: 2px 9px;
-  border-radius: 15px;
-  font-size: var(--fs-s, 12.5px);
-  white-space: nowrap;
-}
-.bar-tools .is-automatic-action {
-  border-color: #7a4fd0;
-  color: #7a4fd0;
 }
 
 /* Grille : un appui long choisit des mesures, pas du texte */

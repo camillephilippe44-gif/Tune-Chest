@@ -44,6 +44,13 @@
         aria-label="Accords de la mesure"
         data-ref="chords"
       />
+      <button
+        title="Placer l’accord sur les croches"
+        data-ref="timing"
+        aria-label="Placer l’accord sur les croches"
+      >
+        ⇆
+      </button>
       <button class="p" aria-label="Mesure suivante" title="Mesure suivante" data-step="1">
         →
       </button>
@@ -51,14 +58,11 @@
     <i data-ref="barTools"></i>
     <div class="free-scroll free-splits" data-ref="splits"></div>
     <div data-ref="choices"></div>
-    <div class="free-scroll">
+    <div class="free-types">
       <span class="free-chosen-chord" data-ref="chosenChord"></span>
-      <button
-        title="Placer l’accord sur les croches"
-        data-ref="timing"
-        aria-label="Placer l’accord sur les croches"
-      >
-        ⇆
+      <div class="free-scroll" data-ref="qualities"></div>
+      <button aria-label="Couleur de l’accord" title="Couleur de l’accord" data-ref="color">
+        🎨
       </button>
       <button
         aria-label="Ajouter le diagramme de cet accord"
@@ -67,11 +71,6 @@
       >
         ▦
       </button>
-      <button aria-label="Couleur de l’accord" title="Couleur de l’accord" data-ref="color">
-        🎨
-      </button>
-      <button data-ref="bass">/ basse</button>
-      <span class="free-choices" data-ref="qualities"></span>
     </div>
   </div>
 </template>
@@ -79,14 +78,26 @@
 <template id="bar-tools">
   <div class="free-scroll free-bar-tools">
     <button data-action="copyBar">📋 Copier</button>
-    <button title="Copier toutes les mesures de ce bloc" data-action="copyBlock">
-      📋 Copier le bloc
-    </button>
+    <button title="Copier puis vider cette mesure" data-action="cutBar">✂︎ Couper</button>
     <button title="Coller à partir de cette mesure" data-action="pasteBars" data-ref="paste">
       📥 Coller
     </button>
+    <button title="Écrire la même chose juste après" data-action="duplicateBar">⧉ Dupliquer</button>
     <button data-action="copyPreviousBar">📋 Copier la précédente</button>
     <button title="Effacer les accords (la mesure reste)" data-action="clearBar">⌫ Effacer</button>
+    <button title="Ajouter une mesure après celle-ci" data-action="insertBar">＋ Mesure</button>
+    <button class="free-danger" data-action="removeBar">🗑 Enlever</button>
+    <button
+      title="Sélectionner de la mesure courante jusqu’à une autre (ou appui long sur une mesure)"
+      data-action="selectUpTo"
+    >
+      ↔ Jusqu’à…
+    </button>
+    <button title="Choisir toutes les mesures de ce bloc" data-action="selectBlock">Bloc</button>
+    <button title="Toute la grille" data-action="selectAll">Tout</button>
+    <button title="Copier toutes les mesures de ce bloc" data-action="copyBlock">
+      📋 Copier le bloc
+    </button>
   </div>
 </template>
 
@@ -95,6 +106,11 @@
   <div class="free-palette" data-ref="notes">
     <button aria-label="Retour" data-ref="back">↩</button>
   </div>
+</template>
+
+<template id="color-chords">
+  <div class="tool-panel-help mut">Accords de couleur</div>
+  <div class="free-palette" data-ref="chords"></div>
 </template>
 
 <template id="chord-colors">
@@ -109,6 +125,7 @@
   <div class="free-palette">
     <span class="free-choices" data-ref="usual"></span>
     <button aria-label="Autre accord" title="Autre accord" data-ref="other">…</button>
+    <button class="is-small" title="Note de basse de l’accord" data-ref="bass">/ basse</button>
     <button
       aria-label="Même accord que la mesure d’avant"
       title="Même accord que la mesure d’avant"

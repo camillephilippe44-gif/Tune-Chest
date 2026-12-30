@@ -74,7 +74,7 @@
 /* Accords */
 .bar-chord {
   display: flex;
-  flex: 1 1 0;
+  flex: var(--beats, 1) 1 0;
   align-items: center;
   justify-content: center;
   min-width: 0;

@@ -1,0 +1,43 @@
+/* Types d’accords, couleur et position */
+.chord-type-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0;
+}
+.chord-type-line > button {
+  flex: none;
+  min-width: 40px;
+  min-height: 38px;
+  margin: 0;
+  padding: 2px;
+}
+.chosen-chord {
+  flex: none;
+  min-width: 34px;
+  color: var(--act);
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+}
+.chosen-chord:empty {
+  display: none;
+}
+.chord-type-buttons {
+  display: flex;
+  flex: 1 1 0;
+  gap: 5px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.chord-type-buttons::-webkit-scrollbar {
+  display: none;
+}
+.chord-type-buttons button {
+  flex: 1 0 42px;
+  min-height: 38px;
+  margin: 0;
+  padding: 5px 2px;
+  font-weight: 700;
+}

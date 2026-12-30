@@ -1,0 +1,30 @@
+/* Outils des mesures choisies */
+.bar-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 0 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bar-tools.has-range {
+  flex-wrap: wrap;
+}
+.bar-tools b {
+  flex: none;
+  font-size: var(--fs-s, 12.5px);
+  white-space: nowrap;
+}
+.bar-tools button {
+  flex: none;
+  min-height: 38px;
+  margin: 0;
+  padding: 2px 9px;
+  border-radius: 10px;
+  font-size: var(--fs-m, 13.5px);
+  white-space: nowrap;
+}
+.bar-tools .is-automatic-action {
+  border-color: #7a4fd0;
+  color: #7a4fd0;
+}

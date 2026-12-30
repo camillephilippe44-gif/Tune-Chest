@@ -30,6 +30,9 @@ export function mountHandwriting(container, editor) {
 
     const read = ({ isDone }) => {
       clearTimeout(timer);
+      timer = null;
+      // La grille a été redessinée : cette case n'écrit plus rien.
+      if (!input.isConnected) return;
       const text = input.value.trim();
       const { chords, isUnclear } = readHandwriting(text, keyChords, readSymbols);
       if (!text) grid.m[index] = [];
@@ -37,6 +40,7 @@ export function mountHandwriting(container, editor) {
       editor.record({ isTyping: true });
       input.classList.toggle("is-unclear", isUnclear || (Boolean(text) && !chords.length));
       reading.textContent = chords.map(formatTypedChord).join(" · ");
+      editor.showCurrentBar();
       if (isDone && chords.length && !isUnclear) input.value = formatBar(chords);
     };
     input.addEventListener("input", () => {
@@ -50,7 +54,9 @@ export function mountHandwriting(container, editor) {
     });
     input.addEventListener("focus", () => {
       editor.isFollowing = false;
+      editor.forgetPlaces();
       selectBar(selection, index);
+      editor.showCurrentBar();
     });
     // Écrire dans la case ne choisit pas la mesure et ne commence pas un glisser.
     for (const name of TOUCH_EVENTS) {

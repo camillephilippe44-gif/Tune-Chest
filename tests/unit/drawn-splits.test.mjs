@@ -40,6 +40,8 @@ const vertical = (x) => [
   [x + 0.05, -0.9],
 ];
 
+const QUARTERS = "1/4,1/4,1/4,1/4";
+
 /** Trace plusieurs traits à la suite, comme dans l'éditeur. */
 function draw(strokes, { bar = [], ...options } = {}) {
   let drawn;
@@ -88,6 +90,34 @@ test("un trait vertical coupe là où il est", () => {
   assert.equal(draw([vertical(0)]).shape, "1/2,1/2");
   assert.equal(draw([vertical(0.45)]).shape, "3/4,1/4");
   assert.equal(draw([vertical(0), vertical(0.5)]).shape, "1/2,1/4,1/4");
+});
+
+test("affichage classique : le trait coupe à la place libre la plus proche", () => {
+  const upright = { isSlanted: false };
+  const leaning = [
+    [0.15, 0.9],
+    [-0.2, -0.8],
+  ];
+  const short = [
+    [0.02, 0.6],
+    [0, -0.3],
+  ];
+  assert.equal(draw([leaning], upright).shape, "1/2,1/2");
+  assert.equal(draw([short], upright).shape, "1/2,1/2");
+  assert.equal(draw([vertical(-0.6)], upright).shape, "1/4,3/4");
+  assert.equal(draw([vertical(0), vertical(0.22)], upright).shape, "1/2,1/4,1/4");
+  assert.equal(draw([vertical(0), vertical(-0.35)], upright).shape, "1/4,1/4,1/2");
+  assert.equal(draw([vertical(0), vertical(0)], upright).shape, "1/2,1/2");
+  assert.equal(draw([vertical(0), vertical(0.5), vertical(-0.5)], upright).shape, QUARTERS);
+  assert.equal(addStroke([], FALLING, upright), null, "une diagonale n'y découpe rien");
+  assert.deepEqual(draw([vertical(0.4)], { ...upright, bar: ["D", "G"] }).bar, ["D", "%", "G", ""]);
+});
+
+test("affichage classique, à trois temps : au milieu, deux temps puis un", () => {
+  const options = { isSlanted: false, isTriple: true };
+  assert.equal(draw([vertical(0)], options).shape, "2/3,1/3");
+  assert.equal(draw([vertical(-0.35)], options).shape, "1/3,2/3");
+  assert.equal(draw([vertical(0), vertical(-0.3)], options).shape, "1/3,1/3,1/3");
 });
 
 test("les accords gardent leur place dans le temps", () => {

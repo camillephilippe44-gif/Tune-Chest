@@ -1,4 +1,4 @@
-<!-- Mode Live : la page de réglage, puis la scène, sans aucun bouton -->
+<!-- Mode Live : la page de réglage, puis la scène, avec un seul bouton, à tenir -->
 <template id="live-setup">
   <div class="overlay live live-setup" data-ref="setup">
     <div class="live-setup-top">
@@ -151,9 +151,14 @@
 
 <template id="live-stage">
   <div class="overlay live live-stage" data-ref="live">
+    <div class="live-stage-top">
+      <button class="live-leave" aria-label="Quitter le Live : rester appuyé" data-ref="leave">
+        ✕
+      </button>
+    </div>
     <div class="live-pages" data-ref="pages"></div>
     <div class="live-hint" role="status" data-ref="hint" hidden>
-      Reste appuyé sur l’écran pour revenir aux réglages
+      Pour quitter, reste appuyé sur ✕ en haut à droite
     </div>
   </div>
 </template>

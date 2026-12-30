@@ -1,13 +1,18 @@
 /** Boutons d'accords, communs aux panneaux. */
-import { SAME_CHORD, SILENCE } from "../../../../shared/chord-timing.js";
+import { SAME_CHORD, SILENCE, stripChordTiming } from "../../../../shared/chord-timing.js";
 import { notify } from "../../../../bridges/common.js";
-import { ACCIDENTALS, toggleAccidental } from "../../../../shared/music/accidentals.js";
+import { chooseChordPosition } from "../../../../bridges/diagrams.js";
+import {
+  ACCIDENTALS,
+  getAccidental,
+  toggleAccidental,
+} from "../../../../shared/music/accidentals.js";
+import { listChordQualities } from "../../../../shared/music/chord-qualities.js";
 import { formatChord } from "../../../../shared/chord-notation.js";
-import { createRest } from "../../drawing/chord-label.js";
+import { createChordLabel, createRest } from "../../drawing/chord-label.js";
 import { changeType, getType } from "../../model/chord-name.js";
 import { previewChord } from "../../playback/preview.js";
 import { render } from "../../templates.js";
-import { listQuickTypes } from "../chord-types.js";
 
 /** `chords` : accords entendus ; ils s'affichent dans la position du capo. */
 export function createChordButtons(chords, editor, { hasTitle = false } = {}) {
@@ -37,35 +42,45 @@ export function createSpecialChords(editor) {
   return content;
 }
 
-/** Types d'accords : changent le dernier accord écrit ; toucher le même type le retire. */
-export function createTypeButtons(editor) {
+/**
+ * Ligne des types : ils changent le dernier accord écrit ; toucher le même type le retire. À droite,
+ * `onColor` ouvre les couleurs, et ▦ la position de l'accord.
+ */
+export function createTypeButtons(editor, { onColor } = {}) {
   const { content, refs } = render("chord-types");
+  const last = editor.getLastChord();
+  const shown = last && editor.showChord(last);
+  if (last) refs.chosen.append(createChordLabel(stripChordTiming(shown)));
+  const mount = ({ label, title, isOn }, change) => {
+    const button = document.createElement("button");
+    button.textContent = label;
+    button.title = title;
+    button.ariaLabel = title;
+    button.classList.toggle("p", Boolean(last) && isOn);
+    button.addEventListener("click", () =>
+      changeLastChord(editor, "Touche d’abord un accord, puis son type.", change),
+    );
+    return button;
+  };
   refs.buttons.append(
-    ...ACCIDENTALS.map(({ accidental, label, title }) => {
-      const button = document.createElement("button");
-      button.textContent = label;
-      button.title = title;
-      button.ariaLabel = title;
-      button.addEventListener("click", () =>
-        changeLastChord(editor, "Touche d’abord un accord, puis son type.", (chord) =>
-          editor.hearChord(toggleAccidental(editor.showChord(chord), accidental)),
-        ),
-      );
-      return button;
-    }),
-    ...listQuickTypes().map(({ type, label, title }) => {
-      const button = document.createElement("button");
-      button.textContent = label;
-      button.title = title;
-      button.addEventListener("click", () =>
-        changeLastChord(editor, "Touche d’abord un accord, puis son type.", (chord) =>
-          getType(chord) === undefined
-            ? chord
-            : changeType(chord, getType(chord) === type ? "" : type),
-        ),
-      );
-      return button;
-    }),
+    ...ACCIDENTALS.map(({ accidental, label, title }) =>
+      mount({ label, title, isOn: last && getAccidental(shown) === accidental }, (chord) =>
+        editor.hearChord(toggleAccidental(editor.showChord(chord), accidental)),
+      ),
+    ),
+    ...listChordQualities().map(({ type, label, title }) =>
+      mount({ label, title, isOn: last && getType(last) === type }, (chord) =>
+        getType(chord) === undefined
+          ? chord
+          : changeType(chord, getType(chord) === type ? "" : type),
+      ),
+    ),
+  );
+  if (onColor) refs.color.addEventListener("click", onColor);
+  else refs.color.remove();
+  refs.diagram.disabled = !last;
+  refs.diagram.addEventListener("click", () =>
+    chooseChordPosition(editor.grid, stripChordTiming(shown), editor.commit),
   );
   return content;
 }

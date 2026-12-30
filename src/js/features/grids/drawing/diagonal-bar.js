@@ -1,6 +1,7 @@
 /** Mesure coupée en diagonales, « à la française » : un accord par morceau. */
 import { setCssVariables } from "../../../shared/dom.js";
 import { transposeChord } from "../../../shared/music/chord-names.js";
+import { getBeats, listStarts } from "../../../shared/music/drawn-splits.js";
 import { getLines, splitDiagonally } from "../model/diagonals.js";
 import { COUNTERCLOCKWISE, settings } from "../settings.js";
 import { render } from "../templates.js";
@@ -10,6 +11,8 @@ const SVG = "http://www.w3.org/2000/svg";
 /** Taille de départ des accords selon leur nombre ; fit-diagonals.js l'ajuste ensuite. */
 const SIZES = { 1: 1, 2: 0.86 };
 const SMALL_SIZE = 0.72;
+/** Demi-largeur du petit dessin classique, pour une demi-hauteur de 1. */
+const UPRIGHT_ICON_REACH = 1.35;
 
 export const isCounterclockwise = () => settings.direction === COUNTERCLOCKWISE;
 
@@ -65,8 +68,28 @@ function createShape(name, attributes) {
   return shape;
 }
 
-/** Petit dessin d'un découpage, pour les boutons, dans le sens de lecture choisi. */
-export function createSplitIcon(shape) {
+/** Petit dessin d'un découpage, pour les boutons, tel que les mesures sont affichées. */
+export const createSplitIcon = (shape) =>
+  settings.isDiagonal ? createDiagonalIcon(shape) : createUprightIcon(shape);
+
+/** Affichage classique : des traits verticaux, dans une case plus large que haute. */
+function createUprightIcon(shape) {
+  const icon = createShape("svg", { viewBox: "-1.4 -1.05 2.8 2.1", "aria-hidden": "true" });
+  const [, ...starts] = listStarts(getBeats(shape));
+  const places = starts.map((start) => (start * 2 - 1) * UPRIGHT_ICON_REACH);
+  icon.append(
+    createShape("rect", {
+      x: -UPRIGHT_ICON_REACH,
+      y: -1,
+      width: 2 * UPRIGHT_ICON_REACH,
+      height: 2,
+    }),
+    ...places.map((x) => createShape("line", { x1: x, y1: -1, x2: x, y2: 1 })),
+  );
+  return icon;
+}
+
+function createDiagonalIcon(shape) {
   const icon = createShape("svg", { viewBox: "-1.05 -1.05 2.1 2.1", "aria-hidden": "true" });
   icon.append(
     createShape("rect", { x: -1, y: -1, width: 2, height: 2 }),

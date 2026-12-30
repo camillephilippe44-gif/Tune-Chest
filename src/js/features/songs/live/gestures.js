@@ -1,38 +1,32 @@
 /**
  * Gestes du Live. Glisser de côté change de titre, et de haut en bas ne fait que défiler : le
- * navigateur s'en charge. Ici : toucher, et rester appuyé.
+ * navigateur s'en charge. Ici : toucher la page, et tenir le petit ✕ pour quitter.
  */
 const HOLD_MS = 700;
-/** Au-delà, le doigt glisse : ce n'est plus un appui. */
-const STILL_PX = 12;
 
-/** `onHold()`, `onTouch(event)`. */
-export function listenToGestures(element, { onHold, onTouch }) {
-  let start = null;
+export function listenToTouches(element, onTouch) {
+  element.addEventListener("contextmenu", (event) => event.preventDefault());
+  element.addEventListener("click", onTouch);
+}
+
+/** Bouton qui ne répond que si l'on reste appuyé dessus. Rend la fonction qui oublie l'appui. */
+export function listenToHold(button, onHold) {
   let holding = 0;
-  let hasHeld = false;
-  const release = () => clearTimeout(holding);
-
-  element.addEventListener("pointerdown", ({ clientX, clientY, isPrimary }) => {
+  const release = () => {
+    clearTimeout(holding);
+    button.classList.remove("is-held");
+  };
+  button.addEventListener("pointerdown", (event) => {
     release();
-    hasHeld = false;
-    if (!isPrimary) return;
-    start = { x: clientX, y: clientY };
-    holding = setTimeout(() => {
-      hasHeld = true;
-      onHold();
-    }, HOLD_MS);
-  });
-  element.addEventListener("pointermove", ({ clientX, clientY }) => {
-    if (start && Math.hypot(clientX - start.x, clientY - start.y) > STILL_PX) release();
+    if (!event.isPrimary) return;
+    // Le bouton ne garde pas le clavier : la pédale continue de tourner les pages.
+    event.preventDefault();
+    button.classList.add("is-held");
+    holding = setTimeout(onHold, HOLD_MS);
   });
   for (const name of ["pointerup", "pointercancel", "pointerleave"]) {
-    element.addEventListener(name, release);
+    button.addEventListener(name, release);
   }
-  element.addEventListener("contextmenu", (event) => event.preventDefault());
-  element.addEventListener("click", (event) => {
-    if (!hasHeld) onTouch(event);
-    hasHeld = false;
-  });
-  return { stop: release };
+  button.addEventListener("contextmenu", (event) => event.preventDefault());
+  return release;
 }

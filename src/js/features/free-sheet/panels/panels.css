@@ -165,7 +165,7 @@
 .free-typing {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin: 2px 0 6px;
 }
 .free-typing input {
@@ -175,6 +175,9 @@
 }
 .free-typing button {
   flex: none;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 7px;
 }
 .free-bar-tools button {
   white-space: nowrap;
@@ -209,66 +212,25 @@
   font-size: 0.7em;
 }
 
-/* Accord placé sur les croches */
-.free-timing {
-  padding: 8px 0 2px;
+.free-palette .is-small {
+  font-size: var(--fs-m, 13.5px);
 }
-.free-eighths {
-  display: flex;
-  gap: 2px;
-}
-.free-eighths button {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 46px;
-  padding: 0;
-  border-radius: 7px;
-  overflow: hidden;
-  color: var(--mut);
-  font-size: 13px;
-  font-weight: 700;
-}
-.free-eighths .is-beat {
-  border-left: 2.5px solid var(--fg);
-}
-.free-eighths .is-taken {
-  background: var(--soft);
-  color: var(--fg);
-}
-.free-eighths .p {
-  color: var(--on);
-}
-.free-eighths .is-before {
-  flex: 0 0 26px;
-  margin-right: 3px;
-  border-style: dashed;
-}
-.free-shifts {
+.free-types {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin-top: 7px;
+  padding-top: 7px;
 }
-.free-shifts button {
+.free-types > button {
   flex: none;
-  min-width: 42px;
-  min-height: 42px;
-  padding: 0;
-  font-size: 17px;
+  min-width: 40px;
+  min-height: 38px;
+  padding: 2px;
 }
-.free-shifts b {
+.free-types .free-scroll {
   flex: 1 1 0;
   min-width: 0;
-  font-size: 18px;
-  text-align: center;
-}
-.free-shifts select {
-  flex: none;
-  width: auto;
-  min-height: 42px;
-  margin: 0;
-  padding: 2px 4px;
-  font-size: 16px;
+  padding: 0;
 }
 
 /* En-tête de la mesure choisie : le bouton « Supprimer » reste visible sur un téléphone */

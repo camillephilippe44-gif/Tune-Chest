@@ -42,7 +42,7 @@ import { getDisplayedAbc } from "./score/displayed-abc.js";
 import { measureScore } from "./score/measure-score.js";
 import { readGridFromScore } from "./score/read-chords.js";
 import { showGridScreen } from "./screen/screen.js";
-import { getBarStyle, setBarStyle, settings, setWidening } from "./settings.js";
+import { getBarStyle, setBarStyle, setDiagonal, settings, setWidening } from "./settings.js";
 
 const CLEANING_DELAY_MS = 2500;
 
@@ -93,6 +93,7 @@ provide({
     setWidening,
     showCursor,
     splitBar,
+    toggleDiagonal: () => setDiagonal(!settings.isDiagonal),
     writeScoreOnGrid,
   },
 

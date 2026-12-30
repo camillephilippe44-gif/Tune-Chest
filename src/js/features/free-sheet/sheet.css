@@ -109,9 +109,6 @@
   margin: 0 0 -1.5px -1.5px;
   border-width: 1.5px;
 }
-.free-bars.bar-grid .bar-chord {
-  flex: var(--beats, 1) 1 0;
-}
 .free-bars.bar-grid .bar-chord.is-chosen {
   border-radius: 6px;
   background: color-mix(in srgb, var(--ac) 32%, transparent);

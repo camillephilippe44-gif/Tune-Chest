@@ -1,6 +1,13 @@
 /** Outils des mesures choisies : copier, coller, effacer, enlever, proposer d'autres accords. */
 import { confirmAction, notify } from "../../../bridges/common.js";
-import { clearBars, copyBars, duplicateBars, pasteBars, removeBars } from "../model/bar-edits.js";
+import {
+  clearBars,
+  copyBars,
+  duplicateBars,
+  insertBar,
+  pasteBars,
+  removeBars,
+} from "../model/bar-edits.js";
 import { selectBar, selectBlock, selectFrom, selectRange } from "../model/selection.js";
 import { last } from "../../../shared/lists.js";
 import { render } from "../templates.js";
@@ -23,6 +30,8 @@ export function mountBarTools(container, editor) {
     cut,
     paste,
     duplicate,
+    copyPrevious,
+    insert,
     clear,
     remove,
     propose: editor.regenerate,
@@ -40,6 +49,7 @@ export function mountBarTools(container, editor) {
 
   function createTools() {
     const { content, refs } = render("bar-tools");
+    refs.tools.classList.toggle("has-range", Boolean(selection.range));
     const { range, current, isExtending, isSelecting } = selection;
     const count = editor.listSelected().length;
     refs.label.textContent = describeSelection(range, current, isExtending, count);
@@ -55,6 +65,7 @@ export function mountBarTools(container, editor) {
     refs.propose.textContent = `✨ ${count}`;
     if (isSelecting) refs.extend.remove();
     if (!range) for (const button of [refs.single, refs.propose]) button.remove();
+    else for (const button of [refs.copyPrevious, refs.insert]) button.remove();
     for (const name of Object.keys(tools)) {
       refs[name].addEventListener("click", () => use(name));
     }
@@ -100,6 +111,17 @@ export function mountBarTools(container, editor) {
     editor.record();
     const plural = writePlural(bars.length);
     notify(`${bars.length} mesure${plural} collée${plural}.`);
+  }
+
+  function copyPrevious() {
+    const { current } = selection;
+    if (current > 0) editor.setBar([...grid.m[current - 1]]);
+    else notify("Pas de mesure avant celle-ci.");
+  }
+
+  function insert() {
+    selectBar(selection, insertBar(grid, selection.current));
+    editor.commit();
   }
 
   function clear() {

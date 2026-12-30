@@ -2,7 +2,8 @@
 import { SPLITS } from "../../../shared/music/bar-places.js";
 import { createSplitIcon, splitBar } from "../drawing/diagonal-bar.js";
 import { countBeats } from "../model/diagonals.js";
-import { BARS, GRID, preferences } from "./preferences.js";
+import { setDiagonal, settings } from "../settings.js";
+import { GRID, preferences } from "./preferences.js";
 
 const isThirds = ({ shape }) => shape.includes("/3");
 
@@ -13,16 +14,23 @@ export function mountSplits(container, editor) {
   const splits = SPLITS.filter((split) => split.shape === "1" || isThirds(split) === isTriple);
   const buttons = splits.map(({ shape, beats }) => {
     const button = document.createElement("button");
-    button.append(createSplitIcon(shape));
     button.ariaLabel = `Découper la mesure : ${shape.replace(/,/g, " + ")}`;
     button.title = button.ariaLabel;
     button.addEventListener("click", () => editor.chooseSplit(beats));
     return button;
   });
-  container.append(...buttons);
+  const style = createStyleButton(() => {
+    setDiagonal(!settings.isDiagonal);
+    editor.redraw();
+  });
+  container.append(...buttons, style);
+  let drawnStyle = null;
 
   return () => {
-    container.hidden = [BARS, GRID].includes(preferences.tab);
+    drawIcons();
+    style.classList.toggle("p", settings.isDiagonal);
+    style.ariaPressed = String(settings.isDiagonal);
+    container.hidden = preferences.tab === GRID;
     const { bar } = editor.getPlaces();
     const { shape } = splitBar(bar.length ? bar : [""], meter);
     buttons.forEach((button, index) => {
@@ -31,4 +39,23 @@ export function mountSplits(container, editor) {
       button.ariaPressed = String(isOn);
     });
   };
+
+  /** Les dessins suivent l'affichage choisi, classique ou en diagonales. */
+  function drawIcons() {
+    if (drawnStyle === settings.isDiagonal) return;
+    drawnStyle = settings.isDiagonal;
+    buttons.forEach((button, index) => {
+      button.replaceChildren(createSplitIcon(splits[index].shape));
+    });
+  }
+}
+
+/** « ⧄ » : mesures en diagonales, ou cases classiques. */
+function createStyleButton(onClick) {
+  const button = document.createElement("button");
+  button.textContent = "⧄";
+  button.title = "Mesures en diagonales, ou cases classiques";
+  button.ariaLabel = button.title;
+  button.addEventListener("click", onClick);
+  return button;
 }

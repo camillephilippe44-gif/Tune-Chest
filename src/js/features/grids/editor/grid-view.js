@@ -69,7 +69,7 @@ export function mountGrid({ dialog, grid: container, handwritingHelp }, editor) 
     },
     onSplit: (cell, bar) => editor.drawBar(Number(cell.dataset.bar), bar),
   });
-  return { draw, drawBars, follow, scrollToSelection };
+  return { draw, drawBars, follow, markSelected, scrollToSelection };
 
   function draw() {
     const { isHandwriting } = preferences;

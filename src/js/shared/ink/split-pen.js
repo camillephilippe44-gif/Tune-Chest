@@ -94,10 +94,10 @@ export function watchSplitPen(container, { readBar, onSplit }) {
     onSplit(cell, mergeBar(read.bar, shape));
   }
 
-  function split(cell, { key, bar, isTriple, isCounterclockwise }, stroke) {
+  function split(cell, { key, bar, isTriple, isCounterclockwise, isSlanted }, stroke) {
     const isSame = memory?.key === key && memory.shape === readShape(bar, isTriple);
     const drawn = isSame ? memory.rays : null;
-    const added = addStroke(bar, stroke, { isTriple, isCounterclockwise, drawn });
+    const added = addStroke(bar, stroke, { isTriple, isCounterclockwise, isSlanted, drawn });
     if (!added) return;
     const shape = added.shape || readShape(bar, isTriple);
     memory = { key, shape, rays: added.rays };
