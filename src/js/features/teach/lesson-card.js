@@ -1,11 +1,11 @@
 /** Carte d'un cours sur la fiche : texte, morceaux, liens, devoirs. */
 import { app } from "../../bridges/registry.js";
-import { formatLongDay, getTunes, normalizeTitle, notify } from "../../bridges/common.js";
+import { formatLongDay, getMyId, getTunes, normalizeTitle, notify } from "../../bridges/common.js";
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
-import { openFullScore } from "../../bridges/sharing.js";
+import { getMyPseudo, openFullScore } from "../../bridges/sharing.js";
 import { createLessonVideos } from "../../bridges/videos.js";
 import { openLessonEditor } from "./lesson-editor.js";
-import { getToday } from "./lessons.js";
+import { getToday, isTaskDone, markTask } from "./lessons.js";
 import { findLessonTune, isTeacherOf, saveSheet } from "./store.js";
 import { render } from "./templates.js";
 
@@ -76,14 +76,24 @@ function createLink({ u: address, l: label }) {
   return content;
 }
 
+/**
+ * Une case par devoir. Dans un atelier, chaque élève coche pour lui, et le professeur voit qui l'a
+ * fait ; sa case à lui le termine pour tout le monde.
+ */
 export function createTask(sheet, task, refresh) {
   const { content, refs } = render("task");
   refs.text.textContent = task.tx;
-  refs.done.checked = Boolean(task.ok);
-  refs.task.classList.toggle("teach-task-done", Boolean(task.ok));
+  const isStudentInWorkshop = Boolean(sheet.grp) && !isTeacherOf(sheet);
+  const student = isStudentInWorkshop ? { id: getMyId(), name: getMyPseudo() || "Élève" } : null;
+  const isDone = isTaskDone(task, getMyId());
+  refs.done.checked = isDone;
+  // Coché par le professeur : fini pour tout l'atelier. Sans compte, on ne sait pas qui coche.
+  refs.done.disabled = isStudentInWorkshop && Boolean(task.ok || !getMyId());
+  refs.task.classList.toggle("teach-task-done", isDone);
+  const names = isTeacherOf(sheet) ? Object.values(task.by || {}) : [];
+  setTextOrRemove(refs.students, names.length && `✓ ${names.join(", ")}`);
   refs.done.addEventListener("change", () => {
-    if (refs.done.checked) task.ok = 1;
-    else delete task.ok;
+    markTask(task, refs.done.checked, student);
     saveSheet(sheet);
     refresh();
   });

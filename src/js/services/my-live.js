@@ -53,3 +53,8 @@ const PIECE_FIELDS = { [GRID]: "lg", [SCORES]: "ls" };
 export const getPieces = (key, part) => getMySet(key)[PIECE_FIELDS[part]] || [];
 export const choosePieces = (key, part, ids) =>
   changeMySet(key, PIECE_FIELDS[part], ids.length ? ids : null);
+
+/** Titres de la setlist que je n'ouvre pas dans le Live, avec mes rappels sur eux : `hd`. */
+const getItemKey = (uid) => `item/${uid}`;
+export const isOpenedInLive = (uid) => !(uid && getMySet(getItemKey(uid)).hd);
+export const openInLive = (uid, isOpened) => changeMySet(getItemKey(uid), "hd", isOpened ? 0 : 1);

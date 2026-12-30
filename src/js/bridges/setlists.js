@@ -69,8 +69,7 @@ export const createSongCard = (song, onChange, options) =>
 export const createSongButtons = (song, onChange) => app.createSongButtons(song, onChange);
 /** Paroles et grille d'une chanson de la setlist. */
 export const createSongPreview = (item, onChange) => app.createSongPreview(item, onChange);
-/** Ouvre le mode Live (concert). */
+/** Prépare, puis ouvre le mode Live (concert). */
 export const openLive = (setlist) => app.openLive(setlist);
-export const rewindLive = () => app.rewindLive();
 /** Demande dans quel groupe ranger une setlist personnelle. */
 export const storeInBand = (setlist, onStored) => app.storeSetlistInBand(setlist, onStored);

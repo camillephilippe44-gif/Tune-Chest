@@ -1,5 +1,5 @@
 /** Onglet « À travailler » : les devoirs de tous mes cours, cours par cours. */
-import { formatLongDay, goToTab, showScreen } from "../../bridges/common.js";
+import { formatLongDay, getMyId, goToTab, showScreen } from "../../bridges/common.js";
 import { syncSharedDocuments } from "../../bridges/sharing.js";
 import { createTask } from "./lesson-card.js";
 import { countHomeworkToDo, listLessons } from "./lessons.js";
@@ -17,7 +17,7 @@ export function showHomeworkScreen() {
     for (const lesson of sheet.les) if (lesson.hw?.length) places.set(lesson, { sheet, index });
   }
   const lessons = listLessons([...places.keys()]);
-  const isToDo = (lesson) => countHomeworkToDo([lesson]) > 0;
+  const isToDo = (lesson) => countHomeworkToDo([lesson], getMyId()) > 0;
   const toDo = lessons.filter(isToDo);
   const done = lessons.filter((lesson) => !isToDo(lesson)).slice(0, RECENT_DONE);
   const createCard = (lesson) => createHomeworkCard(lesson, places.get(lesson));

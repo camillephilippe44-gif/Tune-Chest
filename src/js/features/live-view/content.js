@@ -20,7 +20,7 @@ import { render } from "./templates.js";
 
 const NO_LYRICS =
   "Pas encore de paroles pour cette chanson. Ajoute-les dans l’onglet Live → Paroles et textes.";
-const NOTHING_CHOSEN = "Rien n’est choisi pour ce titre : touche 👁 en haut.";
+const NOTHING_CHOSEN = "Rien n’est choisi pour ce titre : touche 👁 dans les réglages du Live.";
 const NOTHING = "Rien à afficher.";
 
 const CREATORS = {

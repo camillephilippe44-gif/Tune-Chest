@@ -29,57 +29,6 @@
   --live-button: #f2f2f7;
 }
 
-.live-top {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 3;
-  padding: calc(var(--st) + 6px) 8px 4px;
-  border-bottom: 1px solid var(--bd);
-  background: var(--bg);
-}
-
-.live-bar {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.live-bar button {
-  min-height: 0;
-  padding: 6px 11px;
-  border: 1px solid var(--bd);
-  background: var(--live-button);
-  color: var(--fg);
-}
-
-/* Sur la setlist : ce qui ne sert qu'aux titres laisse sa place à son nom. */
-.is-summary .live-only-title {
-  display: none;
-}
-
-@media (max-width: 480px) {
-  .live-bar {
-    gap: 3px;
-  }
-
-  .live-bar button:not(.xb) {
-    padding: 6px 8px;
-  }
-}
-
-.live-position {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--mut);
-  font-size: var(--fs-l, 15px);
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .live-pages {
   display: flex;
   height: 100%;
@@ -93,8 +42,9 @@
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding: calc(var(--live-top) + 12px) 18px 70px;
-  overflow-y: auto;
+  padding: calc(var(--st) + 12px) 18px 40px;
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
   font-size: var(--live-text-size);
   scroll-snap-align: start;
   scroll-snap-stop: always;
@@ -105,7 +55,11 @@
   margin: 0 auto;
 }
 
-/* Sommaire */
+/* Setlist */
+.live-summary {
+  font-size: var(--live-setlist-size);
+}
+
 .live-heading {
   margin: 14px 0 6px;
   color: var(--mut);
@@ -124,14 +78,24 @@
   cursor: pointer;
 }
 
-/* Le titre d'où l'on revient */
+/* Le titre que l'on vient de jouer, et celui qui s'ouvrira ensuite */
 .live-line.is-last {
   background: color-mix(in srgb, var(--fg) 12%, transparent);
 }
 
+.live-line:not(.is-next) > .live-line-arrow {
+  display: none;
+}
+
+.live-line.is-next > .live-line-arrow {
+  color: var(--play);
+  font-size: 1.1em;
+  font-weight: 700;
+}
+
 .live-number {
   flex: none;
-  min-width: 1.6em;
+  min-width: 1.2em;
   color: var(--mut);
   font-weight: 700;
 }
@@ -167,17 +131,6 @@
   border-left: 8px solid var(--item-color);
 }
 
-.live-choose {
-  float: right;
-  width: auto;
-  min-width: 44px;
-  min-height: 44px;
-  margin: 0 0 4px 8px;
-  padding: 0;
-  border: 1px solid var(--bd);
-  background: var(--live-button);
-}
-
 .live-title-text {
   font-size: 1.5em;
   font-weight: 700;
@@ -189,7 +142,7 @@
   font-size: 0.75em;
 }
 
-.live-end {
+.live-next {
   margin-top: 28px;
   padding-top: 10px;
   border-top: 1px dashed var(--bd);
@@ -232,7 +185,73 @@
   color: var(--mut);
 }
 
+/* La scène : rien ne répond que les gestes. */
+.live-stage {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.live-stage .live-content :is(button, a, input, select, summary, audio, [role="button"]) {
+  pointer-events: none;
+}
+
+/* Le capo et la tonalité se lisent ; ils se changent dans les réglages, avec 👁. */
+.live-stage .song-controls :is(.is-square, .song-chords-toggle, select) {
+  display: none;
+}
+
+.live-hint {
+  position: absolute;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  left: 0;
+  width: fit-content;
+  max-width: 86%;
+  margin: 0 auto;
+  padding: 8px 16px;
+  border: 1px solid var(--bd);
+  border-radius: 999px;
+  background: var(--live-button);
+  color: var(--fg);
+  font-size: var(--fs-l, 15px);
+  text-align: center;
+  pointer-events: none;
+}
+
+.live-hint[hidden] {
+  display: none;
+}
+
+/* Une seule ligne : le rythme et les instruments restent à côté du nom, coupé s'il est trop long. */
+.live.is-one-line .live-line-text {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) repeat(2, auto);
+  gap: 0 8px;
+  align-items: baseline;
+  justify-content: start;
+}
+
+.live.is-one-line .live-line-text > div {
+  grid-column: 1 / -1;
+}
+
+.live.is-one-line :is(.live-line-text > b, .live-line-detail, .live-title-text) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Le nom d'abord : la couleur dit déjà le rythme. */
+.live.is-one-line .live-line .live-tag {
+  display: none;
+}
+
 /* Boutons bleu clair : texte noir */
 .live.lydk .song-controls button.on {
   color: #000;
+}
+
+.live-next > b {
+  margin-left: 0.4em;
 }

@@ -1,0 +1,192 @@
+/* Préparer le Live */
+.live-setup {
+  display: flex;
+  flex-direction: column;
+}
+
+.live-setup-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(var(--st) + 8px) 12px 8px;
+  border-bottom: 1px solid var(--bd);
+}
+
+.live-setup-top > b {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-setup button,
+.live-setup select {
+  min-height: 44px;
+  border: 1px solid var(--bd);
+  background: var(--live-button);
+  color: var(--fg);
+}
+
+.live-setup-body {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 16px 20px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.live-setup h3 {
+  margin: 22px 0 8px;
+  font-size: var(--fs-xl, 17px);
+}
+
+.live-setup .mut {
+  color: var(--mut);
+}
+
+.live-setup .seg {
+  margin: 0 0 6px;
+  background: var(--live-button);
+}
+
+.live-setup .seg button {
+  border: 0;
+  background: none;
+}
+
+.live-setup .seg button.on,
+.live-setup-start > button.p {
+  background: var(--play);
+  color: #fff;
+}
+
+.live-setup.lydk .seg button.on,
+.live-setup.lydk .live-setup-start > button.p {
+  color: #000;
+}
+
+.live-setup-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  margin: 0;
+}
+
+.live-setup-row > span {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.live-setup-row > button {
+  flex: none;
+  min-width: 48px;
+  padding: 0;
+}
+
+.live-setup-row > select {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 60%;
+  margin: 0;
+}
+
+.live-setup-size {
+  min-width: 1.6em;
+  text-align: center;
+}
+
+/* Le premier titre, à la taille choisie */
+.live-setup-sample {
+  overflow: hidden;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-setup details > summary {
+  min-height: 44px;
+  color: var(--mut);
+  line-height: 44px;
+}
+
+.live-setup-choices {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.live-setup-choices > button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px;
+}
+
+.live-setup-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0;
+  padding-left: 10px;
+  border-bottom: 1px solid var(--bd);
+  border-left: 6px solid var(--item-color);
+}
+
+.live-setup-title > label {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 52px;
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs-xl, 17px);
+}
+
+.live-setup-title input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+.live-setup-title label > .notr {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.live-setup-title > button {
+  flex: none;
+  min-width: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.live-setup-start {
+  display: flex;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 10px 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
+}
+
+.live-setup-start > button {
+  flex: 1 1 0;
+  min-height: 52px;
+  margin: 0;
+}
+
+.live-setup-start > .p {
+  flex-grow: 2;
+  font-weight: 700;
+}

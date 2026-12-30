@@ -20,8 +20,26 @@ export const listLessons = (lessons, path) =>
 export const getLastLessonDay = (lessons) =>
   lessons.map((lesson) => lesson.d).reduce((last, day) => (day > last ? day : last), "");
 
-export const countHomeworkToDo = (lessons) =>
-  lessons.flatMap((lesson) => lesson.hw || []).filter((task) => !task.ok).length;
+/**
+ * Devoirs : `ok`, fait pour tout le monde ; `by`, dans un atelier, les élèves qui l'ont fait :
+ * `{ [identifiant]: pseudo }`. Chacun n'y écrit que le sien, et la synchro les réunit.
+ */
+export const isTaskDone = ({ ok, by }, myId) => Boolean(ok || by?.[myId]);
+
+export function markTask(task, isDone, student) {
+  if (!student) {
+    if (isDone) task.ok = 1;
+    else delete task.ok;
+    return;
+  }
+  const { [student.id]: _mine, ...others } = task.by || {};
+  const by = isDone ? { ...others, [student.id]: student.name } : others;
+  if (Object.keys(by).length) task.by = by;
+  else delete task.by;
+}
+
+export const countHomeworkToDo = (lessons, myId) =>
+  lessons.flatMap((lesson) => lesson.hw || []).filter((task) => !isTaskDone(task, myId)).length;
 
 /** Sépare les cours `{ lesson, … }` en « à venir » (le plus proche d'abord) et « passés ». */
 export function splitByDate(entries, today) {

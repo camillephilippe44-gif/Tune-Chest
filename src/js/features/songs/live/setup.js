@@ -1,0 +1,126 @@
+/** Préparer le Live : taille, déroulé, et titres à ouvrir. Tout est retenu. */
+import { selectValue, setCssVariables } from "../../../shared/dom.js";
+import { openLiveChoice } from "../../../bridges/live-view.js";
+import { saveData, translate } from "../../../bridges/common.js";
+import { getItemColor, SONG } from "../setlist-items.js";
+import { render } from "../templates.js";
+import { getShownName } from "./live-names.js";
+import { changeLiveSettings, liveSettings } from "./live-settings.js";
+import { choose, isChosen, listChosen } from "./titles.js";
+
+const SIZE_STEP = 2;
+const EXPLANATIONS = {
+  inOrder: "Tu passes d’un titre choisi au suivant.",
+  alternating: "La setlist revient après chaque titre choisi.",
+};
+
+/** `place` : où l'on s'est arrêté ; `onStart(place)` ouvre la scène. Rend la fonction qui ferme. */
+export function openSetup({ setlist, titles, place, onStart }) {
+  const { refs } = render("live-setup");
+  const boxes = titles.map(createTitle);
+
+  refs.name.textContent = setlist.name;
+  refs.titles.append(...boxes.map(({ row }) => row));
+  refs.close.addEventListener("click", close);
+  refs.theme.addEventListener("click", () => change({ isDark: !liveSettings.isDark }));
+  mountOrder();
+  mountSize(refs.setlistSmaller, refs.setlistLarger, "setlistSize");
+  mountSize(refs.textSmaller, refs.textLarger, "textSize");
+  mountMenu(refs.names, "names");
+  mountMenu(refs.touch, "touch");
+  mountMenu(refs.scroll, "scrollSpeed", Number);
+  mountMenu(refs.font, "isFixedWidth", (value) => value === "1", Number);
+  refs.all.addEventListener("click", () => chooseWhere(() => true));
+  refs.none.addEventListener("click", () => chooseWhere(() => false));
+  refs.songs.addEventListener("click", () => chooseWhere(({ item }) => item.k === SONG));
+  if (!titles.some(({ item }) => item.k === SONG)) refs.songs.remove();
+  mountStart();
+  document.addEventListener("keydown", handleKey);
+  document.body.append(refs.setup);
+  show();
+  return close;
+
+  function change(changes) {
+    changeLiveSettings(changes);
+    show();
+  }
+
+  function show() {
+    const { isDark, isAlternating, setlistSize, textSize } = liveSettings;
+    refs.setup.classList.toggle("lydk", isDark);
+    refs.setup.classList.toggle("lylt", !isDark);
+    refs.theme.textContent = isDark ? "☀️" : "🌙";
+    markPressed(refs.inOrder, !isAlternating);
+    markPressed(refs.alternating, isAlternating);
+    refs.explanation.textContent = isAlternating ? EXPLANATIONS.alternating : EXPLANATIONS.inOrder;
+    refs.setlistSize.textContent = setlistSize;
+    refs.textSize.textContent = textSize;
+    setCssVariables(refs.sample, { "font-size": `${setlistSize}px` });
+    refs.sample.textContent = titles.length ? getShownName(titles[0].line) : "";
+    for (const { box, name, title } of boxes) {
+      box.checked = isChosen(title);
+      name.textContent = getShownName(title.line);
+    }
+    refs.count.textContent = `${listChosen(titles).length} / ${titles.length}`;
+  }
+
+  function mountOrder() {
+    refs.inOrder.addEventListener("click", () => change({ isAlternating: false }));
+    refs.alternating.addEventListener("click", () => change({ isAlternating: true }));
+  }
+  function mountSize(smaller, larger, name) {
+    smaller.addEventListener("click", () => change({ [name]: liveSettings[name] - SIZE_STEP }));
+    larger.addEventListener("click", () => change({ [name]: liveSettings[name] + SIZE_STEP }));
+  }
+  function mountMenu(menu, name, read = String, write = String) {
+    selectValue(menu, write(liveSettings[name]));
+    menu.addEventListener("change", () => change({ [name]: read(menu.value) }));
+  }
+
+  function createTitle(title) {
+    const { refs: row } = render("live-setup-title");
+    setCssVariables(row.row, { "--item-color": getItemColor(title.item) });
+    row.number.textContent = title.line.num;
+    row.box.addEventListener("change", () => {
+      choose(title, row.box.checked);
+      saveData();
+      show();
+    });
+    row.look.addEventListener("click", () => openLiveChoice(title));
+    return { title, row: row.row, box: row.box, name: row.name };
+  }
+  function chooseWhere(isWanted) {
+    for (const title of titles) {
+      if (isChosen(title) !== isWanted(title)) choose(title, isWanted(title));
+    }
+    saveData();
+    show();
+  }
+
+  function mountStart() {
+    const start = (from) => {
+      close();
+      onStart(from);
+    };
+    refs.start.addEventListener("click", () => start(place));
+    if (!place) {
+      refs.restart.remove();
+      return;
+    }
+    refs.start.textContent = translate("▶ Reprendre");
+    refs.restart.addEventListener("click", () => start(null));
+  }
+
+  function handleKey({ key }) {
+    if (key === "Escape" && !document.querySelector(".live-setup ~ .overlay")) close();
+  }
+  function close() {
+    document.removeEventListener("keydown", handleKey);
+    refs.setup.remove();
+  }
+}
+
+function markPressed(button, isPressed) {
+  button.classList.toggle("on", isPressed);
+  button.ariaPressed = String(isPressed);
+}

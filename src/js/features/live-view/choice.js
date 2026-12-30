@@ -1,5 +1,11 @@
 /** Cocher ce que je vois d'un titre pendant le Live, et n'en garder qu'une partie si je veux. */
-import { openMyScore, saveData, translate } from "../../bridges/live-view.js";
+import {
+  getSongParts,
+  openMyScore,
+  readMaterial,
+  saveData,
+  translate,
+} from "../../bridges/live-view.js";
 import {
   forgetOwnParts,
   getPieces,
@@ -102,5 +108,13 @@ export function openChoice(title, onChange) {
   const { refs } = render("live-choice-window");
   const close = openDialog(refs.dialog, onChange);
   refs.choice.replaceWith(createChoice(title));
+  mountSongControls(refs.controls, title);
   refs.close.addEventListener("click", close);
+}
+
+/** Accords, tonalité et capo d'une chanson : sur scène, on les lit sans pouvoir les changer. */
+function mountSongControls(holder, title) {
+  const { song } = readMaterial(title);
+  const draw = () => holder.replaceChildren(getSongParts().createControls(song, draw) || "");
+  if (song) draw();
 }

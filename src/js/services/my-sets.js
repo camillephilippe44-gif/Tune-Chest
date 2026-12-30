@@ -3,7 +3,8 @@
  * sur un de ses morceaux, sous « set/morceau » : `{ capo, gv }`.
  * `gv` : le musicien dont je regarde la grille. Un `capo` sur le set entier est un ancien réglage :
  * il vaut pour tous ses morceaux tant qu'on n'en change aucun.
- * Mes rappels avant un titre de la setlist : `mySets["item/" + uid] = { nt }`.
+ * Mes rappels avant un titre de la setlist : `mySets["item/" + uid] = { nt }` ; `hd` : je ne
+ * l'ouvre pas dans le Live.
  * Les paroles choisies et mes notes sur une chanson : `mySets["song/" + id] = { ly, nt }`
  * (features/songs/lyrics-versions.js, features/band/song-page/).
  * Ma partition libre sur un titre : `pl` (my-scores.js) ; ce que j'en vois dans le Live : `lv`, `lg`,

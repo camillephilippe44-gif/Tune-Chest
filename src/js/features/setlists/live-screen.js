@@ -11,7 +11,7 @@ import {
 } from "../../bridges/common.js";
 import { addBandChoice, getChosenBand } from "../../bridges/band-choice.js";
 import { createLiveDefaults } from "../../bridges/live-view.js";
-import { createSongCard, editLyrics, openLive, rewindLive } from "../../bridges/setlists.js";
+import { createSongCard, editLyrics, openLive } from "../../bridges/setlists.js";
 import { addOptions, selectValue } from "../../shared/dom.js";
 import { render } from "./templates.js";
 
@@ -44,7 +44,6 @@ function mountLauncher({ launcher, setlist, start, noSetlist }) {
     selectedKey = getKey(setlists[Number(setlist.value)]);
   });
   start.addEventListener("click", () => {
-    rewindLive();
     openLive(setlists[Number(setlist.value)]);
   });
 }

@@ -6,13 +6,16 @@ import {
   formatLinks,
   getLastLessonDay,
   getLastMessage,
+  isTaskDone,
   listLessons,
   listPaths,
+  markTask,
   parseHomework,
   parseLinks,
   splitByDate,
   updateFields,
 } from "../../src/js/features/teach/lessons.js";
+import { mergeChanges } from "../../src/js/shared/merge.js";
 
 test("les cours sont rangés du plus récent au plus ancien, heure comprise", () => {
   const lessons = [
@@ -54,6 +57,29 @@ test("un devoir déjà fait le reste quand on modifie le cours", () => {
 test("le dernier message est la dernière réponse, sinon la question", () => {
   assert.equal(getLastMessage({ by: "Ana" }).by, "Ana");
   assert.equal(getLastMessage({ by: "Ana", re: [{ by: "Bob" }, { by: "Zoé" }] }).by, "Zoé");
+});
+
+test("dans un atelier, chaque élève coche pour lui", () => {
+  const task = { id: "a", tx: "Gammes" };
+  const lea = { id: "1", name: "Léa" };
+  const tom = { id: "2", name: "Tom" };
+  markTask(task, true, lea);
+  assert.ok(isTaskDone(task, "1"));
+  assert.ok(!isTaskDone(task, "2"));
+  assert.equal(countHomeworkToDo([{ hw: [task] }], "2"), 1);
+  markTask(task, true, tom);
+  markTask(task, false, lea);
+  assert.deepEqual(task.by, { 2: "Tom" });
+  markTask(task, false, tom);
+  assert.deepEqual(task, { id: "a", tx: "Gammes" });
+  markTask(task, true, null);
+  assert.ok(isTaskDone(task, "1") && isTaskDone(task, "2"));
+});
+
+test("deux élèves cochent en même temps : la synchro garde les deux", () => {
+  const base = { id: "a", tx: "Gammes" };
+  const merged = mergeChanges(base, { ...base, by: { 1: "Léa" } }, { ...base, by: { 2: "Tom" } });
+  assert.deepEqual(merged.by, { 1: "Léa", 2: "Tom" });
 });
 
 test("un champ vidé est retiré", () => {

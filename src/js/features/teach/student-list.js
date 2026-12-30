@@ -1,5 +1,12 @@
 /** Onglets « Élèves » et « Mes profs » : la liste, ou la fiche ouverte. */
-import { formatLongDay, goToTab, notify, scrollToTop, showScreen } from "../../bridges/common.js";
+import {
+  formatLongDay,
+  getMyId,
+  goToTab,
+  notify,
+  scrollToTop,
+  showScreen,
+} from "../../bridges/common.js";
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { getMyPseudo, syncSharedDocuments } from "../../bridges/sharing.js";
 import { countHomeworkToDo, getLastLessonDay, getLastMessage } from "./lessons.js";
@@ -75,7 +82,7 @@ function wireCreation({ name, addStudent, addWorkshop }) {
 
 function createCard({ sheet, index }) {
   const { content, refs } = render("student-card");
-  const homework = countHomeworkToDo(sheet.les);
+  const homework = countHomeworkToDo(sheet.les, getMyId());
   const messages = countWaitingMessages(sheet);
   refs.title.textContent = getTitle(sheet);
   refs.details.textContent = describeSheet(sheet);

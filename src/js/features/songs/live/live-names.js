@@ -5,7 +5,8 @@ import { liveSettings } from "./live-settings.js";
 
 const FIRST_TUNE = "first";
 
-export const isOnOneLine = () => Boolean(liveSettings.names);
+const ONE_LINE = "line";
+export const isOnOneLine = () => liveSettings.names === ONE_LINE;
 
 /** Les autres morceaux ne s'écrivent pas non plus sous un set qui a son propre nom. */
 export const hidesOtherTunes = ({ subParts }) =>

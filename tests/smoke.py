@@ -348,15 +348,16 @@ def main():
         etape[0] = "Live et couleurs"
         r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));const q=s=>document.querySelector(s);const theme=()=>document.documentElement.dataset.theme||'auto';
           const c=ReelMate.getCatalogue();const list={id:'essai-live',name:'Essai',items:[{k:'t',title:'Un'},{k:'c',title:'Deux',uid:'el1'}]};
-          ReelMate.app.openLive(list);await w(300);const line=q('.live-line');if(!line)return 'pas de setlist';line.click();await w(400);
-          const position=()=>q('.live-position').textContent;const isOnTitle=/1.*1/.test(position());
-          const close=q('.live [data-ref=close]');q('.live-lock').click();const isHidden=!close.offsetParent;q('.live-lock').click();const isLocked=isHidden&&!!close.offsetParent;q('.live [data-ref=close]').click();await w(400);const isBack=!!q('.live')&&q('.live-position').textContent==='Essai';
-          q('.live [data-ref=close]').click();await w(200);const isClosed=!q('.live');
+          const pages=()=>q('.live-pages');const at=()=>Math.round(pages().scrollLeft/pages().clientWidth);
+          ReelMate.app.openLive(list);await w(200);const start=q('.live-setup [data-ref=start]');if(!start)return 'pas de réglages';start.click();await w(200);
+          const hasNoButton=!!pages()&&!q('.live-stage button');q('.live-line').click();await w(200);const isOnTitle=!pages().children[at()].matches('.live-summary');
+          pages().children[at()].click();await w(200);const isBack=pages().children[at()].matches('.live-summary');
+          const escape=()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));escape();await w(100);const isOnSettings=!!q('.live-setup');escape();await w(100);const isClosed=!q('.live');
           const before=theme();ReelMate.app.setlistTools.openFullScreen(list);await w(200);const first=theme();q('[data-stage-theme]').click();await w(100);const second=theme();
           q('[data-stage-theme]').click();q('.setlists-full-screen [data-ref=close]').click();await w(100);
-          return JSON.stringify([isOnTitle,isLocked,isBack,isClosed,first!==second,theme()===before])}""")
-        if r != '[true,true,true,true,true,true]': err.append(f"[Live et couleurs] attendu un titre ouvert, le verrou, le retour à la setlist, la fermeture, le changement clair / sombre et l'appli inchangée ; obtenu {r}")
-        else: print("  ✓ Live : titre, verrou, retour à la setlist ; bouton clair / sombre")
+          return JSON.stringify([hasNoButton,isOnTitle,isBack,isOnSettings,isClosed,first!==second,theme()===before])}""")
+        if r != '[true,true,true,true,true,true,true]': err.append(f"[Live et couleurs] attendu une scène sans bouton, un titre ouvert, le retour à la setlist, puis aux réglages, la fermeture, le changement clair / sombre et l'appli inchangée ; obtenu {r}")
+        else: print("  ✓ Live : réglages, scène sans bouton, titre, retour à la setlist ; bouton clair / sombre")
 
         etape[0] = "source d'une version"
         r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));const q=s=>document.querySelector(s);

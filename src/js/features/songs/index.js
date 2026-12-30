@@ -6,7 +6,7 @@ import { createCapoControls } from "./chord-controls.js";
 import { openLyricsEditor } from "./editor/lyrics-editor.js";
 import { addSong, copyDetails, findSong, importSong, packSong, visitSong } from "./library.js";
 import { showNewSong } from "./find/new-song.js";
-import { openLive, rewindLive } from "./live/live.js";
+import { openLive } from "./live/live.js";
 import { showSongs } from "./screen.js";
 import {
   countItems,
@@ -74,5 +74,4 @@ provide({
   createSongButtons,
   openLive,
   createSongPreview,
-  rewindLive,
 });

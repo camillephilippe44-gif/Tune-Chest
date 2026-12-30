@@ -151,8 +151,16 @@
   height: 20px;
 }
 
+.teach-task-students {
+  margin-left: auto;
+  text-align: right;
+}
+
 .teach-task-done {
   opacity: 0.6;
+}
+
+.teach-task-done > :not(.teach-task-students) {
   text-decoration: line-through;
 }
 

@@ -25,7 +25,6 @@ import {
   getItemColor,
   getPresenterColors,
   openLive,
-  rewindLive,
 } from "../../../bridges/setlists.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
 import { openActionSheet } from "../../../bridges/songs.js";
@@ -75,10 +74,7 @@ function createPage(band, setlist, refresh) {
   const { content, refs } = render("band-setlist");
   refs.back.addEventListener("click", () => showList(refresh));
   refs.options.addEventListener("click", () => openOptions(band, setlist, refresh));
-  refs.live.addEventListener("click", () => {
-    rewindLive();
-    openLive(setlist);
-  });
+  refs.live.addEventListener("click", () => openLive(setlist));
   refs.practise.hidden = !setlist.items.length;
   refs.practise.addEventListener("click", () => practiseSetlist(setlist, { onClose: refresh }));
   refs.fullScreen.addEventListener("click", () => openSetlistFullScreen(setlist));
