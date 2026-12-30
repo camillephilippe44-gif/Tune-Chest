@@ -9,13 +9,7 @@ import {
   stopPlayback,
 } from "../../../bridges/common.js";
 import { parseChord } from "../../../bridges/chords.js";
-import {
-  areDiagramsShown,
-  chooseChordPosition,
-  setInstrument,
-  toggleDiagrams,
-  watchChordPress,
-} from "../../../bridges/diagrams.js";
+import { DIAGRAMS_ON_BARS, DIAGRAMS_ON_TOP, getDiagramPlace } from "../../../bridges/diagrams.js";
 import {
   countUse,
   createCountInButton,
@@ -31,6 +25,7 @@ import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
 import { transposeChord } from "../../../shared/music/chord-names.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { fillCapos, setCapo } from "../capo.js";
+import { createDiagramChoice, watchDiagrams } from "../diagram-choice.js";
 import { createBarGrid } from "../drawing/bar-grid.js";
 import { createLevelSelect } from "../drawing/level-select.js";
 import { createOriginBadge } from "../drawing/origin-badge.js";
@@ -69,10 +64,12 @@ export function openGridViewer(subject, { version = 0, startsNow = false } = {})
   // Grille
   const draw = () => {
     const grid = getGrid();
-    const strip = areDiagramsShown() ? [createStrip(grid)] : [];
+    const place = getDiagramPlace();
+    const strip = place === DIAGRAMS_ON_TOP ? [createStrip(grid)] : [];
+    const hasDiagrams = place === DIAGRAMS_ON_BARS;
     fitToScreen(refs.body, getBarsPerLine(grid), (textSize) => [
       ...strip,
-      createBarGrid(grid, { textSize }),
+      createBarGrid(grid, { textSize, hasDiagrams }),
     ]);
   };
   const showVersions = () => {
@@ -136,10 +133,8 @@ export function openGridViewer(subject, { version = 0, startsNow = false } = {})
       draw();
     },
   );
-  mountToggle(refs.diagrams, areDiagramsShown, () => {
-    toggleDiagrams();
-    draw();
-  });
+  const diagrams = createDiagramChoice(draw);
+  refs.diagrams.replaceWith(diagrams.element);
   mountToggle(refs.loop, isLooping, () => {
     setLooping(!isLooping());
     if (player.isPlaying()) player.restart();
@@ -153,7 +148,17 @@ export function openGridViewer(subject, { version = 0, startsNow = false } = {})
     openGridEditor(subject, index);
   });
   enablePinchZoom(refs.body);
-  watchDiagrams(refs.body, { getGrid, save, draw });
+  watchDiagrams(refs.body, {
+    getGrid,
+    onInstrument() {
+      diagrams.update();
+      draw();
+    },
+    onPosition() {
+      save();
+      draw();
+    },
+  });
   showVersions();
   draw();
   if (startsNow) player.toggle();
@@ -174,20 +179,6 @@ function createStrip(grid) {
     ),
   );
   return strip;
-}
-
-function watchDiagrams(body, { getGrid, save, draw }) {
-  body.addEventListener("change", ({ target }) => {
-    if (!target.matches("[data-dgsel]")) return;
-    setInstrument(target.value);
-    draw();
-  });
-  watchChordPress(body, (chord) =>
-    chooseChordPosition(getGrid(), chord, () => {
-      save();
-      draw();
-    }),
-  );
 }
 
 /** Bouton allumé ou éteint. */

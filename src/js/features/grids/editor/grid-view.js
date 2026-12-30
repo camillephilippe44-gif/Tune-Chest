@@ -1,4 +1,7 @@
 /** La grille dans l'éditeur : dessin, mesures choisies, suivi de la lecture. */
+import { DIAGRAMS_ON_BARS, DIAGRAMS_ON_TOP, getDiagramPlace } from "../../../bridges/diagrams.js";
+import { createViewerStrip } from "../../../bridges/grids.js";
+import { watchDiagrams } from "../diagram-choice.js";
 import { createBarGrid } from "../drawing/bar-grid.js";
 import { watchBarPress } from "../../../shared/bar-press.js";
 import { mountScrollRail } from "../../../shared/scroll-rail/scroll-rail.js";
@@ -16,7 +19,7 @@ import { preferences } from "./preferences.js";
 
 const LARGEST_TEXT = 22;
 
-export function mountGrid({ dialog, grid: container, handwritingHelp }, editor) {
+export function mountGrid({ dialog, grid: container, diagramStrip, handwritingHelp }, editor) {
   const { selection } = editor;
   const markSelected = () => {
     const selected = new Set(editor.listSelected());
@@ -77,6 +80,13 @@ export function mountGrid({ dialog, grid: container, handwritingHelp }, editor) 
     },
     onSplit: (cell, bar) => editor.drawBar(Number(cell.dataset.bar), bar),
   });
+  for (const place of [container, diagramStrip]) {
+    watchDiagrams(place, {
+      getGrid: () => editor.grid,
+      onInstrument: editor.redraw,
+      onPosition: editor.commit,
+    });
+  }
   return { draw, drawBars, follow, markSelected, scrollToSelection };
 
   function draw() {
@@ -98,12 +108,18 @@ export function mountGrid({ dialog, grid: container, handwritingHelp }, editor) 
   }
 
   function drawBars() {
+    const place = getDiagramPlace();
+    const isOnTop = place === DIAGRAMS_ON_TOP;
+    diagramStrip.replaceChildren(
+      ...(isOnTop ? [createViewerStrip(editor.grid, editor.showChord)] : []),
+    );
     container.replaceChildren(
       createBarGrid(editor.grid, {
         isEditable: true,
         selection: new Set(editor.listSelected()),
         places: selection.range ? null : editor.getPlaces(),
         getBar: editor.getBarAt,
+        hasDiagrams: place === DIAGRAMS_ON_BARS,
         textSize: Math.min(settings.textSize, LARGEST_TEXT),
       }),
     );

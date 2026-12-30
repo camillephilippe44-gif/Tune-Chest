@@ -142,3 +142,21 @@
   margin: 0 2px 8px;
   font-size: var(--fs-s, 12.5px);
 }
+
+/* Diagrammes d'accords */
+.full-score-diagrams {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+  max-width: 1180px;
+  margin: 0 auto 8px;
+}
+.full-score-diagrams[hidden] {
+  display: none;
+}
+.full-score-instrument select {
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 8px;
+}

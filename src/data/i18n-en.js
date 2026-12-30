@@ -1181,6 +1181,8 @@ export const EN2={
 "Pompe":"Vamping",
 "🎹 Accompagnement":"🎹 Accompaniment",
 "Diagonales, largeur des mesures, notation, accompagnement":"Diagonals, bar width, notation, accompaniment",
+"Sur chaque mesure":"Above each bar",
+"Sur la partition":"On the score",
 "Qualité des vidéos":"Video quality",
 "S’adapte à ce que sait faire ta caméra":"Adapts to what your camera can do",
 "Petite · ≈ 14 Mo/min":"Small · ≈ 14 MB/min",

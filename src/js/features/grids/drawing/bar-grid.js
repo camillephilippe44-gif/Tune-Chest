@@ -13,6 +13,7 @@ import { listParts } from "../../../shared/music/bar-places.js";
 import { createPlaceMark } from "./chosen-place.js";
 import { createChordLabel } from "./chord-label.js";
 import { createDiagonalBar } from "./diagonal-bar.js";
+import { createDiagramRow } from "./diagram-row.js";
 
 /** Élargissement d'une mesure par accord en plus, selon le réglage. */
 const WIDENING = [0, 0.1, 0.25, 0.45];
@@ -22,15 +23,24 @@ const MAX_COUNTED_CHORDS = 4;
  * `isEditable` : toutes les mesures montrent ce qui y est écrit, même rien ; `selection` : numéros
  * des mesures choisies ; `places` : mesure en cours, `{ index, part }` ; `getBar(index)` : mesure
  * avec ses places vides ; `textSize` : en pixels ; `spelling` : bémols ou dièses
- * (js/shared/music/chord-names.js).
+ * (js/shared/music/chord-names.js) ; `hasDiagrams` : diagrammes au-dessus de chaque mesure.
  */
 export function createBarGrid(
   grid,
-  { textSize, isEditable = false, selection = new Set(), spelling, places = null, getBar } = {},
+  {
+    textSize,
+    isEditable = false,
+    selection = new Set(),
+    spelling,
+    places = null,
+    getBar,
+    hasDiagrams = false,
+  } = {},
 ) {
   const element = document.createElement("div");
   element.className = "bar-grid";
   element.classList.toggle("is-diagonal", settings.isDiagonal);
+  element.classList.toggle("has-diagrams", hasDiagrams);
   updateCssVariables(element, { "--text-size": `${textSize || settings.textSize}px` });
 
   const context = {
@@ -43,8 +53,11 @@ export function createBarGrid(
     showsRepeats: hasRepeats(grid),
   };
   for (const { title, part, place, hasGap, rows } of layOutGrid(grid)) {
-    const lines = rows.map((row) => createRow(row, context));
-    if (part) element.append(createPart(part, { place, hasGap }, lines));
+    const lines = rows.flatMap((row) => {
+      const line = createRow(row, context);
+      return hasDiagrams ? [createDiagrams(line, context), line] : [line];
+    });
+    if (part) element.append(createPart(part, { place, hasGap, rowCount: rows.length }, lines));
     else if (title) element.append(createTitle(title), ...lines);
     else element.append(...lines);
   }
@@ -58,11 +71,11 @@ function createTitle(text) {
   return title;
 }
 
-function createPart(name, { place, hasGap }, lines) {
+function createPart(name, { place, hasGap, rowCount }, lines) {
   const { part, label, rows } = render("part").refs;
   part.classList.toggle("has-gap", hasGap);
   label.title = `Partie ${name}`;
-  label.append(createPartPill(name, lines.length));
+  label.append(createPartPill(name, rowCount));
   updateCssVariables(label, { "--place": place });
   rows.append(...lines);
   return part;
@@ -83,6 +96,14 @@ function createRow({ start, end, hasGap, repeat, repeatRows }, context) {
     row.append(cell);
   }
   return row;
+}
+
+function createDiagrams(row, { grid, isEditable, spelling }) {
+  const getChords = (index) =>
+    listShownChords(grid.m[index] || [], { isEditable }).map((chord) =>
+      transposeChord(chord, -(grid.capo || 0), spelling),
+    );
+  return createDiagramRow(row, { grid, getChords });
 }
 
 function createBox(className) {
@@ -114,6 +135,7 @@ function createBar(index, { grid, isEditable, selection, spelling, places, getBa
     const extraChords = Math.min(MAX_COUNTED_CHORDS, parts.length) - 1;
     const widening = (1 + WIDENING[settings.widening] * extraChords).toFixed(2);
     updateCssVariables(bar, { "--widening": widening });
+    bar.dataset.widening = widening;
   }
   bar.append(
     ...parts.map(({ chord, length, index: beat }, part) => {

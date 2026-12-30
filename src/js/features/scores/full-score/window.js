@@ -1,12 +1,19 @@
 /** Partition d'un morceau en plein écran : réglages, lecture, zoom à deux doigts. */
 import { loadTemplates } from "../../../shared/dom.js";
 import { displayTitle, findTune, stopPlayback } from "../../../bridges/common.js";
-import { playWithScore, preparePlayback, updateWakeLock } from "../../../bridges/scores.js";
+import {
+  getShownAbc,
+  playWithScore,
+  preparePlayback,
+  updateWakeLock,
+} from "../../../bridges/scores.js";
 import { hasModifier, isPressingButton, isWritingSpace } from "../../../shared/keyboard.js";
+import { createInstrumentSelect, setInstrument } from "../../../bridges/diagrams.js";
 import { togglePlayback } from "../../../bridges/tune.js";
 import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
 import { rememberDrawnScore } from "../../../shared/score-view/drawn-scores.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
+import { createDiagramList, drawDiagramsOnScore } from "./diagrams.js";
 import { drawFullScore, prepareAbc } from "./drawing.js";
 import {
   changeSize,
@@ -20,6 +27,7 @@ import windowHtml from "./window.html";
 const render = loadTemplates(windowHtml);
 const RESIZE_DELAY = 200;
 const PLAYING = "■";
+const ALL_CHORDS = { hasChords: true };
 let closeCurrent = null;
 
 export function openFullScore(tuneId) {
@@ -34,6 +42,13 @@ export function openFullScore(tuneId) {
   document.body.append(content);
   enablePinchZoom(refs.scroller);
 
+  const instrument = createInstrumentSelect();
+  instrument.addEventListener("change", () => {
+    setInstrument(instrument.value);
+    draw();
+  });
+  refs.instrument.append(instrument);
+
   function draw() {
     showSettings(refs, settings);
     refs.reduced.hidden = true;
@@ -42,6 +57,7 @@ export function openFullScore(tuneId) {
       const drawn = drawFullScore(refs.paper, abc, settings, refs.scroller.clientWidth);
       visual = drawn.visual;
       refs.reduced.hidden = !drawn.isReduced;
+      showDiagrams();
       preparePlayback(visual);
       // Toucher une note joue à partir d'elle (js/features/playback/).
       rememberDrawnScore(refs.paper, {
@@ -52,8 +68,21 @@ export function openFullScore(tuneId) {
       refs.paper.textContent = "Impossible d’afficher la partition.";
     }
   }
+  /** Les positions choisies dans la grille du morceau servent aussi ici. */
+  function showDiagrams() {
+    const { dg: place } = settings;
+    const list =
+      place === "t" ? createDiagramList(getShownAbc(tune, ALL_CHORDS), getSheet(tune)) : [];
+    refs.diagrams.replaceChildren(...list);
+    refs.diagrams.hidden = !list.length;
+    refs.instrument.hidden = place === "n";
+    if (place === "s") drawDiagramsOnScore(refs.paper, getSheet(tune));
+  }
   function change(changes) {
     settings = { ...settings, ...changes };
+    // Sur la partition, un diagramme se lit avec le nom de son accord ; l'un ne va pas sans l'autre.
+    if (changes.dg === "s") settings.ch = true;
+    if (changes.ch === false && settings.dg === "s") settings.dg = "n";
     writeSettings(settings);
     stopPlayback();
     draw();
@@ -112,6 +141,8 @@ export function openFullScore(tuneId) {
     else if (key === "-") change({ sz: changeSize(settings, -1) });
   }
 }
+
+const getSheet = ({ grid }) => ({ dv: grid?.dv });
 
 function showHeading(heading, tune) {
   const { content, refs } = render("score-heading");

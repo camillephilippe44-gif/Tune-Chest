@@ -72,7 +72,7 @@ export const TC_KEYS = {
   tc_gopt: "options de l’éditeur de grilles dépliées",
   tc_gtab: "onglet de l’éditeur de grilles",
   tc_gbmin: "barre de l’éditeur de grilles réduite",
-  tc_dg: "diagrammes d’accords affichés",
+  tc_dg: "diagrammes d’accords : aucun, en haut, ou au-dessus de chaque mesure",
   tc_dgt: "instrument des diagrammes",
   tc_dgmo: "mode de l’éditeur de diagrammes",
   tc_dgfk: "favoris de diagrammes transposés avec la tonalité",

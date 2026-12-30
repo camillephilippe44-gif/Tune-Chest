@@ -123,7 +123,8 @@
 .grid-editor-tools button {
   font-weight: 600;
 }
-.grid-editor-label select {
+.grid-editor-label select,
+.grid-editor-line > .chord-instrument {
   width: auto;
   margin: 0;
   padding: 3px 6px;

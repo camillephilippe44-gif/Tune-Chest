@@ -3,10 +3,14 @@ import { isInstrument } from "../../bridges/chords.js";
 import { readSettingText, writeSettingText } from "../../shared/storage.js";
 
 const DEFAULT_INSTRUMENT = "std";
+/** Où montrer les diagrammes : valeurs gardées sur l'appareil. */
+const NOWHERE = "0";
+const ON_TOP = "1";
+const ON_BARS = "2";
 
 export const settings = {
-  /** Diagrammes affichés sous les grilles. */
-  areShown: readSettingText("tc_dg") === "1",
+  /** Diagrammes des grilles : aucun, en haut, ou au-dessus de chaque mesure. */
+  place: readPlace(),
   instrument: readInstrument(),
   /** Déplacer une position : les cordes à vide deviennent un barré (sinon elles restent à vide). */
   makesBarre: readSettingText("tc_dgmo") !== "o",
@@ -22,13 +26,18 @@ export const strip = {
   key: null,
 };
 
+function readPlace() {
+  const place = readSettingText("tc_dg");
+  return [ON_TOP, ON_BARS].includes(place) ? place : NOWHERE;
+}
+
 function readInstrument() {
   const instrument = readSettingText("tc_dgt");
   return isInstrument(instrument) ? instrument : DEFAULT_INSTRUMENT;
 }
 
 export function saveSettings() {
-  writeSettingText("tc_dg", settings.areShown ? "1" : "0");
+  writeSettingText("tc_dg", settings.place);
   writeSettingText("tc_dgt", settings.instrument);
   writeSettingText("tc_dgfk", settings.favoritesFollowKey ? "1" : "0");
 }

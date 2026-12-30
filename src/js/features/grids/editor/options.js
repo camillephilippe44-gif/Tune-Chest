@@ -3,6 +3,7 @@ import { saveData, toast } from "../../../bridges/common.js";
 import { openGridsOfOthers, setDiagramKey } from "../../../bridges/grids.js";
 import { parseKey } from "../../../shared/music/keys.js";
 import { fillCapos, setCapo } from "../capo.js";
+import { createDiagramChoice } from "../diagram-choice.js";
 import { AUTOMATIC, getOrigin, listGrids } from "../model/tune-grids.js";
 import { setDiagonal, settings } from "../settings.js";
 import { render } from "../templates.js";
@@ -26,6 +27,8 @@ export function mountOptions(container, editor, { editorWindow, onKeyChange }) {
     editor.redraw();
   });
   refs.handwriting.addEventListener("click", () => toggleHandwriting(editor));
+  const diagrams = createDiagramChoice(editor.redraw);
+  refs.diagrams.replaceWith(diagrams.element);
 
   refs.public.checked = !grid.priv;
   refs.public.addEventListener("change", () => {
@@ -36,6 +39,7 @@ export function mountOptions(container, editor, { editorWindow, onKeyChange }) {
   });
   container.replaceChildren(content);
   return () => {
+    diagrams.update();
     refs.diagonals.classList.toggle("p", settings.isDiagonal);
     refs.handwriting.classList.toggle("p", preferences.isHandwriting);
   };

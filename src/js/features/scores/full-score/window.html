@@ -22,6 +22,7 @@
       <button class="xb" data-ref="close" aria-label="Fermer" title="Fermer (Échap)">✕</button>
     </header>
     <div class="full-score-body" data-ref="scroller">
+      <div class="full-score-diagrams" translate="no" data-ref="diagrams" hidden></div>
       <div class="full-score-paper clickable-score" data-ref="paper"></div>
     </div>
     <div class="mut full-score-awake" data-ref="awake">
@@ -71,6 +72,13 @@
         <input type="checkbox" data-setting="ch" />
         Accords au-dessus de la portée
       </label>
+      <div class="option-title">Diagrammes d’accords</div>
+      <div class="seg" role="group" aria-label="Diagrammes d’accords">
+        <button type="button" data-setting="dg" data-value="n">Aucun</button>
+        <button type="button" data-setting="dg" data-value="t">En haut</button>
+        <button type="button" data-setting="dg" data-value="s">Sur la partition</button>
+      </div>
+      <div class="full-score-instrument" data-ref="instrument"></div>
       <p class="mut option-help">
         Ces réglages sont gardés pour toutes tes partitions en plein écran.
       </p>

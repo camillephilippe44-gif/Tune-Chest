@@ -23,7 +23,7 @@ const linkState = (state, name) => ({
 
 // Lus et changés par les grilles, les feuilles des groupes et la recherche.
 provideState({
-  areDiagramsShown: linkState(settings, "areShown"),
+  diagramPlace: linkState(settings, "place"),
   diagramInstrument: linkState(settings, "instrument"),
   favoritesFollowKey: linkState(settings, "favoritesFollowKey"),
   showsFavoriteDiagrams: linkState(strip, "showsFavorites"),

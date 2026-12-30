@@ -71,6 +71,7 @@
   margin: 0;
 }
 .grid-viewer .svlv {
+  flex-wrap: wrap;
   gap: 6px;
   padding: 4px 12px;
 }
