@@ -1,0 +1,56 @@
+/* Rangées d'onglets en haut de l'écran */
+#vseg .seg {
+  margin-top: 8px;
+}
+
+/* Nombre en attente : à côté de l'icône, sans ligne de plus */
+#vseg .seg button {
+  position: relative;
+}
+
+#vseg .nb {
+  position: absolute;
+  top: 3px;
+  left: calc(50% + 12px);
+}
+
+/* Deuxième rangée d'onglets : une seule ligne, sans fond */
+#vseg .inner-tabs {
+  gap: 6px;
+  margin: -4px 0 10px;
+  padding: 0;
+  background: none;
+}
+
+#vseg .inner-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  border-radius: 999px;
+  background: var(--quiet);
+  font-size: var(--fs-m);
+}
+
+#vseg .inner-tabs button.on {
+  background: var(--soft);
+  box-shadow: none;
+  color: var(--act);
+}
+
+#vseg .inner-tabs i {
+  display: flex;
+  font-style: normal;
+}
+
+#vseg .inner-tabs .nb {
+  position: static;
+}
+
+/* Petit écran : le nom et le nombre passent avant l'icône. */
+@media (width <= 360px) {
+  #vseg .inner-tabs i {
+    display: none;
+  }
+}

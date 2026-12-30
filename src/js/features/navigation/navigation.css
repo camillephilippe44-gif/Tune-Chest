@@ -155,9 +155,7 @@
   font-weight: 700;
 }
 
-/* Apprendre d'abord, sur toute la largeur */
-#nav .spaces + .is-shortcut,
-#nav .menu-header + .is-shortcut {
+#nav .is-wide {
   grid-column: 1 / -1;
 }
 
@@ -193,21 +191,6 @@ h1 > span {
 #spl .ic {
   width: 12px;
   height: 12px;
-}
-
-#vseg .seg {
-  margin-top: 8px;
-}
-
-/* Nombre en attente : à côté de l'icône, sans ligne de plus */
-#vseg .seg button {
-  position: relative;
-}
-
-#vseg .nb {
-  position: absolute;
-  top: 3px;
-  left: calc(50% + 12px);
 }
 
 /* Titre */

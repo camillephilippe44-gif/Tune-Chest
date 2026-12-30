@@ -38,7 +38,7 @@ export function drawMenu(counts) {
   getMenu().replaceChildren(
     render("menu-header").content,
     ...(hasSeveralApps() ? [createApps()] : []),
-    ...listShortcuts(state.space).map(createShortcut),
+    ...createShortcuts(),
     ...groups.flatMap(({ title, tabs }) => [
       createTitle(title),
       ...tabs.map(([id, name]) => createButton(id, name, counts[id])),
@@ -62,10 +62,12 @@ function createButton(id, name, count) {
   return button;
 }
 
-function createShortcut([id, name]) {
-  const button = createButton(id, name, 0);
-  button.classList.add("is-shortcut");
-  return button;
+/** Deux par ligne ; en nombre impair, le premier prend toute la largeur. */
+function createShortcuts() {
+  const buttons = listShortcuts(state.space).map(([id, name]) => createButton(id, name, 0));
+  for (const button of buttons) button.classList.add("is-shortcut");
+  buttons[0].classList.toggle("is-wide", buttons.length % 2 === 1);
+  return buttons;
 }
 
 function createApps() {

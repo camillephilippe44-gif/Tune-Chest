@@ -27,9 +27,9 @@
   </button>
 </template>
 
-<!-- À côté du titre : vers « À apprendre », ou retour à la liste -->
+<!-- À côté du titre d'une liste : ce que j'en apprends, dans l'espace Apprendre -->
 <template id="title-link">
-  <button class="title-link" data-ref="button"><span data-ref="label"></span></button>
+  <button class="title-link" data-ref="button"><span>Apprendre</span></button>
 </template>
 
 <!-- Retour à l'écran d'où l'on vient -->
@@ -82,6 +82,8 @@
 
 <!-- Sous-onglets, en haut de l'écran -->
 <template id="sub-tabs"><div class="seg tseg" data-ref="tabs"></div></template>
+<!-- Deuxième rangée, plus discrète -->
+<template id="inner-tabs"><div class="seg inner-tabs" data-ref="tabs"></div></template>
 <template id="sub-tab">
   <button data-ref="button"><i data-ref="icon"></i></button>
 </template>

@@ -68,7 +68,6 @@
   "${count} suites importées",
   "${count} sélectionné${count > 1 ? \"s\" : \"\"}",
   "${count} à faire",
-  "${describeCount(dueCount, \"morceau\")} à réviser",
   "${describeBrace(name)} posée.",
   "${describeBrace(name)} · ${barCount} mesure${s}",
   "${describeBrace(part.name)} : renommer ou retirer",

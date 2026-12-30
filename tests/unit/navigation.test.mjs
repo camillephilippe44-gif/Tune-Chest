@@ -5,8 +5,10 @@ import {
   findSubTabs,
   findTabName,
   findTitle,
-  findTitleLink,
+  findLearningPart,
   listMenu,
+  getMarkedSubTab,
+  listInnerTabs,
   listShortcuts,
   listSubTabs,
 } from "../../src/js/features/navigation/tabs.js";
@@ -50,7 +52,11 @@ test("espace Groupe : ordre des boutons, Live pour tous, Céilí pour les testeu
   assert.ok(!bandTabs(false).includes("setlist"));
   assert.deepEqual(
     bar({ space: "b" }).map(({ id }) => id),
-    ["bdr", "bds", "live", "dic", "organise", "tools", "more"],
+    ["bdr", "bds", "live", "work", "organise", "tools", "more"],
+  );
+  assert.deepEqual(
+    bar({ space: "b", isTester: true })[1].tabs.map(({ id }) => id),
+    ["bds", "kelly"],
   );
 });
 
@@ -66,12 +72,13 @@ test("espace Session : Reconnaître, accordeur et aléatoire dans « Outils »",
   );
   assert.deepEqual(
     listTools("b").map(({ id }) => id),
-    ["bdp", "apr", "tun", "met", "notepad"],
+    ["dic", "tun", "met", "notepad"],
   );
   assert.deepEqual(ids(listShortcuts("s")), ["apr", "tun", "rnd"]);
-  assert.deepEqual(ids(listShortcuts("b")), ["apr"]);
+  assert.deepEqual(ids(listShortcuts("b")), ["bdp", "apr"]);
+  assert.ok(!ids(listMenu("b", true)[0].tabs).includes("bdp"));
   const tools = listMenu("s", false).find(({ title }) => title === "Outils de session");
-  assert.deepEqual(ids(tools.tabs), ["dic", "met", "vid"]);
+  assert.deepEqual(ids(tools.tabs), ["dic", "met"]);
 });
 
 test("un seul bouton de la barre est marqué", () => {
@@ -81,9 +88,10 @@ test("un seul bouton de la barre est marqué", () => {
   assert.equal(selected({ tab: "add" }), "add");
   assert.equal(selected({ tab: "dic" }), "dic");
   assert.equal(selected({ tab: "songs" }), "songs");
-  assert.equal(selected({ tab: "learn" }), "cat");
-  assert.equal(selected({ tab: "learnsets" }), "sets");
-  assert.equal(selected({ tab: "learnsongs" }), "songs");
+  for (const tab of ["learn", "learnsets", "learnsongs"]) {
+    assert.equal(selected({ tab }), "tools");
+    assert.equal(selected({ space: "b", tab }), "work");
+  }
   assert.equal(selected({ tab: "mus" }), undefined);
   assert.equal(selected({ space: "b", tab: "mus" }), undefined);
   assert.equal(selected({ space: "e", tab: "mus" }), "comm");
@@ -93,9 +101,12 @@ test("un seul bouton de la barre est marqué", () => {
   assert.equal(selected({ tab: "cat", isMenuOpen: true }), "more");
   assert.equal(selected({ space: "b", tab: "setlist" }), "bds");
   assert.equal(selected({ space: "b", tab: "met" }), "tools");
-  assert.equal(selected({ space: "b", tab: "dic" }), "dic");
+  assert.equal(selected({ space: "b", tab: "dic" }), "tools");
+  assert.equal(selected({ space: "b", tab: "bds" }), "bds");
+  assert.equal(selected({ space: "b", tab: "bds", isTester: true }), "setlists");
+  assert.equal(selected({ space: "b", tab: "kelly", isTester: true }), "setlists");
   assert.equal(selected({ space: "b", tab: "bdt" }), "organise");
-  assert.equal(selected({ space: "b", tab: "bdp" }), "tools");
+  assert.equal(selected({ space: "b", tab: "bdp" }), "work");
 });
 
 test("Teach, côté élève : ses devoirs dans la barre, et ses propres noms", () => {
@@ -111,11 +122,11 @@ test("Teach, côté élève : ses devoirs dans la barre, et ses propres noms", (
   assert.ok(!ids(listMenu("e", false)[0].tabs).includes("crh"));
 });
 
-test("Apprendre : trois onglets dans ReelMate et Band ; audio et vidéo côte à côte dans Teach", () => {
-  assert.deepEqual(ids(listSubTabs("practice", "s")), ["apr", "aud", "vid"]);
-  assert.deepEqual(ids(listSubTabs("practice", "b")), ["apr", "aud", "vid"]);
+test("Apprendre : quatre onglets dans ReelMate et Band ; audio et vidéo côte à côte dans Teach", () => {
+  assert.deepEqual(ids(listSubTabs("practice", "s")), ["apr", "learn", "aud", "vid"]);
+  assert.deepEqual(ids(listSubTabs("practice", "b")), ["apr", "learn", "aud", "vid"]);
   assert.deepEqual(ids(listSubTabs("media", "e")), ["dic", "vid"]);
-  assert.equal(findSubTabs("apr", "e"), null);
+  assert.deepEqual(ids(listSubTabs("practice", "e")), ["apr", "learn"]);
   assert.equal(findTitle("apr", "e"), "🎯 Apprendre");
   assert.equal(selected({ tab: "aud" }), "tools");
   assert.equal(selected({ tab: "rev" }), "tools");
@@ -127,7 +138,7 @@ test("vidéos : dans Apprendre, et avec le dictaphone de Teach", () => {
   assert.equal(findSpace("vid", "s"), null);
   assert.equal(findSpace("vid", "b"), null);
   assert.equal(selected({ tab: "vid" }), "tools");
-  assert.equal(selected({ space: "b", tab: "vid" }), "tools");
+  assert.equal(selected({ space: "b", tab: "vid" }), "work");
   assert.equal(selected({ space: "e", tab: "vid" }), "dic");
   assert.equal(findTitle("vid", "s"), "🎯 Apprendre");
   assert.equal(findTitle("vid", "e"), "");
@@ -136,7 +147,7 @@ test("vidéos : dans Apprendre, et avec le dictaphone de Teach", () => {
 test("titres : vides pour les écrans qui ont le leur", () => {
   assert.equal(findTitle("cat"), "🎶 Mes morceaux");
   assert.equal(findTitle("sets"), "📑 Mes suites");
-  assert.equal(findTitle("learnsongs"), "📚 À apprendre");
+  assert.equal(findTitle("learnsongs"), "🎯 Apprendre");
   assert.equal(findTitle("dic", "s"), "🔴 Dictaphone");
   assert.equal(findTitle("met"), "");
   assert.equal(findTitle("bda"), "");
@@ -144,16 +155,16 @@ test("titres : vides pour les écrans qui ont le leur", () => {
   assert.equal(findTabName("inconnu"), undefined);
 });
 
-test("« À apprendre » : chaque liste ouvre sa partie, qui ramène à la liste", () => {
-  for (const [list, learning] of [
-    ["cat", "learn"],
-    ["sets", "learnsets"],
-    ["songs", "learnsongs"],
-  ]) {
-    assert.equal(findTitleLink(list).tab, learning);
-    assert.equal(findTitleLink(learning).tab, list);
-  }
-  assert.equal(findTitleLink("grid"), null);
+test("« À apprendre » : rangé dans Apprendre, ouvert depuis chaque liste", () => {
+  assert.equal(findLearningPart("cat"), "learn");
+  assert.equal(findLearningPart("sets"), "learnsets");
+  assert.equal(findLearningPart("songs"), "learnsongs");
+  assert.equal(findLearningPart("grid"), undefined);
+  assert.deepEqual(ids(listInnerTabs("learnsets")), ["learn", "learnsets", "learnsongs"]);
+  assert.deepEqual(listInnerTabs("aud"), []);
+  assert.equal(getMarkedSubTab("learnsongs"), "learn");
+  const repertoire = listMenu("s", false).find(({ title }) => title === "Mon répertoire");
+  assert.ok(!ids(repertoire.tabs).some((id) => ["learn", "rev"].includes(id)));
 });
 
 /** Historique du navigateur, réduit à ce dont l'appli se sert. */

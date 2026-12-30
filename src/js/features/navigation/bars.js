@@ -4,15 +4,13 @@ import {
   findSubTabs,
   HOMEWORK,
   LEARN_SPACE,
-  LEARNING_LINKS,
   NOTEPAD,
   RECORDER,
   TESTER_TABS,
-  VIDEOS,
 } from "./tabs.js";
 
 /** Écrans sans bouton à eux dans la barre du bas → bouton marqué. */
-const BAR_TABS = { setlist: "bds", subs: "sets", aud: LEARN_SPACE, rev: LEARN_SPACE };
+const BAR_TABS = { setlist: "bds", subs: "sets", rev: LEARN_SPACE };
 const COMMUNITY_BUTTON = { id: "comm", label: "Communauté", icon: "people" };
 const MENU_BUTTON = { id: "more", label: "Menu", icon: "menu" };
 /** Boutons qui ouvrent un petit menu au-dessus de la barre (bar-choice.js). */
@@ -37,9 +35,21 @@ const SESSION_TOOLS_BUTTON = createToolsButton([
   TUNER,
   { id: "rnd", label: "Aléatoire", icon: "dice" },
 ]);
+/** Réviser ce que l'on sait, ou apprendre ce que l'on ne sait pas encore. */
+const WORK_BUTTON = {
+  id: "work",
+  label: "Travailler",
+  icon: "book",
+  tabs: [{ id: "bdp", label: "Réviser", icon: "repeat" }, LEARN_BUTTON],
+};
+const SETLISTS = { id: "bds", label: "Setlists", icon: "list" };
+const SETLISTS_BUTTON = {
+  ...SETLISTS,
+  id: "setlists",
+  tabs: [SETLISTS, { id: "kelly", label: "Céilí", icon: "shoe" }],
+};
 const BAND_TOOLS_BUTTON = createToolsButton([
-  { id: "bdp", label: "Réviser", icon: "repeat" },
-  LEARN_BUTTON,
+  RECORDER_BUTTON,
   TUNER,
   { id: "met", label: "Métronome", icon: "metronome" },
   { id: NOTEPAD, label: "Bloc-notes", icon: "text" },
@@ -56,9 +66,9 @@ const BARS = {
   ],
   b: [
     { id: "bdr", label: "Répertoire", icon: "music" },
-    { id: "bds", label: "Setlists", icon: "list" },
+    SETLISTS_BUTTON,
     { id: "live", label: "Live", icon: "screen" },
-    RECORDER_BUTTON,
+    WORK_BUTTON,
     ORGANISE_BUTTON,
     BAND_TOOLS_BUTTON,
     MENU_BUTTON,
@@ -83,17 +93,23 @@ const BARS = {
   ],
 };
 
+/** Un petit menu réduit à un seul choix redevient un simple bouton. */
+function hideTesterTabs(button) {
+  if (!button.tabs) return button;
+  const tabs = button.tabs.filter(({ id }) => !TESTER_TABS.includes(id));
+  return tabs.length === 1 ? tabs[0] : { ...button, tabs };
+}
+
 /**
  * Boutons de la barre du bas ; `isSelected` : celui de l'onglet affiché, sinon « Menu ». La
  * Communauté sans bouton dans la barre est marquée en haut de l'écran (header.js).
  */
 export function listBar({ space, isTester, isLearner, tab, isMenuOpen }) {
   const bar = BARS[isLearner ? "learner" : space];
-  const buttons = bar.filter(({ id }) => isTester || !TESTER_TABS.includes(id));
+  const buttons = isTester ? bar : bar.map(hideTesterTabs);
   const group = findSubTabs(tab, space);
-  const list = LEARNING_LINKS.find(({ learning }) => learning === tab)?.list;
-  const mediaTab = space === "e" ? RECORDER : LEARN_SPACE;
-  const barTab = tab === VIDEOS ? mediaTab : BAR_TABS[tab] || list;
+  const groupTabs = { practice: LEARN_SPACE, media: RECORDER };
+  const barTab = groupTabs[group] || BAR_TABS[tab];
   const wanted = [tab, barTab, group];
   const holds = (button, id) => button.id === id || button.tabs?.some((one) => one.id === id);
   const current = wanted.map((id) => buttons.find((button) => holds(button, id))).find(Boolean);

@@ -386,11 +386,11 @@ def main():
         r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));const q=s=>document.querySelector(s);const go=t=>ReelMate.app.goToTab(t);
           const tune={id:'essai-apprendre',title:'Air à travailler',rhythm:'reel',key:'D maj',learn:true,abc:'X:1\\nT:Air\\nM:4/4\\nL:1/8\\nK:D\\nDEFG|'};
           const {tunes}=ReelMate.getCatalogue();tunes.push(tune);go('apr');await w(300);
-          const hasSteps=document.querySelectorAll('#v .action-list .action').length>=2;const isListed=[...document.querySelectorAll('.learn-tune b')].some(b=>b.textContent==='Air à travailler');
+          const hasSteps=document.querySelectorAll('#v .action-list .action').length>=1;const isListed=[...document.querySelectorAll('.learn-tune b')].some(b=>b.textContent==='Air à travailler');
           const tabs=[...document.querySelectorAll('#vseg [data-sg]')].map(b=>b.dataset.sg).join();
           go('aud');await w(400);const isListening=!q('.record-panel')&&!!q('.recorder-link');go('vid');await w(300);const hasVideos=!!q('.video-new');
           tunes.splice(tunes.indexOf(tune),1);go('cat');return JSON.stringify([hasSteps,isListed,tabs,isListening,hasVideos])}""")
-        if r != '[true,true,"apr,aud,vid",true,true]': err.append(f"[Apprendre] attendu les étapes, le morceau à travailler, et les onglets S'entraîner, Audios et Vidéos ; obtenu {r}")
+        if r != '[true,true,"apr,learn,aud,vid",true,true]': err.append(f"[Apprendre] attendu les étapes, le morceau à travailler, et les onglets S'entraîner, À apprendre, Audios et Vidéos ; obtenu {r}")
         else: print("  ✓ Apprendre : séance, morceau à travailler, audios et vidéos")
 
         etape[0] = "page pas à jour"

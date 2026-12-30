@@ -8,10 +8,12 @@ import { APPS, hasSeveralApps } from "./access.js";
 import { state } from "./state.js";
 import {
   findSpace,
+  findLearningPart,
   findSubTabs,
   findTitle,
-  findTitleLink,
+  getMarkedSubTab,
   getMarkedTab,
+  listInnerTabs,
   listSubTabs,
   SESSIONS_TAB,
 } from "./tabs.js";
@@ -49,10 +51,11 @@ export function drawHeader(counts) {
   const isSessions = getMarkedTab(state.tab) === SESSIONS_TAB;
   drawSessionsButton(isSessions);
   drawCommunityButton(counts.inb, group === "comm" && !isSessions);
-  getSubTabs().replaceChildren(...(group ? [createSubTabs(group, counts)] : createSides()));
+  const rows = group ? [createSubTabs(group, counts), ...createInnerTabs(counts)] : createSides();
+  getSubTabs().replaceChildren(...rows);
   drawTitle(counts);
-  // « À apprendre » et « Apprendre » : le titre passe au-dessus des onglets.
-  if (group === "learn" || group === "practice") getTitle().after(getSubTabs());
+  // « Apprendre » : le titre passe au-dessus des onglets.
+  if (group === "practice") getTitle().after(getSubTabs());
   else getTitle().before(getSubTabs());
 }
 
@@ -79,15 +82,14 @@ function drawCommunityButton(messageCount, isSelected) {
 function drawTitle(counts) {
   const tab = getMarkedTab(state.tab);
   const title = translate(findTitle(tab, state.space)).replace(/^\S+\s/, "");
-  const link = title && findTitleLink(tab);
-  getTitle().replaceChildren(...(title ? [title] : []), ...(link ? [createLink(link)] : []));
+  const learningPart = findLearningPart(tab);
+  getTitle().replaceChildren(...(title ? [title] : []), ...(learningPart ? [createLink()] : []));
 
-  function createLink({ tab: linkedTab, name, isBack }) {
-    const { button, label } = render("title-link").refs;
-    button.dataset.titleLink = linkedTab;
-    button.prepend(isBack ? "‹" : createIcon("book"));
-    label.textContent = name;
-    addCount(button, isBack ? 0 : counts[linkedTab]);
+  function createLink() {
+    const { button } = render("title-link").refs;
+    button.dataset.titleLink = learningPart;
+    button.prepend(createIcon("target"));
+    addCount(button, counts[learningPart]);
     return button;
   }
 }
@@ -132,11 +134,19 @@ function createSides() {
   return [content];
 }
 
-function createSubTabs(group, counts) {
-  const { content, refs } = render("sub-tabs");
-  const current = getMarkedTab(state.tab);
+const createSubTabs = (group, counts) =>
+  createTabs("sub-tabs", listSubTabs(group, state.space), getMarkedSubTab(state.tab), counts);
+
+/** Morceaux, suites ou chansons, sous « À apprendre ». */
+function createInnerTabs(counts) {
+  const tabs = listInnerTabs(state.tab);
+  return tabs.length ? [createTabs("inner-tabs", tabs, state.tab, counts)] : [];
+}
+
+function createTabs(template, tabs, current, counts) {
+  const { content, refs } = render(template);
   refs.tabs.append(
-    ...listSubTabs(group, state.space).map(([id, name]) => {
+    ...tabs.map(([id, name]) => {
       const { button, icon } = render("sub-tab").refs;
       const space = name.indexOf(" ");
       button.dataset.sg = id;
