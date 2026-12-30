@@ -16,11 +16,28 @@
 }
 
 .live-line {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 0.6em;
-  padding: 0.42em 12px;
+  padding: 0.42em 12px 0.42em 16px;
   cursor: pointer;
+}
+
+/* Un trait fin, à la couleur du rythme, délimite chaque titre. */
+.live-line::before {
+  position: absolute;
+  top: 0.45em;
+  bottom: 0.45em;
+  left: 5px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--item-color);
+  content: "";
+  opacity: 0.8;
+}
+.live-line.is-played::before {
+  opacity: 0.45;
 }
 
 /* Déjà joué : encore lisible, mais en retrait */
@@ -32,6 +49,12 @@
 /* Ce que l'on joue maintenant : un seul bloc, même sur plusieurs titres */
 .live-line.is-coming {
   background: var(--live-coming);
+}
+
+/* Sur le bloc bleu, un trait bleu se perdrait. */
+.live-line.is-coming::before {
+  background: color-mix(in srgb, var(--item-color) 55%, var(--live-ink));
+  opacity: 1;
 }
 
 .live-line.is-coming :is(.live-tag, .live-keys, .live-line-detail) {
