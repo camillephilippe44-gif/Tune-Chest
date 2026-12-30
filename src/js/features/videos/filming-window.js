@@ -2,7 +2,8 @@
 import { notify } from "../../bridges/common.js";
 import { isSoundRecording, releaseMicrophone, stopSounds } from "../../bridges/videos.js";
 import { formatDuration } from "../../shared/media-format.js";
-import { BACK, closeCamera, FRONT, openCamera, startFilming } from "./camera.js";
+import { BACK, closeCamera, FRONT, getVideoSize, openCamera, startFilming } from "./camera.js";
+import { describeSize, rememberCamera } from "./quality.js";
 import { render } from "./templates.js";
 
 const REFUSED =
@@ -43,6 +44,8 @@ export async function openFilmingWindow(onFilmed) {
     stream = opened;
     refs.preview.srcObject = stream;
     refs.preview.classList.toggle("is-mirrored", side === FRONT);
+    refs.time.textContent = describeSize(getVideoSize(stream));
+    if (side === BACK) rememberCamera(stream.getVideoTracks()[0]);
     refs.record.disabled = false;
   }
   function start() {

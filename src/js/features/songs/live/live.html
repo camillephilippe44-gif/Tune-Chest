@@ -1,23 +1,51 @@
 <!-- Mode Live : une page par titre, qui défile de côté -->
 <template id="live">
   <div class="overlay live" data-ref="live">
-    <div class="live-bar">
-      <button class="xb" data-ref="close">✕</button>
-      <button aria-label="Page précédente" class="live-only-title" data-ref="previous">‹</button>
-      <span class="live-position" data-ref="position"></span>
-      <button aria-label="Page suivante" data-ref="next">›</button>
-      <button aria-label="Texte plus petit" data-ref="smaller">A−</button>
-      <button aria-label="Texte plus grand" data-ref="larger">A+</button>
-      <button aria-label="Fond clair ou sombre" data-ref="theme"></button>
-      <button class="live-only-title" aria-label="Police à largeur fixe" data-ref="font"></button>
-      <button
-        aria-label="Défilement automatique"
-        title="Défilement automatique"
-        class="live-only-title"
-        data-ref="autoScroll"
-      >
-        ⏬
-      </button>
+    <div class="live-top" data-ref="top">
+      <div class="live-bar">
+        <button class="xb" data-ref="close">✕</button>
+        <button aria-label="Page précédente" class="live-only-title" data-ref="previous">‹</button>
+        <span class="live-position" data-ref="position"></span>
+        <button aria-label="Page suivante" data-ref="next">›</button>
+        <button aria-label="Texte plus petit" data-ref="smaller">A−</button>
+        <button aria-label="Texte plus grand" data-ref="larger">A+</button>
+        <button aria-label="Fond clair ou sombre" data-ref="theme"></button>
+        <button class="live-only-title" aria-label="Police à largeur fixe" data-ref="font"></button>
+        <button
+          aria-label="Défilement automatique"
+          title="Défilement automatique"
+          class="live-only-title"
+          data-ref="autoScroll"
+        >
+          ⏬
+        </button>
+      </div>
+      <!-- Sur la setlist : ce qu'on règle. Sur un titre, ou verrouillé : le titre suivant. -->
+      <div class="live-second">
+        <span class="live-choices">
+          <select aria-label="Noms des morceaux" data-ref="names">
+            <option value="">Tous les morceaux</option>
+            <option value="first">Premier morceau seulement</option>
+            <option value="line">Une seule ligne</option>
+          </select>
+          <button title="Toucher le bas de l’écran avance d’une demi-page" data-ref="halfPage">
+            Demi-page
+          </button>
+        </span>
+        <button class="live-following" data-ref="following">
+          <span data-ref="followingLabel">Ensuite :</span>
+          <b translate="no" data-ref="followingName"></b>
+        </button>
+        <span class="live-hint" role="status" data-ref="hint"></span>
+        <button
+          class="live-lock"
+          aria-label="Verrouiller l’écran"
+          title="Verrouiller l’écran"
+          data-ref="lock"
+        >
+          🔒
+        </button>
+      </div>
     </div>
     <div class="live-pages" data-ref="pages"></div>
   </div>
@@ -77,13 +105,6 @@
 
 <template id="live-remark">
   <div class="live-remark notr" data-ref="remark"></div>
-</template>
-
-<template id="live-next">
-  <div class="live-next">
-    Ensuite :
-    <b translate="no" data-ref="title"></b>
-  </div>
 </template>
 
 <template id="live-end">

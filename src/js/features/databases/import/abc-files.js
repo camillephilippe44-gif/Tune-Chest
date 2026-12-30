@@ -10,14 +10,21 @@ const UNKNOWN_SOURCE = "Autre base";
 export async function importAbcFiles(files) {
   const records = [];
   for (const file of files) {
-    for (const text of await readTexts(file)) {
-      for (const { src, title, rhythm, key, abc } of parseAbc(text)) {
-        const source = src || UNKNOWN_SOURCE;
-        const k = `${source}|${records.length}`;
-        records.push({ k, src: source, title, n: normalizeTitle(title), rhythm, key, abc });
-      }
-    }
+    for (const text of await readTexts(file)) records.push(...readRecords(text));
   }
+  return store(records);
+}
+/** Un recueil dont on connaît le nom. */
+export const importAbcText = (text, source) => store(readRecords(text, source));
+
+const readRecords = (text, source) =>
+  parseAbc(text).map(({ src, title, rhythm, key, abc }) => ({
+    ...{ src: source || src || UNKNOWN_SOURCE, title, n: normalizeTitle(title) },
+    ...{ rhythm, key, abc },
+  }));
+
+async function store(found) {
+  const records = found.map((record, index) => ({ k: `${record.src}|${index}`, ...record }));
   if (!records.length) throw new Error("vide");
   await replaceTunes(records, [...new Set(records.map(({ src }) => src))]);
   return records.length;

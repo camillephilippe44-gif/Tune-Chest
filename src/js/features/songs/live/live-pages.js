@@ -1,10 +1,10 @@
 /** Pages du Live : sommaire, une page par chanson, morceau ou suite. */
 import { createInstrumentBadges } from "../../../shared/instruments/badges.js";
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
-import { translate } from "../../../bridges/common.js";
 import { createLiveContent, openLiveChoice } from "../../../bridges/live-view.js";
-import { DELETED_SET, describeItems, getItemColor, HEADING, SONG } from "../setlist-items.js";
+import { describeItems, getItemColor, HEADING, SONG } from "../setlist-items.js";
 import { render } from "../templates.js";
+import { getFullName, getShownName, hidesOtherTunes } from "./live-names.js";
 import { liveSettings } from "./live-settings.js";
 
 const GRID_RATIO = 0.85;
@@ -27,7 +27,7 @@ export function createPage(setlist, pages, index, { goToPage, redraw }) {
     refs.content.append(createSummary(setlist, goToPage));
     return content;
   }
-  const title = { item, setlist, name: getTitle(line) };
+  const title = { item, setlist, name: getFullName(line) };
   const heading = createTitle(item, line);
   heading.refs.choose.addEventListener("click", () => openLiveChoice(title, redraw));
   refs.content.append(
@@ -37,12 +37,10 @@ export function createPage(setlist, pages, index, { goToPage, redraw }) {
       isFixedWidth: liveSettings.isFixedWidth,
       redraw,
     }),
-    createNext(pages[index + 1]),
+    ...(index === pages.length - 1 ? [render("live-end").content] : []),
   );
   return content;
 }
-
-const getTitle = ({ title }) => (title === DELETED_SET ? translate(title) : title);
 
 function createSummary(setlist, goToPage) {
   const { content, refs } = render("live-summary");
@@ -60,7 +58,7 @@ function createSummary(setlist, goToPage) {
 
 function createHeading(line) {
   const { content, refs } = render("live-heading");
-  refs.title.textContent = getTitle(line);
+  refs.title.textContent = getFullName(line);
   fillRemark(refs.remark, line);
   return content;
 }
@@ -69,9 +67,9 @@ function createSummaryLine(item, line, page, goToPage) {
   const { content, refs } = render("live-line");
   setCssVariables(refs.line, { "--item-color": getItemColor(item) });
   refs.number.textContent = line.num;
-  refs.title.textContent = getTitle(line);
+  refs.title.textContent = getShownName(line);
   setTextOrRemove(refs.tag, line.tag);
-  setTextOrRemove(refs.detail, item.k !== SET && line.sub);
+  setTextOrRemove(refs.detail, item.k !== SET && !hidesOtherTunes(line) && line.sub);
   fillInstruments(refs.instruments, line);
   fillRemark(refs.remark, line);
   refs.line.addEventListener("click", () => goToPage(page));
@@ -99,17 +97,10 @@ function createTitle(item, line) {
   const template = render("live-title");
   const { refs } = template;
   setCssVariables(refs.heading, { "--item-color": getItemColor(item) });
-  refs.title.textContent = getTitle(line);
+  refs.title.textContent = getShownName(line);
   setTextOrRemove(refs.tag, line.tag);
   setTextOrRemove(refs.artist, item.k === SONG && line.sub);
   fillInstruments(refs.instruments, line);
   fillRemark(refs.remark, line);
   return template;
-}
-
-function createNext(page) {
-  if (!page) return render("live-end").content;
-  const { content, refs } = render("live-next");
-  refs.title.textContent = getTitle(page.line);
-  return content;
 }

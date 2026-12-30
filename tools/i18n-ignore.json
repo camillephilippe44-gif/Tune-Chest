@@ -863,5 +863,6 @@
   "🔑 Demande d’accès à ${appName}. À ouvrir dans Modération.",
   "Caméra",
   "Vidéo du ${day} à ${time}",
-  "Vidéo non gardée"
+  "Vidéo non gardée",
+  "Recueil non chargé"
 ]

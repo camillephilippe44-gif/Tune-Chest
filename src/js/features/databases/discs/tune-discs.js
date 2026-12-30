@@ -2,6 +2,7 @@
 import { setTextOrRemove } from "../../../shared/dom.js";
 import { createSessionCredit } from "../../../shared/session-credit/session-credit.js";
 import { displayTitle, getActiveTab, normalizeTitle } from "../../../bridges/common.js";
+import { createOneillCredit, ONEILL } from "../oneill/oneill.js";
 import { createMessage, plural } from "../messages.js";
 import { render } from "../templates.js";
 import { loadSessionId, loadSessionTunes, THE_SESSION as SESSION_SOURCE } from "../tunes.js";
@@ -42,6 +43,7 @@ export function createTuneDiscsButton(tune, options) {
   // Dans une carte qui se replie quand on la touche, la rubrique garde ses propres boutons.
   refs.box.addEventListener("click", (event) => event.stopPropagation());
   if (tune.src === SESSION_SOURCE) refs.box.append(createSessionCredit(tune.tsid));
+  if (tune.src === ONEILL) refs.box.append(createOneillCredit());
   draw();
   return content;
 }

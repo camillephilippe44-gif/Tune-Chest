@@ -19,6 +19,9 @@ export const redrawScreen = () => openTab(getActiveTab());
 export const getDeviceId = () => app.recorderSettings.deviceId;
 export const getRecorderSettings = () => app.recorderSettings;
 
+/** Vidéos de cours (js/features/videos/quality.js). */
+export const getVideoSettings = () => app.videos.settings;
+
 // Partitions et grilles
 export const getTablatureSettings = () => app.tablature;
 export const getGridSettings = () => app.grids;

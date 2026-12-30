@@ -1,6 +1,7 @@
 /** Réglages des enregistrements, et nom de cet appareil. */
 import { notify, toast } from "../../bridges/common.js";
-import { getRecorderSettings } from "../../bridges/settings.js";
+import { getRecorderSettings, getVideoSettings } from "../../bridges/settings.js";
+import { getCurrentApp, TEACHING } from "../../shared/apps.js";
 import { mountChoice } from "./choices.js";
 
 const YES = "1";
@@ -25,8 +26,26 @@ export function mountRecordingChoices() {
       if (answer === YES) askForLocation();
     },
   });
+  mountVideoQuality();
   find("devnm").addEventListener("change", () => {
     getRecorderSettings().renameDevice(find("devnm").value.trim());
+  });
+}
+
+/** Les vidéos de cours n'existent que dans Teach. */
+function mountVideoQuality() {
+  if (getCurrentApp() !== TEACHING) {
+    find("vidqrow").remove();
+    return;
+  }
+  mountChoice("vidqsel", {
+    read() {
+      const { BEST, getVideoQuality, isBestUseful } = getVideoSettings();
+      const best = find("vidqsel").querySelector(`[value="${BEST}"]`);
+      best.hidden = best.disabled = !isBestUseful() && getVideoQuality() !== BEST;
+      return getVideoQuality();
+    },
+    write: (quality) => getVideoSettings().setVideoQuality(quality),
   });
 }
 

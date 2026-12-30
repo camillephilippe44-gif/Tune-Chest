@@ -3,6 +3,7 @@ import { openDialog } from "../../shared/dom.js";
 import { createSessionCredit } from "../../shared/session-credit/session-credit.js";
 import { notify, toast } from "../../bridges/common.js";
 import { importAbcFiles } from "./import/abc-files.js";
+import { createOneillRow } from "./oneill/oneill.js";
 import { downloadTheSession } from "./search/download.js";
 import { refreshSearch } from "./search/panel.js";
 import { render } from "./templates.js";
@@ -10,13 +11,19 @@ import { getTunesUpdate } from "./the-session/update.js";
 import { THE_SESSION, loadTunes } from "./tunes.js";
 
 export function openDatabaseWindow() {
-  const { dialog, status, update, files, credit, close } = render("database-window").refs;
+  const { dialog, status, update, files, credit, oneill, close } = render("database-window").refs;
   credit.replaceWith(createSessionCredit());
   close.addEventListener("click", openDialog(dialog));
   const say = (text) => {
     status.textContent = text;
   };
   const showContent = async () => say(await describeDatabases());
+  oneill.replaceWith(
+    ...createOneillRow(() => {
+      showContent();
+      refreshSearch();
+    }),
+  );
 
   update.addEventListener("click", async () => {
     update.disabled = true;

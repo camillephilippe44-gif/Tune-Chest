@@ -1,12 +1,15 @@
 /** Mode Live : la setlist en grand, puis une page par titre, d'où l'on revient à la setlist. */
-import { setCssVariables } from "../../../shared/dom.js";
+import { selectValue, setCssVariables } from "../../../shared/dom.js";
 import { fitLines, listFittedLines } from "../fit-lines.js";
 import { hasModifier, isPressingButton } from "../../../shared/keyboard.js";
 import { turnPage } from "../../../shared/turn-page.js";
 import { drawLiveScores } from "../../../bridges/live-view.js";
+import { translate } from "../../../bridges/common.js";
 import { fitGrids } from "../../../bridges/songs.js";
 import { render } from "../templates.js";
 import { createAutoScroll } from "./auto-scroll.js";
+import { createLock } from "./live-lock.js";
+import { getShownName, isOnOneLine } from "./live-names.js";
 import { createPage, listPages } from "./live-pages.js";
 import { changeLiveSettings, liveSettings } from "./live-settings.js";
 
@@ -15,6 +18,12 @@ const SMALLEST_LYRICS = 11;
 /** Les lettres de même largeur paraissent plus grandes. */
 const FIXED_WIDTH_RATIO = 0.82;
 const SUMMARY = 0;
+/** Part de ce qu'on voit, quand on avance : l'autre moitié reste sous les yeux. */
+const HALF_PAGE = 0.5;
+const WHOLE_PAGE = 0.88;
+const UNLOCK_HINT = "Reste appuyé sur 🔒 pour déverrouiller";
+/** Ce qui répond déjà au doigt, dans une page. */
+const TOUCHABLE = "button, a, input, select, textarea, summary, audio, .live-line, [role=button]";
 /** Ouvertes par-dessus le Live : le clavier est à elles. */
 const WINDOWS = ".live ~ :is(.overlay, .free-window, .score-editor)";
 let currentPage = SUMMARY;
@@ -44,14 +53,34 @@ export function openLive(setlist) {
   refs.autoScroll.addEventListener("click", () => {
     refs.autoScroll.textContent = `⏬${autoScroll.changeSpeed() || ""}`;
   });
+  refs.names.addEventListener("change", () => change({ names: refs.names.value }));
+  refs.halfPage.addEventListener("click", () =>
+    change({ turnsHalfPages: !liveSettings.turnsHalfPages }),
+  );
+  refs.following.addEventListener("click", () => move(1));
+  const lock = createLock(refs.lock, {
+    showHint: (isShown) => {
+      refs.live.classList.toggle("has-hint", isShown);
+      refs.hint.textContent = isShown ? translate(UNLOCK_HINT) : "";
+    },
+    onChange: (isLocked) => {
+      refs.live.classList.toggle("is-locked", isLocked);
+      showTopHeight();
+    },
+  });
   refs.pages.addEventListener("scroll", showPosition);
+  refs.pages.addEventListener("click", turnByTouch);
   document.addEventListener("keydown", handleKey);
-  addEventListener("resize", fitLyrics);
+  addEventListener("resize", fit);
   document.body.append(refs.live);
   closeCurrent = close;
   draw();
 
   function draw() {
+    refs.live.classList.toggle("is-one-line", isOnOneLine());
+    selectValue(refs.names, liveSettings.names);
+    refs.halfPage.classList.toggle("on", liveSettings.turnsHalfPages);
+    refs.halfPage.ariaPressed = String(liveSettings.turnsHalfPages);
     refs.live.classList.toggle("lydk", liveSettings.isDark);
     refs.live.classList.toggle("lylt", !liveSettings.isDark);
     refs.theme.textContent = liveSettings.isDark ? "☀️" : "🌙";
@@ -63,11 +92,20 @@ export function openLive(setlist) {
         createPage(setlist, pages, index, { goToPage: openPage, redraw: redrawInPlace }),
       ),
     );
-    fitLyrics();
+    fit();
     fitGrids(refs.pages);
     drawn.clear();
     refs.pages.scrollLeft = page * refs.pages.clientWidth;
     showPosition();
+  }
+
+  function fit() {
+    showTopHeight();
+    fitLyrics();
+  }
+  /** Les pages commencent sous ce qui reste en haut. */
+  function showTopHeight() {
+    setCssVariables(refs.live, { "--live-top": `${refs.top.offsetHeight}px` });
   }
 
   /** Taille choisie, ou plus petite si une ligne ne tient pas : les lignes restent entières. */
@@ -107,10 +145,17 @@ export function openLive(setlist) {
     refs.position.textContent = index ? `${index}/${pages.length - 1}` : setlist.name;
     const label = index ? "Revenir à la setlist" : "Fermer";
     refs.live.classList.toggle("is-summary", !index);
+    showFollowing(pages[index + 1]);
     refs.close.ariaLabel = label;
     refs.close.title = `${label} (Échap)`;
     if (index) markLast(index);
     for (const near of [index, index + 1, index - 1]) drawScores(near);
+  }
+
+  function showFollowing(page) {
+    refs.following.disabled = !page;
+    refs.followingLabel.hidden = !page;
+    refs.followingName.textContent = page ? getShownName(page.line) : translate("Dernier titre");
   }
 
   /** Les partitions sont longues à dessiner : seulement la page à l'écran et ses voisines. */
@@ -153,7 +198,7 @@ export function openLive(setlist) {
       PageUp: () => turn(-1),
       "+": () => resize(SIZE_STEP),
       "-": () => resize(-SIZE_STEP),
-      Escape: goBack,
+      Escape: () => lock.isLocked() || goBack(),
     };
     const action = actions[event.key];
     if (!action) return;
@@ -163,14 +208,26 @@ export function openLive(setlist) {
 
   /** Page ↑ ↓, ou pédale tourne-page : la suite de la chanson, puis la chanson suivante. */
   function turn(direction) {
+    if (!turnCurrentPage(direction)) move(direction);
+  }
+  function turnCurrentPage(direction) {
     const page = refs.pages.children[currentPage];
-    if (!turnPage(page, direction)) move(direction);
+    const visible = 1 - refs.top.offsetHeight / page.clientHeight;
+    const ratio = liveSettings.turnsHalfPages ? HALF_PAGE : WHOLE_PAGE;
+    return turnPage(page, direction, visible * ratio);
+  }
+  /** Toucher le bas de l'écran avance, le haut recule ; jamais jusqu'à un autre titre. */
+  function turnByTouch({ target, clientY, defaultPrevented }) {
+    if (defaultPrevented || target.closest(TOUCHABLE) || String(getSelection())) return;
+    const { top, height } = refs.pages.getBoundingClientRect();
+    turnCurrentPage(clientY > top + height / 2 ? 1 : -1);
   }
 
   function close() {
     autoScroll.stop();
+    lock.stop();
     document.removeEventListener("keydown", handleKey);
-    removeEventListener("resize", fitLyrics);
+    removeEventListener("resize", fit);
     refs.live.remove();
     closeCurrent = () => {};
   }

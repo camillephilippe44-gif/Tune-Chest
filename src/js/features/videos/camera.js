@@ -1,10 +1,13 @@
 /**
- * Filmer avec l'appareil : image en 720p, son laissé naturel pour la musique, environ 20 Mo par
- * minute. Rien ne sort de l'appareil.
+ * Filmer avec l'appareil : image à la qualité choisie (quality.js), son laissé naturel pour la
+ * musique. Rien ne sort de l'appareil.
  */
-const VIDEO_BIT_RATE = 2_500_000;
-const AUDIO_BIT_RATE = 128_000;
+import { AUDIO_BIT_RATE, getBitRate, getWantedSize } from "./quality.js";
+
 const PIECE_MS = 1000;
+/** En 1080p, le format habituel ne suffit plus. */
+const LARGE_FORMAT = "video/mp4;codecs=avc1.640028,mp4a.40.2";
+const LARGE_RATE = 5_000_000;
 /** Du plus facile à relire partout au dernier recours. */
 const FORMATS = [
   "video/mp4;codecs=avc1.42E01F,mp4a.40.2",
@@ -18,17 +21,20 @@ export const FRONT = "user";
 export const canFilm = () =>
   Boolean(navigator.mediaDevices?.getUserMedia && globalThis.MediaRecorder);
 
-export const openCamera = (side) =>
-  navigator.mediaDevices.getUserMedia({
+export function openCamera(side) {
+  const { width, height } = getWantedSize();
+  return navigator.mediaDevices.getUserMedia({
     video: {
       facingMode: side,
-      width: { ideal: 1280 },
-      height: { ideal: 720 },
+      width: { ideal: width },
+      height: { ideal: height },
       frameRate: { ideal: 30 },
     },
     // Ces réglages, faits pour la voix, abîment la musique.
     audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
   });
+}
+export const getVideoSize = (stream) => stream.getVideoTracks()[0].getSettings();
 export const closeCamera = (stream) => stream?.getTracks().forEach((track) => track.stop());
 
 /**
@@ -36,10 +42,12 @@ export const closeCamera = (stream) => stream?.getTracks().forEach((track) => tr
  * le téléphone coupe la caméra. Rend `{ stop, getSeconds }`.
  */
 export function startFilming(stream, onEnd) {
-  const mimeType = FORMATS.find((format) => MediaRecorder.isTypeSupported(format));
+  const videoBitsPerSecond = getBitRate(getVideoSize(stream));
+  const formats = videoBitsPerSecond > LARGE_RATE ? [LARGE_FORMAT, ...FORMATS.slice(1)] : FORMATS;
+  const mimeType = formats.find((format) => MediaRecorder.isTypeSupported(format));
   const recorder = new MediaRecorder(stream, {
     ...(mimeType && { mimeType }),
-    videoBitsPerSecond: VIDEO_BIT_RATE,
+    videoBitsPerSecond,
     audioBitsPerSecond: AUDIO_BIT_RATE,
   });
   const pieces = [];
