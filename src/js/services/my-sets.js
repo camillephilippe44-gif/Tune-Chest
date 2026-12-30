@@ -8,8 +8,8 @@
  * Les paroles choisies et mes notes sur une chanson : `mySets["song/" + id] = { ly, nt }`
  * (features/songs/lyrics-versions.js, features/band/song-page/).
  * Mes feuilles libres sur un titre : `pl` et `gl` ; celles d'une suite et d'un morceau sont sous
- * « suite/ » et « tune/ » (my-scores.js). Ce que je vois d'un titre dans le Live : `lv`, `lg`,
- * `ls`, et mon réglage de départ, `mySets.live` (my-live.js).
+ * « suite/ » et « tune/ » (my-scores.js). `lv`, `lg`, `ls`, `hl`, `hp`
+ * et `mySets.live` : anciens choix du Live, gardés sur l'appareil depuis la 6.46 (live-choices.js).
  * Mes vidéos en ligne : « video/ » (features/videos/online/collection.js).
  * Mes listes à cocher : `mySets.lists = { ls }` (features/band/checklists/sources.js).
  * C'est dans son catalogue : les autres membres ne le voient pas, ses autres appareils si.

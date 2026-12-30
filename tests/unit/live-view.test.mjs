@@ -12,6 +12,7 @@ import {
   choosePieces,
   forgetOwnParts,
   getPieces,
+  hasOwnParts,
   listLiveParts,
   showByDefault,
   showInLive,
@@ -32,10 +33,12 @@ import {
   getSuiteKey,
   moveOldSheet,
 } from "../../src/js/services/my-scores.js";
+import { countOwnChoices, forgetOwnChoices } from "../../src/js/services/own-live-choices.js";
 import { countScoreRows, takeScoreRows } from "../../src/js/shared/abc/score-rows.js";
 import { getStageTheme, isStageDark, toggleStageTheme } from "../../src/js/shared/stage-theme.js";
 
 beforeEach(() => {
+  localStorage.clear();
   delete getCatalogue().mySets;
 });
 
@@ -49,6 +52,34 @@ test("Live : mon réglage de départ vaut partout, sauf pour un titre réglé à
   assert.deepEqual(listLiveParts("song/b", SONGS, available), [SCORES]);
   forgetOwnParts("song/b");
   assert.deepEqual(listLiveParts("song/b", SONGS, available), [GRID]);
+});
+
+test("Live : appliquer mon réglage à tous les titres, sans toucher à mes notes", () => {
+  showInLive("song/a", SONGS, GRID, false);
+  heads.showInHead(heads.ON_PAGE, heads.KEYS, true, "set1");
+  heads.showInHead(heads.ON_PAGE, heads.KEYS, true);
+  choosePieces("set1", GRID, ["B"]);
+  assert.equal(countOwnChoices(), 2);
+  forgetOwnChoices();
+  assert.equal(countOwnChoices(), 0);
+  assert.deepEqual(getPieces("set1", GRID), ["B"]);
+  assert.ok(heads.isInHead(heads.ON_PAGE, heads.KEYS, "set1"), "mon réglage de départ reste");
+});
+
+test("Live : ce que je vois reste sur l’appareil, en partant de mes anciens choix", () => {
+  const old = {
+    live: { c: "l+" },
+    "song/a": { lv: "g+", nt: "Départ au violon" },
+    lists: { ls: [1] },
+  };
+  getCatalogue().mySets = structuredClone(old);
+  assert.ok(hasOwnParts("song/a"));
+  assert.equal(countOwnChoices(), 1);
+  showInLive("song/b", SONGS, SCORES, true);
+  assert.ok(hasOwnParts("song/a"), "les anciens choix sont repris");
+  forgetOwnChoices();
+  assert.equal(countOwnChoices(), 0);
+  assert.deepEqual(getCatalogue().mySets, old, "rien n’est envoyé au compte");
 });
 
 test("Live : un titre qui n’a rien de mon réglage montre ce qu’il a, jamais une page vide", () => {

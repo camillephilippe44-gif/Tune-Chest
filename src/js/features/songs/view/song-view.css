@@ -247,16 +247,6 @@ body:has(#zply) .song-view-body {
   color: var(--on);
 }
 
-.song-full-page.has-large-starts .is-verse-start {
-  font-size: 1.4em;
-  font-weight: 700;
-}
-
-/* Une taille déjà choisie dans le texte ne s'ajoute pas. */
-.song-full-page.has-large-starts .is-verse-start [class*="ly-z-"] {
-  font-size: 1em;
-}
-
 .song-full-screen.is-quiet .song-full-control {
   opacity: 0;
   pointer-events: none;

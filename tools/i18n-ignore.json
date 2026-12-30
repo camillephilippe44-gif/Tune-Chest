@@ -877,5 +877,6 @@
   "Stockage illisible",
   "Supprimer ${count} fichier(s), ${size} ? Ils seront effacés de cet appareil pour de bon.",
   "🗑 Supprimer ${checked.size} · ${formatMegabytes(sumSizes([...checked]))}",
-  "suite/"
+  "suite/",
+  "Titres réglés à part : ${count}"
 ]

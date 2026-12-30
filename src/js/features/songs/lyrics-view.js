@@ -6,6 +6,7 @@ import {
   listAlignmentClasses,
   listFormatClasses,
 } from "./formats.js";
+import { evenOutLetters } from "./even-letters.js";
 import { listLineStarts, listRanges, readLyrics, storeChordsInText } from "./lyrics-model.js";
 import { getShownLyrics } from "./lyrics-versions.js";
 import { getLineMark, getPartTitle, isChordLine, listWords, removeChords } from "./song-text.js";
@@ -17,10 +18,14 @@ const EMPTY_WORD = "\u200b";
 const NO_SHIFT = { semitones: 0, spelling: null };
 
 /** Celles que j'ai choisies, si la chanson en a plusieurs. */
-export function createLyrics(song, { shift = NO_SHIFT, areChordsHidden = false } = {}) {
+export function createLyrics(
+  song,
+  { shift = NO_SHIFT, areChordsHidden = false, hasLargeStarts = false } = {},
+) {
   const lyricsShown = getShownLyrics(song);
-  const model = storeChordsInText(readLyrics(lyricsShown));
-  const songFormat = getSongFormat(lyricsShown);
+  const written = storeChordsInText(readLyrics(lyricsShown));
+  const { model, songFormat: lst } = evenOutLetters(written, lyricsShown.lst);
+  const songFormat = getSongFormat({ lst });
   const lines = model.text.split("\n");
   const context = {
     model,
@@ -34,22 +39,30 @@ export function createLyrics(song, { shift = NO_SHIFT, areChordsHidden = false }
   const starts = listLineStarts(lines);
   const elements = lines.map((line, index) => createLine(context, line, index, starts[index]));
   const lyrics = createElement("div", ["lyrics", "notr", `ly-lh-${songFormat.lh}`]);
-  lyrics.classList.add(...listFormatClasses(lyricsShown.lst));
+  lyrics.classList.add(...listFormatClasses(lst));
+  lyrics.classList.toggle("has-large-starts", hasLargeStarts);
   lyrics.classList.toggle("ly-fit", isAllJustified(context, lines));
   lyrics.append(...elements.filter(Boolean));
   markVerseStarts(lyrics);
   return lyrics;
 }
 
-/** Première ligne chantée après un titre de partie ou une ligne vide. */
+/**
+ * Première ligne chantée après un titre de partie ou une ligne vide. Aucune si toutes le sont : le
+ * texte a une ligne vide entre chaque vers.
+ */
 function markVerseStarts(lyrics) {
   let isStart = true;
+  let hasOtherLines = false;
   for (const { classList } of lyrics.children) {
     if (classList.contains("lyrics-line")) {
       classList.toggle("is-verse-start", isStart);
+      hasOtherLines ||= !isStart;
       isStart = false;
     } else if (!classList.contains("lyrics-chords")) isStart = true;
   }
+  if (hasOtherLines) return;
+  for (const { classList } of lyrics.children) classList.remove("is-verse-start");
 }
 
 const findLongest = (lines) =>

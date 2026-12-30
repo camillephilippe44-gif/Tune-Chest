@@ -5,7 +5,7 @@ import { fitLines, listFittedLines } from "./fit-lines.js";
 import { createLyrics } from "./lyrics-view.js";
 import { createSongGrid } from "./song-grid.js";
 import { getShift } from "./transposition.js";
-import { areChordsHidden } from "./view-settings.js";
+import { areChordsHidden, areVerseStartsLarge } from "./view-settings.js";
 import { setCssVariables } from "../../shared/dom.js";
 
 const SMALLEST_LYRICS = 11;
@@ -17,7 +17,11 @@ export const songParts = {
   /** Accords masqués : la grille l'est aussi, tant que rien n'est précisé pour le Live. */
   areChordsHidden,
   createLyrics: (song) =>
-    createLyrics(song, { shift: getShift(song), areChordsHidden: areChordsHidden(song) }),
+    createLyrics(song, {
+      shift: getShift(song),
+      areChordsHidden: areChordsHidden(song),
+      hasLargeStarts: areVerseStartsLarge(),
+    }),
   /** Aucune ligne coupée : `size`, ou plus petit si une ligne ne tient pas. */
   fitLyrics(holder, size) {
     fitLines(holder, listFittedLines(holder), {

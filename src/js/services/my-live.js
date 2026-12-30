@@ -1,15 +1,15 @@
 /**
- * Ce que je vois dans le Live, gardé avec mes autres notes (services/my-sets.js) ; les autres
- * membres ne le voient pas. Pour chaque titre : `lv`, les parties montrées, `lg` et `ls`, les
- * morceaux de grille et de partition choisis (rien : tout). `mySets.live = { c, s }` : mon réglage
+ * Ce que je vois dans le Live, gardé sur cet appareil (live-choices.js) ; les autres membres ne le
+ * voient pas. Pour chaque titre : `lv`, les parties montrées, `lg` et `ls`, les
+ * morceaux de grille et de partition choisis (rien : tout). `live = { c, s }` : mon réglage
  * de départ, pour les chansons et pour les suites.
  */
+import { ALL_TITLES, changeLiveChoice, getLiveChoice } from "./live-choices.js";
 import { changeMySet, getMySet } from "./my-sets.js";
 import { CAPO, FREE_GRID, FREE_SCORE, GRID, LYRICS, NOTES, SCORES } from "./my-practice.js";
 
 export const SONGS = "c";
 export const SETS = "s";
-const DEFAULTS_KEY = "live";
 /** Tout est décoché : un champ vide serait oublié. */
 const NOTHING = "-";
 const USUAL = {
@@ -29,18 +29,18 @@ const toggle = (letters, part, isShown) => {
 };
 const read = (saved) => (saved && !saved.includes(KNOWS_FREE_GRID) ? saved + FREE_GRID : saved);
 
-const getDefault = (kind) => read(getMySet(DEFAULTS_KEY)[kind]) || USUAL[kind];
+const getDefault = (kind) => read(getLiveChoice(ALL_TITLES)[kind]) || USUAL[kind];
 export const isShownByDefault = (kind, part) => getDefault(kind).includes(part);
 export const showByDefault = (kind, part, isShown) =>
-  changeMySet(DEFAULTS_KEY, kind, toggle(getDefault(kind), part, isShown));
+  changeLiveChoice(ALL_TITLES, kind, toggle(getDefault(kind), part, isShown));
 
 /** Ce titre a-t-il son propre réglage ? */
-export const hasOwnParts = (key) => Boolean(getMySet(key).lv);
-export const forgetOwnParts = (key) => changeMySet(key, "lv", "");
-const getParts = (key, kind) => read(getMySet(key).lv) || getDefault(kind);
+export const hasOwnParts = (key) => Boolean(getLiveChoice(key).lv);
+export const forgetOwnParts = (key) => changeLiveChoice(key, "lv", "");
+const getParts = (key, kind) => read(getLiveChoice(key).lv) || getDefault(kind);
 export const isPartInLive = (key, kind, part) => getParts(key, kind).includes(part);
 export const showInLive = (key, kind, part, isShown) =>
-  changeMySet(key, "lv", toggle(getParts(key, kind), part, isShown));
+  changeLiveChoice(key, "lv", toggle(getParts(key, kind), part, isShown));
 
 /**
  * Parties à montrer, parmi `available`. Si mon réglage de départ ne laisse aucune musique sur ce
@@ -54,9 +54,9 @@ export function listLiveParts(key, kind, available) {
 
 const PIECE_FIELDS = { [GRID]: "lg", [SCORES]: "ls" };
 /** Morceaux choisis de la grille ou des partitions ; vide : tout. */
-export const getPieces = (key, part) => getMySet(key)[PIECE_FIELDS[part]] || [];
+export const getPieces = (key, part) => getLiveChoice(key)[PIECE_FIELDS[part]] || [];
 export const choosePieces = (key, part, ids) =>
-  changeMySet(key, PIECE_FIELDS[part], ids.length ? ids : null);
+  changeLiveChoice(key, PIECE_FIELDS[part], ids.length ? ids : null);
 
 /** Titres de la setlist que je n'ouvre pas dans le Live, avec mes rappels sur eux : `hd`. */
 const getItemKey = (uid) => `item/${uid}`;

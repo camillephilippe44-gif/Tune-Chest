@@ -1,5 +1,5 @@
 /** Cocher ce qui accompagne le nom d'un titre dans le Live : pour tous, ou pour un seul. */
-import { saveData, translate } from "../../bridges/live-view.js";
+import { translate } from "../../bridges/live-view.js";
 import * as heads from "../../services/my-heads.js";
 import { SETS, SONGS } from "../../services/my-live.js";
 import { render } from "./templates.js";
@@ -46,7 +46,6 @@ export function createHeadKinds(onChange = () => {}, { key, kind } = {}) {
     refs.box.checked = heads.isInHead(place, part, key);
     refs.box.addEventListener("change", () => {
       heads.showInHead(place, part, refs.box.checked, key);
-      saveData();
       onChange();
     });
     return content;

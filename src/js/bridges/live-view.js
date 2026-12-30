@@ -34,7 +34,7 @@ export {
 export { convertCellGrid, getCapoShift, hasCellGrid } from "./sheet.js";
 export { openFreeSheet } from "./band.js";
 export { fitGrids } from "./setlists.js";
-export { displayTitle, saveData, translate } from "./common.js";
+export { confirmAction, displayTitle, saveData, translate } from "./common.js";
 
 /** Ce qu'il y a à montrer pour un titre (js/features/practice/material.js). */
 export const readMaterial = (title) => app.titleMaterial.read(title);

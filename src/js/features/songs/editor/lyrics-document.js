@@ -2,7 +2,9 @@
  * Paroles en cours d'écriture : texte, mise en forme, sélection, annuler et rétablir.
  * Aucun accès à l'écran. Chaque changement est enregistré dans la chanson.
  */
-import { DEFAULTS, getSongFormat, LEFT, LETTER_FORMATS } from "../formats.js";
+import { evenOutLetters, WHOLE_SONG_FORMATS } from "../even-letters.js";
+import { DEFAULTS, getSongFormat, LEFT } from "../formats.js";
+import { changeFormat, parseFormat } from "../letter-format.js";
 import { readLyrics, storeChordsInText, writeLyrics } from "../lyrics-model.js";
 import { getShownLyrics } from "../lyrics-versions.js";
 import { normalizeText } from "../song-text.js";
@@ -12,6 +14,8 @@ const MAX_UNDO = 60;
 const TYPING_PAUSE = 900;
 const ALIGNMENT = "al";
 const LINE_HEIGHT = "lh";
+/** Réglés pour toute la chanson, même si une partie du texte est choisie. */
+const FOR_WHOLE_SONG = [LINE_HEIGHT, ...WHOLE_SONG_FORMATS];
 
 export class LyricsDocument {
   #undo = [];
@@ -23,7 +27,10 @@ export class LyricsDocument {
     /** Paroles choisies : la chanson, ou l'une de ses autres paroles (lyrics-versions.js). */
     this.lyrics = getShownLyrics(song);
     this.onSave = onSave;
-    this.model = storeChordsInText(readLyrics(this.lyrics));
+    const written = storeChordsInText(readLyrics(this.lyrics));
+    const { model, songFormat } = evenOutLetters(written, this.lyrics.lst);
+    this.model = model;
+    this.#setSongFormat(songFormat);
     this.moveToEnd();
   }
 
@@ -134,7 +141,7 @@ export class LyricsDocument {
   /** Réglage en place à l'endroit de la sélection, ou de toute la chanson. */
   getFormat(name) {
     const songFormat = getSongFormat(this.lyrics);
-    if (!this.hasSelection || name === LINE_HEIGHT) return songFormat[name];
+    if (!this.hasSelection || FOR_WHOLE_SONG.includes(name)) return songFormat[name];
     const { start, end } = this.selection;
     if (name === ALIGNMENT) {
       return this.model.alignments[this.#findLines(start, start).first] || songFormat.al;
@@ -147,7 +154,7 @@ export class LyricsDocument {
   /** Met en forme la sélection ; sans sélection, toute la chanson. */
   setFormat(name, value) {
     this.remember();
-    if (!this.hasSelection || name === LINE_HEIGHT) this.#formatSong(name, value);
+    if (!this.hasSelection || FOR_WHOLE_SONG.includes(name)) this.#formatSong(name, value);
     else if (name === ALIGNMENT) this.#alignSelection(value);
     else this.#formatSelection(name, value);
     this.save();
@@ -207,12 +214,3 @@ export class LyricsDocument {
 
 /** Une case par unité de texte JavaScript : un emoji en prend deux. */
 const splitUnits = (text) => text.split("");
-const parseFormat = (json) => (json ? JSON.parse(json) : {});
-
-/** Change un réglage d'une lettre. Les réglages restent dans le même ordre, pour être comparés. */
-function changeFormat(json, name, value) {
-  const format = { ...parseFormat(json), [name]: value };
-  const kept = LETTER_FORMATS.filter((key) => format[key] != null);
-  if (!kept.length) return "";
-  return JSON.stringify(Object.fromEntries(kept.map((key) => [key, format[key]])));
-}

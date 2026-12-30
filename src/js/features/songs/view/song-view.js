@@ -20,6 +20,7 @@ import { getPlayedSong } from "../transposition.js";
 import { getShift } from "../transposition.js";
 import {
   areChordsHidden,
+  areVerseStartsLarge,
   BOTH,
   getLyricsSize,
   getShownPart,
@@ -186,7 +187,11 @@ export function openSongView(song, { part: askedPart, isFullScreen, onChange = (
   }
 
   function drawLyrics() {
-    const options = { shift: getShift(song), areChordsHidden: areChordsHidden(song) };
+    const options = {
+      shift: getShift(song),
+      areChordsHidden: areChordsHidden(song),
+      hasLargeStarts: areVerseStartsLarge(),
+    };
     refs.lyrics.replaceChildren(createLyrics(song, options));
   }
 
@@ -221,7 +226,8 @@ export function openSongView(song, { part: askedPart, isFullScreen, onChange = (
     draw();
   }
 
-  function showFullScreen(onClose) {
+  /** En revenant, la taille des débuts de couplets a pu changer. */
+  function showFullScreen(onClose = () => view.isConnected && draw()) {
     annotations.stop();
     fullScreen = openFullScreen(view, song, getFullScreenPart(song, part), onClose);
   }

@@ -1,9 +1,9 @@
 /**
  * Ce que j'écris autour du nom d'un titre dans le Live, pour moi seul : dans la setlist, et en haut
- * de sa page. `mySets.live = { hl, hp }` pour tous les titres ; `{ hl, hp }` sur un titre réglé à
+ * de sa page. `live = { hl, hp }` pour tous les titres ; `{ hl, hp }` sur un titre réglé à
  * part, avec ses autres réglages (my-live.js).
  */
-import { changeMySet, getMySet } from "./my-sets.js";
+import { ALL_TITLES, changeLiveChoice, getLiveChoice } from "./live-choices.js";
 
 export const IN_SETLIST = "hl";
 export const ON_PAGE = "hp";
@@ -33,25 +33,24 @@ export const HEAD_PARTS = {
   [ON_PAGE]: [NUMBER, RHYTHM, ...COMMON, NEXT],
 };
 const HIDDEN_AT_FIRST = [KEYS, CAPOS, DURATION];
-const DEFAULTS_KEY = "live";
 /** Tout est décoché : un champ vide serait oublié. */
 const NOTHING = "-";
 
 const getDefault = (place) =>
-  getMySet(DEFAULTS_KEY)[place] ??
+  getLiveChoice(ALL_TITLES)[place] ??
   HEAD_PARTS[place].filter((part) => !HIDDEN_AT_FIRST.includes(part)).join("");
 
 /** `key` : le titre ; sans lui, le réglage de tous les titres. */
-const getLetters = (place, key) => (key && getMySet(key)[place]) || getDefault(place);
+const getLetters = (place, key) => (key && getLiveChoice(key)[place]) || getDefault(place);
 export const isInHead = (place, part, key) => getLetters(place, key).includes(part);
 
-export function showInHead(place, part, isShown, key = DEFAULTS_KEY) {
+export function showInHead(place, part, isShown, key = ALL_TITLES) {
   const others = getLetters(place, key).replace(part, "").replace(NOTHING, "");
-  changeMySet(key, place, (isShown ? others + part : others) || NOTHING);
+  changeLiveChoice(key, place, (isShown ? others + part : others) || NOTHING);
 }
 
 /** Ce titre a-t-il son propre en-tête ? */
-export const hasOwnHead = (key) => [IN_SETLIST, ON_PAGE].some((place) => getMySet(key)[place]);
+export const hasOwnHead = (key) => [IN_SETLIST, ON_PAGE].some((place) => getLiveChoice(key)[place]);
 export function forgetOwnHead(key) {
-  for (const place of [IN_SETLIST, ON_PAGE]) changeMySet(key, place, "");
+  for (const place of [IN_SETLIST, ON_PAGE]) changeLiveChoice(key, place, "");
 }

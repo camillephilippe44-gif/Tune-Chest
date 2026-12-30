@@ -206,6 +206,15 @@
   white-space: pre-wrap;
 }
 
+/* Début d'un couplet ou d'un refrain : 3 ou 4 points de plus, avec des accords pas plus gros */
+.has-large-starts .is-verse-start {
+  font-size: 1.2em;
+}
+
+.has-large-starts .is-verse-start .lyrics-chord::before {
+  font-size: 0.67em;
+}
+
 /* Mesure de la largeur des lignes (fit-lines.js) */
 .is-fitting-lines :is(.lyrics-line, .lyrics-chords, .lyrics-version-text),
 .lyrics-area.is-fitting-lines > div {

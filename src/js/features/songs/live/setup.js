@@ -38,7 +38,7 @@ export function openSetup({ setlist, titles, place, onStart }) {
   mountMenu(refs.font, "isFixedWidth", (value) => value === "1", Number);
   mountBox(refs.fitsScreen, "fitsScreen");
   mountBox(refs.greysPlayed, "greysPlayed");
-  refs.kinds.append(...createLiveDefaultKinds());
+  drawKinds();
   refs.all.addEventListener("click", () => chooseWhere(() => true));
   refs.none.addEventListener("click", () => chooseWhere(() => false));
   refs.songs.addEventListener("click", () => chooseWhere(({ item }) => item.k === SONG));
@@ -48,6 +48,10 @@ export function openSetup({ setlist, titles, place, onStart }) {
   document.body.append(refs.setup);
   show();
   return close;
+
+  function drawKinds() {
+    refs.kinds.replaceChildren(...createLiveDefaultKinds());
+  }
 
   function change(changes) {
     changeLiveSettings(changes);
@@ -134,7 +138,7 @@ export function openSetup({ setlist, titles, place, onStart }) {
       saveData();
       show();
     });
-    row.look.addEventListener("click", () => openLiveChoice(title));
+    row.look.addEventListener("click", () => openLiveChoice(title, drawKinds));
     return { title, row: row.row, box: row.box, name: row.name };
   }
   function chooseWhere(isWanted) {

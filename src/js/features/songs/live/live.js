@@ -1,7 +1,6 @@
 /** Mode Live : une page pour le préparer, puis la scène, sans aucun bouton. */
 import { CAPOS, IN_SETLIST, KEYS, ON_PAGE, showInHead } from "../../../services/my-heads.js";
 import { changeLiveSettings, takeOldHeadChoice } from "./live-settings.js";
-import { saveData } from "../../../bridges/common.js";
 import { openSetup } from "./setup.js";
 import { openStage } from "./stage.js";
 import { listTitles } from "./titles.js";
@@ -21,7 +20,6 @@ function keepOldHeadChoice() {
     if (showsCapos) showInHead(place, CAPOS, true);
   }
   changeLiveSettings({});
-  saveData();
 }
 
 export function openLive(setlist) {

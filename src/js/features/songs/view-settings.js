@@ -2,7 +2,7 @@
  * Réglages d'affichage des chansons, gardés sur l'appareil (`tc_sgfs`).
  * - sg : ceux de chaque chanson (fs taille du texte, w contenu affiché, nc accords cachés) ; les
  *   mêmes noms à la racine sont les réglages de départ ;
- * - fl : en plein écran, première ligne de chaque couplet en plus grand ;
+ * - vs : 0 pour ne pas agrandir la première ligne des couplets (`fl`, avant la 6.46, l'activait) ;
  * - co : chansons au capo activé ; cf : cases choisies ici ; tr : transpositions.
  */
 import { readSetting, writeSetting } from "../../shared/storage.js";
@@ -46,10 +46,10 @@ export const setShownPart = (song, part) => setOwn(song, "w", part);
 export const areChordsHidden = (song) => Boolean(getOwn(song, "nc"));
 export const toggleChords = (song) => setOwn(song, "nc", areChordsHidden(song) ? 0 : 1);
 
-/** Première ligne de chaque couplet en plus grand, pour toutes les chansons en plein écran. */
-export const areVerseStartsLarge = () => Boolean(settings.fl);
+/** Première ligne de chaque couplet en plus grand, pour toutes les chansons. */
+export const areVerseStartsLarge = () => settings.vs !== 0;
 export function toggleVerseStarts() {
-  settings.fl = settings.fl ? 0 : 1;
+  settings.vs = areVerseStartsLarge() ? 0 : 1;
   save();
 }
 
