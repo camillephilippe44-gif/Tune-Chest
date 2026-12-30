@@ -17,6 +17,7 @@ import { createSetLine } from "./sets-of-tune.js";
 import { render } from "./templates.js";
 import { createTuneHead } from "./tune-head.js";
 import { isOnFace } from "./tune-row.js";
+import { createSourceLine } from "./source/source-line.js";
 import { createVersionButtons, createVersionsSection } from "./versions.js";
 import { getOpenTuneId, setOpenTuneId } from "./state.js";
 
@@ -45,6 +46,7 @@ export function createOpenCard(tune) {
     createSetLine(tune),
     createVersionButtons(tune),
     tune.abc ? createScorePanel(tune, card) : createMissingScore(tune),
+    createSourceLine(tune),
     createDraftPanel(tune, card),
     createLearningPanel(tune),
     createActions(tune, card),

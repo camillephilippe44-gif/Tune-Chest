@@ -58,10 +58,11 @@ function createCatalogRecords({ user_id: userId, pseudo, data }) {
     }));
 }
 
-/** `ex` : ce qui sera recopié avec le morceau (compositeur et style). */
-function createRecord({ title, rhythm, key, abc, comp, sty }) {
+/** `ex` : ce qui sera recopié avec le morceau (compositeur, style et source). */
+function createRecord({ title, rhythm, key, abc, comp, sty, vs }) {
   const ex = {};
   if (comp) ex.comp = comp;
   if (sty) ex.sty = sty;
+  if (vs) ex.vs = vs;
   return { n: normalizeTitle(title), rhythm: rhythm || UNKNOWN, key: key || UNKNOWN, abc, ex };
 }

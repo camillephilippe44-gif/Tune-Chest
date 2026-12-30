@@ -1,5 +1,7 @@
 /** Sites d'écoute : adresse de recherche, nom d'un lien, adresse pour ouvrir l'appli du site. */
 
+import { readSettingText } from "../../shared/storage.js";
+
 const YOUTUBE_CHANNELS = { benfiddle: "Benoît Volant", fergalscahill: "Fergal Scahill" };
 
 const encode = encodeURIComponent;
@@ -59,6 +61,14 @@ export const PLATFORMS = [
     getSearchUrl: searchChannel("fergalscahill"),
   },
 ];
+
+const FAVORITE_PLATFORM = "tc_plat";
+/** Plateforme choisie dans ⚙️ Réglages, ou `undefined`. */
+export function findFavoritePlatform() {
+  const chosen = readSettingText(FAVORITE_PLATFORM);
+  return PLATFORMS.find(({ name }) => name === chosen);
+}
+export const getPreferredPlatform = () => findFavoritePlatform() || PLATFORMS[0];
 
 /** `hosts` : fins d'adresse du site. */
 const SITES = [

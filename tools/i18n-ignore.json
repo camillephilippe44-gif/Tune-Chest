@@ -864,5 +864,7 @@
   "Caméra",
   "Vidéo du ${day} à ${time}",
   "Vidéo non gardée",
-  "Recueil non chargé"
+  "Recueil non chargé",
+  "Chercher sur ${platform.name}",
+  "artiste,"
 ]

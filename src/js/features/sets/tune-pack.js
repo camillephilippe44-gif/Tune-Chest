@@ -13,6 +13,7 @@ export const packReceivedTune = (tune) => ({
   sty: tune.sty || "",
   kl: tune.kl ? 1 : 0,
   comp: tune.comp || "",
+  vs: tune.vs || undefined,
   grid: tune.grid || null,
   galt: tune.galt || [],
   abc: tune.abc || "",

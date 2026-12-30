@@ -61,6 +61,7 @@ function describeTune(tune, { getGrid, getOtherGrids }) {
     src: tune.src || "",
     added: tune.added || 0,
     hist: tune.hist ? String(tune.hist).slice(0, MAX_HISTORY_LENGTH) : undefined,
+    vs: tune.vs || undefined,
     links: tune.links?.length ? tune.links.slice(0, MAX_LINKS).map(describeLink) : undefined,
   };
 }

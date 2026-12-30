@@ -15,6 +15,7 @@ export function addVersion(tune, other, from) {
     tune.key = other.key || tune.key;
     tune.parts = other.parts || tune.parts;
     tune.bars = other.bars || tune.bars;
+    moveSource(other, tune);
     return true;
   }
   const notes = normalizeAbc(other.abc);
@@ -31,7 +32,7 @@ export function addVersion(tune, other, from) {
 export function makeFavorite(tune, index) {
   const chosen = tune.alts?.[index - 1];
   if (!chosen) return;
-  tune.alts.splice(index - 1, 1, {
+  const replaced = {
     id: createRandomId("v"),
     abc: tune.abc,
     key: tune.key || "",
@@ -39,7 +40,10 @@ export function makeFavorite(tune, index) {
     bars: tune.bars || 0,
     lbl: tune.vlbl || OWN_VERSION,
     at: Date.now(),
-  });
+  };
+  moveSource(tune, replaced);
+  moveSource(chosen, tune);
+  tune.alts.splice(index - 1, 1, replaced);
   tune.abc = chosen.abc;
   tune.key = chosen.key || tune.key;
   tune.parts = chosen.parts || tune.parts;
@@ -48,7 +52,13 @@ export function makeFavorite(tune, index) {
   else delete tune.vlbl;
 }
 
-function createVersion({ abc, key, parts, bars }, from, notes) {
+/** La source suit ses notes (js/shared/version-source/). */
+function moveSource({ vs: source }, target) {
+  if (source) target.vs = source;
+  else delete target.vs;
+}
+
+function createVersion({ abc, key, parts, bars, vs }, from, notes) {
   const version = {
     id: createRandomId("v"),
     abc,
@@ -57,6 +67,7 @@ function createVersion({ abc, key, parts, bars }, from, notes) {
     bars: bars || 0,
     lbl: from ? `Version de ${from}` : "Version importée",
     at: Date.now(),
+    ...(vs && { vs }),
   };
   // `fa` : ses notes au départ, pour voir plus tard si ce musicien a changé sa version.
   return from ? { ...version, from, fa: notes } : version;

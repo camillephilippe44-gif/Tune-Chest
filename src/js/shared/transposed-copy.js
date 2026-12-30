@@ -28,6 +28,7 @@ function copyDetails(tune, copy) {
     kl: tune.kl ? 1 : 0,
     comp: tune.comp || "",
   });
+  if (tune.vs) copy.vs = tune.vs;
   if (tune.src === undefined) delete copy.src;
 }
 

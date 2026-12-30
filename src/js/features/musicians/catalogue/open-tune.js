@@ -1,5 +1,6 @@
 /** Morceau déplié : partition entière, lecture, import, grilles, histoire. */
 import { setTextOrRemove } from "../../../shared/dom.js";
+import { createSourceLabel } from "../../../shared/version-source/source-label.js";
 import { getGrids } from "../../../bridges/common.js";
 import { createTuneDiscsButton } from "../../../bridges/discography.js";
 import { describeMusician } from "../../../bridges/messages.js";
@@ -32,6 +33,9 @@ export function createOpenTune(tune, ownTune, context) {
   });
   fillGridButtons(refs, { tune, knownTune, owner, redraw });
   setTextOrRemove(refs.composer, tune.comp && `✍ ${tune.comp}`);
+  const source = createSourceLabel(tune.vs);
+  if (source) refs.source.append("Source de la version :", " ", source);
+  else refs.source.remove();
   setTextOrRemove(refs.story, tune.hist && `📖 ${tune.hist}`);
   content.append(createTuneDiscsButton(tune));
   return content;

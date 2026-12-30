@@ -112,6 +112,8 @@ async function applyVersion(tune, { abc, number, sessionId }) {
   const hadGrid = hasGrid(tune);
   const { key, parts, bars, rhythm, grid } = version;
   Object.assign(tune, { abc: version.abc, key, parts, bars, src: SESSION_SOURCE, tsid: sessionId });
+  // Elle décrivait les notes remplacées.
+  delete tune.vs;
   if (rhythm && rhythm !== "?") tune.rhythm = rhythm;
   if (!hadGrid && grid) tune.grid = grid;
   saveData();

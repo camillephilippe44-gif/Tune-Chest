@@ -6,3 +6,8 @@ export const createTuneDiscs = (tune) => app.databases.createTuneDiscs(tune);
 /** Bouton « 💿 Discographie » qui déplie la rubrique. `onLeave` : fermer la fenêtre en partant. */
 export const createTuneDiscsButton = (tune, options) =>
   app.databases.createTuneDiscsButton(tune, options);
+/** `{ listTuneDiscs, searchDiscs, listDiscTracks, findDiscKey }` : voir discs/disc-finder.js. */
+export const getDiscFinder = () => app.databases.discFinder;
+/** Ouvre un disque ; « ← Retour » ramènera à l'onglet `origin`. */
+export const openDisc = (artist, discKey, origin) =>
+  app.databases.openDiscs({ artist, discKey, origin });

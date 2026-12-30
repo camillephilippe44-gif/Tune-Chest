@@ -1,0 +1,98 @@
+<!-- D'où vient la version : ligne sous la partition, et fenêtre pour l'indiquer -->
+<template id="source-line">
+  <div class="tune-source" data-ref="line">
+    <button title="Modifier la source" data-ref="edit">
+      <span class="mut">Source :</span>
+      &#32;
+    </button>
+    <button data-ref="open">↗</button>
+  </div>
+</template>
+
+<template id="source-window">
+  <div class="overlay sheet-backdrop source-dialog" data-ref="dialog">
+    <div class="sheet source-window">
+      <div class="row sheet-header">
+        <b>🎵 Source de la version</b>
+        <button class="xb" aria-label="Fermer" title="Fermer" data-ref="close">✕</button>
+      </div>
+      <p class="mut" translate="no" data-ref="title"></p>
+      <div class="row source-kinds" data-ref="kinds"></div>
+      <div data-ref="panel"></div>
+      <label class="mut">
+        Précision (facultatif)
+        <input
+          autocomplete="off"
+          placeholder="Ex. : partie B changée, appris en stage…"
+          data-ref="detail"
+        />
+      </label>
+      <p class="mut source-hint">Les musiciens qui voient ce morceau voient aussi sa source.</p>
+      <div class="row">
+        <button class="p" data-ref="save">Enregistrer</button>
+        <button data-ref="remove">Retirer</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="source-disc">
+  <input
+    type="search"
+    autocomplete="off"
+    placeholder="Groupe ou disque…"
+    aria-label="Groupe ou disque…"
+    data-ref="search"
+  />
+  <div class="source-list" data-ref="list"></div>
+  <label class="mut">
+    Artiste
+    <input autocomplete="off" data-ref="artist" />
+  </label>
+  <div class="source-disc-fields">
+    <label class="mut">
+      Album
+      <input autocomplete="off" data-ref="album" />
+    </label>
+    <label class="mut">
+      Piste
+      <input autocomplete="off" inputmode="numeric" data-ref="track" />
+    </label>
+  </div>
+  <select hidden aria-label="Pistes du disque" data-ref="tracks"></select>
+</template>
+
+<template id="source-disc-choice">
+  <button data-ref="button">
+    <b translate="no" data-ref="album"></b>
+    <span class="mut">
+      <span translate="no" data-ref="artist"></span>
+      <span data-ref="trackBox">&#32;·&#32;</span>
+      <span data-ref="track"></span>
+    </span>
+  </button>
+</template>
+
+<template id="source-link">
+  <div class="source-list" data-ref="list"></div>
+  <label class="mut">
+    Lien
+    <input type="url" autocomplete="off" placeholder="https://…" data-ref="link" />
+  </label>
+  <div class="row">
+    <button data-ref="paste">📋 Coller</button>
+    <button data-ref="search"></button>
+  </div>
+  <label class="mut">
+    Musicien ou groupe (facultatif)
+    <input autocomplete="off" data-ref="who" />
+  </label>
+</template>
+
+<template id="source-name">
+  <label class="mut">
+    <span data-ref="label"></span>
+    <input autocomplete="off" list="source-names" data-ref="who" />
+  </label>
+  <datalist id="source-names" data-ref="names"></datalist>
+</template>

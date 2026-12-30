@@ -21,6 +21,7 @@ import { redrawList } from "./redraw.js";
 import { askToRemove } from "./remove-tune.js";
 import { renameTune } from "./rename.js";
 import { render } from "./templates.js";
+import { openSourceWindow } from "./source/source-window.js";
 import { createTransposition } from "./transposition.js";
 import { UNKNOWN_KEY, splitKey } from "./keys.js";
 
@@ -36,6 +37,7 @@ export function createEditSection(tune, card) {
   fillFlags(refs, tune);
   fillPartKeys(refs, tune, (change) => apply(change));
   fillScoreActions(refs, tune, card);
+  refs.source.addEventListener("click", () => openSourceWindow(tune));
   refs.copy.addEventListener("click", () => copyForBugReport(tune));
   refs.remove.addEventListener("click", () => askToRemove(tune));
   return content;

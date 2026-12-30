@@ -24,6 +24,7 @@ const copyTune = (tune, [grid = null, ...otherGrids]) => ({
   kl: tune.kl ? 1 : 0,
   comp: tune.comp || "",
   hist: tune.hist || undefined,
+  vs: tune.vs || undefined,
   grid,
   galt: otherGrids,
   abc: tune.abc || "",

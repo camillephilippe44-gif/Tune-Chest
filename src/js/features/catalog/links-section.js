@@ -8,16 +8,14 @@ import {
   toast,
 } from "../../bridges/common.js";
 import { createAttachments } from "../../bridges/tune.js";
-import { readSettingText } from "../../shared/storage.js";
 import { fillFriendLinks } from "./friend-links.js";
 import { findLinkAuthors } from "./link-authors.js";
 import { createLinkLabel, createSiteIcon } from "./link-label.js";
 import { openLink } from "./open-link.js";
-import { PLATFORMS, describeSite } from "./platforms.js";
+import { PLATFORMS, describeSite, findFavoritePlatform } from "./platforms.js";
 import { redrawList } from "./redraw.js";
 import { render } from "./templates.js";
 
-const FAVORITE_PLATFORM = "tc_plat";
 const MAX_NAME_LENGTH = 40;
 
 export function createLinksSection(tune) {
@@ -52,8 +50,7 @@ function fillSearch(refs, tune, hasFavoriteLink) {
     .filter(Boolean)
     .join(" ");
   const search = ({ getSearchUrl }) => openLink(getSearchUrl(query, displayTitle(tune.title)));
-  const preferredName = readSettingText(FAVORITE_PLATFORM);
-  const preferred = PLATFORMS.find(({ name }) => name === preferredName);
+  const preferred = findFavoritePlatform();
 
   if (preferred) {
     refs.searchFavorite.classList.toggle("p", !hasFavoriteLink);

@@ -1,0 +1,75 @@
+/* D'où vient la version */
+.tune-source {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0;
+}
+.tune-source button {
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: var(--fs-s, 12.5px);
+}
+.tune-source button:first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.tune-source .mut {
+  font-size: inherit;
+}
+.tune-source button + button {
+  flex: none;
+}
+
+/* Fenêtre, au-dessus de la barre du bas */
+.source-dialog {
+  z-index: 60;
+}
+.source-window input,
+.source-window select {
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--fg);
+}
+.source-window label {
+  display: block;
+  margin: 8px 0 0;
+}
+.source-hint {
+  margin: 8px 0;
+  font-size: var(--fs-xs, 11.5px);
+}
+.row.source-kinds {
+  gap: 6px;
+}
+.source-kinds button {
+  flex: 0 0 auto;
+}
+.source-disc-fields {
+  display: grid;
+  grid-template-columns: 1fr 84px;
+  gap: 8px;
+}
+.source-window select {
+  margin-top: 8px;
+}
+.source-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 170px;
+  margin: 6px 0;
+  overflow-y: auto;
+}
+.source-list button {
+  flex: none;
+  text-align: left;
+}
+.source-list .p .mut {
+  color: inherit;
+}
+.source-list .mut {
+  display: block;
+  font-size: var(--fs-s, 12.5px);
+}

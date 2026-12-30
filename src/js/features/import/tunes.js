@@ -9,6 +9,7 @@ import {
   setGrids,
 } from "../../bridges/common.js";
 import { normalizeAbc } from "../../shared/music/abc-text.js";
+import { cleanSource } from "../../shared/version-source/version-source.js";
 import { addVersion } from "../../shared/music/versions.js";
 
 const CEILIDH_STYLE = "Céilí";
@@ -53,6 +54,7 @@ export function toTune(raw, from) {
     from: from || raw.from || undefined,
     fa: from && raw.abc ? normalizeAbc(raw.abc) : raw.fa || undefined,
     hist: raw.hist || undefined,
+    vs: cleanSource(raw.vs),
   };
 }
 
@@ -170,6 +172,7 @@ function mergeSameTune(mine, received, from, choice) {
   if (received.sty && !mine.sty) mine.sty = received.sty;
   if (received.kl) mine.kl = true;
   if (received.comp && !mine.comp) mine.comp = received.comp;
+  if (received.vs) mine.vs ||= received.vs;
 
   const myGrids = getGrids(mine);
   const newGrids = findNewGrids(mine, received);
@@ -198,6 +201,7 @@ function replaceVersion(mine, received) {
   mine.abc = received.abc;
   mine.key = received.key;
   mine.pk = received.pk;
+  mine.vs = received.vs;
   if (received.rhythm !== "?") mine.rhythm = received.rhythm;
   for (const field of ["parts", "bars", "src", "sty", "comp"]) {
     if (received[field]) mine[field] = received[field];

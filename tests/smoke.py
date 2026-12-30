@@ -358,6 +358,20 @@ def main():
         if r != '[true,true,true,true,true,true]': err.append(f"[Live et couleurs] attendu un titre ouvert, le verrou, le retour à la setlist, la fermeture, le changement clair / sombre et l'appli inchangée ; obtenu {r}")
         else: print("  ✓ Live : titre, verrou, retour à la setlist ; bouton clair / sombre")
 
+        etape[0] = "source d'une version"
+        r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));const q=s=>document.querySelector(s);
+          const tune={id:'essai-source',title:'Air de la source',rhythm:'reel',key:'D maj',abc:'X:1\\nT:Air\\nM:4/4\\nL:1/8\\nK:D\\nDEFG|',vs:{k:'d',a:'Trio',t:'Album',n:'3'}};
+          const {tunes}=ReelMate.getCatalogue();tunes.push(tune);ReelMate.app.goToTab('cat');await w(300);
+          for(const g of document.querySelectorAll('#list *'))if(g.children.length===0&&g.textContent==='reel'){g.click();break}
+          await w(200);q('[data-id="essai-source"] .tcx')?.click();await w(400);
+          const text=q('.tune-source')?.textContent||'';q('.tune-source button')?.click();await w(200);
+          q('.source-window [data-kind=m]')?.click();const who=q('.source-window [data-ref=who]');if(!who)return 'pas de fenêtre : '+text;
+          who.value='Anna';who.dispatchEvent(new Event('input'));q('.source-window [data-ref=save]').click();await w(200);
+          const saved=JSON.stringify(tune.vs);tunes.splice(tunes.indexOf(tune),1);ReelMate.app.goToTab('cat');
+          return JSON.stringify([/Trio – Album[^]*3/.test(text),saved==='{"k":"m","w":"Anna"}'])}""")
+        if r != '[true,true]': err.append(f"[source d'une version] attendu la source sous la partition, puis un musicien enregistré ; obtenu {r}")
+        else: print("  ✓ source d'une version : affichée, puis changée")
+
         etape[0] = "vidéos et rangement"
         r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));await ReelMate.app.showVideosScreen();await w(200);
           const hasVideos=!!document.querySelector('.video-new [data-ref=film]')&&!document.querySelector('.video-empty').hidden;

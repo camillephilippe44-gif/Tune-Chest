@@ -2,6 +2,7 @@
 import { provide } from "../../bridges/registry.js";
 import { openDatabase } from "../../shared/database.js";
 import { loadAlbums } from "./discs/albums.js";
+import * as discFinder from "./discs/disc-finder.js";
 import { showDiscScreen } from "./discs/screen.js";
 import { forgetOrigin, openDiscs } from "./discs/state.js";
 import { createTuneDiscs, createTuneDiscsButton } from "./discs/tune-discs.js";
@@ -32,6 +33,7 @@ provide({
     createTuneDiscsButton,
     createTuneList,
     describeDownloadError,
+    discFinder,
     downloadJson,
     findSessionId,
     loadSessionId,

@@ -21,6 +21,7 @@ export const copyTune = (tune) => ({
   parts: tune.parts || 0,
   bars: tune.bars || 0,
   comp: tune.comp || "",
+  vs: tune.vs || undefined,
   abc: tune.abc || "",
   grid: getPublicGrid(tune),
 });
