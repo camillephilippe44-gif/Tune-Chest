@@ -22,6 +22,20 @@ test("un titre s'écrit en entier, ou par son premier morceau", () => {
   assert.ok(names.isOnOneLine());
 });
 
+test("tonalités et capos : seulement ce que j'ai choisi", () => {
+  const line = { subParts: [{ key: "D" }, { key: "Em", capo: 2 }] };
+  assert.equal(names.describePlayedKeys(line), "");
+  liveSettings.showsKeys = true;
+  assert.equal(names.describePlayedKeys(line), "D / Em");
+  assert.equal(names.describePlayedKeys({ songKey: { key: "G", capo: 3 } }), "G");
+  liveSettings.showsCapos = true;
+  assert.equal(names.describePlayedKeys(line), "D / Em (capo 2)");
+  liveSettings.showsKeys = false;
+  assert.equal(names.describePlayedKeys(line), "– / capo 2");
+  assert.equal(names.describePlayedKeys({ songKey: null }), "");
+  liveSettings.showsCapos = false;
+});
+
 const S = sequence.SUMMARY;
 
 test("alterné : la setlist revient entre deux titres choisis", () => {

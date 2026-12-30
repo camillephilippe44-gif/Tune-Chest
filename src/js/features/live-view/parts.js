@@ -3,6 +3,7 @@ import { getSongParts, listMaterialParts, readMaterial } from "../../bridges/liv
 import { hasOwnParts, listLiveParts, SETS, SONGS } from "../../services/my-live.js";
 import {
   CAPO,
+  FREE_GRID,
   FREE_SCORE,
   getTitleKey,
   GRID,
@@ -14,7 +15,7 @@ import { getMySet } from "../../services/my-sets.js";
 
 const SONG = "c";
 /** Ordre de la page : le plus court d'abord, les partitions, plus longues, à la fin. */
-export const ORDER = [CAPO, NOTES, LYRICS, FREE_SCORE, GRID, SCORES];
+export const ORDER = [CAPO, NOTES, LYRICS, FREE_SCORE, FREE_GRID, GRID, SCORES];
 
 const NAMES = {
   [SONGS]: {
@@ -22,6 +23,7 @@ const NAMES = {
     [NOTES]: "Notes",
     [LYRICS]: "Paroles",
     [FREE_SCORE]: "Ma partition libre",
+    [FREE_GRID]: "Ma grille libre",
     [GRID]: "Grille",
     [SCORES]: "Partition",
   },
@@ -29,6 +31,7 @@ const NAMES = {
     [CAPO]: "Capos",
     [NOTES]: "Notes",
     [FREE_SCORE]: "Ma partition libre",
+    [FREE_GRID]: "Ma grille libre",
     [GRID]: "Grille",
     [SCORES]: "Partitions",
   },

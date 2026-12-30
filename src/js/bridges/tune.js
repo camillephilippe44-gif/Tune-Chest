@@ -143,6 +143,8 @@ export function editScore(id, card) {
 export const printTune = (tune) =>
   app.openPrintDialog(String(tune.id), app.versions.getShownAbc(tune));
 export const openFullScore = (id) => app.openFullScore(id);
+/** Ma partition libre sur ce morceau. `options` : `{ title, onClose }`. */
+export const openMySheet = (key, part, options) => app.openMySheet(key, part, options);
 export function openTuneGrid(tune, onChange) {
   if (hasGrid(tune)) app.grids.openGridViewer(String(tune.id));
   else if (app.hasFreeSheet(tune)) app.openFreeSheet(String(tune.id), { onClose: onChange });

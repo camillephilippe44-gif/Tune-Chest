@@ -66,6 +66,25 @@
         </label>
       </details>
 
+      <h3>Ce que je vois</h3>
+      <p class="mut">
+        Pour tous les titres. Pour en régler un à part, touche son 👁 dans la liste plus bas.
+      </p>
+      <div class="live-defaults-kind">
+        <b>📋 Setlist</b>
+        <div class="live-defaults-parts">
+          <label class="live-default">
+            <input type="checkbox" data-ref="showsKeys" />
+            Tonalités
+          </label>
+          <label class="live-default">
+            <input type="checkbox" data-ref="showsCapos" />
+            Capos
+          </label>
+        </div>
+      </div>
+      <div data-ref="kinds"></div>
+
       <h3>
         Titres à ouvrir
         <small class="mut" data-ref="count"></small>
@@ -129,6 +148,7 @@
       &#32;
       <span class="live-tag" data-ref="tag"></span>
       <span data-ref="instruments"></span>
+      <div class="live-keys notr" data-ref="keys"></div>
       <div class="live-line-detail notr" data-ref="detail"></div>
       <div data-ref="remark"></div>
     </span>
@@ -142,6 +162,7 @@
     <span class="live-tag" data-ref="tag"></span>
     <span data-ref="instruments"></span>
     <div class="live-title-artist notr" data-ref="artist"></div>
+    <div class="live-keys notr" data-ref="keys"></div>
     <div data-ref="remark"></div>
   </div>
 </template>

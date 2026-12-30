@@ -80,7 +80,13 @@
 
 /* Le titre que l'on vient de jouer, et celui qui s'ouvrira ensuite */
 .live-line.is-last {
-  background: color-mix(in srgb, var(--fg) 12%, transparent);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--play) 30%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--play) 75%, transparent);
+}
+
+.live-line.is-last > .live-number {
+  color: var(--fg);
 }
 
 .live-line:not(.is-next) > .live-line-arrow {
@@ -135,6 +141,12 @@
   font-size: 1.5em;
   font-weight: 700;
   line-height: 1.2;
+}
+
+.live-keys {
+  color: var(--mut);
+  font-weight: 600;
+  font-size: 0.75em;
 }
 
 .live-title-artist {

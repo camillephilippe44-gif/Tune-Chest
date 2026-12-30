@@ -14,8 +14,21 @@ import {
   showInLive,
   SONGS,
 } from "../../src/js/services/my-live.js";
-import { GRID, LYRICS, SCORES } from "../../src/js/services/my-practice.js";
-import { getMyScore, getScoreHolder } from "../../src/js/services/my-scores.js";
+import {
+  CAPO,
+  FREE_GRID,
+  FREE_SCORE,
+  GRID,
+  LYRICS,
+  SCORES,
+} from "../../src/js/services/my-practice.js";
+import {
+  findMySheet,
+  getMySheet,
+  getSheetHolder,
+  getSuiteKey,
+  moveOldSheet,
+} from "../../src/js/services/my-scores.js";
 import { countScoreRows, takeScoreRows } from "../../src/js/shared/abc/score-rows.js";
 import { getStageTheme, isStageDark, toggleStageTheme } from "../../src/js/shared/stage-theme.js";
 
@@ -79,11 +92,30 @@ test("partition : seules les lignes voulues, avec l’en-tête", () => {
   assert.doesNotMatch(second, /E4/);
 });
 
-test("partition libre : gardée avec mes notes, une par titre", () => {
-  assert.equal(getMyScore("gz1")?.e?.length || 0, 0);
-  getScoreHolder("gz1").pl = { e: [{ id: "x", k: "p", abc: "X:1\nK:D\nz8|" }] };
-  assert.equal(getMyScore("gz1").e.length, 1);
-  assert.equal(getMyScore("gz2")?.e?.length || 0, 0);
+test("feuilles libres : gardées avec mes notes, une partition et une grille par titre", () => {
+  assert.equal(getMySheet("gz1", FREE_SCORE), null);
+  getSheetHolder("gz1").pl = { e: [{ id: "x", k: "p", abc: "X:1\nK:D\nz8|" }] };
+  assert.equal(getMySheet("gz1", FREE_SCORE).e.length, 1);
+  assert.equal(getMySheet("gz1", FREE_GRID), null);
+  assert.equal(getMySheet("gz2", FREE_SCORE), null);
+});
+
+test("feuille d’une setlist : on la retrouve, puis elle passe à la suite quand on l’écrit", () => {
+  const place = { key: "item/x1", sheetsKey: getSuiteKey("u1") };
+  getSheetHolder("item/x1").pl = { e: [{ id: "a" }] };
+  assert.equal(findMySheet(place, FREE_SCORE).e.length, 1);
+  moveOldSheet(place, FREE_SCORE);
+  assert.equal(getMySheet("item/x1", FREE_SCORE), null);
+  assert.equal(getMySheet("suite/u1", FREE_SCORE).e.length, 1);
+});
+
+test("Live : un réglage d’avant la grille libre la montre ; décochée depuis, elle reste cachée", () => {
+  getSheetHolder("live").c = LYRICS;
+  assert.deepEqual(listLiveParts("song/a", SONGS, [LYRICS, FREE_GRID]), [LYRICS, FREE_GRID]);
+  showByDefault(SONGS, FREE_GRID, false);
+  assert.deepEqual(listLiveParts("song/a", SONGS, [LYRICS, FREE_GRID]), [LYRICS]);
+  showByDefault(SONGS, LYRICS, false);
+  assert.deepEqual(listLiveParts("song/a", SONGS, [CAPO]), []);
 });
 
 test("clair ou sombre : un seul choix pour tous les pleins écrans", () => {

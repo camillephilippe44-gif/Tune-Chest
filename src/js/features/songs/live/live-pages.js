@@ -4,11 +4,12 @@ import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { createLiveContent } from "../../../bridges/live-view.js";
 import { describeItems, getItemColor, HEADING, SONG } from "../setlist-items.js";
 import { render } from "../templates.js";
-import { getFullName, getShownName, hidesOtherTunes } from "./live-names.js";
+import { describePlayedKeys, getFullName, getShownName, hidesOtherTunes } from "./live-names.js";
 import { liveSettings } from "./live-settings.js";
 
 const GRID_RATIO = 0.85;
 const SET = "s";
+const TUNE = "m";
 
 /** `next` : le titre qui suit dans la setlist, s'il y en a un. */
 export function createTitlePage(title, next) {
@@ -68,6 +69,8 @@ function createSummaryLine(item, line) {
   refs.title.textContent = getShownName(line);
   setTextOrRemove(refs.tag, line.tag);
   setTextOrRemove(refs.detail, item.k !== SET && !hidesOtherTunes(line) && line.sub);
+  // Le détail d'un morceau seul est déjà sa tonalité.
+  setTextOrRemove(refs.keys, item.k !== TUNE && describePlayedKeys(line));
   fillInstruments(refs.instruments, line);
   fillRemark(refs.remark, line);
   return refs.line;
@@ -96,6 +99,7 @@ function createTitle({ item, line }) {
   refs.title.textContent = getShownName(line);
   setTextOrRemove(refs.tag, line.tag);
   setTextOrRemove(refs.artist, item.k === SONG && line.sub);
+  setTextOrRemove(refs.keys, item.k !== SONG && describePlayedKeys(line));
   fillInstruments(refs.instruments, line);
   fillRemark(refs.remark, line);
   return content;

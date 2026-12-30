@@ -7,8 +7,16 @@ import {
   listCapos,
 } from "../../bridges/live-view.js";
 import { getPieces } from "../../services/my-live.js";
-import { CAPO, FREE_SCORE, GRID, LYRICS, NOTES, SCORES } from "../../services/my-practice.js";
-import { getMyScore } from "../../services/my-scores.js";
+import {
+  CAPO,
+  FREE_GRID,
+  FREE_SCORE,
+  GRID,
+  LYRICS,
+  NOTES,
+  SCORES,
+} from "../../services/my-practice.js";
+import { findMySheet } from "../../services/my-scores.js";
 import { describeCapos } from "../../shared/capo/capos.js";
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { listPartKeys } from "../../shared/music/tune-keys.js";
@@ -27,9 +35,8 @@ const CREATORS = {
   [CAPO]: createCapo,
   [NOTES]: ({ material, key }) => listNotes(material, key).map(createOwnText),
   [LYRICS]: createLyrics,
-  [FREE_SCORE]: ({ key, gridSize }) => [
-    createSheet(createSheetPreview(getMyScore(key)), gridSize, "live-free-score"),
-  ],
+  [FREE_SCORE]: createOwnSheet,
+  [FREE_GRID]: createOwnSheet,
   [GRID]: createGrids,
   [SCORES]: createScores,
 };
@@ -40,7 +47,7 @@ export function createContent(title, options) {
   const context = { ...described, ...options, shown };
   if (shown.length) {
     const names = hasTuneNames(context) ? createTuneNames(context) : [];
-    return [...names, ...shown.flatMap((part) => CREATORS[part](context))];
+    return [...names, ...shown.flatMap((part) => CREATORS[part](context, part))];
   }
   const { song, tunes } = described.material;
   if (tunes.length) return createTuneNames(context);
@@ -78,6 +85,11 @@ function createSheet(drawing, size, ...names) {
   setCssVariables(holder, { "font-size": `${size}px` });
   holder.append(drawing);
   return holder;
+}
+
+function createOwnSheet({ key, material, gridSize }, part) {
+  const sheet = findMySheet({ key, sheetsKey: material.sheetsKey }, part);
+  return [createSheet(createSheetPreview(sheet), gridSize, "live-own-sheet")];
 }
 
 function createScores({ key, material }) {

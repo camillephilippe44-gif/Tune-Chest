@@ -1,7 +1,8 @@
 /** Cocher ce que je vois d'un titre pendant le Live, et n'en garder qu'une partie si je veux. */
 import {
   getSongParts,
-  openMyScore,
+  openFreeSheet,
+  openMySheet,
   readMaterial,
   saveData,
   translate,
@@ -13,14 +14,15 @@ import {
   isPartInLive,
   showInLive,
 } from "../../services/my-live.js";
-import { FREE_SCORE, GRID, SCORES } from "../../services/my-practice.js";
-import { getMyScore } from "../../services/my-scores.js";
+import { FREE_GRID, FREE_SCORE, GRID, SCORES } from "../../services/my-practice.js";
+import { findMySheet, moveOldSheet } from "../../services/my-scores.js";
 import { openDialog } from "../../shared/dom.js";
 import { getPartName, ORDER, readTitle } from "./parts.js";
 import { openPieces } from "./pieces-window.js";
 import { listGridSources, listScoreSources } from "./sources.js";
 import { render } from "./templates.js";
 
+const MY_SHEETS = [FREE_SCORE, FREE_GRID];
 const PIECE_SOURCES = { [GRID]: listGridSources, [SCORES]: listScoreSources };
 
 /** `title` : `{ item, setlist, name }`. */
@@ -42,7 +44,10 @@ export function createChoice(title, onChange = () => {}) {
   function draw() {
     const described = readTitle(title);
     const { available, key } = described;
-    const parts = ORDER.filter((part) => part === FREE_SCORE || available.includes(part));
+    const { ownTuneId } = described.material;
+    // La grille d'un de mes morceaux s'écrit sur le morceau : pas de deuxième grille à côté.
+    const writable = [FREE_SCORE, ownTuneId ? GRID : FREE_GRID];
+    const parts = ORDER.filter((part) => writable.includes(part) || available.includes(part));
     refs.parts.replaceChildren(...parts.map((part) => createPart(part, described)));
     refs.reset.hidden = !hasOwnParts(key);
   }
@@ -59,8 +64,17 @@ export function createChoice(title, onChange = () => {}) {
       showInLive(key, kind, part, row.box.checked);
       save();
     });
-    if (part === FREE_SCORE) mountWriting(row.action, described);
-    else mountPieces(row.action, part, described);
+    const { ownTuneId, tunes } = described.material;
+    if (MY_SHEETS.includes(part)) mountWriting(row.action, part, described);
+    else if (part === GRID && !isAvailable) mountTuneGrid(row.action, described, "＋ Écrire");
+    else {
+      if (part === GRID && ownTuneId && tunes[0].sheet) {
+        const { edit } = render("live-choice-edit").refs;
+        row.action.after(edit);
+        mountTuneGrid(edit, described, "✏️");
+      }
+      mountPieces(row.action, part, described);
+    }
     return content;
   }
 
@@ -70,18 +84,31 @@ export function createChoice(title, onChange = () => {}) {
     for (const part of available) showInLive(key, kind, part, shown.includes(part));
   }
 
-  function mountWriting(button, { key, kind }) {
-    button.textContent = getMyScore(key) ? "✏️ Modifier" : "＋ Écrire";
+  function mountTuneGrid(button, { material: { ownTuneId } }, label) {
+    button.textContent = label;
     button.addEventListener("click", () => {
-      openMyScore(key, {
+      openFreeSheet(String(ownTuneId), { isEditing: true, onClose: () => showWritten(GRID) });
+    });
+  }
+
+  /** Ce que je viens d'écrire se voit dans le Live. */
+  function showWritten(part) {
+    const { key, kind, available } = readTitle(title);
+    if (available.includes(part) && !isPartInLive(key, kind, part)) {
+      showInLive(key, kind, part, true);
+    }
+    save();
+  }
+
+  function mountWriting(button, part, { key, material: { sheetsKey } }) {
+    const place = { key, sheetsKey };
+    button.textContent = findMySheet(place, part) ? "✏️ Modifier" : "＋ Écrire";
+    button.addEventListener("click", () => {
+      moveOldSheet(place, part);
+      openMySheet(sheetsKey, part, {
         title: title.name,
         isEditing: true,
-        onClose() {
-          if (getMyScore(key) && !isPartInLive(key, kind, FREE_SCORE)) {
-            showInLive(key, kind, FREE_SCORE, true);
-          }
-          save();
-        },
+        onClose: () => showWritten(part),
       });
     });
   }

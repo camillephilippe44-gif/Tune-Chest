@@ -20,3 +20,19 @@ export function getShownName(line) {
   const [first] = line.titleParts || [];
   return liveSettings.names === FIRST_TUNE && first ? first.title : getFullName(line);
 }
+
+/**
+ * « Em (capo 2) / D », d'après ce que j'ai choisi de voir ; vide s'il n'y a rien à dire. Le capo
+ * seul garde sa place : « – / capo 4 ».
+ */
+export function describePlayedKeys({ songKey, titleParts, subParts }) {
+  const { showsKeys, showsCapos } = liveSettings;
+  const parts = songKey ? [songKey] : titleParts || subParts || [];
+  const texts = parts.map(({ key, capo }) => {
+    const shownKey = showsKeys && key;
+    const shownCapo = showsCapos && capo ? `capo ${capo}` : "";
+    if (shownKey && shownCapo) return `${shownKey} (${shownCapo})`;
+    return shownKey || shownCapo;
+  });
+  return texts.some(Boolean) ? texts.map((text) => text || "–").join(" / ") : "";
+}

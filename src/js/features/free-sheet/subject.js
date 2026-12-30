@@ -1,11 +1,19 @@
 /**
  * À quoi appartient une feuille : un set du groupe ou un de ses morceaux (champ g), une chanson ou
- * un morceau (champ zg), ou moi seul, pour une partition libre (services/my-scores.js). Pour un set,
+ * un morceau (champ zg), ou moi seul, pour mes feuilles libres (services/my-scores.js). Pour un set,
  * chaque musicien a la sienne : js/shared/member-sheets.js.
  */
-import { FIELD, getScoreHolder, removeMyScore } from "../../services/my-scores.js";
+import { FREE_GRID, FREE_SCORE } from "../../services/my-practice.js";
+import { FIELDS, getSheetHolder, readSheetKey, removeMySheet } from "../../services/my-scores.js";
 import { getMySet } from "../../services/my-sets.js";
-import { displayTitle, findTune, getBands, getBandSetName, getMyId } from "../../bridges/common.js";
+import {
+  displayTitle,
+  findTune,
+  getBands,
+  getBandSetName,
+  getMyId,
+  getSets,
+} from "../../bridges/common.js";
 import { describeBandSetItem, getBandSetRhythm, listBandSetParts } from "../../bridges/band.js";
 import { convertCellGrid, findSong, hasCellGrid } from "../../bridges/sheet.js";
 import {
@@ -16,10 +24,9 @@ import {
   pickSheet,
 } from "../../shared/member-sheets.js";
 
-/** Devant la clé du titre (services/my-practice.js) : ma partition libre. */
-const MY_SCORE = "pl:";
-export const getScoreId = (key) => MY_SCORE + key;
-const SONG_KEY = /^song\//;
+/** « pl: » ou « gl: », puis la clé du titre (services/my-scores.js) : une feuille à moi. */
+const MY_SHEET = /^(pl|gl):(.*)$/s;
+export const getSheetId = (key, part) => `${FIELDS[part]}:${key}`;
 
 /** Sans compte, j'écris la grille du groupe. */
 export const getWriter = () => getMyId() || GROUP;
@@ -31,7 +38,8 @@ export const getWriter = () => getMyId() || GROUP;
  * À relire à chaque fois : la synchro peut remplacer le set ou la chanson pendant l'écriture.
  */
 export function findSubject({ id, owner, title: name }) {
-  if (String(id).startsWith(MY_SCORE)) return describeMyScore(id.slice(MY_SCORE.length), name);
+  const [, field, titleKey] = MY_SHEET.exec(id) || [];
+  if (field) return describeMySheet(titleKey, field, name);
   const shared = findShared(id);
   if (shared) {
     const holder = findSheetHolder(shared.shared, owner);
@@ -45,20 +53,35 @@ export function findSubject({ id, owner, title: name }) {
   return { title: displayTitle(title), rhythm, keys: [key], holder: tune, field: "zg" };
 }
 
-/** `scoreKey` : c'est une partition libre, écrite dans les tonalités entendues. */
-function describeMyScore(key, name) {
-  const song = SONG_KEY.test(key) && findSong(key.replace(SONG_KEY, ""));
-  const { title, rhythm, keys } = song ? { title: song.title, keys: [song.key] } : findSet(key);
+/**
+ * `mine` : `{ key, part }` ; `scoreKey` : c'est une partition libre, écrite dans les tonalités
+ * entendues.
+ */
+function describeMySheet(key, field, name) {
+  const isScore = field === FIELDS[FREE_SCORE];
+  const { title, rhythm, keys } = findTitle(key);
   return {
     title: title || name || "",
     rhythm,
     keys,
-    holder: getScoreHolder(key),
-    field: FIELD,
-    scoreKey: key,
+    holder: getSheetHolder(key),
+    field,
+    mine: { key, part: isScore ? FREE_SCORE : FREE_GRID },
+    scoreKey: isScore ? key : undefined,
   };
 }
-const findSet = (key) => findShared(key) || { keys: [] };
+
+function findTitle(key) {
+  const { suite, tune: tuneId, song: songId } = readSheetKey(key);
+  const song = songId && findSong(songId);
+  if (song) return { title: song.title, keys: [song.key] };
+  const tune = tuneId && findTune(tuneId);
+  if (tune) return { title: displayTitle(tune.title), rhythm: tune.rhythm, keys: [tune.key] };
+  const set = suite && getSets().find(({ uid }) => uid === suite);
+  const tunes = set ? set.ids.map(findTune).filter(Boolean) : [];
+  if (tunes.length) return { rhythm: tunes[0].rhythm, keys: tunes.map((other) => other.key) };
+  return findShared(key) || { keys: [] };
+}
 
 const canWrite = (owner) => canWriteSheet(owner, getWriter());
 
@@ -107,8 +130,8 @@ export function setSheet({ holder, field }, sheet) {
 }
 
 /** Une feuille vide n'est pas gardée. */
-export function removeSheet({ holder, field, song, shared, owner, scoreKey }) {
-  if (scoreKey) removeMyScore(scoreKey);
+export function removeSheet({ holder, field, song, shared, owner, mine }) {
+  if (mine) removeMySheet(mine.key, mine.part);
   else if (shared) dropSheet(shared, owner);
   else delete holder[field];
   if (song) delete song.grid;

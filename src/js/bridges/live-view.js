@@ -13,8 +13,9 @@ export const drawLiveScores = (page, notesSize) => app.liveView.drawScores(page,
 export const createLiveChoice = (title, onChange) => app.liveView.createChoice(title, onChange);
 /** Les mêmes, dans une fenêtre, pendant le Live. */
 export const openLiveChoice = (title, onChange) => app.liveView.openChoice(title, onChange);
-/** Mon réglage de départ, pour l'onglet Live. */
+/** Mon réglage de départ : sur l'onglet Live, et en préparant le Live. */
 export const createLiveDefaults = () => app.liveView.createDefaults();
+export const createLiveDefaultKinds = () => app.liveView.createDefaultKinds();
 
 // Ce que lui-même demande aux autres
 export {
@@ -25,10 +26,11 @@ export {
   getSetCapoShift,
   getSongParts,
   isGridFilled,
-  openMyScore,
+  openMySheet,
   renderPlayableScore,
 } from "./practice.js";
 export { convertCellGrid, getCapoShift, hasCellGrid } from "./sheet.js";
+export { openFreeSheet } from "./band.js";
 export { fitGrids } from "./setlists.js";
 export { displayTitle, saveData, translate } from "./common.js";
 

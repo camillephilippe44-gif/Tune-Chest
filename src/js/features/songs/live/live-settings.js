@@ -1,7 +1,7 @@
 /**
  * Réglages du Live, gardés sur l'appareil (`tc_live`) : `sl` taille de la setlist, `ts` taille des
  * titres, `dk` fond noir, `mf` police, `nm` noms des titres, `al` alterné, `tp` ce que fait toucher
- * un titre, `as` défilement automatique.
+ * un titre, `as` défilement automatique, `to` et `ca` : tonalités et capos sur la setlist.
  */
 import { readSetting, writeSetting } from "../../../shared/storage.js";
 
@@ -13,7 +13,18 @@ export const TOUCH = { setlist: "s", halfPage: "h", page: "p" };
 /** Défilement automatique selon la durée du titre. */
 export const BY_DURATION = 4;
 
-const USUAL = { sl: 24, ts: 22, dk: 1, mf: 0, nm: "", al: 0, tp: TOUCH.setlist, as: 0 };
+const USUAL = {
+  sl: 24,
+  ts: 22,
+  dk: 1,
+  mf: 0,
+  nm: "",
+  al: 0,
+  tp: TOUCH.setlist,
+  as: 0,
+  to: 0,
+  ca: 0,
+};
 const saved = { ...USUAL, ...readSetting(STORAGE_KEY, {}) };
 
 export const liveSettings = {
@@ -27,6 +38,8 @@ export const liveSettings = {
   touch: saved.tp,
   /** 0 : arrêté ; la vitesse, de 1 à 3 ; ou `BY_DURATION`. */
   scrollSpeed: saved.as,
+  showsKeys: Boolean(saved.to),
+  showsCapos: Boolean(saved.ca),
 };
 
 const limitSize = (size) => Math.max(SIZE.smallest, Math.min(SIZE.largest, size));
@@ -44,5 +57,7 @@ export function changeLiveSettings(changes) {
     al: Number(liveSettings.isAlternating),
     tp: liveSettings.touch,
     as: liveSettings.scrollSpeed,
+    to: Number(liveSettings.showsKeys),
+    ca: Number(liveSettings.showsCapos),
   });
 }

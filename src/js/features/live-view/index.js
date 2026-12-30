@@ -2,8 +2,17 @@
 import { provide } from "../../bridges/registry.js";
 import { createChoice, openChoice } from "./choice.js";
 import { createContent } from "./content.js";
-import { createDefaults } from "./defaults.js";
+import { createDefaultKinds, createDefaults } from "./defaults.js";
 import { drawScores } from "./scores.js";
 
 // Appelés par js/bridges/live-view.js
-provide({ liveView: { createContent, createChoice, createDefaults, drawScores, openChoice } });
+provide({
+  liveView: {
+    createContent,
+    createChoice,
+    createDefaultKinds,
+    createDefaults,
+    drawScores,
+    openChoice,
+  },
+});

@@ -7,10 +7,13 @@ import {
   hasGrid,
   isAnnotating,
   isTablatureOnly,
+  openMySheet,
   openTuneGrid,
   printTune,
   toggleAnnotation,
 } from "../../bridges/tune.js";
+import { FREE_SCORE } from "../../services/my-practice.js";
+import { getMySheet, getTuneKey } from "../../services/my-scores.js";
 import { isSectionOpen, openSections, toggleSection } from "./card-state.js";
 import { moveToDrafts } from "./draft.js";
 import { toggleLearning } from "./learning.js";
@@ -70,6 +73,7 @@ function listActions(tune, card) {
       onClick: () => showEditSection(tune),
     },
     createGridAction(tune),
+    createFreeScoreAction(tune),
     {
       icon: "ℹ️",
       label: "Infos",
@@ -142,6 +146,20 @@ function createGridAction(tune) {
     title: isDone ? "Voir la grille d’accords" : "Créer une grille d’accords",
     isDone,
     onClick: () => openTuneGrid(tune, redrawList),
+  };
+}
+
+/** Ma partition libre ; elle se retrouve dans le Live et Réviser. */
+function createFreeScoreAction(tune) {
+  const key = getTuneKey(tune.id);
+  const isDone = Boolean(getMySheet(key, FREE_SCORE));
+  return {
+    icon: "🎻",
+    label: isDone ? "Libre ✓" : "Libre",
+    title: "Ma partition libre sur ce morceau",
+    isDone,
+    onClick: () =>
+      openMySheet(key, FREE_SCORE, { title: displayTitle(tune.title), onClose: redrawList }),
   };
 }
 

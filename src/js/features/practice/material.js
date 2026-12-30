@@ -9,19 +9,43 @@ import {
   isGridFilled,
 } from "../../bridges/practice.js";
 import { listSongLinks } from "../../shared/links.js";
-import { getMyScore } from "../../services/my-scores.js";
-import { CAPO, FREE_SCORE, GRID, LYRICS, NOTES, SCORES } from "../../services/my-practice.js";
+import { findMySheet, getSuiteKey, getTuneKey } from "../../services/my-scores.js";
+import {
+  CAPO,
+  FREE_GRID,
+  FREE_SCORE,
+  getTitleKey,
+  GRID,
+  LYRICS,
+  NOTES,
+  SCORES,
+} from "../../services/my-practice.js";
 
 const BAND_SET = "z";
 const SONG = "c";
 const OWN_SET = "s";
+const TUNE = "m";
 const EMPTY = { set: null, song: null, tunes: [], links: [], attachments: null };
 
+/** Où sont mes feuilles libres : avec la suite ou le morceau, dans toutes les setlists. */
+function getSheetsKey(item) {
+  if (item.k === OWN_SET && item.u) return getSuiteKey(item.u);
+  if (item.k === TUNE && item.tid) return getTuneKey(item.tid);
+  return getTitleKey(item);
+}
+
 /**
- * `{ set, setId, song, tunes, links, attachments }` : `set` d'un groupe, avec `setId`, ou `song` ;
- * `tunes` : morceaux ; `attachments` : clé des fichiers joints, sur cet appareil.
+ * `{ set, setId, song, tunes, links, attachments, sheetsKey, ownTuneId }` : `set` d'un groupe, avec
+ * `setId`, ou `song` ; `tunes` : morceaux ; `attachments` : clé des fichiers joints, sur cet
+ * appareil ; `sheetsKey` : clé de mes feuilles libres ; `ownTuneId` : ce morceau est à moi, sa
+ * grille aussi.
  */
-export function readMaterial({ item, setlist }) {
+export const readMaterial = (title) => ({
+  ...findMaterial(title),
+  sheetsKey: getSheetsKey(title.item),
+});
+
+function findMaterial({ item, setlist }) {
   if (item.k === SONG) {
     const song = getItemSong(item);
     if (!song) return EMPTY;
@@ -33,7 +57,9 @@ export function readMaterial({ item, setlist }) {
     const { tunes, recordings: links } = set;
     return { ...EMPTY, set, setId: item.z, tunes, links, attachments: `z:${item.z}` };
   }
-  return { ...EMPTY, tunes: listOwnTunes(item, setlist) };
+  const tunes = listOwnTunes(item, setlist);
+  const isMine = item.k === TUNE && tunes[0] && findTune(item.tid) === tunes[0];
+  return { ...EMPTY, tunes: tunes.map(addFreeGrid), ownTuneId: isMine ? item.tid : null };
 }
 
 /** Morceaux d'une suite à moi, ou partagée avec la setlist. */
@@ -42,6 +68,10 @@ function listOwnTunes(item, setlist) {
   const shared = (setlist.sh && setlist.pool?.t) || {};
   return ids.map((id) => shared[String(id)] || findTune(id)).filter(Boolean);
 }
+
+/** Un de mes morceaux peut avoir une grille libre à la place d'une grille en mesures. */
+const addFreeGrid = (tune) =>
+  tune.zg?.e?.length && !isGridFilled(tune.grid) ? { ...tune, sheet: tune.zg } : tune;
 
 export const hasTuneGrid = ({ sheet, grid }) => Boolean(sheet) || isGridFilled(grid);
 
@@ -56,7 +86,7 @@ export function listCapos({ set, song }) {
  * longues, à la fin.
  */
 export function listParts(material, key) {
-  const { set, song, tunes } = material;
+  const { set, song, tunes, sheetsKey } = material;
   const { hasGrid, hasLyrics } = getSongSettings();
   const available = {
     [CAPO]: listCapos(material).length,
@@ -64,7 +94,10 @@ export function listParts(material, key) {
     [GRID]: song ? hasGrid(song) : set?.sheet || tunes.some(hasTuneGrid),
     [SCORES]: song ? song.abc : tunes.some(({ abc }) => abc),
     [NOTES]: set || song,
-    [FREE_SCORE]: getMyScore(key),
+    [FREE_SCORE]: findMySheet({ key, sheetsKey }, FREE_SCORE),
+    [FREE_GRID]: findMySheet({ key, sheetsKey }, FREE_GRID),
   };
-  return [CAPO, NOTES, LYRICS, FREE_SCORE, GRID, SCORES].filter((part) => available[part]);
+  return [CAPO, NOTES, LYRICS, FREE_SCORE, FREE_GRID, GRID, SCORES].filter(
+    (part) => available[part],
+  );
 }

@@ -116,6 +116,11 @@
   line-height: 44px;
 }
 
+.live-setup .live-default {
+  margin: 0;
+  color: var(--fg);
+}
+
 .live-setup-choices {
   display: flex;
   gap: 6px;

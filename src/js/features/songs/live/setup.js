@@ -1,6 +1,6 @@
 /** Préparer le Live : taille, déroulé, et titres à ouvrir. Tout est retenu. */
 import { selectValue, setCssVariables } from "../../../shared/dom.js";
-import { openLiveChoice } from "../../../bridges/live-view.js";
+import { createLiveDefaultKinds, openLiveChoice } from "../../../bridges/live-view.js";
 import { saveData, translate } from "../../../bridges/common.js";
 import { getItemColor, SONG } from "../setlist-items.js";
 import { render } from "../templates.js";
@@ -33,6 +33,9 @@ export function openSetup({ setlist, titles, place, onStart }) {
   mountMenu(refs.touch, "touch");
   mountMenu(refs.scroll, "scrollSpeed", Number);
   mountMenu(refs.font, "isFixedWidth", (value) => value === "1", Number);
+  mountBox(refs.showsKeys, "showsKeys");
+  mountBox(refs.showsCapos, "showsCapos");
+  refs.kinds.append(...createLiveDefaultKinds());
   refs.all.addEventListener("click", () => chooseWhere(() => true));
   refs.none.addEventListener("click", () => chooseWhere(() => false));
   refs.songs.addEventListener("click", () => chooseWhere(({ item }) => item.k === SONG));
@@ -89,6 +92,11 @@ export function openSetup({ setlist, titles, place, onStart }) {
   function mountMenu(menu, name, read = String, write = String) {
     selectValue(menu, write(liveSettings[name]));
     menu.addEventListener("change", () => change({ [name]: read(menu.value) }));
+  }
+
+  function mountBox(box, name) {
+    box.checked = liveSettings[name];
+    box.addEventListener("change", () => change({ [name]: box.checked }));
   }
 
   function createTitle(title) {

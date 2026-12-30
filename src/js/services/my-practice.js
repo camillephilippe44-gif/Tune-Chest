@@ -13,6 +13,8 @@ export const NOTES = "n";
 export const CAPO = "c";
 /** Ma partition libre (services/my-scores.js). */
 export const FREE_SCORE = "f";
+/** Ma grille libre, au même endroit. */
+export const FREE_GRID = "a";
 
 export const KNOWN = "ok";
 export const TO_REVIEW = "re";

@@ -45,6 +45,10 @@ export const editExcerpt = ({ title, abc, onSave }) =>
   app.openScoreEditor(null, { title, abc, onSave });
 export const importReceived = (received) => app.importCatalogue(received);
 
+// Mes feuilles libres
+/** Choisir ma partition ou ma grille libre sur une suite. `options` : `{ title, onClose }`. */
+export const chooseMySheet = (key, options) => app.chooseMySheet(key, options);
+
 // Accords et grilles
 export const removeChords = (abc) => removeWrittenChords(abc);
 /** Accords à jouer : ceux de la grille du morceau, sinon ceux écrits dans la partition. */

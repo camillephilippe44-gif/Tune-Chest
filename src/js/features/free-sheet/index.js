@@ -2,12 +2,13 @@
 import { provide } from "../../bridges/registry.js";
 import { chooseGridKind } from "./kind-menu.js";
 import { listPieces, takePieces } from "./pieces.js";
+import { chooseMySheet, openMySheet } from "./my-sheets.js";
 import { drawSheetScores } from "./score-block.js";
 import { saveScoreBlock } from "./score-editing.js";
 import { createSheet } from "./sheet-view.js";
 import { createSetSheet } from "./set-sheet.js";
 import { createSheetChoice } from "./sheet-choice.js";
-import { findShownSheet, getScoreId, hasFreeSheet } from "./subject.js";
+import { findShownSheet, hasFreeSheet } from "./subject.js";
 import { openFreeSheet } from "./window.js";
 
 provide({
@@ -18,8 +19,9 @@ provide({
   createSheetChoice,
   findShownSheet,
 
-  // Partition libre d'un titre, et parties d'une feuille (js/bridges/live-view.js)
-  openMyScore: (key, options) => openFreeSheet(getScoreId(key), options),
+  // Mes feuilles libres, et parties d'une feuille (js/bridges/live-view.js)
+  openMySheet,
+  chooseMySheet,
   saveFreeScore: saveScoreBlock,
   drawSheetScores,
   listSheetPieces: listPieces,

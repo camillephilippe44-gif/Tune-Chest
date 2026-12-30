@@ -12,6 +12,7 @@ import {
 import { openFreeSheet } from "../../bridges/band.js";
 import {
   CAPO,
+  FREE_GRID,
   FREE_SCORE,
   getMark,
   GRID,
@@ -25,7 +26,7 @@ import {
   toggleMark,
 } from "../../services/my-practice.js";
 import { createCapos } from "./capos.js";
-import { createFreeScore } from "./free-score.js";
+import { createOwnSheet } from "./own-sheet.js";
 import { createGrids } from "./grids.js";
 import { changeSource, listOutsideLinks, listSources, pickSource } from "./listening.js";
 import { createLyrics, createSongControls, fitLyrics } from "./lyrics.js";
@@ -39,6 +40,7 @@ const PART_NAMES = {
   [CAPO]: "Capo",
   [LYRICS]: "📝 Paroles",
   [FREE_SCORE]: "🎻 Ma partition",
+  [FREE_GRID]: "🎸 Ma grille",
   [GRID]: "🎸 Grille",
   [SCORES]: "🎼 Partitions",
   [NOTES]: "✏️ Notes",
@@ -95,7 +97,8 @@ export function fillPage(page, title, actions) {
 const CREATORS = {
   [CAPO]: createCapos,
   [LYRICS]: createLyrics,
-  [FREE_SCORE]: createFreeScore,
+  [FREE_SCORE]: createOwnSheet,
+  [FREE_GRID]: createOwnSheet,
   [GRID]: createGrids,
   [SCORES]: createScores,
   [NOTES]: createNotes,
@@ -104,7 +107,7 @@ const CREATORS = {
 function createCard(part, material, context) {
   const { card, name } = render("practice-card").refs;
   name.textContent = PART_NAMES[part];
-  card.append(...[CREATORS[part](material, context)].flat());
+  card.append(...[CREATORS[part](material, context, part)].flat());
   return card;
 }
 

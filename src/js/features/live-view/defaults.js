@@ -8,9 +8,20 @@ const KINDS = { [SONGS]: "🎤 Chansons", [SETS]: "🎶 Suites" };
 
 export function createDefaults() {
   const { content, refs } = render("live-defaults");
-  refs.kinds.append(...Object.keys(KINDS).map(createKind));
+  refs.kinds.append(...createDefaultKinds(showHint));
   showHint();
   return content;
+
+  /** Ce qui est coché pour les chansons : là où les musiciens choisissent le plus différemment. */
+  function showHint() {
+    const shown = listNamedParts(SONGS).filter((part) => isShownByDefault(SONGS, part));
+    refs.hint.textContent = shown.map((part) => translate(getPartName(SONGS, part))).join(", ");
+  }
+}
+
+/** Les cases seules, pour les chansons et pour les suites. */
+export function createDefaultKinds(onChange = () => {}) {
+  return Object.keys(KINDS).map(createKind);
 
   function createKind(kind) {
     const { group, title, parts } = render("live-defaults-kind").refs;
@@ -27,14 +38,8 @@ export function createDefaults() {
     row.box.addEventListener("change", () => {
       showByDefault(kind, part, row.box.checked);
       saveData();
-      showHint();
+      onChange();
     });
     return label;
-  }
-
-  /** Ce qui est coché pour les chansons : là où les musiciens choisissent le plus différemment. */
-  function showHint() {
-    const shown = listNamedParts(SONGS).filter((part) => isShownByDefault(SONGS, part));
-    refs.hint.textContent = shown.map((part) => translate(getPartName(SONGS, part))).join(", ");
   }
 }

@@ -109,7 +109,7 @@
   color: #111;
 }
 /* Sur une tablette, quelques mesures ne prennent pas toute la largeur. */
-.live-free-score {
+.live-own-sheet {
   max-width: 32em;
 }
 

@@ -5,7 +5,7 @@
  * de départ, pour les chansons et pour les suites.
  */
 import { changeMySet, getMySet } from "./my-sets.js";
-import { CAPO, FREE_SCORE, GRID, LYRICS, NOTES, SCORES } from "./my-practice.js";
+import { CAPO, FREE_GRID, FREE_SCORE, GRID, LYRICS, NOTES, SCORES } from "./my-practice.js";
 
 export const SONGS = "c";
 export const SETS = "s";
@@ -13,19 +13,23 @@ const DEFAULTS_KEY = "live";
 /** Tout est décoché : un champ vide serait oublié. */
 const NOTHING = "-";
 const USUAL = {
-  [SONGS]: CAPO + LYRICS + FREE_SCORE + GRID,
-  [SETS]: CAPO + NOTES + FREE_SCORE + GRID,
+  [SONGS]: CAPO + LYRICS + FREE_SCORE + FREE_GRID + GRID,
+  [SETS]: CAPO + NOTES + FREE_SCORE + FREE_GRID + GRID,
 };
-const MUSIC = LYRICS + GRID + FREE_SCORE + SCORES;
+const MUSIC = LYRICS + GRID + FREE_SCORE + FREE_GRID + SCORES;
 /** Montrées à la place, si le titre n'a rien de ce que je veux voir. */
-const REPLACEMENTS = LYRICS + GRID + FREE_SCORE;
+const REPLACEMENTS = LYRICS + GRID + FREE_SCORE + FREE_GRID;
+
+/** Écrit dans un choix fait depuis que la grille libre existe ; avant, elle est montrée. */
+const KNOWS_FREE_GRID = "+";
 
 const toggle = (letters, part, isShown) => {
-  const others = letters.replace(part, "").replace(NOTHING, "");
-  return (isShown ? others + part : others) || NOTHING;
+  const others = letters.replace(part, "").replace(NOTHING, "").replace(KNOWS_FREE_GRID, "");
+  return (isShown ? others + part : others || NOTHING) + KNOWS_FREE_GRID;
 };
+const read = (saved) => (saved && !saved.includes(KNOWS_FREE_GRID) ? saved + FREE_GRID : saved);
 
-const getDefault = (kind) => getMySet(DEFAULTS_KEY)[kind] || USUAL[kind];
+const getDefault = (kind) => read(getMySet(DEFAULTS_KEY)[kind]) || USUAL[kind];
 export const isShownByDefault = (kind, part) => getDefault(kind).includes(part);
 export const showByDefault = (kind, part, isShown) =>
   changeMySet(DEFAULTS_KEY, kind, toggle(getDefault(kind), part, isShown));
@@ -33,7 +37,7 @@ export const showByDefault = (kind, part, isShown) =>
 /** Ce titre a-t-il son propre réglage ? */
 export const hasOwnParts = (key) => Boolean(getMySet(key).lv);
 export const forgetOwnParts = (key) => changeMySet(key, "lv", "");
-const getParts = (key, kind) => getMySet(key).lv || getDefault(kind);
+const getParts = (key, kind) => read(getMySet(key).lv) || getDefault(kind);
 export const isPartInLive = (key, kind, part) => getParts(key, kind).includes(part);
 export const showInLive = (key, kind, part, isShown) =>
   changeMySet(key, "lv", toggle(getParts(key, kind), part, isShown));

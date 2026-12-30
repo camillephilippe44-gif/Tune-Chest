@@ -1,7 +1,8 @@
 /** Écrire les notes d'une portée dans l'éditeur de partition. */
 import { saveData } from "../../bridges/common.js";
 import { openBlockEditor } from "../../bridges/sheet.js";
-import { getScoreId, findSubject, getSheet } from "./subject.js";
+import { FREE_SCORE } from "../../services/my-practice.js";
+import { findSubject, getSheet, getSheetId } from "./subject.js";
 
 const SEPARATOR = "|";
 
@@ -10,7 +11,7 @@ export function writeScoreBlock(editor, elementId) {
   openBlockEditor({
     title,
     abc: editor.findElement(elementId).abc,
-    place: getScoreId(scoreKey) + SEPARATOR + elementId,
+    place: getSheetId(scoreKey, FREE_SCORE) + SEPARATOR + elementId,
     onSave(abc) {
       const element = editor.findElement(elementId);
       if (!element) return;

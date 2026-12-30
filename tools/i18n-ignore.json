@@ -875,5 +875,6 @@
   "Seulement ${count} fichier(s) sur ${files.length} ont pu être effacés.",
   "Stockage illisible",
   "Supprimer ${count} fichier(s), ${size} ? Ils seront effacés de cet appareil pour de bon.",
-  "🗑 Supprimer ${checked.size} · ${formatMegabytes(sumSizes([...checked]))}"
+  "🗑 Supprimer ${checked.size} · ${formatMegabytes(sumSizes([...checked]))}",
+  "suite/"
 ]

@@ -6,7 +6,9 @@ import {
   notify,
   toast,
 } from "../../bridges/common.js";
-import { createSetAttachments } from "../../bridges/sets.js";
+import { chooseMySheet, createSetAttachments, getSetId } from "../../bridges/sets.js";
+import { FREE_GRID, FREE_SCORE } from "../../services/my-practice.js";
+import { getMySheet, getSuiteKey } from "../../services/my-scores.js";
 import { contextPanel, foldAll } from "./card-state.js";
 import { listTunes, shareContexts } from "./category.js";
 import { editSet } from "./draft.js";
@@ -26,6 +28,7 @@ export function createDetails(set, index, scoreDrawings) {
   fillAccompaniment(refs.chords, set);
   refs.tempo.replaceWith(...createTempoControls(listScores(set)));
   refs.grids.addEventListener("click", () => openViewer(index, "grids"));
+  fillFreeSheets(refs.freeSheets, set);
   refs.edit.addEventListener("click", () => editSet(index));
   refs.draft.textContent = set.draft ? "✅ Valider la suite" : "📝 Brouillon";
   refs.draft.classList.toggle("p", Boolean(set.draft));
@@ -42,6 +45,16 @@ export function createDetails(set, index, scoreDrawings) {
   else refs.hidden.remove();
   fillFooter(refs, set);
   return details;
+}
+
+/** Mes feuilles libres sur la suite entière ; elles se retrouvent dans le Live et Réviser. */
+function fillFreeSheets(button, set) {
+  const isWritten = [FREE_SCORE, FREE_GRID].some((part) => getMySheet(getSuiteKey(set.uid), part));
+  button.textContent = isWritten ? "🎻 Feuilles libres ✓" : "🎻 Feuilles libres";
+  button.addEventListener("click", () => {
+    const key = getSuiteKey(getSetId(set));
+    chooseMySheet(key, { title: set.name, onClose: redrawList });
+  });
 }
 
 function fillAccompaniment(button, set) {
