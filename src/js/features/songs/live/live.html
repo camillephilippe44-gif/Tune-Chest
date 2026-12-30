@@ -2,102 +2,127 @@
 <template id="live-setup">
   <div class="overlay live live-setup" data-ref="setup">
     <div class="live-setup-top">
-      <button class="xb" aria-label="Fermer" data-ref="close">✕</button>
-      <b class="notr" data-ref="name"></b>
-      <button aria-label="Fond clair ou sombre" data-ref="theme"></button>
+      <button class="live-round" aria-label="Fermer" data-ref="close">✕</button>
+      <button class="live-round" aria-label="Fond clair ou sombre" data-ref="theme"></button>
     </div>
     <div class="live-setup-body">
-      <h3>Déroulé</h3>
-      <div class="seg">
-        <button data-ref="inOrder">À la suite</button>
-        <button data-ref="alternating">Alterné</button>
+      <h2 class="notr" data-ref="name"></h2>
+      <div class="live-setup-settings">
+        <div class="live-orders" role="group" aria-label="Déroulé">
+          <button data-ref="inOrder">
+            <svg class="live-order-drawing" viewBox="0 0 60 26" aria-hidden="true">
+              <rect class="is-title" x="1" y="3" width="13" height="20" rx="3" />
+              <rect class="is-title" x="16" y="3" width="13" height="20" rx="3" />
+              <rect class="is-title" x="31" y="3" width="13" height="20" rx="3" />
+              <rect class="is-title" x="46" y="3" width="13" height="20" rx="3" />
+            </svg>
+            <span>À la suite</span>
+          </button>
+          <button data-ref="alternating">
+            <svg class="live-order-drawing" viewBox="0 0 60 26" aria-hidden="true">
+              <path d="M2 7h11M2 13h11M2 19h11" />
+              <rect class="is-title" x="16" y="3" width="13" height="20" rx="3" />
+              <path d="M32 7h11M32 13h11M32 19h11" />
+              <rect class="is-title" x="46" y="3" width="13" height="20" rx="3" />
+            </svg>
+            <span>Alterné</span>
+          </button>
+        </div>
+        <p class="live-setup-note" data-ref="explanation"></p>
+        <div class="live-panel-buttons">
+          <button aria-expanded="false" aria-controls="live-panel-1" data-ref="look">
+            Affichage
+          </button>
+          <button aria-expanded="false" aria-controls="live-panel-2" data-ref="parts">
+            Ce que je vois
+          </button>
+          <button aria-expanded="false" aria-controls="live-panel-3" data-ref="more">Plus</button>
+        </div>
+        <div class="live-panel" id="live-panel-1" hidden data-ref="lookPanel">
+          <div class="live-setup-row">
+            <span>Taille de la setlist</span>
+            <button aria-label="Setlist plus petite" data-ref="setlistSmaller">A−</button>
+            <b class="live-setup-size" data-ref="setlistSize"></b>
+            <button aria-label="Setlist plus grande" data-ref="setlistLarger">A+</button>
+          </div>
+          <div class="live-setup-sample notr" data-ref="sample"></div>
+          <div class="live-setup-row">
+            <span>Taille des paroles et grilles</span>
+            <button aria-label="Texte plus petit" data-ref="textSmaller">A−</button>
+            <b class="live-setup-size" data-ref="textSize"></b>
+            <button aria-label="Texte plus grand" data-ref="textLarger">A+</button>
+          </div>
+          <label class="live-setup-row">
+            <span>Noms</span>
+            <select aria-label="Noms des morceaux" data-ref="names">
+              <option value="">Tous les morceaux</option>
+              <option value="first">Premier morceau seulement</option>
+              <option value="line">Une seule ligne</option>
+            </select>
+          </label>
+        </div>
+        <div class="live-panel" id="live-panel-2" hidden data-ref="partsPanel">
+          <p class="mut">
+            Pour tous les titres. Pour en régler un à part, touche son 👁 dans la liste.
+          </p>
+          <div class="live-defaults-kind">
+            <b>📋 Setlist</b>
+            <div class="live-defaults-parts">
+              <label class="live-default">
+                <input type="checkbox" data-ref="showsKeys" />
+                Tonalités
+              </label>
+              <label class="live-default">
+                <input type="checkbox" data-ref="showsCapos" />
+                Capos
+              </label>
+            </div>
+          </div>
+          <div data-ref="kinds"></div>
+        </div>
+        <div class="live-panel" id="live-panel-3" hidden data-ref="morePanel">
+          <label class="live-setup-row">
+            <span>Toucher un titre</span>
+            <select data-ref="touch">
+              <option value="s">Revient à la setlist</option>
+              <option value="h">Avance d’une demi-page</option>
+              <option value="p">Avance d’une page</option>
+            </select>
+          </label>
+          <label class="live-setup-row">
+            <span>Défilement automatique</span>
+            <select data-ref="scroll">
+              <option value="0">Non</option>
+              <option value="1">Lent</option>
+              <option value="2">Moyen</option>
+              <option value="3">Rapide</option>
+              <option value="4">Selon la durée du titre</option>
+            </select>
+          </label>
+          <p class="mut" data-ref="scrollNote" hidden></p>
+          <label class="live-setup-row">
+            <span>Police des paroles</span>
+            <select data-ref="font">
+              <option value="0">Normale</option>
+              <option value="1">Largeur fixe</option>
+            </select>
+          </label>
+        </div>
       </div>
-      <p class="mut" data-ref="explanation"></p>
-
-      <details>
-        <summary>Affichage</summary>
-        <div class="live-setup-row">
-          <span>Taille de la setlist</span>
-          <button aria-label="Setlist plus petite" data-ref="setlistSmaller">A−</button>
-          <b class="live-setup-size" data-ref="setlistSize"></b>
-          <button aria-label="Setlist plus grande" data-ref="setlistLarger">A+</button>
-        </div>
-        <div class="live-setup-sample notr" data-ref="sample"></div>
-        <div class="live-setup-row">
-          <span>Taille des paroles et grilles</span>
-          <button aria-label="Texte plus petit" data-ref="textSmaller">A−</button>
-          <b class="live-setup-size" data-ref="textSize"></b>
-          <button aria-label="Texte plus grand" data-ref="textLarger">A+</button>
-        </div>
-        <label class="live-setup-row">
-          <span>Noms</span>
-          <select aria-label="Noms des morceaux" data-ref="names">
-            <option value="">Tous les morceaux</option>
-            <option value="first">Premier morceau seulement</option>
-            <option value="line">Une seule ligne</option>
-          </select>
-        </label>
-      </details>
-      <details>
-        <summary>Ce que je vois</summary>
-        <p class="mut">
-          Pour tous les titres. Pour en régler un à part, touche son 👁 dans la liste plus bas.
-        </p>
-        <div class="live-defaults-kind">
-          <b>📋 Setlist</b>
-          <div class="live-defaults-parts">
-            <label class="live-default">
-              <input type="checkbox" data-ref="showsKeys" />
-              Tonalités
-            </label>
-            <label class="live-default">
-              <input type="checkbox" data-ref="showsCapos" />
-              Capos
-            </label>
+      <div class="live-setup-list">
+        <div class="live-setup-list-top">
+          <h3>
+            Titres à ouvrir
+            <small data-ref="count"></small>
+          </h3>
+          <div class="live-setup-choices">
+            <button data-ref="all">Tous</button>
+            <button data-ref="songs">Chansons</button>
+            <button data-ref="none">Aucun</button>
           </div>
         </div>
-        <div data-ref="kinds"></div>
-      </details>
-      <details>
-        <summary>Plus de réglages</summary>
-        <label class="live-setup-row">
-          <span>Toucher un titre</span>
-          <select data-ref="touch">
-            <option value="s">Revient à la setlist</option>
-            <option value="h">Avance d’une demi-page</option>
-            <option value="p">Avance d’une page</option>
-          </select>
-        </label>
-        <label class="live-setup-row">
-          <span>Défilement automatique</span>
-          <select data-ref="scroll">
-            <option value="0">Non</option>
-            <option value="1">Lent</option>
-            <option value="2">Moyen</option>
-            <option value="3">Rapide</option>
-            <option value="4">Selon la durée du titre</option>
-          </select>
-        </label>
-        <p class="mut" data-ref="scrollNote" hidden></p>
-        <label class="live-setup-row">
-          <span>Police des paroles</span>
-          <select data-ref="font">
-            <option value="0">Normale</option>
-            <option value="1">Largeur fixe</option>
-          </select>
-        </label>
-      </details>
-
-      <h3>
-        Titres à ouvrir
-        <small class="mut" data-ref="count"></small>
-      </h3>
-      <div class="live-setup-choices">
-        <button data-ref="all">Tous</button>
-        <button data-ref="songs">Chansons</button>
-        <button data-ref="none">Aucun</button>
+        <div class="live-setup-titles" data-ref="titles"></div>
       </div>
-      <div data-ref="titles"></div>
     </div>
     <div class="live-setup-start">
       <button data-ref="restart">Depuis le début</button>
@@ -136,9 +161,7 @@
 
 <template id="live-heading">
   <div class="live-heading">
-    —
     <span class="notr" data-ref="title"></span>
-    —
     <div data-ref="remark"></div>
   </div>
 </template>
@@ -161,12 +184,17 @@
 
 <template id="live-title">
   <div class="live-title" data-ref="heading">
-    <div class="live-title-text notr" data-ref="title"></div>
-    <span class="live-tag" data-ref="tag"></span>
-    <span data-ref="instruments"></span>
-    <div class="live-title-artist notr" data-ref="artist"></div>
-    <div class="live-keys notr" data-ref="keys"></div>
-    <div data-ref="remark"></div>
+    <span class="live-number" data-ref="number"></span>
+    <div class="live-title-lines">
+      <div class="live-title-text notr" data-ref="title"></div>
+      <div class="live-title-facts">
+        <span class="live-tag" data-ref="tag"></span>
+        <span class="live-title-artist notr" data-ref="artist"></span>
+        <span class="live-keys notr" data-ref="keys"></span>
+        <span data-ref="instruments"></span>
+      </div>
+      <div data-ref="remark"></div>
+    </div>
   </div>
 </template>
 
@@ -176,13 +204,13 @@
 
 <template id="live-next">
   <div class="live-next">
-    <span>Ensuite :</span>
+    <span>Ensuite</span>
     <b class="notr" data-ref="name"></b>
   </div>
 </template>
 
 <template id="live-end">
-  <div class="live-next">Fin de la setlist 👏</div>
+  <div class="live-next is-end">Fin de la setlist 👏</div>
 </template>
 
 <template id="live-message">

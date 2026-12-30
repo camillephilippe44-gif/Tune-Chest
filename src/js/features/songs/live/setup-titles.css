@@ -1,0 +1,97 @@
+/* Préparer le Live : les titres à ouvrir */
+.live-setup-list {
+  margin-top: 30px;
+}
+
+.live-setup-list-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.live-setup-choices {
+  display: flex;
+  gap: 2px;
+  margin-left: -10px;
+}
+
+.live-setup-choices > button {
+  padding: 0 10px;
+  background: none;
+  color: var(--ac);
+  font-weight: 600;
+  font-size: var(--fs-l, 15px);
+}
+
+.live-setup-titles {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--live-surface);
+}
+
+.live-setup-title {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  padding-left: 12px;
+}
+
+.live-setup-title + .live-setup-title {
+  border-top: 1px solid var(--bd);
+}
+
+.live-setup-title > label {
+  display: flex;
+  flex: 1 1 0;
+  gap: 12px;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 0;
+  color: var(--fg);
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.live-setup-title label > .notr {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.live-setup-title input {
+  flex: none;
+  order: 1;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border-radius: 50%;
+}
+
+.live-setup-title:not(:has(:checked)) :is(.live-number, .notr) {
+  color: var(--mut);
+  font-weight: 500;
+}
+
+.live-setup-title:not(:has(:checked)) .live-number {
+  background: none;
+}
+
+.live-setup-title > button {
+  flex: none;
+  align-self: stretch;
+  min-width: 52px;
+  padding: 0;
+  background: none;
+  color: var(--mut);
+}
+
+@media (min-width: 800px) {
+  .live-setup-list {
+    margin-top: 0;
+  }
+}

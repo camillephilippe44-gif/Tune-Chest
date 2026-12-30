@@ -38,6 +38,7 @@ function createEnd(next) {
 export function createSummaryPage(setlist, { coming, next }) {
   const { refs } = render("live-page");
   refs.page.classList.add("live-summary");
+  const firstComing = coming.length ? Math.min(...coming) : Infinity;
   let position = -1;
   describeItems(setlist).forEach((line, index) => {
     if (line.k === HEADING) {
@@ -48,6 +49,7 @@ export function createSummaryPage(setlist, { coming, next }) {
     const title = position;
     const element = createSummaryLine(setlist.items[index], line);
     element.classList.toggle("is-coming", coming.includes(title));
+    element.classList.toggle("is-played", title < firstComing);
     element.classList.toggle("is-next", title === next);
     element.dataset.title = title;
     refs.content.append(element);
@@ -96,6 +98,7 @@ function fillRemark(holder, { who, txt, ownText }) {
 function createTitle({ item, line }) {
   const { content, refs } = render("live-title");
   setCssVariables(refs.heading, { "--item-color": getItemColor(item) });
+  refs.number.textContent = line.num;
   refs.title.textContent = getShownName(line);
   setTextOrRemove(refs.tag, line.tag);
   setTextOrRemove(refs.artist, item.k === SONG && line.sub);

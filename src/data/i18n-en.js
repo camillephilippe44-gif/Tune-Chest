@@ -1024,7 +1024,7 @@ export const EN2={
 "Des accords écrits vite, sans partition":"Chords written quickly, without a score",
 "Ma grille libre":"My free grid",
 "Ma partition libre sur ce morceau":"My free score for this tune",
-"Pour tous les titres. Pour en régler un à part, touche son 👁 dans la liste plus bas.":"For every title. To set one apart, tap its 👁 in the list below.",
+"Pour tous les titres. Pour en régler un à part, touche son 👁 dans la liste.":"For every title. To set one apart, tap its 👁 in the list.",
 "Quelques portées, des titres, du texte":"A few staves, headings, text",
 "Une partition ou une grille libre, pour toute la suite":"A free score or a free grid, for the whole set",
 "🎸 Grille libre":"🎸 Free grid",

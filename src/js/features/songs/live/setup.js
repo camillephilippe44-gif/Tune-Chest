@@ -1,5 +1,6 @@
 /** Préparer le Live : taille, déroulé, et titres à ouvrir. Tout est retenu. */
 import { selectValue, setCssVariables } from "../../../shared/dom.js";
+import { createIcon } from "../../../shared/icons/icons.js";
 import { createLiveDefaultKinds, openLiveChoice } from "../../../bridges/live-view.js";
 import { saveData, translate } from "../../../bridges/common.js";
 import { getItemColor, SONG } from "../setlist-items.js";
@@ -27,6 +28,7 @@ export function openSetup({ setlist, titles, place, onStart }) {
   refs.close.addEventListener("click", close);
   refs.theme.addEventListener("click", () => change({ isDark: !liveSettings.isDark }));
   mountOrder();
+  mountPanels();
   mountSize(refs.setlistSmaller, refs.setlistLarger, "setlistSize");
   mountSize(refs.textSmaller, refs.textLarger, "textSize");
   mountMenu(refs.names, "names");
@@ -55,7 +57,7 @@ export function openSetup({ setlist, titles, place, onStart }) {
     const { isDark, isAlternating, setlistSize, textSize } = liveSettings;
     refs.setup.classList.toggle("lydk", isDark);
     refs.setup.classList.toggle("lylt", !isDark);
-    refs.theme.textContent = isDark ? "☀️" : "🌙";
+    refs.theme.replaceChildren(createIcon(isDark ? "sun" : "moon"));
     markPressed(refs.inOrder, !isAlternating);
     markPressed(refs.alternating, isAlternating);
     refs.explanation.textContent = isAlternating ? EXPLANATIONS.alternating : EXPLANATIONS.inOrder;
@@ -84,6 +86,23 @@ export function openSetup({ setlist, titles, place, onStart }) {
   function mountOrder() {
     refs.inOrder.addEventListener("click", () => change({ isAlternating: false }));
     refs.alternating.addEventListener("click", () => change({ isAlternating: true }));
+  }
+  /** Un seul panneau ouvert à la fois ; le même bouton le referme. */
+  function mountPanels() {
+    const panels = new Map([
+      [refs.look, refs.lookPanel],
+      [refs.parts, refs.partsPanel],
+      [refs.more, refs.morePanel],
+    ]);
+    for (const [pressed, wanted] of panels) {
+      pressed.addEventListener("click", () => {
+        const isOpening = wanted.hidden;
+        for (const [button, panel] of panels) {
+          panel.hidden = panel !== wanted || !isOpening;
+          button.ariaExpanded = String(!panel.hidden);
+        }
+      });
+    }
   }
   function mountSize(smaller, larger, name) {
     smaller.addEventListener("click", () => change({ [name]: liveSettings[name] - SIZE_STEP }));

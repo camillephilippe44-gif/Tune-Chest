@@ -1,0 +1,111 @@
+/* La setlist, dans le Live */
+.live-summary {
+  font-size: var(--live-setlist-size);
+}
+
+.live-heading {
+  margin: 1.3em 0 0.4em;
+  padding: 0 12px;
+  color: var(--mut);
+  font-weight: 600;
+  font-size: 0.8em;
+}
+
+.live-heading:first-child {
+  margin-top: 0;
+}
+
+.live-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6em;
+  padding: 0.42em 12px;
+  cursor: pointer;
+}
+
+/* Déjà joué : encore lisible, mais en retrait */
+.live-line.is-played b {
+  color: var(--mut);
+  font-weight: 500;
+}
+
+/* Ce que l'on joue maintenant : un seul bloc, même sur plusieurs titres */
+.live-line.is-coming {
+  background: var(--live-coming);
+}
+
+.live-line.is-coming :is(.live-tag, .live-keys, .live-line-detail) {
+  color: color-mix(in srgb, var(--fg) 78%, var(--live-coming));
+}
+
+:not(.is-coming) + .live-line.is-coming,
+.live-line.is-coming:first-child {
+  border-radius: 16px 16px 0 0;
+}
+
+.live-line.is-coming:not(:has(+ .is-coming)) {
+  border-bottom-right-radius: 16px;
+  border-bottom-left-radius: 16px;
+}
+
+/* Le titre qui s'ouvrira au prochain geste */
+.live-line-arrow {
+  flex: none;
+  align-self: center;
+  color: var(--play);
+  font-weight: 700;
+  font-size: 1.2em;
+  line-height: 1;
+}
+
+.live-line:not(.is-next) > .live-line-arrow {
+  display: none;
+}
+
+/* Le numéro porte la couleur du rythme. */
+.live-number {
+  flex: none;
+  box-sizing: border-box;
+  min-width: 1.9em;
+  padding: 0.22em 0.3em;
+  border-radius: 0.55em;
+  background: color-mix(in srgb, var(--item-color) 30%, var(--bg));
+  color: color-mix(in srgb, var(--item-color) 35%, var(--live-ink));
+  font-weight: 700;
+  font-size: 0.78em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.live-number:empty {
+  visibility: hidden;
+}
+
+.live-line.is-coming > .live-number {
+  background: color-mix(in srgb, var(--item-color) 72%, #000);
+  color: #fff;
+}
+
+.live-line-text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.live-line-detail {
+  color: var(--mut);
+  font-size: 0.7em;
+}
+
+.live-tag {
+  color: var(--mut);
+  font-size: 0.6em;
+}
+
+.live-remark {
+  margin-top: 0.2em;
+  color: var(--live-remark);
+  font-weight: 500;
+  font-size: 0.8em;
+  white-space: pre-wrap;
+}

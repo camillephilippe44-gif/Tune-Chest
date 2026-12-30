@@ -1,0 +1,103 @@
+/* Préparer le Live : les trois panneaux de réglages */
+/* Réglages : une seule ligne ; chaque bouton ouvre son panneau. */
+.live-panel-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.live-setup .live-panel-buttons > button {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: var(--fs-l, 15px);
+  white-space: nowrap;
+}
+
+.live-panel-buttons > button::after {
+  width: 6px;
+  height: 6px;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  content: "";
+  opacity: 0.6;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 180ms ease-out;
+}
+
+.live-setup .live-panel-buttons > [aria-expanded="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.live-panel-buttons > [aria-expanded="true"]::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.live-panel {
+  margin-top: 8px;
+  padding: 6px 14px 12px;
+  border-radius: 16px;
+  background: var(--live-surface);
+}
+
+.live-panel[hidden] {
+  display: none;
+}
+
+.live-panel :is(button, select) {
+  background: var(--live-raised);
+}
+
+.live-setup-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs-l, 15px);
+}
+
+.live-setup-row > span {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.live-setup-row > button {
+  flex: none;
+  min-width: 48px;
+  padding: 0;
+  border-radius: 12px;
+}
+
+.live-setup-row > select {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 58%;
+  border-radius: 12px;
+}
+
+.live-setup-size {
+  min-width: 1.6em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Le premier titre, à la taille choisie */
+.live-setup-sample {
+  overflow: hidden;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-setup .live-default {
+  margin: 0;
+  color: var(--fg);
+}

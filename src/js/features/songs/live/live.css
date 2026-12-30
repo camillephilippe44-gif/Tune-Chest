@@ -6,27 +6,33 @@
 }
 
 .live.lydk {
-  --bg: #000;
-  --fg: #f2f2f2;
-  --bd: #2c2c30;
-  --mut: #9a9aa0;
+  --bg: #0d0a08;
+  --fg: #f8f2ea;
+  --bd: #332a23;
+  --mut: #a99d90;
   --ac: #f08a3c;
   --on: #1f1308;
   --play: #5b9cf0;
   --live-remark: #6ea8ff;
-  --live-button: #1c1c1e;
+  --live-surface: #1d1713;
+  --live-raised: #30271f;
+  --live-coming: #17355c;
+  --live-ink: #fff;
 }
 
 .live.lylt {
   --bg: #fff;
-  --fg: #111;
-  --bd: #d4d4d8;
-  --mut: #6b6b70;
+  --fg: #1c140d;
+  --bd: #e6dccf;
+  --mut: #6b5d50;
   --ac: #b94f0b;
   --on: #fff;
   --play: #1e6fd9;
   --live-remark: #2f6fd1;
-  --live-button: #f2f2f7;
+  --live-surface: #f6f0e8;
+  --live-raised: #fff;
+  --live-coming: #cfe2fc;
+  --live-ink: #000;
 }
 
 .live-pages {
@@ -55,92 +61,41 @@
   margin: 0 auto;
 }
 
-/* Setlist */
-.live-summary {
-  font-size: var(--live-setlist-size);
-}
-
-.live-heading {
-  margin: 14px 0 6px;
-  color: var(--mut);
-  font-size: 0.85em;
-  text-align: center;
-}
-
-.live-line {
+/* Page d'un titre */
+.live-title {
   display: flex;
+  gap: 0.6em;
   align-items: flex-start;
-  gap: 10px;
-  margin: 2px 0;
-  padding: 7px 0 7px 10px;
-  border-bottom: 1px solid var(--bd);
-  border-left: 8px solid var(--item-color);
-  cursor: pointer;
+  margin-bottom: 1.1em;
 }
 
-/* Ce que l'on joue maintenant, et le titre qui s'ouvrira ensuite */
-.live-line.is-coming {
-  border-radius: 0 10px 10px 0;
-  background: color-mix(in srgb, var(--play) 30%, transparent);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--play) 75%, transparent);
+.live-title > .live-number {
+  margin-top: 0.42em;
 }
 
-.live-line.is-coming > .live-number {
-  color: var(--fg);
-}
-
-.live-line:not(.is-next) > .live-line-arrow {
-  display: none;
-}
-
-.live-line.is-next > .live-line-arrow {
-  color: var(--play);
-  font-size: 1.1em;
-  font-weight: 700;
-}
-
-.live-number {
-  flex: none;
-  min-width: 1.2em;
-  color: var(--mut);
-  font-weight: 700;
-}
-
-.live-line-text {
+.live-title-lines {
   flex: 1 1 0;
   min-width: 0;
 }
 
-.live-line-detail,
-.live-line-arrow {
-  flex: none;
-  color: var(--mut);
-  font-size: 0.7em;
-}
-
-.live-tag {
-  color: var(--mut);
-  font-size: 0.6em;
-}
-
-.live-remark {
-  margin-top: 0.2em;
-  color: var(--live-remark);
-  font-size: 0.8em;
-  white-space: pre-wrap;
-}
-
-/* Page d'un titre */
-.live-title {
-  margin-bottom: 14px;
-  padding-left: 12px;
-  border-left: 8px solid var(--item-color);
-}
-
 .live-title-text {
-  font-size: 1.5em;
   font-weight: 700;
-  line-height: 1.2;
+  font-size: 1.6em;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.live-title-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.8em;
+  align-items: baseline;
+  margin-top: 0.15em;
+}
+
+.live-title-facts > .live-tag {
+  font-size: 0.75em;
 }
 
 .live-keys {
@@ -155,12 +110,26 @@
 }
 
 .live-next {
-  margin-top: 28px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--bd);
+  display: flex;
+  gap: 0.7em;
+  align-items: baseline;
+  margin-top: 2em;
+  padding: 0.7em 16px;
+  border-radius: 16px;
+  background: var(--live-surface);
   color: var(--mut);
   font-size: 0.75em;
-  text-align: center;
+}
+
+.live-next > b {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--fg);
+  font-size: 1.15em;
+}
+
+.live-next.is-end {
+  justify-content: center;
 }
 
 .live-lyrics {
@@ -222,10 +191,9 @@
   max-width: 86%;
   margin: 0 auto;
   padding: 8px 16px;
-  border: 1px solid var(--bd);
   border-radius: 999px;
-  background: var(--live-button);
-  color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
   font-size: var(--fs-l, 15px);
   text-align: center;
   pointer-events: none;
@@ -262,8 +230,4 @@
 /* Boutons bleu clair : texte noir */
 .live.lydk .song-controls button.on {
   color: #000;
-}
-
-.live-next > b {
-  margin-left: 0.4em;
 }
