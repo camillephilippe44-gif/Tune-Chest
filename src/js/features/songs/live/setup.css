@@ -110,10 +110,20 @@
   white-space: nowrap;
 }
 
+/* Réglages repliés : les titres se voient tout de suite */
+.live-setup details {
+  border-bottom: 1px solid var(--bd);
+}
+
 .live-setup details > summary {
-  min-height: 44px;
-  color: var(--mut);
-  line-height: 44px;
+  min-height: 48px;
+  font-weight: 600;
+  line-height: 48px;
+  cursor: pointer;
+}
+
+.live-setup details[open] {
+  padding-bottom: 12px;
 }
 
 .live-setup .live-default {

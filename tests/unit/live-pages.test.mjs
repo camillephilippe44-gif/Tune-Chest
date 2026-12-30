@@ -58,6 +58,16 @@ test("titre joué et titre suivant, de part et d'autre de la setlist", () => {
   assert.deepEqual(sequence.findNeighbours(order, 4), { previous: 4, next: undefined });
 });
 
+test("la setlist montre tout ce qui se joue avant la prochaine page", () => {
+  // Suite, chanson, deux suites, chanson, suite : seules les chansons s'ouvrent.
+  assert.deepEqual(sequence.listComing({ next: 1 }, 6), [0]);
+  assert.deepEqual(sequence.listComing({ previous: 1, next: 4 }, 6), [2, 3]);
+  assert.deepEqual(sequence.listComing({ previous: 4 }, 6), [5]);
+  assert.deepEqual(sequence.listComing({ next: 0 }, 6), [0]);
+  assert.deepEqual(sequence.listComing({ previous: 1, next: 2 }, 6), [2]);
+  assert.deepEqual(sequence.listComing({ previous: 5 }, 6), []);
+});
+
 test("on reprend au même endroit, même si le titre n'est plus choisi", () => {
   const order = [S, 1, S, 4, S];
   const find = (title, isOnSummary) => sequence.findPosition(order, { title, isOnSummary });

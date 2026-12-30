@@ -14,28 +14,50 @@
       </div>
       <p class="mut" data-ref="explanation"></p>
 
-      <h3>Affichage</h3>
-      <div class="live-setup-row">
-        <span>Taille de la setlist</span>
-        <button aria-label="Setlist plus petite" data-ref="setlistSmaller">A−</button>
-        <b class="live-setup-size" data-ref="setlistSize"></b>
-        <button aria-label="Setlist plus grande" data-ref="setlistLarger">A+</button>
-      </div>
-      <div class="live-setup-sample notr" data-ref="sample"></div>
-      <div class="live-setup-row">
-        <span>Taille des paroles et grilles</span>
-        <button aria-label="Texte plus petit" data-ref="textSmaller">A−</button>
-        <b class="live-setup-size" data-ref="textSize"></b>
-        <button aria-label="Texte plus grand" data-ref="textLarger">A+</button>
-      </div>
-      <label class="live-setup-row">
-        <span>Noms</span>
-        <select aria-label="Noms des morceaux" data-ref="names">
-          <option value="">Tous les morceaux</option>
-          <option value="first">Premier morceau seulement</option>
-          <option value="line">Une seule ligne</option>
-        </select>
-      </label>
+      <details>
+        <summary>Affichage</summary>
+        <div class="live-setup-row">
+          <span>Taille de la setlist</span>
+          <button aria-label="Setlist plus petite" data-ref="setlistSmaller">A−</button>
+          <b class="live-setup-size" data-ref="setlistSize"></b>
+          <button aria-label="Setlist plus grande" data-ref="setlistLarger">A+</button>
+        </div>
+        <div class="live-setup-sample notr" data-ref="sample"></div>
+        <div class="live-setup-row">
+          <span>Taille des paroles et grilles</span>
+          <button aria-label="Texte plus petit" data-ref="textSmaller">A−</button>
+          <b class="live-setup-size" data-ref="textSize"></b>
+          <button aria-label="Texte plus grand" data-ref="textLarger">A+</button>
+        </div>
+        <label class="live-setup-row">
+          <span>Noms</span>
+          <select aria-label="Noms des morceaux" data-ref="names">
+            <option value="">Tous les morceaux</option>
+            <option value="first">Premier morceau seulement</option>
+            <option value="line">Une seule ligne</option>
+          </select>
+        </label>
+      </details>
+      <details>
+        <summary>Ce que je vois</summary>
+        <p class="mut">
+          Pour tous les titres. Pour en régler un à part, touche son 👁 dans la liste plus bas.
+        </p>
+        <div class="live-defaults-kind">
+          <b>📋 Setlist</b>
+          <div class="live-defaults-parts">
+            <label class="live-default">
+              <input type="checkbox" data-ref="showsKeys" />
+              Tonalités
+            </label>
+            <label class="live-default">
+              <input type="checkbox" data-ref="showsCapos" />
+              Capos
+            </label>
+          </div>
+        </div>
+        <div data-ref="kinds"></div>
+      </details>
       <details>
         <summary>Plus de réglages</summary>
         <label class="live-setup-row">
@@ -65,25 +87,6 @@
           </select>
         </label>
       </details>
-
-      <h3>Ce que je vois</h3>
-      <p class="mut">
-        Pour tous les titres. Pour en régler un à part, touche son 👁 dans la liste plus bas.
-      </p>
-      <div class="live-defaults-kind">
-        <b>📋 Setlist</b>
-        <div class="live-defaults-parts">
-          <label class="live-default">
-            <input type="checkbox" data-ref="showsKeys" />
-            Tonalités
-          </label>
-          <label class="live-default">
-            <input type="checkbox" data-ref="showsCapos" />
-            Capos
-          </label>
-        </div>
-      </div>
-      <div data-ref="kinds"></div>
 
       <h3>
         Titres à ouvrir

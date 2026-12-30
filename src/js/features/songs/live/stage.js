@@ -11,7 +11,7 @@ import { listenToGestures } from "./gestures.js";
 import { isOnOneLine } from "./live-names.js";
 import { createSummaryPage, createTitlePage } from "./live-pages.js";
 import { liveSettings, TOUCH } from "./live-settings.js";
-import { findNeighbours, findPosition, orderPages, SUMMARY } from "./sequence.js";
+import { findNeighbours, findPosition, listComing, orderPages, SUMMARY } from "./sequence.js";
 import { listChosen } from "./titles.js";
 
 const START = { title: -1, isOnSummary: true };
@@ -21,8 +21,8 @@ const FIXED_WIDTH_RATIO = 0.82;
 /** Part de l'écran, quand on avance : la suite reste sous les yeux. */
 const HALF_PAGE = 0.5;
 const WHOLE_PAGE = 0.88;
-/** Place du dernier titre joué sur la setlist, depuis le haut. */
-const LAST_TITLE_HEIGHT = 0.15;
+/** Place du titre qui vient sur la setlist, depuis le haut : le précédent se voit encore. */
+const COMING_TITLE_HEIGHT = 0.15;
 const HINT_MS = 3500;
 const SLIDE = { duration: 220, easing: "ease-out" };
 
@@ -92,7 +92,8 @@ export function openStage({ setlist, titles, place, onMove, onLeave }) {
   function createPage(title, index, played) {
     if (title === SUMMARY) {
       const { previous, next } = findNeighbours(order, index);
-      return createSummaryPage(setlist, { previous: played ?? previous, next });
+      const coming = listComing({ previous: played ?? previous, next }, titles.length);
+      return createSummaryPage(setlist, { coming, next });
     }
     if (!titlePages.has(title)) {
       titlePages.set(title, createTitlePage(titles[title], titles[title + 1]));
@@ -138,14 +139,18 @@ export function openStage({ setlist, titles, place, onMove, onLeave }) {
   function fit() {
     fitLyrics();
     fitGrids(refs.pages);
-    for (const line of refs.pages.querySelectorAll(".live-line.is-last")) placeLine(line);
+    for (const page of refs.pages.querySelectorAll(".live-summary")) placeSetlist(page);
     refs.pages.scrollLeft = position * refs.pages.clientWidth;
   }
-  /** La setlist se place d'elle-même : le titre joué en haut, la suite dessous. */
-  function placeLine(line) {
-    const page = line.closest(".live-page");
+  /** La setlist se place d'elle-même : ce qui vient en haut ; tout est joué, la fin. */
+  function placeSetlist(page) {
+    const line = page.querySelector(".is-coming");
+    if (!line) {
+      page.scrollTop = page.scrollHeight;
+      return;
+    }
     const { top } = page.getBoundingClientRect();
-    const height = page.clientHeight * LAST_TITLE_HEIGHT;
+    const height = page.clientHeight * COMING_TITLE_HEIGHT;
     page.scrollTop += line.getBoundingClientRect().top - top - height;
   }
   /** Taille choisie, ou plus petite si une ligne ne tient pas : les lignes restent entières. */

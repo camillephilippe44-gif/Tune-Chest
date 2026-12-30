@@ -22,6 +22,20 @@ export function findNeighbours(order, position) {
   };
 }
 
+/**
+ * Titres qui viennent, vus de la setlist : ceux que je n'ouvre pas, jusqu'au prochain que j'ouvre ;
+ * s'il n'y en a aucun, ce prochain titre. `count` : nombre de titres.
+ */
+export function listComing({ previous = -1, next }, count) {
+  const end = next ?? count;
+  const skipped = Array.from(
+    { length: Math.max(0, end - previous - 1) },
+    (_, i) => previous + 1 + i,
+  );
+  if (skipped.length || next === undefined) return skipped;
+  return [next];
+}
+
 /** `place` : `{ title, isOnSummary }` ; un titre qui n'est plus choisi mène à la setlist. */
 export function findPosition(order, { title, isOnSummary }) {
   const position = isOnSummary ? -1 : order.indexOf(title);

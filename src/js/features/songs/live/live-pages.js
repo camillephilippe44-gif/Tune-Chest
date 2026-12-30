@@ -34,8 +34,8 @@ function createEnd(next) {
   return content;
 }
 
-/** `neighbours` : positions du titre que l'on vient de jouer et de celui qui s'ouvrira ensuite. */
-export function createSummaryPage(setlist, { previous, next }) {
+/** `coming` : positions des titres à jouer maintenant ; `next` : celui qui s'ouvrira ensuite. */
+export function createSummaryPage(setlist, { coming, next }) {
   const { refs } = render("live-page");
   refs.page.classList.add("live-summary");
   let position = -1;
@@ -47,7 +47,7 @@ export function createSummaryPage(setlist, { previous, next }) {
     position += 1;
     const title = position;
     const element = createSummaryLine(setlist.items[index], line);
-    element.classList.toggle("is-last", title === previous);
+    element.classList.toggle("is-coming", coming.includes(title));
     element.classList.toggle("is-next", title === next);
     element.dataset.title = title;
     refs.content.append(element);
