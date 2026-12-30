@@ -5,16 +5,14 @@ import { createRandomId } from "../../../shared/ids.js";
 import { listRhythms, saveData, scrollToTop, translate } from "../../../bridges/common.js";
 import { practiseTitles } from "../../../bridges/practice.js";
 import { categoryLabel, rhythmColor } from "../../../bridges/setlists.js";
-import { openActionSheet } from "../../../bridges/songs.js";
-import { copyData } from "../../../shared/lists.js";
 import { formatDuration } from "../../../shared/duration/duration.js";
 import { findShownSheet } from "../../../bridges/band.js";
 import { getMySet } from "../../../services/my-sets.js";
 import { countLinks, mountPageParts, summarizeNote } from "../folds/page-parts.js";
-import { moveToBin, SET } from "../bin.js";
 import { toSetTitle } from "../practice/practice-page.js";
 import { openPicker } from "../repertoire/picker.js";
 import { bindReserve } from "../repertoire/reserve.js";
+import { openSetOptions } from "../repertoire/set-options.js";
 import {
   getSetName,
   getSetRhythm,
@@ -113,26 +111,7 @@ export function createSetPage(band, set, refresh) {
   }
 
   function openOptions() {
-    openActionSheet(getSetName(band, set), [
-      { label: "⧉ Dupliquer la suite", action: duplicate },
-      {
-        label: "🗑 Supprimer la suite",
-        action: () => {
-          updateView({ s: NO_SET });
-          const current = page.getSet();
-          if (current) moveToBin(band, SET, current);
-          refresh();
-        },
-      },
-    ]);
-  }
-
-  function duplicate() {
-    const copy = { ...copyData(page.getSet()), id: createRandomId("gz") };
-    copy.name = `${getSetName(band, copy)} (2)`;
-    band.zs.push(copy);
-    saveData();
-    openSet(copy.id);
+    openSetOptions(band, set, { onDuplicate: openSet, onRemove: () => openSet(NO_SET) });
   }
 
   function mountTuneAdding() {

@@ -16,51 +16,44 @@
   margin: 0;
 }
 
-/* Un set dans la liste */
-.band-set {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 6px 0;
+/* Un set dans la liste : mêmes places et mêmes tailles que sur la carte d'une chanson */
+.card.band-set {
   padding: 10px 12px;
-  border-color: color-mix(in srgb, var(--rc) 38%, var(--bd));
-  background: color-mix(in srgb, var(--rc) 9%, var(--card));
-  cursor: pointer;
+  background: color-mix(in srgb, var(--rc) 10%, var(--card));
 }
-.band-set > button {
+/* Le signe ⛶ est petit dans la plupart des polices. */
+button.band-set-open {
+  font-size: 23px;
+  line-height: 1;
+}
+.band-card-tool {
   flex: none;
-  width: 44px;
-  height: 44px;
+  min-width: 40px;
+  min-height: 40px;
   padding: 0;
-  font-size: 18px;
-}
-.band-set > .band-danger {
-  color: var(--mut);
 }
 .band-listen:not(.p) {
   color: var(--act);
 }
-.band-set-text {
-  flex: 1 1 0;
-  min-width: 0;
-  line-height: 1.35;
-}
-.band-set-text > b {
-  font-size: 16px;
-}
-.band-set-text > div {
-  font-size: var(--fs-m, 13.5px);
-}
-.band-set-text small {
-  display: block;
-  margin-top: 2px;
-  color: var(--mut);
-  font-size: var(--fs-s, 12.5px);
-}
 .band-set-rhythm {
-  margin-right: 7px;
+  margin-right: 4px;
   color: color-mix(in srgb, var(--rc) 72%, var(--fg));
   font-weight: 700;
+}
+.band-set-instruments {
+  margin-top: 4px;
+}
+.row.band-set-actions {
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 6px 0 0;
+}
+.band-set-actions > button:first-child {
+  flex: 1 1 0;
+}
+.band-set-more {
+  flex: none;
+  padding: 0 14px;
 }
 
 /* Hors du répertoire joué en ce moment */

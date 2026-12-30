@@ -9,12 +9,14 @@ import { saveData } from "../../../bridges/common.js";
 import { openFreeSheet } from "../../../bridges/band.js";
 import { categoryLabel, rhythmColor } from "../../../bridges/setlists.js";
 import { bindListenButton } from "../../../bridges/songs.js";
-import { moveToBin, SET } from "../bin.js";
+import { practiseTitles } from "../../../bridges/practice.js";
+import { toSetTitle } from "../practice/practice-page.js";
 import { render } from "../templates.js";
 import { formatDuration } from "../../../shared/duration/duration.js";
 import { openPicker, SETS } from "./picker.js";
 import { isInReserve } from "./reserve.js";
 import { listKeyLabels, NO_DURATION, NO_GRID } from "./title-filters.js";
+import { openSetOptions } from "./set-options.js";
 import { SETS as SET_KIND } from "./title-order.js";
 import { listWrittenInstruments } from "./tune-instruments.js";
 import {
@@ -82,28 +84,30 @@ function describeTitle(band, set) {
 function createCard(band, set, { page, hasBadges }) {
   const { refs: parts } = render("band-set");
   const rhythm = getSetRhythm(band, set);
+  const name = getSetName(band, set);
   const titles = listSetTitles(band, set);
+  const open = () => page.open(set.id);
   setCssVariables(parts.card, { "--rc": rhythmColor(rhythm) });
-  parts.name.textContent = getSetName(band, set);
-  setTextOrRemove(parts.titles, titles !== getSetName(band, set) && titles);
+  parts.name.textContent = name;
+  setTextOrRemove(parts.titles, titles !== name && titles);
   setTextOrRemove(parts.rhythm, rhythm !== UNKNOWN && categoryLabel(rhythm));
   const instruments = followInstruments([set.ins])[0];
   const details = [describePlayedKeys(band, set), formatDuration(set.du), !instruments && set.ins];
-  parts.details.append(details.filter(Boolean).join(" · "));
+  parts.details.textContent = details.filter(Boolean).join(" · ");
   if (instruments && hasBadges) parts.instruments.append(createInstrumentBadges(instruments));
   else parts.instruments.remove();
-  parts.card.addEventListener("click", ({ target }) => {
-    if (!target.closest("button")) page.open(set.id);
+  parts.open.addEventListener("click", () => {
+    practiseTitles(name, [toSetTitle(band, set).item], { onClose: page.refresh });
   });
+  parts.summary.addEventListener("click", open);
+  parts.edit.addEventListener("click", open);
   const [recording] = set.au || [];
-  if (recording) {
-    bindListenButton(parts.listen, { url: recording.u, name: getSetName(band, set) });
-  } else parts.listen.remove();
-  parts.sheet.classList.toggle("sgok", hasSheet(set));
+  if (recording) bindListenButton(parts.listen, { url: recording.u, name });
+  else parts.listen.remove();
+  parts.sheet.classList.toggle("is-filled", hasSheet(set));
   parts.sheet.addEventListener("click", () => openFreeSheet(set.id, { onClose: page.refresh }));
-  parts.remove.addEventListener("click", () => {
-    moveToBin(band, SET, set);
-    page.refresh();
+  parts.more.addEventListener("click", () => {
+    openSetOptions(band, set, { onDuplicate: page.open, onRemove: page.refresh });
   });
   return parts.card;
 }

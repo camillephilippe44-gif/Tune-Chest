@@ -80,25 +80,48 @@
   <h3 class="band-picker-heading" data-ref="title"></h3>
 </template>
 
-<!-- Un set -->
+<!-- Un set : même carte que celle d'une chanson (js/features/songs/songs.html) -->
 <template id="band-set">
-  <div class="card band-set" data-ref="card" tabindex="0">
-    <div class="band-set-text" translate="no">
-      <b data-ref="name"></b>
-      <span data-ref="instruments"></span>
-      <div data-ref="titles"></div>
-      <small data-ref="details"><span class="band-set-rhythm" data-ref="rhythm"></span></small>
+  <div class="card tc band-set" data-ref="card">
+    <div class="tcr">
+      <button
+        class="p tcp band-set-open"
+        aria-label="Plein écran"
+        title="Réviser en plein écran"
+        data-ref="open"
+      >
+        ⛶
+      </button>
+      <div class="tcx" role="button" tabindex="0" data-ref="summary">
+        <div class="tct" translate="no" data-ref="name"></div>
+        <div class="tcm">
+          <span class="band-set-rhythm" data-ref="rhythm"></span>
+          <span data-ref="details"></span>
+        </div>
+        <div class="tcm band-set-titles" translate="no" data-ref="titles"></div>
+        <div class="band-set-instruments" data-ref="instruments"></div>
+      </div>
+      <button class="band-card-tool band-listen" data-ref="listen"></button>
+      <button
+        class="band-card-tool"
+        aria-label="Modifier la suite"
+        title="Modifier la suite"
+        data-ref="edit"
+      >
+        ✏️
+      </button>
     </div>
-    <button class="band-listen" data-ref="listen"></button>
-    <button aria-label="Grille de la suite" title="Grille de la suite" data-ref="sheet">🎸</button>
-    <button
-      class="band-danger"
-      aria-label="Supprimer"
-      title="Mettre dans la corbeille du groupe"
-      data-ref="remove"
-    >
-      🗑
-    </button>
+    <div class="row band-set-actions">
+      <button data-ref="sheet">🎸 Grille</button>
+      <button
+        class="band-set-more"
+        aria-label="Plus d’actions"
+        title="Dupliquer, supprimer…"
+        data-ref="more"
+      >
+        ⋯
+      </button>
+    </div>
   </div>
 </template>
 
