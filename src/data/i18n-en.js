@@ -1000,7 +1000,7 @@ export const EN2={
 "À la suite":"In order",
 "Alterné":"Alternating",
 "Tu passes d’un titre choisi au suivant.":"You go from one chosen title to the next.",
-"La setlist revient quand le titre d’après n’est pas ouvert.":"The setlist comes back when the next title isn’t opened.",
+"La setlist revient après chaque titre choisi.":"The setlist comes back after each chosen title.",
 "Taille de la setlist":"Setlist size",
 "Taille des paroles et grilles":"Lyrics and grid size",
 "Setlist plus petite":"Smaller setlist",

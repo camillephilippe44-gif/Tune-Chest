@@ -12,7 +12,7 @@ import { choose, isChosen, listChosen } from "./titles.js";
 const SIZE_STEP = 2;
 const EXPLANATIONS = {
   inOrder: "Tu passes d’un titre choisi au suivant.",
-  alternating: "La setlist revient quand le titre d’après n’est pas ouvert.",
+  alternating: "La setlist revient après chaque titre choisi.",
 };
 
 const SCROLL_NOTE =
