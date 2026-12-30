@@ -21,8 +21,11 @@ export async function hasTuneDatabase() {
     return false;
   }
 }
-/** Cherche un titre ; `accepts` garde ou non chaque morceau trouvé. */
-export const searchDatabase = (title, accepts) => app.databases.search(title, accepts);
+/** Cherche un titre ; `options` : `{ accepts, isWantedKey }`, voir databases/search/engine.js. */
+export const searchDatabase = (title, options) => app.databases.search(title, options);
+/** Texte et bouton pour télécharger The Session ; `onDone` : une fois la base arrivée. */
+export const createDatabaseDownload = (onDone) =>
+  app.databases.createDownload("missing-database", onDone);
 export const addDatabaseTune = (record) => app.databases.addRecord(record);
 /** La discographie, ouverte depuis une suite, ne ramènera plus à elle. */
 export const forgetDiscSearch = () => app.databases.forgetOrigin();

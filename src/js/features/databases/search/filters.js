@@ -87,13 +87,20 @@ function measure(record) {
   return measures.get(record);
 }
 
-/** Vrai si une fiche passe les filtres, sauf celui de « Mes morceaux ». */
+/** Filtre de tonalité, pour chaque version d'une fiche ; `null` si rien n'est choisi. */
+export function getKeyFilter() {
+  const { key, mode } = values;
+  if (!key && !mode) return null;
+  return (versionKey) => {
+    const [tonic, versionMode = DEFAULT_MODE] = (versionKey || "").split(" ");
+    return (!key || tonic === key) && (!mode || versionMode === mode);
+  };
+}
+
+/** Vrai si une fiche passe les filtres, sauf la tonalité et « Mes morceaux ». */
 export function acceptsRecord(record) {
-  const { rhythm, key, mode, parts, bars } = values;
-  const [tonic, recordMode] = (record.key || "").split(" ");
+  const { rhythm, parts, bars } = values;
   if (rhythm && !hasRhythm(record, rhythm)) return false;
-  if (key && tonic !== key) return false;
-  if (mode && (recordMode || DEFAULT_MODE) !== mode) return false;
   if (parts && Math.min(measure(record).parts, MANY_PARTS) !== Number(parts)) return false;
   return !bars || measure(record).bars === Number(bars);
 }

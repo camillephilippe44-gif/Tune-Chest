@@ -794,6 +794,8 @@
   "✅ ${validatedCount} version${plural} validée${plural}",
   "✏️ Modifier ${countTunes(tunes.length)}",
   "✓ Accords ${label} écrits dans la partition.",
+  "✓ Partition déroulée, accords ${label} écrits.",
+  "${nothing} pour « ${text} ».",
   "✓ chez toi${symbol}",
   "✔ ${added} morceau${added > 1 ? \"x\" : \"\"} ajouté${added > 1 ? \"s\" : \"\"}",
   "✔ « ${recording.name} » : ${result}.",

@@ -2,20 +2,19 @@
 import { getTunes, normalizeTitle } from "../../bridges/common.js";
 import {
   addDatabaseTune,
+  createDatabaseDownload,
   drawClickableScore,
   hasTuneDatabase,
   searchDatabase,
 } from "../../bridges/sets.js";
+import { isTuneOfRecord } from "../../shared/catalog-tunes.js";
 import { takeOpening } from "./abc-text.js";
 import { addTune, getDraft, hasTune } from "./draft.js";
 import { createFoundTune, createResultsTitle } from "./found-tune.js";
 import { createMessage } from "./templates.js";
 
 const MIN_LETTERS = 3;
-const MAX_RESULTS = 10;
-const NO_DATABASE =
-  "🌐 Pour chercher aussi dans The Session, télécharge sa base depuis l’onglet" +
-  " « Ajouter un morceau ».";
+const MAX_RESULTS = 20;
 /** Résultats de la dernière recherche : `[{ record, state }]`. */
 let results = [];
 
@@ -27,16 +26,15 @@ export const isStillWanted = (container, text) =>
 
 export async function drawSessionResults(container, onAdd) {
   const text = getDraft().search.text.trim();
-  if (!isLongEnough(text)) {
+  const { rhythm, key } = getDraft().search;
+  if (!isLongEnough(text) && !rhythm && !key) {
     container.replaceChildren();
     return;
   }
   const hasDatabase = await hasTuneDatabase();
   if (!isStillWanted(container, text)) return;
   if (!hasDatabase) {
-    const message = createMessage(NO_DATABASE);
-    message.classList.add("results-message");
-    container.replaceChildren(message);
+    container.replaceChildren(createDatabaseDownload(() => drawSessionResults(container, onAdd)));
     return;
   }
   const records = await searchNewTunes(text);
@@ -55,16 +53,13 @@ async function searchNewTunes(text) {
     !rhythm ||
     (record.rhythm || "") === rhythm ||
     (rhythm === "single reel" && record.rhythm === "reel");
-  const known = new Set(
-    getTunes()
-      .filter(({ abc }) => abc)
-      .map(({ title }) => normalizeTitle(title)),
-  );
-  const records = await searchDatabase(
-    text,
-    (record) => hasRhythm(record) && (!key || (record.key || "") === key),
-  );
-  return records.filter(({ title }) => !known.has(normalizeTitle(title))).slice(0, MAX_RESULTS);
+  const records = await searchDatabase(text, {
+    accepts: hasRhythm,
+    isWantedKey: key ? (versionKey) => versionKey === key : null,
+  });
+  const tunes = getTunes().filter(({ abc }) => abc);
+  const isKnown = (record) => tunes.some((tune) => isTuneOfRecord(tune, record));
+  return records.filter((record) => !isKnown(record)).slice(0, MAX_RESULTS);
 }
 
 function showResults(container, text, onAdd) {
@@ -79,7 +74,8 @@ function showResults(container, text, onAdd) {
     ...shown.map(({ card }) => card),
   );
   if (!results.length) {
-    container.append(createMessage(`Rien de nouveau dans The Session pour « ${text} ».`));
+    const nothing = "Rien de nouveau dans The Session";
+    container.append(createMessage(text ? `${nothing} pour « ${text} ».` : `${nothing}.`));
   }
   for (const { drawScore } of shown) drawScore();
 }
@@ -92,7 +88,7 @@ function createResult({ record, state }, { onAdd, redraw }) {
   }));
   const { abc, key } = versions[state.version];
   const { card, score } = createFoundTune({
-    tune: { title: record.title, rhythm: record.rhythm, key: record.key },
+    tune: record,
     versions,
     state,
     getAbc: () => takeOpening(abc),

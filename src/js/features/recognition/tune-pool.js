@@ -1,5 +1,6 @@
 /** Tous les morceaux comparables à un son ou à une mélodie : les bases et le catalogue. */
 import { getTunes, normalizeTitle } from "../../bridges/common.js";
+import { isTuneOfRecord } from "../../shared/catalog-tunes.js";
 import { loadTuneDatabases } from "../../bridges/search.js";
 
 /**
@@ -12,14 +13,20 @@ export async function loadTunePool() {
   const tunes = getTunes().filter((tune) => tune.abc);
   const linkedTunes = tunes.filter((tune) => tune.tsid);
   const tunesById = new Map(linkedTunes.map((tune) => [String(tune.tsid), tune]));
-  const tunesByTitle = new Map(tunes.map((tune) => [normalizeTitle(tune.title), tune]));
+  const tunesByTitle = new Map();
+  for (const tune of tunes) {
+    const title = normalizeTitle(tune.title);
+    tunesByTitle.set(title, [...(tunesByTitle.get(title) || []), tune]);
+  }
+  const findByTitle = (record) =>
+    tunesByTitle.get(record.n)?.find((tune) => isTuneOfRecord(tune, record));
   const knownRecords = records.filter(({ tid }) => tid != null);
   const recordsById = new Map(knownRecords.map((record) => [String(record.tid), record]));
   const findRecord = ({ tsid }) => recordsById.get(String(tsid));
 
   const seen = new Set();
   const pool = records.map((record) => {
-    const tune = tunesById.get(String(record.tid)) || tunesByTitle.get(record.n);
+    const tune = tunesById.get(String(record.tid)) || findByTitle(record);
     if (!tune) return { ...createEntry(record.k, record, record), rec: record, db: record };
     seen.add(tune.id);
     return { ...createOwnEntry(record.k, tune, findRecord(tune)), db: record };

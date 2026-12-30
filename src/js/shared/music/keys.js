@@ -91,3 +91,11 @@ export function spellScale(fifths) {
 /** Notes altérées à la clé d'une tonalité : `{ F: 1 }` pour « Gmaj ». */
 export const readSignature = (key) =>
   getSignature(parseKey(key) ? countWrittenFifths(String(key)) : 0);
+
+/** Tonalités courantes de la musique irlandaise, proposées d'abord. */
+export const USUAL_KEYS = [
+  ...["D maj", "G maj", "A maj", "C maj", "F maj", "Bb maj", "E maj"],
+  ...["E min", "A min", "B min", "D min", "G min"],
+  ...["E dor", "A dor", "D dor", "G dor"],
+  ...["A mix", "D mix", "G mix"],
+];

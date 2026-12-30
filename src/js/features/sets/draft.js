@@ -23,6 +23,8 @@ const createDraft = () => ({
   isPrivate: false,
   /** Suite modifiée, ou `null` pour une nouvelle suite. */
   editedSet: null,
+  /** « Dans mes morceaux » est déplié. */
+  isListOpen: false,
   search: { text: "", rhythm: "", key: "", region: "" },
 });
 

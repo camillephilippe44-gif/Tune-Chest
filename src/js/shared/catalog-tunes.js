@@ -13,6 +13,18 @@ export { getNotes };
 export const findByTitle = (title) =>
   getTunes().find((tune) => normalizeTitle(tune.title) === normalizeTitle(title));
 
+/**
+ * Vrai si ce morceau du catalogue est celui de la fiche (js/features/databases/tunes.js). Le titre ne
+ * suffit pas : des airs différents portent le même nom.
+ */
+export function isTuneOfRecord(tune, { tid, n: name, key, alts = [] }) {
+  if (tune.tsid && tid != null) return String(tune.tsid) === String(tid);
+  if (normalizeTitle(tune.title) !== name) return false;
+  return (
+    !tune.key || tune.key === UNKNOWN || [{ key }, ...alts].some((one) => one.key === tune.key)
+  );
+}
+
 /** Vrai si `tune` est un morceau sans partition que `other` peut compléter. */
 function canBeCompletedBy(tune, other) {
   if (tune.abc || normalizeTitle(tune.title) !== normalizeTitle(other.title)) return false;

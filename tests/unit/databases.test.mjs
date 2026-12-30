@@ -201,3 +201,31 @@ test("un même disque n'est montré qu'une fois par piste", () => {
   const shown = listDistinctDiscs(discs).map(({ artist, number }) => `${artist} ${number}`);
   assert.deepEqual(shown, ["Altan 2", "Lúnasa 2", "Lúnasa 5"]);
 });
+
+test("deux airs du même nom restent deux morceaux", () => {
+  const list = [
+    record("Essai", { tid: 1, k: "1" }),
+    record("Essai", { tid: 2, k: "2", key: "E dor" }),
+  ];
+  assert.deepEqual(
+    searchRecords(list, "essai").map(({ tid }) => tid),
+    [1, 2],
+  );
+});
+
+test("la tonalité d'une autre version suffit : elle passe devant", () => {
+  const other = { abc: "K:Edor\nEB", key: "E dor" };
+  const list = [
+    record("Essai", { tid: 1, alts: [other] }),
+    record("Essai", { tid: 2, key: "E dor" }),
+  ];
+  const isWantedKey = (key) => key === "E dor";
+  const found = searchRecords(list, "essai", { isWantedKey });
+  assert.deepEqual(
+    found.map(({ tid }) => tid),
+    [2, 1],
+  );
+  assert.equal(found[1].abc, other.abc);
+  assert.equal(found[1].alts[0].key, "D maj");
+  assert.deepEqual(searchRecords(list, "", { isWantedKey: (key) => key === "F maj" }), []);
+});

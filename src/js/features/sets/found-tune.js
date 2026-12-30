@@ -5,6 +5,17 @@ import { createTuneDiscsButton } from "../../bridges/discography.js";
 import { getRhythmColor, togglePlayback } from "../../bridges/tune.js";
 import { render } from "./templates.js";
 
+/** Titre d'une liste repliée : le toucher l'ouvre ou la referme. */
+export function createFoldTitle({ label, count, isOpen, onToggle }) {
+  const { button, ...refs } = render("results-fold").refs;
+  refs.label.textContent = label;
+  refs.count.textContent = count;
+  refs.arrow.textContent = isOpen ? "▴" : "▾";
+  button.ariaExpanded = String(isOpen);
+  button.addEventListener("click", onToggle);
+  return button;
+}
+
 export function createResultsTitle({ label, count, hint }) {
   const { header, ...refs } = render("results-title").refs;
   refs.label.textContent = label;
@@ -23,6 +34,7 @@ export function createFoundTune({ tune, versions, state, sets = [], getAbc, onAd
   setCssVariables(card, { "--rc": getRhythmColor(tune.rhythm) });
   refs.title.textContent = displayTitle(tune.title);
   refs.meta.textContent = describe(tune, versions[state.version].key);
+  setTextOrRemove(refs.alias, tune.alias && `aussi appelé « ${tune.alias} »`);
   fillSetBadge(refs, sets);
   fillVersions(refs, versions, state, onChange);
 

@@ -2,6 +2,7 @@
 import { normalizeTitle } from "../../../bridges/common.js";
 import { findMeter } from "../../../shared/music/rhythms.js";
 import { createTuneRecords } from "../the-session/records.js";
+import { THE_SESSION } from "../tunes.js";
 import { searchRecords } from "./engine.js";
 
 const SITE = "https://thesession.org";
@@ -20,6 +21,7 @@ export async function searchOnline(query, signal) {
 export function sortFound(tunes, query) {
   const found = tunes.map(({ id, name, alias, type }) => ({
     tid: id,
+    src: THE_SESSION,
     title: name,
     n: normalizeTitle(name),
     rhythm: type || "",

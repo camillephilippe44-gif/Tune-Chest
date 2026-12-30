@@ -14,6 +14,7 @@ import { listPlayedBars } from "../../src/js/features/grids/model/blocks.js";
 import { changeBass, changeType, splitName } from "../../src/js/features/grids/model/chord-name.js";
 import { listChordNotes } from "../../src/js/features/grids/model/chord-notes.js";
 import { countBeats, splitDiagonally } from "../../src/js/features/grids/model/diagonals.js";
+import { listDifferentBars } from "../../src/js/features/grids/score/different-repeats.js";
 import { layOutGrid } from "../../src/js/features/grids/model/grid-layout.js";
 import { readHandwriting } from "../../src/js/features/grids/model/handwriting.js";
 import { getPartKey, setPartKey } from "../../src/js/features/grids/model/part-keys.js";
@@ -233,4 +234,33 @@ test("mesure en diagonales : un accord tenu au milieu, dans les deux sens", () =
   assert.deepEqual(counterclockwise.lines[1], [0, 0, 1, 1]);
   const [first, held, final] = counterclockwise.areas;
   assert.ok(first[1] > 0 && held[2] < 0 && held[3] < 0 && final[0] > 0);
+});
+
+test("« ×2 » : au milieu des lignes de son bloc", () => {
+  const grid = { m: Array(16).fill(["G"]), rep: [2, 2], k: 4 };
+  const rows = layOutGrid(grid).flatMap((block) => block.rows);
+  assert.deepEqual(
+    rows.map(({ repeat, repeatRows }) => [repeat, repeatRows]),
+    [
+      [null, 2],
+      [2, 2],
+      [null, 2],
+      [2, 2],
+    ],
+  );
+});
+
+test("reprises de la partition où la grille change d'accords", () => {
+  const once = Array.from({ length: 8 }, (_, bar) => bar);
+  const playedBars = [...once, ...once];
+  const first = Array(8).fill(["G"]);
+  const grid = { m: [...first, ...first] };
+  assert.deepEqual(listDifferentBars(grid, playedBars), []);
+  // Une mesure vide prolonge l'accord : rien ne change à l'oreille.
+  grid.m[9] = [];
+  assert.deepEqual(listDifferentBars(grid, playedBars), []);
+  grid.m[10] = ["Em"];
+  assert.deepEqual(listDifferentBars(grid, playedBars), [2]);
+  assert.deepEqual(listDifferentBars(grid, playedBars, new Set([4])), []);
+  assert.deepEqual(listDifferentBars({ m: first, rep: [2] }, playedBars), []);
 });

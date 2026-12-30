@@ -10,7 +10,7 @@ import { createDownload } from "./download.js";
 import { searchRecords } from "./engine.js";
 import { showFilterBar } from "./filter-bar.js";
 import { showOnlineResults, stopOnlineSearch } from "./online-results.js";
-import { acceptsRecord, hasFilters, keepOwned } from "./filters.js";
+import { acceptsRecord, getKeyFilter, hasFilters, keepOwned } from "./filters.js";
 
 const TUNES_ONLY = "t";
 const ARTISTS_ONLY = "a";
@@ -70,7 +70,11 @@ export function mountSearch(refs, getKind) {
       show([]);
       return;
     }
-    const options = { source: getSource(refs.sources), accepts: hasFilters() && acceptsRecord };
+    const options = {
+      source: getSource(refs.sources),
+      accepts: hasFilters() && acceptsRecord,
+      isWantedKey: getKeyFilter(),
+    };
     const found = keepOwned(searchRecords(tunes, query, options));
     if (isDownloaded || found.length) show(found, createHeading(found.length));
     else show([], createDownload("no-database", refreshSearch));

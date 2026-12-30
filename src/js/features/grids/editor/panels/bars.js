@@ -7,7 +7,7 @@ import {
   toggleRepeat,
   unfoldBlock,
 } from "../../model/bar-edits.js";
-import { getBarsPerLine, getBlockOf, getRepeat } from "../../model/blocks.js";
+import { BLOCK_SIZE, getBarsPerLine, getBlockOf, getRepeat } from "../../model/blocks.js";
 import { selectBar } from "../../model/selection.js";
 import { readStructure } from "../../model/structure.js";
 import { render } from "../../templates.js";
@@ -60,7 +60,7 @@ export function createBarsPanel(editor) {
   return content;
 }
 
-function mountRepeat({ repeat, unfold }, editor) {
+function mountRepeat({ repeat, unfold, unfoldHelp }, editor) {
   const { grid, selection } = editor;
   const block = getBlockOf(selection.current);
   const count = getRepeat(grid, block);
@@ -71,10 +71,19 @@ function mountRepeat({ repeat, unfold }, editor) {
     editor.commit();
     if (removed) notify(REMOVED_MESSAGES[removed]);
   });
-  if (count < 2) unfold.remove();
+  if (count < 2) {
+    unfold.remove();
+    unfoldHelp.remove();
+  }
   unfold.addEventListener("click", () => {
-    if (unfoldBlock(grid, block)) editor.commit();
-    else notify("Seul un bloc complet de 8 mesures peut être déroulé.");
+    if (!unfoldBlock(grid, block)) {
+      notify("Il faut un bloc complet de 8 mesures.");
+      return;
+    }
+    selectBar(selection, (block + 1) * BLOCK_SIZE);
+    editor.commit();
+    editor.scrollToSelection();
+    notify("La reprise est écrite dans la grille : change ses accords.");
   });
 }
 

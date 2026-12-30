@@ -57,6 +57,19 @@
   width: 100%;
   margin: 6px 0;
 }
+.results-fold {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 8px 0 4px;
+  border-radius: 12px;
+  font-weight: 700;
+  text-align: left;
+}
+.results-arrow {
+  margin-left: auto;
+}
 .results-title {
   display: flex;
   flex-wrap: wrap;

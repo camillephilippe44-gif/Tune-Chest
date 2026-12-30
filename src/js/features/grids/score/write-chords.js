@@ -21,7 +21,7 @@ const TOLERANCE = 1e-6;
 export function writeChordsInScore(abc, grid, selected = null) {
   if (!Array.isArray(grid?.m)) return null;
   const { abc: cleaned, removed } = extractChords(abc);
-  const score = readScore(cleaned, measureScore);
+  const score = readScoreBars(cleaned);
   if (!score) return null;
   const findGridBar = matchBars(grid, score.playedBars);
   const isSelected = (bar) => !selected || selected.has(findGridBar(bar));
@@ -31,6 +31,9 @@ export function writeChordsInScore(abc, grid, selected = null) {
   const kept = selected ? removed.filter((chord) => !isReplaced(chord, score, isSelected)) : [];
   return insertChords(cleaned, [...written, ...kept]);
 }
+
+/** `{ pickup, bars, barLength, playedBars }` : notes de chaque mesure, `{ position, time }`. */
+export const readScoreBars = (abc) => readScore(abc, measureScore);
 
 function measureScore(visual) {
   const bars = listWrittenBars(visual);

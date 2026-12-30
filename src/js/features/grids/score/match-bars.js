@@ -20,6 +20,12 @@ export function matchBars(grid, playedBars) {
   };
 }
 
+/** Mesure de la grille à chaque rang joué ; `null` si la grille ne suit pas l'ordre joué. */
+export function matchPlayedBars(grid, playedBars) {
+  const { gridBars, isPlayed } = findMatch(grid, listPlayedBars(grid), playedBars);
+  return isPlayed ? gridBars : null;
+}
+
 /**
  * La grille suit l'ordre joué (`isPlayed`) ou l'ordre écrit (`isWritten`). Si les longueurs ne vont
  * pas, on cherche si d'autres reprises les accorderaient.

@@ -54,3 +54,21 @@
     </div>
   </div>
 </template>
+
+<template id="different-repeats">
+  <div class="overlay leave-dialog" data-ref="dialog">
+    <div class="card">
+      <b>Dérouler la partition pour y écrire ces accords ?</b>
+      <p class="mut">
+        À la reprise, ta grille a d’autres accords. Sur la partition, ces mesures ne sont écrites
+        qu’une fois : il faut les écrire deux fois pour y mettre tous les accords.
+      </p>
+      <p class="mut" data-ref="impossible">
+        Cette partition ne peut pas être déroulée (paroles sous les notes, ou plusieurs voix).
+      </p>
+      <button class="p" data-ref="unroll">Dérouler et écrire les accords</button>
+      <button data-ref="keep">Garder les reprises, accords de la 1re fois</button>
+      <button data-close data-ref="cancel">Annuler</button>
+    </div>
+  </div>
+</template>

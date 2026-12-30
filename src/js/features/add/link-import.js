@@ -1,17 +1,16 @@
 /** Importe d'un coup les morceaux d'une liste de liens thesession.org. */
 import { setTextOrRemove } from "../../shared/dom.js";
-import {
-  getTunes,
-  normalizeTitle,
-  refreshNavigation,
-  saveData,
-  toast,
-} from "../../bridges/common.js";
+import { getTunes, refreshNavigation, saveData, toast } from "../../bridges/common.js";
 import { downloadTheSession, loadTuneDatabases, parseAbc } from "../../bridges/search.js";
 import { getSheetCsvUrl, parseTuneLinks } from "./links.js";
 import { render } from "./templates.js";
 import { THE_SESSION } from "./thesession-tunes.js";
-import { addOrComplete, complete, findWaitingTune } from "../../shared/catalog-tunes.js";
+import {
+  addOrComplete,
+  complete,
+  findWaitingTune,
+  isTuneOfRecord,
+} from "../../shared/catalog-tunes.js";
 
 const MAX_LISTED = { known: 12, missing: 15 };
 
@@ -97,7 +96,7 @@ function importTune({ tuneId, settingId }, record, isToLearn, report) {
   }
   Object.assign(tune, { src: THE_SESSION, tsid: record.tid });
 
-  const sameTitle = findWaitingTune(tune) ? null : findUnlinkedTune(tune.title);
+  const sameTitle = findWaitingTune(tune) ? null : findUnlinkedTune(record);
   if (sameTitle) {
     report.known.push(tune.title);
     if (!sameTitle.abc) complete(sameTitle, { ...tune, rhythm: "?", src: sameTitle.src });
@@ -107,9 +106,9 @@ function importTune({ tuneId, settingId }, record, isToLearn, report) {
   report.added += 1;
 }
 
-/** Morceau du même titre qui ne vient pas de The Session. */
-const findUnlinkedTune = (title) =>
-  getTunes().find((tune) => normalizeTitle(tune.title) === normalizeTitle(title) && !tune.tsid);
+/** Le même morceau, qui ne vient pas de The Session. */
+const findUnlinkedTune = (record) =>
+  getTunes().find((tune) => !tune.tsid && isTuneOfRecord(tune, record));
 
 function createReport({ added, known, missing }) {
   const { content, refs } = render("links-report");

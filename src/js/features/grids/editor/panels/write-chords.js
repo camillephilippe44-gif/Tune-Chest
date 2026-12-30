@@ -1,9 +1,12 @@
 /** Écrire les accords de la grille au-dessus des notes : tout le morceau, une partie, ou la sélection. */
-import { confirmAction } from "../../../../bridges/common.js";
+import { confirmAction, saveData } from "../../../../bridges/common.js";
 import { listIndexes } from "../../model/blocks.js";
 import { listParts } from "../../model/parts.js";
 import { render } from "../../templates.js";
+import { unrollDifferentRepeats } from "../../score/different-repeats.js";
 import { writeChordsInScore } from "../../score/write-chords.js";
+import { offerUndo } from "../../../../bridges/grids.js";
+import { ALL_PASSES, askAboutRepeats, FIRST_PASS } from "./repeats-dialog.js";
 
 export function createWritingForm(editor) {
   const { selection, grid } = editor;
@@ -50,9 +53,14 @@ function createChoice(label, onClick) {
 /** `bars` : `null` pour tout le morceau. `label` complète « les accords … ». */
 async function writeChords(editor, bars, label) {
   const { tune, grid } = editor;
-  const question = `Écrire les accords ${label} dans la partition de « ${tune.title} » ?`;
-  if (!(await confirmAction(question))) return;
-  const abc = writeChordsInScore(tune.abc, grid, bars);
+  const unrolled = unrollDifferentRepeats(tune.abc, grid, bars);
+  const choice = await (unrolled
+    ? askAboutRepeats(Boolean(unrolled.abc))
+    : askToWrite(tune, label));
+  if (!choice) return;
+  const before = tune.abc;
+  const isUnrolled = choice === ALL_PASSES;
+  const abc = writeChordsInScore(isUnrolled ? unrolled.abc : before, grid, bars);
   if (!abc) {
     editor.message = "Impossible d’écrire ces accords dans cette partition (mesures vides ?).";
     editor.redraw();
@@ -60,6 +68,21 @@ async function writeChords(editor, bars, label) {
   }
   tune.abc = abc;
   editor.form = null;
-  editor.message = `✓ Accords ${label} écrits dans la partition.`;
+  editor.message = isUnrolled
+    ? `✓ Partition déroulée, accords ${label} écrits.`
+    : `✓ Accords ${label} écrits dans la partition.`;
   editor.commit();
+  if (isUnrolled) offerUndo("Partition déroulée", () => restoreScore(editor, before));
+}
+
+async function askToWrite(tune, label) {
+  const question = `Écrire les accords ${label} dans la partition de « ${tune.title} » ?`;
+  return (await confirmAction(question)) && FIRST_PASS;
+}
+
+function restoreScore(editor, abc) {
+  editor.tune.abc = abc;
+  editor.message = "↩︎ La partition est revenue comme avant.";
+  saveData();
+  editor.redraw();
 }

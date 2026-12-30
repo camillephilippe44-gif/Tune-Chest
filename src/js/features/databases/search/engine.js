@@ -7,26 +7,42 @@ const THE_SESSION = "thesession.org";
 const UNKNOWN = "?";
 /** Du plus au moins ressemblant. */
 const RANK = { same: 0, sameAlias: 1, start: 1, inside: 2, words: 3, alias: 4 };
+/** Trouvé par la tonalité d'une autre version : juste après ses pareils. */
+const OTHER_VERSION = 0.5;
 
 /**
- * `accepts(fiche)` est absent, ou filtre les morceaux. Sans titre ni filtre, rien n'est cherché.
- * Rend des fiches ; `alias` est l'autre nom par lequel le morceau a été trouvé.
+ * `accepts` est absent, ou filtre les fiches ; `isWantedKey`, leur tonalité : une fiche dont
+ * seule une autre version va est rendue avec cette version devant. Sans titre ni filtre, rien n'est
+ * cherché. Rend des fiches ; `alias` est l'autre nom par lequel le morceau a été trouvé.
  */
-export function searchRecords(records, query, { source = "", accepts = null } = {}) {
+export function searchRecords(records, query, options = {}) {
+  const { source = "", accepts = null, isWantedKey = null } = options;
   const title = normalizeTitle(query);
-  if (!title && !accepts) return [];
+  if (!title && !accepts && !isWantedKey) return [];
   const words = splitWords(query);
   const found = [];
-  for (const record of records) {
-    if (source && record.src !== source) continue;
-    const match = title ? compare(record, title, words) : { rank: RANK.start };
-    if (!match || (accepts && !accepts(record))) continue;
-    const { rank, alias } = match;
+  for (const stored of records) {
+    if (source && stored.src !== source) continue;
+    const match = title ? compare(stored, title, words) : { rank: RANK.start };
+    const record = match && (isWantedKey ? putKeyFirst(stored, isWantedKey) : stored);
+    if (!record || (accepts && !accepts(record))) continue;
+    const { alias } = match;
+    const rank = match.rank + (record === stored ? 0 : OTHER_VERSION);
     found.push({ rank, record: alias ? { ...record, alias } : record });
   }
   found.sort(compareResults);
   const grouped = groupVersions(found.map(({ record }) => record));
   return grouped.slice(0, title ? MAX_RESULTS : MAX_WITHOUT_TITLE);
+}
+
+/** Fiche dont la première version est dans la tonalité voulue ; `null` si aucune ne l'est. */
+function putKeyFirst(record, isWantedKey) {
+  if (isWantedKey(record.key)) return record;
+  const { alts = [], abc, key } = record;
+  const wanted = alts.find((version) => isWantedKey(version.key));
+  if (!wanted) return null;
+  const others = alts.filter((version) => version !== wanted);
+  return { ...record, abc: wanted.abc, key: wanted.key, alts: [{ abc, key }, ...others] };
 }
 
 /** Rend `{ rank, alias }`, ou `null` si la fiche ne correspond pas. */
@@ -56,13 +72,23 @@ function haveSameRhythm(a, b) {
   return rhythms.includes(UNKNOWN) || rhythms[0] === rhythms[1];
 }
 
+/** Deux numéros de The Session : deux airs différents, même s'ils portent le même nom. */
+const areOtherTunes = (a, b) =>
+  a.src === THE_SESSION &&
+  b.src === THE_SESSION &&
+  a.tid != null &&
+  b.tid != null &&
+  String(a.tid) !== String(b.tid);
+
 /** Même titre et même rythme : une seule fiche, dont les autres sont des versions. */
 export function groupVersions(records) {
   const groups = [];
   const byTitle = new Map();
   for (const record of records) {
     const sameTitle = byTitle.get(record.n) || [];
-    const group = sameTitle.find(({ main }) => haveSameRhythm(main, record));
+    const group = sameTitle.find(
+      ({ main }) => haveSameRhythm(main, record) && !areOtherTunes(main, record),
+    );
     if (group) {
       addVersion(group, record);
       continue;

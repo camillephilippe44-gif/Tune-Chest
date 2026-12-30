@@ -82,6 +82,14 @@
   </div>
 </template>
 
+<template id="results-fold">
+  <button class="results-fold" data-ref="button">
+    <span data-ref="label"></span>
+    <span class="cnt" data-ref="count"></span>
+    <span class="results-arrow" data-ref="arrow"></span>
+  </button>
+</template>
+
 <template id="more-tunes">
   <button class="more-tunes" data-ref="more">Afficher plus de morceaux</button>
 </template>
@@ -100,6 +108,7 @@
         </span>
         <br />
         <span class="mut found-tune-meta" data-ref="meta"></span>
+        <div class="mut found-tune-meta" data-ref="alias"></div>
       </div>
       <button class="found-tune-preview" title="Voir la partition" data-ref="preview"></button>
       <button class="p found-tune-add" data-ref="add">＋ Ajouter</button>

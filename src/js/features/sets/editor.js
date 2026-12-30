@@ -1,7 +1,15 @@
 /** Formulaire d'une suite : répertoires, morceaux, recherche, nom et numéro. */
 import { addOptions, selectValue } from "../../shared/dom.js";
-import { compareRhythms, getActiveTab, getTunes, notify, toast } from "../../bridges/common.js";
+import {
+  compareRhythms,
+  getActiveTab,
+  getTunes,
+  listRhythms,
+  notify,
+  toast,
+} from "../../bridges/common.js";
 import { hasStyle, listStyles } from "../../bridges/tune.js";
+import { USUAL_KEYS } from "../../shared/music/keys.js";
 import { joinTitles } from "./category.js";
 import { fillDraftTunes } from "./draft-tunes.js";
 import { getDraft, isEditingSet, resetDraft, saveDraft } from "./draft.js";
@@ -108,11 +116,14 @@ function fillSearch(refs) {
 function fillSearchChoices({ rhythm, key, region, regionRow }) {
   const { search } = getDraft();
   const tunes = getTunes().filter(({ abc }) => abc);
-  const listValues = (name) =>
-    [...new Set(tunes.map((tune) => tune[name]))].filter((value) => value !== "?");
+  // Pas seulement ceux de mes morceaux : la recherche va aussi dans The Session.
+  const listValues = (name, usual) =>
+    [...new Set([...usual, ...tunes.map((tune) => tune[name])])].filter(
+      (value) => value && value !== "?",
+    );
   const toOption = (value) => ({ value, label: value });
-  addOptions(rhythm, listValues("rhythm").sort(compareRhythms).map(toOption));
-  addOptions(key, listValues("key").sort().map(toOption));
+  addOptions(rhythm, listValues("rhythm", listRhythms()).sort(compareRhythms).map(toOption));
+  addOptions(key, listValues("key", USUAL_KEYS).sort().map(toOption));
   selectValue(rhythm, search.rhythm);
   selectValue(key, search.key);
 

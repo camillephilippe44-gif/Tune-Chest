@@ -1,9 +1,16 @@
 /** Recherche dans Mes morceaux, pour l'éditeur de suites. */
-import { findTune, getSets, getTunes, saveData, toast } from "../../bridges/common.js";
+import {
+  findTune,
+  getSets,
+  getTunes,
+  saveData,
+  stopPlayback,
+  toast,
+} from "../../bridges/common.js";
 import { drawClickableScore } from "../../bridges/sets.js";
 import { hasStyle, makeFavoriteVersion, matchesQuery } from "../../bridges/tune.js";
 import { addTune, findEditedIndex, getDraft, hasTune } from "./draft.js";
-import { createFoundTune, createResultsTitle } from "./found-tune.js";
+import { createFoldTitle, createFoundTune, createResultsTitle } from "./found-tune.js";
 import { muteChords } from "./playback.js";
 import { createMessage, render } from "./templates.js";
 
@@ -13,11 +20,18 @@ const PAGE_SIZE = 6;
 const states = new Map();
 
 /**
- * Mes morceaux restent toujours affichés, même sans rien chercher : on les ajoute à la suite les uns
- * des autres. `onAdd` : appelé après un ajout, pour redessiner la suite et les résultats.
+ * Mes morceaux sont repliés sous leur titre, pour garder « Enregistrer » à portée ; ouverts, ils le
+ * restent, pour en ajouter plusieurs. Une recherche les montre. `onAdd` : appelé après un ajout, pour
+ * redessiner la suite et les résultats.
  */
 export function drawOwnResults(container, onAdd, count = PAGE_SIZE) {
   const found = findTunes();
+  const draft = getDraft();
+  const isOpen = isSearching() || draft.isListOpen;
+  if (found.length && !isOpen) {
+    container.replaceChildren(createTitle());
+    return;
+  }
   const shown = found.slice(0, count).map((tune) =>
     createResult(tune, {
       onAdd,
@@ -25,20 +39,34 @@ export function drawOwnResults(container, onAdd, count = PAGE_SIZE) {
     }),
   );
   container.replaceChildren(...shown.map(({ card }) => card));
-  if (found.length) {
-    container.prepend(createResultsTitle({ label: "🎵 Dans mes morceaux", count: found.length }));
-  } else container.append(createMessage(describeNothing()));
+  if (found.length) container.prepend(createTitle());
+  else container.append(createMessage(describeNothing()));
   if (found.length > count) {
     const { more } = render("more-tunes").refs;
     more.addEventListener("click", () => drawOwnResults(container, onAdd, count + 2 * PAGE_SIZE));
     container.append(more);
   }
   for (const { drawScore } of shown) drawScore();
+
+  function createTitle() {
+    const title = { label: "🎵 Dans mes morceaux", count: found.length };
+    if (isSearching()) return createResultsTitle(title);
+    const onToggle = () => {
+      stopPlayback();
+      draft.isListOpen = !draft.isListOpen;
+      drawOwnResults(container, onAdd);
+    };
+    return createFoldTitle({ ...title, isOpen, onToggle });
+  }
+}
+
+function isSearching() {
+  const { text, rhythm, key, region } = getDraft().search;
+  return Boolean(text.trim() || rhythm || key || region);
 }
 
 function describeNothing() {
-  const { text, rhythm, key, region } = getDraft().search;
-  if (text.trim() || rhythm || key || region) return "Aucun morceau dans tes morceaux.";
+  if (isSearching()) return "Aucun morceau dans tes morceaux.";
   return getDraft().ids.length
     ? "Tous tes morceaux sont déjà dans la suite."
     : "Pas encore de morceau : cherche un titre pour en trouver dans The Session.";

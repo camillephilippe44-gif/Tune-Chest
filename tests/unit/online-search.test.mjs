@@ -31,3 +31,8 @@ test("un morceau du site devient une fiche, avec ses autres versions", () => {
   assert.match(record.abc, /M:6\/8[\s\S]*K:Dmajor\nD3 F3/);
   assert.equal(record.alts.length, 1);
 });
+
+test("en ligne aussi, deux airs du même nom sont proposés", () => {
+  const tunes = [1, 2].map((id) => ({ id, name: "Essai", type: "reel" }));
+  assert.equal(sortFound(tunes, "essai").length, 2);
+});

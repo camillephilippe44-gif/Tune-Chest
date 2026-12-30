@@ -68,7 +68,7 @@ function createPart(name, { place, hasGap }, lines) {
   return part;
 }
 
-function createRow({ start, end, hasGap, repeat }, context) {
+function createRow({ start, end, hasGap, repeat, repeatRows }, context) {
   const row = document.createElement("div");
   row.className = "grid-row";
   row.classList.toggle("has-gap", hasGap);
@@ -79,6 +79,7 @@ function createRow({ start, end, hasGap, repeat }, context) {
   if (context.showsRepeats) {
     const cell = createBox("row-repeat");
     if (repeat) cell.textContent = `×${repeat}`;
+    updateCssVariables(cell, { "--repeat-rows": repeatRows });
     row.append(cell);
   }
   return row;

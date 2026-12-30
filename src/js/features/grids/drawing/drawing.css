@@ -34,6 +34,7 @@
 .grid-bar.is-editable {
   cursor: pointer;
 }
+/* Écrit sur la dernière ligne du bloc, remonté au milieu de ses lignes. */
 .row-repeat {
   display: flex;
   flex: 0 0 2.4em;
@@ -41,6 +42,7 @@
   justify-content: center;
   color: var(--ac);
   font-weight: 700;
+  transform: translateY(calc((1 - var(--repeat-rows, 1)) * 50%));
 }
 
 /* Sections d'une chanson */

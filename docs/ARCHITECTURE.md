@@ -115,6 +115,8 @@ La version est écrite **à un seul endroit** : `src/js/version.js`.
 - **Prénoms chez un remplaçant** : la copie du concert contient `mb`, les pseudos des membres cités ; son appli demande leurs prénoms.
 - **Sans réseau** (`src/sw.js`) : l'appli s'ouvre avec sa copie si le réseau manque, traîne plus de 2 s ou si le site est en panne. Band ou Teach jamais ouverte se sert de la copie de ReelMate ; la bibliothèque des partitions passe d'une version à l'autre sans nouveau téléchargement. Les appels au serveur ont une durée limite (`services/server.js`).
 - **Mention de The Session** (`shared/session-credit/`) : source et licence ODbL, demandées par leur licence, sous chaque morceau qui en vient.
+- **Airs du même nom** : deux numéros de The Session ne sont jamais réunis (`databases/search/engine.js`) ; `isTuneOfRecord` (`shared/catalog-tunes.js`) dit si un morceau est déjà au catalogue, le titre seul ne suffit pas.
+- **Accords différents à la reprise** : la grille est déroulée (`grids/model/bar-edits.js`), pas la partition ; à l'écriture des accords, `grids/score/different-repeats.js` repère l'écart et propose de dérouler (`shared/abc/unroll-repeats.js`, partagé avec l'éditeur de partition).
 - **The Session sans téléchargement** (`databases/search/online.js`) : titre cherché sur le site, partition chargée au toucher.
 - **Lettres d'une grille en mesures** (`grids/model/part-labels.js`) : `pl`, hauteur en demi-lignes, comme `lp` dans la grille libre.
 - **Accord en couleur** (`shared/chord-colors/`, `shared/chord-timing.js`) : un signe après le nom, comme les décalages ; `stripChordTiming` l'enlève. Noms des parties : pastille commune, `shared/part-pill.css`.

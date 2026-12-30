@@ -17,6 +17,7 @@ import {
   refreshSearch,
   setSearchText,
 } from "./search/panel.js";
+import { createDownload } from "./search/download.js";
 import { mountTuneChoice } from "./search/tune-choice.js";
 import { keepUpToDate } from "./the-session/auto-update.js";
 import { describeDownloadError, downloadJson } from "./the-session/files.js";
@@ -29,6 +30,7 @@ provide({
   // Pour les autres écrans, par les ponts js/bridges/.
   databases: {
     addRecord,
+    createDownload,
     createTuneDiscs,
     createTuneDiscsButton,
     createTuneList,
@@ -50,7 +52,7 @@ provide({
     openSessionVersions,
     openWindow: openDatabaseWindow,
     refreshSearch,
-    search: async (query, accepts) => searchRecords(await loadAllTunes(), query, { accepts }),
+    search: async (query, options) => searchRecords(await loadAllTunes(), query, options),
     setSearchText,
     showNeighbours,
     updateTunes,

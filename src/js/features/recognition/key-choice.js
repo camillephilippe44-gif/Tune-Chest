@@ -3,15 +3,9 @@
  * tonalité… », par note de départ et par mode.
  */
 import { addOptions, selectValue } from "../../shared/dom.js";
-import { listTonics, parseKey } from "../../shared/music/keys.js";
+import { listTonics, parseKey, USUAL_KEYS } from "../../shared/music/keys.js";
 import { UNKNOWN } from "./state.js";
 
-const USUAL_KEYS = [
-  ...["D maj", "G maj", "A maj", "C maj", "F maj", "Bb maj", "E maj"],
-  ...["E min", "A min", "B min", "D min", "G min"],
-  ...["E dor", "A dor", "D dor", "G dor"],
-  ...["A mix", "D mix", "G mix"],
-];
 const OTHER = "other";
 const MODES = [
   { value: "maj", label: "majeur" },
