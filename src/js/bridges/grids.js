@@ -122,3 +122,9 @@ export const listPublicGrids = (tune) => app.grids.listPublicGrids(tune);
 /** Grille à montrer aux autres musiciens. */
 export const getPublicGrid = (tune) => app.getPublicGrid(tune);
 export const getOtherPublicGrids = (tune) => app.getOtherPublicGrids(tune);
+
+// Menu « 📤 Exporter » d'un morceau (js/features/share/)
+/** Grilles remplies, ma préférée en premier. */
+export const listGrids = (tune) => app.grids.listGrids(tune).filter(app.grids.isFilled);
+/** Mise en page d'une grille, pour l'imprimer ou en faire un PDF. */
+export const openGridOutput = (tune, grid) => app.grids.openGridOutput(tune, grid);

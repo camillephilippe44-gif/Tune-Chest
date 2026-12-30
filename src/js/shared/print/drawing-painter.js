@@ -1,15 +1,38 @@
 /** Recopie un dessin SVG dans une image : tracés, lignes, cercles, rectangles et textes. */
-const SHAPES = "path, line, circle, rect, text";
+const SHAPES = ["path", "line", "circle", "rect", "text"];
 const ALIGNMENTS = { start: "left", middle: "center", end: "right" };
+/** Entre deux lignes d'un même texte. */
+const LINE_HEIGHT = 1.2;
 
 export function paintDrawing(context, svg) {
-  for (const shape of svg.querySelectorAll(SHAPES)) {
+  context.save();
+  placeDrawing(context, svg);
+  paintInside(context, svg);
+  context.restore();
+}
+
+function paintInside(context, parent) {
+  for (const shape of parent.children) {
+    const isNested = shape.localName === "svg";
+    if (!isNested && shape.localName !== "g" && !SHAPES.includes(shape.localName)) continue;
+    const { display, visibility } = getComputedStyle(shape);
+    if (display === "none" || visibility === "hidden") continue;
     context.save();
-    placeDrawing(context, svg);
-    if (shape.localName === "text") paintLetters(context, shape);
+    if (isNested) placeNestedDrawing(context, shape);
+    if (isNested || shape.localName === "g") paintInside(context, shape);
+    else if (shape.localName === "text") paintLetters(context, shape);
     else paintShape(context, shape);
     context.restore();
   }
+}
+
+/** Dessin posé dans un autre, comme un diagramme sur une portée. */
+function placeNestedDrawing(context, svg) {
+  const { x, y, width, height } = svg.viewBox.baseVal;
+  const read = (name) => readNumber(svg, name);
+  context.translate(read("x"), read("y"));
+  context.scale(read("width") / width, read("height") / height);
+  context.translate(-x, -y);
 }
 
 /** Passe des coordonnées de l'écran à celles du dessin, `viewBox`. */
@@ -24,12 +47,18 @@ function placeDrawing(context, svg) {
     const scale = Math.min(width / ownWidth, height / ownHeight);
     const spare = height - ownHeight * scale;
     context.translate(
-      left + (width - ownWidth * scale) / 2,
-      top + (alignment.includes("YMax") ? spare : spare / 2),
+      left + (alignment.includes("xMin") ? 0 : (width - ownWidth * scale) / 2),
+      top + spare * getHeightShare(alignment),
     );
     context.scale(scale, scale);
   }
   context.translate(-x, -y);
+}
+
+/** Part de la place libre laissée au-dessus du dessin. */
+function getHeightShare(alignment) {
+  if (alignment.includes("YMin")) return 0;
+  return alignment.includes("YMax") ? 1 : 0.5;
 }
 
 function paintShape(context, shape) {
@@ -84,9 +113,14 @@ function createPath(shape) {
 }
 
 function paintLetters(context, text) {
-  const { fontWeight, fontSize, fontFamily, fill, textAnchor } = getComputedStyle(text);
-  context.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+  const { fontStyle, fontWeight, fontSize, fontFamily, fill, textAnchor } = getComputedStyle(text);
+  context.font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
   context.fillStyle = fill;
   context.textAlign = ALIGNMENTS[textAnchor];
-  context.fillText(text.textContent, readNumber(text, "x"), readNumber(text, "y"));
+  const lines = text.children.length ? [...text.children] : [text];
+  lines.forEach((line, index) => {
+    const x = readNumber(line, "x") || readNumber(text, "x");
+    const y = readNumber(text, "y") + index * LINE_HEIGHT * parseFloat(fontSize);
+    context.fillText(line.textContent, x, y);
+  });
 }

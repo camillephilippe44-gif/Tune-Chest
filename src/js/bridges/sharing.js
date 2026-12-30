@@ -48,7 +48,8 @@ export function listShared() {
 /** Contenu d'un code « TCQ1:… » reçu ; échoue s'il est abîmé. */
 export const decodeShareCode = (code) => app.share.decode(code);
 export const openShareWindow = (shared) => app.share.openShareWindow(shared);
-export const shareTune = (tune) => openShareWindow({ tunes: [tune], label: tune.title });
+/** Menu « 📤 Exporter » d'un morceau ; `grid` : celle qu'on a sous les yeux. */
+export const openTuneExport = (tune, options) => app.share.openTuneExport(tune, options);
 
 /** Rejoint sur invitation, et non créé ici ; reste vrai pour la copie gardée après un départ. */
 export const hasJoined = ({ sh: sharing, jn: isJoined }) =>

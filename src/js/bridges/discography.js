@@ -8,6 +8,6 @@ export const createTuneDiscsButton = (tune, options) =>
   app.databases.createTuneDiscsButton(tune, options);
 /** `{ listTuneDiscs, searchDiscs, listDiscTracks, findDiscKey }` : voir discs/disc-finder.js. */
 export const getDiscFinder = () => app.databases.discFinder;
-/** Ouvre un disque ; « ← Retour » ramènera à l'onglet `origin`. */
+/** Ouvre un disque ; « ‹ Retour » ramènera à l'onglet `origin`. */
 export const openDisc = (artist, discKey, origin) =>
   app.databases.openDiscs({ artist, discKey, origin });

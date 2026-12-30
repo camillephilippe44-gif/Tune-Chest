@@ -34,6 +34,7 @@ import {
   setGrids,
 } from "./model/tune-grids.js";
 import { getUsualPosition } from "./habits.js";
+import { openGridOutput } from "./print/output-dialog.js";
 import { listChordEvents } from "./playback/chord-events.js";
 import { clearCursor, showCursor } from "./playback/cursor.js";
 import { previewChord } from "./playback/preview.js";
@@ -84,6 +85,7 @@ provide({
     measureScore,
     openActionSheet,
     openGridEditor,
+    openGridOutput,
     openGridViewer,
     openNewGrid,
     previewChord,

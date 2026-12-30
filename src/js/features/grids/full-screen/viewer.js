@@ -38,7 +38,8 @@ import { clearCursor, showCursor } from "../playback/cursor.js";
 import { setDiagonal, settings } from "../settings.js";
 import { render } from "../templates.js";
 import { createVersionButtons } from "../version-buttons.js";
-import { chooseOutput } from "../print/output-menu.js";
+import { openGridOutput } from "../print/output-dialog.js";
+import { openTuneExport } from "../../../bridges/sharing.js";
 import { createBareScreen } from "./bare-screen.js";
 import { fitToScreen } from "./fit-to-screen.js";
 import { measureScore } from "../score/measure-score.js";
@@ -153,7 +154,11 @@ export function openGridViewer(subject, { version = 0, startsNow = false } = {})
   });
   refs.fullScreen.addEventListener("click", bareScreen.enter);
   refs.close.addEventListener("click", () => bareScreen.leave() || close());
-  refs.outputs.addEventListener("click", () => chooseOutput(tune, getGrid(), { isReadOnly }));
+  refs.outputs.addEventListener("click", () => {
+    // La grille d'un autre musicien : on n'envoie pas son morceau à sa place.
+    if (isReadOnly) openGridOutput(tune, getGrid());
+    else openTuneExport(tune, { grid: getGrid() });
+  });
   if (isReadOnly) refs.edit.remove();
   refs.edit.addEventListener("click", () => {
     close();

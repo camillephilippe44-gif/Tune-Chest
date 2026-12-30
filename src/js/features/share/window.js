@@ -1,4 +1,4 @@
-/** Fenêtre « 📤 Partager ». */
+/** Fenêtre « Partager dans ReelMate ». */
 import { openDialog } from "../../shared/dom.js";
 import { listPublicGrids } from "../../bridges/grids.js";
 import { getSetCategory } from "../../bridges/setlists.js";
@@ -7,10 +7,9 @@ import { isSignedIn, openAccount } from "../../bridges/common.js";
 import { shareText } from "../../shared/share-text.js";
 import { createShareContent, describeContent, listLighterContents } from "./content.js";
 import { createShareLink, encodeShare } from "./link-code.js";
-import { exportMusicXml } from "./musicxml/export.js";
+import { exportMusicXml } from "./files.js";
 import { createQrCode, createTooBigMessage, fitsInQrCode } from "./qr-code.js";
 import { render } from "./templates.js";
-import { fillSessionSection } from "./the-session.js";
 
 /** Au-delà, les messageries coupent le lien. */
 const MAX_LINK_LENGTH = 12000;
@@ -25,11 +24,11 @@ export function openShareWindow({ tunes, sets = [], label, setlist }) {
   const { refs } = render("share");
   const close = openDialog(refs.dialog);
   refs.close.addEventListener("click", close);
-  refs.title.textContent = `📤 Partager : ${label}`;
+  refs.title.textContent = `👤 Partager : ${label}`;
   refs.content.textContent = describeContent({ tunes, sets, setlist });
-  refs.musicXml.addEventListener("click", () => exportMusicXml(tunes, label));
-
-  fillSessionSection(refs, tunes);
+  // Un seul morceau : c'est dans son menu « 📤 Exporter ».
+  if (tunes.length > 1) refs.musicXml.addEventListener("click", () => exportMusicXml(tunes, label));
+  else refs.scoreFile.remove();
 
   if (isSignedIn()) refs.signedOut.remove();
   else refs.signedIn.remove();

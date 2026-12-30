@@ -1,25 +1,26 @@
 /** « Proposer sur The Session » : copie les notes, puis ouvre le site, où la personne les colle. */
+import { displayTitle } from "../../bridges/common.js";
 import { loadSessionId } from "../../bridges/tune.js";
+import { openDialog } from "../../shared/dom.js";
 import { writeSessionAbc } from "./session-abc.js";
+import { render } from "./templates.js";
 
 const TUNES = "https://thesession.org/tunes";
 
 const createAddress = (tune, sessionId) =>
   sessionId ? `${TUNES}/${sessionId}` : `${TUNES}/search?q=${encodeURIComponent(tune.title)}`;
 
-export function fillSessionSection(refs, tunes) {
-  const [tune] = tunes;
-  if (tunes.length !== 1 || !tune.abc) {
-    refs.theSession.remove();
-    return;
-  }
-  const link = refs.theSessionLink;
+export function openSessionDialog(tune) {
+  const { dialog, link, ...refs } = render("the-session").refs;
+  const close = openDialog(dialog);
+  refs.close.addEventListener("click", close);
+  refs.title.textContent = `🎻 ${displayTitle(tune.title)}`;
   link.href = createAddress(tune, tune.tsid);
   if (!tune.tsid) findPage(link, tune);
-  refs.theSessionButton.addEventListener("click", async () => {
+  refs.copy.addEventListener("click", async () => {
     const isCopied = await copyNotes(tune);
-    refs.theSessionSteps.hidden = !isCopied;
-    refs.theSessionError.hidden = isCopied;
+    refs.steps.hidden = !isCopied;
+    refs.error.hidden = isCopied;
     link.hidden = false;
     if (isCopied) openPage(link.href);
   });

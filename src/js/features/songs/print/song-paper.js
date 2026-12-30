@@ -19,14 +19,14 @@ const READABLE = 13;
 const SMALLEST_CHOSEN = 6;
 const STEP = 0.08;
 
-export function createSongPaper(song, options, { size, keepsLines, heightMargin = 0 }) {
+export function createSongPaper(song, options, { size, keepsLines }) {
   const { refs } = render("song-paper");
   const { paper } = refs;
   const { height } = getPageSize(options);
   setCssVariables(paper, {
     "--paper-text-size": `${size}px`,
     "--paper-columns": options.co,
-    "--paper-height": `${height - heightMargin}px`,
+    "--paper-height": `${height}px`,
   });
   paper.classList.toggle("is-in-columns", options.co > 1);
   paper.classList.toggle("has-fixed-height", hasFixedHeight(options));
@@ -34,7 +34,7 @@ export function createSongPaper(song, options, { size, keepsLines, heightMargin 
   paper.classList.toggle("keeps-lines", keepsLines);
   paper.classList.toggle("is-centered", isMostlyCentered(song));
   setTextOrRemove(refs.title, options.ti && song.title);
-  setTextOrRemove(refs.details, options.hd && describeSong(getPlayedSong(song)));
+  setTextOrRemove(refs.details, options.hd && removeIcons(describeSong(getPlayedSong(song))));
   const part = getPrintedPart(song, options);
   if (part !== GRID && hasLyrics(song)) {
     const lyrics = createLyrics(song, { shift: getShift(song), areChordsHidden: !options.ch });
@@ -46,24 +46,22 @@ export function createSongPaper(song, options, { size, keepsLines, heightMargin 
   return paper;
 }
 
+/** Les émojis deviennent des icônes à l'écran ; sur le papier, le texte suffit. */
+const removeIcons = (text) => text.replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, "");
+
 function getPrintedPart(song, { w: part }) {
   if (hasLyrics(song) && hasGrid(song)) return part;
   return hasLyrics(song) ? LYRICS : GRID;
-}
-
-/** Zone cachée où les pages sont mesurées. */
-export function createMeasuringBench() {
-  const bench = document.createElement("div");
-  bench.className = "print-bench";
-  document.body.append(bench);
-  return bench;
 }
 
 function measure(bench, song, options, look) {
   const paper = createSongPaper(song, options, look);
   setCssVariables(bench, { "--paper-width": `${getPageSize(options).width}px` });
   bench.replaceChildren(paper);
-  return { width: paper.scrollWidth, height: paper.scrollHeight };
+  const gap = parseFloat(getComputedStyle(paper).columnGap) || 0;
+  const lyrics = paper.querySelector(".lyrics");
+  const longestLine = lyrics ? parseFloat(getComputedStyle(lyrics).width) : 0;
+  return { width: paper.scrollWidth, height: paper.scrollHeight, gap, longestLine };
 }
 
 /** Plus grande taille qui tient, sans couper les lignes si le texte reste lisible. */
@@ -83,17 +81,16 @@ export function chooseLook(bench, song, options) {
   const chosen = Math.round(size * (1 + STEP * options.dz) * 2) / 2;
   return { size: Math.max(SMALLEST_CHOSEN, chosen), keepsLines };
 
-  function fits({ width, height }) {
+  function fits({ width, height, gap, longestLine }) {
     const page = getPageSize(options);
-    if (hasFixedHeight(options)) return width <= page.width + 2 && height <= page.height + 2;
+    if (hasFixedHeight(options)) {
+      const column = (page.width - (options.co - 1) * gap) / options.co;
+      if (longestLine > column + 1) return false;
+      // Une deuxième feuille ajoute sa largeur, et l'espace entre deux colonnes.
+      const largest = options.pg * page.width + (options.pg - 1) * gap;
+      return width <= largest + 2 && height <= page.height + 2;
+    }
     if (options.co < 2 && width > page.width + 1) return false;
     return height <= options.pg * page.height;
   }
-}
-
-export function countPages(bench, song, options, look) {
-  const page = getPageSize(options);
-  const { width, height } = measure(bench, song, options, look);
-  if (hasFixedHeight(options)) return width > page.width + 2 ? 2 : 1;
-  return Math.max(1, Math.ceil((height - 2) / page.height));
 }

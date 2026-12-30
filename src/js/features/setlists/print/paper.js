@@ -2,23 +2,17 @@
 import { updateCssVariables } from "../../../shared/dom.js";
 import { last } from "../../../shared/lists.js";
 import { createPage, fitPage } from "../page.js";
-import { paint } from "../../../shared/print/painter.js";
 import { findLargestScale, paginate } from "../../../shared/print/pagination.js";
+import { createBench, drawSheet, getSheet } from "../../../shared/print/sheets.js";
 
-/** Partie imprimée, en pixels d'écran : A4 sans 12 mm de marge, avec un peu de jeu en bas. */
-export const SHEET = { width: 703, height: 1020 };
+const SHEET = getSheet(false);
 /** Page du plein écran : sa plus grande largeur et ses marges de côté (full-screen.css). */
 const SCREEN_PAGE = { maxWidth: 900, margins: 44 };
 const SCALES = { min: 0.25, max: 1.4 };
-/** Points dessinés par pixel : environ 250 par pouce sur la feuille, assez fin pour imprimer. */
-export const PRINTED = 2.6;
-export const PREVIEWED = 1.4;
 
 /** `setlist` mise en page hors de l'écran ; `remove()` à la fin. */
 export function createPaper(setlist) {
-  const bench = document.createElement("div");
-  bench.className = "setlist-paper";
-  document.body.append(bench);
+  const bench = createBench("setlist-paper");
   let blocks = [];
 
   /** Page neuve, avec les tonalités, capos et prénoms du moment. */
@@ -54,7 +48,7 @@ export function createPaper(setlist) {
       fitPage(bench.firstElementChild);
       return sheets.map(({ top, first, last: end }) => {
         const elements = blocks.slice(first, end + 1).flat();
-        return drawSheet(elements, { bench, top, scale, density });
+        return drawSheet(elements, { bench, sheet: SHEET, top, scale, density });
       });
     },
   };
@@ -75,18 +69,4 @@ function groupBlocks(page) {
     current = [];
   }
   return current.length ? [...blocks, current] : blocks;
-}
-
-function drawSheet(elements, { bench, top, scale, density }) {
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(SHEET.width * density);
-  canvas.height = Math.round(SHEET.height * density);
-  const context = canvas.getContext("2d");
-  context.fillStyle = "#fff";
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.scale(density * scale, density * scale);
-  const origin = bench.getBoundingClientRect();
-  context.translate(-origin.left, -origin.top - top);
-  for (const element of elements) paint(context, element);
-  return canvas;
 }

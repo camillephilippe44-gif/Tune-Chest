@@ -23,29 +23,10 @@
   text-align: center;
 }
 
-.print-preview-page {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--paper-width);
-  padding: var(--paper-margin);
-  transform: scale(var(--paper-scale));
-  transform-origin: 0 0;
-}
-
-.print-page-break {
-  position: absolute;
-  top: var(--position);
-  right: 0;
-  left: 0;
-  border-top: 2px dashed #bbb;
-}
-
 .print-bench {
   position: fixed;
   top: 0;
   left: -20000px;
-  visibility: hidden;
   width: var(--paper-width);
   background: #fff;
   color: #000;
@@ -122,11 +103,4 @@
 
 .song-paper.is-centered > div:not(.lyrics) {
   text-align: center;
-}
-
-@media print {
-  .print-output .lyrics-line,
-  .print-output .lyrics-part {
-    break-inside: avoid;
-  }
 }

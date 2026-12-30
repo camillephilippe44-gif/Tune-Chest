@@ -16,8 +16,7 @@ import { openFullScreen } from "./full-screen.js";
 import { createItemCard } from "./item-card.js";
 import { NOTE, SONG } from "./items.js";
 import { openPicker } from "./picker.js";
-import { EXPORT, openOutputDialog, PRINT } from "./print/output-dialog.js";
-import { sendToApp, shareText } from "./share.js";
+import { openSetlistExport } from "./export-menu.js";
 import { NONE, resetItems, selectSetlist, state } from "./state.js";
 import { render } from "./templates.js";
 
@@ -100,10 +99,7 @@ function mountActions(refs, setlist, refresh) {
   onClick(refs.addNote, () => addNote(setlist, refresh));
   onClick(refs.live, () => openLive(setlist));
   onClick(refs.fullScreen, () => openFullScreen(setlist));
-  onClick(refs.exportPdf, () => openOutputDialog(setlist, EXPORT));
-  onClick(refs.print, () => openOutputDialog(setlist, PRINT));
-  onClick(refs.shareText, () => shareText(setlist));
-  onClick(refs.sendToApp, () => sendToApp(setlist));
+  onClick(refs.export, () => openSetlistExport(setlist));
 }
 
 /** Ajoute une note, ouverte pour écrire son texte. */

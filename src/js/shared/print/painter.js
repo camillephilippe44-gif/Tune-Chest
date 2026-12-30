@@ -10,8 +10,11 @@ import { paintDrawing } from "./drawing-painter.js";
 const EMPTY_CONTENT = `""`;
 const SIDES = ["Top", "Right", "Bottom", "Left"];
 
-/** Peint `element` et ce qu'il contient, aux coordonnées de l'écran. */
-export function paint(context, element) {
+/**
+ * Peint `element` et ce qu'il contient, aux coordonnées de l'écran. `isUnderlined` : un élément
+ * autour souligne ce texte.
+ */
+export function paint(context, element, isUnderlined = false) {
   const style = getComputedStyle(element);
   if (style.display === "none" || style.visibility === "hidden") return;
   context.save();
@@ -20,9 +23,12 @@ export function paint(context, element) {
   else {
     paintBox(context, element, style);
     paintRule(context, element);
+    paintLabel(context, element);
+    const hasLine = style.textDecorationLine.includes("underline");
+    const isUnderlinedInside = hasLine || (isUnderlined && style.display === "inline");
     for (const node of element.childNodes) {
-      if (node.nodeType === Node.TEXT_NODE) paintText(context, node, style);
-      else if (node.nodeType === Node.ELEMENT_NODE) paint(context, node);
+      if (node.nodeType === Node.TEXT_NODE) paintText(context, node, style, isUnderlinedInside);
+      else if (node.nodeType === Node.ELEMENT_NODE) paint(context, node, isUnderlinedInside);
     }
   }
   context.restore();
@@ -66,6 +72,27 @@ function paintRule(context, element) {
   context.fillRect(left + box[0], top + box[1], box[2], box[3]);
 }
 
+/** Texte écrit au-dessus d'un élément par son `::before`, comme l'accord d'un mot. */
+function paintLabel(context, element) {
+  const label = getComputedStyle(element, "::before");
+  if (label.display !== "block" || !/^(attr\(|"[^"])/.test(label.content)) return;
+  const [, attribute] = /^attr\((.+)\)$/.exec(label.content) || [];
+  const text = attribute ? element.getAttribute(attribute) : label.content.slice(1, -1);
+  const { left, top } = element.getBoundingClientRect();
+  setFont(context, label);
+  const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } =
+    context.measureText(text);
+  const height = parseFloat(label.lineHeight) || ascent + descent;
+  context.fillText(text, left, top + (height - ascent - descent) / 2 + ascent);
+}
+
+function setFont(context, { fontStyle, fontWeight, fontSize, fontFamily, color, letterSpacing }) {
+  context.font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
+  context.letterSpacing = letterSpacing === "normal" ? "0px" : letterSpacing;
+  context.fillStyle = color;
+  context.textBaseline = "alphabetic";
+}
+
 function readBorder(style, side) {
   const line = style[`border${side}Style`];
   return {
@@ -100,18 +127,22 @@ function traceRoundedBox(context, { left, top, width, height }, wantedRadius) {
   context.closePath();
 }
 
-function paintText(context, node, style) {
-  const { fontStyle, fontWeight, fontSize, fontFamily, color } = style;
-  context.font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
-  context.fillStyle = color;
-  context.textBaseline = "alphabetic";
+function paintText(context, node, style, isUnderlined) {
+  setFont(context, style);
   const isVertical = style.writingMode.startsWith("vertical");
-  for (const { text, left, top, width, height } of splitLines(node, isVertical)) {
+  for (const { text: written, left, top, width, height } of splitLines(node, isVertical)) {
+    const text = style.textTransform === "uppercase" ? written.toLocaleUpperCase() : written;
     const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } =
       context.measureText(text);
     if (isVertical) {
       paintUpwards(context, text, { x: left + width / 2, y: top + height / 2, ascent, descent });
-    } else context.fillText(text, left, top + (height - ascent - descent) / 2 + ascent);
+      continue;
+    }
+    const baseline = top + (height - ascent - descent) / 2 + ascent;
+    context.fillText(text, left, baseline);
+    if (!isUnderlined) continue;
+    const thickness = Math.max(1, parseFloat(style.fontSize) / 16);
+    context.fillRect(left, baseline + 2 * thickness, width, thickness);
   }
 }
 
@@ -146,6 +177,7 @@ function splitLines(node, isVertical) {
     if (isSameLine) {
       line.text += character.trim() ? character : " ";
       if (isVertical) extendUpwards(line, box);
+      else line.width = box.right - line.left;
     } else {
       const { left, top, width, height } = box;
       lines.push({ text: character, left, top, width, height });

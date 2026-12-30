@@ -152,12 +152,13 @@ def main():
         etape[0] = "impression d'une chanson"
         try:  # imprimée depuis une page à part : sur iPhone, un échange avec le serveur ferait attendre l'impression sans rien dire
             page.evaluate("()=>{window.__imp=0;window.print=()=>{window.__imp++};const c=[...document.querySelectorAll('#v .rc,#v .card')].filter(e=>e.textContent.includes('Chanson du test')).pop();c.querySelector('[data-ref=more]').click()}"); page.wait_for_timeout(300)
-            page.evaluate("()=>[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Imprimer')).click()"); page.wait_for_timeout(400)
-            page.evaluate("()=>document.querySelector('.print-button').click()"); page.wait_for_timeout(600)
-            r = page.evaluate("()=>{const d=document.querySelector('.print-frame')?.contentDocument;return JSON.stringify([!!d?.querySelector('.song-paper .lyrics-word'),(d?.querySelector('style')?.textContent||'').includes('.song-paper'),window.__imp])}")
+            page.evaluate("()=>[...document.querySelectorAll('.action-sheet button')].find(b=>b.textContent.includes('Exporter')).click()"); page.wait_for_timeout(200)
+            page.evaluate("()=>[...document.querySelectorAll('.action-sheet button')].find(b=>b.textContent.includes('Paroles : imprimer')).click()"); page.wait_for_timeout(400)
+            page.evaluate("()=>document.querySelector('.print-dialog [data-ref=print]').click()"); page.wait_for_timeout(600)
+            r = page.evaluate("()=>{const d=document.querySelector('.print-frame')?.contentDocument;return JSON.stringify([!!d?.querySelector('canvas.printed-sheet'),(d?.querySelector('style')?.textContent||'').includes('.printed-sheet'),window.__imp])}")
             page.evaluate("()=>document.querySelector('.print-dialog [data-ref=close]').click()")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
-        if r != '[true,true,0]': err.append(f"[impression] attendu les paroles et leur style dans une page à part, sans imprimer l'appli elle-même ; obtenu {r}")
+        if r != '[true,true,0]': err.append(f"[impression] attendu la feuille et son style dans une page à part, sans imprimer l'appli elle-même ; obtenu {r}")
         else: print("  ✓ impression : chanson préparée dans une page à part")
 
         etape[0] = "page d'accès de ReelMate Band"
@@ -189,6 +190,19 @@ def main():
         if r != '[true,["Cours du test"],true]': err.append(f"[gestes enseignement] attendu un élève créé avec un cours visible ; obtenu {r}")
         else: print("  ✓ enseignement : nouvel élève, nouveau cours, affichage")
 
+        etape[0] = "exporter un morceau"
+        try:  # menu commun à tous les exports, puis lien pour quelqu'un sans compte
+            page.goto(url); pret(page)
+            page.evaluate("()=>{const t={id:'exp1',title:'Morceau exporté',rhythm:'reel',key:'G maj',abc:'X:1\\nT:Morceau exporté\\nM:4/4\\nL:1/8\\nK:G\\nG8|'};ReelMate.app.share.openTuneExport(t)}"); page.wait_for_timeout(200)
+            menu = page.locator(".action-sheet .action").count()
+            page.locator(".action-sheet .action", has_text="Partager dans ReelMate").click()
+            page.wait_for_function("()=>!document.querySelector('.share-dialog [data-ref=link]').disabled", timeout=5000)
+            page.click(".share-dialog [data-ref=qrCode]"); page.wait_for_selector(".share-qr-image > *", timeout=5000)
+            page.click(".share-dialog [data-ref=close]"); r = menu
+        except Exception as e: r = "ERR " + str(e).splitlines()[0]
+        if r != 5: err.append(f"[exporter] attendu 5 choix, un lien et un QR code ; obtenu {r}")
+        else: print("  ✓ exporter : menu commun, lien et QR code")
+
         etape[0] = "gestes dans les setlists du groupe"
         page.goto(url + "band/"); pret(page)
         try:
@@ -205,7 +219,7 @@ def main():
             page.evaluate("()=>document.querySelector('#v [data-ref=fullScreen]').click()"); page.wait_for_timeout(300)
             if page.evaluate("awakeLocks") != 1: raise RuntimeError("l'écran s'éteint pendant la setlist en plein écran")
             page.select_option(".setlists-full-screen [data-ref=names]", "line"); page.wait_for_timeout(200)
-            page.click(".setlists-full-screen [data-ref=exportPdf]"); page.wait_for_timeout(300)
+            page.click(".setlists-full-screen [data-ref=export]"); page.wait_for_timeout(300)
             if page.locator(".paper-preview canvas").count() != 1: raise RuntimeError("aperçu du PDF absent")
             ecran, papier = [page.locator(f"{x} .setlists-page-names").all_inner_texts() for x in (".setlists-full-screen", ".setlist-paper")]
             if "…" not in "".join(ecran) or ecran != papier: raise RuntimeError(f"titres coupés autrement sur le papier : {ecran} / {papier}")

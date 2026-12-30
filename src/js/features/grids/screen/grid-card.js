@@ -2,7 +2,7 @@
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { displayTitle, saveData } from "../../../bridges/common.js";
 import { getRhythmColor } from "../../../bridges/grids.js";
-import { shareTune } from "../../../bridges/sharing.js";
+import { openTuneExport } from "../../../bridges/sharing.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { fillCapos, setCapo } from "../capo.js";
 import { deleteGrid } from "../delete-grid.js";
@@ -48,7 +48,7 @@ export function createGridCard(tune, { redraw, refresh }) {
   const edit = () => openGridEditor(id, version);
   refs.edit.addEventListener("click", edit);
   refs.createGrid.addEventListener("click", edit);
-  refs.share.addEventListener("click", () => shareTune(tune));
+  refs.share.addEventListener("click", () => openTuneExport(tune, { grid }));
   if (hasGrid) {
     refs.view.addEventListener("click", () => openGridViewer(id, { version }));
     refs.play.addEventListener("click", () => openGridViewer(id, { version, startsNow: true }));

@@ -1,6 +1,8 @@
 /** Boutons communs à un programme entier et à un seul set : remplir, écouter, montrer, exporter. */
 import { notify, playTunes, saveData } from "../../bridges/common.js";
+import { openActionSheet } from "../../bridges/sets.js";
 import { togglePlayback } from "../../bridges/tune.js";
+import { SHARE_DETAIL, SHARE_LABEL } from "../../shared/print/export-labels.js";
 import { exportProgram } from "./export/export.js";
 import { openFullScreen } from "./full-screen.js";
 import { countCeilidhTunes, listFigures, listScores, refillFigures } from "./model/programs.js";
@@ -19,10 +21,19 @@ export function createActions(part, { filledMessage, redraw, onIncludeOthers = (
   refs.fill.addEventListener("click", () => refill(listFigures(part), filledMessage, redraw));
   refs.play.addEventListener("click", () => playFigures(refs.play, listFigures(part)));
   refs.fullScreen.addEventListener("click", () => openFullScreen(part));
-  refs.export.addEventListener("click", () => exportProgram(part));
-  refs.share.addEventListener("click", () => shareProgram(part));
+  refs.export.addEventListener("click", () => openExport(part));
   return content;
 }
+
+const openExport = (part) =>
+  openActionSheet(`📤 ${part.name}`, [
+    {
+      label: "🌐 Page interactive",
+      detail: "À garder ou à envoyer : elle s’ouvre et se joue sans l’appli",
+      action: () => exportProgram(part),
+    },
+    { label: SHARE_LABEL, detail: SHARE_DETAIL, action: () => shareProgram(part) },
+  ]);
 
 export function refill(figures, filledMessage, redraw) {
   const badCount = refillFigures(figures, getOpenProgram(), state.includesOthers);

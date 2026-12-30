@@ -14,6 +14,7 @@ import {
 import { packSong } from "../../../bridges/setlists.js";
 import { sendMessageToFriend } from "../../../bridges/messages.js";
 import { openMessage } from "../agenda/option-message.js";
+import { listMemberPseudos } from "../members.js";
 import { render } from "../templates.js";
 import { writeCallMessage } from "./call-message.js";
 import { buildConcertCopy } from "./concert-copy.js";

@@ -7,12 +7,11 @@ import {
   openActionSheet,
   openSongGrid,
 } from "../../bridges/songs.js";
+import { openSongExport } from "./export-menu.js";
 import { openLyricsFinder } from "./find/lyrics-finder.js";
 import { copyToOwnSongs, deleteSong, describeSong, findBand, isOwnSong } from "./library.js";
-import { openPrintDialog } from "./print/print-dialog.js";
 import { editSongScore, hasScore } from "./score/song-score.js";
 import { getSongColor } from "./setlist-items.js";
-import { openShareDialog } from "./share-dialog.js";
 import { hasGrid } from "./song-grid.js";
 import { openSongInfo } from "./song-info.js";
 import { render } from "./templates.js";
@@ -99,11 +98,6 @@ const findLyrics = (song, onChange) =>
 /** `onInfo` : ce que fait « Infos », absent si `null` ; sinon la fenêtre des infos s'ouvre. */
 export function openSongMenu(song, onChange, { onInfo = () => openSongInfo(song) } = {}) {
   const band = findBand(song);
-  const share = {
-    label: `📤 Partager${song.pub ? " 🌍" : ""}`,
-    detail: isOwnSong(song) ? "Envoyer à un musicien, rendre publique" : "Envoyer à un musicien",
-    action: () => openShareDialog(song),
-  };
   const copyToMine = {
     label: "⬇ Copier chez moi",
     detail: "Une copie dans 🎵 Mes chansons",
@@ -140,9 +134,12 @@ export function openSongMenu(song, onChange, { onInfo = () => openSongInfo(song)
       detail: "Facultatif : la mélodie, avec les paroles sous les notes",
       action: () => openScore(song, onChange),
     },
-    share,
-    { label: "🖨 Imprimer", action: () => openPrintDialog(song) },
     ...(band ? [copyToMine] : []),
+    {
+      label: "📤 Exporter",
+      detail: "Imprimer, PDF, envoyer, partager",
+      action: () => openSongExport(song),
+    },
     {
       label: "🗑 Supprimer",
       detail: band ? "Va dans la corbeille du groupe" : "",

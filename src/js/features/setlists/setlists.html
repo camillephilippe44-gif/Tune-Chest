@@ -22,8 +22,8 @@
     <span class="tag" data-ref="songs"></span>
     <div class="row">
       <button class="p" data-ref="open">Ouvrir</button>
-      <button data-ref="duplicate">Dupliquer</button>
-      <button data-ref="remove">Supprimer</button>
+      <button data-ref="duplicate">⧉ Dupliquer</button>
+      <button data-ref="remove">🗑 Supprimer</button>
     </div>
     <div class="row"><button data-ref="store">👥 Ranger dans un groupe</button></div>
   </div>
@@ -31,7 +31,7 @@
 
 <!-- Setlist ouverte -->
 <template id="editor">
-  <div class="row"><button data-ref="back">← Setlists</button></div>
+  <div class="row"><button data-ref="back">‹ Setlists</button></div>
   <div data-ref="sharing"></div>
   <div class="card setlists-header">
     <div class="mut setlists-label">🎤 Setlist</div>
@@ -52,10 +52,7 @@
     <div class="row">
       <button class="p" data-ref="live">🎬 Mode concert</button>
       <button data-ref="fullScreen">⛶ Plein écran</button>
-      <button data-ref="exportPdf">📄 Exporter en PDF</button>
-      <button data-ref="print">🖨 Imprimer</button>
-      <button data-ref="shareText">📤 Partager</button>
-      <button data-ref="sendToApp">📲 Envoyer à l'appli</button>
+      <button title="Imprimer, PDF, envoyer, partager" data-ref="export">📤 Exporter</button>
     </div>
   </div>
   <div data-ref="items"></div>
@@ -204,8 +201,7 @@
     <div class="setlists-toolbar">
       <button aria-label="Texte plus petit" data-ref="smaller">A−</button>
       <button aria-label="Texte plus grand" data-ref="bigger">A+</button>
-      <button data-ref="exportPdf">Exporter</button>
-      <button data-ref="print">Imprimer</button>
+      <button data-ref="export">🖨 Imprimer, PDF</button>
       <button
         aria-label="Fond clair ou sombre"
         title="Fond clair ou sombre"

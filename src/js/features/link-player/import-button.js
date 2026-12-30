@@ -1,6 +1,6 @@
 /**
  * Vitesse et boucle A-B pour un lien : le lecteur du dictaphone. Un audio Google Drive se charge
- * tout seul en mémoire (bouton « 🎚 Réglages ») et n'est pas gardé sur l'appareil ; si Google
+ * tout seul en mémoire (bouton « ⚙️ Réglages ») et n'est pas gardé sur l'appareil ; si Google
  * refuse, on choisit le fichier. Pour un autre site, le fichier choisi est rangé dans le dictaphone.
  */
 import { translate } from "../../bridges/common.js";

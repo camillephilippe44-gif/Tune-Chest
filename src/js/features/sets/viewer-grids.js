@@ -49,8 +49,8 @@ export function showGrids({ tunes, body, refs, close }) {
     if (!tunes.length) body.append(createMessage("Aucun morceau."));
   };
   draw();
-  refs.play.title = "Jouer les grilles";
-  refs.play.setAttribute("aria-label", "Jouer les grilles");
+  refs.play.title = "Écouter les grilles";
+  refs.play.setAttribute("aria-label", "Écouter les grilles");
   refs.play.addEventListener("click", () => playGrids(refs.play, tunes, body));
   return draw;
 }

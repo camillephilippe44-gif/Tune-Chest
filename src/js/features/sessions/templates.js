@@ -26,7 +26,7 @@ export function createHeading(text) {
   return heading;
 }
 
-/** Barre « ← Session · nom », au-dessus d'une zone `body` à remplir. */
+/** Barre « ‹ Session · nom », au-dessus d'une zone `body` à remplir. */
 export function createTitleBar({ backLabel, symbol, title, loadingText, onBack }) {
   const { content, refs } = render("title-bar");
   refs.back.textContent = backLabel;

@@ -1,4 +1,4 @@
-<!-- Impression d'une partition : réglages et aperçu de la page -->
+<!-- Partition à imprimer ou en PDF : réglages et aperçu de la page -->
 <template id="print-score">
   <div class="overlay sheet-backdrop print-dialog" data-ref="dialog">
     <div class="sheet">
@@ -63,14 +63,18 @@
             <input type="checkbox" data-check="abc" />
             Ajouter le texte ABC en bas
           </label>
-          <button class="p print-button" type="button" data-ref="print">🖨 Imprimer</button>
-          <p class="mut print-help">
-            Tu peux aussi choisir « Enregistrer en PDF » dans la fenêtre d’impression.
-          </p>
+          <label class="mut print-check" data-ref="grid">
+            <input type="checkbox" data-check="gr" />
+            Ajouter la grille d’accords en bas
+          </label>
+          <i data-ref="outputs"></i>
         </div>
         <div>
-          <div class="print-label">Aperçu de la page</div>
-          <div class="score-preview" data-abcv="sc" data-ref="preview"></div>
+          <div class="print-label">
+            Aperçu ·
+            <span data-ref="pageCount"></span>
+          </div>
+          <div class="paper-previews" data-ref="preview"></div>
         </div>
       </div>
     </div>

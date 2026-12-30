@@ -78,6 +78,14 @@ function getShownScore(song) {
   }
 }
 
+/** Mise en page de la partition, avec ses paroles, pour l'imprimer ou en faire un PDF. */
+export function printScore(song) {
+  const melody = getShownScore(song);
+  const arrange = (barsPerLine) =>
+    addLyrics(arrangeBars(melody, Number(barsPerLine)), song.abl).replace(/^R:.*\n/m, "");
+  printSongScore(song, arrange);
+}
+
 /** Partition avec ses commandes. `onChange` : elle a été modifiée ou retirée. */
 export function createSongScore(song, onChange) {
   const { refs } = render("song-score");
@@ -103,9 +111,6 @@ export function createSongScore(song, onChange) {
   );
   refs.tempo.replaceWith(createTempoControl(song.abc));
   refs.edit.addEventListener("click", () => editSongScore(song, onChange));
-  const arrange = (barsPerLine) =>
-    addLyrics(arrangeBars(melody, Number(barsPerLine)), song.abl).replace(/^R:.*\n/m, "");
-  refs.print.addEventListener("click", () => printSongScore(song, arrange));
   refs.remove.addEventListener("click", async () => {
     if (!(await confirmAction("Retirer la partition de cette chanson ?"))) return;
     stopPlayback();

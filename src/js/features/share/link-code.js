@@ -1,4 +1,5 @@
 /** Morceaux à partager → code court, mis dans un lien ou un QR code. Et l'inverse. */
+import { getAppUrl, SESSION } from "../../shared/apps.js";
 
 /** « TCQ1: » : compressé ; « TCQ0: » : tel quel, si l'appareil ne sait pas compresser. */
 const CODE = /TCQ([01]):([A-Za-z0-9_-]+)/;

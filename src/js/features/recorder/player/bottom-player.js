@@ -1,6 +1,6 @@
 /**
  * Lecteur posé en bas de l'écran, pour un fichier joint à une fiche. Condensé au départ : lecture
- * et barre de lecture. « 🎚 Réglages » montre tout le reste. js/features/link-player/ ferme ce lecteur aussi.
+ * et barre de lecture. « ⚙️ Réglages » montre tout le reste. js/features/link-player/ ferme ce lecteur aussi.
  */
 import { followPanelSize } from "../../../shared/bottom-panel.js";
 import { closeBottomPlayer } from "../../../bridges/recorder.js";

@@ -1,23 +1,26 @@
 /** Exporter une setlist en PDF ou l'imprimer : aperçu fidèle au plein écran, taille et pages. */
 import { openDialog } from "../../../shared/dom.js";
-import { bindPrintOptions, printPage } from "../../../shared/print/print.js";
-import { createImagePdf, readJpeg } from "../../../shared/print/pdf-writer.js";
-import { sharePdf } from "../../../shared/print/share-file.js";
+import { createOutputButtons } from "../../../shared/print/output-buttons.js";
+import { bindPrintOptions } from "../../../shared/print/print.js";
+import {
+  createPreview,
+  createSheetsPdf,
+  PREVIEWED,
+  PRINTED,
+  printSheets,
+} from "../../../shared/print/sheets.js";
 import { translate } from "../../../bridges/common.js";
 import { loadMusicianFirstNames } from "../../../bridges/setlists.js";
 import { mountDisplay } from "../display.js";
 import { render } from "../templates.js";
-import { createPaper, PREVIEWED, PRINTED, SHEET } from "./paper.js";
+import { createPaper } from "./paper.js";
 
-export const EXPORT = "export";
-export const PRINT = "print";
-const TITLES = { [EXPORT]: "📄 Exporter en PDF", [PRINT]: "🖨 Imprimer" };
 /** Un cran de taille. */
 const STEP = 1.08;
 const MAX_STEPS = 12;
 
 /** De base, tout tient sur une page. */
-export function openOutputDialog(setlist, action, onClose = () => {}) {
+export function openOutputDialog(setlist, onClose = () => {}) {
   const { refs } = render("setlist-output");
   const paper = createPaper(setlist);
   const close = openDialog(refs.dialog, () => {
@@ -27,8 +30,7 @@ export function openOutputDialog(setlist, action, onClose = () => {}) {
   const options = { pages: 1, steps: 0 };
   let scale = 1;
 
-  refs.title.textContent = TITLES[action];
-  refs.confirm.textContent = TITLES[action];
+  refs.title.textContent = `📋 ${setlist.name}`;
   bindPrintOptions(refs.dialog, options, () => {
     options.steps = 0;
     draw();
@@ -37,11 +39,13 @@ export function openOutputDialog(setlist, action, onClose = () => {}) {
   refs.smaller.addEventListener("click", () => resize(-1));
   refs.larger.addEventListener("click", () => resize(1));
   refs.close.addEventListener("click", close);
-  refs.confirm.addEventListener("click", () => {
-    const sheets = paper.draw(scale, PRINTED);
-    if (action === EXPORT) sharePdf(setlist.name, createImagePdf(sheets.map(readJpeg)));
-    else printSheets(sheets);
-  });
+  refs.outputs.replaceWith(
+    createOutputButtons({
+      name: setlist.name,
+      print: () => printSheets(paper.draw(scale, PRINTED)),
+      createPdf: () => createSheetsPdf(paper.draw(scale, PRINTED)),
+    }),
+  );
   draw();
   loadMusicianFirstNames(setlist).then((hasChanged) => {
     if (hasChanged && refs.dialog.isConnected) draw();
@@ -59,16 +63,4 @@ export function openOutputDialog(setlist, action, onClose = () => {}) {
     refs.size.textContent = `${Math.round(scale * 100)} % · ${pages}`;
     refs.preview.replaceChildren(...sheets.map(createPreview));
   }
-}
-
-function createPreview(sheet) {
-  const page = document.createElement("div");
-  page.className = "paper-preview";
-  page.append(sheet);
-  return page;
-}
-
-function printSheets(sheets) {
-  for (const sheet of sheets) sheet.className = "printed-sheet";
-  printPage(sheets, { isLandscape: false, width: SHEET.width });
 }

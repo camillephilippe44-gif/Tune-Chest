@@ -100,6 +100,11 @@ fichiers("src", nom)
 if "--public" in sys.argv and re.search(r'VERSION_LABEL = "[^"]*β', code(os.path.join(R, "src"))): ko("version β sur la branche main : retirer le β de VERSION_LABEL avant de publier pour tout le monde")
 
 print("— traductions anglaises")
+r = subprocess.run(["node", os.path.join(R, "tools", "undeclared.mjs")], capture_output=True, text=True, cwd=R)
+if r.returncode == 0: ok("noms : tous déclarés ou importés")
+else:
+    for l in (r.stdout or r.stderr).strip().splitlines()[-20:]: ko("nom jamais déclaré ni importé : " + l)
+
 r = subprocess.run([sys.executable, os.path.join(R, "tools", "i18n_check.py")], capture_output=True, text=True)
 m = re.search(r"(\d+) textes à traduire", r.stdout)
 if m and m.group(1) == "0": ok("aucun texte français sans traduction")

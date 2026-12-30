@@ -9,7 +9,6 @@ import {
   isTablatureOnly,
   openMySheet,
   openTuneGrid,
-  printTune,
   toggleAnnotation,
 } from "../../bridges/tune.js";
 import { FREE_SCORE } from "../../services/my-practice.js";
@@ -21,7 +20,7 @@ import { toggleLearning } from "./learning.js";
 import { askToRemove } from "./remove-tune.js";
 import { redrawList } from "./redraw.js";
 import { render } from "./templates.js";
-import { shareTune } from "../../bridges/sharing.js";
+import { openTuneExport } from "../../bridges/sharing.js";
 
 const SCROLL_DELAY = 60;
 
@@ -67,7 +66,7 @@ function listActions(tune, card) {
       onClick: () => editScore(String(tune.id), card),
     },
     {
-      icon: "🛠",
+      icon: "✏️",
       label: "Modifier",
       title: "Rythme, tonalité, parties, transposer…",
       isOn: isSectionOpen("edit", tune) && !isInfoOpen,
@@ -114,7 +113,21 @@ function listActions(tune, card) {
       isOn: isSectionOpen("discs", tune),
       onClick: () => showSection("discs", tune),
     },
-    ...(tune.abc ? listScoreActions(tune) : []),
+    // `annotates` : le stylet marque lui-même le bouton (js/features/ink/).
+    tune.abc && {
+      icon: "✍️",
+      label: "Annoter",
+      title: "Annoter la partition (stylet, souris)",
+      isOn: isAnnotating(tune),
+      annotates: true,
+      onClick: () => toggleAnnotation(tune),
+    },
+    {
+      icon: "📤",
+      label: "Exporter",
+      title: "Imprimer, PDF, envoyer, partager",
+      onClick: () => openTuneExport(tune),
+    },
     {
       icon: "🗑",
       label: "Supprimer",
@@ -124,20 +137,6 @@ function listActions(tune, card) {
     },
   ];
 }
-
-/** `annotates` : le stylet marque lui-même le bouton (js/features/ink/). */
-const listScoreActions = (tune) => [
-  {
-    icon: "✍️",
-    label: "Annoter",
-    title: "Annoter la partition (stylet, souris)",
-    isOn: isAnnotating(tune),
-    annotates: true,
-    onClick: () => toggleAnnotation(tune),
-  },
-  { icon: "🖨", label: "Imprimer", title: "Imprimer", onClick: () => printTune(tune) },
-  { icon: "📤", label: "Partager", title: "Partager", onClick: () => shareTune(tune) },
-];
 
 function createGridAction(tune) {
   const isDone = hasGrid(tune) || hasFreeSheet(tune);

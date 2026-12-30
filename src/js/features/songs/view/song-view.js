@@ -11,6 +11,7 @@ import {
 import { describeLink, getLinkIcon, listSongLinks } from "../../../shared/links.js";
 import { createChordControls } from "../chord-controls.js";
 import { openLyricsEditor } from "../editor/lyrics-editor.js";
+import { openSongExport } from "../export-menu.js";
 import { describeSong, isVisitedSong } from "../library.js";
 import { fitLines, listFittedLines } from "../fit-lines.js";
 import { createLyrics } from "../lyrics-view.js";
@@ -162,6 +163,9 @@ export function openSongView(song, { part: askedPart, isFullScreen, onChange = (
     const controls = createChordControls(song, draw)?.firstElementChild;
     if (controls) refs.controls.prepend(...controls.children);
     if (!hasLyrics(song) || part === GRID || part === SCORE) refs.annotate.remove();
+    if (hasLyrics(song) || hasGrid(song) || hasScore(song)) {
+      refs.export.addEventListener("click", () => openSongExport(song));
+    } else refs.export.remove();
     drawVersions();
     if (!refs.controls.children.length) refs.controls.remove();
   }

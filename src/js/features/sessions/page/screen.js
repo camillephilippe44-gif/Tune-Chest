@@ -20,7 +20,7 @@ import { createPresence } from "./presence.js";
 export async function showSessionPage() {
   const { session } = agenda;
   const { content, body } = createTitleBar({
-    backLabel: "← Sessions",
+    backLabel: "‹ Sessions",
     symbol: getSessionSymbol(session),
     title: session.name,
     loadingText: "Chargement…",

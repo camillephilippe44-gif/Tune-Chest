@@ -13,24 +13,27 @@ import {
   setInstrument,
 } from "../../../bridges/diagrams.js";
 import { openDialog } from "../../../shared/dom.js";
-import { createImagePdf, readJpeg } from "../../../shared/print/pdf-writer.js";
-import { bindPrintOptions, printPage } from "../../../shared/print/print.js";
-import { sharePdf } from "../../../shared/print/share-file.js";
+import { createOutputButtons } from "../../../shared/print/output-buttons.js";
+import { bindPrintOptions } from "../../../shared/print/print.js";
+import {
+  createPreview,
+  createSheetsPdf,
+  PREVIEWED,
+  PRINTED,
+  printSheets,
+} from "../../../shared/print/sheets.js";
 import { readSetting, writeSetting } from "../../../shared/storage.js";
 import { displayTitle } from "../../../bridges/common.js";
 import { render } from "../templates.js";
-import { createGridPaper, getSheet, PREVIEWED, PRINTED } from "./grid-paper.js";
+import { createGridPaper, isLandscape } from "./grid-paper.js";
 
-export const EXPORT = "export";
-export const PRINT = "print";
-const TITLES = { [EXPORT]: "📄 Exporter en PDF", [PRINT]: "🖨 Imprimer" };
 const KEY = "tc_gprint";
 const DEFAULTS = { or: "p", hd: true };
 /** Un cran de taille. */
 const STEP = 1.1;
 const MAX_STEPS = 10;
 
-export function openGridOutput(tune, grid, action) {
+export function openGridOutput(tune, grid) {
   const { refs } = render("grid-output");
   const paper = createGridPaper(tune, grid);
   const previousInstrument = getInstrument();
@@ -41,8 +44,7 @@ export function openGridOutput(tune, grid, action) {
   });
   let steps = 0;
 
-  refs.title.textContent = TITLES[action];
-  refs.confirm.textContent = TITLES[action];
+  refs.title.textContent = `🎸 ${displayTitle(tune.title)}`;
   refs.close.addEventListener("click", close);
   bindPrintOptions(refs.dialog, options, () => {
     writeSetting(KEY, { or: options.or, hd: options.hd });
@@ -61,16 +63,13 @@ export function openGridOutput(tune, grid, action) {
   };
   refs.smaller.addEventListener("click", () => resize(-1));
   refs.larger.addEventListener("click", () => resize(1));
-  refs.confirm.addEventListener("click", () => {
-    const { sheets } = drawSheets(PRINTED);
-    const { isLandscape, width } = getSheet(options);
-    if (action === EXPORT) {
-      sharePdf(displayTitle(tune.title), createImagePdf(sheets.map(readJpeg), { isLandscape }));
-      return;
-    }
-    for (const sheet of sheets) sheet.className = "printed-sheet";
-    printPage(sheets, { isLandscape, width });
-  });
+  refs.outputs.replaceWith(
+    createOutputButtons({
+      name: displayTitle(tune.title),
+      print: () => printSheets(drawSheets(PRINTED), isLandscape(options)),
+      createPdf: () => createSheetsPdf(drawSheets(PRINTED), isLandscape(options)),
+    }),
+  );
   draw();
 
   function drawSheets(density) {
@@ -79,16 +78,9 @@ export function openGridOutput(tune, grid, action) {
 
   function draw() {
     refs.instrument.hidden = String(options.dg) === NO_DIAGRAM;
-    const { sheets } = drawSheets(PREVIEWED);
+    const sheets = drawSheets(PREVIEWED);
     const pages = sheets.length < 2 ? translate("une page") : `${sheets.length} pages`;
     refs.size.textContent = `${Math.round(100 * STEP ** steps)} % · ${pages}`;
     refs.preview.replaceChildren(...sheets.map(createPreview));
   }
-}
-
-function createPreview(sheet) {
-  const page = document.createElement("div");
-  page.className = "paper-preview";
-  page.append(sheet);
-  return page;
 }

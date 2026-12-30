@@ -33,7 +33,7 @@ const SHORT_LIST = 25;
 export async function showRepertoire() {
   const { session } = official;
   const { content, body } = createTitleBar({
-    backLabel: "← Session",
+    backLabel: "‹ Session",
     symbol: "⭐",
     title: session.name,
     loadingText: "Chargement…",

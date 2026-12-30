@@ -90,7 +90,5 @@ export const mountSetlistListening = (button, item, name) =>
 export const mountSetlistPreview = (card, options) => app.setlistTools.mountPreview(card, options);
 export const addSetlistNote = (setlist, refresh) => app.setlistTools.addNote(setlist, refresh);
 export const openSetlistFullScreen = (setlist) => app.setlistTools.openFullScreen(setlist);
-export const exportSetlistPdf = (setlist) => app.setlistTools.exportPdf(setlist);
-export const printSetlist = (setlist) => app.setlistTools.printSetlist(setlist);
-export const shareSetlistText = (setlist) => app.setlistTools.shareText(setlist);
-export const sendSetlistToApp = (setlist) => app.setlistTools.sendToApp(setlist);
+/** Menu « 📤 Exporter » : imprimer, PDF, envoyer. */
+export const openSetlistExport = (setlist) => app.setlistTools.openExport(setlist);

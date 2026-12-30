@@ -1,14 +1,13 @@
 /** Options « ⚙ » : tonalité, capo, grille automatique, affichage, visibilité. */
 import { saveData, toast } from "../../../bridges/common.js";
 import { openGridsOfOthers, setDiagramKey } from "../../../bridges/grids.js";
-import { shareTune } from "../../../bridges/sharing.js";
+import { openTuneExport } from "../../../bridges/sharing.js";
 import { parseKey } from "../../../shared/music/keys.js";
 import { fillCapos, setCapo } from "../capo.js";
 import { createDiagramChoice } from "../diagram-choice.js";
 import { AUTOMATIC, getOrigin, listGrids } from "../model/tune-grids.js";
 import { setDiagonal, settings } from "../settings.js";
 import { render } from "../templates.js";
-import { openGridOutput, EXPORT, PRINT } from "../print/output-dialog.js";
 import { mountKeyForm } from "./key-form.js";
 import { preferences } from "./preferences.js";
 import { mountScoreTools } from "./score-tools.js";
@@ -33,9 +32,7 @@ export function mountOptions(container, editor, { editorWindow, onKeyChange }) {
   const diagrams = createDiagramChoice(editor.redraw);
   refs.diagrams.replaceWith(diagrams.element);
   const drawScoreTools = mountScoreTools(refs.scoreTools, editor);
-  refs.print.addEventListener("click", () => openGridOutput(tune, grid, PRINT));
-  refs.pdf.addEventListener("click", () => openGridOutput(tune, grid, EXPORT));
-  refs.share.addEventListener("click", () => shareTune(tune));
+  refs.share.addEventListener("click", () => openTuneExport(tune, { grid }));
 
   refs.public.checked = !grid.priv;
   refs.public.addEventListener("change", () => {

@@ -6,48 +6,39 @@ import { createViewerStrip } from "../../../bridges/grids.js";
 import { updateCssVariables } from "../../../shared/dom.js";
 import { transposeChord } from "../../../shared/music/chord-names.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
-import { paint } from "../../../shared/print/painter.js";
 import { paginate } from "../../../shared/print/pagination.js";
+import { createBench, drawSheet, getSheet } from "../../../shared/print/sheets.js";
 import { fitGrids } from "../drawing/auto-fit.js";
 import { createBarGrid } from "../drawing/bar-grid.js";
 import { simplifyChord } from "../model/chord-name.js";
 import { settings } from "../settings.js";
 import { render } from "../templates.js";
 
-/** Partie imprimée, en pixels : A4 sans 12 mm de marge, avec un peu de jeu en bas. */
-const PORTRAIT = { width: 703, height: 1020, isLandscape: false };
-const LANDSCAPE = { width: 1032, height: 690, isLandscape: true };
-/** Points dessinés par pixel : environ 250 par pouce sur la feuille. */
-export const PRINTED = 2.6;
-export const PREVIEWED = 1.4;
 /** Taille des accords, en pixels ; la plus grande qui tient sur une page est choisie. */
 const SIZES = { min: 12, max: 34 };
 const SMALLEST = 9;
 
-export const getSheet = ({ or: orientation }) => (orientation === "l" ? LANDSCAPE : PORTRAIT);
+export const isLandscape = ({ or: orientation }) => orientation === "l";
 
 /** Mise en page hors de l'écran ; `remove()` à la fin. */
 export function createGridPaper(tune, grid) {
-  const bench = document.createElement("div");
-  bench.className = "grid-paper";
-  document.body.append(bench);
+  const bench = createBench("grid-paper");
   return { draw, remove: () => bench.remove() };
 
   /**
    * `or`, `hd`, `dg` : réglages ; `zoom` : 1 pour la plus grande taille qui tient sur une page ;
-   * `density` : points par pixel. Rend `{ sheets }`, une image par feuille.
+   * `density` : points par pixel. Rend une image par feuille.
    */
   function draw({ zoom, density, ...options }) {
-    const sheet = getSheet(options);
+    const sheet = getSheet(isLandscape(options));
     updateCssVariables(bench, { "--paper-width": `${sheet.width}px` });
     const fits = (textSize) => layOut(textSize, options, sheet).pages.length < 2;
     let size = SIZES.max;
     while (size > SIZES.min && !fits(size)) size--;
     const { blocks, pages } = layOut(Math.max(SMALLEST, size * zoom), options, sheet);
-    const sheets = pages.map(({ top, first, last: end }) =>
+    return pages.map(({ top, first, last: end }) =>
       drawSheet(blocks.slice(first, end + 1), { bench, top, sheet, density }),
     );
-    return { sheets };
   }
 
   function layOut(textSize, { hd: hasDetails, dg: place }, { height }) {
@@ -94,18 +85,4 @@ function listDiagrams(grid) {
     simplifyChord(transposeChord(chord, -(grid.capo || 0)), settings.chordLevel, parseChord),
   );
   return [...strip.querySelectorAll("[data-dgn] svg")];
-}
-
-function drawSheet(blocks, { bench, top, sheet, density }) {
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(sheet.width * density);
-  canvas.height = Math.round(sheet.height * density);
-  const context = canvas.getContext("2d");
-  context.fillStyle = "#fff";
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.scale(density, density);
-  const origin = bench.getBoundingClientRect();
-  context.translate(-origin.left, -origin.top - top);
-  for (const block of blocks) paint(context, block);
-  return canvas;
 }

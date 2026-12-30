@@ -3,7 +3,7 @@ import { openDialog } from "../../shared/dom.js";
 import { loadMusicianFirstNames } from "../../bridges/setlists.js";
 import { mountDisplay } from "./display.js";
 import { changeTextSize, createPage, fitPage } from "./page.js";
-import { EXPORT, openOutputDialog, PRINT } from "./print/output-dialog.js";
+import { openOutputDialog } from "./print/output-dialog.js";
 import { render } from "./templates.js";
 
 export function openFullScreen(setlist) {
@@ -28,12 +28,11 @@ export function openFullScreen(setlist) {
   refs.smaller.addEventListener("click", () => resize(-1));
   refs.bigger.addEventListener("click", () => resize(1));
   /** L'affichage peut avoir changé dans la fenêtre d'export. */
-  const output = (action) =>
-    openOutputDialog(setlist, action, () => {
+  const output = () =>
+    openOutputDialog(setlist, () => {
       showDisplay();
       draw();
     });
-  refs.exportPdf.addEventListener("click", () => output(EXPORT));
-  refs.print.addEventListener("click", () => output(PRINT));
+  refs.export.addEventListener("click", output);
   refs.close.addEventListener("click", close);
 }

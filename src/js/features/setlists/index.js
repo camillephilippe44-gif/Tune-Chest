@@ -4,13 +4,12 @@ import { goToTab } from "../../bridges/common.js";
 import { createPresentationTimes } from "./duration/presentation-times.js";
 import { createDurationSummary } from "./duration/summary.js";
 import { addNote, createItems } from "./editor.js";
+import { openSetlistExport } from "./export-menu.js";
 import { openFullScreen } from "./full-screen.js";
 import { mountListenButton } from "./listen.js";
 import { showLiveScreen } from "./live-screen.js";
 import { showSetlistsScreen } from "./screen.js";
 import { mountPreview } from "./preview/preview.js";
-import { EXPORT, openOutputDialog, PRINT } from "./print/output-dialog.js";
-import { sendToApp, shareText } from "./share.js";
 import { resetItems, selectSetlist } from "./state.js";
 import { openReminder } from "./transition/reminder.js";
 
@@ -24,15 +23,12 @@ provide({
     createDurationSummary,
     createItems,
     createPresentationTimes,
-    exportPdf: (setlist) => openOutputDialog(setlist, EXPORT),
-    printSetlist: (setlist) => openOutputDialog(setlist, PRINT),
+    openExport: openSetlistExport,
     openFullScreen,
     mountListenButton,
     mountPreview,
     openReminder,
     resetItems,
-    sendToApp,
-    shareText,
   },
   /** Ouvre une setlist, ou la liste si `index` vaut -1. */
   openSetlist(index) {

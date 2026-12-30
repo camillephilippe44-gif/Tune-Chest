@@ -2,6 +2,8 @@
 import { notify } from "../../bridges/common.js";
 import { download } from "../save-file.js";
 
+const PDF = "application/pdf";
+
 /** Fenêtre de partage de l'appareil. Rend `true` si elle s'est ouverte, même annulée. */
 export async function tryToShare(content) {
   if (!navigator.share || (content.files && !navigator.canShare?.(content))) return false;
@@ -13,11 +15,19 @@ export async function tryToShare(content) {
   }
 }
 
-/** Partage un fichier PDF, ou le télécharge si l'appareil ne sait pas le partager. */
-export async function sharePdf(name, bytes) {
+export function createPdfFile(name, bytes) {
   const safeName = name.replace(/[^\p{L}\p{N} ._-]/gu, "").trim() || "ReelMate";
-  const file = new File([bytes], `${safeName}.pdf`, { type: "application/pdf" });
-  if (await tryToShare({ files: [file] })) return;
-  download(file);
-  notify(`PDF créé : ${file.name}`);
+  return new File([bytes], `${safeName}.pdf`, { type: PDF });
+}
+
+/** L'appareil sait envoyer un PDF à une autre appli : Messages, Mail, WhatsApp… */
+export const canSharePdf = () =>
+  Boolean(navigator.share && navigator.canShare?.({ files: [createPdfFile("ReelMate", "")] }));
+
+export async function sendPdf(file) {
+  if (!(await tryToShare({ files: [file] }))) downloadPdf(file);
+}
+
+export function downloadPdf(file) {
+  if (download(file)) notify(`PDF créé : ${file.name}`);
 }

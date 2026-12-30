@@ -29,7 +29,7 @@ const UNKNOWN_PSEUDO = "?";
 export async function showCommonTunes() {
   const { session } = common;
   const { content, body } = createTitleBar({
-    backLabel: "← Session",
+    backLabel: "‹ Session",
     symbol: "🤝",
     title: session.name,
     loadingText: "Chargement du répertoire…",

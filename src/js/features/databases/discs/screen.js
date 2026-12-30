@@ -14,11 +14,11 @@ const COVER_SIZE = 48;
 const MAX_DISCS = 60;
 const MIN_LETTERS = 2;
 const RETURN_LABELS = {
-  sets: "← Retour à la suite en cours",
-  add: "← Retour à la recherche de morceaux",
-  disco: "← Retour au disque précédent",
+  sets: "‹ Retour à la suite en cours",
+  add: "‹ Retour à la recherche de morceaux",
+  disco: "‹ Retour au disque précédent",
 };
-const RETURN_TO_TUNE = "← Retour au morceau";
+const RETURN_TO_TUNE = "‹ Retour au morceau";
 const NO_DISCS =
   "Les disques ne sont pas encore chargés. Dans ＋ Ajouter, touche « Télécharger The " +
   "Session » : les disques viennent avec les morceaux.";

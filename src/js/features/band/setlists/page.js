@@ -7,15 +7,12 @@ import { createTransition, hasTransition } from "../../../shared/transition/tran
 import { formatTimeAgo } from "../../../shared/dates.js";
 import {
   createSetlistDuration,
-  exportSetlistPdf,
   mountSetlistListening,
   mountSetlistPreview,
   openSetlistReminder,
   openSetlistFullScreen,
-  printSetlist,
+  openSetlistExport,
   resetSetlistItems,
-  sendSetlistToApp,
-  shareSetlistText,
 } from "../../../bridges/band.js";
 import { saveData, toast, toastWarning } from "../../../bridges/common.js";
 import { practiseSetlist } from "../../../bridges/practice.js";
@@ -193,10 +190,11 @@ function openOptions(band, setlist, refresh) {
     },
     { label: "⧉ Dupliquer", detail: "Pour préparer un autre concert", action: duplicate },
     ...(isValidated(setlist) ? [prepareAgain] : []),
-    { label: "📄 Exporter en PDF", action: () => exportSetlistPdf(setlist) },
-    { label: "🖨 Imprimer", action: () => printSetlist(setlist) },
-    { label: "📤 Partager le texte", action: () => shareSetlistText(setlist) },
-    { label: "📲 Envoyer à un autre musicien", action: () => sendSetlistToApp(setlist) },
+    {
+      label: "📤 Exporter",
+      detail: "Imprimer, PDF, envoyer, partager",
+      action: () => openSetlistExport(setlist),
+    },
     {
       label: "🗑 Mettre à la corbeille",
       detail: "Chaque membre peut la restaurer pendant 90 jours",

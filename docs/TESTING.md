@@ -12,6 +12,7 @@ python3 tools/check.py
 - Cache de `sw.js` nommé d'après la version (`js/version.js`) ; version publique déclarée dans `PUBLIC_VERSIONS`.
 - Code lisible ([ADR 0007](adr/0007-code-lisible-et-compilation.md)) : taille des fichiers et des lignes, ni HTML ni style dans le JavaScript.
 - Tout fichier local chargé par `index.html` (`<script src>`, `<link rel="stylesheet">`) est dans la liste `CORE` de `sw.js`. Sinon, l'appli s'ouvre incomplète hors ligne.
+- Aucun nom utilisé sans être déclaré ni importé (`tools/undeclared.mjs`).
 - Aucun texte français sans traduction anglaise (`tools/i18n_check.py`).
 - Aucun accès à l'écran (`document`, `innerHTML`, `toast`…) dans `src/js/core/` et `src/js/services/`.
 - Tests unitaires (`tests/unit/`) : accords, lecture d'un morceau, données, synchro, et les calculs de chaque écran. À lancer seuls avec :

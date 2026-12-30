@@ -1,5 +1,5 @@
 /** Partition telle qu'elle sera imprimée. */
-import { drawAbc } from "../../../bridges/scores.js";
+import { createPrintedGrid, drawAbc, fitGrids } from "../../../bridges/scores.js";
 import {
   createDiagramList,
   drawDiagramsOnScore,
@@ -11,6 +11,7 @@ import { setBarsPerLine } from "../../../shared/abc/bars-per-line.js";
 
 /** Espace entre les portées, en points. */
 const STAFF_SPACES = { s: 28, n: 45, a: 75 };
+const GRID_TEXT_SIZE = 20;
 const PORTRAIT_WIDTH = 700;
 const LANDSCAPE_WIDTH = 1000;
 const ALL_BARS = "auto";
@@ -35,15 +36,13 @@ export function preparePrintedAbc(abc, composer, { hd: hasDetails, ch: hasChords
   return text.replace(/^X:.*$/m, (number) => `${number}\n${spacing}`);
 }
 
-/** Dessine la partition, et l'ABC en dessous s'il est demandé. */
+/** Dessine la partition, puis en dessous la grille d'accords et l'ABC s'ils sont demandés. */
 export function createScorePaper(tune, abc, options) {
   const score = document.createElement("div");
   const nodes = [score];
-  if (options.abc) {
-    const text = document.createElement("pre");
-    text.textContent = abc;
-    nodes.push(text);
-  }
+  const grid = options.gr ? createPrintedGrid(tune, GRID_TEXT_SIZE) : null;
+  if (grid) nodes.push(grid);
+  if (options.abc) nodes.push(createAbcText(abc));
   const { mp: barsPerLine } = options;
   // Une chanson place elle-même ses paroles sous chaque ligne.
   const isArranged = tune.arrange && barsPerLine !== ALL_BARS;
@@ -54,8 +53,21 @@ export function createScorePaper(tune, abc, options) {
     const positions = getChosenPositions(tune);
     if (options.dg === ON_SCORE) drawDiagramsOnScore(score, positions);
     if (options.dg === ON_TOP) placeUnderTitle(score, createDiagramList(source, positions));
+    if (grid) fitGrids(grid.parentElement);
   };
   return { nodes, draw };
+}
+
+/** Une ligne par élément : un long texte passe d'une feuille à l'autre. */
+function createAbcText(abc) {
+  const text = document.createElement("div");
+  text.className = "printed-abc";
+  for (const line of abc.trim().split("\n")) {
+    const element = document.createElement("div");
+    element.textContent = line;
+    text.append(element);
+  }
+  return text;
 }
 
 /** Avant la première portée. */

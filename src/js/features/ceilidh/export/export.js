@@ -1,4 +1,7 @@
-/** Bouton « 📄 Exporter » : une page web à garder ou à envoyer, qui s'ouvre sans l'appli. */
+/**
+ * « Page interactive » du menu « 📤 Exporter » : une page web à garder ou à envoyer, qui s'ouvre sans
+ * l'appli.
+ */
 import { findTune, notify } from "../../../bridges/common.js";
 import { listAccompaniment } from "../../../shared/playback/player.js";
 import { render } from "../templates.js";

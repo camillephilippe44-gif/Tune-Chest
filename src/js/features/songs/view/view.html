@@ -2,7 +2,6 @@
 <template id="song-view">
   <div class="song-view-header">
     <b class="notr" data-ref="title"></b>
-    <button class="song-view-tool" data-ref="edit">✏️</button>
     <button class="song-view-tool" aria-label="Texte plus petit" data-ref="smaller">A−</button>
     <button class="song-view-tool" aria-label="Texte plus grand" data-ref="larger">A+</button>
     <button
@@ -11,6 +10,7 @@
       title="Fond clair ou sombre"
       data-stage-theme
     ></button>
+    <button class="song-view-tool" data-ref="edit">✏️</button>
     <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
     <i class="song-view-break" data-ref="break"></i>
     <div class="seg song-view-parts" data-ref="parts">
@@ -37,6 +37,9 @@
       <div class="song-controls" data-ref="controls">
         <button data-ref="versions"></button>
         <button title="Annoter les paroles au stylet" data-ref="annotate">✍️ Annoter</button>
+        <button title="Imprimer, PDF, envoyer, partager" aria-label="Exporter" data-ref="export">
+          📤
+        </button>
       </div>
       <div data-ref="score"></div>
       <div data-ref="lyrics"></div>

@@ -32,7 +32,7 @@
     <span class="tag" data-ref="completeCount"></span>
     <div class="row">
       <button class="p" data-ref="open">Ouvrir</button>
-      <button data-ref="remove">Supprimer</button>
+      <button data-ref="remove">🗑 Supprimer</button>
     </div>
   </div>
 </template>
@@ -48,13 +48,12 @@
   </div>
   <div class="row">
     <button data-ref="fullScreen">⛶ Plein écran</button>
-    <button data-ref="export">📄 Exporter (page interactive)</button>
-    <button data-ref="share">📤 Partager</button>
+    <button title="Page interactive, partager" data-ref="export">📤 Exporter</button>
   </div>
 </template>
 
 <template id="program">
-  <div class="row"><button data-ref="back">← Programmes</button></div>
+  <div class="row"><button data-ref="back">‹ Programmes</button></div>
   <div data-ref="sharing"></div>
   <div class="card">
     <input class="ceilidh-name" data-ref="name" />
@@ -88,7 +87,7 @@
       <button title="Remplir au hasard" aria-label="Remplir au hasard" data-ref="fill">🎲</button>
       <button title="Monter" aria-label="Monter" data-ref="up">↑</button>
       <button title="Descendre" aria-label="Descendre" data-ref="down">↓</button>
-      <button data-ref="remove">Supprimer</button>
+      <button data-ref="remove">🗑 Supprimer</button>
     </div>
   </div>
 </template>
@@ -147,7 +146,7 @@
     </span>
     <button aria-label="Une fois de moins" data-ref="fewer">−</button>
     <span data-ref="times"></span>
-    <button aria-label="Une fois de plus" data-ref="more">+</button>
+    <button aria-label="Une fois de plus" data-ref="more">＋</button>
     <button aria-label="Retirer" data-ref="remove">✕</button>
   </div>
 </template>

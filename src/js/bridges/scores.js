@@ -46,6 +46,13 @@ export const redrawTunes = () => app.drawTuneList();
 export const updateWakeLock = () => app.updateWakeLock();
 /** Garde l'écran allumé sans fenêtre ouverte : `reason` le demande tant que `isHeld` est vrai. */
 export const holdScreen = (reason, isHeld) => app.holdScreen(reason, isHeld);
+/** Grille d'accords à ajouter sous la partition imprimée, ou `null`. */
+export function createPrintedGrid(tune, textSize) {
+  const grid = tune.id && app.grids.listGrids(tune).find(app.grids.isFilled);
+  return grid ? app.grids.createBarGrid(grid, { textSize }) : null;
+}
+/** Adapte la taille des accords à celle des cases, une fois la grille dans la page. */
+export const fitGrids = (root) => app.grids.fitGrids(root);
 /** Écarte les accords écrits qui se touchent (js/features/grids/). */
 export const alignChords = (root) => app.grids.alignChords(root);
 /** Mélodie d'une chanson, reprise d'un brouillon. */
