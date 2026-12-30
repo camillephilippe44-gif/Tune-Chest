@@ -16,10 +16,13 @@ import {
   renderOpenScore,
   togglePlayback,
 } from "../../bridges/tune.js";
+import { createSessionCredit } from "../../shared/session-credit/session-credit.js";
 import { redrawList } from "./redraw.js";
 import { render } from "./templates.js";
 
 const PLAYING = "■ Stop";
+/** `tune.src` d'un morceau venu de The Session. */
+const THE_SESSION = "thesession.org";
 const TRACES_DELAY = 30;
 
 export function createScorePanel(tune) {
@@ -35,6 +38,7 @@ export function createScorePanel(tune) {
   refs.setTraces.dataset.tsx = tune.id;
   refs.recordings.dataset.trx = tune.id;
   refs.score.dataset.openScore = "";
+  if (tune.src === THE_SESSION) content.append(createSessionCredit(tune.tsid));
   return content;
 }
 

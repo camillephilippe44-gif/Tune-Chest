@@ -1,5 +1,6 @@
 /** Écran Discographie : chercher un groupe ou un disque, puis ouvrir le disque. */
 import { scrollToTop, showScreen, stopPlayback } from "../../../bridges/common.js";
+import { createSessionCredit } from "../../../shared/session-credit/session-credit.js";
 import { normalizeTitle } from "../../../bridges/common.js";
 import { createMessage, plural } from "../messages.js";
 import { render } from "../templates.js";
@@ -25,6 +26,7 @@ const NO_DISCS =
 export async function showDiscScreen() {
   const { content, refs } = render("disc-screen");
   fillReturnButton(refs.return);
+  refs.credit.replaceWith(createSessionCredit());
   refs.search.value = view.text;
   refs.results.append("Chargement…");
   showScreen(content);

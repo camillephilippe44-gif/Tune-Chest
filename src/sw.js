@@ -53,9 +53,15 @@ async function install() {
     (file) => new Request(`${file}?v=${VERSION_CODE}`, { cache: "reload" }),
   );
   // Sans la bibliothèque des partitions, l'appli s'installe quand même.
-  const addLibrary = cache.add(new Request(SCORE_LIBRARY, { mode: "cors" })).catch(() => {});
-  await Promise.all([cache.addAll(requests), addLibrary]);
+  await Promise.all([cache.addAll(requests), addScoreLibrary(cache).catch(() => {})]);
   await self.skipWaiting();
+}
+
+/** Elle ne change pas d'une version à l'autre : la copie déjà gardée évite de la retélécharger. */
+async function addScoreLibrary(cache) {
+  const copy = await caches.match(SCORE_LIBRARY);
+  if (copy) await cache.put(SCORE_LIBRARY, copy);
+  else await cache.add(new Request(SCORE_LIBRARY, { mode: "cors" }));
 }
 
 async function activate() {
@@ -68,6 +74,8 @@ const isOldCache = (name) => name !== CACHE && isOwnCache(name, APP);
 
 /** Les autres applis du site : leur propre service worker s'en occupe. */
 const OTHER_APP = /^(beta|band|teach)\//;
+/** Band et Teach de la même version : le même programme, à une autre adresse. */
+const SISTER_APP = /^(band|teach)\//;
 
 // Fichiers de l'appli : le réseau d'abord, la copie gardée sans connexion ou s'il est trop lent
 self.addEventListener("fetch", (event) => {
@@ -75,16 +83,20 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const { origin, pathname } = new URL(request.url);
   if (origin === location.origin) {
-    if (!isOtherApp(pathname)) event.respondWith(readAppFile(request));
+    if (!isOtherApp(pathname) || isSisterApp(pathname)) event.respondWith(readAppFile(request));
   } else if (isLibrary(request.url)) event.respondWith(readLibrary(request));
 });
 
-const isOtherApp = (path) => path.startsWith(SCOPE) && OTHER_APP.test(path.slice(SCOPE.length));
+const isIn = (folders, path) => path.startsWith(SCOPE) && folders.test(path.slice(SCOPE.length));
+const isOtherApp = (path) => isIn(OTHER_APP, path);
+/** Jamais ouverte sur cet appareil : sinon, son propre service worker répondrait. */
+const isSisterApp = (path) => isIn(SISTER_APP, path);
 
 /** Réseau trop lent (pub, sous-sol…) : on ouvre alors l'appli avec la copie gardée. */
 const SLOW_AFTER_MS = 2000;
 /** Ensuite, les autres fichiers de la même page viennent aussi de la copie, sans attendre. */
 const TRUST_COPY_FOR_MS = 10000;
+const SERVER_ERROR = 500;
 let trustCopyUntil = 0;
 
 async function readAppFile(request) {
@@ -95,15 +107,25 @@ async function readAppFile(request) {
   if (copy) return copy;
   try {
     const response = await network;
-    if (response.ok && !isSingleUse) keepCopy(request, response.clone());
-    return response;
+    const { pathname } = new URL(request.url);
+    if (response.ok && !isSingleUse && !isSisterApp(pathname)) keepCopy(request, response.clone());
+    // Site en panne : mieux vaut la copie qu'une page d'erreur.
+    const isDown = response.status >= SERVER_ERROR && !isSingleUse;
+    return (isDown && (await findCopy(request))) || response;
   } catch {
     if (isSingleUse && request.mode !== "navigate") return Response.error();
     return (await findCopy(request)) || caches.match("index.html");
   }
 }
 
-const findCopy = (request) => caches.match(request, { ignoreSearch: true });
+/** Sans réseau, une appli sœur jamais ouverte se sert de nos fichiers : rien de plus à garder. */
+function findCopy(request) {
+  const { origin, pathname } = new URL(request.url);
+  const path = isSisterApp(pathname)
+    ? SCOPE + pathname.slice(SCOPE.length).replace(SISTER_APP, "")
+    : pathname;
+  return caches.match(origin + path, { ignoreSearch: true });
+}
 
 /** Rien si le réseau répond à temps, s'il échoue, ou si le fichier n'a pas de copie. */
 async function findCopyIfSlow(request, network) {
@@ -121,10 +143,13 @@ async function findCopyIfSlow(request, network) {
 
 const isLibrary = (address) => address === SCORE_LIBRARY || OTHER_LIBRARIES.test(address);
 
+/** La page attend ce fichier pour s'ouvrir : mieux vaut s'en passer que rester blanche. */
+const LIBRARY_TIMEOUT_MS = 8000;
+
 async function readLibrary(request) {
   const copy = await caches.match(request);
   if (copy) return copy;
-  const response = await fetch(request);
+  const response = await fetch(request, { signal: AbortSignal.timeout(LIBRARY_TIMEOUT_MS) });
   keepCopy(request, response.clone());
   return response;
 }

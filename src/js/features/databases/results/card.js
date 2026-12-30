@@ -128,7 +128,7 @@ function drawOpening(score, { abc }) {
 function openScore(preview, { abc, title, key, src, tid }, { hasDiscs }) {
   const { content, refs } = render("open-result");
   const tsid = src === THE_SESSION ? tid : null;
-  if (hasDiscs) content.append(createTuneDiscsButton({ title, key, tsid }));
+  if (hasDiscs) content.append(createTuneDiscsButton({ title, key, src, tsid }));
   preview.replaceWith(content);
   let visual = null;
   refs.tempo.replaceWith(createTempoControl(abc));

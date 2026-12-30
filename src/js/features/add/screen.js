@@ -1,4 +1,5 @@
 /** Onglet Ajouter : recherche dans les bases, puis les autres façons d'ajouter. */
+import { createSessionCredit } from "../../shared/session-credit/session-credit.js";
 import { refreshNavigation, showScreen } from "../../bridges/common.js";
 import {
   getSearchText,
@@ -25,6 +26,7 @@ export function showAddScreen() {
   const searchPanel = mountSearch(refs, getSearchKind);
   searchWhileTyping(refs.search, searchPanel);
   mountFilters(refs, searchPanel);
+  refs.credit.replaceWith(createSessionCredit());
   refs.newTune.addEventListener("click", () => openNewTuneDialog(getTypedTitle()));
   refs.newGrid.addEventListener("click", () => openNewGrid(getTypedTitle()));
   refs.theSession.addEventListener("click", openTheSessionDialog);

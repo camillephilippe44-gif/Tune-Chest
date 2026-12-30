@@ -1,0 +1,8 @@
+/* Mention « Source : The Session · licence ODbL » */
+.session-credit {
+  margin: 6px 2px;
+  font-size: var(--fs-s, 12.5px);
+}
+.session-credit a {
+  color: inherit;
+}

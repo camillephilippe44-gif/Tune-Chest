@@ -25,7 +25,7 @@ import {
 import { createMessage, plural } from "../messages.js";
 import { render } from "../templates.js";
 import { isOldFormat } from "../the-session/update.js";
-import { loadSessionId, loadSessionTunes } from "../tunes.js";
+import { loadSessionId, loadSessionTunes, THE_SESSION as SESSION_SOURCE } from "../tunes.js";
 
 const THE_SESSION = "https://thesession.org/tunes";
 const NOT_LINKED =
@@ -111,7 +111,7 @@ async function applyVersion(tune, { abc, number, sessionId }) {
   }
   const hadGrid = hasGrid(tune);
   const { key, parts, bars, rhythm, grid } = version;
-  Object.assign(tune, { abc: version.abc, key, parts, bars, tsid: sessionId });
+  Object.assign(tune, { abc: version.abc, key, parts, bars, src: SESSION_SOURCE, tsid: sessionId });
   if (rhythm && rhythm !== "?") tune.rhythm = rhythm;
   if (!hadGrid && grid) tune.grid = grid;
   saveData();

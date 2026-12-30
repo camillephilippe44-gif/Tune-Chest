@@ -364,6 +364,12 @@ def main():
         if not page.evaluate("document.getElementById('v').children.length>0"): err.append("[hors ligne] page vide sans réseau")
         else: print("  ✓ s'ouvre hors ligne depuis le cache")
         ctx.set_offline(False)
+        neuf = nav.new_context(service_workers="allow"); page3 = neuf.new_page()
+        page3.goto(url); pret(page3); page3.evaluate("navigator.serviceWorker.ready.then(()=>1)")
+        page3.reload(); pret(page3); neuf.set_offline(True)
+        page3.goto(url + "band/"); pret(page3)
+        print("  ✓ Band s'ouvre hors ligne, même jamais ouverte avant")
+        neuf.set_offline(False); page3.goto("about:blank"); neuf.close()
         nav.close()
     srv.shutdown()
 

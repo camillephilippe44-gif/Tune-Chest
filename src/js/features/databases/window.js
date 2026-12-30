@@ -1,5 +1,6 @@
 /** Fenêtre « Bases de données » du menu : contenu des bases, mise à jour, fichiers ABC. */
 import { openDialog } from "../../shared/dom.js";
+import { createSessionCredit } from "../../shared/session-credit/session-credit.js";
 import { notify, toast } from "../../bridges/common.js";
 import { importAbcFiles } from "./import/abc-files.js";
 import { downloadTheSession } from "./search/download.js";
@@ -9,7 +10,8 @@ import { getTunesUpdate } from "./the-session/update.js";
 import { THE_SESSION, loadTunes } from "./tunes.js";
 
 export function openDatabaseWindow() {
-  const { dialog, status, update, files, close } = render("database-window").refs;
+  const { dialog, status, update, files, credit, close } = render("database-window").refs;
+  credit.replaceWith(createSessionCredit());
   close.addEventListener("click", openDialog(dialog));
   const say = (text) => {
     status.textContent = text;
