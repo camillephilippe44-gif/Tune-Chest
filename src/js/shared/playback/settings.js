@@ -5,6 +5,7 @@ import { DEFAULT_INSTRUMENT, INSTRUMENTS } from "./instruments.js";
 
 const MUTED_MELODY = "tc_meloff";
 const LOOP = "tc_gloop";
+const PUMP = "tc_pump";
 const ON = "1";
 
 const settings = {
@@ -34,6 +35,10 @@ export function muteMelody(isMuted) {
   settings.isMelodyMuted = isMuted;
   writeSettingText(MUTED_MELODY, isMuted ? ON : "0");
 }
+
+/** Accompagnement en pompe (basse, accord), choisi dans ⚙ ; sinon les accords sont plaqués. */
+export const isPumped = () => readSettingText(PUMP) === ON;
+export const setPumped = (isOn) => writeSettingText(PUMP, isOn ? ON : "");
 
 /** Lecture des grilles en boucle. */
 export const isLooping = () => settings.isLooping;

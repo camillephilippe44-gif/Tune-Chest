@@ -3,11 +3,12 @@ import { getMeter, getPickup } from "../music/score-bars.js";
 import { renderAbc } from "../score-view/draw.js";
 import { readSettingText } from "../storage.js";
 import { showNotice } from "../toast/toast.js";
+import { prepareChords } from "./accompaniment.js";
 import { clearCursor, showCursor } from "./cursor.js";
-import { arrangeEvents, createCountIn } from "./events.js";
+import { arrangeEvents, createCountIn, startFrom } from "./events.js";
 import { markPlayingButton, resetButtons } from "./play-button.js";
 import { createSpeedReader } from "./rhythm-tempo.js";
-import { getCountIn, isMelodyMuted } from "./settings.js";
+import { getCountIn, isMelodyMuted, isPumped } from "./settings.js";
 import { closeSoundGraph, createSoundGraph, resumeQuietly } from "./sound-graph.js";
 import { createSwing } from "./swing.js";
 import { createTimeline } from "./timeline.js";
@@ -20,6 +21,8 @@ const AHEAD_SECONDS = 0.2;
 const FIRST_NOTE_SECONDS = 0.1;
 const MIN_NOTE_SECONDS = 0.08;
 const MIN_CHORD_SECONDS = 0.15;
+/** Une note touchée un peu en retard est jouée quand même. */
+const START_MARGIN = 0.03;
 /** Le temps que la dernière note s'éteigne. */
 const END_DELAY_MS = 2500;
 /** L'horloge du son n'avance plus : l'iPhone l'a interrompu. */
@@ -60,7 +63,8 @@ export const getScoreStarts = () => starts;
  * `scores` : partitions ABC, jouées à la suite ; `visual` : dessin à suivre ; `start` : départ, en
  * rondes, ou `{ index, time }` dans l'une des partitions ; `chords` : accords
  * `[{ s: moment, d: durée, c: [[hauteur, volume]] }]` joués à la place de ceux écrits ;
- * `chordsByScore` : la même chose pour chaque partition ; `repeats` : nombre de tours ;
+ * `chordsByScore` : la même chose pour chaque partition (`null` : ses accords écrits) ;
+ * `isPlain` : jamais de pompe, pour entendre un seul accord ; `repeats` : nombre de tours ;
  * `pause` : silence entre deux partitions, en rondes (sans lui, elles s'enchaînent en mesure) ;
  * `speed` : vitesse, en pour cent du tempo du rythme ; `speeds` : la même chose pour chaque
  * partition, en plus ; `passage` : `{ start, end }`, partie à jouer de la première partition.
@@ -71,6 +75,7 @@ export function play({
   start = 0,
   chords = null,
   chordsByScore = null,
+  isPlain = false,
   repeats = 1,
   pause = null,
   speed = 100,
@@ -85,8 +90,12 @@ export function play({
   try {
     const hasOwnChords = Boolean(chords || chordsByScore);
     const arrangement = arrangeEvents({
-      scores: scores.map((abc, index) => prepareScore(abc, hasOwnChords, chordsByScore?.[index])),
-      chords: (chords || []).map(readChord),
+      scores: scores.map((abc, index) =>
+        prepareScore(abc, {
+          chords: chordsByScore ? chordsByScore[index] : chords,
+          isPumped: isPumped() && !isPlain,
+        }),
+      ),
       repeats,
       pause,
       passage,
@@ -109,13 +118,19 @@ export function play({
   }
 }
 
-function prepareScore(abc, hasOwnChords, chords) {
+/** L'accompagnement d'abcjs, toujours en pompe, est coupé : ReelMate joue le sien. */
+function prepareScore(abc, { chords, isPumped: hasPump }) {
   const [visual] = renderAbc("*", abc);
-  const { tracks } = visual.setUpAudio(hasOwnChords ? { chordsOff: true } : {});
+  const { tracks } = visual.setUpAudio({ chordsOff: true });
   const swing = createSwing(abc, readSettingText(SWING) || "auto");
   const { length: barLength } = getMeter(visual);
-  return { tracks, swing, barLength, pickup: getPickup(visual), chords: chords?.map(readChord) };
+  const options = { chords: chords?.map(readChord), swing, isPumped: hasPump };
+  const played = prepareChords(visual, options);
+  return { tracks, swing, barLength, pickup: getPickup(visual), chords: played };
 }
+
+/** Accords écrits d'une partition, comme ReelMate les joue. */
+export const listAccompaniment = (abc) => prepareScore(abc, { isPumped: isPumped() }).chords;
 
 function createScoreTimeline(scores, speeds, { starts: scoreStarts, loopLength }) {
   const readers = scores.map(createSpeedReader);
@@ -134,7 +149,7 @@ function startPlayback({ events, start, firstAbc, ...arrangement }) {
   const graph = createSoundGraph();
   const beats = getCountIn();
   const countIn = createCountIn(firstAbc, beats, start);
-  const remaining = start > 0 ? events.filter(({ time }) => time >= start - 0.03) : events;
+  const remaining = start > 0 ? startFrom(events, start, START_MARGIN) : events;
   current = {
     ...arrangement,
     start,

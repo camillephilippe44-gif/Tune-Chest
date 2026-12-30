@@ -7,6 +7,7 @@ import {
   showMinus,
   showSymbols,
 } from "../../shared/chord-notation.js";
+import { isPumped, setPumped } from "../../shared/playback/settings.js";
 import { getTheme, setTheme } from "../../shared/theme.js";
 import { toast } from "../../bridges/common.js";
 import {
@@ -26,6 +27,8 @@ const LETTER = "letter";
 const MINUS = "minus";
 const ABOVE = "above";
 const BELOW = "below";
+const BLOCK = "block";
+const PUMP = "pump";
 
 export function mountDisplayChoices() {
   mountChoice("themesel", { read: getTheme, write: setTheme });
@@ -74,6 +77,13 @@ function mountGridChoices() {
     write(place) {
       showBassBelow(place === BELOW);
       redrawScreen();
+    },
+  });
+  mountChoice("accsel", {
+    read: () => (isPumped() ? PUMP : BLOCK),
+    write(style, label) {
+      setPumped(style === PUMP);
+      toast("🎹 Accompagnement", label);
     },
   });
 }

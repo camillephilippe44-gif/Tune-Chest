@@ -7,7 +7,7 @@ import {
 } from "../../../shared/chord-timing.js";
 import { last } from "../../../shared/lists.js";
 import { listPlayedBars } from "../model/blocks.js";
-import { listChordNotes } from "../model/chord-notes.js";
+import { listChordNotes } from "../../../shared/music/chord-notes.js";
 
 const EIGHTH = 1 / 8;
 const SHORTEST = 0.03;

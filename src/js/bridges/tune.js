@@ -85,8 +85,11 @@ export const playOpenTune = (tune) => {
   const abc = getPlayableAbc(tune);
   play({ scores: [abc], visual: openScore, chords: app.listTuneChords(tune, abc), repeats: 3 });
 };
-export const playFromTime = (tune, visual, time) =>
-  play({ scores: [getPlayableAbc(tune)], visual, start: time, repeats: 3 });
+/** Comme `playOpenTune`, à partir de la note touchée : les mêmes accords. */
+export function playFromTime(tune, visual, time) {
+  const abc = getPlayableAbc(tune);
+  play({ scores: [abc], visual, start: time, chords: app.listTuneChords(tune, abc), repeats: 3 });
+}
 export const playScore = (tune, visual) => play({ scores: [getPlayableAbc(tune)], visual });
 /** Joue une partition en suivant les notes sur `visual`, son dessin. */
 export const playWithCursor = (abc, visual) => play({ scores: [abc], visual });

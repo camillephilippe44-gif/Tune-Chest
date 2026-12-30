@@ -1,5 +1,5 @@
 /** Notes d'un accord, pour l'entendre : une basse, puis l'accord autour du do central. */
-import { stripChordTiming } from "../../../shared/chord-timing.js";
+import { stripChordTiming } from "../chord-timing.js";
 
 const NATURAL_NOTES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const NAME = /^([A-G])([#b]?)([^/]*)(?:\/([A-G])([#b]?))?$/;

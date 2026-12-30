@@ -63,6 +63,7 @@ export const TC_KEYS = {
   tc_chn: "notation des accords (symboles Δ ø ° ou texte)",
   tc_chm: "accords mineurs écrits avec m ou avec un moins",
   tc_chb: "basse des accords écrite en haut, ou en bas après une barre",
+  tc_pump: "accompagnement joué en pompe (basse, accord) au lieu d’accords plaqués",
   tc_gloop: "lecture des grilles en boucle",
   tc_galt: "grille « alternative » (diagonales)",
   tc_gdir: "sens des diagonales de la grille alternative",

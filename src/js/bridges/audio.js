@@ -55,7 +55,7 @@ export function playChord(notes, duration) {
   const countIn = getCountIn();
   setCountIn(0);
   try {
-    play({ scores: [SILENT_BAR], chords: [{ s: 0, d: duration, c: notes }] });
+    play({ scores: [SILENT_BAR], chords: [{ s: 0, d: duration, c: notes }], isPlain: true });
   } catch (error) {
     console.warn("Accord impossible à jouer", error);
   } finally {

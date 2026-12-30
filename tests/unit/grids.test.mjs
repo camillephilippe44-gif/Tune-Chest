@@ -12,7 +12,7 @@ import {
 import { formatBar, readBar } from "../../src/js/features/grids/model/bar-text.js";
 import { listPlayedBars } from "../../src/js/features/grids/model/blocks.js";
 import { changeBass, changeType, splitName } from "../../src/js/features/grids/model/chord-name.js";
-import { listChordNotes } from "../../src/js/features/grids/model/chord-notes.js";
+import { listChordNotes } from "../../src/js/shared/music/chord-notes.js";
 import { countBeats, splitDiagonally } from "../../src/js/features/grids/model/diagonals.js";
 import { listDifferentBars } from "../../src/js/features/grids/score/different-repeats.js";
 import { layOutGrid } from "../../src/js/features/grids/model/grid-layout.js";

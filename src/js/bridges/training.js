@@ -24,7 +24,8 @@ export const removeChords = (abc) => removeWrittenChords(abc);
 export const listMeasuredParts = (abc) => readParts(abc);
 
 /**
- * Accords à jouer pour chaque partition : `null` si ceux écrits dans les partitions suffisent.
+ * Accords à jouer pour chaque partition, `null` pour ceux qu'elle contient ; rend `null` si ceux
+ * écrits dans les partitions suffisent.
  * `plays` : `[{ tune, abc }]`.
  */
 export function listAccompaniment(plays) {
@@ -32,14 +33,10 @@ export function listAccompaniment(plays) {
   return plays.map(({ tune, abc }) => {
     if (tune.accOff) return [];
     try {
-      return app.listTuneChords(tune, abc) || listWrittenChords(abc);
+      return app.listTuneChords(tune, abc);
     } catch (error) {
       console.warn("Accompagnement impossible", error);
       return [];
     }
   });
-}
-function listWrittenChords(abc) {
-  const grid = app.grids.readGridFromScore(abc);
-  return (grid && app.grids.listChordEvents(grid, app.grids.measureScore(abc))) || [];
 }

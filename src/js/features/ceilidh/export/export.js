@@ -1,5 +1,6 @@
 /** Bouton « 📄 Exporter » : une page web à garder ou à envoyer, qui s'ouvre sans l'appli. */
 import { findTune, notify } from "../../../bridges/common.js";
+import { listAccompaniment } from "../../../shared/playback/player.js";
 import { render } from "../templates.js";
 import style from "./ceilidh.page.css";
 import script from "./ceilidh.page.js";
@@ -41,7 +42,16 @@ export function describeProgram({ name, sets }) {
 function describeTune({ id, k: times }) {
   const tune = findTune(id);
   if (!tune) return [];
-  return { title: tune.title, key: tune.key, bars: tune.bars, times, abc: tune.abc || "" };
+  const { title, key, bars, abc = "" } = tune;
+  return { title, key, bars, times, abc, chords: abc ? listChords(abc) : [] };
+}
+function listChords(abc) {
+  try {
+    return listAccompaniment(abc);
+  } catch (error) {
+    console.warn("Accompagnement impossible", error);
+    return [];
+  }
 }
 
 function createPage(program) {

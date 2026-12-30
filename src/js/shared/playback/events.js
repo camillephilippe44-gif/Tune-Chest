@@ -19,9 +19,8 @@ const PASSAGE_MARGIN = 0.01;
  * `pause` : silence entre deux partitions ; sans lui, elles s'enchaînent en mesure.
  * `passage` : `{ start, end }`, seul morceau à jouer de la première partition.
  */
-export function arrangeEvents({ scores, chords, repeats, pause = null, passage = null }) {
+export function arrangeEvents({ scores, repeats, pause = null, passage = null }) {
   const parts = scores.map(readEvents);
-  if (chords.length) parts[0].events.push(...chords);
   if (passage) parts[0] = takePassage(parts[0], passage);
   const isRepeated = repeats === ENDLESS || repeats > 1;
   const events = [];
@@ -60,11 +59,20 @@ function readEvents({ tracks, swing, chords = [], barLength = 1, pickup = 0 }) {
 
 function takePassage({ events, barLength }, { start, end }) {
   const length = end - start;
-  const chosen = events
-    .filter(({ time }) => time >= start - PASSAGE_MARGIN && time < end - TOLERANCE)
+  const chosen = startFrom(events, start, PASSAGE_MARGIN)
+    .filter(({ time }) => time < end - TOLERANCE)
     .map((event) => ({ ...event, time: Math.max(0, event.time - start) }));
   return { events: cutEvents(chosen, length), length, barLength, isPassage: true };
 }
+
+/** Ce qui reste à jouer à partir de `start` ; l'accord déjà commencé y est repris. */
+export const startFrom = (events, start, margin) =>
+  events.flatMap((event) => {
+    if (event.time >= start - margin) return [event];
+    const duration = event.time + event.duration - start;
+    const isHeard = event.chord && !event.isShort && duration > margin;
+    return isHeard ? [{ ...event, time: start, duration }] : [];
+  });
 
 /**
  * Moment où commence le morceau suivant, pour que sa première mesure tombe là où l'on attend la
