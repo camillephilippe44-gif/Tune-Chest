@@ -155,6 +155,12 @@
   font-weight: 700;
 }
 
+/* Apprendre d'abord, sur toute la largeur */
+#nav .spaces + .is-shortcut,
+#nav .menu-header + .is-shortcut {
+  grid-column: 1 / -1;
+}
+
 #nav .is-shortcut .ic {
   color: var(--act);
   font-size: 25px;

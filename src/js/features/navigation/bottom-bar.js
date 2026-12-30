@@ -4,7 +4,7 @@ import { isTester } from "../../bridges/roles.js";
 import { isLearning } from "../../bridges/teaching.js";
 import { isChoiceOpen, toggleBarChoice } from "./bar-choice.js";
 import { state } from "./state.js";
-import { listBar } from "./tabs.js";
+import { listBar } from "./bars.js";
 import { addCount, render } from "./templates.js";
 
 const { content, refs } = render("bar");

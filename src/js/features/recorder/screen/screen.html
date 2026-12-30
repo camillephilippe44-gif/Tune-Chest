@@ -5,6 +5,10 @@
   <div data-ref="list"><p class="mut">Chargement…</p></div>
 </template>
 
+<template id="recorder-link">
+  <button class="p recorder-link" data-ref="button">🔴 Ouvrir le dictaphone</button>
+</template>
+
 <template id="ready">
   <button class="record-video" aria-label="Vidéos" title="Vidéos" data-ref="videos">🎥</button>
   <button class="record-button" aria-label="Enregistrer" title="Enregistrer" data-ref="start">
@@ -86,17 +90,17 @@
 
 <!-- Session, groupes, cours -->
 <template id="place-chips">
-  <div class="recorder-places" role="group" aria-label="Rangement" data-ref="row"></div>
+  <div class="media-places" role="group" aria-label="Rangement" data-ref="row"></div>
 </template>
 <template id="place-chip">
   <button data-ref="chip">
     <span data-ref="name"></span>
-    <span class="recorder-place-count" data-ref="number"></span>
+    <span class="media-place-count" data-ref="number"></span>
   </button>
 </template>
 
 <template id="filter-bar">
-  <div class="recorder-filters">
+  <div class="media-filters">
     <i data-ref="places"></i>
     <input
       type="search"
@@ -124,7 +128,7 @@
       <option value="name">Par nom</option>
       <option value="place">Par lieu</option>
     </select>
-    <div class="recorder-filter-result" data-ref="result">
+    <div class="media-filter-result" data-ref="result">
       <span class="mut" data-ref="count"></span>
       <span class="mut" data-ref="nothing">Aucun enregistrement ne correspond.</span>
       <button class="lnk" data-ref="clear">✕ Effacer les filtres</button>

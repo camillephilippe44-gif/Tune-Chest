@@ -4,6 +4,7 @@ import { openSiteLink } from "../../../bridges/videos.js";
 import { changeMyVideo, removeMyVideo } from "./collection.js";
 import { describeLink, YOUTUBE } from "../../../shared/links.js";
 import { createFoldingCard } from "../folding-card.js";
+import { mountStar } from "../star.js";
 import { createControls } from "../practice/controls.js";
 import { render } from "../templates.js";
 import { openYoutubeFilm } from "./youtube-film.js";
@@ -15,16 +16,16 @@ const NOT_YOUTUBE =
   "puis touche 📂 Importer.";
 const SHORT = /\/shorts\//;
 
-export function createOnlineCard(video, redraw) {
+export function createOnlineCard(video, { redraw, onStar }) {
   const { site } = describeLink(video.u) || {};
   return createFoldingCard(
-    { id: video.id, name: video.n, facts: `🔗 ${site || ""}` },
-    (card, close) => openContent(card, video, { close, redraw }),
+    { id: video.id, name: video.n, facts: site || "", symbol: "🔗", isStarred: video.st },
+    (card, close) => openContent(card, video, { close, redraw, onStar }),
   );
 }
 
 /** Rend la fonction qui la referme. */
-function openContent(card, video, { close, redraw }) {
+function openContent(card, video, { close, redraw, onStar }) {
   const { content, ...refs } = render("video-online").refs;
   const { site, source } = describeLink(video.u) || {};
   const save = (changes) => {
@@ -35,6 +36,7 @@ function openContent(card, video, { close, redraw }) {
   card.append(content);
   const stop = site === YOUTUBE && source ? play() : explain(NOT_YOUTUBE);
 
+  mountStar(refs.star, card, video, { save, onChange: onStar });
   refs.open.addEventListener("click", () => openSiteLink(video.u));
   refs.rename.addEventListener("click", async () => {
     const name = (await askText("Nom de la vidéo", video.n))?.trim();

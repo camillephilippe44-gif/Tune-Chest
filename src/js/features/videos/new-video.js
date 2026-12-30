@@ -4,6 +4,7 @@ import { openActionSheet } from "../../bridges/videos.js";
 import { formatDuration } from "../../shared/media-format.js";
 import { canFilm } from "./camera.js";
 import { openFilmingWindow } from "./filming-window.js";
+import { FILMED, IMPORTED } from "./list-filters.js";
 import { addVideo } from "./storage.js";
 
 const MEGABYTE = 1048576;
@@ -17,7 +18,9 @@ export function film(lessonId, onAdded) {
     chooseFile(lessonId, onAdded);
     return;
   }
-  openFilmingWindow(({ blob, dur, mime }) => keep({ blob, dur, mime, lessonId }, onAdded));
+  openFilmingWindow(({ blob, dur, mime }) =>
+    keep({ blob, dur, mime, lessonId, src: FILMED }, onAdded),
+  );
 }
 
 /** `onWatch(file)` : proposer aussi de la regarder sans la garder. */
@@ -59,14 +62,15 @@ async function importFile(file, lessonId, onAdded) {
   }
   const dur = await readDuration(file);
   const name = file.name.replace(/\.\w{2,5}$/, "").replace(/_+/g, " ");
-  keep({ blob: file, dur, mime: file.type || "video/mp4", name, lessonId }, onAdded);
+  const mime = file.type || "video/mp4";
+  keep({ blob: file, dur, mime, name, lessonId, src: IMPORTED }, onAdded);
 }
 
-async function keep({ blob, dur, mime, name, lessonId }, onAdded) {
+async function keep({ blob, dur, mime, name, lessonId, src }, onAdded) {
   const now = Date.now();
   const video = {
     ...{ id: String(now), t: now, dur, name: name || createName(new Date(now)) },
-    ...{ mime, sz: blob.size, ls: lessonId || "" },
+    ...{ mime, sz: blob.size, ls: lessonId || "", src },
   };
   try {
     await addVideo(video, blob);

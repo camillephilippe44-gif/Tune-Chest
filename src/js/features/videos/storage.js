@@ -1,7 +1,8 @@
 /**
  * Vidéos gardées sur cet appareil seulement. Une fiche vaut `{ id, t: date, dur: secondes, name,
- * mime, sz: taille, ls: cours }`. Le film a sa propre base, où il n'est écrit qu'une fois : changer
- * la fiche ne le réécrit jamais (voir recorder/storage/stored-sounds.js).
+ * mime, sz: taille, ls: cours, src: filmée ou importée, st: mise de côté }`. Le film a sa propre
+ * base, où il n'est écrit qu'une fois : changer la fiche ne le réécrit jamais (voir
+ * recorder/storage/stored-sounds.js).
  */
 import { openStore } from "../../services/open-store.js";
 

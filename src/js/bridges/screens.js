@@ -1,5 +1,6 @@
 /** Les écrans : chacun a sa fonction, appelée quand on change d'onglet. */
 import { app } from "./registry.js";
+import { isRecorderTab } from "../shared/recorder-tabs.js";
 
 const SCREENS = {
   // Répertoire
@@ -30,6 +31,8 @@ const SCREENS = {
   met: () => app.showMetronomeScreen(),
   tun: () => app.showTunerScreen(),
   dic: () => app.showRecorderScreen(),
+  aud: () => app.showRecorderScreen(),
+  apr: () => app.showLearnSpace(),
   // Communauté
   mus: () => app.showMusiciansScreen(),
   agd: () => app.showSessionsScreen(),
@@ -62,7 +65,7 @@ export const drawScreen = (tab) => SCREENS[tab]();
 /** Arrête ce que l'écran quitté faisait encore : écoute d'un enregistrement, métronome, accordeur. */
 export function leaveScreen(nextTab) {
   const isPlayerOpen = document.querySelector("#zply[data-rec]");
-  if (nextTab !== "dic" && !isPlayerOpen) app.recorder.pause();
+  if (!isRecorderTab(nextTab) && !isPlayerOpen) app.recorder.pause();
   app.stopOtherTools(nextTab);
 }
 

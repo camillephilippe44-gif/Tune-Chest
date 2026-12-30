@@ -6,11 +6,11 @@ import {
   findTabName,
   findTitle,
   findTitleLink,
-  listBar,
   listMenu,
   listShortcuts,
   listSubTabs,
 } from "../../src/js/features/navigation/tabs.js";
+import { listBar } from "../../src/js/features/navigation/bars.js";
 
 const ids = (tabs) => tabs.map(([id]) => id);
 const bar = (options) =>
@@ -29,7 +29,7 @@ test("sous-onglets : une session ouverte reste dans « Sessions / concerts »", 
   assert.equal(findSubTabs("met", "s"), "tools");
   assert.equal(findSubTabs("dic", "s"), null);
   assert.equal(findSubTabs("dic", "b"), null);
-  assert.equal(findSubTabs("dic", "e"), "tools");
+  assert.equal(findSubTabs("dic", "e"), "media");
   assert.equal(findSubTabs("ses"), "comm");
   assert.equal(findSubTabs("rec"), "add");
   assert.equal(findSubTabs("cat"), null);
@@ -62,14 +62,14 @@ test("espace Session : Reconnaître, accordeur et aléatoire dans « Outils »",
   const listTools = (space) => bar({ space }).find(({ id }) => id === "tools").tabs;
   assert.deepEqual(
     listTools("s").map(({ id }) => id),
-    ["rec", "vid", "tun", "rnd"],
+    ["rec", "apr", "tun", "rnd"],
   );
   assert.deepEqual(
     listTools("b").map(({ id }) => id),
-    ["bdp", "tun", "met", "notepad"],
+    ["bdp", "apr", "tun", "met", "notepad"],
   );
-  assert.deepEqual(ids(listShortcuts("s")), ["tun", "rnd"]);
-  assert.deepEqual(listShortcuts("b"), []);
+  assert.deepEqual(ids(listShortcuts("s")), ["apr", "tun", "rnd"]);
+  assert.deepEqual(ids(listShortcuts("b")), ["apr"]);
   const tools = listMenu("s", false).find(({ title }) => title === "Outils de session");
   assert.deepEqual(ids(tools.tabs), ["dic", "met", "vid"]);
 });
@@ -102,7 +102,7 @@ test("Teach, côté élève : ses devoirs dans la barre, et ses propres noms", (
   const options = { space: "e", isLearner: true };
   assert.deepEqual(
     bar(options).map(({ id }) => id),
-    ["crs", "crl", "crh", "vid", "crq", "cat", "more"],
+    ["crs", "crl", "crh", "dic", "crq", "cat", "more"],
   );
   assert.equal(selected({ ...options, tab: "crh" }), "crh");
   assert.equal(findTabName("crs", true), "🎻 Mes profs");
@@ -111,14 +111,25 @@ test("Teach, côté élève : ses devoirs dans la barre, et ses propres noms", (
   assert.ok(!ids(listMenu("e", false)[0].tabs).includes("crh"));
 });
 
-test("vidéos : un onglet de Teach, un outil de ReelMate, un écran du dictaphone dans Band", () => {
+test("Apprendre : trois onglets dans ReelMate et Band ; audio et vidéo côte à côte dans Teach", () => {
+  assert.deepEqual(ids(listSubTabs("practice", "s")), ["apr", "aud", "vid"]);
+  assert.deepEqual(ids(listSubTabs("practice", "b")), ["apr", "aud", "vid"]);
+  assert.deepEqual(ids(listSubTabs("media", "e")), ["dic", "vid"]);
+  assert.equal(findSubTabs("apr", "e"), null);
+  assert.equal(findTitle("apr", "e"), "🎯 Apprendre");
+  assert.equal(selected({ tab: "aud" }), "tools");
+  assert.equal(selected({ tab: "rev" }), "tools");
+  assert.equal(selected({ space: "e", tab: "dic" }), "dic");
+});
+
+test("vidéos : dans Apprendre, et avec le dictaphone de Teach", () => {
   assert.equal(findSpace("vid", "e"), "e");
   assert.equal(findSpace("vid", "s"), null);
   assert.equal(findSpace("vid", "b"), null);
   assert.equal(selected({ tab: "vid" }), "tools");
-  assert.equal(selected({ space: "b", tab: "vid" }), "dic");
-  assert.equal(selected({ space: "e", tab: "vid" }), "vid");
-  assert.equal(findTitle("vid", "s"), "🎥 Vidéos");
+  assert.equal(selected({ space: "b", tab: "vid" }), "tools");
+  assert.equal(selected({ space: "e", tab: "vid" }), "dic");
+  assert.equal(findTitle("vid", "s"), "🎯 Apprendre");
   assert.equal(findTitle("vid", "e"), "");
 });
 

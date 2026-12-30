@@ -5,6 +5,8 @@ import { formatDuration, formatMegabytes } from "../../shared/media-format.js";
 import { addOptions } from "../../shared/dom.js";
 import { shareFile } from "../../shared/share-file.js";
 import { createFoldingCard } from "./folding-card.js";
+import { FILMED, findKind, IMPORTED } from "./list-filters.js";
+import { mountStar } from "./star.js";
 import { createControls } from "./practice/controls.js";
 import { openElementFilm } from "./practice/element-film.js";
 import { deleteVideo, readFilm, saveVideo } from "./storage.js";
@@ -13,16 +15,21 @@ import { render } from "./templates.js";
 const FORBIDDEN = /[^\wÀ-ÿ -]/g;
 export const PASSING = "passing";
 
-/** `redraw` : la liste a changé. */
-export const createVideoCard = (video, redraw) =>
-  createFoldingCard({ id: video.id, name: video.name, facts: describe(video) }, (card, close) =>
-    openContent(card, video, { close, redraw }),
+const SYMBOLS = { [FILMED]: "🎥", [IMPORTED]: "📂" };
+
+/** `redraw` : la liste a changé ; `onStar` : la vidéo est mise de côté, ou ne l'est plus. */
+export function createVideoCard(video, { redraw, onStar }) {
+  const { id, name, st: isStarred } = video;
+  const symbol = SYMBOLS[findKind(video)];
+  return createFoldingCard({ id, name, facts: describe(video), symbol, isStarred }, (card, close) =>
+    openContent(card, video, { close, redraw, onStar }),
   );
+}
 
 /** Film du téléphone regardé sans être gardé ; `forget` : on n'en veut plus. */
 export function createPassingCard(file, forget) {
   const facts = `${translate("Pas gardée")} · ${formatMegabytes(file.size)}`;
-  return createFoldingCard({ id: PASSING, name: file.name, facts }, (card) => {
+  return createFoldingCard({ id: PASSING, name: file.name, facts, symbol: "📂" }, (card) => {
     const { content, ...refs } = render("video-content").refs;
     refs.tools.remove();
     const film = openElementFilm(refs.film, async () => file);
@@ -45,7 +52,7 @@ const describe = ({ dur, t: date, sz: size }) =>
     .join(" · ");
 
 /** Rend la fonction qui la referme. */
-function openContent(card, video, { close, redraw }) {
+function openContent(card, video, { close, redraw, onStar }) {
   const { content, ...refs } = render("video-content").refs;
   const film = openElementFilm(refs.film, () => readFilm(video.id));
   const { element, stop } = createControls(film, video, (changes) => {
@@ -54,6 +61,7 @@ function openContent(card, video, { close, redraw }) {
   });
   refs.tools.before(element);
   mountLesson(refs.lesson, video, redraw);
+  mountStar(refs.star, card, video, { save: () => saveVideo(video), onChange: onStar });
   refs.rename.addEventListener("click", async () => {
     const newName = (await askText("Nom de la vidéo", video.name))?.trim();
     if (!newName) return;

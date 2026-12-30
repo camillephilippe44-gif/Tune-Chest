@@ -1,6 +1,6 @@
 /*
- * Allure commune aux trois applis : cartes douces, boutons sans cadre, listes d'actions.
- * Band et Teach l'ont partout. ReelMate garde ses boutons encadrés, sauf dans ses fenêtres.
+ * Allure commune aux trois applis : cartes douces, boutons sans cadre, listes d'actions. ReelMate la
+ * suit en plus léger : ses cartes gardent leur contour.
  * `:where()` ne pèse rien : la classe d'un écran passe toujours devant.
  */
 :root {
@@ -28,14 +28,19 @@
   box-shadow: var(--card-shadow);
 }
 
-:where(html[data-space="b"], html[data-space="e"], .sheet, .action-sheet, .question-box) button {
+/* Dans ReelMate, la couleur d'un rythme se voit aussi sur le contour. */
+.card[style*="--rc"] {
+  border-color: color-mix(in srgb, var(--rc) 40%, var(--card));
+}
+
+button {
   border-color: transparent;
   border-radius: 12px;
   background: var(--quiet);
 }
-:where(html[data-space="b"], html[data-space="e"], .sheet, .question-box) input,
-:where(html[data-space="b"], html[data-space="e"], .sheet, .question-box) select,
-:where(html[data-space="b"], html[data-space="e"], .sheet, .question-box) textarea {
+input,
+select,
+textarea {
   border-color: var(--field-border);
   border-radius: 12px;
 }
@@ -45,10 +50,16 @@
 }
 
 /* Rose, bleu, vert… d'un rythme ou d'une date : le fond suffit, le cadre s'efface. */
-:where(html[data-space="b"], html[data-space="e"]) .card[style*="--rc"],
-:where(html[data-space="b"], html[data-space="e"]) .card.tc[style*="--rc"] {
+:where(html[data-space="b"], html[data-space="e"]) .card[style*="--rc"] {
   border-color: transparent;
   background: color-mix(in srgb, var(--rc) 9%, var(--card));
+}
+/* Suite, morceau ou chanson d'une liste : un contour franc, pour voir où chaque carte s'arrête. */
+:where(html[data-space="b"], html[data-space="e"]) .card.tc[style*="--rc"] {
+  margin-bottom: 11px;
+  border: 1.5px solid color-mix(in srgb, var(--rc) 48%, var(--card));
+  background: color-mix(in srgb, var(--rc) 9%, var(--card));
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--rc) 16%, transparent);
 }
 
 /* Choix côte à côte : le fond en creux, le choix en relief */

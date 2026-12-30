@@ -2,7 +2,8 @@
 import { isSyncOn } from "../../../bridges/account.js";
 import { addBandChoice, closeBottomPlayer, isBottomPlayerOpen } from "../../../bridges/recorder.js";
 import { updateWakeLock } from "../../../bridges/scores.js";
-import { getActiveTab, showScreen } from "../../../bridges/common.js";
+import { getActiveTab, goToTab, showScreen } from "../../../bridges/common.js";
+import { isRecorderTab, RECORDINGS_ONLY } from "../../../shared/recorder-tabs.js";
 import { completeMissingAddress } from "../capture/place.js";
 import { openChannel, sendMessage } from "../devices/channel.js";
 import { createRemoteList } from "../devices/remote-list.js";
@@ -19,7 +20,7 @@ const ADDRESS_DELAY_MS = 1500;
 
 /** Redessine l'onglet seulement s'il est affiché. */
 export function redrawRecorder() {
-  if (getActiveTab() === "dic") showRecorder();
+  if (isRecorderTab(getActiveTab())) showRecorder();
 }
 
 export async function showRecorder() {
@@ -27,7 +28,8 @@ export async function showRecorder() {
   setTimeout(updateWakeLock);
   const { content, refs } = render("screen");
   addBandChoice(content, showRecorder);
-  fillRecordPanel(refs.recordPanel, redrawRecorder);
+  if (getActiveTab() === RECORDINGS_ONLY) refs.recordPanel.replaceWith(createRecorderLink());
+  else fillRecordPanel(refs.recordPanel, redrawRecorder);
   showScreen(content);
 
   const recordings = await listRecordingsSafely();
@@ -45,6 +47,13 @@ export async function showRecorder() {
   const filterBar = createFilterBar(all, { cards: cardsById, list, others });
   refs.list.replaceChildren(createHeader(recordings, remote.cards.length), filterBar, list, others);
   for (const { show } of cards) show();
+}
+
+/** Dans Apprendre, on vient réécouter : un simple bouton mène au dictaphone. */
+function createRecorderLink() {
+  const { button } = render("recorder-link").refs;
+  button.addEventListener("click", () => goToTab("dic"));
+  return button;
 }
 
 async function syncWithDevices(recordings) {

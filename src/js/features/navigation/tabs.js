@@ -8,8 +8,12 @@ export const NOTEPAD = "notepad";
 export const CHECKLISTS = "checklists";
 /** Mes devoirs, dans Teach : seulement du côté « J'apprends ». */
 export const HOMEWORK = "crh";
-/** Dans la barre de Teach ; dans les Outils de ReelMate ; dans Band, depuis le dictaphone. */
-const VIDEOS = "vid";
+/** Apprendre : tout ce qui sert à travailler un morceau (features/learn-space/). */
+export const LEARN_SPACE = "apr";
+/** Mes enregistrements, à réécouter : le dictaphone sans son grand bouton. */
+const AUDIOS = "aud";
+export const VIDEOS = "vid";
+export const RECORDER = "dic";
 
 const REPERTOIRE = [
   ["cat", "🎶 Mes morceaux"],
@@ -40,10 +44,21 @@ const LEARNING = [
   ["learnsongs", "📝 Chansons"],
 ];
 /** Chaque liste et la partie « À apprendre » qui lui répond. */
-const LEARNING_LINKS = [
+export const LEARNING_LINKS = [
   { list: "cat", learning: "learn", name: "Mes morceaux" },
   { list: "sets", learning: "learnsets", name: "Mes suites" },
   { list: "songs", learning: "learnsongs", name: "Mes chansons" },
+];
+/** « Apprendre », dans ReelMate et Band. */
+const PRACTICE = [
+  [LEARN_SPACE, "🎯 S’entraîner"],
+  [AUDIOS, "🎧 Audios"],
+  [VIDEOS, "🎥 Vidéos"],
+];
+/** Teach filme autant qu'il enregistre : les deux sont côte à côte. */
+const MEDIA = [
+  [RECORDER, "🎧 Audio"],
+  [VIDEOS, "🎥 Vidéo"],
 ];
 const ACTIONS = [
   ["add", "＋ Ajouter un morceau"],
@@ -115,7 +130,8 @@ const keepAvailable = (tabs, space, isTester) =>
 /** Nom d'un onglet avec son symbole, ou rien s'il n'existe pas. */
 export function findTabName(id, isLearner) {
   const teaching = isLearner ? COURSES_TAKEN : TEACHING;
-  const tabs = [REPERTOIRE, COMMUNITY, ACTIONS, TOOLS, ADD, BAND, teaching, LEARNING].flat();
+  const named = [REPERTOIRE, COMMUNITY, ACTIONS, TOOLS, ADD, BAND, teaching, LEARNING];
+  const tabs = [[LEARN_SPACE, "🎯 Apprendre"], ...named.flat(), ...PRACTICE];
   return tabs.find(([tabId]) => tabId === id)?.[1];
 }
 
@@ -123,7 +139,7 @@ export function findTabName(id, isLearner) {
 export function findTitle(id, space) {
   const group = findSubTabs(id, space);
   if (group === "learn") return "📚 À apprendre";
-  if (id === VIDEOS && space !== "e") return "🎥 Vidéos";
+  if (group === "practice" || id === LEARN_SPACE) return "🎯 Apprendre";
   if (TITLED_TABS.includes(id) || group) return "";
   if (space === "b" && BAND_CHOICE_TABS.includes(id)) return "";
   if (TITLES[id]) return TITLES[id];
@@ -150,26 +166,31 @@ export function findSpace(id, currentSpace) {
 }
 
 /**
- * Groupe d'onglets montré en haut de l'écran : `tools`, `comm`, `add` ou `learn` ; `null` sans
- * groupe. Le dictaphone n'est dans Outils que là où il n'a pas son bouton dans la barre du bas.
+ * Groupe d'onglets montré en haut de l'écran : `tools`, `comm`, `add`, `learn`, `practice` ou
+ * `media` ; `null` sans groupe. Le dictaphone a son bouton dans la barre du bas.
  */
 export function findSubTabs(id, space) {
   if (has(LEARNING, id)) return "learn";
-  if (has(TOOLS, id)) return id === "dic" && hasBarButton(space, id) ? null : "tools";
+  if (space === "e" && has(MEDIA, id)) return "media";
+  if (has(PRACTICE, id)) return space === "e" ? null : "practice";
+  if (has(TOOLS, id)) return id === RECORDER ? null : "tools";
   if (has(COMMUNITY, getMarkedTab(id))) return "comm";
   return has(ADD, getMarkedTab(id)) ? "add" : null;
 }
-const hasBarButton = (space, id) => BARS[space].some((button) => button.id === id);
 export const getMarkedTab = (id) => PARENT_TABS[id] || id;
 
 /** Onglets d'un groupe, `[id, nom]`, dans l'appli ouverte. */
 export function listSubTabs(group, space) {
-  const tabs = { tools: TOOLS, comm: COMMUNITY, add: ADD, learn: LEARNING }[group];
+  const groups = { tools: TOOLS, comm: COMMUNITY, add: ADD, learn: LEARNING };
+  const tabs = { ...groups, practice: PRACTICE, media: MEDIA }[group];
   return keepAvailable(tabs, space, true).filter(([id]) => findSubTabs(id, space) === group);
 }
 
-/** Raccourcis en grand, sous le choix de l'appli ; aucun dans Band ni Teach. */
-export const listShortcuts = (space) => (space === "s" ? SESSION_SHORTCUTS : []);
+/** Raccourcis en grand, sous le choix de l'appli ; le premier prend toute la largeur. */
+export const listShortcuts = (space) => [
+  [LEARN_SPACE, "🎯 Apprendre"],
+  ...(space === "s" ? SESSION_SHORTCUTS : []),
+];
 
 /** Menu : `[{ title, tabs: [[id, nom]] }]`. `isLearner` : dans Teach, du côté élève. */
 export function listMenu(space, isTester, isLearner) {
@@ -196,92 +217,4 @@ export function listMenu(space, isTester, isLearner) {
     { title: "Actions", tabs: ACTIONS },
     { title: "Communauté", tabs: COMMUNITY },
   ];
-}
-
-/** Écrans sans bouton à eux dans la barre du bas → bouton marqué. */
-const BAR_TABS = { setlist: "bds", subs: "sets", [VIDEOS]: "dic" };
-const COMMUNITY_BUTTON = { id: "comm", label: "Communauté", icon: "people" };
-const MENU_BUTTON = { id: "more", label: "Menu", icon: "menu" };
-/** Boutons qui ouvrent un petit menu au-dessus de la barre (bar-choice.js). */
-const ORGANISE_BUTTON = {
-  id: "organise",
-  label: "Organiser",
-  icon: "calendar",
-  tabs: [
-    { id: "bda", label: "Agenda", icon: "calendar" },
-    { id: "bdm", label: "Frais", icon: "coins" },
-    { id: "bdt", label: "Tâches", icon: "task" },
-    { id: CHECKLISTS, label: "Listes à cocher", icon: "checklist" },
-  ],
-};
-const TUNER = { id: "tun", label: "Accordeur", icon: "tuning-fork" };
-const createToolsButton = (tabs) => ({ id: "tools", label: "Outils", icon: "wrench", tabs });
-const SESSION_TOOLS_BUTTON = createToolsButton([
-  { id: "rec", label: "Reconnaître", icon: "microphone" },
-  { id: VIDEOS, label: "Vidéos", icon: "video" },
-  TUNER,
-  { id: "rnd", label: "Aléatoire", icon: "dice" },
-]);
-const BAND_TOOLS_BUTTON = createToolsButton([
-  { id: "bdp", label: "Réviser", icon: "repeat" },
-  TUNER,
-  { id: "met", label: "Métronome", icon: "metronome" },
-  { id: NOTEPAD, label: "Bloc-notes", icon: "text" },
-]);
-const BARS = {
-  s: [
-    { id: "cat", label: "Morceaux", icon: "music" },
-    { id: "sets", label: "Suites", icon: "sets" },
-    { id: "songs", label: "Chansons", icon: "text" },
-    { id: "add", label: "Ajouter", isMain: true },
-    { id: "dic", label: "Dictaphone", icon: "record" },
-    SESSION_TOOLS_BUTTON,
-    MENU_BUTTON,
-  ],
-  b: [
-    { id: "bdr", label: "Répertoire", icon: "music" },
-    { id: "bds", label: "Setlists", icon: "list" },
-    { id: "live", label: "Live", icon: "screen" },
-    { id: "dic", label: "Dictaphone", icon: "record" },
-    ORGANISE_BUTTON,
-    BAND_TOOLS_BUTTON,
-    MENU_BUTTON,
-  ],
-  e: [
-    { id: "crs", label: "Élèves", icon: "student" },
-    { id: "crl", label: "Cours", icon: "lesson" },
-    { id: "vid", label: "Vidéos", icon: "video" },
-    { id: "crq", label: "Questions", icon: "question" },
-    { id: "cat", label: "Morceaux", icon: "music" },
-    COMMUNITY_BUTTON,
-    MENU_BUTTON,
-  ],
-  learner: [
-    { id: "crs", label: "Profs", icon: "student" },
-    { id: "crl", label: "Cours", icon: "lesson" },
-    { id: HOMEWORK, label: "À travailler", icon: "checklist" },
-    { id: VIDEOS, label: "Vidéos", icon: "video" },
-    { id: "crq", label: "Questions", icon: "question" },
-    { id: "cat", label: "Morceaux", icon: "music" },
-    MENU_BUTTON,
-  ],
-};
-
-/**
- * Boutons de la barre du bas ; `isSelected` : celui de l'onglet affiché, sinon « Menu ». La
- * Communauté sans bouton dans la barre est marquée en haut de l'écran (header.js).
- */
-export function listBar({ space, isTester, isLearner, tab, isMenuOpen }) {
-  const bar = BARS[isLearner ? "learner" : space];
-  const buttons = bar.filter(({ id }) => isTester || !TESTER_TABS.includes(id));
-  const group = findSubTabs(tab, space);
-  const list = LEARNING_LINKS.find(({ learning }) => learning === tab)?.list;
-  const barTab = BAR_TABS[tab] || list;
-  const wanted = [tab, barTab, group];
-  const holds = (button, id) => button.id === id || button.tabs?.some((one) => one.id === id);
-  const current = wanted.map((id) => buttons.find((button) => holds(button, id))).find(Boolean);
-  const isMarkedOnTop = group === "comm" && !buttons.includes(COMMUNITY_BUTTON);
-  const other = isMarkedOnTop ? null : MENU_BUTTON;
-  const selected = isMenuOpen ? MENU_BUTTON : current || other;
-  return buttons.map((button) => ({ ...button, isSelected: button === selected }));
 }

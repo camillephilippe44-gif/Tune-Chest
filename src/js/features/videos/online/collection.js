@@ -1,7 +1,7 @@
 /**
  * Mes vidéos en ligne : seulement leur adresse et mes réglages, jamais le film. Elles sont avec mes
  * notes (services/my-sets.js), `mySets["video/" + id] = { u: adresse, n: nom, t: date, sp: vitesse, lo:
- * boucle, ps: passages gardés }`, et se retrouvent donc sur mes autres appareils.
+ * boucle, ps: passages gardés, st: mise de côté }`, et se retrouvent donc sur mes autres appareils.
  */
 import { createRandomId } from "../../../shared/ids.js";
 import { describeLink } from "../../../shared/links.js";

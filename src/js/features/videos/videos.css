@@ -33,17 +33,49 @@
   padding: 0;
 }
 .video-card > .video-toggle {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1px 12px;
   width: 100%;
-  padding: 10px 12px;
+  min-height: 62px;
+  padding: 10px 14px;
   border: 0;
   background: none;
   text-align: left;
 }
+/* Toutes les pastilles se voient ; la recherche et le tri tiennent sur une ligne. */
+.video-filters > .media-places {
+  flex-wrap: wrap;
+}
+.video-filters > input {
+  flex: 1 1 48%;
+  min-width: 0;
+}
+.video-filters > select {
+  flex: 1 1 34%;
+}
+/* La sorte de vidéo, dans un carré de couleur */
+.video-kind {
+  display: grid;
+  grid-row: 1 / span 2;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--act);
+  font-size: 18px;
+}
+.video-star {
+  visibility: hidden;
+  color: var(--act);
+}
+.is-starred .video-star {
+  visibility: visible;
+}
 .video-toggle > .mut {
+  grid-column: 2;
   font-size: var(--fs-s, 12.5px);
 }
 .video-content {

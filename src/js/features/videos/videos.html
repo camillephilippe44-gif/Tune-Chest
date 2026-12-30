@@ -23,14 +23,48 @@
     <b>Mes vidéos</b>
     <span class="mut" data-ref="size"></span>
   </div>
+  <div data-ref="filters"></div>
   <div data-ref="passing"></div>
   <div data-ref="list"></div>
+</template>
+
+<template id="filter-bar">
+  <div class="media-filters video-filters" data-ref="bar">
+    <div class="media-places" role="group" aria-label="Sorte de vidéo" data-ref="kinds"></div>
+    <input
+      type="search"
+      placeholder="Rechercher une vidéo…"
+      aria-label="Rechercher une vidéo"
+      data-ref="text"
+    />
+    <select aria-label="Cours" data-ref="lesson">
+      <option value="">Tous les cours</option>
+    </select>
+    <select aria-label="Trier" data-ref="order">
+      <option value="recent">↓ Plus récentes</option>
+      <option value="oldest">↑ Plus anciennes</option>
+      <option value="name">Par nom</option>
+    </select>
+    <div class="media-filter-result" data-ref="result">
+      <span class="mut" data-ref="count"></span>
+      <span class="mut" data-ref="nothing">Aucune vidéo ne correspond.</span>
+      <button class="lnk" data-ref="clear">✕ Effacer les filtres</button>
+    </div>
+  </div>
+</template>
+<template id="filter-chip">
+  <button data-ref="chip">
+    <span data-ref="name"></span>
+    <span class="media-place-count" data-ref="number"></span>
+  </button>
 </template>
 
 <template id="video-card">
   <div class="card video-card" data-ref="card">
     <button class="video-toggle" data-ref="toggle">
+      <span class="video-kind" data-ref="kind"></span>
       <b translate="no" data-ref="name"></b>
+      <span class="video-star">⭐</span>
       <span class="mut" data-ref="facts"></span>
     </button>
   </div>
@@ -43,6 +77,7 @@
       <select aria-label="Cours" data-ref="lesson">
         <option value="">Joindre à un cours…</option>
       </select>
+      <button aria-label="Mettre de côté" title="Mettre de côté" data-ref="star">⭐</button>
       <button aria-label="Renommer" title="Renommer" data-ref="rename">✏️</button>
       <button aria-label="Partager" title="Partager" data-ref="share">📤</button>
       <button aria-label="Supprimer" title="Supprimer" data-ref="remove">🗑</button>
@@ -67,6 +102,7 @@
     <p class="mut" role="status" hidden data-ref="message"></p>
     <div class="video-tools" data-ref="tools">
       <button class="video-open" data-ref="open">↗ Ouvrir le site</button>
+      <button aria-label="Mettre de côté" title="Mettre de côté" data-ref="star">⭐</button>
       <button aria-label="Renommer" title="Renommer" data-ref="rename">✏️</button>
       <button aria-label="Retirer" title="Retirer" data-ref="remove">🗑</button>
     </div>

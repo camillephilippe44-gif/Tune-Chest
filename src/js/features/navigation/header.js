@@ -51,8 +51,8 @@ export function drawHeader(counts) {
   drawCommunityButton(counts.inb, group === "comm" && !isSessions);
   getSubTabs().replaceChildren(...(group ? [createSubTabs(group, counts)] : createSides()));
   drawTitle(counts);
-  // « À apprendre » : son titre passe au-dessus de ses onglets.
-  if (group === "learn") getTitle().after(getSubTabs());
+  // « À apprendre » et « Apprendre » : le titre passe au-dessus des onglets.
+  if (group === "learn" || group === "practice") getTitle().after(getSubTabs());
   else getTitle().before(getSubTabs());
 }
 

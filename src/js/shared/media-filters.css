@@ -1,37 +1,37 @@
-/* Recherche et filtres, au-dessus des enregistrements */
-.recorder-filters {
+/* Recherche et filtres, au-dessus des enregistrements et des vidéos */
+.media-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin: 0 0 8px;
 }
-.recorder-filters input {
+.media-filters input {
   flex: 1 1 100%;
   margin: 0;
 }
-.recorder-filters select {
+.media-filters select {
   flex: 1 1 40%;
   min-width: 0;
   margin: 0;
 }
-.recorder-filters .on {
+.media-filters .on {
   border-color: var(--ac);
 }
-.recorder-filter-result {
+.media-filter-result {
   display: flex;
   flex: 1 1 100%;
   align-items: center;
   justify-content: space-between;
   font-size: var(--fs-s, 12.5px);
 }
-.recorder-filter-result button {
+.media-filter-result button {
   flex: none;
   margin-left: auto;
   font-size: inherit;
 }
 
 /* Un bouton par rangement ; la rangée glisse de côté s'il y en a beaucoup. */
-.recorder-places {
+.media-places {
   display: flex;
   flex: 1 1 100%;
   gap: 6px;
@@ -39,18 +39,26 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
-.recorder-places > button {
+.media-places > button {
   flex: none;
   min-height: 36px;
   padding: 2px 12px;
   border-radius: 999px;
   font-size: var(--fs-m, 13.5px);
 }
-.recorder-places > .on {
+.media-places > .on {
   background: var(--soft);
   color: var(--ac);
 }
-.recorder-place-count {
+.media-place-count {
   margin-left: 4px;
   opacity: 0.7;
+}
+.media-places > button:not(.on) {
+  color: var(--mut);
+}
+.recorder-link {
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 12px;
 }

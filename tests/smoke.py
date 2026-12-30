@@ -292,7 +292,7 @@ def main():
         try:
             r = page.evaluate("""async()=>{const sv=JSON.stringify([ReelMate.getCatalogue().rvs||null,ReelMate.getCatalogue().rvlog||null]);const t=ReelMate.getCatalogue().tunes.find(x=>x.abc&&!x.draft&&!x.priv0);if(!t)return 'aucun';const l0=t.learn,rv0=t.rv;t.learn=1;
               ReelMate.app.activeTab='rev';ReelMate.app.showCurrentScreen();[...document.querySelectorAll('#v button')].find(b=>b.textContent.includes('Autre séance')).click();await new Promise(z=>setTimeout(z,300));const b=document.querySelector('[data-tune="'+t.id+'"] [data-ref="played"]');if(b)b.click();await new Promise(z=>setTimeout(z,300));
-              const ok=!!(t.rv&&t.rv.n>=1)&&document.getElementById('v').innerText.includes('Séance du jour');
+              const ok=!!(t.rv&&t.rv.n>=1)&&document.getElementById('vt').textContent.includes('Séance du jour');
               if(l0==null)delete t.learn;else t.learn=l0;if(rv0==null)delete t.rv;else t.rv=rv0;const [a,b2]=JSON.parse(sv);if(a)ReelMate.getCatalogue().rvs=a;else delete ReelMate.getCatalogue().rvs;if(b2)ReelMate.getCatalogue().rvlog=b2;else delete ReelMate.getCatalogue().rvlog;ReelMate.saveCatalogue();ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();return JSON.stringify([!!b,ok])}""")
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != '[true,true]': err.append(f"[révision] attendu un morceau marqué « joué » dans la séance du jour ; obtenu {r}")
@@ -381,6 +381,17 @@ def main():
           return JSON.stringify([hasVideos,hasButton,noBand])}""")
         if r != '[true,true,true]': err.append(f"[vidéos et rangement] attendu l'écran Vidéos, le bouton d'un cours, et pas de choix du groupe hors de Band ; obtenu {r}")
         else: print("  ✓ vidéos de cours ; dictaphone sans choix du groupe hors de Band")
+
+        etape[0] = "Apprendre"
+        r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));const q=s=>document.querySelector(s);const go=t=>ReelMate.app.goToTab(t);
+          const tune={id:'essai-apprendre',title:'Air à travailler',rhythm:'reel',key:'D maj',learn:true,abc:'X:1\\nT:Air\\nM:4/4\\nL:1/8\\nK:D\\nDEFG|'};
+          const {tunes}=ReelMate.getCatalogue();tunes.push(tune);go('apr');await w(300);
+          const hasSteps=document.querySelectorAll('#v .action-list .action').length>=2;const isListed=[...document.querySelectorAll('.learn-tune b')].some(b=>b.textContent==='Air à travailler');
+          const tabs=[...document.querySelectorAll('#vseg [data-sg]')].map(b=>b.dataset.sg).join();
+          go('aud');await w(400);const isListening=!q('.record-panel')&&!!q('.recorder-link');go('vid');await w(300);const hasVideos=!!q('.video-new');
+          tunes.splice(tunes.indexOf(tune),1);go('cat');return JSON.stringify([hasSteps,isListed,tabs,isListening,hasVideos])}""")
+        if r != '[true,true,"apr,aud,vid",true,true]': err.append(f"[Apprendre] attendu les étapes, le morceau à travailler, et les onglets S'entraîner, Audios et Vidéos ; obtenu {r}")
+        else: print("  ✓ Apprendre : séance, morceau à travailler, audios et vidéos")
 
         etape[0] = "page pas à jour"
         # Juste après une publication : ancienne page, fichier disparu. L'appli doit se recharger une fois, toute seule.

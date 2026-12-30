@@ -1,13 +1,15 @@
 /**
  * Écran Vidéos : travailler une vidéo en ligne, filmée ou importée, plus lentement et en boucle.
- * Dans Teach, un onglet ; dans ReelMate, depuis Outils ou le dictaphone.
+ * Dans Teach, à côté des audios ; ailleurs, dans Apprendre ou depuis le dictaphone.
  */
 import { getActiveTab, getSpace, showScreen } from "../../bridges/common.js";
 import { listMyVideos } from "./online/collection.js";
 import { TEACHING } from "../../shared/apps.js";
 import { formatMegabytes } from "../../shared/media-format.js";
 import { createPassingCard, createVideoCard, PASSING } from "./card.js";
-import { unfold } from "./folding-card.js";
+import { createFilterBar, forgetFilters } from "./filter-bar.js";
+import { takeRequest, unfold } from "./folding-card.js";
+import { findKind, ONLINE } from "./list-filters.js";
 import { chooseFile, film } from "./new-video.js";
 import { askOnlineVideo } from "./online/add-online.js";
 import { createOnlineCard } from "./online/online-card.js";
@@ -37,13 +39,14 @@ export async function showVideos() {
 
   const kept = await listVideos();
   if (!refs.list.isConnected) return;
+  const options = { redraw, onStar: () => filterBar.refresh() };
   const videos = [
-    ...kept.map((video) => ({ t: video.t, create: () => createVideoCard(video, redraw) })),
-    ...listMyVideos().map((video) => ({
-      t: video.t,
-      create: () => createOnlineCard(video, redraw),
-    })),
-  ].sort((a, b) => b.t - a.t);
+    ...kept.map((video) => describeKept(video, createVideoCard(video, options))),
+    ...listMyVideos().map((video) => describeOnline(video, createOnlineCard(video, options))),
+  ];
+  if (takeRequest()) forgetFilters();
+  const filterBar = createFilterBar(videos, refs.list);
+  refs.filters.replaceWith(filterBar.element);
   refs.empty.hidden = videos.length > 0 || Boolean(passing);
   refs.summary.hidden = !videos.length;
   const size = kept.reduce((total, { sz }) => total + sz, 0);
@@ -51,8 +54,19 @@ export async function showVideos() {
     ? `${videos.length} · ${formatMegabytes(size)} sur cet appareil`
     : videos.length;
   if (passing) refs.passing.append(createPassingCard(passing, forgetPassing));
-  refs.list.append(...videos.map(({ create }) => create()));
 }
+
+/** Ce que lisent les filtres (list-filters.js). */
+const describeKept = (video, card) => ({
+  ...{ card, name: video.name, t: video.t, lesson: video.ls },
+  kind: findKind(video),
+  isStarred: () => Boolean(video.st),
+});
+const describeOnline = (video, card) => ({
+  ...{ card, name: video.n, t: video.t, lesson: "" },
+  kind: ONLINE,
+  isStarred: () => Boolean(video.st),
+});
 
 function forgetPassing() {
   passing = null;

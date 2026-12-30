@@ -162,7 +162,7 @@
 @import "../js/features/recorder/tune-panel/tune-panel.css";
 @import "../js/features/recorder/screen/screen.css";
 @import "../js/features/recorder/devices/remote-list.css";
-@import "../js/features/recorder/screen/filter-bar.css";
+@import "../js/shared/media-filters.css";
 @import "../js/features/random/random.css";
 @import "../js/features/review/review.css";
 @import "../js/features/search/search.css";
@@ -180,6 +180,7 @@
 @import "../js/features/app-update/banner.css";
 @import "../js/features/friend-updates/updates.css";
 @import "../js/features/other-versions/other-versions.css";
+@import "../js/features/learn-space/learn-space.css";
 @import "../js/features/teach/teach.css";
 @import "../js/features/teach/dialogs.css";
 @import "../js/features/videos/videos.css";

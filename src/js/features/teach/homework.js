@@ -28,6 +28,10 @@ export function showHomeworkScreen() {
   showScreen(content);
 }
 
+/** Ce qu'il me reste à faire, dans tous mes cours. */
+export const countMyHomework = () =>
+  listShownSheets().reduce((sum, { sheet }) => sum + countHomeworkToDo(sheet.les, getMyId()), 0);
+
 /** Tout le cours reste ensemble tant qu'il reste quelque chose à cocher. */
 function createHomeworkCard(lesson, { sheet, index }) {
   const { content, refs } = render("homework-card");

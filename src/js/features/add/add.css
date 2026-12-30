@@ -25,24 +25,6 @@
   text-transform: uppercase;
 }
 
-.add-way {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 14px;
-  box-shadow: var(--sh);
-  font-weight: 600;
-  text-align: left;
-}
-
-.add-way + .add-way {
-  margin-top: 8px;
-}
-
-.add-way > span {
-  font-size: var(--fs-m, 13.5px);
-  font-weight: 400;
-}
-
 /* Coller un ABC, importer une liste ou des fichiers */
 .card.add-links {
   margin: 8px 0;

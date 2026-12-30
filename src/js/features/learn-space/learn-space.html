@@ -1,0 +1,38 @@
+<!-- Apprendre, onglet « S'entraîner » -->
+<template id="screen">
+  <div class="action-list" data-ref="steps"></div>
+  <div data-ref="tunes"></div>
+  <div class="row learn-tools" data-ref="tools">
+    <button data-tab="tun">🎚️ Accordeur</button>
+    <button data-tab="met">⏱️ Métronome</button>
+  </div>
+</template>
+
+<template id="step">
+  <button class="action opens" data-ref="button">
+    <b data-ref="name"></b>
+    <span class="mut" data-ref="detail"></span>
+  </button>
+</template>
+
+<template id="tune-choice">
+  <div class="card learn-tunes">
+    <b>🎯 Travailler un morceau</b>
+    <p class="mut">Plus lentement, plusieurs fois de suite, ou juste un passage.</p>
+    <input
+      type="search"
+      placeholder="Chercher dans mes morceaux…"
+      aria-label="Chercher dans mes morceaux"
+      data-ref="search"
+    />
+    <div class="learn-tune-list" data-ref="list"></div>
+    <p class="mut" hidden data-ref="nothing">Aucun morceau avec partition ne correspond.</p>
+  </div>
+</template>
+
+<template id="tune">
+  <button class="learn-tune" data-ref="button">
+    <b translate="no" data-ref="title"></b>
+    <span class="mut" data-ref="detail"></span>
+  </button>
+</template>

@@ -2,7 +2,7 @@
 import { provide } from "../../bridges/registry.js";
 import { listLessonChoices } from "./lesson-choices.js";
 import { showLessonsScreen, showQuestionsScreen } from "./overview.js";
-import { showHomeworkScreen } from "./homework.js";
+import { countMyHomework, showHomeworkScreen } from "./homework.js";
 import { chooseSide, getSide, listMySides } from "./side.js";
 import { showStudentsScreen } from "./student-list.js";
 import { closeSheet, getSheets, isTeacherOf, isTeachingTab } from "./store.js";
@@ -14,6 +14,8 @@ provide({
   showHomeworkScreen,
   showQuestionsScreen,
   listLessonChoices,
+  // Demandé par js/bridges/learn-space.js.
+  countMyHomework,
   // Demandés par js/bridges/teaching.js.
   teachingSides: { get: getSide, list: listMySides, choose: chooseSide },
   // Utilisés par la communauté et le travail à plusieurs (js/features/shared-documents/).

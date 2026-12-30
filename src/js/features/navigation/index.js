@@ -9,6 +9,7 @@ import {
   refreshAccessScreen,
 } from "../../bridges/screens.js";
 import { stopPlayback } from "../../bridges/common.js";
+import { TEACHING } from "../../shared/apps.js";
 import { chooseTeachingSide, isLearning } from "../../bridges/teaching.js";
 import { canCreateBand, canTeach, canUseSpace, hasSeveralApps, listApps } from "./access.js";
 import { rememberPlace, rememberTab } from "./back.js";
@@ -21,7 +22,16 @@ import { showCurrentScreen } from "./screens.js";
 import { scrollToTop } from "./scroll.js";
 import { findOtherApp, openApp } from "./other-app.js";
 import { getFirstTab, state } from "./state.js";
-import { ACCESS_TAB, CHECKLISTS, findTabName, listSubTabs, NOTEPAD, SESSIONS_TAB } from "./tabs.js";
+import {
+  ACCESS_TAB,
+  CHECKLISTS,
+  findSubTabs,
+  findTabName,
+  listSubTabs,
+  NOTEPAD,
+  RECORDER,
+  SESSIONS_TAB,
+} from "./tabs.js";
 
 /** Change d'onglet, et repart du haut de l'écran ; un onglet d'une autre appli l'ouvre. */
 function goTo(tab) {
@@ -32,6 +42,7 @@ function goTo(tab) {
   }
   prepareMusicians(tab);
   state.tab = tab;
+  if (findSubTabs(tab, state.space) === "media") state.mediaTab = tab;
   forgetDiscSearch();
   quitSetSelection();
   closeMenu();
@@ -86,6 +97,7 @@ function useBar(id) {
   if (id === "more") openMenu(!isMenuOpen());
   else if (id === "comm") openCommunity();
   else if (WINDOWS[id]) showWindow(id);
+  else if (id === RECORDER && state.space === TEACHING) chooseTab(state.mediaTab);
   else chooseTab(id);
 }
 

@@ -1,0 +1,47 @@
+/* Apprendre */
+.learn-tunes {
+  margin-bottom: 14px;
+}
+.learn-tunes > b {
+  font-size: 17px;
+}
+.learn-tunes > p {
+  margin: 2px 0 10px;
+}
+.learn-tunes > input {
+  width: 100%;
+}
+.learn-tune-list {
+  margin-top: 6px;
+}
+.learn-tune-list:empty {
+  display: none;
+}
+.learn-tune-list > .learn-tune {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 2px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.learn-tune-list > .learn-tune + .learn-tune {
+  border-top: 1px solid var(--bd);
+}
+.learn-tune > b {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.learn-tune > .mut {
+  flex: none;
+  font-size: var(--fs-m);
+}
+.learn-tools > button {
+  flex: 1 1 0;
+  min-height: 48px;
+}

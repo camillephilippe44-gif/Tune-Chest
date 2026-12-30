@@ -30,6 +30,7 @@ import "./features/help/index.js";
 import "./features/privacy/index.js";
 import "./features/tablature/index.js";
 import "./features/review/index.js";
+import "./features/learn-space/index.js";
 import "./features/catalog/index.js";
 import "./features/diagrams/index.js";
 import "./features/versions/index.js";

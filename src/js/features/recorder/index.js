@@ -4,6 +4,7 @@
  */
 import { provide } from "../../bridges/registry.js";
 import { getActiveTab } from "../../bridges/common.js";
+import { isRecorderTab } from "../../shared/recorder-tabs.js";
 import { createAttachments } from "./attachments/attachments.js";
 import { isRecording } from "./capture/capture.js";
 import { enablePlace, isPlaceEnabled } from "./capture/place.js";
@@ -31,7 +32,7 @@ import { fillTunePanel } from "./tune-panel/tune-panel.js";
 
 /** Dans l'onglet Dictaphone, le lecteur de sa carte ; ailleurs, le lecteur du bas. */
 function openRecording(recording, startsNow = false) {
-  if (getActiveTab() !== "dic") {
+  if (!isRecorderTab(getActiveTab())) {
     openBottomPlayer(recording, startsNow);
     return;
   }
