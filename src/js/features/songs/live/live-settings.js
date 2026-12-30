@@ -10,6 +10,9 @@ const SIZE = { smallest: 12, largest: 80 };
 /** Toucher un titre : revenir à la setlist, avancer d'une demi-page ou d'une page. */
 export const TOUCH = { setlist: "s", halfPage: "h", page: "p" };
 
+/** Défilement automatique selon la durée du titre. */
+export const BY_DURATION = 4;
+
 const USUAL = { sl: 24, ts: 22, dk: 1, mf: 0, nm: "", al: 0, tp: TOUCH.setlist, as: 0 };
 const saved = { ...USUAL, ...readSetting(STORAGE_KEY, {}) };
 
@@ -22,7 +25,7 @@ export const liveSettings = {
   names: saved.nm,
   isAlternating: Boolean(saved.al),
   touch: saved.tp,
-  /** 0 : arrêté ; sinon la vitesse, de 1 à 3. */
+  /** 0 : arrêté ; la vitesse, de 1 à 3 ; ou `BY_DURATION`. */
   scrollSpeed: saved.as,
 };
 

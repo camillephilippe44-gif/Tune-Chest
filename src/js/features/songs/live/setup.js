@@ -5,7 +5,7 @@ import { saveData, translate } from "../../../bridges/common.js";
 import { getItemColor, SONG } from "../setlist-items.js";
 import { render } from "../templates.js";
 import { getShownName } from "./live-names.js";
-import { changeLiveSettings, liveSettings } from "./live-settings.js";
+import { BY_DURATION, changeLiveSettings, liveSettings } from "./live-settings.js";
 import { choose, isChosen, listChosen } from "./titles.js";
 
 const SIZE_STEP = 2;
@@ -13,6 +13,9 @@ const EXPLANATIONS = {
   inOrder: "Tu passes d’un titre choisi au suivant.",
   alternating: "La setlist revient après chaque titre choisi.",
 };
+
+const SCROLL_NOTE =
+  "Ouvre le titre quand il commence : la page suit la musique. Un geste la recale.";
 
 /** `place` : où l'on s'est arrêté ; `onStart(place)` ouvre la scène. Rend la fonction qui ferme. */
 export function openSetup({ setlist, titles, place, onStart }) {
@@ -61,7 +64,18 @@ export function openSetup({ setlist, titles, place, onStart }) {
       box.checked = isChosen(title);
       name.textContent = getShownName(title.line);
     }
+    showScrollNote();
     refs.count.textContent = `${listChosen(titles).length} / ${titles.length}`;
+  }
+
+  /** Sans durée notée, un titre ne défile pas : autant le savoir avant de jouer. */
+  function showScrollNote() {
+    refs.scrollNote.hidden = liveSettings.scrollSpeed !== BY_DURATION;
+    const missing = listChosen(titles).filter((index) => !titles[index].line.duration).length;
+    const warning = missing
+      ? ` ${translate(`Titres sans durée, qui ne défileront pas : ${missing}`)}`
+      : "";
+    refs.scrollNote.textContent = translate(SCROLL_NOTE) + warning;
   }
 
   function mountOrder() {

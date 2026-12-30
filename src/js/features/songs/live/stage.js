@@ -51,6 +51,9 @@ export function openStage({ setlist, titles, place, onMove, onLeave }) {
   });
   document.body.append(refs.live);
   refs.pages.addEventListener("scroll", followScroll);
+  for (const name of ["touchstart", "touchmove"]) {
+    refs.pages.addEventListener(name, autoScroll.giveWay, { passive: true });
+  }
   const gestures = listenToGestures(refs.pages, {
     getPage,
     onHold: leave,
@@ -120,7 +123,7 @@ export function openStage({ setlist, titles, place, onMove, onLeave }) {
     const { previous = -1 } = findNeighbours(order, index);
     onMove({ title: isOnSummary ? previous : title, isOnSummary });
     if (isOnSummary) autoScroll.stop();
-    else autoScroll.start(getPage());
+    else autoScroll.start(getPage(), titles[title].line.duration);
     for (const near of [index, index + 1, index - 1]) drawScores(near);
   }
 
@@ -179,6 +182,7 @@ export function openStage({ setlist, titles, place, onMove, onLeave }) {
     if (isOnSummary || !turnCurrentPage(direction)) move(direction);
   }
   function turnCurrentPage(direction) {
+    autoScroll.giveWay();
     const ratio = liveSettings.touch === TOUCH.page ? WHOLE_PAGE : HALF_PAGE;
     return turnPage(getPage(), direction, ratio);
   }
@@ -213,7 +217,8 @@ export function openStage({ setlist, titles, place, onMove, onLeave }) {
     const action = actions[event.key];
     if (!action) return;
     event.preventDefault();
-    action();
+    // Le pied resté sur la pédale : une seule page.
+    if (!event.repeat) action();
   }
 
   function showHint() {

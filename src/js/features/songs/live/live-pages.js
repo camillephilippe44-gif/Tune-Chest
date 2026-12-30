@@ -13,6 +13,7 @@ const SET = "s";
 /** `next` : le titre qui suit dans la setlist, s'il y en a un. */
 export function createTitlePage(title, next) {
   const { refs } = render("live-page");
+  refs.page.classList.toggle("is-set", title.item.k !== SONG);
   refs.content.append(
     createTitle(title),
     ...createLiveContent(title, {

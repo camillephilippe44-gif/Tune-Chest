@@ -5,6 +5,7 @@ import test from "node:test";
 import { readEdges, readPull } from "../../src/js/features/songs/live/gestures.js";
 import * as names from "../../src/js/features/songs/live/live-names.js";
 import { liveSettings } from "../../src/js/features/songs/live/live-settings.js";
+import { getScrollAt, getSecondsAt } from "../../src/js/features/songs/live/scroll-plan.js";
 import * as sequence from "../../src/js/features/songs/live/sequence.js";
 
 const LINE = { title: "Air A / Air B", titleParts: [{ title: "Air A" }, { title: "Air B" }] };
@@ -70,4 +71,12 @@ test("glisser plus loin que le bout de la page change de page", () => {
   );
   assert.equal(readPull({ x: 5, y: -30 }, end), 0, "trop court");
   assert.equal(readPull({ x: -200, y: -120 }, end), 0, "de côté");
+});
+
+test("selon la durée : la page attend, suit la ligne chantée, et repart d'où on la met", () => {
+  const song = { top: 100, height: 2000, screen: 800, duration: 200 };
+  assert.ok(getScrollAt(0, song) < 0, "rien ne bouge au début");
+  assert.equal(getScrollAt(100, song), 100 + 1000 - 280);
+  assert.equal(getSecondsAt(getScrollAt(100, song), song), 100);
+  assert.equal(getSecondsAt(0, { ...song, top: 500 }), 0);
 });
