@@ -12,11 +12,13 @@ const readChoice = (text) => (Number.isNaN(Number(text)) ? text : Number(text));
 
 /**
  * Relie les réglages aux boutons `data-option` et `data-value`, et aux cases `data-check`.
- * `onChange(name)` est appelée après chaque changement.
+ * `onChange(name)` est appelée après chaque changement. Rend la fonction qui montre les choix.
  */
 export function bindPrintOptions(dialog, options, onChange) {
   const buttons = [...dialog.querySelectorAll("[data-option]")];
+  const inputs = [...dialog.querySelectorAll("[data-check]")];
   const markChosen = () => {
+    for (const input of inputs) input.checked = Boolean(options[input.dataset.check]);
     for (const { classList, dataset } of buttons) {
       classList.toggle("on", String(options[dataset.option]) === dataset.value);
     }
@@ -30,14 +32,14 @@ export function bindPrintOptions(dialog, options, onChange) {
       onChange(option);
     });
   }
-  for (const input of dialog.querySelectorAll("[data-check]")) {
+  for (const input of inputs) {
     const name = input.dataset.check;
-    input.checked = Boolean(options[name]);
     input.addEventListener("change", () => {
       options[name] = input.checked;
       onChange(name);
     });
   }
+  return markChosen;
 }
 
 /** Imprime `nodes`. `width` : largeur de la page, en pixels, le temps de la préparer. */

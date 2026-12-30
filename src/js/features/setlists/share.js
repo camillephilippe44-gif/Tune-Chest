@@ -2,7 +2,7 @@
 import { askText, findTune, notify } from "../../bridges/common.js";
 import { getItemSet, getSetUid, packSetlist, toPlainText } from "../../bridges/setlists.js";
 import { openShareWindow } from "../../bridges/sharing.js";
-import { download } from "../../shared/save-file.js";
+import { tryToShare } from "../../shared/print/share-file.js";
 import { SET, TUNE } from "./items.js";
 
 export async function shareText(setlist) {
@@ -13,17 +13,6 @@ export async function shareText(setlist) {
     notify("Setlist copiée dans le presse-papiers.");
   } catch {
     await askText("Copie la setlist :", text);
-  }
-}
-
-/** Fenêtre de partage de l'appareil. Rend `true` si elle s'est ouverte, même annulée. */
-async function tryToShare(content) {
-  if (!navigator.share || (content.files && !navigator.canShare?.(content))) return false;
-  try {
-    await navigator.share(content);
-    return true;
-  } catch (error) {
-    return error?.name === "AbortError";
   }
 }
 
@@ -40,13 +29,4 @@ export function sendToApp(setlist) {
   const tuneIds = [...sets.flatMap((set) => set.ids), ...singleTunes].map(String);
   const tunes = [...new Set(tuneIds)].map(findTune).filter(Boolean);
   openShareWindow({ tunes, sets, label: setlist.name, setlist: packSetlist(setlist) });
-}
-
-/** Partage un fichier PDF, ou le télécharge si l'appareil ne sait pas le partager. */
-export async function sharePdf(name, bytes) {
-  const safeName = name.replace(/[^\p{L}\p{N} ._-]/gu, "").trim() || "Setlist";
-  const file = new File([bytes], `${safeName}.pdf`, { type: "application/pdf" });
-  if (await tryToShare({ files: [file] })) return;
-  download(file);
-  notify(`PDF créé : ${file.name}`);
 }

@@ -67,6 +67,36 @@
   }
 }
 
+/* Feuilles recopiées en images : setlists, grilles */
+.paper-previews {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.paper-preview {
+  box-sizing: border-box;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  /* Marges de la feuille : 12 mm sur 210 */
+  padding: 5.71%;
+  border: 1px solid var(--bd);
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgb(0 0 0 / 18%);
+}
+.paper-preview > canvas,
+.printed-sheet {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.printed-sheet {
+  break-inside: avoid;
+}
+.printed-sheet:not(:last-child) {
+  break-after: page;
+}
+
 /* Page imprimée : préparée hors de l'écran, puis placée dans une page à part */
 .print-frame {
   position: fixed;

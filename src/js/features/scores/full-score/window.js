@@ -13,7 +13,14 @@ import { togglePlayback } from "../../../bridges/tune.js";
 import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
 import { rememberDrawnScore } from "../../../shared/score-view/drawn-scores.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
-import { createDiagramList, drawDiagramsOnScore } from "./diagrams.js";
+import {
+  createDiagramList,
+  drawDiagramsOnScore,
+  getChosenPositions,
+  NONE,
+  ON_SCORE,
+  ON_TOP,
+} from "../score-diagrams.js";
 import { drawFullScore, prepareAbc } from "./drawing.js";
 import {
   changeSize,
@@ -68,21 +75,21 @@ export function openFullScore(tuneId) {
       refs.paper.textContent = "Impossible d’afficher la partition.";
     }
   }
-  /** Les positions choisies dans la grille du morceau servent aussi ici. */
   function showDiagrams() {
     const { dg: place } = settings;
-    const list =
-      place === "t" ? createDiagramList(getShownAbc(tune, ALL_CHORDS), getSheet(tune)) : [];
+    const positions = getChosenPositions(tune);
+    const abc = getShownAbc(tune, ALL_CHORDS);
+    const list = place === ON_TOP ? createDiagramList(abc, positions) : [];
     refs.diagrams.replaceChildren(...list);
     refs.diagrams.hidden = !list.length;
-    refs.instrument.hidden = place === "n";
-    if (place === "s") drawDiagramsOnScore(refs.paper, getSheet(tune));
+    refs.instrument.hidden = place === NONE;
+    if (place === ON_SCORE) drawDiagramsOnScore(refs.paper, positions);
   }
   function change(changes) {
     settings = { ...settings, ...changes };
     // Sur la partition, un diagramme se lit avec le nom de son accord ; l'un ne va pas sans l'autre.
-    if (changes.dg === "s") settings.ch = true;
-    if (changes.ch === false && settings.dg === "s") settings.dg = "n";
+    if (changes.dg === ON_SCORE) settings.ch = true;
+    if (changes.ch === false && settings.dg === ON_SCORE) settings.dg = NONE;
     writeSettings(settings);
     stopPlayback();
     draw();
@@ -141,8 +148,6 @@ export function openFullScore(tuneId) {
     else if (key === "-") change({ sz: changeSize(settings, -1) });
   }
 }
-
-const getSheet = ({ grid }) => ({ dv: grid?.dv });
 
 function showHeading(heading, tune) {
   const { content, refs } = render("score-heading");

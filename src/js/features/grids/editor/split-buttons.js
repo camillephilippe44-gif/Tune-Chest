@@ -3,7 +3,6 @@ import { SPLITS } from "../../../shared/music/bar-places.js";
 import { createSplitIcon, splitBar } from "../drawing/diagonal-bar.js";
 import { countBeats } from "../model/diagonals.js";
 import { setDiagonal, settings } from "../settings.js";
-import { GRID, preferences } from "./preferences.js";
 
 const isThirds = ({ shape }) => shape.includes("/3");
 
@@ -30,7 +29,6 @@ export function mountSplits(container, editor) {
     drawIcons();
     style.classList.toggle("p", settings.isDiagonal);
     style.ariaPressed = String(settings.isDiagonal);
-    container.hidden = preferences.tab === GRID;
     const { bar } = editor.getPlaces();
     const { shape } = splitBar(bar.length ? bar : [""], meter);
     buttons.forEach((button, index) => {

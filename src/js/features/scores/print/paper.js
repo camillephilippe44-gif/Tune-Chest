@@ -1,5 +1,12 @@
 /** Partition telle qu'elle sera imprimée. */
 import { drawAbc } from "../../../bridges/scores.js";
+import {
+  createDiagramList,
+  drawDiagramsOnScore,
+  getChosenPositions,
+  ON_SCORE,
+  ON_TOP,
+} from "../score-diagrams.js";
 import { setBarsPerLine } from "../../../shared/abc/bars-per-line.js";
 
 /** Espace entre les portées, en points. */
@@ -42,15 +49,31 @@ export function createScorePaper(tune, abc, options) {
   const isArranged = tune.arrange && barsPerLine !== ALL_BARS;
   const source = isArranged ? tune.arrange(barsPerLine) : abc;
   const drawingOptions = isArranged ? { ...options, mp: ALL_BARS } : options;
-  const draw = () =>
+  const draw = () => {
     drawScore(score, preparePrintedAbc(source, tune.comp, options), drawingOptions);
+    const positions = getChosenPositions(tune);
+    if (options.dg === ON_SCORE) drawDiagramsOnScore(score, positions);
+    if (options.dg === ON_TOP) placeUnderTitle(score, createDiagramList(source, positions));
+  };
   return { nodes, draw };
+}
+
+/** Avant la première portée. */
+function placeUnderTitle(score, diagrams) {
+  if (!diagrams.length) return;
+  const row = document.createElement("div");
+  row.className = "printed-diagrams";
+  row.append(...diagrams);
+  const lines = [...score.children];
+  const firstStaff = lines.find((line) => line.querySelector(".abcjs-staff"));
+  score.insertBefore(row, firstStaff || lines[0]);
 }
 
 function drawScore(element, abc, options) {
   const { sz: size, mp: barsPerLine } = options;
   const drawingOptions = {
     responsive: "resize",
+    add_classes: true,
     staffwidth: Math.round(getPaperWidth(options) / size),
     oneSvgPerLine: true,
     paddingtop: 4,

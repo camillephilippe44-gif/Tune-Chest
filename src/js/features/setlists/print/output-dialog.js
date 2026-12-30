@@ -1,13 +1,13 @@
 /** Exporter une setlist en PDF ou l'imprimer : aperçu fidèle au plein écran, taille et pages. */
 import { openDialog } from "../../../shared/dom.js";
 import { bindPrintOptions, printPage } from "../../../shared/print/print.js";
+import { createImagePdf, readJpeg } from "../../../shared/print/pdf-writer.js";
+import { sharePdf } from "../../../shared/print/share-file.js";
 import { translate } from "../../../bridges/common.js";
 import { loadMusicianFirstNames } from "../../../bridges/setlists.js";
 import { mountDisplay } from "../display.js";
-import { sharePdf } from "../share.js";
 import { render } from "../templates.js";
 import { createPaper, PREVIEWED, PRINTED, SHEET } from "./paper.js";
-import { createImagePdf, readJpeg } from "./pdf-writer.js";
 
 export const EXPORT = "export";
 export const PRINT = "print";
@@ -63,12 +63,12 @@ export function openOutputDialog(setlist, action, onClose = () => {}) {
 
 function createPreview(sheet) {
   const page = document.createElement("div");
-  page.className = "setlist-output-page";
+  page.className = "paper-preview";
   page.append(sheet);
   return page;
 }
 
 function printSheets(sheets) {
-  for (const sheet of sheets) sheet.className = "setlist-printed-page";
+  for (const sheet of sheets) sheet.className = "printed-sheet";
   printPage(sheets, { isLandscape: false, width: SHEET.width });
 }

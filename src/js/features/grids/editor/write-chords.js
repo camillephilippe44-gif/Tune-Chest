@@ -1,11 +1,11 @@
 /** Écrire les accords de la grille au-dessus des notes : tout le morceau, une partie, ou la sélection. */
-import { confirmAction, saveData } from "../../../../bridges/common.js";
-import { listIndexes } from "../../model/blocks.js";
-import { listParts } from "../../model/parts.js";
-import { render } from "../../templates.js";
-import { unrollDifferentRepeats } from "../../score/different-repeats.js";
-import { writeChordsInScore } from "../../score/write-chords.js";
-import { offerUndo } from "../../../../bridges/grids.js";
+import { confirmAction, saveData } from "../../../bridges/common.js";
+import { listIndexes } from "../model/blocks.js";
+import { listParts } from "../model/parts.js";
+import { render } from "../templates.js";
+import { unrollDifferentRepeats } from "../score/different-repeats.js";
+import { writeChordsInScore } from "../score/write-chords.js";
+import { offerUndo } from "../../../bridges/grids.js";
 import { ALL_PASSES, askAboutRepeats, FIRST_PASS } from "./repeats-dialog.js";
 
 export function createWritingForm(editor) {

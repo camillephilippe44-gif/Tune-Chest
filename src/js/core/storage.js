@@ -56,6 +56,7 @@ export const TC_KEYS = {
   tc_sgpr: "réglages d’impression des chansons",
   tc_prat: "Réviser : taille du texte et dernière révision",
   tc_print: "réglages d’impression des partitions",
+  tc_gprint: "réglages d’impression des grilles",
   tc_fsv: "réglages de la partition en plein écran",
   // accords, grilles, diagrammes
   tc_chlv: "niveau d’accords affichés (simple / normal / expert)",

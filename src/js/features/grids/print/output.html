@@ -1,0 +1,51 @@
+<!-- Imprimer une grille ou en faire un PDF : réglages et aperçu -->
+<template id="grid-output">
+  <div class="overlay sheet-backdrop print-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b class="print-title" data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="print-columns">
+        <div>
+          <div class="print-label">Orientation</div>
+          <div class="seg">
+            <button type="button" data-option="or" data-value="p">Portrait</button>
+            <button type="button" data-option="or" data-value="l">Paysage</button>
+          </div>
+          <div class="print-label">Taille</div>
+          <div class="row print-size">
+            <button type="button" aria-label="Plus petit" title="Plus petit" data-ref="smaller">
+              −
+            </button>
+            <span data-ref="size"></span>
+            <button type="button" aria-label="Plus grand" title="Plus grand" data-ref="larger">
+              ＋
+            </button>
+          </div>
+          <div class="print-label">Diagrammes d’accords</div>
+          <div class="seg">
+            <button type="button" data-option="dg" data-value="0">Aucun</button>
+            <button type="button" data-option="dg" data-value="1">En haut</button>
+            <button type="button" data-option="dg" data-value="2">Par mesure</button>
+          </div>
+          <div class="print-instrument" data-ref="instrument"></div>
+          <label class="mut print-check">
+            <input type="checkbox" data-check="hd" />
+            Rythme, tonalité et compositeur
+          </label>
+          <button class="p print-button" type="button" data-ref="confirm"></button>
+        </div>
+        <div class="paper-previews" data-ref="preview"></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="grid-paper-heading">
+  <div class="grid-paper-heading">
+    <div class="grid-paper-title" data-ref="title"></div>
+    <div class="grid-paper-details" data-ref="details"></div>
+    <div class="grid-paper-diagrams" data-ref="diagrams"></div>
+  </div>
+</template>

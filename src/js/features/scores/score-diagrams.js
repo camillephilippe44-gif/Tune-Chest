@@ -1,11 +1,19 @@
-/** Diagrammes d'accords de la partition en plein écran : en haut, ou au-dessus de chaque accord. */
+/**
+ * Diagrammes d'accords d'une partition : en haut, ou au-dessus de chaque accord. Pour la fiche du
+ * morceau, le plein écran et l'impression.
+ */
 import {
   createDiagram,
   createSmallDiagram,
   findPosition,
   getInstrument,
-} from "../../../bridges/diagrams.js";
-import { extractChords, isChordName } from "../../../shared/music/written-chords.js";
+} from "../../bridges/diagrams.js";
+import { extractChords, isChordName } from "../../shared/music/written-chords.js";
+
+/** Où les montrer. */
+export const NONE = "n";
+export const ON_TOP = "t";
+export const ON_SCORE = "s";
 
 const CHORDS = "text.abcjs-chord";
 /** Taille d'un diagramme sur la portée : elle suit la place entre l'accord et ses voisins. */
@@ -13,6 +21,9 @@ const LARGEST = 0.75;
 const SMALLEST = 0.42;
 const TEXT_HEIGHT = 15;
 const GAP = 2;
+
+/** Positions choisies dans la grille du morceau ; elles servent aussi sur la partition. */
+export const getChosenPositions = ({ grid }) => ({ dv: grid?.dv });
 
 const cleanName = (text) =>
   text.replace(/"/g, "").split("\n")[0].replace(/♭/g, "b").replace(/♯/g, "#").trim();

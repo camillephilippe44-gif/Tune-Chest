@@ -13,6 +13,7 @@ import {
   toggleAnnotation,
 } from "../../bridges/tune.js";
 import { FREE_SCORE } from "../../services/my-practice.js";
+import { BAND, getCurrentApp } from "../../shared/apps.js";
 import { getMySheet, getTuneKey } from "../../services/my-scores.js";
 import { isSectionOpen, openSections, toggleSection } from "./card-state.js";
 import { moveToDrafts } from "./draft.js";
@@ -149,10 +150,14 @@ function createGridAction(tune) {
   };
 }
 
-/** Ma partition libre ; elle se retrouve dans le Live et Réviser. */
+/**
+ * Ma partition libre, pour le Live et Réviser : dans ReelMate Band. Ailleurs, celle qui est déjà
+ * écrite reste accessible.
+ */
 function createFreeScoreAction(tune) {
   const key = getTuneKey(tune.id);
   const isDone = Boolean(getMySheet(key, FREE_SCORE));
+  if (!isDone && getCurrentApp() !== BAND) return null;
   return {
     icon: "🎻",
     label: isDone ? "Libre ✓" : "Libre",

@@ -1,0 +1,34 @@
+<!-- Options ⚙ : la grille et la partition du morceau ; imprimer et partager la grille -->
+<template id="score-tools">
+  <div class="grid-editor-line grid-editor-tools" data-ref="tools">
+    <span class="grid-editor-label">🎼 Partition</span>
+    <button title="Écrire ces accords au-dessus des notes" data-ref="write">
+      Écrire les accords
+    </button>
+    <button title="Retirer les accords de la partition ; la grille est gardée" data-ref="erase">
+      Retirer
+    </button>
+    <button title="Remplacer la grille par les accords écrits dans la partition" data-ref="read">
+      ↻ Relire
+    </button>
+  </div>
+  <div class="score-tools-form" data-ref="writeForm"></div>
+  <div class="mut score-tools-message" role="status" data-ref="message"></div>
+</template>
+
+<template id="write-chords">
+  <div class="panel-form">
+    <b>Écrire quels accords dans la partition ?</b>
+    <div class="panel-row" data-ref="choices">
+      <button class="p" data-ref="all">Tout le morceau</button>
+    </div>
+    <div class="mut panel-help" data-ref="selectionHelp">
+      Pour n’écrire que certaines mesures : appuie longtemps sur une mesure et glisse, puis reviens
+      ici.
+    </div>
+    <div class="mut panel-help">
+      Seuls les accords des mesures choisies sont remplacés ; ceux des autres mesures restent tels
+      quels.
+    </div>
+  </div>
+</template>

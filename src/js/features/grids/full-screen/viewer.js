@@ -20,7 +20,7 @@ import {
   playWithChords,
   setLooping,
 } from "../../../bridges/grids.js";
-import { isWritingSpace } from "../../../shared/keyboard.js";
+import { hasModifier, isTyping, isWritingSpace } from "../../../shared/keyboard.js";
 import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
 import { transposeChord } from "../../../shared/music/chord-names.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
@@ -38,6 +38,8 @@ import { clearCursor, showCursor } from "../playback/cursor.js";
 import { setDiagonal, settings } from "../settings.js";
 import { render } from "../templates.js";
 import { createVersionButtons } from "../version-buttons.js";
+import { chooseOutput } from "../print/output-menu.js";
+import { createBareScreen } from "./bare-screen.js";
 import { fitToScreen } from "./fit-to-screen.js";
 import { measureScore } from "../score/measure-score.js";
 
@@ -140,8 +142,18 @@ export function openGridViewer(subject, { version = 0, startsNow = false } = {})
     if (player.isPlaying()) player.restart();
   });
 
-  const close = openWindow(dialog, { draw, togglePlayback: player.toggle });
-  refs.close.addEventListener("click", close);
+  const bareScreen = createBareScreen(dialog, draw);
+  const close = openWindow(dialog, {
+    draw,
+    togglePlayback: player.toggle,
+    showBareScreen: bareScreen.enter,
+  });
+  dialog.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement) bareScreen.leave();
+  });
+  refs.fullScreen.addEventListener("click", bareScreen.enter);
+  refs.close.addEventListener("click", () => bareScreen.leave() || close());
+  refs.outputs.addEventListener("click", () => chooseOutput(tune, getGrid(), { isReadOnly }));
   if (isReadOnly) refs.edit.remove();
   refs.edit.addEventListener("click", () => {
     close();
@@ -212,13 +224,14 @@ function createPlayer({ play, playSmall }, { start, canPlay }) {
 }
 
 /** Affiche la fenêtre, suit le clavier et la taille de l'écran. Rend la fonction qui la ferme. */
-function openWindow(dialog, { draw, togglePlayback }) {
+function openWindow(dialog, { draw, togglePlayback, showBareScreen }) {
   let timer = null;
   const redrawLater = () => {
     clearTimeout(timer);
     timer = setTimeout(draw, REDRAW_DELAY);
   };
   const readKey = (event) => {
+    if (event.key === "f" && !hasModifier(event) && !isTyping(event)) showBareScreen();
     if (event.key !== " " || isWritingSpace(event)) return;
     event.preventDefault();
     togglePlayback();

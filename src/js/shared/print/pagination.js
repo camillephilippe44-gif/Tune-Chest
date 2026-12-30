@@ -1,5 +1,5 @@
-/** Partage d'une setlist entre les pages. Calcul pur, testé. */
-import { last } from "../../../shared/lists.js";
+/** Partage d'une setlist ou d'une grille entre les pages. Calcul pur, testé. */
+import { last } from "../lists.js";
 
 /**
  * `blocks` : `[{ top, bottom }]`, dans l'ordre ; un bloc n'est jamais coupé. Rend les pages :

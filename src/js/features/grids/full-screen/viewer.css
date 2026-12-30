@@ -104,3 +104,31 @@
   padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
   overflow: auto;
 }
+.grid-viewer .chord-list {
+  justify-content: center;
+}
+
+/* « ⛶ » : la grille seule, avec son titre et ✕ */
+.grid-viewer.is-bare {
+  padding-top: calc(var(--st) + 10px);
+}
+#svmod.is-bare
+  :is(.svh > :not(b, .corner-close), .svtp, .svlv, .grid-viewer-versions, .chord-strip-header) {
+  display: none !important;
+}
+.grid-viewer.is-bare .chord-strip-help {
+  display: none;
+}
+.grid-viewer.is-bare .svh {
+  min-height: 40px;
+  padding: 0 60px;
+  border: 0;
+  text-align: center;
+}
+
+@media (max-width: 520px) and (orientation: portrait) {
+  /* ✕ est alors au-dessus des boutons */
+  .grid-viewer:not(.is-bare) .svh {
+    padding-right: 12px;
+  }
+}

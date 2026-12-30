@@ -1,6 +1,8 @@
 /** Partition du morceau ouvert, avec ses boutons de lecture. */
 import { getScreenRoot, saveData, stopPlayback, toast } from "../../bridges/common.js";
 import {
+  areDiagramsOnTop,
+  createScoreDiagrams,
   createTempoControl,
   fillTuneTraces,
   findTouchedTime,
@@ -10,12 +12,16 @@ import {
   hasAccompaniment,
   hasGrid,
   openFullScore,
+  openScoreWithDiagrams,
   openTraining,
   playFromTime,
   playOpenTune,
   renderOpenScore,
+  showDiagramsOnTop,
   togglePlayback,
 } from "../../bridges/tune.js";
+import { createInstrumentSelect, setInstrument } from "../../bridges/diagrams.js";
+import { openActionSheet } from "../../bridges/sets.js";
 import { createSessionCredit } from "../../shared/session-credit/session-credit.js";
 import { redrawList } from "./redraw.js";
 import { render } from "./templates.js";
@@ -38,6 +44,7 @@ export function createScorePanel(tune) {
   refs.setTraces.dataset.tsx = tune.id;
   refs.recordings.dataset.trx = tune.id;
   refs.score.dataset.openScore = "";
+  fillDiagrams(refs.diagrams, tune);
   if (tune.src === THE_SESSION) content.append(createSessionCredit(tune.tsid));
   return content;
 }
@@ -55,14 +62,63 @@ function fillChordButtons({ accompaniment, chords }, tune) {
 
   chords.textContent = tune.chHide ? "🎸🙈" : "🎸👁";
   chords.title = tune.chHide
-    ? "Accords masqués sur la partition : touche pour les afficher"
-    : "Accords affichés sur la partition : touche pour les masquer";
+    ? "Accords masqués sur la partition"
+    : "Accords et diagrammes affichés sur la partition";
   chords.classList.add(tune.chHide ? "is-off" : "is-on");
-  chords.addEventListener("click", () => {
-    toggleOption(tune, "chHide");
+  chords.addEventListener("click", () => chooseChordDisplay(tune));
+}
+
+/** Ce que la partition montre des accords : leur nom, et leurs diagrammes. */
+function chooseChordDisplay(tune) {
+  const redraw = () => {
     stopPlayback();
     redrawList();
+  };
+  const showChords = () => {
+    if (tune.chHide) toggleOption(tune, "chHide");
+  };
+  const hasDiagrams = !tune.chHide && areDiagramsOnTop();
+  openActionSheet("Accords sur la partition", [
+    {
+      label: tune.chHide ? "🎸 Afficher les accords" : "🎸 Masquer les accords",
+      action() {
+        toggleOption(tune, "chHide");
+        redraw();
+      },
+    },
+    {
+      label: hasDiagrams ? "▦ Retirer les diagrammes" : "▦ Diagrammes en haut",
+      detail: hasDiagrams ? "" : "Tous les accords du morceau, au-dessus de la partition.",
+      action() {
+        showChords();
+        showDiagramsOnTop(!hasDiagrams);
+        redraw();
+      },
+    },
+    {
+      label: "▦ Diagrammes sur chaque accord",
+      detail: "Partition en plein écran ; ⚙ pour changer.",
+      action() {
+        showChords();
+        openScoreWithDiagrams(String(tune.id));
+      },
+    },
+  ]);
+}
+
+function fillDiagrams(container, tune) {
+  const diagrams = areDiagramsOnTop() ? createScoreDiagrams(tune) : [];
+  if (!diagrams.length) {
+    container.remove();
+    return;
+  }
+  const instrument = createInstrumentSelect();
+  instrument.addEventListener("change", (event) => {
+    event.stopPropagation();
+    setInstrument(instrument.value);
+    redrawList();
   });
+  container.append(instrument, ...diagrams);
 }
 
 function describeAccompaniment(tune) {

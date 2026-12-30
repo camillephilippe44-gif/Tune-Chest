@@ -5,7 +5,6 @@ export const CHORDS = "a";
 export const COLORS = "t";
 export const DIAGRAMS = "d";
 export const BARS = "m";
-export const GRID = "g";
 
 export const preferences = {
   tab: readSettingText("tc_gtab") || CHORDS,

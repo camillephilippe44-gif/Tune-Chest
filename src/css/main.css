@@ -152,6 +152,7 @@
 @import "../js/features/grids/full-screen/viewer.css";
 @import "../js/features/grids/create/create.css";
 @import "../js/features/grids/action-sheet.css";
+@import "../js/features/grids/print/print.css";
 @import "../js/features/grids/editor/editor.css";
 @import "../js/features/grids/editor/bar-tools.css";
 @import "../js/features/grids/editor/status.css";

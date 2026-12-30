@@ -44,8 +44,19 @@
   white-space: pre-wrap;
 }
 
+/* Diagrammes d'accords, sous le titre */
+.printed-diagrams {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1mm 4mm;
+}
+.printed-diagrams svg {
+  flex: none;
+}
+
 @media print {
-  .printed-score svg {
+  .printed-score :not(.printed-diagrams) > svg:not([data-dgn]) {
     width: 100% !important;
     height: auto !important;
   }

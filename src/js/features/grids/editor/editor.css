@@ -155,6 +155,17 @@
 .grid-editor:not(.has-options) [data-ref="options"]:not(button) {
   display: none !important;
 }
+.score-tools-form:not(:empty) {
+  max-height: 34vh;
+  margin-top: 6px;
+  overflow: auto;
+}
+.score-tools-message {
+  font-size: var(--fs-s, 12.5px);
+}
+.grid-editor-body [data-ref="diagramStrip"] .chord-list {
+  justify-content: center;
+}
 .grid-key summary {
   font-size: var(--fs-l, 15px);
   cursor: pointer;

@@ -147,9 +147,17 @@ export function editScore(id, card) {
   app.openScoreEditor(id);
   if (showsAbc) document.querySelector('.score-editor [data-action="editText"]')?.click();
 }
+/** Avec les accords affichés sur la fiche : écrits, ou ceux de la grille. */
 export const printTune = (tune) =>
-  app.openPrintDialog(String(tune.id), app.versions.getShownAbc(tune));
+  app.openPrintDialog(String(tune.id), app.grids.getDisplayedAbc(tune));
 export const openFullScore = (id) => app.openFullScore(id);
+
+// Diagrammes d'accords sur la partition : même réglage que le plein écran
+export const areDiagramsOnTop = () => app.scoreDiagrams.isOnTop();
+export const showDiagramsOnTop = (isShown) => app.scoreDiagrams.showOnTop(isShown);
+export const openScoreWithDiagrams = (id) => app.scoreDiagrams.openFullScore(id);
+export const createScoreDiagrams = (tune) =>
+  app.scoreDiagrams.createList(tune, app.grids.getDisplayedAbc(tune));
 /** Ma partition libre sur ce morceau. `options` : `{ title, onClose }`. */
 export const openMySheet = (key, part, options) => app.openMySheet(key, part, options);
 export function openTuneGrid(tune, onChange) {

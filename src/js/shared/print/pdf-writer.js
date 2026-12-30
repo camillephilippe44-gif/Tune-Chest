@@ -14,8 +14,10 @@ export function readJpeg(canvas) {
 }
 
 /** `images` : `[{ data, width, height }]`, en JPEG. Rend les octets du fichier. */
-export function createImagePdf(images) {
-  const text = assembleFile([...createHeader(images.length), ...images.flatMap(createPage)]);
+export function createImagePdf(images, { isLandscape = false } = {}) {
+  const paper = isLandscape ? { ...PAGE, width: PAGE.height, height: PAGE.width } : PAGE;
+  const pages = images.flatMap((image, index) => createPage(image, index, paper));
+  const text = assembleFile([...createHeader(images.length), ...pages]);
   return Uint8Array.from(text, (character) => character.charCodeAt(0));
 }
 
@@ -31,14 +33,14 @@ function createHeader(pageCount) {
 }
 
 /** La page, son contenu (placer l'image en haut, entre les marges) et l'image. */
-function createPage({ data, width, height }, index) {
+function createPage({ data, width, height }, index, paper) {
   const number = FIRST_PAGE_OBJECT + OBJECTS_PER_PAGE * index;
-  const shownWidth = PAGE.width - 2 * PAGE.margin;
+  const shownWidth = paper.width - 2 * paper.margin;
   const shownHeight = (shownWidth * height) / width;
-  const bottom = PAGE.height - PAGE.margin - shownHeight;
-  const size = [shownWidth, 0, 0, shownHeight, PAGE.margin, bottom].map((n) => n.toFixed(2));
+  const bottom = paper.height - paper.margin - shownHeight;
+  const size = [shownWidth, 0, 0, shownHeight, paper.margin, bottom].map((n) => n.toFixed(2));
   const content = `q ${size.join(" ")} cm /Im Do Q`;
-  const box = `/MediaBox [0 0 ${PAGE.width} ${PAGE.height}]`;
+  const box = `/MediaBox [0 0 ${paper.width} ${paper.height}]`;
   const resources = `/Resources << /XObject << /Im ${number + 2} 0 R >> >>`;
   const format = "/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode";
   const image = `/Type /XObject /Subtype /Image /Width ${width} /Height ${height} ${format}`;

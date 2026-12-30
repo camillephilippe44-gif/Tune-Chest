@@ -1,6 +1,6 @@
 /** La grille a d'autres accords à la reprise : que faire de la partition, où elle n'est pas écrite ? */
-import { openDialog } from "../../../../shared/dom.js";
-import { render } from "../../templates.js";
+import { openDialog } from "../../../shared/dom.js";
+import { render } from "../templates.js";
 
 export const ALL_PASSES = "all";
 export const FIRST_PASS = "first";

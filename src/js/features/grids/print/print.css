@@ -1,0 +1,44 @@
+/* Grille imprimée ou en PDF : page préparée hors de l'écran, en noir sur blanc */
+.grid-paper {
+  position: fixed;
+  top: 0;
+  left: -20000px;
+  width: var(--paper-width);
+  background: #fff;
+  color: var(--fg);
+  --bg: #fff;
+  --fg: #000;
+  --mut: #555;
+  --ac: var(--space, #b94f0b);
+}
+.grid-paper .bar-grid {
+  margin: 0;
+}
+.grid-paper-heading {
+  padding-bottom: 14px;
+  text-align: center;
+}
+.grid-paper-title {
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.grid-paper-details {
+  margin-top: 3px;
+  color: var(--mut);
+  font-size: 15px;
+}
+.grid-paper-diagrams {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin-top: 12px;
+}
+
+/* Au-dessus du plein écran, d'où on l'ouvre */
+.print-instrument select {
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 10px;
+}

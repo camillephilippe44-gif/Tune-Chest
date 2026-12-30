@@ -2,8 +2,8 @@
 import { updateCssVariables } from "../../../shared/dom.js";
 import { last } from "../../../shared/lists.js";
 import { createPage, fitPage } from "../page.js";
-import { paint } from "./painter.js";
-import { findLargestScale, paginate } from "./pagination.js";
+import { paint } from "../../../shared/print/painter.js";
+import { findLargestScale, paginate } from "../../../shared/print/pagination.js";
 
 /** Partie imprimée, en pixels d'écran : A4 sans 12 mm de marge, avec un peu de jeu en bas. */
 export const SHEET = { width: 703, height: 1020 };

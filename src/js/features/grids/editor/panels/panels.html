@@ -258,37 +258,3 @@
 <template id="no-part">
   <p class="mut">Pas de parties dans cette grille (règle « 🅰 Parties » sur auto ou 8 mesures).</p>
 </template>
-
-<!-- Grille : partition, suppression -->
-<template id="grid-panel">
-  <div class="panel-row">
-    <button class="is-wide" data-ref="write">🎼 Écrire ces accords dans la partition</button>
-    <button data-ref="erase">Retirer de la partition</button>
-  </div>
-  <div data-ref="writeForm"></div>
-  <div class="mut panel-help" data-ref="message">
-    ▶ Écouter joue la partition avec les accords plaqués de cette grille (aperçu : la partition
-    n’est pas modifiée).
-  </div>
-  <div class="panel-row">
-    <button data-ref="read">↻ Relire les accords de la partition</button>
-    <button data-ref="remove">🗑 Supprimer…</button>
-  </div>
-</template>
-
-<template id="write-chords">
-  <div class="panel-form">
-    <b>Écrire quels accords dans la partition ?</b>
-    <div class="panel-row" data-ref="choices">
-      <button class="p" data-ref="all">Tout le morceau</button>
-    </div>
-    <div class="mut panel-help" data-ref="selectionHelp">
-      Pour n’écrire que certaines mesures : choisis-les d’abord (« Mes. », puis « ↔ Jusqu’à… »),
-      puis reviens ici.
-    </div>
-    <div class="mut panel-help">
-      Seuls les accords des mesures choisies sont remplacés ; ceux des autres mesures restent tels
-      quels.
-    </div>
-  </div>
-</template>

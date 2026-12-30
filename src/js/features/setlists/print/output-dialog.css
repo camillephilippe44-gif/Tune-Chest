@@ -7,35 +7,6 @@
   width: 100%;
   margin: 0 0 10px;
 }
-.setlist-output-pages {
-  display: grid;
-  gap: 12px;
-  margin-top: 12px;
-}
-.setlist-output-page {
-  box-sizing: border-box;
-  width: min(100%, 460px);
-  margin: 0 auto;
-  /* Marges de la feuille : 12 mm sur 210 */
-  padding: 5.71%;
-  border: 1px solid var(--bd);
-  border-radius: 4px;
-  background: #fff;
-  box-shadow: 0 3px 14px rgb(0 0 0 / 18%);
-}
-.setlist-output-page > canvas,
-.setlist-printed-page {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.setlist-printed-page {
-  break-inside: avoid;
-}
-.setlist-printed-page:not(:last-child) {
-  break-after: page;
-}
-
 /* Toujours les couleurs du mode clair, sur du blanc */
 .setlist-paper {
   position: fixed;

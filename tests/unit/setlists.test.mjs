@@ -7,8 +7,8 @@ import {
   splitPresenters,
 } from "../../src/js/shared/transition/presenters.js";
 import { cutTexts } from "../../src/js/features/setlists/one-line.js";
-import { findLargestScale, paginate } from "../../src/js/features/setlists/print/pagination.js";
-import { createImagePdf } from "../../src/js/features/setlists/print/pdf-writer.js";
+import { findLargestScale, paginate } from "../../src/js/shared/print/pagination.js";
+import { createImagePdf } from "../../src/js/shared/print/pdf-writer.js";
 
 const move = (from, to) => {
   const items = ["a", "b", "c", "d"];
@@ -44,6 +44,9 @@ test("le PDF a une image par page, et la table des objets est juste", () => {
   const pdf = String.fromCharCode(...createImagePdf([image, image]));
   assert.match(pdf, /^%PDF-1\.4\n/);
   assert.match(pdf, /\/Count 2 /);
+  assert.match(pdf, /\/MediaBox \[0 0 595 842\]/);
+  const landscape = String.fromCharCode(...createImagePdf([image], { isLandscape: true }));
+  assert.match(landscape, /\/MediaBox \[0 0 842 595\]/);
   assert.equal(pdf.split(image.data).length, 3);
   const positions = [...pdf.matchAll(/^(\d{10}) 00000 n $/gm)].map(([, value]) => Number(value));
   assert.equal(positions.length, 8);

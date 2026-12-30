@@ -206,7 +206,7 @@ def main():
             if page.evaluate("awakeLocks") != 1: raise RuntimeError("l'écran s'éteint pendant la setlist en plein écran")
             page.select_option(".setlists-full-screen [data-ref=names]", "line"); page.wait_for_timeout(200)
             page.click(".setlists-full-screen [data-ref=exportPdf]"); page.wait_for_timeout(300)
-            if page.locator(".setlist-output-page canvas").count() != 1: raise RuntimeError("aperçu du PDF absent")
+            if page.locator(".paper-preview canvas").count() != 1: raise RuntimeError("aperçu du PDF absent")
             ecran, papier = [page.locator(f"{x} .setlists-page-names").all_inner_texts() for x in (".setlists-full-screen", ".setlist-paper")]
             if "…" not in "".join(ecran) or ecran != papier: raise RuntimeError(f"titres coupés autrement sur le papier : {ecran} / {papier}")
             page.select_option(".setlist-output [data-ref=names]", "")

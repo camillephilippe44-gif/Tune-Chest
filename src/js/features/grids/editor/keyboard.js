@@ -15,7 +15,7 @@ const BAR_TOOLS = { c: "copy", x: "cut", v: "paste", a: "all" };
 /**
  * `signal` arrête l'écoute quand la fenêtre se ferme ; `useBarTool(nom)` utilise un outil des mesures.
  */
-export function watchKeyboard({ chords, fullScreen }, editor, tools) {
+export function watchKeyboard({ chords }, editor, tools) {
   const { signal, player, useBarTool, save } = tools;
   document.addEventListener("keydown", readKey, { signal });
 
@@ -45,7 +45,6 @@ export function watchKeyboard({ chords, fullScreen }, editor, tools) {
       ArrowUp: () => move(-lineLength),
       Enter: () => chords.focus(),
       " ": player.toggle,
-      f: () => fullScreen.click(),
       d: () => {
         openTab(DIAGRAMS);
         editor.redraw();

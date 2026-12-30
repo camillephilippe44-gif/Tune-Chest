@@ -1,0 +1,53 @@
+<!-- Options : tonalité, capo, affichage -->
+<template id="editor-options">
+  <div data-ref="options">
+    <div class="grid-editor-line">
+      <details class="grid-key" data-ref="key">
+        <summary>
+          🔑
+          <span class="mut">Tonalité :</span>
+          &#32;
+          <b data-ref="keyLabel"></b>
+        </summary>
+        <div data-ref="keyRows"></div>
+      </details>
+      <label class="grid-editor-label grid-editor-end">
+        🎸 Capo&#32;
+        <select data-ref="capo"></select>
+      </label>
+    </div>
+    <span class="mut grid-capo-help" data-ref="capoHelp"></span>
+    <div class="grid-editor-line grid-editor-tools">
+      <button
+        title="Proposer une grille simple d’après la mélodie, à retoucher"
+        data-ref="automatic"
+      >
+        ✨ Auto
+      </button>
+      <button title="Voir les grilles des autres musiciens" data-ref="others">👥 Les autres</button>
+      <button title="Grille en diagonales (à la française)" data-ref="diagonals">
+        ⧄ Diagonales
+      </button>
+      <button title="Écrire les accords à la main dans les cases (stylet)" data-ref="handwriting">
+        ✍️ À la main
+      </button>
+      <label
+        class="grid-editor-label grid-editor-end grid-public"
+        title="Décoché : n’apparaît pas pour les autres musiciens"
+      >
+        <input type="checkbox" class="sw" data-ref="public" />
+        🌍 Visible
+      </label>
+    </div>
+    <div data-ref="diagrams"></div>
+    <div data-ref="scoreTools"></div>
+    <div class="grid-editor-line grid-editor-tools">
+      <button title="Imprimer cette grille" data-ref="print">🖨 Imprimer</button>
+      <button title="Créer un PDF, à enregistrer ou à envoyer" data-ref="pdf">📄 PDF</button>
+      <button title="Envoyer le morceau et ses grilles" data-ref="share">📤 Partager</button>
+    </div>
+  </div>
+</template>
+<template id="key-row">
+  <div class="grid-key-row" data-ref="row"><span class="mut" data-ref="label"></span></div>
+</template>

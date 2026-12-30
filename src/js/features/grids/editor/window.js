@@ -8,7 +8,6 @@ import {
   setDiagramKey,
 } from "../../../bridges/grids.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
-import { openGridViewer } from "../full-screen/viewer.js";
 import { createBlankGrid } from "../model/structure.js";
 import { applyMeter, listGrids, removeEmptyGrids, setGrids } from "../model/tune-grids.js";
 import { render } from "../templates.js";
@@ -189,10 +188,6 @@ function drawVersion(editorWindow, session, { tune, grid, index }) {
   });
   refs.save.addEventListener("click", editorWindow.save);
   refs.close.addEventListener("click", editorWindow.leave);
-  refs.fullScreen.addEventListener("click", () => {
-    stopPlayback();
-    openGridViewer(tune.id, { version: index });
-  });
 
   mountVersions(refs.versions, editor, editorWindow);
   const showOptionChoices = mountOptions(refs.optionPanel, editor, {
@@ -220,7 +215,7 @@ function drawVersion(editorWindow, session, { tune, grid, index }) {
     view.draw,
     barLine.draw,
     mountSplits(refs.splits, editor),
-    mountPanel(refs, editor, editorWindow),
+    mountPanel(refs, editor),
     player.showLabel,
   );
   watchKeyboard({ dialog, ...refs }, editor, {
