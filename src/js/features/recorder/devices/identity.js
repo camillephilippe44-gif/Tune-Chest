@@ -1,10 +1,14 @@
 /** Cet appareil : un identifiant au hasard, et un nom que la personne peut changer. */
 import { getDeviceKind } from "../../../bridges/account.js";
 import { getCollection, saveData } from "../../../bridges/common.js";
+import { BAND, readAppPath, TEACHING } from "../../../shared/apps.js";
+import { isInstalledApp } from "../../../shared/device.js";
 import { readSettingText, removeSetting, writeSettingText } from "../../../shared/storage.js";
 
 const ID_KEY = "tc_devid";
 const NAME_KEY = "tc_devname";
+const ICON_KEY = "tc_devapp";
+const ICON_NAMES = { [BAND]: "Band", [TEACHING]: "Teach" };
 
 export const deviceId = readSettingText(ID_KEY) || createDeviceId();
 
@@ -15,7 +19,21 @@ function createDeviceId() {
   return id;
 }
 
-export const getDeviceName = () => readSettingText(NAME_KEY) || getDeviceKind();
+/**
+ * Sur iPhone, chaque icône a sa propre mémoire : elle compte comme un appareil. Son appli est notée
+ * une fois, car on peut ensuite passer à une autre appli dans la même icône.
+ */
+function getIconName() {
+  if (!readSettingText(ICON_KEY) && isInstalledApp()) {
+    const { app, isTest } = readAppPath(location.pathname);
+    const words = [ICON_NAMES[app] || "ReelMate", isTest && "β"];
+    writeSettingText(ICON_KEY, words.filter(Boolean).join(" "));
+  }
+  return readSettingText(ICON_KEY);
+}
+
+export const getDeviceName = () =>
+  readSettingText(NAME_KEY) || [getDeviceKind(), getIconName()].filter(Boolean).join(" · ");
 
 /** Un nom vide redonne le nom habituel : « iPhone », « Mac »… */
 export function renameDevice(name) {

@@ -21,6 +21,6 @@ ReelMate réunissait trois espaces (Session, Groupe, Enseignement). Le menu s'es
 
 ## Conséquences
 
-- Sur iPhone, chaque icône a sa propre mémoire : il faut se connecter une fois dans chacune, et les enregistrements du dictaphone restent dans l'appli où ils ont été faits.
+- Sur iPhone, chaque icône a sa propre mémoire : il faut se connecter une fois dans chacune, et les enregistrements du dictaphone restent dans l'appli où ils ont été faits. Vérifié sur iOS 27 : base, cache, cookies et fichiers sont tous séparés. Les fiches, elles, suivent le compte : la liste est commune depuis la 6.44.
 - Un écran qui envoie vers un onglet d'une autre appli l'ouvre à cet onglet (`#tab=…`).
 - Le contrôle est fait par l'appli. `supabase/2026-12-29-groupes-et-cours.sql` l'ajoute sur le serveur, une fois appliqué.

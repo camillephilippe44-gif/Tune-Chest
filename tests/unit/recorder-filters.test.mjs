@@ -36,6 +36,15 @@ test("filtres : contexte, lieu, date", () => {
   assert.equal(find({ period: "2026-10" }), "c");
 });
 
+test("son présent ici, ou sur un autre appareil", () => {
+  const here = { id: "a", t: now, blob: {} };
+  const elsewhere = { id: "b", t: now, hs: ["band"] };
+  const isShown = (one, device) =>
+    list.matchesFilters(one, { ...list.NO_FILTERS, device }, { now });
+  assert.deepEqual([isShown(here, list.HERE), isShown(elsewhere, list.HERE)], [true, false]);
+  assert.deepEqual([isShown(here, "band"), isShown(elsewhere, "band")], [false, true]);
+});
+
 test("recherche : morceau validé ou reconnu, musicien, lieu, sans accents", () => {
   assert.equal(find({ text: "butterfly" }), "c");
   assert.equal(find({ text: "cooley" }), "a");

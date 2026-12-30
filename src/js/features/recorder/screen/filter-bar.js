@@ -2,8 +2,11 @@
 import { addOptions } from "../../../shared/dom.js";
 import { formatMonth } from "../../../bridges/common.js";
 import { getContextLabel } from "../details/details-form.js";
+import { findDeviceName } from "../devices/identity.js";
+import { listOtherHolders } from "../devices/shared-cards.js";
 import { getScan } from "../recognition/scan-store.js";
 import {
+  HERE,
   isFiltering,
   listChoices,
   matchesFilters,
@@ -24,6 +27,7 @@ let filters = { ...NO_FILTERS };
 let order = RECENT;
 
 /**
+ * `recordings` : ceux d'ici et les fiches des autres appareils, sans son ;
  * `cards` : élément de chaque enregistrement, par identifiant ; `list` : l'élément qui les contient ;
  * `others` : ce qui suit la liste, caché quand on filtre.
  */
@@ -102,6 +106,12 @@ function fillChoices(refs, recordings) {
   );
   addOptions(refs.context, [{ value: NONE, label: "Sans contexte" }]);
   addOptions(refs.place, [{ value: NONE, label: "Sans lieu" }]);
+  const holders = new Set(recordings.filter(({ blob }) => !blob).flatMap(listOtherHolders));
+  addOptions(refs.device, [
+    { value: HERE, label: "Son présent ici" },
+    ...[...holders].map((id) => ({ value: id, label: findDeviceName(id) })),
+  ]);
+  refs.device.hidden = !holders.size;
   refs.context.hidden = !contexts.length;
   refs.place.hidden = !places.length;
 }

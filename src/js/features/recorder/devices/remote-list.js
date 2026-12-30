@@ -1,4 +1,4 @@
-/** Enregistrements qui sont sur les autres appareils, avec un bouton pour les récupérer. */
+/** Enregistrements des autres appareils, et des autres icônes ReelMate : à récupérer ici. */
 import { loadTemplates, setTextOrRemove } from "../../../shared/dom.js";
 import { getAccount, isSyncOn } from "../../../bridges/account.js";
 import { confirmAction, notify, toast } from "../../../bridges/common.js";
@@ -18,7 +18,7 @@ import {
 } from "./channel.js";
 import { findDeviceName } from "./identity.js";
 import html from "./remote-list.html";
-import { forgetCard, listCards, listOtherHolders } from "./shared-cards.js";
+import { forgetCard, listOtherHolders, listRemoteCards } from "./shared-cards.js";
 import { FAILURES, fetchRecording } from "./transfer.js";
 
 const render = loadTemplates(html);
@@ -37,7 +37,8 @@ const STATE_LABELS = {
 const FAILURE_LABELS = {
   [FAILURES.absent]: "L’enregistrement n’est plus sur l’autre appareil.",
   [FAILURES.noAnswer]:
-    "L’autre appareil ne répond pas : ouvre ReelMate dessus (écran allumé), puis réessaie.",
+    "L’autre appareil ne répond pas : ouvre ReelMate dessus (écran allumé), puis réessaie. " +
+    "Si c’est une autre icône de ce téléphone, passe par Fichiers.",
   [FAILURES.network]:
     "Connexion directe impossible entre les deux appareils sur ce réseau. " +
     "Mets-les sur le même Wi-Fi et réessaie.",
@@ -48,43 +49,41 @@ const FAILURE_LABELS = {
   [FAILURES.offline]: "Pas de connexion au compte pour l’instant. Vérifie internet et réessaie.",
 };
 
-/** `recordings` : ceux de cet appareil ; `onChanged` : liste à redessiner. Rien sans compte. */
+/**
+ * Rend `{ cards: [{ card, element }], footer }`, à mêler aux enregistrements d'ici ; `onChanged` :
+ * liste à redessiner. Rien sans compte.
+ */
 export function createRemoteList(recordings, onChanged) {
-  if (!getAccount()) return new DocumentFragment();
-  if (!isSyncOn()) return render("sync-off").content;
-  const cards = listRemoteCards(recordings);
-  if (!cards.length) return new DocumentFragment();
+  if (!getAccount()) return { cards: [], footer: "" };
+  if (!isSyncOn()) return { cards: [], footer: render("sync-off").content };
+  const remote = listRemoteCards(recordings);
+  if (!remote.length) return { cards: [], footer: "" };
 
   const { content, refs } = render("remote-list");
-  refs.title.textContent = `📱 Sur tes autres appareils · ${cards.length}`;
   refs.refresh.addEventListener("click", reopenChannel);
   const deviceStates = [];
-  for (const card of cards) refs.cards.append(createCard(card, deviceStates, onChanged));
-
+  const cards = remote.map((card) => ({
+    card,
+    element: createCard(card, deviceStates, onChanged),
+  }));
   const update = () => {
     showChannelState(refs.state);
     for (const { element, id } of deviceStates) showDeviceState(element, id);
   };
   update();
   onChannelChange(update);
-  return content;
-}
-
-function listRemoteCards(recordings) {
-  const ids = new Set(recordings.map(({ id }) => id));
-  return listCards()
-    .filter((card) => !ids.has(card.id) && listOtherHolders(card).length)
-    .sort((a, b) => (b.t || 0) - (a.t || 0));
+  return { cards, footer: content };
 }
 
 function createCard(card, deviceStates, onChanged) {
-  const { content, refs } = render("remote-card");
+  const { refs } = render("remote-card");
   const facts = [
     card.dur && formatDuration(card.dur),
     card.t && formatDate(card.t),
     card.sz && formatSize(card.sz),
   ];
   refs.name.textContent = card.name || "Enregistrement";
+  refs.where.textContent = listOtherHolders(card).map(findDeviceName).join(", ");
   refs.facts.textContent = facts.filter(Boolean).join(" · ");
   setTextOrRemove(refs.details, describeDetails(card));
   listOtherHolders(card).forEach((id, index) => {
@@ -101,7 +100,7 @@ function createCard(card, deviceStates, onChanged) {
     forgetCard(card.id);
     onChanged();
   });
-  return content;
+  return refs.card;
 }
 
 function mountToggle({ card, toggle, arrow, content }, id) {

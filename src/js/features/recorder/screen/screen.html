@@ -79,6 +79,7 @@
   <div class="recorder-list-header">
     <b>Mes enregistrements</b>
     <span class="mut" data-ref="summary"></span>
+    <span class="mut" data-ref="elsewhere"></span>
   </div>
 </template>
 
@@ -112,6 +113,9 @@
       <option value="">Toutes les dates</option>
       <option value="7">7 derniers jours</option>
       <option value="30">30 derniers jours</option>
+    </select>
+    <select aria-label="Où est le son" data-ref="device">
+      <option value="">Tous les appareils</option>
     </select>
     <select aria-label="Trier" data-ref="order">
       <option value="recent">↓ Plus récents</option>

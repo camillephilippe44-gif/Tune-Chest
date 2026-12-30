@@ -4,9 +4,10 @@
  */
 import { confirmAction, notify, toast } from "../../bridges/common.js";
 import { decodeAudio } from "./audio/decode.js";
+import { findCardOfFile, restoreFromCard } from "./devices/shared-cards.js";
 import { formatDuration } from "./format.js";
 import { getCurrentPlace } from "./place-of.js";
-import { saveRecording } from "./storage/recordings.js";
+import { saveRecording, saveUnchanged } from "./storage/recordings.js";
 
 const MEGABYTE = 1048576;
 const LARGE_FILE_BYTES = 300 * MEGABYTE;
@@ -29,6 +30,8 @@ export async function importAudioFile(file, key) {
     if (!(await confirmAction(question))) return null;
   }
   try {
+    const card = findCardOfFile(file);
+    if (card) return await restore(card, file, key);
     const recording = await createRecording(file);
     if (!recording) {
       notify("Ce fichier n’a pas pu être lu : format audio non reconnu.");
@@ -43,6 +46,16 @@ export async function importAudioFile(file, key) {
     notify("Impossible d’importer ce fichier (mémoire pleine ?).");
     return null;
   }
+}
+
+/** Il revient d'une autre icône, par Fichiers : avec son nom, sa date et ses morceaux. */
+async function restore(card, file, key) {
+  const blob = new Blob([await file.arrayBuffer()], { type: card.mime || file.type });
+  const recording = restoreFromCard(card, blob);
+  if (key) recording.att = [key];
+  await saveUnchanged(recording);
+  toast("⬇️ Enregistrement récupéré", recording.name || "");
+  return recording;
 }
 
 async function createRecording(file) {

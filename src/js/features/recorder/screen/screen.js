@@ -37,12 +37,15 @@ export async function showRecorder() {
   if (!refs.list.isConnected) return;
   completeAddressesLater(recordings);
   const cards = recordings.map((recording) => createRecordingCard(recording, redrawRecorder));
+  const remote = createRemoteList(recordings, redrawRecorder);
   const list = document.createElement("div");
   const others = document.createElement("div");
-  others.append(createCompression(recordings), createRemoteList(recordings, redrawRecorder));
+  others.append(createCompression(recordings), remote.footer);
   const cardsById = new Map(recordings.map(({ id }, index) => [id, cards[index].card]));
-  const filterBar = createFilterBar(recordings, { cards: cardsById, list, others });
-  refs.list.replaceChildren(createHeader(recordings), filterBar, list, others);
+  for (const { card, element } of remote.cards) cardsById.set(card.id, element);
+  const all = [...recordings, ...remote.cards.map(({ card }) => card)];
+  const filterBar = createFilterBar(all, { cards: cardsById, list, others });
+  refs.list.replaceChildren(createHeader(recordings, remote.cards.length), filterBar, list, others);
   for (const { show } of cards) show();
 }
 
@@ -62,12 +65,13 @@ function completeAddressesLater(recordings) {
   }, ADDRESS_DELAY_MS);
 }
 
-function createHeader(recordings) {
-  if (!recordings.length) return render("no-recording").content;
+function createHeader(recordings, remoteCount) {
+  if (!recordings.length && !remoteCount) return render("no-recording").content;
   const { content, refs } = render("list-header");
   const count = recordings.length;
   const size = recordings.reduce((total, { blob }) => total + blob.size, 0);
   refs.summary.textContent = `${count} · ${formatMegabytes(size)} sur cet appareil`;
+  refs.elsewhere.textContent = remoteCount ? `· ${remoteCount} ailleurs` : "";
   return content;
 }
 

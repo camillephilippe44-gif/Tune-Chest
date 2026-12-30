@@ -18,6 +18,28 @@ export const isOnThisDevice = ({ hs: holders = [] }) => holders.includes(deviceI
 export const listOtherHolders = ({ hs: holders = [] }) =>
   holders.filter((holder) => holder !== deviceId);
 
+/** Ceux qui ne sont que sur d'autres appareils ; `recordings` : ceux d'ici. */
+export function listRemoteCards(recordings) {
+  const ids = new Set(recordings.map(({ id }) => id));
+  return listCards().filter((card) => !ids.has(card.id) && listOtherHolders(card).length);
+}
+
+/**
+ * Le fichier vient d'une autre icône ou d'un autre appareil : même taille à l'octet près. Rend sa
+ * fiche, ou `undefined` s'il n'y en a pas, ou plusieurs.
+ */
+export function findCardOfFile({ size }) {
+  const cards = listCards().filter((card) => card.sz === size && !isOnThisDevice(card));
+  return cards.length === 1 ? cards[0] : undefined;
+}
+
+/** L'enregistrement complet, à partir de sa fiche et de son fichier. */
+export function restoreFromCard(card, blob) {
+  const known = CARD_FIELDS.filter((name) => card[name] != null);
+  const fields = Object.fromEntries(known.map((name) => [name, copyData(card[name])]));
+  return { id: card.id, ...fields, u: card.u, blob };
+}
+
 /** Met la fiche à jour après un changement fait ici. */
 export function shareCard(recording) {
   if (updateCard(recording).hasChanged) saveData();

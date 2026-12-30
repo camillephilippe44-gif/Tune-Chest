@@ -30,6 +30,7 @@ export const TC_KEYS = {
   tc_pushep: "abonnement aux notifications déjà envoyé au serveur",
   tc_devid: "identifiant de cet appareil (synchro par QR, statistiques)",
   tc_devname: "nom de cet appareil",
+  tc_devapp: "appli de cette icône : chacune a sa propre mémoire sur iPhone",
   // affichage et navigation
   sessioncat_lang: "langue (fr / en)",
   sessioncat_wide: "deux colonnes sur grand écran",

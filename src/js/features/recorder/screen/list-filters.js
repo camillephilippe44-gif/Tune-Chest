@@ -8,7 +8,9 @@ import { UNKNOWN } from "../recognition/segments.js";
 const DAY = 864e5;
 /** Choix « Sans contexte » ou « Sans lieu ». */
 export const NONE = "__none";
-export const NO_FILTERS = { text: "", context: "", place: "", period: "" };
+export const NO_FILTERS = { text: "", context: "", place: "", period: "", device: "" };
+/** Son présent sur cet appareil. */
+export const HERE = "here";
 export const RECENT = "recent";
 
 const readPlace = ({ where }) => (where || "").trim();
@@ -42,6 +44,9 @@ const TESTS = {
     wanted.includes("-")
       ? getMonth(recording) === wanted
       : recording.t >= now - Number(wanted) * DAY,
+  // Une fiche venue d'ailleurs n'a pas le son, mais la liste `hs` des appareils qui l'ont.
+  device: ({ blob, hs: holders = [] }, wanted) =>
+    wanted === HERE ? Boolean(blob) : !blob && holders.includes(wanted),
 };
 const normalizePlace = (place) => place.toLowerCase();
 

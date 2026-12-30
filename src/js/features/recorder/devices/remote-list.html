@@ -8,23 +8,29 @@
 </template>
 
 <template id="remote-list">
-  <div class="recorder-list-header">
-    <b data-ref="title"></b>
-    <span class="channel-state" data-ref="state"></span>
-    <button data-ref="refresh">↻ Actualiser</button>
-  </div>
-  <div data-ref="cards"></div>
-  <p class="mut remote-help">
-    Pour récupérer, ouvre ReelMate sur l’autre appareil en même temps. Le son passe directement d’un
-    appareil à l’autre (même Wi-Fi conseillé). Si l’autre appareil n’existe plus, ou si l’appli y a
-    été réinstallée, touche ✕ pour retirer l’enregistrement de la liste.
-  </p>
+  <details class="remote-help">
+    <summary>📱 Récupérer un son enregistré ailleurs</summary>
+    <p class="mut">
+      <b>D’une autre icône de ce téléphone</b>
+      (ReelMate, Band ou Teach) : ouvre-la, déplie l’enregistrement, 📤 puis « Enregistrer dans
+      Fichiers ». Reviens ici et touche 📂 Importer : il retrouve son nom, sa date et ses morceaux.
+    </p>
+    <p class="mut">
+      <b>D’un autre appareil</b>
+      : ouvre ReelMate dessus en même temps, puis touche ⬇️ Récupérer (même Wi-Fi conseillé).
+    </p>
+    <div class="row">
+      <span class="channel-state" data-ref="state"></span>
+      <button data-ref="refresh">↻ Actualiser</button>
+    </div>
+  </details>
 </template>
 
 <template id="remote-card">
   <div class="card recording-card remote-card" data-ref="card">
     <button class="recording-toggle" data-ref="toggle">
       <b class="recording-name" translate="no" data-ref="name"></b>
+      <span class="mut remote-where" translate="no" data-ref="where"></span>
       <span class="mut" aria-hidden="true" data-ref="arrow"></span>
     </button>
     <div class="recording-content" data-ref="content">
