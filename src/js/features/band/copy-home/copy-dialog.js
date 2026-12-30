@@ -2,7 +2,7 @@
 import { openDialog } from "../../../shared/dom.js";
 import { copyData } from "../../../shared/lists.js";
 import { createRepertoireButtons } from "../../../shared/repertoires.js";
-import { importFromBand } from "../../../bridges/band.js";
+import { getSongSettings, importFromBand } from "../../../bridges/band.js";
 import { getTunes, stopPlayback } from "../../../bridges/common.js";
 import { render } from "../templates.js";
 import { shortenKeys } from "../repertoire/keys.js";
@@ -123,7 +123,7 @@ export function openCopyDialog(band) {
     const isDone = await importFromBand({
       from: band.name,
       tunes,
-      songs: songs.map((song) => ({ ...song, ctx: contexts })),
+      songs: songs.map((song) => ({ ...getSongSettings().keepShownGrid(song), ctx: contexts })),
       contexts,
     });
     if (isDone) close();

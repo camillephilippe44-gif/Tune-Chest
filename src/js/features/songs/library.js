@@ -15,7 +15,8 @@ import {
   listBandsWithSongs,
 } from "../../bridges/songs.js";
 import { readSingers } from "../../shared/singers.js";
-import { hasGrid } from "./song-grid.js";
+import { listSheets, SONG_FIELD } from "../../shared/member-sheets.js";
+import { hasGrid, keepShownGrid } from "./song-grid.js";
 
 /** Une « chanson » peut aussi être un morceau joué sans partition. */
 export const TUNE_TYPE = "m";
@@ -90,14 +91,22 @@ export function deleteSong(song) {
   saveData();
 }
 
-/** Infos, grille et mise en forme d'une chanson, sans ses paroles ni ses traits au stylet. */
+/**
+ * Infos, grille et mise en forme d'une chanson, sans ses paroles ni ses traits au stylet. Dans un
+ * groupe, la première des grilles : la même, quel que soit celui qui envoie.
+ */
 export const copyDetails = (song) => ({
   ...Object.fromEntries(COPIED_FIELDS.map((name) => [name, song[name] || undefined])),
   grid: isGridFilled(song.grid) ? copy(song.grid) : undefined,
-  zg: song.zg ? copy(song.zg) : undefined,
+  zg: copyFirstSheet(song),
   lst: song.lst ? { ...song.lst } : undefined,
   lfm: song.lfm || undefined,
 });
+
+function copyFirstSheet(song) {
+  const [first] = listSheets(song, SONG_FIELD);
+  return first && copy(first.sheet);
+}
 
 /** Chanson à envoyer ou à publier (sans les traits au stylet, qui restent à soi). */
 export const packSong = (song) =>
@@ -134,7 +143,7 @@ export function importSong(received, { isToLearn = false } = {}) {
 
 /** Copie d'une chanson du groupe dans ses propres chansons, sans le chanteur ni les instruments du groupe. */
 export function copyToOwnSongs(song) {
-  const { lead, bv, ins, ...content } = copy(song);
+  const { lead, bv, ins, ...content } = copy(keepShownGrid(song));
   getSongs().push({ ...content, id: createRandomId("g"), ctx: [] });
   saveData();
 }

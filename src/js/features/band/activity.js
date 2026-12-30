@@ -17,6 +17,8 @@ export const CREATED = "n";
 export const VALIDATED = "v";
 export const CHANGE_PROPOSED = "q";
 export const CHANGE_ADOPTED = "w";
+const GRID_PROPOSED = "g";
+const GRID_ADOPTED = "h";
 /** Sujet d'une ligne du fil qui n'est pas dans la corbeille. */
 export const POLL = "p";
 export const OPTION = "o";
@@ -40,7 +42,18 @@ const SENTENCES = {
   [VALIDATED]: { l: "a validé la setlist" },
   [CHANGE_PROPOSED]: { l: "a proposé un changement pour" },
   [CHANGE_ADOPTED]: { l: "a adopté un changement pour" },
+  [GRID_PROPOSED]: describeGridChange("a proposé une correction de la grille de"),
+  [GRID_ADOPTED]: describeGridChange("a accepté une correction de la grille de"),
 };
+/** Même phrase pour une chanson, une suite ou un morceau. */
+function describeGridChange(sentence) {
+  return { c: sentence, s: sentence, m: sentence };
+}
+
+/** Correction d'une grille (js/features/free-sheet/ownership/). */
+export function logSheetChange(band, { isAdopted, ...change }) {
+  logActivity(band, { action: isAdopted ? GRID_ADOPTED : GRID_PROPOSED, ...change });
+}
 
 /** `action` : l'une des constantes ci-dessus ; `binId` : élément de la corbeille concerné. */
 export function logActivity(band, { action, kind, name, binId }) {
@@ -68,5 +81,7 @@ export function createActivityLine(entry) {
 function getIcon({ a: action, k: kind }) {
   if (kind === POLL) return "📊";
   if (kind === OPTION) return "🎤";
-  return { [REMOVED]: "🗑", [RESTORED]: "↩" }[action] || "📋";
+  return (
+    { [REMOVED]: "🗑", [RESTORED]: "↩", [GRID_PROPOSED]: "💡", [GRID_ADOPTED]: "🎸" }[action] || "📋"
+  );
 }

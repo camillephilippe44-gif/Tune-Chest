@@ -3,10 +3,11 @@ import addHtml from "./panels/add.html";
 import barHtml from "./panels/bar.html";
 import elementHtml from "./panels/element.html";
 import spanHtml from "./panels/span.html";
+import ownershipHtml from "./ownership/ownership.html";
 import sheetHtml from "./sheet.html";
 import windowHtml from "./window.html";
 
 /** `render("bars")` : copie d'un gabarit et ses éléments marqués `data-ref`. */
 export const render = loadTemplates(
-  [sheetHtml, windowHtml, addHtml, barHtml, elementHtml, spanHtml].join("\n"),
+  [sheetHtml, windowHtml, ownershipHtml, addHtml, barHtml, elementHtml, spanHtml].join("\n"),
 );

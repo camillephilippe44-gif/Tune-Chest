@@ -1,4 +1,5 @@
 /** Bloc « Coller un ABC ou importer un fichier » : ajoute un ou plusieurs morceaux d'un coup. */
+import { createTuneId } from "../../core/tunes/tune-id.js";
 import { addOptions } from "../../shared/dom.js";
 import {
   displayTitle,
@@ -74,7 +75,7 @@ function addTitleOnly(typedTitle, rhythm, destination) {
     markAsKnown(known, isToLearn);
     return false;
   }
-  const id = Date.now() + Math.random();
+  const id = createTuneId();
   const tune = { id, title, rhythm, key: "?", abc: "", learn: isToLearn, stars: 0 };
   if (isDraft) tune.draft = 1;
   getTunes().push(tune);

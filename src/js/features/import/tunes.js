@@ -1,4 +1,5 @@
 /** Import des morceaux : reconnaît ceux qu'on a déjà, et applique les choix en cas de conflit. */
+import { createTuneId } from "../../core/tunes/tune-id.js";
 import {
   displayTitle,
   getData,
@@ -24,7 +25,7 @@ export const KEEP_BOTH = "both";
 export function toTune(raw, from) {
   const hasGrid = Array.isArray(raw.grid?.m);
   return {
-    id: Date.now() + Math.random(),
+    id: createTuneId(),
     title: displayTitle(raw.title || "Sans titre"),
     rhythm: raw.rhythm || "?",
     key: raw.key || "?",

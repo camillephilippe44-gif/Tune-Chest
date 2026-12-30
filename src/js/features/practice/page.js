@@ -89,8 +89,8 @@ export function fillPage(page, title, actions) {
     });
   }
 
-  function openSheet(id) {
-    openFreeSheet(id, { isEditing: true, onClose: actions.redraw });
+  function openSheet(id, options) {
+    openFreeSheet(id, { ...options, isEditing: true, onClose: actions.redraw });
   }
 }
 

@@ -1,6 +1,7 @@
 /** Espace 👥 Groupe : choix du groupe, dernières nouvelles, et l'écran de l'onglet ouvert. */
 import { getActiveTab, notify, saveData, showScreen } from "../../bridges/common.js";
 import { fetchMyPseudo, getMyPseudo, syncSharedDocuments } from "../../bridges/sharing.js";
+import { listSheetsToDecide, openFreeSheet } from "../../bridges/band.js";
 import { createGuestConcerts } from "../../bridges/guest-concerts.js";
 import { createAccounts } from "./accounts/accounts.js";
 import { createActivityLine, findLatestActivity } from "./activity.js";
@@ -8,7 +9,7 @@ import { createAgenda } from "./agenda/agenda.js";
 import { createBandChoice, getChosenBand } from "./band-choice.js";
 import { emptyOldBin, restoreFromBin } from "./bin.js";
 import { openBinDialog } from "./bin-dialog.js";
-import { loadFirstNames } from "./first-names.js";
+import { getFirstName, loadFirstNames } from "./first-names.js";
 import { loadMembers } from "./members.js";
 import { openChecklists } from "./checklists/checklists-window.js";
 import { openNotepad } from "./notepad/notepad.js";
@@ -121,7 +122,8 @@ function createHeader(band) {
 function fillNews(refs, band) {
   const latest = findLatestActivity(band);
   const binCount = band.bin?.length || 0;
-  if (!latest && !binCount) {
+  const toDecide = listSheetsToDecide(band);
+  if (!latest && !binCount && !toDecide.length) {
     refs.news.remove();
     return;
   }
@@ -134,9 +136,19 @@ function fillNews(refs, band) {
     });
     refs.latest.append(content);
   }
+  refs.latest.append(...toDecide.map(createSheetToDecide));
   refs.bin.textContent = `🗑 Corbeille du groupe (${binCount})`;
   if (!binCount) refs.bin.remove();
   refs.bin.addEventListener("click", () => openBinDialog(band, showBand));
+}
+
+/** Correction d'une de mes grilles, en attente de ma réponse. */
+function createSheetToDecide({ id, owner, title, by }) {
+  const { line, author, name, open } = render("sheet-to-decide").refs;
+  author.textContent = getFirstName(by);
+  name.textContent = title;
+  open.addEventListener("click", () => openFreeSheet(id, { owner, onClose: showBand }));
+  return line;
 }
 
 /** Membres et pseudo : l'écran est redessiné s'ils ont changé. */

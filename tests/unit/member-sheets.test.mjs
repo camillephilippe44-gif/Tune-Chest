@@ -3,11 +3,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { copyData } from "../../src/js/shared/lists.js";
 import {
-  canWriteSheet,
   dropSheet,
   GROUP,
+  isAuthor,
   listSheets,
   pickSheet,
+  SONG_FIELD,
+  startCommonSheet,
   startSheet,
 } from "../../src/js/shared/member-sheets.js";
 import { mergeChanges } from "../../src/js/shared/merge.js";
@@ -48,7 +50,7 @@ test("copier la grille d'un autre ne touche pas à la sienne", () => {
   startSheet(set, { owner: "u2", by: "Zoé" }, set.gs[0].g);
   set.gs[1].g.e[0].tx = "changé";
   assert.equal(set.gs[0].g.e[0].tx, "a");
-  assert.deepEqual([canWriteSheet("u1", "u2"), canWriteSheet("u2", "u2")], [false, true]);
+  assert.deepEqual([isAuthor(set, "u1", "u2"), isAuthor(set, "u2", "u2")], [false, true]);
   dropSheet(set, "u1");
   dropSheet(set, "u2");
   assert.deepEqual(set, {});
@@ -64,4 +66,19 @@ test("deux musiciens écrivent en même temps : les deux grilles sont gardées",
   const later = copyData(merged);
   dropSheet(later, "u1");
   assert.deepEqual(listOwners(mergeChanges(merged, later, merged)), ["u2"]);
+});
+
+test("grille d'une chanson : celle du groupe garde son auteur, qui seul la change directement", () => {
+  const song = { id: "c1" };
+  startCommonSheet(song, SONG_FIELD, { id: "tom", by: "Tom" });
+  song.zg.e.push({ id: "x", k: "s", m: [["Am"]] });
+  startSheet(song, { owner: "moi", by: "Moi" }, song.zg);
+  song.gs[0].g.e[0].m[0] = ["Em"];
+  assert.deepEqual(song.zg.e[0].m, [["Am"]]);
+  assert.equal(pickSheet(song, { me: "moi", field: SONG_FIELD }).owner, "moi");
+  assert.equal(pickSheet(song, { me: "zoe", field: SONG_FIELD }).by, "Tom");
+  assert.deepEqual([isAuthor(song, GROUP, "tom"), isAuthor(song, GROUP, "moi")], [true, false]);
+  dropSheet(song, "moi", SONG_FIELD);
+  dropSheet(song, GROUP, SONG_FIELD);
+  assert.deepEqual(song, { id: "c1" });
 });

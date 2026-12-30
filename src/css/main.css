@@ -74,6 +74,7 @@
 @import "../js/shared/ink/ink.css";
 @import "../js/features/free-sheet/sheet.css";
 @import "../js/features/free-sheet/window.css";
+@import "../js/features/free-sheet/ownership/ownership.css";
 @import "../js/features/free-sheet/panels/panels.css";
 @import "../js/features/free-sheet/panels/timing.css";
 @import "../js/features/free-sheet/panels/span.css";

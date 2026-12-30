@@ -1,4 +1,5 @@
 /** Morceaux : titres, lecture d'un texte ABC, parties et mesures, mise à niveau, partage. */
+import { createTuneId } from "../../src/js/core/tunes/tune-id.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { countPartsAndBars } from "../../src/js/core/tunes/measure-tune.js";
@@ -192,4 +193,9 @@ test("nom d'une suite : chaque titre perd son article", () => {
   assert.equal(cleanSetName("Reels in A / D"), "Reels in A / D");
   assert.equal(cleanSetName("Set A"), "Set A");
   assert.equal(cleanSetName("Theme / Another Jig"), "Theme / Another Jig");
+});
+
+test("un gros import ne donne jamais deux fois le même numéro", () => {
+  const ids = Array.from({ length: 5000 }, createTuneId);
+  assert.equal(new Set(ids.map(String)).size, ids.length);
 });

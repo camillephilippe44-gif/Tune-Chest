@@ -1,4 +1,5 @@
 /** Import des setlists, des chansons et des programmes céilí. Chaque fonction rend le nombre d'ajouts. */
+import { createTuneId } from "../../core/tunes/tune-id.js";
 import {
   addSong,
   copySongDetails,
@@ -22,7 +23,7 @@ export function importSetlists({ sl: singleSetlist, setlists }, tuneIds, setIds)
     const items = received.items.map((item) => toItem(item, tuneIds, setIds)).filter(Boolean);
     if (hasSameSetlist(received, items.length)) continue;
     getSetlists().push({
-      id: Date.now() + Math.random(),
+      id: createTuneId(),
       name: received.name || DEFAULT_NAME,
       date: received.date || "",
       lieu: received.lieu || "",

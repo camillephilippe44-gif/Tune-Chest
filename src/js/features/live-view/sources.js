@@ -42,7 +42,7 @@ export function listGridSources({ set, song, tunes }, size) {
 }
 
 function listSongGrid(song, size) {
-  const sheet = song.zg?.e?.length ? song.zg : hasCellGrid(song) && toSheet(song.grid);
+  const sheet = getSongParts().getSheet(song) || (hasCellGrid(song) && toSheet(song.grid));
   if (!sheet) return [];
   const draw = (names) =>
     names.length

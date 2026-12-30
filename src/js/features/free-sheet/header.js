@@ -4,15 +4,15 @@ import { ANNOTATE, NO_INK, WRITE_CHORDS } from "./editor.js";
 import { render } from "./templates.js";
 import { zoomText } from "./text-size.js";
 
-/** `actions` : `{ canWrite, close, draw, openInk, toggleEditing }`. */
+/** `actions` : `{ canEdit, close, draw, openInk, toggleEditing }`. */
 export function createHeader(subject, { state }, actions) {
-  const { canWrite, close, draw, openInk, toggleEditing } = actions;
+  const { canEdit, close, draw, openInk, toggleEditing } = actions;
   const { isEditing: isWriting, inkMode, selection } = state;
   const { content, refs } = render(isWriting ? "writing-header" : "reading-header");
   refs.close.addEventListener("click", close);
   refs.title.textContent = subject.title;
   refs.toggleEditing.addEventListener("click", toggleEditing);
-  if (!canWrite) refs.toggleEditing.remove();
+  if (!canEdit) refs.toggleEditing.remove();
   if (!isWriting) {
     if (subject.scoreKey) refs.diagrams.remove();
     refs.diagrams.classList.toggle("p", areDiagramsShown());

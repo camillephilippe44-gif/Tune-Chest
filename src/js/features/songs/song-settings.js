@@ -4,7 +4,7 @@ import { updateInSetlists } from "./library.js";
 import { hasLyrics, hasVersions } from "./lyrics-versions.js";
 import { chooseOwnCapo } from "./own-capo.js";
 import { getSongColor } from "./setlist-items.js";
-import { hasGrid } from "./song-grid.js";
+import { hasGrid, keepShownGrid } from "./song-grid.js";
 import { openSongMenu } from "./song-card.js";
 import { fillLinks } from "./song-links.js";
 import { getPlayedSong } from "./transposition.js";
@@ -14,6 +14,7 @@ export const songSettings = {
   getColor: getSongColor,
   getPlayedSong,
   hasGrid,
+  keepShownGrid,
   hasLyrics,
   chooseOwnCapo,
   fillLinks,

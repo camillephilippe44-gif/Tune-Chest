@@ -3,6 +3,7 @@ import { provide } from "../../bridges/registry.js";
 import { chooseGridKind } from "./kind-menu.js";
 import { listPieces, takePieces } from "./pieces.js";
 import { chooseMySheet, openMySheet } from "./my-sheets.js";
+import { listSheetsToDecide } from "./ownership/proposals.js";
 import { drawSheetScores } from "./score-block.js";
 import { saveScoreBlock } from "./score-editing.js";
 import { createSheet } from "./sheet-view.js";
@@ -18,6 +19,7 @@ provide({
   createSetSheet,
   createSheetChoice,
   findShownSheet,
+  listSheetsToDecide,
 
   // Mes feuilles libres, et parties d'une feuille (js/bridges/live-view.js)
   openMySheet,

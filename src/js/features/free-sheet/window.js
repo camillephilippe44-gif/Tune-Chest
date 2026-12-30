@@ -21,10 +21,14 @@ import { createElementPanel } from "./panels/element-panel.js";
 import { createInkPanel } from "./panels/ink-panel.js";
 import { createSpanPanel } from "./panels/span-panel.js";
 import { mountSheetEditing, watchDrawnSplits, watchSpan } from "./sheet-editing.js";
+import { hideSelection, replaceLabels } from "./in-place.js";
 import { drawSheetScores } from "./score-block.js";
 import { describeSetShift } from "./set-capos.js";
 import { createSheet } from "./sheet-view.js";
-import { chooseStart, createSheetChoice } from "./sheet-choice.js";
+import { startFirst } from "./sheet-choice.js";
+import { chooseEditing } from "./ownership/editing-choice.js";
+import { createOwnership } from "./ownership/ownership.js";
+import { finishProposal, markCorrections } from "./ownership/proposals.js";
 import {
   convertOldGrid,
   findShared,
@@ -43,34 +47,43 @@ const [SMALLEST_SCALE, LARGEST_SCALE] = [0.85, 1.8];
 
 let closeOpened = null;
 
+/** Une proposition déjà envoyée s'ouvre pour la relire. */
+const startsWriting = (subject, isEditing) =>
+  !getSheet(subject).e.length || (isEditing && !subject.proposal?.at);
+
 /**
  * `id` et `owner` : voir `findSubject` ; sans `owner`, la grille que je regarde. `onClose` est
  * appelée quand la fenêtre se ferme ; `title` : nom d'un titre hors groupe. Une feuille vide s'ouvre
- * pour écrire ; sans aucune grille sur un set, je commence la mienne.
+ * pour écrire. Avant de modifier la grille d'un autre ou du groupe, on choisit comment
+ * (ownership/editing-choice.js).
  */
-export function openFreeSheet(id, { owner, title, isEditing = false, onClose = () => {} } = {}) {
+export function openFreeSheet(
+  id,
+  { owner, isForAll, title, isEditing = false, onClose = () => {} } = {},
+) {
   stopPlayback();
   const reopen = (options) => openFreeSheet(id, { ...options, onClose });
+  const askHow = () => chooseEditing(id, target.owner, reopen);
+  convertOldGrid(findShared(id));
   const shown = findShownSheet(id);
-  if (findShared(id) && !owner && !shown) {
-    chooseStart(id, reopen);
-    return;
-  }
-  const target = { id, title, owner: owner || shown?.owner };
+  if (findShared(id) && !owner && !shown) return startFirst(id, reopen);
+  const target = { id, title, owner: owner || shown?.owner, isForAll };
   const opened = findSubject(target);
   if (!opened) return;
   convertOldGrid(opened);
+  if (isEditing && opened.canWrite === false && !opened.proposal) return askHow();
   closeOpened?.();
 
   const root = render("window").refs.window;
   const canWrite = opened.canWrite !== false;
-  const editor = createEditor(target, canWrite && (isEditing || !getSheet(opened).e.length), {
+  const editor = createEditor(target, canWrite && startsWriting(opened, isEditing), {
     onChange: draw,
     onRecord: refreshUndoButtons,
   });
   const { state } = editor;
   const actions = { openInk, focusText, showLabel };
-  const headerActions = { canWrite, close, draw, openInk, toggleEditing };
+  const canEdit = canWrite || !opened.proposal;
+  const headerActions = { canEdit, close, draw, openInk, toggleEditing };
   /** Bloc d'écriture prêt en bas de la feuille ; ajouté seulement si on y écrit. */
   let blankInk = createElement(INK);
   let drawnSelection = "";
@@ -87,6 +100,7 @@ export function openFreeSheet(id, { owner, title, isEditing = false, onClose = (
   root.addEventListener("pointerdown", (event) => finishWriting?.(event), true);
   const stopKeyboard = watchKeyboard(editor, { openInk, close });
   watchChordPress(root, (chord) => {
+    if (!canWrite && canEdit) askHow();
     if (!canWrite) return;
     const sheet = editor.getSheet();
     sheet.dv ??= {};
@@ -103,10 +117,11 @@ export function openFreeSheet(id, { owner, title, isEditing = false, onClose = (
     editor.removeEmptyBlocks();
     const subject = editor.getSubject();
     if (subject && !getSheet(subject).e.length) removeSheet(subject);
+    else if (subject?.proposal) finishProposal(id, subject.proposal);
     saveData();
     root.remove();
     keepScreenOn();
-    if (subject) onClose();
+    if (subject || opened.proposal) onClose();
   }
 
   function draw() {
@@ -164,6 +179,7 @@ export function openFreeSheet(id, { owner, title, isEditing = false, onClose = (
   }
 
   function toggleEditing() {
+    if (!canWrite) return askHow();
     editor.removeEmptyBlocks();
     Object.assign(state, {
       isEditing: !state.isEditing,
@@ -176,13 +192,14 @@ export function openFreeSheet(id, { owner, title, isEditing = false, onClose = (
     if (!state.isEditing) syncSharedDocuments();
   }
 
-  function createBody({ song, parts = [] }) {
+  function createBody(subject) {
+    const { song, parts = [], proposal } = subject;
     const { isEditing: isWriting, inkMode, selection } = state;
     const { refs } = render("body");
     const span = listSpan(editor.getElements(), state.span);
     const sheet = editor.getSheet();
     const elements = sheet.e;
-    refs.choice.replaceWith((!isWriting && createSheetChoice(id, reopen)) || "");
+    refs.choice.replaceWith(createOwnership(id, subject, state, { reopen, close }) || "");
     const hasCapo = song && canUseSongCapo(song) && !inkMode && !selection;
     if (hasCapo) refs.capo.append(createSongCapo(song, draw));
     else setTextOrRemove(refs.capo, describeSetShift(parts, elements));
@@ -195,7 +212,10 @@ export function openFreeSheet(id, { owner, title, isEditing = false, onClose = (
       const chosen = span.length ? { span } : { selection };
       refs.sheet.append(createSheet({ e: shown }, { isEditing: isWriting, ...chosen, ...shift }));
     } else refs.sheet.append(render("empty-sheet").content);
-    if (!isWriting) return refs.body;
+    if (!isWriting) {
+      if (proposal) markCorrections(refs.sheet, proposal);
+      return refs.body;
+    }
 
     if (!inkMode && !state.span && (!selection || selection.barIndex != null)) {
       refs.sheet.append(createAddButtons(editor, actions));
@@ -266,25 +286,13 @@ export function openFreeSheet(id, { owner, title, isEditing = false, onClose = (
   function showLabel(element, row) {
     saveData();
     const item = createSheet({ e: [element] }, { ...state, ...editor.getShift() });
-    const labels = ".free-handle b, .free-offset b";
-    const shown = findItem(element.id).querySelectorAll(labels);
-    const updated = item.querySelectorAll(labels);
-    if (shown.length !== updated.length) {
-      const handle = findItem(element.id).querySelector(".free-handle");
-      handle.replaceChildren(...updated);
-      return;
-    }
-    updated.forEach((label, index) => shown[index].replaceWith(label));
+    replaceLabels(findItem(element.id), item);
   }
 
   /** On écrit un titre ou un texte : le panneau se ferme sans redessiner, pour garder le curseur. */
   function clearSelectionInPlace() {
     if (!state.selection) return;
     Object.assign(state, { selection: null, choice: "" });
-    root.querySelector(".tool-panel")?.remove();
-    for (const element of root.querySelectorAll(".is-selected, .on")) {
-      element.classList.remove("is-selected", "on");
-    }
-    for (const mark of root.querySelectorAll(".chosen-place")) mark.remove();
+    hideSelection(root);
   }
 }

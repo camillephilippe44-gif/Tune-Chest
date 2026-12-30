@@ -21,7 +21,6 @@ export function mountSheets(refs, page) {
     refs.writeSheet.addEventListener("click", () => open(set.id, { isEditing: true }));
     refs.sheetChoice.replaceWith(createSheetChoice(set.id, showChosen) || "");
     if (!shown) return;
-    if (!shown.canWrite) refs.editSheet.remove();
     refs.editSheet.addEventListener("click", () => open(set.id, { isEditing: true }));
     refs.sheet.append(createSetSheet(shown.sheet, listSetParts(band, set)));
     refs.sheet.addEventListener("click", () => open(set.id));

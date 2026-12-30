@@ -31,9 +31,10 @@ export const createCellGrid = (grid, fontSize, { semitones, spelling }) =>
     spelling,
   });
 export const createFreeSheet = (sheet, shift) => app.createFreeSheet(sheet, shift);
-export { createSetSheet } from "./band.js";
-export const openSongGrid = (songId, isEditing, onClose) =>
-  app.openFreeSheet(songId, { isEditing, onClose });
+export { createSetSheet, createSheetChoice } from "./band.js";
+/** `options` : les autres options de `openFreeSheet`, comme `owner`. */
+export const openSongGrid = (songId, isEditing, onClose, options) =>
+  app.openFreeSheet(songId, { ...options, isEditing, onClose });
 export const createChordName = (chord) => app.grids.createChordLabel(chord);
 /** Adapte la taille des accords à celle des cases. */
 export const fitGrids = (root) => app.grids.fitGrids(root);

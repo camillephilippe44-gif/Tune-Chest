@@ -1,4 +1,5 @@
 /** Lit un texte ABC, avec un ou plusieurs morceaux, et en tire les fiches du catalogue. */
+import { createTuneId } from "./tune-id.js";
 import { countPartsAndBars } from "./measure-tune.js";
 import { cleanTitle } from "./titles.js";
 
@@ -36,7 +37,7 @@ function readTune(abc, collection, readGrid) {
   const grid = readGrid(abc);
   const key = normalizeKey(readField(abc, "K"));
   return {
-    id: Date.now() + Math.random(),
+    id: createTuneId(),
     title: cleanTitle(readField(abc, "T")) || "Sans titre",
     rhythm: readRhythm(abc, size.bars),
     key,

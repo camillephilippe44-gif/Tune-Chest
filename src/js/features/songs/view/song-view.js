@@ -2,6 +2,7 @@
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { stopPlayback } from "../../../bridges/common.js";
 import {
+  createSheetChoice,
   createSongAttachments,
   keepScreenOn,
   openLink,
@@ -147,6 +148,11 @@ export function openSongView(song, { part: askedPart, isFullScreen, onChange = (
   function editGrid() {
     openSongGrid(song.id, true, redrawAll);
   }
+  /** Dans un groupe : une autre grille s'affiche ici, ou s'ouvre en grand pour l'écrire. */
+  function showChosenGrid({ isEditing, ...options }) {
+    if (isEditing) openSongGrid(song.id, true, redrawAll, options);
+    else redrawAll();
+  }
   function redrawAll() {
     onChange();
     draw();
@@ -209,6 +215,7 @@ export function openSongView(song, { part: askedPart, isFullScreen, onChange = (
 
   function drawGrid() {
     const isPresent = hasGrid(song);
+    refs.gridChoice.replaceWith(createSheetChoice(song.id, showChosenGrid) || "");
     if (isPresent) {
       refs.grid.append(createSongGrid(song, Math.round(textSize * GRID_RATIO)) || "");
       refs.noGrid.remove();

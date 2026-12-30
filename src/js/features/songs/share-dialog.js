@@ -8,6 +8,7 @@ import {
   sendToMusician,
 } from "../../bridges/songs.js";
 import { isOwnSong, packSong } from "./library.js";
+import { keepShownGrid } from "./song-grid.js";
 import { showSongs } from "./screen.js";
 import { render } from "./templates.js";
 
@@ -34,7 +35,13 @@ export function openShareDialog(song) {
   refs.signedOut.remove();
   refs.send.addEventListener("click", () => {
     close();
-    const content = { app: "tune-chest", v: 2, tunes: [], sets: [], songs: [packSong(song)] };
+    const content = {
+      app: "tune-chest",
+      v: 2,
+      tunes: [],
+      sets: [],
+      songs: [packSong(keepShownGrid(song))],
+    };
     sendToMusician(content, `🎵 ${song.title}`);
   });
   if (isOwnSong(song)) {

@@ -1,51 +1,68 @@
 /**
- * Grilles libres d'un set du groupe, ou d'un morceau de ce set : une par musicien. Calcul pur, testé.
+ * Grilles libres d'une suite du groupe, d'un morceau de cette suite ou d'une chanson du groupe : une
+ * par musicien. Calcul pur, testé.
  *
- * Champ g : la grille du groupe, celle d'avant, que tous peuvent modifier. Champ gs : les grilles
- * des musiciens, chacune avec id (son compte), by (son pseudo) et g (la feuille) ; chacun ne modifie
- * que la sienne.
+ * Champ g (zg pour une chanson) : la grille du groupe, la même chez tous. Champ gb : son auteur,
+ * avec id et by, inconnu pour les anciennes. Champ gs : les grilles des musiciens, chacune
+ * avec id (son compte), by (son pseudo) et g (la feuille) ; chacun ne modifie que la sienne.
+ * Corrections proposées : sheet-proposals.js.
  */
 import { copyData } from "./lists.js";
 
 /** « Propriétaire » de la grille du groupe. */
 export const GROUP = "g";
+/** Champ de la grille du groupe, pour une suite et pour une chanson. */
+export const SET_FIELD = "g";
+export const SONG_FIELD = "zg";
 
 export const isSheetFilled = (sheet) => Boolean(sheet?.e?.length);
 
 /** Grilles écrites, dans le même ordre chez tous : `[{ owner, by, sheet }]`, celle du groupe d'abord. */
-export function listSheets({ g: common, gs: entries = [] }) {
-  const owned = [...entries]
+export function listSheets(holder, field = SET_FIELD) {
+  const owned = [...(holder.gs || [])]
     .sort((a, b) => (a.id < b.id ? -1 : 1))
     .map(({ id, by, g }) => ({ owner: id, by: by || "", sheet: g }));
-  return [{ owner: GROUP, by: "", sheet: common }, ...owned].filter(({ sheet }) =>
-    isSheetFilled(sheet),
-  );
+  const common = { owner: GROUP, by: holder.gb?.by || "", sheet: holder[field] };
+  return [common, ...owned].filter(({ sheet }) => isSheetFilled(sheet));
 }
 
 /** Grille à montrer : celle choisie, sinon la mienne, celle du groupe, puis la première. */
-export function pickSheet(holder, { wanted, me }) {
-  const sheets = listSheets(holder);
+export function pickSheet(holder, { wanted, me, field }) {
+  const sheets = listSheets(holder, field);
   const find = (searched) => sheets.find(({ owner }) => owner === searched);
   return find(wanted) || find(me) || sheets[0] || null;
 }
 
-export const canWriteSheet = (owner, me) => owner === GROUP || owner === me;
+/** Je l'ai écrite : la changer ne demande l'avis de personne. */
+export const isAuthor = (holder, owner, me) =>
+  owner === me || (owner === GROUP && Boolean(me) && holder.gb?.id === me);
 
-/** Endroit où est rangée la feuille d'un musicien, dans son champ `g` ; `null` si elle n'existe pas. */
-export const findSheetHolder = (holder, owner) =>
-  owner === GROUP ? holder : holder.gs?.find(({ id }) => id === owner) || null;
+/** Endroit où est rangée une feuille : `{ holder, field }` ; `null` si elle n'existe pas. */
+export function findSheetPlace(holder, owner, field = SET_FIELD) {
+  if (owner === GROUP) return { holder, field };
+  const entry = holder.gs?.find(({ id }) => id === owner);
+  return entry ? { holder: entry, field: "g" } : null;
+}
 
 /** Donne à un musicien une feuille vierge, ou la copie d'une autre ; remplace la sienne. */
 export function startSheet(holder, { owner, by }, source) {
   const sheet = source ? copyData(source) : { e: [] };
-  const known = findSheetHolder(holder, owner);
+  const known = owner === GROUP ? holder : holder.gs?.find(({ id }) => id === owner);
   if (known) known.g = sheet;
   else holder.gs = [...(holder.gs || []), { id: owner, by, g: sheet }];
 }
 
+/** Commence la grille du groupe, en gardant le nom de celui qui l'écrit. */
+export function startCommonSheet(holder, field, { id, by }) {
+  holder[field] = { e: [] };
+  if (id !== GROUP) holder.gb = { id, by };
+}
+
 /** Une feuille vide n'est pas gardée. */
-export function dropSheet(holder, owner) {
-  if (owner === GROUP) delete holder.g;
-  else holder.gs = (holder.gs || []).filter(({ id }) => id !== owner);
+export function dropSheet(holder, owner, field = SET_FIELD) {
+  if (owner === GROUP) {
+    delete holder[field];
+    delete holder.gb;
+  } else holder.gs = (holder.gs || []).filter(({ id }) => id !== owner);
   if (holder.gs && !holder.gs.length) delete holder.gs;
 }

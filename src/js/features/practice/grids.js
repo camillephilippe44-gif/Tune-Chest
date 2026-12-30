@@ -16,13 +16,15 @@ const NO_SHIFT = { semitones: 0, spelling: null };
 
 /** `openSheet(id)` ouvre la grille libre en grand, pour l'écrire ; `redraw` redessine la page. */
 export function createGrids({ set, setId, song, tunes }, { openSheet, redraw }) {
-  if (song) return [createBlock("", getSongParts().createGrid(song, getTextSize()))];
   const choose = (id) =>
-    set && createSheetChoice(id, ({ isEditing }) => (isEditing ? openSheet(id) : redraw()));
+    createSheetChoice(id, (options) => (options.isEditing ? openSheet(id, options) : redraw()));
+  if (song) {
+    return [createBlock("", getSongParts().createGrid(song, getTextSize()), choose(song.id))];
+  }
   if (set?.sheet) return [createBlock("", createSetSheet(set.sheet, set.parts), choose(setId))];
   return tunes.map((tune, index) => {
     if (!hasTuneGrid(tune)) return "";
-    const choice = tune.sheet && choose(`${setId}/${set?.parts[index].id}`);
+    const choice = set && tune.sheet && choose(`${setId}/${set?.parts[index].id}`);
     return createBlock(displayTitle(tune.title), createTuneGrid(tune), choice);
   });
 }
