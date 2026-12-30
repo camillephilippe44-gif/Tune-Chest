@@ -11,7 +11,7 @@
   margin: 0 auto;
   padding: 0 14px calc(18px + env(safe-area-inset-bottom, 0px));
   overflow: auto;
-  border-radius: 20px 20px 0 0;
+  border-radius: 24px 24px 0 0;
   background: var(--bg);
   color: var(--fg);
   box-shadow: 0 -8px 30px rgb(0 0 0 / 30%);
@@ -40,7 +40,9 @@
 }
 .settings-header b {
   flex: 1;
-  font-size: 19px;
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.015em;
 }
 #menu .settings-header button,
 .profiles-dialog .settings-header button {
@@ -54,17 +56,16 @@
   margin: 16px 8px 6px;
   color: var(--mut);
   font-size: var(--fs-s, 12.5px);
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 
 /* Rubriques */
 .settings-group {
   overflow: hidden;
-  border: 1px solid var(--bd);
-  border-radius: 14px;
+  border: 1px solid transparent;
+  border-radius: 18px;
   background: var(--card);
+  box-shadow: var(--card-shadow);
 }
 .settings-section + .settings-section,
 #admbox + .settings-section {
@@ -132,11 +133,17 @@
   background: rgb(128 128 128 / 12%);
 }
 .settings-row > i {
+  display: flex;
   flex: none;
-  width: 26px;
-  font-size: 20px;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--act);
+  font-size: 18px;
   font-style: normal;
-  text-align: center;
 }
 .settings-row > span {
   display: flex;

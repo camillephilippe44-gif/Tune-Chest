@@ -1,7 +1,7 @@
 /** Carte d'une répétition ou d'un concert : date, lieu, qui vient, notes de répétition. */
 import { getFirstName } from "../first-names.js";
 import { setTextOrRemove } from "../../../shared/dom.js";
-import { formatLongDay, saveData, translate } from "../../../bridges/common.js";
+import { formatDayTile, formatLongDay, saveData, translate } from "../../../bridges/common.js";
 import { listConcertDetails } from "../../../core/concerts.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
 import { openEventAccounts } from "../accounts/event-accounts.js";
@@ -28,7 +28,11 @@ export function createEventCard(band, event, refresh) {
   refs.card.classList.toggle("is-concert", event.ty === CONCERT);
   refs.type.textContent = describeEventType(event);
   if (event.ti) refs.type.after(` · ${event.ti}`);
-  refs.date.textContent = `📅 ${formatLongDay(event.d)}${event.h ? ` · ${event.h}` : ""}`;
+  refs.date.textContent = [formatLongDay(event.d), event.h].filter(Boolean).join(" · ");
+  const [weekday, dayNumber, month] = formatDayTile(event.d);
+  refs.weekday.textContent = weekday;
+  refs.dayNumber.textContent = dayNumber;
+  refs.month.textContent = month;
   setTextOrRemove(refs.place, event.lieu && `📍 ${event.lieu}`);
   setTextOrRemove(refs.address, event.adr);
   setTextOrRemove(refs.schedule, listConcertDetails(event, translate).join("\n"));

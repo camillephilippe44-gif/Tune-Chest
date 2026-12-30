@@ -8,7 +8,9 @@ import { listLessons, listPaths } from "./lessons.js";
 import { mountQuestions } from "./questions.js";
 import { closeSheet, isTeacherOf, normalizeSheet, view } from "./store.js";
 import { openStudentDialog } from "./student-dialog.js";
-import { createEmptyMessage, render } from "./templates.js";
+import { createEmptyMessage, createSheetPhoto, render } from "./templates.js";
+
+const AVATAR_SIZE = 56;
 
 /** `refresh` redessine l'écran après un changement. */
 export function createStudentSheet(sheet, refresh) {
@@ -21,7 +23,8 @@ export function createStudentSheet(sheet, refresh) {
     closeSheet();
     refresh();
   });
-  refs.name.textContent = isTeacher ? `🎓 ${sheet.name}` : `🎻 Cours avec ${sheet.prof || "?"}`;
+  refs.photo.replaceWith(createSheetPhoto(sheet, AVATAR_SIZE));
+  refs.name.textContent = isTeacher ? sheet.name : `Cours avec ${sheet.prof || "?"}`;
   refs.details.textContent = [sheet.inst, sheet.lvl].filter(Boolean).join(" · ");
   setTextOrRemove(refs.memo, sheet.memo);
   mountSharing(refs.sharing, sheet, refresh);

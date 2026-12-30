@@ -2,6 +2,7 @@
  * Une couleur par appli, pour savoir d'un coup d'œil où l'on est : bandeau du haut, barre du bas et
  * menu. `data-space` est écrit par header.js ; ReelMate ne l'a que pour qui a plusieurs applis.
  * `--space` : fond, sous du texte blanc ; `--space-ink` : texte et icônes, sur le fond de l'appli.
+ * Dans Band et Teach, les boutons d'action ont aussi cette couleur (accents.css).
  */
 [data-space="s"] {
   --space: #b94f0b;

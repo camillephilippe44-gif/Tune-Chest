@@ -1,4 +1,4 @@
-/* Menu en bas de l'écran, au-dessus de toutes les fenêtres */
+/* Menu en bas de l'écran, au-dessus de toutes les fenêtres ; ses lignes : css/surfaces.css */
 .action-sheet-backdrop {
   z-index: 260;
   display: flex;
@@ -13,42 +13,22 @@
   width: 100%;
   max-width: 520px;
   max-height: 100%;
-  padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  padding: 18px 14px calc(14px + env(safe-area-inset-bottom, 0px));
   overflow: auto;
-  border-radius: 18px 18px 0 0;
+  border-radius: 24px 24px 0 0;
   background: var(--bg);
   color: var(--fg);
-  box-shadow: 0 -8px 30px rgb(0 0 0 / 30%);
 }
 .action-sheet > b {
   display: block;
-  margin: 0 2px 10px;
-  font-size: 16px;
+  margin: 0 6px 12px;
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.015em;
 }
-.action-sheet button {
-  display: block;
+.action-sheet-cancel {
   width: 100%;
-  padding: 10px 12px;
-}
-.action-sheet .action {
-  margin: 0 0 8px;
-  text-align: left;
-}
-.action-sheet a.action {
-  display: block;
-  box-sizing: border-box;
-  padding: 12px;
-  border: 1px solid var(--bd);
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--fg);
-  text-decoration: none;
-}
-.action-sheet .is-dangerous {
-  border-color: var(--danger);
-  color: var(--danger);
-}
-.action b,
-.action span {
-  display: block;
+  min-height: 48px;
+  border-radius: 14px;
+  font-weight: 600;
 }

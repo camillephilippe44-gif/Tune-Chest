@@ -181,7 +181,7 @@ def main():
         page.goto(url + "teach/"); pret(page)
         try:
             page.evaluate("()=>{ReelMate.app.roles.setRole(ReelMate.app.getMyId(),{beta:1});ReelMate.app.activeTab='crs';ReelMate.app.showCurrentScreen()}"); page.wait_for_timeout(300)
-            page.fill(".teach-new-name", "Élève du test"); page.click("[data-ref=addStudent]"); page.wait_for_timeout(300)
+            page.click("#v [data-ref=add]"); page.fill(".teach-new-name", "Élève du test"); page.click(".teach-dialog [data-ref=create]"); page.wait_for_timeout(300)
             page.click("[data-ref=newLesson]"); page.wait_for_timeout(300)
             page.fill(".teach-dialog [data-ref=name]", "Cours du test"); page.click(".teach-dialog [data-ref=save]"); page.wait_for_timeout(300)
             r = page.evaluate("()=>{const L=(ReelMate.getCatalogue().studs||[]).find(x=>x.name==='Élève du test');const ok=JSON.stringify([!!L,L?L.les.map(x=>x.ti):null,document.getElementById('v').innerText.includes('Cours du test')]);if(L)ReelMate.getCatalogue().studs.splice(ReelMate.getCatalogue().studs.indexOf(L),1);ReelMate.app.closeTeachingSheet();ReelMate.app.roles.setRole(ReelMate.app.getMyId(),undefined);ReelMate.saveCatalogue();ReelMate.app.activeTab='cat';ReelMate.app.showCurrentScreen();return ok}")

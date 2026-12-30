@@ -12,7 +12,7 @@ import {
   updateFields,
 } from "./lessons.js";
 import { findLessonTune, saveSheet, view } from "./store.js";
-import { createEmptyMessage, render } from "./templates.js";
+import { render } from "./templates.js";
 
 const MAX_SUGGESTIONS = 8;
 
@@ -23,7 +23,7 @@ export function openLessonEditor(sheet, lesson, refresh) {
   const { refs } = render("lesson-editor");
   const close = openDialog(refs.dialog);
 
-  refs.title.textContent = `${isNew ? "＋ Nouveau cours" : "✏️ Cours"} · ${sheet.name}`;
+  refs.title.textContent = `${isNew ? "Nouveau cours" : "Cours"} · ${sheet.name}`;
   fillFields(refs, edited);
   refs.paths.append(...listPaths(sheet.les).map((path) => new Option(path, path)));
   const tunePicker = mountTunePicker(refs, sheet, edited.tun);
@@ -59,6 +59,10 @@ function fillFields(refs, lesson) {
   refs.text.value = lesson.tx || "";
   refs.links.value = formatLinks(lesson.lk);
   refs.homework.value = formatHomework(lesson.hw);
+  // Une partie déjà remplie s'ouvre d'elle-même.
+  refs.tunesPart.open = Boolean(lesson.tun?.length);
+  refs.linksPart.open = Boolean(lesson.lk?.length);
+  refs.pathPart.open = Boolean(lesson.pc);
 }
 
 const readFields = (refs, lesson) => ({
@@ -80,7 +84,7 @@ function mountTunePicker({ chosen, search, suggestions }, sheet, initialIds = []
       .map((id) => ({ id, tune: findLessonTune(sheet, id) }))
       .filter(({ tune }) => tune)
       .map(({ id, tune }) => createChosen(tune, () => setTunes(tuneIds.filter((x) => x !== id))));
-    chosen.replaceChildren(...(buttons.length ? buttons : [createEmptyMessage("Aucun morceau.")]));
+    chosen.replaceChildren(...buttons);
     suggestions.replaceChildren(...findSuggestions().map(createSuggestion));
   }
 

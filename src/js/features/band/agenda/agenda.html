@@ -46,8 +46,13 @@
 <template id="event">
   <div class="card agenda-event" data-ref="card">
     <div class="agenda-event-header">
+      <div class="agenda-tile" aria-hidden="true">
+        <span data-ref="weekday"></span>
+        <b data-ref="dayNumber"></b>
+        <span data-ref="month"></span>
+      </div>
       <div class="band-grow">
-        <b data-ref="type"></b>
+        <div class="agenda-event-title"><b data-ref="type"></b></div>
         <div class="band-medium" data-ref="date"></div>
         <div class="band-medium" translate="no" data-ref="place"></div>
         <div class="mut band-medium" translate="no" data-ref="address"></div>

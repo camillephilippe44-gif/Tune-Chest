@@ -1,0 +1,277 @@
+/*
+ * Allure commune aux trois applis : cartes douces, boutons sans cadre, listes d'actions.
+ * Band et Teach l'ont partout. ReelMate garde ses boutons encadrés, sauf dans ses fenêtres.
+ * `:where()` ne pèse rien : la classe d'un écran passe toujours devant.
+ */
+:root {
+  --quiet: color-mix(in srgb, var(--fg) 7%, transparent);
+  --field-border: color-mix(in srgb, var(--fg) 13%, var(--card));
+  --card-shadow: 0 1px 2px rgb(40 25 10 / 4%), 0 3px 12px rgb(40 25 10 / 5%);
+}
+
+/* Choix en relief : plus clair que son fond, même en sombre */
+:root {
+  --raised: var(--card);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --raised: color-mix(in srgb, var(--fg) 17%, var(--card));
+  }
+}
+:root[data-theme="dark"] {
+  --raised: color-mix(in srgb, var(--fg) 17%, var(--card));
+}
+
+.card {
+  border-color: color-mix(in srgb, var(--bd) 70%, transparent);
+  border-radius: 18px;
+  box-shadow: var(--card-shadow);
+}
+
+:where(html[data-space="b"], html[data-space="e"], .sheet, .action-sheet, .question-box) button {
+  border-color: transparent;
+  border-radius: 12px;
+  background: var(--quiet);
+}
+:where(html[data-space="b"], html[data-space="e"], .sheet, .question-box) input,
+:where(html[data-space="b"], html[data-space="e"], .sheet, .question-box) select,
+:where(html[data-space="b"], html[data-space="e"], .sheet, .question-box) textarea {
+  border-color: var(--field-border);
+  border-radius: 12px;
+}
+:where(html[data-space="b"], html[data-space="e"]) .card {
+  border-color: transparent;
+  padding: 12px 14px;
+}
+
+/* Rose, bleu, vert… d'un rythme ou d'une date : le fond suffit, le cadre s'efface. */
+:where(html[data-space="b"], html[data-space="e"]) .card[style*="--rc"],
+:where(html[data-space="b"], html[data-space="e"]) .card.tc[style*="--rc"] {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--rc) 9%, var(--card));
+}
+
+/* Choix côte à côte : le fond en creux, le choix en relief */
+.seg {
+  border-color: transparent;
+  background: var(--quiet);
+}
+.seg button {
+  background: none;
+}
+.seg button.on {
+  background: var(--raised);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 14%);
+}
+
+/* Fenêtre qui monte du bas */
+.sheet > b:first-child,
+.sheet-header > b,
+.band-dialog-header > b {
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.xb {
+  border-color: transparent;
+  background: var(--quiet);
+}
+.sheet label.mut {
+  font-size: var(--fs-m);
+  font-weight: 500;
+}
+
+/* Partie repliable : une vraie flèche, qui bascule */
+:is(
+    details.more,
+    .band-fold,
+    .live-choice-head,
+    .live-defaults,
+    .band-setlist-details,
+    .checklist-part,
+    .guest-past
+  )
+  > summary {
+  position: relative;
+  padding-right: 30px;
+  list-style: none;
+}
+:is(
+    details.more,
+    .band-fold,
+    .live-choice-head,
+    .live-defaults,
+    .band-setlist-details,
+    .checklist-part,
+    .guest-past
+  )
+  > summary::-webkit-details-marker {
+  display: none;
+}
+:is(
+    details.more,
+    .band-fold,
+    .live-choice-head,
+    .live-defaults,
+    .band-setlist-details,
+    .checklist-part,
+    .guest-past
+  )
+  > summary::after {
+  position: absolute;
+  top: calc(50% - 7px);
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--mut);
+  border-width: 0 2px 2px 0;
+  content: "";
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+:is(
+    details.more,
+    .band-fold,
+    .live-choice-head,
+    .live-defaults,
+    .band-setlist-details,
+    .checklist-part,
+    .guest-past
+  )[open]
+  > summary::after {
+  transform: translateY(4px) rotate(225deg);
+}
+
+/* Bouton qui reste en place par-dessus la page : jamais transparent */
+.back-button {
+  background: var(--card);
+}
+
+/*
+ * Liste d'actions ou de réglages, dans un seul cadre : une icône colorée, un nom, et si besoin une
+ * explication ou une valeur. L'icône est l'émoji du nom, dessiné par features/drawn-icons/.
+ */
+.action-list {
+  margin: 0 0 14px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+}
+.action-list > .action {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  align-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 58px;
+  margin: 0;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--fg);
+  text-align: left;
+  text-decoration: none;
+}
+.action-list > .action:active {
+  background: var(--quiet);
+}
+.action-list > .action:focus-visible {
+  outline-offset: -3px;
+}
+/* Le trait commence sous le nom, pas sous l'icône. */
+.action-list > .action + .action::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 14px;
+  border-top: 1px solid var(--bd);
+  content: "";
+}
+.action-list > .action:has(> b > .ic:first-child)::before {
+  left: 62px;
+}
+.action-list .action > b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.action-list .action:has(> b > .ic:first-child) {
+  padding-left: 62px;
+}
+.action-list .action > b > .ic:first-child {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 11px;
+  background: var(--soft);
+  color: var(--act);
+  transform: translateY(-50%);
+}
+.action-list .action > .mut {
+  grid-row: 2;
+  margin-top: 1px;
+  font-size: var(--fs-m);
+  line-height: 1.35;
+}
+/* Réglage qui s'ouvre : une flèche à droite */
+.action-list .opens::after {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  width: 8px;
+  height: 8px;
+  margin: 0 4px 0 12px;
+  border: solid var(--mut);
+  border-width: 2px 2px 0 0;
+  content: "";
+  transform: rotate(45deg);
+}
+.action-list .is-dangerous {
+  color: var(--danger);
+}
+.action-list .is-dangerous > b > .ic:first-child {
+  background: color-mix(in srgb, var(--danger) 11%, var(--card));
+  color: inherit;
+}
+/* Personnes ou choses à la file, dans un seul cadre */
+.row-list {
+  margin: 0 0 12px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+}
+.row-list:empty {
+  display: none;
+}
+.row-list > * {
+  min-height: 56px;
+}
+.row-list > :not(:first-child) {
+  border-top: 1px solid var(--bd);
+}
+.action-note {
+  margin: -6px 14px 16px;
+  color: var(--mut);
+  font-size: var(--fs-m);
+}
+
+/* Les fenêtres arrivent d'en bas, sans rebond. */
+.sheet,
+.action-sheet {
+  animation: sheet-in 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(36px);
+  }
+}

@@ -6,8 +6,7 @@
   align-items: center;
   gap: 8px;
   padding: 7px 10px;
-  border-color: color-mix(in srgb, var(--rc) 34%, var(--bd));
-  background: color-mix(in srgb, var(--rc) 5%, var(--card));
+  background: color-mix(in srgb, var(--rc) 9%, var(--card));
 }
 
 .sharing-bar-text {
@@ -33,21 +32,29 @@
 }
 
 .sharing-member {
+  display: flex;
   align-items: center;
-  margin: 4px 0;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 8px 12px;
 }
 
 .sharing-member-name {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .sharing-member-name > .mut {
+  display: block;
   font-size: var(--fs-s, 12.5px);
 }
 
 .sharing-member > button {
   flex: none;
+  min-width: 38px;
+  min-height: 38px;
   padding: 3px 10px;
+  font-size: var(--fs-m, 13.5px);
 }
 
 .sharing-invite {
@@ -67,6 +74,7 @@
   display: block;
   width: 100%;
   margin-bottom: 4px;
+  min-height: 44px;
   padding: 6px 12px;
   text-align: left;
 }
@@ -105,4 +113,14 @@
 
 .sharing-join-note {
   font-size: var(--fs-s, 12.5px);
+}
+
+/* Petit téléphone : les boutons passent sous le nom. */
+@media (max-width: 359px) {
+  .sharing-member:has(button + button) {
+    flex-wrap: wrap;
+  }
+  .sharing-member:has(button + button) > .sharing-member-name {
+    flex-basis: calc(100% - 60px);
+  }
 }

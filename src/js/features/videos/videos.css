@@ -1,11 +1,14 @@
 /* Vidéos de cours */
 .video-new {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .video-new > button {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-height: 48px;
+  padding: 8px 6px;
+  white-space: nowrap;
 }
 .video-empty {
   margin: 12px 4px;

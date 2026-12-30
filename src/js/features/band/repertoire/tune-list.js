@@ -25,7 +25,7 @@ export const TUNE_PART = {
   emptyMessage: NO_TUNE,
   listActions: (band, { refresh }) => [
     {
-      label: "＋ Ajouter des morceaux",
+      label: "🎵 Ajouter des morceaux",
       action: () => openPicker(band, { kind: TUNES, onClose: refresh }),
     },
   ],

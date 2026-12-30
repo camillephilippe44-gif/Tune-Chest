@@ -140,47 +140,48 @@
 <template id="band-options">
   <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
     <div class="sheet">
-      <div class="row band-dialog-header">
-        <i data-ref="photo"></i>
-        <b class="band-name" data-ref="name"></b>
+      <div class="band-identity">
+        <button class="band-photo-button" aria-label="Photo du groupe" data-ref="changePhoto">
+          <i data-ref="photo"></i>
+        </button>
+        <b class="band-name" translate="no" data-ref="name"></b>
         <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
       </div>
-      <div class="card band-members">
-        <div data-ref="shared">
-          <div class="band-members-title">Membres</div>
-          <div class="band-medium" data-ref="members">Groupe partagé</div>
-          <div class="mut band-small band-last-change" data-ref="lastChange">
-            <span>Dernière modification :</span>
-            &#32;
-            <span translate="no" data-ref="author"></span>
-            &#32;
-            <span data-ref="date"></span>
-          </div>
-        </div>
-        <div class="mut band-medium" data-ref="notShared">
-          Pour l’instant ce groupe n’est que sur ton téléphone. Ajoute des musiciens pour le
-          partager.
+      <div class="band-members" data-ref="shared">
+        <div class="band-member-list" data-ref="members">Groupe partagé</div>
+        <div class="mut band-small band-last-change" data-ref="lastChange">
+          <span>Dernière modification :</span>
+          &#32;
+          <span translate="no" data-ref="author"></span>
+          &#32;
+          <span data-ref="date"></span>
         </div>
       </div>
-      <div class="row"><button data-ref="settings">⚙️ Réglages du groupe</button></div>
-      <div class="row">
-        <button class="p" data-ref="addMember">＋ Ajouter un musicien</button>
-      </div>
-      <div class="row" data-ref="management">
-        <button data-ref="manage">👥 Gérer les membres</button>
-      </div>
-      <div class="row">
-        <button data-ref="changePhoto"></button>
-        <button class="band-fixed" data-ref="removePhoto">Retirer</button>
-      </div>
-      <div class="row"><button data-ref="rename">✏️ Renommer le groupe</button></div>
-      <div class="row"><button data-ref="create">＋ Créer un autre groupe</button></div>
-      <div class="row" data-ref="deletion">
-        <button class="band-danger" data-ref="remove">🗑 Supprimer ce groupe</button>
-      </div>
-      <p class="mut band-small" data-ref="leaveNotice">
-        Pour quitter le groupe ou arrêter le partage : 👥 Gérer les membres.
+      <p class="mut band-medium band-members" data-ref="notShared">
+        Pour l’instant ce groupe n’est que sur ton téléphone. Ajoute des musiciens pour le partager.
       </p>
+      <button class="p band-add-member" data-ref="addMember">＋ Ajouter un musicien</button>
+      <div class="action-list">
+        <button class="action opens" data-ref="settings">
+          <b>⚙️ Réglages du groupe</b>
+          <span class="mut">Musiciens, frais, devise, coordonnées</span>
+        </button>
+        <button class="action opens" data-ref="manage">
+          <b>👥 Gérer les membres</b>
+          <span class="mut">Administrateurs, quitter le groupe</span>
+        </button>
+      </div>
+      <div class="action-list">
+        <button class="action" data-ref="rename"><b>✏️ Renommer le groupe</b></button>
+        <button class="action" data-ref="choosePhoto"><b data-ref="photoLabel"></b></button>
+        <button class="action" data-ref="removePhoto"><b>✕ Retirer la photo</b></button>
+        <button class="action" data-ref="create"><b>👥 Créer un autre groupe</b></button>
+      </div>
+      <div class="action-list" data-ref="deletion">
+        <button class="action is-dangerous" data-ref="remove">
+          <b>🗑 Supprimer ce groupe</b>
+        </button>
+      </div>
     </div>
   </div>
 </template>

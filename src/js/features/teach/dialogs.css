@@ -1,0 +1,73 @@
+/* Fenêtres de l'espace Enseignement : fiche, cours */
+.teach-dialog {
+  z-index: 91;
+}
+
+.teach-dialog label {
+  display: block;
+  margin-top: 10px;
+}
+.teach-dialog .row {
+  margin-top: 0;
+}
+.teach-dialog .row:has(> .teach-primary) {
+  margin-top: 16px;
+}
+.teach-dialog .band-fold > summary > b {
+  flex: 1 1 auto;
+}
+.teach-dialog .band-fold {
+  margin: 10px 0 0;
+}
+.teach-dialog :is(input, textarea) {
+  margin-top: 4px;
+}
+
+.teach-dialog input,
+.teach-dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* « Enregistrer » reste sous le pouce, même au bas d'un long cours. */
+.row.teach-dialog-buttons {
+  position: sticky;
+  bottom: calc(-20px - env(safe-area-inset-bottom, 0px));
+  z-index: 1;
+  margin: 16px -14px 0;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+}
+.teach-dialog-buttons > button:not(.p) {
+  flex: none;
+  min-width: 48px;
+}
+
+.teach-danger {
+  color: var(--danger);
+}
+
+.teach-suggestion {
+  display: block;
+  width: 100%;
+  margin: 3px 0;
+  text-align: left;
+}
+
+/* 16 px au moins : en dessous, l'iPhone zoome quand on touche un champ. */
+.teach-dialog input:not([type="checkbox"]),
+.teach-dialog textarea {
+  color: var(--fg);
+}
+
+.teach-dialog input:not([type="checkbox"]) {
+  font-size: 16px;
+}
+
+/* Sur iPhone, ces champs débordent de leur cadre s'ils gardent l'aspect du système. */
+.teach-dialog input[type="date"],
+.teach-dialog input[type="time"] {
+  min-width: 0;
+  min-height: 44px;
+  appearance: none;
+}

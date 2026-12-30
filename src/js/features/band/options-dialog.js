@@ -23,14 +23,13 @@ export function openBandOptions(band, refresh) {
   const isShared = Boolean(band.sh);
   refs.photo.replaceWith(createBandPhoto(band, "large"));
   refs.name.textContent = band.name;
-  refs.changePhoto.textContent = `🖼 ${band.img ? "Changer la photo" : "Ajouter une photo"}`;
+  refs.photoLabel.textContent = `🖼 ${band.img ? "Changer la photo" : "Ajouter une photo"}`;
   if (!band.img) refs.removePhoto.remove();
   refs.create.hidden = !canCreateBand();
-  for (const part of isShared ? [refs.notShared, refs.deletion] : [refs.shared, refs.management]) {
+  for (const part of isShared ? [refs.notShared, refs.deletion] : [refs.shared, refs.manage]) {
     part.remove();
   }
   if (isShared) describeMembers(refs, band);
-  else refs.leaveNotice.remove();
 
   refs.close.addEventListener("click", close);
   const actions = {
@@ -38,6 +37,7 @@ export function openBandOptions(band, refresh) {
     addMember: () => manageMembers(band, refresh),
     manage: () => manageMembers(band, refresh),
     changePhoto: () => choosePhoto(band, refresh),
+    choosePhoto: () => choosePhoto(band, refresh),
     removePhoto: () => {
       delete band.img;
       saveData();
@@ -64,13 +64,12 @@ function describeMembers(refs, band) {
   else refs.lastChange.remove();
 }
 
-function createMember({ role, pseudo, status }, index) {
+function createMember({ role, pseudo, status }) {
   const { content, refs } = render("band-member");
   refs.icon.textContent = role === "owner" ? "👑" : "👤";
   if (role !== "admin") refs.admin.remove();
   refs.pseudo.textContent = getFirstName(pseudo) || "?";
   if (status !== "invited") refs.invited.remove();
-  if (index) content.prepend(" · ");
   return content;
 }
 

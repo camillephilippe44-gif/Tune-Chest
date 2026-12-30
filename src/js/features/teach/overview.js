@@ -6,7 +6,13 @@ import { getMyPseudo } from "../../bridges/sharing.js";
 import { getLastMessage, getToday, splitByDate } from "./lessons.js";
 import { isLearning, listShownSheets } from "./side.js";
 import { openSheet } from "./store.js";
-import { createEmptyMessage, createHeading, getSheetLabel, render } from "./templates.js";
+import {
+  createEmptyMessage,
+  createHeading,
+  createSheetPhoto,
+  getSheetLabel,
+  render,
+} from "./templates.js";
 
 export function showLessonsScreen() {
   const lessons = listShownSheets().flatMap(({ sheet, index }) =>
@@ -23,6 +29,7 @@ export function showLessonsScreen() {
 
 function createLessonCard({ sheet, index, lesson }) {
   const { content, refs } = render("lesson-summary");
+  refs.photo.replaceWith(createSheetPhoto(sheet));
   refs.sheet.textContent = getSheetLabel(sheet);
   refs.title.textContent = lesson.ti || "Cours";
   refs.title.classList.toggle("notr", Boolean(lesson.ti));
@@ -62,6 +69,7 @@ const getLastDate = ({ question }) => String(getLastMessage(question).at || "");
 function createQuestionCard({ sheet, index, question }) {
   const { content, refs } = render("question-summary");
   const answers = question.re?.length;
+  refs.photo.replaceWith(createSheetPhoto(sheet));
   refs.sheet.textContent = getSheetLabel(sheet);
   refs.date.textContent = formatAge(getLastMessage(question).at);
   refs.text.textContent = `${question.by || "?"} : ${question.tx}`;

@@ -83,7 +83,7 @@
   margin: 0 2px 6px;
 }
 .band-bar > .band-photo,
-.row > .band-photo {
+.band-photo-button > .band-photo {
   --size: 26px;
   display: inline-flex;
   flex: none;
@@ -95,9 +95,6 @@
   background: var(--soft);
   font-size: calc(var(--size) / 2);
   object-fit: cover;
-}
-.row > .band-photo.is-large {
-  --size: 44px;
 }
 .band-news {
   margin-top: 8px;
@@ -195,10 +192,10 @@
 .band-dialog .sheet {
   max-width: 560px;
   max-height: 92%;
-  padding: 14px 14px calc(18px + env(safe-area-inset-bottom, 0px));
-  border-radius: 14px 14px 0 0;
+  padding: 16px 14px calc(18px + env(safe-area-inset-bottom, 0px));
 }
 .row.band-dialog-header {
+  flex-wrap: nowrap;
   align-items: center;
   gap: 10px;
   margin-top: 0;
@@ -209,17 +206,59 @@
 .band-dialog-help {
   margin: 0 0 8px;
 }
-.band-members {
-  margin: 8px 0;
-  padding: 8px 10px;
+.band-dialog-header > .band-back {
+  margin: 0;
 }
-.band-members-title {
-  margin-bottom: 2px;
-  font-weight: 600;
+
+/* Fenêtre ⋯ : la photo et le nom en grand, puis les musiciens */
+.band-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.band-identity > .band-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.band-photo-button {
+  flex: none;
+  padding: 0;
+  border-radius: 50%;
+}
+.band-identity .band-photo {
+  --size: 60px;
+}
+.band-members {
+  margin: 0 0 14px;
+}
+.band-member-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .band-member {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--quiet);
+  font-size: var(--fs-l);
   white-space: nowrap;
 }
+.band-member .mut {
+  font-size: var(--fs-s);
+}
 .band-last-change {
-  margin-top: 4px;
+  margin: 8px 2px 0;
+}
+.band-add-member {
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  font-weight: 600;
 }

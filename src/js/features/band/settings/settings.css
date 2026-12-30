@@ -1,12 +1,63 @@
-/* Réglages du groupe : une ligne par tarif ou type de frais */
-.settings-row {
+/* Réglages du groupe : une ligne par tarif ou type de frais, à modifier sur place */
+.settings-choice {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 6px 0;
+  box-sizing: border-box;
+  padding: 0 8px 0 14px;
 }
-.settings-row > input {
+/* Le nom se modifie sur place : pas de cadre tant qu'on n'écrit pas. */
+.settings-choice > input {
   min-width: 0;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 16px;
+}
+.settings-choice > input:focus {
+  box-shadow: inset 0 -2px 0 var(--ac);
+}
+.settings-choice > button {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--mut);
+}
+.settings-add {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 12px;
+  border-radius: 14px;
+  color: var(--act);
+  font-weight: 600;
+}
+.settings-help {
+  margin: 10px 6px;
+  font-size: var(--fs-m);
+}
+.settings-fields > label {
+  display: block;
+  margin: 0 0 12px;
+}
+.settings-fields .agenda-field {
+  min-height: 46px;
+  margin-top: 4px;
+}
+/* La devise se choisit sur sa ligne. */
+.action.settings-currency {
+  cursor: pointer;
+}
+.settings-currency > select {
+  max-width: 44vw;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  font-size: 16px;
+  text-align: right;
 }
 .settings-price {
   display: flex;
@@ -17,6 +68,7 @@
 }
 .settings-price input {
   width: 68px;
+  padding: 8px;
   text-align: right;
 }
 .account-rates {

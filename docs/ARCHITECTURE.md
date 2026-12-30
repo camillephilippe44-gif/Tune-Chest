@@ -84,7 +84,7 @@ Le premier commentaire de chaque `index.js` dit ce que fait l'écran. Les onglet
 
 ## Style (`src/css/`)
 
-`main.css` liste toutes les feuilles, dans l'ordre. `tokens.css` : couleurs et tailles, en clair et en sombre · `base.css` : éléments HTML · `page.css` : en-tête, bords de l'écran, deux colonnes · `components.css` et `sections.css` : cartes, boutons, rubriques · `tune-list.css` : lignes des listes. Le reste est dans le dossier de chaque écran.
+`main.css` liste toutes les feuilles, dans l'ordre. `tokens.css` : couleurs et tailles, en clair et en sombre · `base.css` : éléments HTML · `page.css` : en-tête, bords de l'écran, deux colonnes · `components.css` et `sections.css` : cartes, boutons, rubriques · `surfaces.css` : allure commune aux trois applis (cartes, boutons sans cadre dans Band, Teach et les fenêtres, `.action-list` pour un menu, `.row-list` pour une liste, parties repliables) · `tune-list.css` : lignes des listes. Couleur d'action de Band et de Teach : `features/navigation/accents.css`. Le reste est dans le dossier de chaque écran.
 
 ## Compilation et publication
 

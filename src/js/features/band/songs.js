@@ -21,8 +21,8 @@ const NO_SONG =
 export const SONG_PART = {
   emptyMessage: NO_SONG,
   listActions: (band, page) => [
-    { label: "＋ Nouvelle chanson", action: () => createSong(band, page) },
-    { label: "＋ Depuis mes chansons", action: () => copyOwnSong(band, page) },
+    { label: "📝 Nouvelle chanson", action: () => createSong(band, page) },
+    { label: "📂 Depuis mes chansons", action: () => copyOwnSong(band, page) },
   ],
   listTitles(band, page) {
     const hasInstruments = hasSeveralInstruments(listWrittenInstruments(band));

@@ -1,19 +1,40 @@
 /* Agenda du groupe : dates, notes de répétition, sondages */
 .agenda-small-button {
   flex: none;
+  min-width: 40px;
+  min-height: 40px;
   padding: 4px 9px;
 }
 
 .agenda-event,
 .agenda-review,
 .agenda-poll {
-  border-color: color-mix(in srgb, var(--rc) 34%, var(--bd));
-  background: color-mix(in srgb, var(--rc) 5%, var(--card));
+  background: color-mix(in srgb, var(--rc) 7%, var(--card));
 }
 
 .agenda-event {
   --rc: #6b7cff;
-  padding: 8px 10px;
+}
+/* Petit calendrier : le jour se lit d'un coup d'œil */
+.agenda-tile {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: 52px;
+  padding: 6px 0;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--rc) 16%, var(--card));
+  color: color-mix(in srgb, var(--rc) 60%, var(--fg));
+  font-size: var(--fs-s, 12.5px);
+  line-height: 1.2;
+}
+.agenda-tile b {
+  font-size: 23px;
+  line-height: 1.1;
+}
+.agenda-event-title {
+  font-size: 17px;
 }
 .agenda-event.is-concert {
   --rc: var(--ac);
@@ -21,7 +42,7 @@
 .agenda-event-header {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 12px;
 }
 .agenda-info {
   white-space: pre-wrap;
@@ -37,7 +58,7 @@
 }
 .row.agenda-my-answer {
   gap: 6px;
-  margin: 6px 0 0;
+  margin: 12px 0 0;
 }
 
 /* Le reste, plus discret que la réponse */
@@ -59,7 +80,6 @@
 
 .agenda-review {
   --rc: #e0a100;
-  padding: 8px 10px;
 }
 .agenda-review-text {
   margin-top: 3px;
@@ -68,7 +88,6 @@
 /* Sondages */
 .agenda-poll {
   --rc: #6b7cff;
-  padding: 8px 10px;
 }
 .agenda-poll-header,
 .agenda-finished-poll {
@@ -103,9 +122,10 @@
   margin: 4px 0 0;
 }
 .agenda-poll-answers > button {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-width: 0;
   padding: 4px 6px;
+  font-size: var(--fs-l, 15px);
   white-space: nowrap;
 }
 .agenda-waiting {

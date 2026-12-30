@@ -3,7 +3,10 @@
 <template id="event-editor">
   <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
     <div class="sheet">
-      <b data-ref="heading"></b>
+      <div class="row sheet-header band-dialog-header">
+        <b class="band-grow" data-ref="heading"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="cancel">✕</button>
+      </div>
       <div class="seg agenda-type" data-ref="type">
         <button data-choice="r">🎶 Répétition</button>
         <button data-choice="c">🎤 Concert</button>
@@ -92,7 +95,6 @@
         >
           🗑
         </button>
-        <button class="band-fixed" data-close data-ref="cancel">Annuler</button>
       </div>
       <div class="row">
         <button data-ref="saveToCalendar">📅 Enregistrer et ajouter à mon agenda</button>

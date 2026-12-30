@@ -1,46 +1,69 @@
-<!-- Gabarits des réglages du groupe. -->
+<!-- Gabarits des réglages du groupe : la liste des rubriques, et une page par rubrique. -->
 <template id="band-settings">
-  <div class="overlay sheet-backdrop band-dialog" data-ref="dialog">
+  <div class="overlay sheet-backdrop band-dialog band-settings" data-ref="dialog">
     <div class="sheet">
-      <div class="row band-dialog-header">
-        <b class="band-grow">⚙️ Réglages du groupe</b>
+      <div class="row sheet-header band-dialog-header">
+        <button class="xb band-back" aria-label="Retour" title="Retour" data-ref="back">‹</button>
+        <b data-ref="title"></b>
         <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
       </div>
-      <p class="mut band-small band-dialog-help">
-        <b translate="no" data-ref="name"></b>
-        ·
-        <span>Ces réglages valent pour ce groupe seulement, et pour tous ses membres.</span>
-      </p>
-      <p class="account-title"><b>👥 Musiciens</b></p>
-      <button class="card account-line" data-ref="musicians">
-        <span class="band-line-text" translate="no" data-ref="names"></span>
-        <span>›</span>
-      </button>
-      <p class="account-title"><b>🚗 Tarifs au kilomètre</b></p>
-      <div data-ref="rates"></div>
-      <button class="band-small-button" data-ref="addRate">＋ Ajouter un tarif</button>
-      <p class="mut band-small account-help">
-        Un nouveau tarif vaut pour les prochains trajets. Ceux déjà notés gardent le leur.
-      </p>
-      <p class="account-title"><b>🧾 Types de frais</b></p>
-      <div data-ref="types"></div>
-      <button class="band-small-button" data-ref="addType">＋ Ajouter un type</button>
-      <p class="account-title"><b>📎 Frais annexes</b></p>
-      <p class="mut band-small account-help">
-        Pour les frais qui ne sont liés ni à un concert ni à une répétition.
-      </p>
-      <div data-ref="themes"></div>
-      <button class="band-small-button" data-ref="addTheme">＋ Ajouter un frais annexe</button>
-      <p class="account-title"><b>💱 Devise</b></p>
-      <select class="agenda-field" aria-label="Devise" data-ref="currency"></select>
-      <p class="mut band-small account-help">
-        Changer de devise ne convertit pas les sommes déjà notées.
-      </p>
-      <p class="account-title"><b>📇 Coordonnées du groupe</b></p>
-      <p class="mut band-small account-help">
-        Le téléphone, l’e-mail et le site s’ajoutent en bas du mail de la fiche technique.
-      </p>
-      <div class="row">
+      <div data-ref="home">
+        <div class="action-list">
+          <button class="action opens" data-ref="musicians">
+            <b>👥 Musiciens</b>
+            <span class="mut" translate="no" data-ref="names"></span>
+          </button>
+          <button class="action opens" data-page="contact">
+            <b>📇 Coordonnées du groupe</b>
+            <span class="mut" data-ref="contactSummary"></span>
+          </button>
+        </div>
+        <div class="action-list">
+          <button class="action opens" data-page="rates">
+            <b>🚗 Tarifs au kilomètre</b>
+            <span class="mut" data-ref="ratesSummary"></span>
+          </button>
+          <button class="action opens" data-page="types">
+            <b>🧾 Types de frais</b>
+            <span class="mut" data-ref="typesSummary"></span>
+          </button>
+          <button class="action opens" data-page="themes">
+            <b>📎 Frais annexes</b>
+            <span class="mut" data-ref="themesSummary"></span>
+          </button>
+          <label class="action settings-currency">
+            <b>💱 Devise</b>
+            <select data-ref="currency"></select>
+          </label>
+        </div>
+        <div class="action-list" data-ref="resetPart">
+          <button class="action is-dangerous" data-ref="reset">
+            <b>🧹 Remettre les frais à zéro</b>
+            <span class="mut">Les tarifs, les musiciens, l’agenda et les setlists restent.</span>
+          </button>
+        </div>
+        <p class="action-note">Ces réglages valent pour ce groupe et pour tous ses membres.</p>
+      </div>
+
+      <div data-ref="rates">
+        <div class="row-list" data-ref="rateList"></div>
+        <button class="settings-add" data-ref="addRate">＋ Ajouter un tarif</button>
+        <p class="mut settings-help">
+          Un nouveau tarif vaut pour les prochains trajets. Ceux déjà notés gardent le leur.
+        </p>
+      </div>
+      <div data-ref="types">
+        <div class="row-list" data-ref="typeList"></div>
+        <button class="settings-add" data-ref="addType">＋ Ajouter un type</button>
+      </div>
+      <div data-ref="themes">
+        <div class="row-list" data-ref="themeList"></div>
+        <button class="settings-add" data-ref="addTheme">＋ Ajouter un frais annexe</button>
+        <p class="mut settings-help">
+          Pour les frais qui ne sont liés ni à un concert ni à une répétition.
+        </p>
+      </div>
+      <div class="settings-fields" data-ref="contact">
         <label class="mut">
           Téléphone
           <input class="agenda-field" type="tel" data-ref="phone" />
@@ -49,32 +72,28 @@
           E-mail
           <input class="agenda-field" type="email" data-ref="mail" />
         </label>
-      </div>
-      <label class="mut">
-        Site internet
-        <input class="agenda-field" type="url" placeholder="https://" data-ref="site" />
-      </label>
-      <label class="mut">
-        Facturation (visible seulement par le groupe)
-        <textarea
-          class="agenda-field"
-          rows="3"
-          placeholder="ex. association, adresse, SIRET"
-          data-ref="billing"
-        ></textarea>
-      </label>
-      <div data-ref="resetPart">
-        <p class="account-title"><b>🧹 Repartir de zéro</b></p>
-        <button class="band-danger" data-ref="reset">Remettre les frais à zéro</button>
-        <p class="mut band-small account-help">
-          Frais et répartitions. Les tarifs, les musiciens, l’agenda et les setlists restent.
+        <label class="mut">
+          Site internet
+          <input class="agenda-field" type="url" placeholder="https://" data-ref="site" />
+        </label>
+        <p class="mut settings-help">
+          Le téléphone, l’e-mail et le site s’ajoutent en bas du mail de la fiche technique.
         </p>
+        <label class="mut">
+          Facturation (visible seulement par le groupe)
+          <textarea
+            class="agenda-field"
+            rows="3"
+            placeholder="ex. association, adresse, SIRET"
+            data-ref="billing"
+          ></textarea>
+        </label>
       </div>
     </div>
   </div>
 </template>
 <template id="choice-row">
-  <div class="settings-row">
+  <div class="settings-choice">
     <input class="band-grow" aria-label="Nom" placeholder="Nom" data-ref="name" />
     <label class="settings-price" data-ref="price">
       <input

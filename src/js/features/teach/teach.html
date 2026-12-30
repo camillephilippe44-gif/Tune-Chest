@@ -10,31 +10,15 @@
 
 <!-- Onglet Élèves -->
 <template id="students-screen">
-  <div class="card" data-ref="creation">
-    <b>🎓 Mes élèves</b>
-    <p class="mut" data-ref="intro">
-      Une fiche par élève : ses cours (classés par parcours), les morceaux travaillés, les liens
-      vidéo, les devoirs et vos questions. Invite l’élève pour qu’il retrouve tout dans son appli.
-    </p>
-    <div class="row">
-      <input
-        class="teach-new-name"
-        placeholder="Prénom et nom de l’élève, ou nom de l’atelier"
-        data-ref="name"
-      />
-    </div>
-    <div class="row teach-new-buttons">
-      <button class="p" data-ref="addStudent">＋ Élève</button>
-      <button data-ref="addWorkshop">＋ Atelier (groupe d’élèves)</button>
-    </div>
-    <p class="mut teach-note" data-ref="workshopNote">
-      Un atelier réunit plusieurs élèves sur une même fiche : un stage, un cours collectif, un
-      groupe de niveau…
-    </p>
-  </div>
-  <div data-ref="students"></div>
+  <div class="row"><button class="p teach-primary" data-ref="add">＋ Ajouter…</button></div>
+  <p class="mut teach-intro" data-ref="intro">
+    Une fiche par élève : ses cours (classés par parcours), les morceaux travaillés, les liens
+    vidéo, les devoirs et vos questions. Invite l’élève pour qu’il retrouve tout dans son appli.
+  </p>
+  <div class="row-list" data-ref="students"></div>
   <div data-ref="workshops">
-    <div class="mut teach-section-title">👥 Mes ateliers</div>
+    <h3 class="teach-heading">Mes ateliers</h3>
+    <div class="row-list" data-ref="workshopList"></div>
   </div>
 </template>
 
@@ -48,7 +32,7 @@
     </p>
     <div class="row"><button data-ref="messages">💬 Voir mes messages</button></div>
   </div>
-  <div data-ref="teachers"></div>
+  <div class="row-list" data-ref="teachers"></div>
 </template>
 
 <!-- Onglet À travailler -->
@@ -59,40 +43,50 @@
 </template>
 <template id="homework-card">
   <div class="card teach-homework">
-    <button class="teach-homework-lesson" data-ref="open">
-      <b class="notr" data-ref="sheet"></b>
-      <span class="mut teach-details" data-ref="details"></span>
+    <button class="teach-entry" data-ref="open">
+      <i data-ref="photo"></i>
+      <span class="teach-person-text">
+        <b class="notr" data-ref="sheet"></b>
+        <span class="mut teach-details" data-ref="details"></span>
+      </span>
     </button>
     <div data-ref="tasks"></div>
   </div>
 </template>
 
 <template id="student-card">
-  <div class="card tc teach-link" data-ref="card" tabindex="0">
-    <div class="tct" data-ref="title"></div>
-    <div class="tcm" data-ref="details"></div>
-    <div class="teach-badges" data-ref="badges">
-      <span class="tag" data-ref="homework"></span>
-      &#32;
-      <span class="tag teach-messages" data-ref="messages"></span>
-    </div>
-  </div>
+  <button class="teach-person" data-ref="card">
+    <i data-ref="photo"></i>
+    <span class="teach-person-text">
+      <b data-ref="title"></b>
+      <span class="mut teach-details" data-ref="details"></span>
+      <span class="teach-badges" data-ref="badges">
+        <span class="tag" data-ref="homework"></span>
+        <span class="tag teach-messages" data-ref="messages"></span>
+      </span>
+    </span>
+  </button>
 </template>
 
 <!-- Fiche d'un élève ou d'un atelier -->
 <template id="sheet">
   <div class="row teach-back"><button data-ref="back"></button></div>
-  <div class="card">
-    <div class="row teach-title">
-      <b data-ref="name"></b>
+  <div class="card teach-sheet">
+    <div class="teach-title">
+      <i data-ref="photo"></i>
+      <div>
+        <b data-ref="name"></b>
+        <div class="mut teach-details" data-ref="details"></div>
+      </div>
       <button aria-label="Infos de l’élève" title="Infos de l’élève" data-ref="edit">✏️</button>
     </div>
-    <div class="mut teach-details" data-ref="details"></div>
     <div class="sgn notr teach-memo" data-ref="memo"></div>
     <div data-ref="sharing"></div>
   </div>
   <div class="row teach-chips" data-ref="paths"></div>
-  <div class="row"><button class="p" data-ref="newLesson">＋ Nouveau cours</button></div>
+  <div class="row">
+    <button class="p teach-primary" data-ref="newLesson">＋ Nouveau cours</button>
+  </div>
   <div data-ref="lessons"></div>
   <div class="card teach-section">
     <b>❓ Questions et messages</b>
@@ -138,7 +132,7 @@
     </div>
     <div class="notr teach-text" data-ref="text"></div>
     <div class="row teach-chips teach-tunes" data-ref="tunes"></div>
-    <div class="teach-part" data-ref="links"></div>
+    <div class="row teach-chips teach-tunes" data-ref="links"></div>
     <i data-ref="videos"></i>
     <div class="teach-part" data-ref="homework">
       <b class="teach-details">📝 À travailler</b>
@@ -153,7 +147,7 @@
 </template>
 
 <template id="lesson-link">
-  <div><a target="_blank" rel="noopener" data-ref="link"></a></div>
+  <a class="teach-link-chip" target="_blank" rel="noopener" data-ref="link"></a>
 </template>
 
 <template id="task">
@@ -207,15 +201,20 @@
 </template>
 
 <template id="lesson-summary">
-  <div class="card teach-lesson teach-link" data-ref="card" tabindex="0">
-    <b data-ref="sheet"></b>
-    <span>&#32;·&#32;</span>
-    <span data-ref="title"></span>
-    &#32;
-    <span class="tag" data-ref="path"></span>
-    <div class="mut teach-details">
-      <span data-ref="date"></span>
-      <span data-ref="time"></span>
+  <div class="card teach-entry teach-link" data-ref="card" tabindex="0">
+    <i data-ref="photo"></i>
+    <div class="teach-person-text">
+      <div>
+        <b class="notr" data-ref="sheet"></b>
+        <span>&#32;·&#32;</span>
+        <span data-ref="title"></span>
+        &#32;
+        <span class="tag" data-ref="path"></span>
+      </div>
+      <div class="mut teach-details">
+        <span data-ref="date"></span>
+        <span data-ref="time"></span>
+      </div>
     </div>
   </div>
 </template>
@@ -234,11 +233,16 @@
 </template>
 
 <template id="question-summary">
-  <div class="card teach-lesson teach-link" data-ref="card" tabindex="0">
-    <b data-ref="sheet"></b>
-    &#32;
-    <span class="mut teach-small" data-ref="date"></span>
-    <div class="notr teach-message" data-ref="text"></div>
-    <div class="mut teach-small" data-ref="answers"></div>
+  <div class="card teach-entry teach-link" data-ref="card" tabindex="0">
+    <i data-ref="photo"></i>
+    <div class="teach-person-text">
+      <div>
+        <b class="notr" data-ref="sheet"></b>
+        &#32;
+        <span class="mut teach-small" data-ref="date"></span>
+      </div>
+      <div class="notr teach-message" data-ref="text"></div>
+      <div class="mut teach-small" data-ref="answers"></div>
+    </div>
   </div>
 </template>

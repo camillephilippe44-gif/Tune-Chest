@@ -4,21 +4,10 @@
   align-items: center;
   gap: 8px;
   min-height: 30px;
-  list-style: none;
   cursor: pointer;
-}
-.band-fold > summary::-webkit-details-marker {
-  display: none;
 }
 .band-fold > summary > b {
   flex: none;
-}
-.band-fold > summary::after {
-  color: var(--mut);
-  content: "▾";
-}
-.band-fold[open] > summary::after {
-  content: "▴";
 }
 .band-fold-hint {
   flex: 1 1 0;
@@ -46,6 +35,7 @@
   border-color: transparent;
   background: none;
   color: var(--mut);
+  font-size: 20px;
   box-shadow: none;
 }
 .foldable-title .tcr {

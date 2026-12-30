@@ -5,7 +5,7 @@ import { createTask } from "./lesson-card.js";
 import { countHomeworkToDo, listLessons } from "./lessons.js";
 import { showSheet } from "./overview.js";
 import { listShownSheets } from "./side.js";
-import { createHeading, getSheetLabel, render } from "./templates.js";
+import { createHeading, createSheetPhoto, getSheetLabel, render } from "./templates.js";
 
 const RECENT_DONE = 10;
 
@@ -31,6 +31,7 @@ export function showHomeworkScreen() {
 /** Tout le cours reste ensemble tant qu'il reste quelque chose à cocher. */
 function createHomeworkCard(lesson, { sheet, index }) {
   const { content, refs } = render("homework-card");
+  refs.photo.replaceWith(createSheetPhoto(sheet));
   refs.sheet.textContent = getSheetLabel(sheet);
   refs.details.textContent = [lesson.ti, formatLongDay(lesson.d)].filter(Boolean).join(" · ");
   refs.open.addEventListener("click", () => showSheet(index));

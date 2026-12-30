@@ -205,6 +205,11 @@ export const formatMonth = (day) => formatDay(day, { month: "long", year: "numer
 /** Jour « 2026-12-25 » → « ven. 25 déc. ». */
 export const formatShortDay = (day) =>
   formatDay(day, { weekday: "short", day: "numeric", month: "short" });
+/** Jour abrégé, numéro et mois abrégé d'une date, pour un petit calendrier. */
+export const formatDayTile = (day) =>
+  [{ weekday: "short" }, { day: "numeric" }, { month: "short" }].map((part) =>
+    formatDay(day, part),
+  );
 function formatDay(day, options) {
   const date = new Date(`${day}T12:00`);
   if (Number.isNaN(date.getTime())) return day;

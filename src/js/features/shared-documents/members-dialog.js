@@ -1,6 +1,7 @@
 /** Fenêtre des membres d'un partage : inviter, retirer, arrêter le partage ou le quitter. */
 import { getMusicianFirstName, loadNamesOf } from "../../bridges/band-names.js";
 import { detach } from "../../bridges/sharing.js";
+import { createAvatar } from "../../shared/avatar/avatar.js";
 import { openDialog, setTextOrRemove } from "../../shared/dom.js";
 import {
   confirmAction,
@@ -26,6 +27,7 @@ import { render } from "./templates.js";
 const SEARCH_DELAY_MS = 350;
 const MIN_QUERY_LENGTH = 2;
 const MAX_FOUND = 10;
+const AVATAR_SIZE = 36;
 
 /** `onClose` est appelée à la fermeture : le partage a pu changer ou s'arrêter. */
 export function openMembers(shared, onClose) {
@@ -94,7 +96,8 @@ function createMember({ user_id: userId, pseudo, role, status }, { shared, myRol
   const { id } = shared.sh;
   const { content, refs } = render("member");
   const isMe = userId === getMyId();
-  if (role === OWNER) refs.role.textContent = "👑";
+  refs.photo.replaceWith(createAvatar(userId, nameMember(shared, pseudo), AVATAR_SIZE));
+  if (role !== OWNER) refs.owner.remove();
   if (role !== ADMIN) refs.admin.remove();
   refs.name.textContent = nameMember(shared, pseudo);
   if (!isMe) refs.me.remove();

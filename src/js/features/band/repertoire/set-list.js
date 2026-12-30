@@ -37,9 +37,9 @@ const NO_SET =
 export const SET_PART = {
   emptyMessage: NO_SET,
   listActions: (band, page) => [
-    { label: "＋ Nouvelle suite", action: () => createSet(band, page) },
+    { label: "📑 Nouvelle suite", action: () => createSet(band, page) },
     {
-      label: "＋ Depuis mes suites",
+      label: "📂 Depuis mes suites",
       action: () => openPicker(band, { kind: SETS, onClose: page.refresh }),
     },
   ],

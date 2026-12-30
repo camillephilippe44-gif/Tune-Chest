@@ -26,28 +26,58 @@
   margin-top: 14px;
 }
 
-.teach-section-title {
-  margin: 14px 4px 4px;
-  font-weight: 600;
-}
-
 /* Texte écrit par une personne : ses retours à la ligne sont gardés. */
 .teach-text,
 .teach-message {
   white-space: pre-wrap;
 }
 
-/* Liste des élèves */
-.row > .teach-new-name {
-  flex: 1 1 auto;
+/* Bouton principal d'un écran ou d'une fenêtre */
+.teach-primary {
+  min-height: 48px;
+  border-radius: 14px;
+  font-weight: 600;
 }
 
-.teach-new-buttons {
-  margin-top: 0;
+.teach-intro {
+  margin: 14px 6px;
+}
+
+/* Liste des élèves, des ateliers et des professeurs */
+.teach-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.teach-person-text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.teach-person-text > b {
+  font-size: 17px;
+}
+.teach-person::after {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: solid var(--mut);
+  border-width: 2px 2px 0 0;
+  content: "";
+  transform: rotate(45deg);
 }
 
 .teach-note {
-  margin: 2px 0 0;
+  margin: 6px 0;
 }
 
 .teach-badges {
@@ -73,13 +103,26 @@
 }
 
 .teach-title {
+  display: flex;
   align-items: center;
-  margin: 0;
+  gap: 14px;
 }
-
-.teach-title > b {
-  flex: 1 1 auto;
-  font-size: var(--fs-l, 17px);
+.teach-title > div {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.teach-title b {
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.teach-title > button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.teach-memo {
+  margin-top: 10px;
 }
 
 .teach-members {
@@ -94,9 +137,21 @@
   gap: 6px;
 }
 
-.teach-chips > button {
+.teach-chips > :is(button, a) {
   flex: none;
-  padding: 4px 10px;
+  min-height: 38px;
+  padding: 4px 12px;
+}
+.teach-link-chip {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--act);
+  overflow-wrap: anywhere;
+  text-decoration: none;
 }
 
 .teach-new-question {
@@ -106,8 +161,8 @@
 }
 
 /* Cours */
-.card.teach-lesson {
-  padding: 8px 10px;
+.teach-lesson-header b {
+  font-size: 17px;
 }
 
 .teach-lesson-header {
@@ -123,26 +178,27 @@
 
 .teach-lesson-header > button {
   flex: none;
-  padding: 4px 9px;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .teach-text {
-  margin-top: 4px;
+  margin-top: 8px;
 }
 
 .teach-tunes {
-  margin: 6px 0 0;
+  margin: 10px 0 0;
 }
 
 .teach-part {
-  margin-top: 6px;
+  margin-top: 12px;
 }
 
 .teach-task {
   display: flex;
   gap: 8px;
   align-items: center;
-  margin: 3px 0;
+  min-height: 36px;
 }
 
 .teach-task input {
@@ -165,84 +221,33 @@
 }
 
 /* Questions */
-.card.teach-question {
-  padding: 7px 10px;
-}
-
 .teach-question .row {
   margin: 5px 0 0;
 }
 
 .teach-question button {
-  padding: 3px 10px;
+  min-height: 38px;
+  padding: 3px 12px;
 }
 
 .teach-answer {
-  margin: 5px 0 0 14px;
-  padding-left: 8px;
-  border-left: 3px solid var(--bd);
+  margin: 8px 0 0 18px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--quiet);
 }
 
-/* À travailler : le cours en titre, ses devoirs dessous */
-.teach-homework-lesson {
-  display: block;
+/* Un cours, un message ou des devoirs, avec le rond de la personne */
+.teach-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+button.teach-entry {
   width: 100%;
-  margin: 0 0 6px;
-  padding: 4px 0;
+  margin: 0 0 8px;
+  padding: 0;
   border: 0;
   background: none;
   text-align: left;
-}
-.teach-homework-lesson > span {
-  display: block;
-}
-
-/* Fenêtres */
-.teach-dialog {
-  z-index: 91;
-}
-
-.teach-dialog label,
-.teach-label {
-  display: block;
-  margin-top: 6px;
-}
-
-.teach-dialog input,
-.teach-dialog textarea {
-  box-sizing: border-box;
-  width: 100%;
-}
-
-.teach-dialog-buttons > button:not(.p) {
-  flex: none;
-}
-
-.teach-danger {
-  color: var(--danger);
-}
-
-.teach-suggestion {
-  display: block;
-  width: 100%;
-  margin: 3px 0;
-  text-align: left;
-}
-
-/* 16 px au moins : en dessous, l'iPhone zoome quand on touche un champ. */
-.teach-dialog input:not([type="checkbox"]),
-.teach-dialog textarea {
-  color: var(--fg);
-}
-
-.teach-dialog input:not([type="checkbox"]) {
-  font-size: 16px;
-}
-
-/* Sur iPhone, ces champs débordent de leur cadre s'ils gardent l'aspect du système. */
-.teach-dialog input[type="date"],
-.teach-dialog input[type="time"] {
-  min-width: 0;
-  min-height: 44px;
-  appearance: none;
 }

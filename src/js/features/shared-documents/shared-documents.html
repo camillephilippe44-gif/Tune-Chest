@@ -38,7 +38,7 @@
 
 <template id="member-list">
   <p class="mut sharing-members-intro" data-ref="intro"></p>
-  <div data-ref="members"></div>
+  <div class="row-list" data-ref="members"></div>
   <div class="sharing-invite" data-ref="invite">
     <b>Inviter un musicien</b>
     <div class="row">
@@ -70,17 +70,17 @@
 </template>
 
 <template id="member">
-  <div class="row sharing-member">
+  <div class="sharing-member">
+    <i data-ref="photo"></i>
     <span class="sharing-member-name">
-      <span data-ref="role">👤</span>
-      &#32;
       <b class="notr" data-ref="name"></b>
       <span data-ref="me">&#32;(toi)</span>
-      <span class="mut" data-ref="admin">&#32;· administrateur</span>
-      <span class="mut" data-ref="invited">&#32;· invité(e), pas encore rejoint</span>
+      <span class="mut" data-ref="owner">👑 Créateur</span>
+      <span class="mut" data-ref="admin">administrateur</span>
+      <span class="mut" data-ref="invited">invité(e), pas encore rejoint</span>
     </span>
     <button data-ref="changeRole"></button>
-    <button data-ref="remove">Retirer</button>
+    <button aria-label="Retirer" title="Retirer" data-ref="remove">✕</button>
   </div>
 </template>
 

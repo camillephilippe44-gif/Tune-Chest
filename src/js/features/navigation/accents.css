@@ -1,0 +1,35 @@
+/*
+ * Couleur d'action de Band et de Teach : boutons principaux, choix en cours, cases cochées.
+ * ReelMate garde l'orange de tokens.css. `--ac` : fond ; `--on` : texte dessus ; `--act` : liens.
+ */
+:root[data-space="b"] {
+  --ac: #0b6b67;
+  --act: #0a5f5b;
+}
+:root[data-space="e"] {
+  --ac: #6a3d9a;
+  --act: #5f3590;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-space="b"] {
+    --ac: #4fb9b1;
+    --act: #7fd8d1;
+    --on: #06201e;
+  }
+  :root:not([data-theme="light"])[data-space="e"] {
+    --ac: #b48be6;
+    --act: #cdb0f2;
+    --on: #1d0f2e;
+  }
+}
+:root[data-theme="dark"][data-space="b"] {
+  --ac: #4fb9b1;
+  --act: #7fd8d1;
+  --on: #06201e;
+}
+:root[data-theme="dark"][data-space="e"] {
+  --ac: #b48be6;
+  --act: #cdb0f2;
+  --on: #1d0f2e;
+}

@@ -28,7 +28,6 @@ details.more {
 }
 
 details.more > summary {
-  list-style: none;
   cursor: pointer;
   padding: 11px 14px;
   background: var(--card);
@@ -36,20 +35,6 @@ details.more > summary {
   border-radius: 14px;
   font-weight: 600;
   box-shadow: var(--sh);
-}
-
-details.more > summary::-webkit-details-marker {
-  display: none;
-}
-
-details.more > summary::after {
-  content: "▾";
-  float: right;
-  color: var(--mut);
-}
-
-details.more[open] > summary::after {
-  content: "▴";
 }
 
 details.more > .card {

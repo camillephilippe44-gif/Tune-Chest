@@ -92,7 +92,7 @@
         Coche ceux qui comptent dans la répartition. Un musicien coché et sans frais met le total le
         plus bas à zéro.
       </p>
-      <div data-ref="musicians"></div>
+      <div class="row-list" data-ref="musicians"></div>
       <div class="row">
         <input class="band-grow" placeholder="Musicien sans compte" data-ref="name" />
         <button class="band-fixed" data-ref="add">Ajouter</button>
@@ -102,7 +102,7 @@
         Un remplaçant voit seulement les concerts où tu l’appelles. Il ne compte ni dans les frais,
         ni dans les réponses attendues.
       </p>
-      <div data-ref="substitutes"></div>
+      <div class="row-list" data-ref="substitutes"></div>
       <input
         class="agenda-field"
         placeholder="Ajouter : son pseudo ReelMate, ou son nom"
@@ -116,7 +116,7 @@
 </template>
 
 <template id="musician-row">
-  <div class="card band-line">
+  <div class="band-line">
     <input type="checkbox" aria-label="Compte dans la répartition" data-ref="isIncluded" />
     <span class="band-line-text">
       <b translate="no" data-ref="name"></b>

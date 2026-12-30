@@ -1,6 +1,13 @@
 /** Carte d'un cours sur la fiche : texte, morceaux, liens, devoirs. */
 import { app } from "../../bridges/registry.js";
-import { formatLongDay, getMyId, getTunes, normalizeTitle, notify } from "../../bridges/common.js";
+import {
+  formatLongDay,
+  getMyId,
+  getTunes,
+  normalizeTitle,
+  notify,
+  translate,
+} from "../../bridges/common.js";
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { getMyPseudo, openFullScore } from "../../bridges/sharing.js";
 import { createLessonVideos } from "../../bridges/videos.js";
@@ -72,8 +79,18 @@ function addToMyTunes(tune) {
 function createLink({ u: address, l: label }) {
   const { content, refs } = render("lesson-link");
   refs.link.href = address;
-  refs.link.textContent = `${/youtu/.test(address) ? "▶" : "🔗"} ${label || address}`;
+  refs.link.textContent = `${/youtu/.test(address) ? "▶" : "🔗"} ${label || describeAddress(address)}`;
   return content;
+}
+
+/** Une adresse brute ne dit rien : on montre le site. */
+function describeAddress(address) {
+  if (/youtu/.test(address)) return translate("Vidéo YouTube");
+  try {
+    return new URL(address).hostname.replace(/^www\./, "");
+  } catch {
+    return address;
+  }
 }
 
 /**

@@ -20,6 +20,7 @@
 @import "../js/shared/score-view/score-view.css";
 @import "../js/shared/score-view/part-braces.css";
 @import "../js/shared/shared.css";
+@import "./surfaces.css";
 @import "../js/features/settings/menu.css";
 @import "../js/shared/icons/icons.css";
 @import "../js/features/comfort/clear-button.css";
@@ -30,6 +31,7 @@
 @import "../js/features/navigation/bottom-bar.css";
 @import "../js/features/navigation/navigation.css";
 @import "../js/features/navigation/spaces.css";
+@import "../js/features/navigation/accents.css";
 @import "../js/features/access/access.css";
 @import "../js/features/welcome/welcome.css";
 @import "../js/shared/letter-bar/letter-bar.css";
@@ -179,6 +181,7 @@
 @import "../js/features/friend-updates/updates.css";
 @import "../js/features/other-versions/other-versions.css";
 @import "../js/features/teach/teach.css";
+@import "../js/features/teach/dialogs.css";
 @import "../js/features/videos/videos.css";
 @import "../js/features/tools/metronome.css";
 @import "../js/features/tools/tuner.css";
