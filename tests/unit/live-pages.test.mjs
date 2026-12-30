@@ -43,6 +43,14 @@ test("alterné : la setlist revient entre deux titres choisis", () => {
   assert.deepEqual(sequence.orderPages([], { isAlternating: true }), [S]);
 });
 
+test("alterné : deux titres qui se suivent s'enchaînent, sauf si l'on revient à la setlist", () => {
+  const order = (summaryAfter) =>
+    sequence.orderPages([1, 2, 3, 6], { isAlternating: true, summaryAfter });
+  assert.deepEqual(order(), [S, 1, 2, 3, S, 6, S]);
+  assert.deepEqual(order(2), [S, 1, 2, S, 3, S, 6, S]);
+  assert.equal(sequence.findPosition(order(2), { title: 2, isOnSummary: true }), 3);
+});
+
 test("à la suite : la setlist se place après le titre d'où l'on revient", () => {
   const order = (summaryAfter) => sequence.orderPages([1, 4, 6], { summaryAfter });
   assert.deepEqual(order(), [S, 1, 4, 6]);

@@ -4,11 +4,15 @@
 export const SUMMARY = null;
 
 /**
- * `titles` : positions des titres à ouvrir, dans l'ordre. Alterné : la setlist revient entre deux
- * titres. Sinon elle n'y est qu'une fois, juste après le titre `summaryAfter`.
+ * `titles` : positions des titres à ouvrir, dans l'ordre. Alterné : la setlist revient après chaque
+ * titre, sauf si le suivant s'ouvre aussi. Sinon elle n'y est qu'une fois. Dans les deux cas, elle
+ * est là après `summaryAfter`, le titre d'où l'on y est revenu.
  */
 export function orderPages(titles, { isAlternating, summaryAfter = -1 }) {
-  if (isAlternating) return [SUMMARY, ...titles.flatMap((title) => [title, SUMMARY])];
+  if (isAlternating) {
+    const leadsOn = (title) => titles.includes(title + 1) && title !== summaryAfter;
+    return [SUMMARY, ...titles.flatMap((title) => (leadsOn(title) ? [title] : [title, SUMMARY]))];
+  }
   const before = titles.filter((title) => title <= summaryAfter);
   return [...before, SUMMARY, ...titles.slice(before.length)];
 }
