@@ -1,0 +1,156 @@
+/* Vidéos de cours */
+.video-new {
+  display: flex;
+  gap: 8px;
+}
+.video-new > button {
+  flex: 1 1 0;
+  min-height: 48px;
+}
+.video-empty {
+  margin: 12px 4px;
+}
+.video-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 14px 4px 6px;
+}
+.video-summary[hidden] {
+  display: none;
+}
+.video-summary > .mut {
+  font-size: var(--fs-s, 12.5px);
+}
+.video-card {
+  padding: 0;
+}
+.video-card > .video-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.video-toggle > .mut {
+  font-size: var(--fs-s, 12.5px);
+}
+.video-content {
+  padding: 0 12px 12px;
+}
+.video-content > video {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  border-radius: 10px;
+  background: #000;
+}
+.video-speeds,
+.video-tools {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.video-speeds > button {
+  flex: 1 1 0;
+  padding: 4px;
+}
+.video-speeds > .on {
+  border-color: var(--ac);
+  background: var(--soft);
+  color: var(--ac);
+}
+.video-tools > select {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+.video-tools > button {
+  flex: none;
+}
+
+/* Filmer : l'image remplit l'écran, les boutons sont posés dessus. */
+.filming {
+  z-index: 95;
+  background: #000;
+  color: #fff;
+}
+.filming > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.filming > .is-mirrored {
+  transform: scaleX(-1);
+}
+.filming-top {
+  position: absolute;
+  top: calc(var(--st) + 8px);
+  right: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.filming-top > button {
+  min-width: 44px;
+  min-height: 44px;
+  border-color: transparent;
+  background: rgb(0 0 0 / 55%);
+  color: #fff;
+}
+.filming-time {
+  position: absolute;
+  left: 50%;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
+}
+.is-filming .filming-time {
+  background: #d92d20;
+}
+.filming > .filming-record {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  padding: 0;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 35%);
+  transform: translateX(-50%);
+}
+.filming-record > i {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #d92d20;
+  transition:
+    width 0.15s,
+    height 0.15s,
+    border-radius 0.15s;
+}
+.is-filming > .filming-record > i {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+}
+.filming-record:disabled > i {
+  opacity: 0.35;
+}
+@media (prefers-reduced-motion: reduce) {
+  .filming-record > i {
+    transition: none;
+  }
+}

@@ -28,30 +28,63 @@
 }
 
 /* En haut de chaque écran : photo, nom du groupe, dernières nouvelles */
-.row.band-header {
+.band-header {
+  display: flex;
   align-items: center;
+}
+.band-bar {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 34px;
+}
+.screen-band-bar {
+  margin: 2px 2px 8px;
+}
+.band-bar > .band-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-l, 15px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-bar.has-choice {
+  position: relative;
+}
+.band-bar.has-choice > .band-name::after {
+  content: "▾";
+  margin-left: 6px;
+  color: var(--mut);
+  font-size: 0.8em;
+}
+.band-bar:focus-within {
+  border-radius: 8px;
+  outline: 2px solid var(--ac);
+}
+.band-bar > .band-choice {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   margin: 0;
-}
-.row > .band-choice {
-  flex: 1 1 auto;
-  font-weight: 700;
-}
-.row > .band-name {
-  flex: 1 1 auto;
-  font-size: var(--fs-l, 17px);
+  opacity: 0;
+  cursor: pointer;
 }
 .band-header > button {
   flex: none;
   min-width: 44px;
-  min-height: 40px;
+  min-height: 34px;
+  padding: 0 10px;
   border-color: transparent;
   background: none;
 }
 .band-top {
-  margin: 2px 2px 8px;
+  margin: 0 2px 6px;
 }
+.band-bar > .band-photo,
 .row > .band-photo {
-  --size: 32px;
+  --size: 26px;
   display: inline-flex;
   flex: none;
   align-items: center;

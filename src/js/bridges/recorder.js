@@ -40,9 +40,9 @@ export const isBottomPlayerOpen = () => Boolean(document.querySelector("#zply[da
 export const findTunesInAudio = (samples, pool) => app.recognition.findTunesInPool(samples, pool);
 /** Demi-tons entre la partition d'un morceau et ce qui est joué ; `null` si rien n'est net. */
 export const findPlayedShift = (samples, entry) => app.recognition.findPlayedShift(samples, entry);
-/** Un enregistrement est en cours, dans le dictaphone ou dans la reconnaissance. */
+/** Un enregistrement est en cours : dictaphone, reconnaissance ou vidéo. */
 export const isRecording = () =>
-  Boolean(app.recorder?.isRecording() || app.recognition?.isRecording());
+  Boolean(app.recorder?.isRecording() || app.recognition?.isRecording() || app.videos?.isFilming());
 export const isDatabaseEmpty = async () => !(await app.databases.loadTunes()).length;
 /** Écrit la mélodie en ABC. Rend `null` si trop peu de notes sont nettes. */
 export const transcribe = (samples) => app.recognition.transcribePassage(samples);
@@ -56,3 +56,8 @@ export const openVersionEditor = (title, abc, onSave) =>
 
 /** Bandeau « Annuler » : `onExpire` quand il n'est plus possible d'annuler. */
 export const showUndoBar = (options) => app.dialogs.showUndoBar(options);
+
+// Rangement par groupe (js/features/band/)
+export { addBandChoice, getChosenBand } from "./band-choice.js";
+export const listBands = () => app.listBands();
+export const findBand = (id) => app.listBands().find((band) => band.id === id);

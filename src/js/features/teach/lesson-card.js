@@ -3,6 +3,7 @@ import { app } from "../../bridges/registry.js";
 import { formatLongDay, getTunes, normalizeTitle, notify } from "../../bridges/common.js";
 import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { openFullScore } from "../../bridges/sharing.js";
+import { createLessonVideos } from "../../bridges/videos.js";
 import { openLessonEditor } from "./lesson-editor.js";
 import { getToday } from "./lessons.js";
 import { findLessonTune, isTeacherOf, saveSheet } from "./store.js";
@@ -30,6 +31,7 @@ export function createLessonCard(sheet, lesson, refresh) {
     tunes.map((tune) => createTune(sheet, tune)),
   );
   fillOrRemove(refs.links, refs.links, (lesson.lk || []).map(createLink));
+  refs.videos.replaceWith(createLessonVideos(lesson.id));
   const tasks = (lesson.hw || []).map((task) => createTask(sheet, task, refresh));
   fillOrRemove(refs.homework, refs.tasks, tasks);
   return content;

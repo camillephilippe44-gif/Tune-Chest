@@ -20,6 +20,7 @@ import { updateWakeLock } from "../../../bridges/scores.js";
 import { createMp3Encoder } from "../audio/mp3.js";
 import { pause } from "../audio/pause.js";
 import { normalizeWav } from "../audio/wav.js";
+import { getCurrentPlace } from "../place-of.js";
 import { saveRecording } from "../storage/recordings.js";
 import { findAddress, locate } from "./place.js";
 import { chooseSampleRate, getQuality } from "./quality.js";
@@ -188,6 +189,7 @@ export async function stopRecording() {
     t: Date.now(),
     dur: duration,
     name,
+    sp: getCurrentPlace(),
     ...sound,
   };
   await addPlace(recording, readPosition());

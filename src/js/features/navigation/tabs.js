@@ -69,6 +69,7 @@ const BAND = [
 const TEACHING = [
   ["crs", "🎓 Élèves"],
   ["crl", "📅 Cours"],
+  ["vid", "🎥 Vidéos"],
   ["crq", "❓ Questions"],
 ];
 
@@ -82,6 +83,8 @@ export const TESTER_TABS = ["kelly"];
 const SESSION_TABS = ["rnd", "agd"];
 /** Écrans qui écrivent eux-mêmes leur titre. */
 const TITLED_TABS = ["grid", "disco"];
+/** Dans Band, le choix du groupe prend la place du titre. */
+const BAND_CHOICE_TABS = ["live", "dic"];
 /** Titres différents du nom de l'onglet. */
 const TITLES = { sets: "📑 Mes suites", subs: "📑 Suites", dic: "🔴 Dictaphone" };
 /** Écrans ouverts depuis un autre onglet, qui reste marqué. */
@@ -103,6 +106,7 @@ export function findTitle(id, space) {
   const group = findSubTabs(id, space);
   if (group === "learn") return "📚 À apprendre";
   if (TITLED_TABS.includes(id) || group) return "";
+  if (space === "b" && BAND_CHOICE_TABS.includes(id)) return "";
   if (TITLES[id]) return TITLES[id];
   const personalBandTabs = BAND.filter(([tabId]) => !tabId.startsWith("bd"));
   const tabs = [...REPERTOIRE, ...ACTIONS, ...personalBandTabs];
@@ -219,6 +223,7 @@ const BARS = {
   e: [
     { id: "crs", label: "Élèves", icon: "student" },
     { id: "crl", label: "Cours", icon: "lesson" },
+    { id: "vid", label: "Vidéos", icon: "video" },
     { id: "crq", label: "Questions", icon: "question" },
     { id: "cat", label: "Morceaux", icon: "music" },
     COMMUNITY_BUTTON,

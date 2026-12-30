@@ -1,4 +1,6 @@
 /** Infos facultatives d'un enregistrement : contexte, lieu, musiciens, notes. */
+import { addOptions } from "../../../shared/dom.js";
+import { getPlace, getPlaceName, listPlaces } from "../place-of.js";
 import { listRecordingsSafely } from "../storage/recordings.js";
 import { render } from "./templates.js";
 
@@ -9,8 +11,10 @@ const MAX_SUGGESTIONS = 60;
 export async function createDetailsForm(recording, { isOpen = false } = {}) {
   const musicians = await listKnownMusicians();
   const { content, refs } = render("details");
+  addOptions(refs.sp, listPlaces(getPlace(recording)));
   refs.details.open = isOpen || FIELDS.some((name) => recording[name]);
   for (const name of FIELDS) refs[name].value = recording[name] || "";
+  refs.sp.value = getPlace(recording);
   for (const name of musicians) refs.musicians.append(new Option("", name));
 
   function readInto(target) {
@@ -19,6 +23,8 @@ export async function createDetailsForm(recording, { isOpen = false } = {}) {
       if (text) target[name] = text;
       else delete target[name];
     }
+    // Écrit même vide : « non rangé » a été choisi.
+    target.sp = refs.sp.value;
   }
   return { content, readInto };
 }
@@ -32,9 +38,11 @@ async function listKnownMusicians() {
   return [...new Set(known)].slice(0, MAX_SUGGESTIONS);
 }
 
-/** « Session · 📍 Port-Louis · 🎻 Marie » ; vide si rien n'est écrit. */
-export function describeDetails({ ctx: context, where, who }) {
-  const parts = [getContextLabel(context), where && `📍 ${where}`, who && `🎻 ${who}`];
+/** « Poppy · Répétition · 📍 Port-Louis · 🎻 Marie » ; vide si rien n'est écrit. */
+export function describeDetails(recording) {
+  const { sp: place, ctx: context, where, who } = recording;
+  const labels = new Set([place && getPlaceName(place), getContextLabel(context)]);
+  const parts = [...labels, where && `📍 ${where}`, who && `🎻 ${who}`];
   return parts.filter(Boolean).join(" · ");
 }
 

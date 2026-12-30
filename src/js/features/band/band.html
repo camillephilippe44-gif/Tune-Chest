@@ -22,16 +22,24 @@
 <!-- En haut de chaque écran -->
 <template id="band-header">
   <div class="band-top">
-    <div class="row band-header">
-      <i data-ref="photo"></i>
-      <select id="bdsel" class="band-choice" aria-label="Groupe" data-ref="choice"></select>
-      <b class="band-name" data-ref="name"></b>
+    <div class="band-header">
+      <i data-ref="choice"></i>
       <button aria-label="Options du groupe" title="Options du groupe" data-ref="options">⋯</button>
     </div>
     <div class="band-news" data-ref="news">
       <div data-ref="latest"></div>
       <button class="band-small-button" data-ref="bin"></button>
     </div>
+  </div>
+</template>
+
+<!-- Une fine ligne : photo du groupe et son nom -->
+<template id="band-choice">
+  <div class="band-bar" data-ref="bar">
+    <i data-ref="photo"></i>
+    <b class="band-name" translate="no" data-ref="name"></b>
+    <!-- La vraie liste, invisible, couvre toute la ligne. -->
+    <select class="band-choice" aria-label="Groupe" translate="no" data-ref="choice"></select>
   </div>
 </template>
 

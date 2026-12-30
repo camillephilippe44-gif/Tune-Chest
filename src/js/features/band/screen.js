@@ -1,11 +1,11 @@
 /** Espace 👥 Groupe : choix du groupe, dernières nouvelles, et l'écran de l'onglet ouvert. */
-import { addOptions } from "../../shared/dom.js";
 import { getActiveTab, notify, saveData, showScreen } from "../../bridges/common.js";
 import { fetchMyPseudo, getMyPseudo, syncSharedDocuments } from "../../bridges/sharing.js";
 import { createGuestConcerts } from "../../bridges/guest-concerts.js";
 import { createAccounts } from "./accounts/accounts.js";
 import { createActivityLine, findLatestActivity } from "./activity.js";
 import { createAgenda } from "./agenda/agenda.js";
+import { createBandChoice, getChosenBand } from "./band-choice.js";
 import { emptyOldBin, restoreFromBin } from "./bin.js";
 import { openBinDialog } from "./bin-dialog.js";
 import { loadFirstNames } from "./first-names.js";
@@ -14,7 +14,6 @@ import { openChecklists } from "./checklists/checklists-window.js";
 import { openNotepad } from "./notepad/notepad.js";
 import { createFirstSteps } from "./first-steps/first-steps.js";
 import { manageMembers, openBandOptions } from "./options-dialog.js";
-import { createBandPhoto } from "./photo.js";
 import { createPracticePage } from "./practice/practice-page.js";
 import { convertArrangements } from "./repertoire/arrangements.js";
 import { createRepertoire } from "./repertoire/repertoire.js";
@@ -25,7 +24,7 @@ import { createSongPage } from "./song-page/song-page.js";
 import { createSetlists } from "./setlists/list.js";
 import { showOpenSetlist } from "./setlists/page.js";
 import { loadCalls } from "./substitutes/known-calls.js";
-import { createBand, getBands, isBandTab, normalizeBand, updateView, view } from "./store.js";
+import { createBand, getBands, isBandTab, normalizeBand, view } from "./store.js";
 import { createTasks } from "./tasks.js";
 import { render } from "./templates.js";
 
@@ -45,7 +44,7 @@ export const showNotepad = () => showWindow(openNotepad);
 export const showChecklists = () => showWindow(openChecklists);
 
 function showWindow(open) {
-  const band = getBands()[view.c] || getBands()[0];
+  const band = getChosenBand();
   if (!band) return false;
   normalizeBand(band);
   open(band, () => {
@@ -88,7 +87,7 @@ export function showBand() {
       return;
     }
   }
-  const screen = createHeader(band, bands);
+  const screen = createHeader(band);
   const invite = () => manageMembers(band, showBand);
   screen.append(createFirstSteps(band, { invite, refresh: showBand }) || "");
   screen.append((PARTS[view.v] || createSetlists)(band, showBand));
@@ -111,24 +110,9 @@ function createWelcome() {
   return content;
 }
 
-function createHeader(band, bands) {
+function createHeader(band) {
   const { content, refs } = render("band-header");
-  refs.photo.replaceWith(createBandPhoto(band, "small"));
-  if (bands.length > 1) {
-    refs.name.remove();
-    addOptions(
-      refs.choice,
-      bands.map(({ name }, index) => ({ value: index, label: `👥 ${name}` })),
-    );
-    refs.choice.value = view.c;
-    refs.choice.addEventListener("change", () => {
-      updateView({ c: Number(refs.choice.value), l: null, lp: null });
-      showBand();
-    });
-  } else {
-    refs.choice.remove();
-    refs.name.textContent = band.name;
-  }
+  refs.choice.replaceWith(createBandChoice(showBand));
   refs.options.addEventListener("click", () => openBandOptions(band, showBand));
   fillNews(refs, band);
   return content;

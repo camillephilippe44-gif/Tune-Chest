@@ -5,6 +5,7 @@
 import { confirmAction, notify, toast } from "../../bridges/common.js";
 import { decodeAudio } from "./audio/decode.js";
 import { formatDuration } from "./format.js";
+import { getCurrentPlace } from "./place-of.js";
 import { saveRecording } from "./storage/recordings.js";
 
 const MEGABYTE = 1048576;
@@ -51,7 +52,8 @@ async function createRecording(file) {
   const dur = (await readDuration(blob)) || (await decodeDuration(blob));
   if (!dur) return null;
   const name = file.name.replace(EXTENSION, "").replace(/_+/g, " ").trim() || "Fichier audio";
-  return { id: String(Date.now()), t: Date.now(), dur, name, blob, mime, imp: 1 };
+  const now = Date.now();
+  return { id: String(now), t: now, dur, name, blob, mime, imp: 1, sp: getCurrentPlace() };
 }
 
 /**

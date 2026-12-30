@@ -166,3 +166,16 @@
     animation: none;
   }
 }
+
+/* Petits écrans : les noms des sept boutons ne se touchent pas. */
+@media (max-width: 385px) {
+  #tbar button {
+    font-size: 8.8px;
+    letter-spacing: -0.02em;
+  }
+}
+@media (max-width: 355px) {
+  #tbar button {
+    font-size: 7.8px;
+  }
+}

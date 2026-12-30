@@ -357,6 +357,15 @@ def main():
         if r != '[true,true,true,true,true]': err.append(f"[Live et couleurs] attendu un titre ouvert, le retour à la setlist, la fermeture, le changement clair / sombre et l'appli inchangée ; obtenu {r}")
         else: print("  ✓ Live : titre, retour à la setlist ; bouton clair / sombre")
 
+        etape[0] = "vidéos et rangement"
+        r = page.evaluate("""async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms));await ReelMate.app.showVideosScreen();await w(200);
+          const hasVideos=!!document.querySelector('.video-new [data-ref=film]')&&!document.querySelector('.video-empty').hidden;
+          const lesson=ReelMate.app.videos.createLessonVideos('essai');const hasButton=lesson.querySelectorAll('button').length===1;
+          ReelMate.app.goToTab('dic');await w(500);const noBand=!document.querySelector('.band-bar');ReelMate.app.goToTab('cat');
+          return JSON.stringify([hasVideos,hasButton,noBand])}""")
+        if r != '[true,true,true]': err.append(f"[vidéos et rangement] attendu l'écran Vidéos, le bouton d'un cours, et pas de choix du groupe hors de Band ; obtenu {r}")
+        else: print("  ✓ vidéos de cours ; dictaphone sans choix du groupe hors de Band")
+
         etape[0] = "page pas à jour"
         # Juste après une publication : ancienne page, fichier disparu. L'appli doit se recharger une fois, toute seule.
         vieux = nav.new_context(service_workers="block"); vieux.route("**/*.supabase.co/**", lambda r: r.abort())

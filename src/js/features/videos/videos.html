@@ -1,0 +1,74 @@
+<!-- Vidéos de cours -->
+
+<template id="screen">
+  <div class="card video-new">
+    <button class="p" data-ref="film">🎥 Filmer</button>
+    <button data-ref="choose">📂 Importer</button>
+  </div>
+  <p class="mut video-empty" hidden data-ref="empty">
+    Filme ton professeur en fin de cours, puis revois le passage au ralenti. Les vidéos restent sur
+    cet appareil : 📤 en garde une copie dans Photos, ou l’envoie.
+  </p>
+  <div class="video-summary" hidden data-ref="summary">
+    <b>Mes vidéos</b>
+    <span class="mut" data-ref="size"></span>
+  </div>
+  <div data-ref="list"></div>
+</template>
+
+<template id="video-card">
+  <div class="card video-card" data-ref="card">
+    <button class="video-toggle" data-ref="toggle">
+      <b translate="no" data-ref="name"></b>
+      <span class="mut" data-ref="facts"></span>
+    </button>
+  </div>
+</template>
+
+<template id="video-content">
+  <div class="video-content" data-ref="content">
+    <video controls playsinline preload="metadata" data-ref="film"></video>
+    <div class="video-speeds" role="group" aria-label="Vitesse" data-ref="speeds">
+      <button data-speed="0.5">50 %</button>
+      <button data-speed="0.65">65 %</button>
+      <button data-speed="0.8">80 %</button>
+      <button class="on" data-speed="1">100 %</button>
+    </div>
+    <div class="video-tools">
+      <select aria-label="Cours" data-ref="lesson">
+        <option value="">Joindre à un cours…</option>
+      </select>
+      <button aria-label="Renommer" title="Renommer" data-ref="rename">✏️</button>
+      <button aria-label="Partager" title="Partager" data-ref="share">📤</button>
+      <button aria-label="Supprimer" title="Supprimer" data-ref="remove">🗑</button>
+    </div>
+  </div>
+</template>
+
+<!-- Filmer, en plein écran -->
+<template id="filming">
+  <div class="overlay filming" role="dialog" aria-label="Filmer" data-ref="window">
+    <video autoplay muted playsinline data-ref="preview"></video>
+    <div class="filming-top">
+      <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      <b class="filming-time" aria-live="off" data-ref="time"></b>
+      <button aria-label="Changer de caméra" title="Changer de caméra" data-ref="turn">🔄</button>
+    </div>
+    <button class="filming-record" aria-label="Filmer" title="Filmer" data-ref="record">
+      <i></i>
+    </button>
+  </div>
+</template>
+
+<!-- Sur la carte d'un cours -->
+<template id="lesson-videos">
+  <div class="row teach-chips lesson-videos" data-ref="row">
+    <button data-ref="film">🎥 Filmer</button>
+  </div>
+</template>
+<template id="lesson-video">
+  <button data-ref="button">
+    ▶
+    <span translate="no" data-ref="name"></span>
+  </button>
+</template>

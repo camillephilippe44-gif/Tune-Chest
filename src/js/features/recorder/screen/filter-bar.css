@@ -29,3 +29,28 @@
   margin-left: auto;
   font-size: inherit;
 }
+
+/* Un bouton par rangement ; la rangée glisse de côté s'il y en a beaucoup. */
+.recorder-places {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.recorder-places > button {
+  flex: none;
+  min-height: 36px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: var(--fs-m, 13.5px);
+}
+.recorder-places > .on {
+  background: var(--soft);
+  color: var(--ac);
+}
+.recorder-place-count {
+  margin-left: 4px;
+  opacity: 0.7;
+}

@@ -13,6 +13,7 @@ import {
   sortRecordings,
 } from "./list-filters.js";
 import { hasRequest } from "./open-cards.js";
+import { createPlaceChips, showAllPlaces } from "./place-chips.js";
 import { render } from "./templates.js";
 
 const FEWEST_RECORDINGS = 2;
@@ -28,7 +29,10 @@ let order = RECENT;
  */
 export function createFilterBar(recordings, { cards, list, others }) {
   // Un nouvel enregistrement, ou un son demandé par un autre écran, doit se voir.
-  if (hasRequest()) filters = { ...NO_FILTERS };
+  if (hasRequest()) {
+    filters = { ...NO_FILTERS };
+    showAllPlaces();
+  }
   if (recordings.length < FEWEST_RECORDINGS) {
     filters = { ...NO_FILTERS };
     list.append(...recordings.map(({ id }) => cards.get(id)));
@@ -36,6 +40,8 @@ export function createFilterBar(recordings, { cards, list, others }) {
   }
   const { content, refs } = render("filter-bar");
   fillChoices(refs, recordings);
+  const places = createPlaceChips(recordings, applyFilters);
+  refs.places.replaceWith(places.row);
 
   function placeCards() {
     list.append(...sortRecordings(recordings, order).map(({ id }) => cards.get(id)));
@@ -43,7 +49,8 @@ export function createFilterBar(recordings, { cards, list, others }) {
   /** Les cartes sont cachées, pas refaites : le son en cours continue. */
   function applyFilters() {
     const now = Date.now();
-    const isShown = (one) => matchesFilters(one, filters, { now, scan: getScan(one.id) });
+    const isShown = (one) =>
+      places.isShown(one) && matchesFilters(one, filters, { now, scan: getScan(one.id) });
     const shown = new Set(recordings.filter(isShown).map(({ id }) => id));
     for (const [id, card] of cards) card.hidden = !shown.has(id);
     const isOn = isFiltering(filters);

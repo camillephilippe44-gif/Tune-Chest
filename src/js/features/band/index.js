@@ -1,6 +1,7 @@
 /** Espace 👥 Groupe : agenda, tâches, répertoire, setlists et comptes, partagés entre les membres. */
 import { provide } from "../../bridges/registry.js";
 import { listMusicians } from "./accounts/expenses.js";
+import { createBandChoice, getChosenBand } from "./band-choice.js";
 import { openBandFile } from "./band-file-dialog.js";
 import { isBandFile } from "./band-file.js";
 import { moveToBin } from "./bin.js";
@@ -34,6 +35,9 @@ provide({
 
   openBandNotepad: showNotepad,
   openBandChecklists: showChecklists,
+
+  /** Choix du groupe, en haut du Live et du dictaphone (js/bridges/band-choice.js). */
+  bandChoice: { create: createBandChoice, getChosen: getChosenBand },
 
   // Navigation, communauté, recherche et travail à plusieurs
   listBands: getBands,

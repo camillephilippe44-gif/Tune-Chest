@@ -56,6 +56,7 @@ const EMOJIS_BY_ICON = {
   printer: ["🖨"],
   database: ["🗄"],
   camera: ["📷"],
+  video: ["🎥"],
   warning: ["⚠"],
   target: ["🎯"],
   info: ["ℹ"],

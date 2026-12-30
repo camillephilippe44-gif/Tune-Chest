@@ -48,6 +48,7 @@ const SCREENS = {
   // Enseignement
   crs: () => app.showStudentsScreen(),
   crl: () => app.showLessonsScreen(),
+  vid: () => app.showVideosScreen(),
   crq: () => app.showQuestionsScreen(),
 };
 

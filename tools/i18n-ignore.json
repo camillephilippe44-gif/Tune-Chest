@@ -860,5 +860,8 @@
   "Accès non retenu",
   "Demande gardée pour plus tard",
   "Demande non retenue",
-  "🔑 Demande d’accès à ${appName}. À ouvrir dans Modération."
+  "🔑 Demande d’accès à ${appName}. À ouvrir dans Modération.",
+  "Caméra",
+  "Vidéo du ${day} à ${time}",
+  "Vidéo non gardée"
 ]

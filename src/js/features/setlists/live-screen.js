@@ -9,15 +9,19 @@ import {
   saveData,
   showScreen,
 } from "../../bridges/common.js";
+import { addBandChoice, getChosenBand } from "../../bridges/band-choice.js";
 import { createLiveDefaults } from "../../bridges/live-view.js";
 import { createSongCard, editLyrics, openLive, rewindLive } from "../../bridges/setlists.js";
 import { addOptions, selectValue } from "../../shared/dom.js";
 import { render } from "./templates.js";
 
-let selectedIndex = 0;
+/** Setlist choisie : son identifiant, ou son nom. */
+let selectedKey = null;
+const getKey = ({ id, name }) => id ?? name;
 
 export function showLiveScreen() {
   const { content, refs } = render("live");
+  addBandChoice(content, showLiveScreen);
   refs.defaults.replaceWith(createLiveDefaults());
   mountLauncher(refs);
   mountSongs(refs);
@@ -35,9 +39,9 @@ function mountLauncher({ launcher, setlist, start, noSetlist }) {
     setlist,
     setlists.map(({ name }, index) => ({ value: index, label: name })),
   );
-  selectValue(setlist, Math.min(selectedIndex, setlists.length - 1));
+  selectValue(setlist, Math.max(0, setlists.map(getKey).indexOf(selectedKey)));
   setlist.addEventListener("change", () => {
-    selectedIndex = Number(setlist.value);
+    selectedKey = getKey(setlists[Number(setlist.value)]);
   });
   start.addEventListener("click", () => {
     rewindLive();
@@ -45,11 +49,12 @@ function mountLauncher({ launcher, setlist, start, noSetlist }) {
   });
 }
 
-/** Celles des groupes d'abord. */
-const listSetlists = () => [
-  ...getBands().flatMap(({ sls: setlists = [] }) => setlists),
-  ...getSetlists(),
-];
+/** Dans Band, celles du groupe choisi ; sinon toutes, celles des groupes d'abord. */
+function listSetlists() {
+  const band = getChosenBand();
+  if (band) return band.sls || [];
+  return [...getBands().flatMap(({ sls: setlists = [] }) => setlists), ...getSetlists()];
+}
 
 function mountSongs({ filter, newSong, songs, noSong }) {
   const draw = () => {

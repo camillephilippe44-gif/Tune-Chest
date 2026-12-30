@@ -1,16 +1,10 @@
 /** Durées, tailles et types de fichier, comme ils s'affichent. Testé par tests/unit/recorder.test.mjs. */
+import { formatDuration, formatMegabytes } from "../../shared/media-format.js";
+
 const MEGABYTE = 1048576;
 const KILOBYTE = 1024;
 
-/** Durée en secondes → « 3:07 ». */
-export function formatDuration(seconds) {
-  const total = Math.round(seconds || 0);
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
-}
-
-/** « 5.2 Mo », « 14 Mo » : une décimale en dessous de 10 Mo. */
-export const formatMegabytes = (bytes) =>
-  `${(bytes / MEGABYTE).toFixed(bytes >= 10 * MEGABYTE ? 0 : 1)} Mo`;
+export { formatDuration, formatMegabytes };
 
 export function formatSize(bytes) {
   if (bytes >= MEGABYTE) return formatMegabytes(bytes);

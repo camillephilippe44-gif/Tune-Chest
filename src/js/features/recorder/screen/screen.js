@@ -1,6 +1,6 @@
 /** Onglet Dictaphone : enregistrer, réécouter, et retrouver le nom des morceaux. */
 import { isSyncOn } from "../../../bridges/account.js";
-import { closeBottomPlayer, isBottomPlayerOpen } from "../../../bridges/recorder.js";
+import { addBandChoice, closeBottomPlayer, isBottomPlayerOpen } from "../../../bridges/recorder.js";
 import { updateWakeLock } from "../../../bridges/scores.js";
 import { getActiveTab, notify, showScreen, toast } from "../../../bridges/common.js";
 import { compressRecording } from "../audio/compress.js";
@@ -28,6 +28,7 @@ export async function showRecorder() {
   if (isBottomPlayerOpen()) closeBottomPlayer();
   setTimeout(updateWakeLock);
   const { content, refs } = render("screen");
+  addBandChoice(content, showRecorder);
   fillRecordPanel(refs.recordPanel, redrawRecorder);
   showScreen(content);
 

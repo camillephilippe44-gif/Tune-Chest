@@ -9,7 +9,7 @@ import { copyData } from "../../../shared/lists.js";
 import { deviceId } from "./identity.js";
 
 /** Infos écrites par la personne : elles suivent d'un appareil à l'autre. */
-const WRITTEN_FIELDS = ["name", "ctx", "where", "who", "note", "links"];
+const WRITTEN_FIELDS = ["name", "sp", "ctx", "where", "who", "note", "links"];
 export const CARD_FIELDS = [...WRITTEN_FIELDS, "t", "dur", "mime", "norm"];
 
 export const listCards = () => getCollection("dicm");

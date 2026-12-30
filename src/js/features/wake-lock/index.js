@@ -27,6 +27,7 @@ const PLAYING_WINDOWS = [
   ".practice",
   ".setlists-full-screen",
   ".ceilidh-full",
+  ".filming",
 ].join(", ");
 const RETRY_DELAY_MS = 400;
 const RETURN_DELAY_MS = 250;

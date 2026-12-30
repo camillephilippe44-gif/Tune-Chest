@@ -82,8 +82,20 @@
   </div>
 </template>
 
+<!-- Session, groupes, cours -->
+<template id="place-chips">
+  <div class="recorder-places" role="group" aria-label="Rangement" data-ref="row"></div>
+</template>
+<template id="place-chip">
+  <button data-ref="chip">
+    <span data-ref="name"></span>
+    <span class="recorder-place-count" data-ref="number"></span>
+  </button>
+</template>
+
 <template id="filter-bar">
   <div class="recorder-filters">
+    <i data-ref="places"></i>
     <input
       type="search"
       placeholder="Morceau, lieu, musicien…"

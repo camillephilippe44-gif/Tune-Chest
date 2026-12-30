@@ -2,6 +2,7 @@
  * Enregistrements : `{ id, t: date, dur: secondes, name, blob: son, mime, u: dernier changement,
  * links: morceaux reconnus, att: fiches où il est joint, imp: 1 si le fichier vient d'ailleurs… }`.
  *
+ * `sp` : où il est rangé (place-of.js) ;
  * `ctx`, `where`, `who`, `note` : infos écrites par la personne ; `lat`, `lon` : lieu.
  * `pk`, `pkx` : forme d'onde gardée par les anciennes versions (voir peaks-store.js) ;
  * `bak` : son d'avant la coupe, pour l'annuler.
