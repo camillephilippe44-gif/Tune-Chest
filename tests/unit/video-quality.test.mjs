@@ -8,10 +8,10 @@ const camera = (width, height) => ({
 });
 
 test("le poids suit l'image obtenue, téléphone droit ou couché", () => {
-  assert.equal(quality.describeSize({ width: 1280, height: 720 }), "720p · ≈ 20 Mo/min");
-  assert.equal(quality.describeSize({ width: 1080, height: 1920 }), "1080p · ≈ 42 Mo/min");
-  assert.equal(quality.describeSize({ width: 640, height: 480 }), "480p · ≈ 8 Mo/min");
-  assert.equal(quality.describeSize({}), "720p · ≈ 20 Mo/min");
+  assert.equal(quality.describeSize({ width: 1280, height: 720 }), "720p · ≈ 27 Mo/min");
+  assert.equal(quality.describeSize({ width: 1080, height: 1920 }), "1080p · ≈ 46 Mo/min");
+  assert.equal(quality.describeSize({ width: 960, height: 540 }), "540p · ≈ 14 Mo/min");
+  assert.equal(quality.describeSize({}), "720p · ≈ 27 Mo/min");
 });
 
 test("la meilleure qualité disparaît si la caméra ne la fait pas", () => {

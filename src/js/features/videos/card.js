@@ -1,6 +1,7 @@
 /** Carte d'une vidéo : son nom ; dépliée, le film, sa vitesse, et le cours auquel elle est jointe. */
+import { allowPlayback } from "../../shared/playback/audio-session.js";
 import { askText, confirmAction, notify } from "../../bridges/common.js";
-import { listLessons } from "../../bridges/videos.js";
+import { isSoundRecording, listLessons } from "../../bridges/videos.js";
 import { formatDuration, formatMegabytes } from "../../shared/media-format.js";
 import { addOptions } from "../../shared/dom.js";
 import { shareFile } from "../../shared/share-file.js";
@@ -82,12 +83,18 @@ function createPlayer({ film, speeds }, { id }) {
     film.addEventListener("durationchange", () => (film.currentTime = 0), { once: true });
     film.currentTime = VERY_FAR;
   });
+  film.addEventListener("play", () => {
+    if (!isSoundRecording()) allowPlayback();
+  });
+  // La hauteur des notes ne change pas quand on ralentit.
+  film.preservesPitch = film.webkitPreservesPitch = true;
   speeds.addEventListener("click", ({ target }) => {
     const { speed } = target.dataset;
     if (!speed) return;
     film.defaultPlaybackRate = Number(speed);
     film.playbackRate = Number(speed);
-    for (const button of speeds.children) button.classList.toggle("on", button === target);
+    for (const button of speeds.querySelectorAll("button"))
+      button.classList.toggle("on", button === target);
   });
   return {
     close() {

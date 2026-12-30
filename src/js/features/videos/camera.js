@@ -2,6 +2,7 @@
  * Filmer avec l'appareil : image à la qualité choisie (quality.js), son laissé naturel pour la
  * musique. Rien ne sort de l'appareil.
  */
+import { allowRecording } from "../../shared/playback/audio-session.js";
 import { AUDIO_BIT_RATE, getBitRate, getWantedSize } from "./quality.js";
 
 const PIECE_MS = 1000;
@@ -23,6 +24,7 @@ export const canFilm = () =>
 
 export function openCamera(side) {
   const { width, height } = getWantedSize();
+  allowRecording();
   return navigator.mediaDevices.getUserMedia({
     video: {
       facingMode: side,
@@ -35,6 +37,9 @@ export function openCamera(side) {
   });
 }
 export const getVideoSize = (stream) => stream.getVideoTracks()[0].getSettings();
+/** Un micro coupé par le téléphone donnerait un film muet. */
+export const hasSound = (stream) =>
+  stream.getAudioTracks().some(({ readyState, muted }) => readyState === "live" && !muted);
 export const closeCamera = (stream) => stream?.getTracks().forEach((track) => track.stop());
 
 /**

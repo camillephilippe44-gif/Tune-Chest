@@ -55,6 +55,13 @@
   gap: 6px;
   margin-top: 8px;
 }
+.video-speeds {
+  flex-wrap: wrap;
+}
+.video-speeds > b {
+  flex: 1 0 100%;
+  font-size: var(--fs-s, 12.5px);
+}
 .video-speeds > button {
   flex: 1 1 0;
   padding: 4px;
@@ -115,6 +122,17 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   transform: translateX(-50%);
+}
+.filming > .filming-silent {
+  position: absolute;
+  top: calc(var(--st) + 64px);
+  right: 16px;
+  left: 16px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 70%);
+  text-align: center;
 }
 .is-filming .filming-time {
   background: #d92d20;

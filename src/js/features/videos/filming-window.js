@@ -2,7 +2,17 @@
 import { notify } from "../../bridges/common.js";
 import { isSoundRecording, releaseMicrophone, stopSounds } from "../../bridges/videos.js";
 import { formatDuration } from "../../shared/media-format.js";
-import { BACK, closeCamera, FRONT, getVideoSize, openCamera, startFilming } from "./camera.js";
+import { allowPlayback } from "../../shared/playback/audio-session.js";
+import {
+  BACK,
+  closeCamera,
+  FRONT,
+  getVideoSize,
+  hasSound,
+  openCamera,
+  startFilming,
+} from "./camera.js";
+import { createPreview } from "./preview.js";
 import { describeSize, rememberCamera } from "./quality.js";
 import { render } from "./templates.js";
 
@@ -10,6 +20,7 @@ const REFUSED =
   "Caméra ou micro refusé. Autorise-les dans les réglages du téléphone, puis réessaie.";
 const NOT_FOUND = "Pas de caméra sur cet appareil. Tu peux importer une vidéo.";
 const SOUND_FIRST = "Un enregistrement est en cours : arrête-le avant de filmer.";
+const NO_IMAGE = "L’image ne s’affiche pas : touche l’écran, ou change de caméra avec 🔄.";
 const TICK_MS = 500;
 
 let isOpen = false;
@@ -30,6 +41,7 @@ export async function openFilmingWindow(onFilmed) {
   let side = BACK;
   let stream = null;
   let timer = null;
+  const preview = createPreview(refs.preview, () => notify(NO_IMAGE));
   document.body.append(refs.window);
 
   /** La fenêtre a pu être fermée pendant la question du téléphone. */
@@ -42,12 +54,17 @@ export async function openFilmingWindow(onFilmed) {
       return;
     }
     stream = opened;
-    refs.preview.srcObject = stream;
+    preview.show(stream);
     refs.preview.classList.toggle("is-mirrored", side === FRONT);
     refs.time.textContent = describeSize(getVideoSize(stream));
+    showSound();
+    for (const track of stream.getAudioTracks()) {
+      for (const change of ["mute", "unmute", "ended"]) track.addEventListener(change, showSound);
+    }
     if (side === BACK) rememberCamera(stream.getVideoTracks()[0]);
     refs.record.disabled = false;
   }
+  const showSound = () => (refs.silent.hidden = hasSound(stream));
   function start() {
     current = startFilming(stream, finish);
     refs.window.classList.add("is-filming");
@@ -74,7 +91,10 @@ export async function openFilmingWindow(onFilmed) {
     isOpen = false;
     current = null;
     clearInterval(timer);
+    preview.close();
     closeCamera(stream);
+    // Sinon le film qu’on vient de prendre sortirait tout bas.
+    allowPlayback();
     document.removeEventListener("visibilitychange", stopWhenHidden);
     removeEventListener("keydown", leaveByKey, true);
     refs.window.remove();

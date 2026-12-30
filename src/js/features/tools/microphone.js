@@ -2,6 +2,7 @@
  * Micro : un seul flux et un seul contexte audio pour toute l'appli (accordeur, dictaphone,
  * reconnaissance). Les échantillons sont lus directement : MediaRecorder se bloque sur iPhone.
  */
+import { allowRecording } from "../../shared/playback/audio-session.js";
 import { createReader } from "./microphone-reader.js";
 import { acquireStream } from "./microphone-stream.js";
 
@@ -85,15 +86,6 @@ async function hasSound() {
     if (samples.some((sample) => sample !== 0)) return true;
   }
   return false;
-}
-
-function allowRecording() {
-  try {
-    const session = navigator.audioSession;
-    if (session && session.type !== "play-and-record") session.type = "play-and-record";
-  } catch (error) {
-    console.warn("Session audio", error);
-  }
 }
 
 /** Après une interruption (appel…), l'iPhone rend parfois le micro tout seul. */

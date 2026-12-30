@@ -2,6 +2,8 @@
  * Autorise le son sur iPhone, même si le bouton « silencieux » est mis : un son muet joué en boucle,
  * lancé dans le geste de la personne, fait passer l'appli en mode lecture.
  */
+import { allowPlayback } from "./audio-session.js";
+
 const SAMPLE_RATE = 8000;
 const HEADER_SIZE = 44;
 const SILENCE = 128;
@@ -10,7 +12,7 @@ let silentAudio = null;
 
 export function unlockSound() {
   try {
-    if (navigator.audioSession) navigator.audioSession.type = "playback";
+    allowPlayback();
     silentAudio ??= createSilentAudio();
     silentAudio.play()?.catch(() => {});
   } catch (error) {

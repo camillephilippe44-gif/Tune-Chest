@@ -10,13 +10,13 @@ const NORMAL = "m";
 const QUALITIES = {
   [BEST]: { width: 1920, height: 1080 },
   [NORMAL]: { width: 1280, height: 720 },
-  s: { width: 640, height: 480 },
+  s: { width: 960, height: 540 },
 };
 /** Débit pour une image de cette hauteur, ou plus petite. */
 const BIT_RATES = [
-  { height: 480, rate: 1_000_000 },
-  { height: 720, rate: 2_500_000 },
-  { height: Infinity, rate: 5_500_000 },
+  { height: 540, rate: 1_800_000 },
+  { height: 720, rate: 3_500_000 },
+  { height: Infinity, rate: 6_000_000 },
 ];
 export const AUDIO_BIT_RATE = 128_000;
 

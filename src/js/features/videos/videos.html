@@ -29,9 +29,10 @@
   <div class="video-content" data-ref="content">
     <video controls playsinline preload="metadata" data-ref="film"></video>
     <div class="video-speeds" role="group" aria-label="Vitesse" data-ref="speeds">
+      <b>🐢 Vitesse</b>
       <button data-speed="0.5">50 %</button>
-      <button data-speed="0.65">65 %</button>
-      <button data-speed="0.8">80 %</button>
+      <button data-speed="0.7">70 %</button>
+      <button data-speed="0.85">85 %</button>
       <button class="on" data-speed="1">100 %</button>
     </div>
     <div class="video-tools">
@@ -49,6 +50,9 @@
 <template id="filming">
   <div class="overlay filming" role="dialog" aria-label="Filmer" data-ref="window">
     <video autoplay muted playsinline data-ref="preview"></video>
+    <p class="filming-silent" role="status" hidden data-ref="silent">
+      🔇 Le micro est coupé : ce film n’aura pas de son. Ferme, puis rouvre cette fenêtre.
+    </p>
     <div class="filming-top">
       <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
       <b class="filming-time" aria-live="off" data-ref="time"></b>
