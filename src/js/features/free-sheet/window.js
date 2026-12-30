@@ -252,6 +252,8 @@ export function openFreeSheet(
   }
 
   function openInk(mode) {
+    // Ce qui vient d'être écrit est lu, et l'iPad arrête d'attendre un accord.
+    root.querySelector(".free-handwriting:focus")?.blur();
     const { selection } = state;
     const bar = selection?.barIndex == null ? listBars(editor.getElements())[0] : selection;
     const isKept = mode !== ANNOTATE && (mode || selection);

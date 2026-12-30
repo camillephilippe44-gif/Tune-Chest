@@ -4,6 +4,9 @@
  */
 const TOUCH_DELAY = 300;
 const MOUSE_DELAY = 500;
+/** Le stylet se pose un instant avant de tracer un découpage : il doit rester plus longtemps. */
+const PEN_DELAY = 700;
+const DELAYS = { mouse: MOUSE_DELAY, pen: PEN_DELAY };
 const PEN_TOLERANCE = 6;
 const FINGER_TOLERANCE = 10;
 /** Le clic qui suit un glisser ne choisit rien. */
@@ -53,7 +56,7 @@ export function watchBarPress(container, { canPress, onChoose, onEnd }) {
     if (!first || button > 0 || !canPress(event)) return;
     const isMouse = pointerType === "mouse";
     drag = { first, last: first, x, y, pointerType, isReady: isMouse, isPressed: false };
-    drag.timer = setTimeout(press, isMouse ? MOUSE_DELAY : TOUCH_DELAY);
+    drag.timer = setTimeout(press, DELAYS[pointerType] || TOUCH_DELAY);
   }
 
   function press() {

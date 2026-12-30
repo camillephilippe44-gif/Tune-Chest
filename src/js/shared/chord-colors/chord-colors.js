@@ -19,14 +19,29 @@ export const getColorName = (sign) =>
 /** Pastilles à toucher. `chord` : accord à colorer ; `onChange` reçoit de quoi le changer. */
 export function createColorDots(chord, onChange) {
   const current = chord ? readChordTiming(chord).color : null;
-  return CHORD_COLORS.map(({ sign, name, label }) => {
+  return createDots(
+    ({ sign }) => sign === current,
+    ({ sign }) => onChange((written) => setChordColor(written, sign)),
+  );
+}
+
+/** Les mêmes pour un titre : `current` et `onChoose(name)` sont des noms, « » pour la couleur normale. */
+export const createTextColorDots = (current, onChoose) =>
+  createDots(
+    ({ sign, name }) => (sign ? name : "") === (current || ""),
+    ({ sign, name }) => onChoose(sign ? name : ""),
+  );
+
+function createDots(isCurrent, onChoose) {
+  return CHORD_COLORS.map((color) => {
+    const { name, label } = color;
     const button = document.createElement("button");
     button.className = "chord-color-dot";
     button.dataset.color = name;
     button.title = label;
     button.ariaLabel = label;
-    button.ariaPressed = String(sign === current);
-    button.addEventListener("click", () => onChange((written) => setChordColor(written, sign)));
+    button.ariaPressed = String(isCurrent(color));
+    button.addEventListener("click", () => onChoose(color));
     return button;
   });
 }

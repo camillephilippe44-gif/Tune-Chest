@@ -34,3 +34,16 @@
   stroke: currentColor;
   stroke-linecap: round;
 }
+
+/* Bouton « écrire les accords » : un accord comme tracé à la main */
+.written-chord {
+  display: block;
+  width: 30px;
+  height: 23px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

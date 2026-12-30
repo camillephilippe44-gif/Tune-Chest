@@ -11,10 +11,16 @@
           <button
             class="p grid-save"
             title="Enregistrer les modifications de la grille"
+            aria-label="Enregistrer les modifications de la grille"
             data-ref="save"
           >
-            💾 Enregistrer
+            💾
+            <span>Enregistrer</span>
           </button>
+          <span class="undo-arrows">
+            <button title="Annuler (⌘Z)" aria-label="Annuler" data-ref="undo">‹</button>
+            <button title="Rétablir (⇧⌘Z)" aria-label="Rétablir" data-ref="redo">›</button>
+          </span>
           <button
             class="round-button recognition-button"
             aria-label="Écrire les accords au stylet"
@@ -22,7 +28,18 @@
             translate="no"
             data-ref="recognition"
           >
-            Am
+            <svg class="written-chord" viewBox="0 0 36 27" aria-hidden="true">
+              <path
+                d="M3 21C6 15 9 8 11.5 3.5 12.6 9 14 16 16.2 21.6M6.3 14.6C9 13.5 12.5 13.1 15.6 13.7"
+              />
+              <path
+                d="M20 21C20.3 18.5 20.3 16 20 13.8 21.2 11.8 23.6 11.8 24.1 14 24.4 17 24.2 19 24.3 21"
+              />
+              <path
+                d="M24.3 21C24.5 17 25 15 26.6 13 29 12 30 14 29.9 16 29.8 18 29.6 20.4 33 20"
+              />
+              <path d="M6 25.4C13 23.9 21 24 29 24.8" />
+            </svg>
           </button>
           <button
             class="round-button"
@@ -93,13 +110,13 @@
         <div data-ref="grid"></div>
         <div class="grid-editor-panel" data-ref="panel">
           <div class="bar-line">
-            <button title="Annuler (⌘Z)" aria-label="Annuler" data-ref="undo">↶</button>
-            <button title="Rétablir (⇧⌘Z)" aria-label="Rétablir" data-ref="redo">↷</button>
             <button
-              class="bar-number"
-              title="Outils de mesures : copier, coller, effacer…"
-              data-ref="barNumber"
-            ></button>
+              class="bar-tools-button"
+              title="Copier, couper, coller, dupliquer, effacer…"
+              data-ref="tools"
+            >
+              ⧉ Copier, coller
+            </button>
             <input
               placeholder="ex : D  ou  D G"
               aria-label="Accords de la mesure"
@@ -251,6 +268,7 @@
     <button title="Effacer les accords (les mesures restent)" data-ref="clear">⌫ Effacer</button>
     <button title="Ajouter une mesure après celle-ci" data-ref="insert">＋ Mesure</button>
     <button class="is-dangerous" data-ref="remove">🗑 Enlever</button>
+    <span class="mut">Plusieurs mesures</span>
     <button
       title="Sélectionner de la mesure courante jusqu’à une autre (ou appui long sur une mesure)"
       data-ref="extend"

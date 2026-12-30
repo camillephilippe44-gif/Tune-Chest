@@ -141,3 +141,27 @@ test("un petit trait, ou un trait qui sort de la case, ne découpe rien", () => 
   ];
   for (const stroke of [horizontal, far, short]) assert.equal(readStroke(stroke), null);
 });
+
+test("affichage classique : un trait qui déborde ou penche coupe quand même", () => {
+  const upright = { isSlanted: false };
+  const overflowing = [
+    [0.1, 2.4],
+    [-0.1, -2.2],
+  ];
+  const veryLeaning = [
+    [0.45, 0.8],
+    [-0.45, -0.8],
+  ];
+  const nearEdge = [
+    [0.75, 0.9],
+    [1.05, -0.9],
+  ];
+  assert.equal(draw([overflowing], upright).shape, "1/2,1/2");
+  assert.equal(draw([veryLeaning], upright).shape, "1/2,1/2");
+  assert.equal(draw([nearEdge], upright).shape, "3/4,1/4");
+  const slip = [
+    [0, 0.1],
+    [0.05, -0.2],
+  ];
+  assert.equal(addStroke([], slip, upright), null, "un toucher glissé ne coupe rien");
+});

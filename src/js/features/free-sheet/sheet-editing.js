@@ -7,6 +7,7 @@ import { listParts } from "../../shared/music/bar-places.js";
 import { drawBar } from "./bar-actions.js";
 import { listSpan, setSpan } from "./bar-span.js";
 import { ANNOTATE } from "./editor.js";
+import { mountFloatingColors } from "./element-color.js";
 import { BARS, countLines, countRows } from "./elements.js";
 import { writeScoreBlock } from "./score-editing.js";
 import { findMark, REPEAT_TWICE, REPEATS, setMark } from "./right-marks.js";
@@ -48,8 +49,8 @@ export function watchSpan(root, editor) {
 export function watchDrawnSplits(root, editor) {
   watchSplitPen(root, {
     readBar(cell) {
-      const { isEditing, inkMode, span } = editor.state;
-      if (!isEditing || inkMode || span) return null;
+      const { isEditing, inkMode } = editor.state;
+      if (!isEditing || inkMode) return null;
       const { elementId, barIndex } = readPlace(cell);
       return {
         key: `${elementId}/${barIndex}`,
@@ -71,7 +72,11 @@ export function mountSheetEditing(body, editor, leaveSelection) {
     const elementId = item?.dataset.element;
     const bar = target.closest("[data-bar]");
     // On écrit les accords au stylet : le doigt choisit encore les mesures.
-    if (state.inkMode === ANNOTATE || (state.inkMode && !bar)) return;
+    if (state.inkMode === ANNOTATE) return;
+    if (state.inkMode && !bar) {
+      if (state.selection && !target.closest(`${FIELDS}, button`)) editor.select(null);
+      return;
+    }
     if (bar && state.span) {
       setSpan(editor, state.span.anchor, readPlace(bar));
       editor.redraw();
@@ -91,10 +96,13 @@ export function mountSheetEditing(body, editor, leaveSelection) {
   for (const field of body.querySelectorAll(".free-item :is(input, textarea)")) mountText(field);
 
   function mountText(field) {
-    const { element: elementId } = field.closest(".free-item").dataset;
+    const item = field.closest(".free-item");
+    const { element: elementId } = item.dataset;
+    const getElement = () => editor.findElement(elementId);
+    mountFloatingColors(field, item, { getElement, onChange: editor.record });
     field.addEventListener("focus", leaveSelection);
     field.addEventListener("input", () => {
-      editor.findElement(elementId).tx = field.value;
+      getElement().tx = field.value;
       if (field.tagName === "TEXTAREA") field.rows = countLines(field.value);
       saveData();
     });

@@ -42,7 +42,7 @@ export function mountAutomaticActions(editor, editorWindow) {
     editor.form = null;
     editor.commit();
     const detail = isReplacing
-      ? "Remplace la proposition précédente (↶ pour revenir)"
+      ? "Remplace la proposition précédente (‹ pour revenir)"
       : "Écoute-la et retouche ce qui ne te plaît pas";
     toast("✨ Grille proposée", detail);
   }

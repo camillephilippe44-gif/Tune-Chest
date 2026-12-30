@@ -9,6 +9,7 @@ import {
   getMaxOffset,
   INK,
   SCORE,
+  TEXT,
   listLabels,
   setLabel,
   setOffset,
@@ -19,6 +20,7 @@ import { canMoveLabel, hasLabelPerRow, moveLabel, setLabelPerRow } from "../left
 import { createButton } from "../button.js";
 import { writeScoreBlock } from "../score-editing.js";
 import { render } from "../templates.js";
+import { createElementColors } from "../element-color.js";
 import { createAddButtons } from "./add-buttons.js";
 import { createDiagramSettings } from "./diagram-settings.js";
 
@@ -51,6 +53,9 @@ export function createElementPanel(editor, actions) {
   if (element.k === BARS) refs.settings.append(createBarsSettings(editor, element, actions));
   else if (element.k === DIAGRAMS) refs.settings.append(createDiagramSettings(editor, element));
   else if (element.k === SCORE) refs.settings.append(createScoreSettings(editor, element));
+  if ([TITLE, TEXT].includes(element.k)) {
+    refs.settings.append(createElementColors(element, editor.update));
+  }
   refs.add.replaceWith(createAddButtons(editor, actions));
   return refs.panel;
 
@@ -108,6 +113,10 @@ function createBarsSettings(editor, element, { showLabel }) {
     ),
   );
 
+  // Sans repère, rien à mettre en couleur.
+  if (listLabels([element]).length) {
+    refs.usualLabels.after(createElementColors(element, editor.update));
+  }
   refs.barCount.textContent = element.m.length;
   const connect = (button, change, step) =>
     button.addEventListener("click", () => {

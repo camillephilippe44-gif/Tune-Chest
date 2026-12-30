@@ -179,9 +179,6 @@
   min-height: 36px;
   padding: 0 7px;
 }
-.free-bar-tools button {
-  white-space: nowrap;
-}
 .free-splits button {
   display: inline-flex;
   align-items: center;
@@ -246,4 +243,20 @@
   .free-key-name {
     display: none;
   }
+}
+
+/* Couleurs d'un titre : dans le panneau, ou sous le titre pendant qu'on l'écrit */
+.free-colors {
+  padding-top: 8px;
+}
+.free-colors.is-floating {
+  position: absolute;
+  top: 100%;
+  left: 36px;
+  z-index: 6;
+  padding: 5px;
+  border: 1px solid var(--bd);
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 18%);
 }

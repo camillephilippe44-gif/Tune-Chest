@@ -63,10 +63,10 @@ const NEAR_EDGE = 0.55;
 const WIDEST_VERTICAL = 0.4;
 const VERTICAL_REACH = 0.5;
 /** Au-delà de la case, ce n'est plus un découpage. */
-const FARTHEST = 1.6;
+const FARTHEST = 2;
 const STEPS_BETWEEN_POINTS = 8;
 /** En affichage classique : hauteur du trait, largeur, et débordement permis en haut et en bas. */
-const UPRIGHT = { minHeight: 0.7, maxWidth: 0.8, farthest: 2.5 };
+const UPRIGHT = { minHeight: 0.55, maxWidth: 1, farthest: 3 };
 /** Sur un trait déjà là, on ne coupe pas à côté. En trois temps, le milieu fait 2 + 1. */
 const SAME_PLACE = 0.06;
 const TRIPLE_MIDDLE = 0.45;
@@ -130,8 +130,9 @@ export function readUprightCut(stroke) {
   const [bottom, top] = [Math.min(...up), Math.max(...up)];
   const { minHeight, maxWidth, farthest } = UPRIGHT;
   const isUpright = top - bottom >= minHeight && right - left <= maxWidth;
-  const isInside = left > -1 && right < 1 && bottom > -farthest && top < farthest;
-  return isUpright && isInside ? ((left + right) / 2 + 1) / 2 : null;
+  const middle = (left + right) / 2;
+  const isInside = Math.abs(middle) < 1 && bottom > -farthest && top < farthest;
+  return isUpright && isInside ? (middle + 1) / 2 : null;
 }
 
 function findShape(rays, { isTriple, isCounterclockwise }) {

@@ -55,7 +55,8 @@ export function mountGrid({ dialog, grid: container, handwritingHelp }, editor) 
     },
     onEnd: editor.redraw,
   });
-  watchSplitPen(container, {
+  // Toute la fenêtre : un trait peut partir un peu au-dessus de la grille.
+  watchSplitPen(dialog, {
     readBar(cell) {
       if (preferences.isHandwriting) return null;
       const index = Number(cell.dataset.bar);

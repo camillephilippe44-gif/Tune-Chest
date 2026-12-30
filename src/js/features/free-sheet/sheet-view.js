@@ -4,6 +4,7 @@ import { createTracePath } from "../../shared/ink/pen.js";
 import { getInstrumentName, isInstrument } from "../../bridges/chords.js";
 import { createDiagram } from "../../bridges/diagrams.js";
 import { createBars } from "./bars-view.js";
+import { showElementColor } from "./element-color.js";
 import { BARS, countLines, countRows, DIAGRAMS, INK, SCORE, TEXT, TITLE } from "./elements.js";
 import { getEndMargins, getSideMargins, INK_UNITS } from "./ink-margins.js";
 import { createScoreBlock } from "./score-block.js";
@@ -56,6 +57,7 @@ function createItem(element, options) {
   const { refs } = (CREATORS[element.k] || createText)(element, { ...options, isSelected });
   const { item, handle } = refs;
   item.dataset.element = element.id;
+  showElementColor(item, element);
   item.classList.toggle("is-selected", isSelected && selection.barIndex == null);
   if (isEditing) replaceHandle(handle);
   if (element.ink?.length) item.append(createTraceLayer(element));

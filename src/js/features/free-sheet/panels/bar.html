@@ -27,14 +27,16 @@
       >
         🗑 mes.
       </button>
-      <button aria-label="Mesure précédente" title="Mesure précédente" data-step="-1">‹</button>
-      <button aria-label="Mesure suivante" title="Mesure suivante" data-step="1">›</button>
       <button class="xb" aria-label="Fermer" data-ref="close">✕</button>
     </div>
     <div class="free-typing">
-      <button aria-label="Annuler" title="Annuler" data-undo="-1">↶</button>
-      <button aria-label="Rétablir" title="Rétablir" data-undo="1">↷</button>
-      <button title="Outils de mesures : copier, coller, effacer…" data-ref="tools"></button>
+      <button
+        class="bar-tools-button"
+        title="Copier, couper, coller, dupliquer, effacer…"
+        data-ref="tools"
+      >
+        ⧉ Copier, coller
+      </button>
       <input
         class="free-chord-input"
         placeholder="ex : D  ou  D G"
@@ -76,7 +78,8 @@
 </template>
 
 <template id="bar-tools">
-  <div class="free-scroll free-bar-tools">
+  <div class="bar-tools">
+    <b data-ref="label"></b>
     <button data-action="copyBar">📋 Copier</button>
     <button title="Copier puis vider cette mesure" data-action="cutBar">✂︎ Couper</button>
     <button title="Coller à partir de cette mesure" data-action="pasteBars" data-ref="paste">
@@ -87,6 +90,7 @@
     <button title="Effacer les accords (la mesure reste)" data-action="clearBar">⌫ Effacer</button>
     <button title="Ajouter une mesure après celle-ci" data-action="insertBar">＋ Mesure</button>
     <button class="free-danger" data-action="removeBar">🗑 Enlever</button>
+    <span class="mut">Plusieurs mesures</span>
     <button
       title="Sélectionner de la mesure courante jusqu’à une autre (ou appui long sur une mesure)"
       data-action="selectUpTo"

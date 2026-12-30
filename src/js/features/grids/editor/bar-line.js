@@ -1,4 +1,4 @@
-/** Ligne du bas : annuler, mesure choisie, champ où taper ses accords, mesure suivante. */
+/** Ligne du bas : outils de la mesure, champ où taper ses accords, mesure suivante. */
 import { readSymbols } from "../../../shared/music/chord-names.js";
 import { formatBar, readBar } from "../model/bar-text.js";
 import { selectBar } from "../model/selection.js";
@@ -26,7 +26,7 @@ export function mountBarLine(refs, editor, { onType }) {
     editor.scrollToSelection();
     refs.chords.select();
   });
-  refs.barNumber.addEventListener("click", () => {
+  refs.tools.addEventListener("click", () => {
     preferences.areBarToolsOpen = !preferences.areBarToolsOpen;
     if (!preferences.areBarToolsOpen) selectBar(selection, selection.current);
     editor.redraw();
@@ -52,7 +52,7 @@ export function mountBarLine(refs, editor, { onType }) {
   function draw() {
     refs.panel.classList.toggle("is-reduced", preferences.isPanelReduced);
     refs.reduce.textContent = preferences.isPanelReduced ? "▴" : "▾";
-    refs.barNumber.classList.toggle("p", preferences.areBarToolsOpen);
+    refs.tools.classList.toggle("p", preferences.areBarToolsOpen);
     refs.details.classList.toggle("p", preferences.areDetailsOpen);
     showHistory();
     show();
@@ -60,7 +60,6 @@ export function mountBarLine(refs, editor, { onType }) {
   }
 
   function show() {
-    refs.barNumber.textContent = `Mes. ${selection.current + 1}`;
     refs.chords.value = formatBar(editor.getBar().map(editor.showChord));
   }
 

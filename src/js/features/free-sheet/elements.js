@@ -7,7 +7,8 @@
  * of: cases vides au début, ts: chiffrage }` ; titre `h` et texte `n` avec `tx` ;
  * écriture au stylet `i` ; diagrammes `d` avec `d: [{ id, n: accord, f: position, t: instrument }]` ;
  * portée `p` avec `abc`.
- * Tous peuvent porter des traits au stylet : `ink`. Aucun accès à l'écran.
+ * Tous peuvent porter des traits au stylet : `ink` ; couleur d'un titre, d'un texte ou des repères
+ * d'une suite : `co` (element-color.js). Aucun accès à l'écran.
  */
 import { createRandomId } from "../../shared/ids.js";
 import { copyData } from "../../shared/lists.js";

@@ -7,7 +7,7 @@ import { zoomText } from "./text-size.js";
 /** `actions` : `{ canEdit, close, draw, openInk, toggleEditing }`. */
 export function createHeader(subject, { state }, actions) {
   const { canEdit, close, draw, openInk, toggleEditing } = actions;
-  const { isEditing: isWriting, inkMode, selection } = state;
+  const { isEditing: isWriting, inkMode } = state;
   const { content, refs } = render(isWriting ? "writing-header" : "reading-header");
   refs.close.addEventListener("click", close);
   refs.title.textContent = subject.title;
@@ -29,8 +29,6 @@ export function createHeader(subject, { state }, actions) {
     return content;
   }
   if (subject.scoreKey) refs.recognition.remove();
-  // Pendant l'écriture d'une mesure, ces boutons sont dans le panneau.
-  if (selection?.barIndex != null && !state.span) refs.undoButtons.remove();
   for (const [button, mode] of [
     [refs.pen, ANNOTATE],
     [refs.recognition, WRITE_CHORDS],

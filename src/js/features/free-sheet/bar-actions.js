@@ -97,11 +97,16 @@ export function applySplit(editor, beats) {
   editor.update();
 }
 
-/** Mesure découpée à la main : on la choisit, et l'on écrit dans sa première place vide. */
+/**
+ * Mesure découpée à la main. Si une mesure était choisie, c'est maintenant celle-ci, prête à écrire
+ * dans sa première place vide ; sinon rien ne s'ouvre : la feuille ne bouge pas entre deux traits.
+ */
 export function drawBar(editor, place, bar) {
   editor.setBarAt(place, bar);
-  const selection = { ...place, part: findFirstEmptyPart(bar) };
-  Object.assign(editor.state, { selection, lastPart: null, written: null, choice: "" });
+  const isWriting = editor.state.selection?.barIndex != null;
+  const selection = isWriting ? { ...place, part: findFirstEmptyPart(bar) } : null;
+  Object.assign(editor.state, { selection, span: null });
+  Object.assign(editor.state, { lastPart: null, written: null, choice: "" });
   editor.update();
 }
 

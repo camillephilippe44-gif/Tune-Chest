@@ -1,4 +1,7 @@
 /* Accords en couleur : lisibles sur fond clair, sur fond sombre et à l'impression. */
+[data-color="black"] {
+  --chord-color: var(--fg);
+}
 [data-color="red"] {
   --chord-color: #d93025;
 }

@@ -22,7 +22,7 @@ import { fillKeys } from "./keys.js";
 import { createPalette } from "./palette.js";
 import { createTimingPanel } from "./timing-panel.js";
 
-/** Boutons de « Mes. ▾ », dans le même ordre que dans l'éditeur d'un morceau. */
+/** Boutons de « Copier, coller », dans le même ordre que dans l'éditeur d'un morceau. */
 const TOOLS = { ...barActions, ...barTools };
 
 export function createBarPanel(editor) {
@@ -76,7 +76,6 @@ function mountBarTools(editor, { tools, barTools: place }) {
   const position = listBars(editor.getElements()).findIndex(
     (bar) => bar.elementId === elementId && bar.barIndex === barIndex,
   );
-  tools.textContent = `Mes. ${position + 1} ▾`;
   tools.classList.toggle("p", state.areBarToolsOpen);
   tools.addEventListener("click", () => {
     state.areBarToolsOpen = !state.areBarToolsOpen;
@@ -87,6 +86,7 @@ function mountBarTools(editor, { tools, barTools: place }) {
     return;
   }
   const { content, refs } = render("bar-tools");
+  refs.label.textContent = `Mes. ${position + 1}`;
   const copyCount = getCopiedBars().length;
   refs.paste.disabled = !copyCount;
   refs.paste.classList.toggle("p", copyCount > 0);

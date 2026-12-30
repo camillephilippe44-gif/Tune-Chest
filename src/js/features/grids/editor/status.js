@@ -58,6 +58,6 @@ export function restoreStructure(editor, structure) {
   const { barCount, repeats } = structure;
   applyStructure(editor.grid, structure);
   editor.commit();
-  const detail = `${barCount} mesures${repeats ? " · parties reprises ×2" : ""} — ↶ pour annuler`;
+  const detail = `${barCount} mesures${repeats ? " · parties reprises ×2" : ""} — ‹ pour annuler`;
   toast("↺ Structure du morceau", detail);
 }

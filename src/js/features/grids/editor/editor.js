@@ -107,6 +107,6 @@ export function createEditor({ tune, grid, index }, { onRedraw, onRecord, onAdva
     saveData();
     onRecord();
     onRedraw();
-    toast(step < 0 ? "↶ Annulé" : "↷ Rétabli", "");
+    toast(step < 0 ? "Annulé" : "Rétabli", "");
   }
 }

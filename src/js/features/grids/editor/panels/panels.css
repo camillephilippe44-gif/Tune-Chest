@@ -39,18 +39,6 @@
   border-radius: 10px;
   font-size: 16px;
 }
-.bar-line .bar-number {
-  padding: 0 7px;
-  font-size: var(--fs-m, 13.5px);
-  white-space: nowrap;
-}
-.bar-number::after {
-  content: " ▾";
-  font-size: 0.8em;
-}
-.bar-number.p::after {
-  content: " ▴";
-}
 .bar-line input {
   flex: 1 1 0;
   min-width: 0;

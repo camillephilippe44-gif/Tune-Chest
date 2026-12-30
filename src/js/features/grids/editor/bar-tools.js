@@ -49,7 +49,6 @@ export function mountBarTools(container, editor) {
 
   function createTools() {
     const { content, refs } = render("bar-tools");
-    refs.tools.classList.toggle("has-range", Boolean(selection.range));
     const { range, current, isExtending, isSelecting } = selection;
     const count = editor.listSelected().length;
     refs.label.textContent = describeSelection(range, current, isExtending, count);
@@ -130,8 +129,8 @@ export function mountBarTools(container, editor) {
     editor.record();
     notify(
       selected.length > 1
-        ? `${selected.length} mesures effacées (↶ pour annuler).`
-        : "Mesure effacée (↶ pour annuler).",
+        ? `${selected.length} mesures effacées (‹ pour annuler).`
+        : "Mesure effacée (‹ pour annuler).",
     );
   }
 
