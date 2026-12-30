@@ -258,3 +258,19 @@ test("un repère par ligne : les anciens restent, et se retrouvent après un rep
   setLabelPerRow(element, true);
   assert.equal(getLabel(element, 1), "B");
 });
+
+test("à droite : « x2 » tapé au clavier est un « ×2 », et s'enlève comme lui", () => {
+  const element = {
+    id: "x",
+    k: "s",
+    m: Array(8).fill(["Em"]),
+    rm: { 0: { t: "x2" }, 1: { t: "2x Tom" } },
+  };
+  assert.deepEqual(
+    listMarks(element).map(({ text }) => text),
+    ["×2", "2x Tom"],
+  );
+  setMark(element, 0, "");
+  setMark(element, 1, "X 3");
+  assert.deepEqual(element.rm, { 1: { t: "×3" } });
+});

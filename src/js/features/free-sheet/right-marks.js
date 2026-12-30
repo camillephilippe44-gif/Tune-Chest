@@ -10,13 +10,16 @@ import { countRows, MAX_LABEL_LENGTH } from "./elements.js";
 export const REPEAT_TWICE = "×2";
 export const REPEATS = [REPEAT_TWICE, "×3", "×4"];
 
+/** « x2 » tapé au clavier est le même repère que le bouton « ×2 ». */
+const readRepeat = (text) => String(text || "").replace(/^\s*x\s*(\d+)\s*$/i, "×$1");
+
 /** `[{ row, text, span }]`, dans l'ordre des lignes. */
 export function listMarks(element) {
   const rowCount = countRows(element);
   if (!element.rm)
     return element.rp > 1 ? [{ row: 0, text: `×${element.rp}`, span: rowCount }] : [];
   return Object.entries(element.rm)
-    .map(([row, { t: text, n: span = 1 }]) => ({ row: Number(row), text, span }))
+    .map(([row, { t: text, n: span = 1 }]) => ({ row: Number(row), text: readRepeat(text), span }))
     .filter(({ row }) => row < rowCount)
     .map((mark) => ({ ...mark, span: Math.min(mark.span, rowCount - mark.row) }));
 }
@@ -42,9 +45,7 @@ function writeMarks(element, marks) {
 export function setMark(element, row, text) {
   const mark = findMark(element, row) || { row, span: 1 };
   const others = listMarks(element).filter((other) => other.row !== mark.row);
-  const label = String(text || "")
-    .trim()
-    .slice(0, MAX_LABEL_LENGTH);
+  const label = readRepeat(text).trim().slice(0, MAX_LABEL_LENGTH);
   writeMarks(element, label ? [...others, { ...mark, text: label }] : others);
 }
 

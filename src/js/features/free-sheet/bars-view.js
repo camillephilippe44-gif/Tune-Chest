@@ -7,13 +7,15 @@ import { createPartPill } from "../../shared/part-pill/part-pill.js";
 import { listParts } from "../../shared/music/bar-places.js";
 import { countRows, getLabel, getOffset } from "./elements.js";
 import { getLabelPosition, hasLabelPerRow, isLabelCentered } from "./left-labels.js";
-import { findMark, listMarks, REPEAT_TWICE } from "./right-marks.js";
+import { findMark, listMarks } from "./right-marks.js";
 import { render } from "./templates.js";
 
 /** Nombre de signes : au-delà, le texte est plus petit, puis écrit à la verticale. */
 const LARGE_LENGTH = 2;
 const FLAT_LENGTH = 3;
 const ONE_LINE_LENGTH = 7;
+/** Un « ×2 » en clair ferait croire que la ligne se joue encore deux fois. */
+const ADD_SIGN = "＋";
 
 export function createBars(element, options) {
   const { isEditing, isSelected, selection, span = [] } = options;
@@ -89,7 +91,7 @@ function createSideText(text) {
   return label;
 }
 
-/** À droite : « ×2 » ou un texte. En écriture, une ligne sans rien propose « ×2 », en clair. */
+/** À droite : « ×2 » ou un texte. En écriture, une ligne sans rien montre un « ＋ », en clair. */
 function createMarks(element, isEditing, selection) {
   const selectedRow = selection && selection.barIndex == null ? selection.row || 0 : null;
   const marks = listMarks(element);
@@ -98,7 +100,7 @@ function createMarks(element, isEditing, selection) {
       if (!findMark(element, row)) marks.push({ row, span: 1, isProposal: true });
     }
   }
-  return marks.map(({ row, span, text = REPEAT_TWICE, isProposal }) => {
+  return marks.map(({ row, span, text = ADD_SIGN, isProposal }) => {
     const mark = document.createElement(isEditing ? "button" : "span");
     mark.className = "free-mark";
     mark.classList.toggle("is-braced", span > 1);

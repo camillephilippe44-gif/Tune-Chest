@@ -9,7 +9,7 @@ import { listSpan, setSpan } from "./bar-span.js";
 import { ANNOTATE } from "./editor.js";
 import { BARS, countLines, countRows } from "./elements.js";
 import { writeScoreBlock } from "./score-editing.js";
-import { findMark, REPEAT_TWICE, setMark } from "./right-marks.js";
+import { findMark, REPEAT_TWICE, REPEATS, setMark } from "./right-marks.js";
 
 const FIELDS = "input, textarea";
 
@@ -116,20 +116,25 @@ export function mountSheetEditing(body, editor, leaveSelection) {
     editor.select(isSame ? { elementId } : { elementId, diagramId });
   }
 
-  /** Une ligne sans rien à droite : le premier toucher écrit « ×2 ». */
+  /**
+   * Une ligne sans rien à droite : le premier toucher écrit « ×2 ». Retoucher un « ×2 » choisi
+   * l'enlève ; un texte écrit à la main reste, et le panneau se ferme.
+   */
   function selectMark(elementId, row) {
     const element = editor.findElement(elementId);
     const { selection } = state;
-    const isNew = !findMark(element, row);
-    const isSame =
-      selection?.elementId === elementId &&
-      selection.barIndex == null &&
-      (selection.row || 0) === row;
-    if (isNew) {
-      setMark(element, row, REPEAT_TWICE);
-      Object.assign(state, { selection: { elementId, row }, choice: "" });
+    const mark = findMark(element, row);
+    const isSame = selection?.elementId === elementId && selection.isMark && selection.row === row;
+    if (!mark) write(REPEAT_TWICE, { elementId, row, isMark: true });
+    else if (!isSame) editor.select({ elementId, row, isMark: true });
+    else if (REPEATS.includes(mark.text)) write("", null);
+    else editor.select(null);
+
+    function write(text, newSelection) {
+      setMark(element, row, text);
+      Object.assign(state, { selection: newSelection, choice: "" });
       editor.update();
-    } else editor.select(isSame ? null : { elementId, row });
+    }
   }
 
   /** La poignée d'une suite de mesures choisit la ligne touchée ; la retoucher ferme le panneau. */
