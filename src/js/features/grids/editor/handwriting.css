@@ -17,8 +17,10 @@
     display: none !important;
   }
 }
+/* `isolation` : les cases passent sous l'en-tête et sous le panneau. */
 .is-handwriting .grid-bar {
   position: relative;
+  isolation: isolate;
   min-height: 66px;
 }
 .grid-bar input.bar-writing {

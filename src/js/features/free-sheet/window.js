@@ -9,7 +9,7 @@ import { enablePinchZoom } from "../../shared/pinch-zoom.js";
 import { createDiagrams } from "./diagram-strip.js";
 import { watchHandles } from "./drag.js";
 import { ANNOTATE, createEditor, NO_INK, WRITE_CHORDS } from "./editor.js";
-import { createElement, INK, listBars } from "./elements.js";
+import { createElement, INK } from "./elements.js";
 import { listSpan } from "./bar-span.js";
 import { createComparison } from "./comparison/comparison.js";
 import { mountScrollRail } from "../../shared/scroll-rail/scroll-rail.js";
@@ -39,6 +39,7 @@ import {
   removeSheet,
 } from "./subject.js";
 import { getTextSize } from "./text-size.js";
+import { holdVisibleBar } from "./visible-bar.js";
 import { render } from "./templates.js";
 
 const WRITING_SIZE = 20;
@@ -79,6 +80,8 @@ export function openFreeSheet(
     onRecord: refreshUndoButtons,
   });
   const { state } = editor;
+  const findItem = (elementId) => root.querySelector(`[data-element="${elementId}"]`);
+  const focusText = (elementId) => findItem(elementId)?.querySelector("input, textarea")?.focus();
   const actions = { openInk, focusText, showLabel };
   const headerActions = { close, draw, openInk, toggleEditing };
   /** Bloc d'écriture prêt en bas de la feuille ; ajouté seulement si on y écrit. */
@@ -93,7 +96,6 @@ export function openFreeSheet(
   });
   watchHandles(root, editor);
   watchDrawnSplits(root, editor);
-  const findItem = (elementId) => root.querySelector(`[data-element="${elementId}"]`);
   watchSpan(root, editor);
   const scroller = root.querySelector(".free-scroller");
   mountScrollRail(root, { scroller: ".is-editing > .free-scroller" });
@@ -259,7 +261,8 @@ export function openFreeSheet(
     // Lit ce qui vient d'être écrit.
     root.querySelector(".free-handwriting:focus")?.blur();
     const { selection } = state;
-    const bar = selection?.barIndex == null ? listBars(editor.getElements())[0] : selection;
+    const { place, putBack } = holdVisibleBar(scroller);
+    const bar = selection?.barIndex == null ? place : selection;
     const isKept = mode !== ANNOTATE && (mode || selection);
     const kept = isKept && bar ? { part: 0, ...bar } : null;
     Object.assign(state, { inkMode: mode, selection: kept, span: null, choice: "" });
@@ -269,6 +272,7 @@ export function openFreeSheet(
       editor.record();
     }
     draw();
+    putBack();
   }
 
   /** Après « Entrée » dans la case des accords : le curseur passe à la mesure suivante. */
@@ -278,10 +282,6 @@ export function openFreeSheet(
     const input = root.querySelector(".free-chord-input");
     input?.focus();
     input?.select();
-  }
-
-  function focusText(id) {
-    findItem(id)?.querySelector("input, textarea")?.focus();
   }
 
   /** Montre le repère pendant qu'on le tape, sans redessiner le panneau. */

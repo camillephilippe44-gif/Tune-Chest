@@ -4,7 +4,7 @@
  */
 import { formatTypedChord } from "../../../shared/chord-timing.js";
 import { hasLineSign } from "../../../shared/ink/cut-line.js";
-import { settleViewport } from "../../../shared/viewport.js";
+import { holdStill } from "../../../shared/ink/still-page.js";
 import { listKeyChords } from "../../../shared/music/key-chords.js";
 import { readSymbols } from "../../../shared/music/chord-names.js";
 import { formatBar } from "../model/bar-text.js";
@@ -31,6 +31,7 @@ export function mountHandwriting(container, editor) {
     let lastText = input.value;
     /** Où le stylet s'est posé dans la mesure, de 0 à 1. */
     let touchedAt = 0.5;
+    let isPen = false;
 
     const read = ({ isDone }) => {
       clearTimeout(timer);
@@ -55,7 +56,8 @@ export function mountHandwriting(container, editor) {
       input.value = formatBar(chords);
       lastText = input.value;
     };
-    input.addEventListener("pointerdown", ({ clientX }) => {
+    input.addEventListener("pointerdown", ({ clientX, pointerType }) => {
+      isPen = pointerType === "pen";
       const { left, width } = bar.getBoundingClientRect();
       touchedAt = (clientX - left) / width;
     });
@@ -66,9 +68,9 @@ export function mountHandwriting(container, editor) {
     input.addEventListener("change", () => read({ isDone: true }));
     input.addEventListener("blur", () => {
       if (timer) read({ isDone: true });
-      settleViewport();
     });
     input.addEventListener("focus", () => {
+      if (isPen) holdStill(container.closest(".grid-editor-page"));
       editor.isFollowing = false;
       editor.forgetPlaces();
       selectBar(selection, index);

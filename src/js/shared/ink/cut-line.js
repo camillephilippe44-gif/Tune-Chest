@@ -4,8 +4,10 @@
  */
 import { addStroke, readShape, recutBar } from "../music/drawn-splits.js";
 
-/** Plus court, c'est une lettre. En part de la hauteur de la case. */
+/** Plus court, c'est une lettre : part de la hauteur, moins exigeante dans une grande case. */
 const LONG = 0.8;
+const LONG_IN_LARGE = 0.65;
+const LONGEST_LETTER = 80;
 /** Longueur tracée, comparée à la distance entre les deux bouts. */
 const STRAIGHT = 1.15;
 const LINE_SIGNS = "|lI1!¦";
@@ -21,7 +23,8 @@ export function isLongLine(points, height) {
   const drawn = points
     .slice(1)
     .reduce((sum, point, index) => sum + getDistance(points[index], point), 0);
-  return ends >= height * LONG && drawn <= ends * STRAIGHT;
+  const shortest = Math.min(height * LONG, Math.max(height * LONG_IN_LARGE, LONGEST_LETTER));
+  return ends >= shortest && drawn <= ends * STRAIGHT;
 }
 
 /** Vrai si `text` est `before` avec un trait en plus. */

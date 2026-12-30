@@ -15,6 +15,7 @@ import {
   readHandwriting,
 } from "../../bridges/sheet.js";
 import { cutBarAt, hasLineSign } from "../../shared/ink/cut-line.js";
+import { holdStill } from "../../shared/ink/still-page.js";
 import { readChordTiming, setChordColor } from "../../shared/chord-timing.js";
 import { setCssVariables } from "../../shared/dom.js";
 import { last } from "../../shared/lists.js";
@@ -132,6 +133,7 @@ export function mountHandwriting(root, editor, refreshPanel) {
         if (!isFinger) event.stopPropagation();
       });
       input.addEventListener("focus", () => {
+        if (!isFinger) holdStill(root.querySelector(".free-scroller"));
         choosePlace();
         if (isFinger) refresh();
         else whenResting(refresh);

@@ -25,6 +25,11 @@ test("un long trait droit coupe, pas une lettre", () => {
   assert.equal(isLongLine(line, HEIGHT), true);
   assert.equal(isLongLine(stem, HEIGHT), false);
   assert.equal(isLongLine(letter, HEIGHT), false);
+  const large = [
+    [80, 30],
+    [82, 150],
+  ];
+  assert.equal(isLongLine(large, 175), true, "dans une grande case, pas besoin d'aller au bord");
 });
 
 test("un trait lu comme un signe, seul ou à côté d'un accord", () => {

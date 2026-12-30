@@ -2,6 +2,7 @@
 import { createBarGrid } from "../drawing/bar-grid.js";
 import { watchBarPress } from "../../../shared/bar-press.js";
 import { mountScrollRail } from "../../../shared/scroll-rail/scroll-rail.js";
+import { findFirstVisible, rememberPlace } from "../../../shared/ink/still-page.js";
 import { watchSplitPen } from "../../../shared/ink/split-pen.js";
 import { listParts } from "../../../shared/music/bar-places.js";
 import { findTouchedPlace } from "../drawing/chosen-place.js";
@@ -80,10 +81,20 @@ export function mountGrid({ dialog, grid: container, handwritingHelp }, editor) 
 
   function draw() {
     const { isHandwriting } = preferences;
+    const putBack = dialog.classList.contains("is-handwriting") !== isHandwriting && holdPlace();
     dialog.classList.toggle("is-handwriting", isHandwriting);
     handwritingHelp.hidden = !isHandwriting;
     drawBars();
     if (isHandwriting) mountHandwriting(container, editor);
+    if (putBack) putBack();
+  }
+
+  /** En changeant de mode, les cases changent de taille : la première visible reste en place. */
+  function holdPlace() {
+    const page = container.closest(".grid-editor-page");
+    const cell = findFirstVisible(page, container.querySelectorAll(".grid-bar[data-bar]"));
+    const selector = `.grid-bar[data-bar="${cell?.dataset.bar}"]`;
+    return rememberPlace(page, () => container.querySelector(selector));
   }
 
   function drawBars() {
