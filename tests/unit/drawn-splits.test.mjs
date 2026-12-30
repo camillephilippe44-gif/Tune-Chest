@@ -109,7 +109,7 @@ test("affichage classique : le trait coupe à la place libre la plus proche", ()
   assert.equal(draw([vertical(0), vertical(-0.35)], upright).shape, "1/4,1/4,1/2");
   assert.equal(draw([vertical(0), vertical(0)], upright).shape, "1/2,1/2");
   assert.equal(draw([vertical(0), vertical(0.5), vertical(-0.5)], upright).shape, QUARTERS);
-  assert.equal(addStroke([], FALLING, upright), null, "une diagonale n'y découpe rien");
+  assert.equal(draw([FALLING], upright).shape, "1/2,1/2", "très penché, il coupe en son milieu");
   assert.deepEqual(draw([vertical(0.4)], { ...upright, bar: ["D", "G"] }).bar, ["D", "%", "G", ""]);
 });
 
@@ -164,4 +164,12 @@ test("affichage classique : un trait qui déborde ou penche coupe quand même", 
     [0.05, -0.2],
   ];
   assert.equal(addStroke([], slip, upright), null, "un toucher glissé ne coupe rien");
+});
+
+test("en diagonales, un trait long mais mal centré suit son sens", () => {
+  const offCenter = [
+    [-0.9, -0.1],
+    [0.1, 0.9],
+  ];
+  assert.equal(draw([offCenter]).shape, "1/2,1/2");
 });

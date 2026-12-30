@@ -50,12 +50,14 @@ export function watchBarPress(container, { canPress, onChoose, onEnd }) {
   };
 
   function start(event) {
+    const { target, button, clientX: x, clientY: y, pointerType, pointerId } = event;
+    // La paume, pendant qu'on écrit au stylet.
+    if (drag?.pointerType === "pen" && pointerType === "touch") return;
     if (drag) cancel();
-    const { target, button, clientX: x, clientY: y, pointerType } = event;
     const first = findBar(target);
     if (!first || button > 0 || !canPress(event)) return;
     const isMouse = pointerType === "mouse";
-    drag = { first, last: first, x, y, pointerType, isReady: isMouse, isPressed: false };
+    drag = { first, last: first, x, y, pointerType, pointerId, isReady: isMouse, isPressed: false };
     drag.timer = setTimeout(press, DELAYS[pointerType] || TOUCH_DELAY);
   }
 
@@ -65,8 +67,8 @@ export function watchBarPress(container, { canPress, onChoose, onEnd }) {
     navigator.vibrate?.(8);
   }
 
-  function follow({ clientX, clientY }) {
-    if (!drag) return;
+  function follow({ clientX, clientY, pointerId }) {
+    if (pointerId !== drag?.pointerId || !drag) return;
     if (!drag.isReady) {
       const tolerance = drag.pointerType === "pen" ? PEN_TOLERANCE : FINGER_TOLERANCE;
       if (Math.hypot(clientX - drag.x, clientY - drag.y) > tolerance) cancel();
@@ -83,8 +85,8 @@ export function watchBarPress(container, { canPress, onChoose, onEnd }) {
     onChoose(drag.first, bar, drag.isPressed);
   }
 
-  function end() {
-    if (!drag) return;
+  function end({ pointerId }) {
+    if (pointerId !== drag?.pointerId || !drag) return;
     const { isMoving, isPressed } = drag;
     cancel();
     if (!isMoving && !isPressed) return;

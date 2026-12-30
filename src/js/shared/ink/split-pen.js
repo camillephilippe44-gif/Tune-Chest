@@ -12,7 +12,9 @@ const MIN_DISTANCE = 8;
 /** Plus court, un trait que rien ne reconnaît était un toucher un peu glissé. */
 const LONGEST_SLIP = 18;
 /** Un trait part souvent un peu au-dessus ou au-dessous de la case, ou d'une case voisine. */
-const REACH = 16;
+const REACH = 40;
+/** Bord d'une case : ce qui est dessous n'est pas toujours la case. */
+const EDGE = 3;
 const IGNORED_CLICK_DELAY = 400;
 const TRACE_WIDTH = 3;
 const BAR = ".grid-bar[data-bar]";
@@ -32,16 +34,30 @@ export function watchSplitPen(container, { readBar, onSplit }) {
   container.addEventListener("pointerdown", start, LISTENING);
   container.addEventListener("pointermove", follow, LISTENING);
   container.addEventListener("pointerup", end, LISTENING);
-  container.addEventListener("pointercancel", cancel, LISTENING);
+  // L'iPad interrompt parfois le trait en route : ce qui est déjà tracé compte.
+  container.addEventListener("pointercancel", end, LISTENING);
+  container.addEventListener("touchstart", keepStroke, { ...LISTENING, passive: false });
   container.addEventListener("touchmove", keepPageStill, { ...LISTENING, passive: false });
   container.addEventListener("click", ignoreClick, LISTENING);
 
   function start({ target, button, pointerType, pointerId, clientX, clientY }) {
+    // La paume posée sur l'écran ne doit pas arrêter le trait en cours.
+    if (pointerType !== "pen") return;
     cancel();
-    if (pointerType !== "pen" || button > 0 || !target.closest || target.closest(CONTROLS)) return;
+    if (button > 0 || !target.closest) return;
     const cell = target.closest(BAR) || findNear(clientX, clientY);
     if (!cell || !readBar(cell)) return;
-    gesture = { target, cell, pointerId, points: [[clientX, clientY]] };
+    // Un titre ou un bouton juste au-dessus de la case : seul un vrai trait compte.
+    const isOnControl = Boolean(target.closest(CONTROLS));
+    gesture = { target, cell, pointerId, isOnControl, points: [[clientX, clientY]] };
+  }
+
+  /** Sans cela, l'iPad attend de voir si c'est un défilement, un double toucher ou de l'écriture. */
+  function keepStroke(event) {
+    if (!gesture || gesture.isOnControl) return;
+    if (event.changedTouches[0]?.touchType !== "stylus") return;
+    event.preventDefault();
+    gesture.isTapLost = true;
   }
 
   function follow(event) {
@@ -57,6 +73,12 @@ export function watchSplitPen(container, { readBar, onSplit }) {
   }
 
   function showTrace() {
+    // La grille peut se redessiner pendant le trait : la suite arrive quand même ici.
+    try {
+      container.setPointerCapture(gesture.pointerId);
+    } catch {
+      // Stylet déjà levé.
+    }
     gesture.layer = document.createElementNS(SVG, "svg");
     gesture.layer.setAttribute("class", "split-trace");
     gesture.path = createTracePath({ p: gesture.points, w: TRACE_WIDTH });
@@ -66,17 +88,24 @@ export function watchSplitPen(container, { readBar, onSplit }) {
 
   function end(event) {
     if (event.pointerId !== gesture?.pointerId) return;
-    const { cell: startCell, target, points, path } = gesture;
+    const { cell: startCell, target, points, isOnControl, isTapLost } = gesture;
     cancel();
-    if (!path) return;
-    endedAt = Date.now();
-    points.push([event.clientX, event.clientY]);
-    const cell = findMiddle(points) || startCell;
-    const read = readBar(cell);
+    // Un trait très rapide n'a parfois qu'un départ et une arrivée.
+    const isStopped = event.type === "pointercancel";
+    if (!isStopped) points.push([event.clientX, event.clientY]);
+    if (getReach(points) < MIN_DISTANCE) {
+      if (isTapLost && !isStopped) touch(target, event);
+      return;
+    }
+    if (!isOnControl) endedAt = Date.now();
+    // Écrire dans un titre ne découpe pas la mesure d'en dessous.
+    const cell = findMiddle(points) || (isOnControl ? null : startCell);
+    const read = cell && readBar(cell);
     if (!read) return;
     const stroke = toCellUnits(points, cell);
-    if (isScribble(points)) erase(cell, read, stroke);
-    else if (!split(cell, read, stroke) && isSlip(points)) touch(target, event);
+    const isDone = (isScribble(points) && erase(cell, read, stroke)) || split(cell, read, stroke);
+    if (isDone) endedAt = Date.now();
+    else if (!isOnControl && !isStopped && getReach(points) < LONGEST_SLIP) touch(target, event);
   }
 
   /** On déborde en traçant : la mesure est celle du milieu du trait. */
@@ -89,19 +118,23 @@ export function watchSplitPen(container, { readBar, onSplit }) {
     return container.contains(cell) ? cell : null;
   }
 
-  /** Case juste au-dessus ou au-dessous de laquelle le stylet se pose. */
+  /** Case visible, juste au-dessus ou au-dessous de laquelle le stylet se pose. */
   function findNear(x, y) {
     return [...container.querySelectorAll(BAR)].find((cell) => {
       const { left, right, top, bottom } = cell.getBoundingClientRect();
-      return x > left && x < right && y > top - REACH && y < bottom + REACH;
+      if (x <= left || x >= right || y <= top - REACH || y >= bottom + REACH) return false;
+      const inside = Math.max(top + EDGE, Math.min(bottom - EDGE, y));
+      return document.elementFromPoint(x, inside)?.closest(BAR) === cell;
     });
   }
 
+  /** Rend `false` si aucun trait n'est rayé. */
   function erase(cell, read, stroke) {
     const shape = eraseLines(read.bar, stroke, read);
-    if (!shape) return;
+    if (!shape) return false;
     memory = null;
     onSplit(cell, mergeBar(read.bar, shape));
+    return true;
   }
 
   /** Rend `false` si le trait ne ressemble à aucun découpage. */
@@ -131,14 +164,21 @@ export function watchSplitPen(container, { readBar, onSplit }) {
   }
 }
 
-const isSlip = (points) => {
+/** Distance la plus grande depuis le départ. */
+const getReach = (points) => {
   const [[x, y]] = points;
-  return points.every(([otherX, otherY]) => Math.hypot(otherX - x, otherY - y) < LONGEST_SLIP);
+  return Math.max(...points.map(([otherX, otherY]) => Math.hypot(otherX - x, otherY - y)));
 };
 
-/** Le stylet a glissé un peu en touchant : comme un toucher du doigt. */
-const touch = (target, { clientX, clientY }) =>
-  target.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX, clientY }));
+/** Le stylet a touché, ou glissé à peine : comme un toucher du doigt, une fois le geste fini. */
+function touch(target, { clientX, clientY }) {
+  setTimeout(() => {
+    const { activeElement: field } = document;
+    if (field?.matches("input, textarea")) field.blur();
+    const touched = target.isConnected ? target : document.elementFromPoint(clientX, clientY);
+    touched?.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX, clientY }));
+  });
+}
 
 /** De -1 à 1 dans la case, le haut vers 1. */
 function toCellUnits(points, cell) {

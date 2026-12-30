@@ -6,6 +6,7 @@
  * partent du centre, vers un coin ou vers le haut. En affichage classique, la mesure est coupée par
  * des traits verticaux : seule compte la place du trait, même un peu penché ou trop court.
  */
+import { last } from "../lists.js";
 import { CONTINUES, isChord, listParts, SPLITS, splitBar } from "./bar-places.js";
 
 const [TOP_LEFT, TOP_RIGHT] = ["tl", "tr"];
@@ -65,8 +66,10 @@ const VERTICAL_REACH = 0.5;
 /** Au-delà de la case, ce n'est plus un découpage. */
 const FARTHEST = 2;
 const STEPS_BETWEEN_POINTS = 8;
+const LONG_ENOUGH = 0.9;
+const WIDEST_LEANING = 0.6;
 /** En affichage classique : hauteur du trait, largeur, et débordement permis en haut et en bas. */
-const UPRIGHT = { minHeight: 0.55, maxWidth: 1, farthest: 3 };
+const UPRIGHT = { minHeight: 0.4, maxWidth: 2.4, farthest: 4.5 };
 /** Sur un trait déjà là, on ne coupe pas à côté. En trois temps, le milieu fait 2 + 1. */
 const SAME_PLACE = 0.06;
 const TRIPLE_MIDDLE = 0.45;
@@ -119,7 +122,17 @@ export function readStroke(stroke) {
   const isTall = Math.min(...up) < -VERTICAL_REACH && Math.max(...up) > VERTICAL_REACH;
   if (isTall && right - left < WIDEST_VERTICAL) return { cut: ((left + right) / 2 + 1) / 2 };
   const rays = Object.keys(RAYS).filter((name) => hasRay(points, RAYS[name]));
-  return rays.length ? { rays } : null;
+  return rays.length ? { rays } : guessStroke(stroke);
+}
+
+/** Trait mal centré, mais long : son sens suffit. */
+function guessStroke(points) {
+  const [[startX, startY], [endX, endY]] = [points[0], last(points)];
+  const [across, up] = [endX - startX, endY - startY];
+  if (Math.abs(up) < LONG_ENOUGH) return null;
+  if (Math.abs(across) < WIDEST_LEANING) return { cut: ((startX + endX) / 2 + 1) / 2 };
+  if (Math.abs(across) < LONG_ENOUGH) return null;
+  return { rays: across * up > 0 ? [BOTTOM_LEFT, TOP_RIGHT] : [BOTTOM_RIGHT, TOP_LEFT] };
 }
 
 /** Affichage classique : où le trait coupe la mesure, de 0 à 1 ; `null` s'il ne découpe rien. */
