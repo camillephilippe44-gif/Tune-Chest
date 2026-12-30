@@ -115,6 +115,7 @@
   "${review.n + 1}e révision",
   "${s.name} (${catLbl(setCat(s))}, ${barsOf(s.ids)} mesures)",
   "${selected.length} mesures effacées (‹ pour annuler).",
+  "${count} mesures différentes · en couleur, les accords de l’autre",
   "${selected.size} sélectionné${selected.size > 1 ? \"s\" : \"\"}",
   "${set.name} (${category}, ${countBars(set.ids)} mesures)",
   "${setCount} suite${setCount > 1 ? \"s\" : \"\"}",

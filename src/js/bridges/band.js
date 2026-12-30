@@ -21,10 +21,6 @@ export const openBandChecklists = () => app.openBandChecklists();
 export const openFreeSheet = (id, options) => app.openFreeSheet(id, options);
 /** Menu des grilles des musiciens ; `null` s'il n'y a rien à choisir. */
 export const createSheetChoice = (id, onChoose) => app.createSheetChoice(id, onChoose);
-/** Corrections de grilles qui attendent ma décision : `[{ id, owner, title, by }]`. */
-export const listSheetsToDecide = (band) => app.listSheetsToDecide(band);
-/** Dans le fil du groupe : une correction proposée, ou acceptée si `isAdopted`. */
-export const logSheetChange = (band, change) => app.logSheetChange(band, change);
 /** Grille que je regarde : `{ owner, by, sheet }`, ou `null`. */
 export const findShownSheet = (id) => app.findShownSheet(id);
 /**

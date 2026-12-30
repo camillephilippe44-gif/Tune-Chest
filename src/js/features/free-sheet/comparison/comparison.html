@@ -1,0 +1,31 @@
+<!-- Deux grilles comparées : une seule feuille, où seules les différences ressortent. -->
+
+<template id="comparison-banner">
+  <div class="sheet-comparison" data-ref="banner">
+    <span class="sheet-comparison-names">
+      <b data-ref="own"></b>
+      ≠
+      <select aria-label="Grille à comparer" data-ref="other"></select>
+    </span>
+    <button
+      class="xb"
+      aria-label="Fermer la comparaison"
+      title="Fermer la comparaison"
+      data-ref="close"
+    >
+      ✕
+    </button>
+    <span class="mut" data-ref="result"></span>
+  </div>
+</template>
+
+<template id="missing-bars">
+  <div class="missing-bars" data-ref="line">
+    <span data-ref="owner"></span>
+    <span class="missing-bars-chords" translate="no" data-ref="bars"></span>
+  </div>
+</template>
+
+<template id="compared-sheet">
+  <h3 class="compared-sheet-name" data-ref="name"></h3>
+</template>

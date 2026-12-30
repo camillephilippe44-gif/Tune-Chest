@@ -17,6 +17,7 @@ export const CREATED = "n";
 export const VALIDATED = "v";
 export const CHANGE_PROPOSED = "q";
 export const CHANGE_ADOPTED = "w";
+/** Anciennes lignes du fil : une grille ne se corrige plus que chez soi. */
 const GRID_PROPOSED = "g";
 const GRID_ADOPTED = "h";
 /** Sujet d'une ligne du fil qui n'est pas dans la corbeille. */
@@ -48,11 +49,6 @@ const SENTENCES = {
 /** Même phrase pour une chanson, une suite ou un morceau. */
 function describeGridChange(sentence) {
   return { c: sentence, s: sentence, m: sentence };
-}
-
-/** Correction d'une grille (js/features/free-sheet/ownership/). */
-export function logSheetChange(band, { isAdopted, ...change }) {
-  logActivity(band, { action: isAdopted ? GRID_ADOPTED : GRID_PROPOSED, ...change });
 }
 
 /** `action` : l'une des constantes ci-dessus ; `binId` : élément de la corbeille concerné. */

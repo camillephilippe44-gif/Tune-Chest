@@ -25,28 +25,26 @@ import {
   SET_FIELD,
   SONG_FIELD,
 } from "../../shared/member-sheets.js";
-import { dropProposal, findProposal, isProposalOwner } from "../../shared/sheet-proposals.js";
 
 /** « pl: » ou « gl: », puis la clé du titre (services/my-scores.js) : une feuille à moi. */
 const MY_SHEET = /^(pl|gl):(.*)$/s;
 export const getSheetId = (key, part) => `${FIELDS[part]}:${key}`;
 
-/** Sans compte, j'écris la grille du groupe. */
+/** Sans compte, j'écris la première grille. */
 export const getWriter = () => getMyId() || GROUP;
 
 /**
  * `{ title, rhythm, keys, holder, field, song, parts, shared, owner, canWrite }`, ou `null`.
  * `id` : un set, un de ses morceaux (set/morceau), une chanson ou un morceau ;
- * `owner` : le musicien, dans un groupe, ou une proposition ; `isForAll` : modifier la grille du
- * groupe est voulu ; `canWrite` : la modifier tout de suite, sans demander comment ;
+ * `owner` : le musicien, dans un groupe ; `canWrite` : c'est la mienne, je peux la modifier ;
  * `parts` : les morceaux du set, avec mon capo sur chacun.
  * À relire à chaque fois : la synchro peut remplacer le set ou la chanson pendant l'écriture.
  */
-export function findSubject({ id, owner, isForAll, title: name }) {
+export function findSubject({ id, owner, title: name }) {
   const [, field, titleKey] = MY_SHEET.exec(id) || [];
   if (field) return describeMySheet(titleKey, field, name);
   const shared = findShared(id);
-  if (shared) return describeSharedSheet(shared, owner, isForAll);
+  if (shared) return describeSharedSheet(shared, owner);
   const song = findSong(id);
   if (song) return { title: song.title, keys: [song.key], holder: song, field: "zg", song };
   const tune = findTune(id);
@@ -55,15 +53,10 @@ export function findSubject({ id, owner, isForAll, title: name }) {
   return { title: displayTitle(title), rhythm, keys: [key], holder: tune, field: "zg" };
 }
 
-function describeSharedSheet(found, owner, isForAll) {
+function describeSharedSheet(found, owner) {
   const { shared, commonField } = found;
-  if (isProposalOwner(owner)) {
-    const proposal = findProposal(shared, owner);
-    const canWrite = proposal?.u === getWriter();
-    return proposal && { ...found, holder: proposal, field: "g", owner, proposal, canWrite };
-  }
   const place = findSheetPlace(shared, owner, commonField);
-  const canWrite = isForAll || canWriteSheet(found, owner);
+  const canWrite = canWriteSheet(found, owner);
   return place && { ...found, ...place, owner, canWrite };
 }
 
@@ -103,7 +96,7 @@ function findTitle(key) {
 
 /**
  * Set du groupe, un de ses morceaux, ou une chanson du groupe. `shared` : l'objet qui porte les
- * grilles ; `commonField` : le champ de celle du groupe ; `choiceId` : où est noté mon choix.
+ * grilles ; `commonField` : le champ de la première ; `choiceId` : où est noté mon choix.
  */
 export function findShared(id) {
   const [setId, itemId] = String(id).split("/");
@@ -164,9 +157,8 @@ export function setSheet({ holder, field }, sheet) {
 }
 
 /** Une feuille vide n'est pas gardée. */
-export function removeSheet({ holder, field, song, shared, owner, commonField, proposal, mine }) {
+export function removeSheet({ holder, field, song, shared, owner, commonField, mine }) {
   if (mine) removeMySheet(mine.key, mine.part);
-  else if (proposal) dropProposal(shared, proposal);
   else if (shared) dropSheet(shared, owner, commonField);
   else delete holder[field];
   if (song && (!shared || owner === GROUP)) delete song.grid;

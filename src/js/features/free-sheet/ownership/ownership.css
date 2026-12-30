@@ -1,52 +1,7 @@
-/* À qui est la grille d'un groupe, et corrections proposées */
+/* À qui est la grille d'un groupe */
 .sheet-owner {
   max-width: 640px;
   margin: 0 auto 10px;
   color: var(--mut);
   font-size: 13px;
-}
-.sheet-proposal-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 640px;
-  margin: 6px auto 10px;
-  font-size: 15px;
-}
-.sheet-proposal-line span {
-  flex: 1 1 0;
-  min-width: 0;
-}
-.sheet-proposal-line button {
-  flex: none;
-  min-height: 40px;
-  margin: 0;
-  font-size: inherit;
-}
-.sheet-proposal {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  max-width: 640px;
-  margin: 0 auto 14px;
-  padding: 10px 12px;
-  border: 1px solid var(--bd);
-  border-radius: 12px;
-  background: var(--card);
-}
-.sheet-proposal-actions {
-  display: flex;
-  flex: 1 0 100%;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.sheet-proposal-actions button {
-  flex: 1 1 110px;
-  min-height: 44px;
-}
-.free-sheet .is-corrected {
-  border-radius: 6px;
-  outline: 3px solid var(--ac);
-  outline-offset: -3px;
 }

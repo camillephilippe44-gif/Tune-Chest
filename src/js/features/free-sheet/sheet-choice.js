@@ -5,6 +5,7 @@
 import { changeMySet } from "../../services/my-sets.js";
 import { addOptions } from "../../shared/dom.js";
 import {
+  findMine,
   GROUP,
   isSheetFilled,
   listSheets,
@@ -15,34 +16,29 @@ import { confirmAction, saveData, translate } from "../../bridges/common.js";
 import { convertCellGrid, hasCellGrid } from "../../bridges/sheet.js";
 import { getMyPseudo } from "../../bridges/sharing.js";
 import { openActionSheet } from "../../bridges/songs.js";
-import { createProposalLines } from "./ownership/proposals.js";
+import { findOther } from "./comparison/comparison.js";
 import { nameSheet } from "./ownership/sheet-names.js";
-import { findShared, findShownSheet, getWriter } from "./subject.js";
+import { canWriteSheet, findShared, findShownSheet, getWriter } from "./subject.js";
 import { render } from "./templates.js";
 
 const WRITE_MINE = "+";
 
 /**
- * Menu des grilles, puis les corrections proposées. `onChoose({ owner, isEditing })` : à montrer sur
- * place, ou à ouvrir en grand si `isEditing`. `null` s'il n'y a que ma grille, ou aucune.
+ * Menu des grilles. `onChoose({ owner, isEditing, comparedTo })` : à montrer sur place, ou à ouvrir en
+ * grand si `isEditing`. `null` s'il n'y a que ma grille, ou aucune.
  */
 export function createSheetChoice(id, onChoose) {
   const shown = findShownSheet(id);
   if (!shown) return null;
-  const parts = document.createDocumentFragment();
-  parts.append(createMenu(id, shown, onChoose) || "", ...createProposalLines(id, onChoose));
-  return parts.children.length ? parts : null;
-}
-
-function createMenu(id, shown, onChoose) {
-  const { shared, commonField } = findShared(id);
+  const found = findShared(id);
+  const { shared, commonField } = found;
   const sheets = listSheets(shared, commonField);
-  const hasMine = sheets.some(({ owner }) => owner === getWriter());
-  if (hasMine && sheets.length === 1) return null;
+  const mine = findMine(shared, getWriter(), commonField);
+  if (sheets.length === 1 && canWriteSheet(found, shown.owner)) return null;
 
-  const { choice, select, copy } = render("sheet-choice").refs;
+  const { choice, select, copy, compare } = render("sheet-choice").refs;
   const options = sheets.map((sheet) => ({ value: sheet.owner, label: nameSheet(sheet) }));
-  if (!hasMine) options.push({ value: WRITE_MINE, label: translate("＋ Écrire ma grille") });
+  if (!mine) options.push({ value: WRITE_MINE, label: translate("＋ Écrire ma grille") });
   addOptions(select, options);
   select.value = shown.owner;
   select.addEventListener("change", () => {
@@ -54,12 +50,17 @@ function createMenu(id, shown, onChoose) {
     chooseOwner(id, select.value);
     onChoose({ owner: select.value, isEditing: false });
   });
-  if (shown.owner === getWriter()) copy.remove();
+  if (shown.owner === mine?.owner) copy.remove();
   copy.addEventListener("click", async () => {
     const question = "Remplacer ma grille par une copie de celle-ci ?";
-    if (hasMine && !(await confirmAction(question))) return;
+    if (mine && !(await confirmAction(question))) return;
     writeMine(id, findShownSheet(id)?.sheet, onChoose);
   });
+  const other = findOther(found, shown.owner);
+  if (!other) compare.remove();
+  compare.addEventListener("click", () =>
+    onChoose({ owner: shown.owner, comparedTo: other.owner, isEditing: true }),
+  );
   return choice;
 }
 
@@ -69,8 +70,8 @@ export function chooseOwner(id, owner) {
 }
 
 /**
- * Première grille : celle d'une chanson est montrée à tout le groupe ; sur un set, chacun a la
- * sienne.
+ * Première grille d'une chanson, au nom de celui qui l'écrit ; sur un set, feuille vierge ou copie de
+ * la grille du répertoire.
  */
 export function startFirst(id, onStart) {
   const { song, shared, commonField } = findShared(id);
@@ -101,9 +102,10 @@ function chooseStart(id, onStart) {
 }
 
 export function writeMine(id, source, onStart) {
-  const { shared } = findShared(id);
-  startSheet(shared, { owner: getWriter(), by: getMyPseudo() }, source);
+  const { shared, commonField } = findShared(id);
+  const writer = { owner: getWriter(), by: getMyPseudo() };
+  const owner = startSheet(shared, writer, source, commonField);
   if (isSheetFilled(source)) saveData();
-  chooseOwner(id, getWriter());
-  onStart({ owner: getWriter(), isEditing: true });
+  chooseOwner(id, owner);
+  onStart({ owner, isEditing: true });
 }

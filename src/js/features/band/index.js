@@ -1,7 +1,6 @@
 /** Espace 👥 Groupe : agenda, tâches, répertoire, setlists et comptes, partagés entre les membres. */
 import { provide } from "../../bridges/registry.js";
 import { listMusicians } from "./accounts/expenses.js";
-import { logSheetChange } from "./activity.js";
 import { createBandChoice, getChosenBand } from "./band-choice.js";
 import { openBandFile } from "./band-file-dialog.js";
 import { isBandFile } from "./band-file.js";
@@ -42,7 +41,6 @@ provide({
 
   // Navigation, communauté, recherche et travail à plusieurs
   listBands: getBands,
-  logSheetChange,
   bandView: view,
   updateBandView: updateView,
   knownBandMembers: knownMembers,

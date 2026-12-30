@@ -1,12 +1,11 @@
-/** Modifier une grille que je n'ai pas écrite : pour moi, en proposant une correction, ou pour tous. */
+/** Modifier une grille que je n'ai pas écrite : j'en fais ma version, la sienne ne bouge pas. */
 import { confirmAction, saveData } from "../../../bridges/common.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
 import { openActionSheet } from "../../../bridges/songs.js";
-import { GROUP, listSheets } from "../../../shared/member-sheets.js";
-import { startProposal, toProposalOwner } from "../../../shared/sheet-proposals.js";
+import { claimFirstSheet, findMine, listSheets } from "../../../shared/member-sheets.js";
 import { chooseOwner, writeMine } from "../sheet-choice.js";
 import { findShared, getWriter } from "../subject.js";
-import { nameReceiver, nameSheet } from "./sheet-names.js";
+import { nameSheet } from "./sheet-names.js";
 
 /** `onChoose` reçoit les options de `openFreeSheet`. */
 export function chooseEditing(id, owner, onChoose) {
@@ -15,12 +14,11 @@ export function chooseEditing(id, owner, onChoose) {
   const sheets = listSheets(found.shared, found.commonField);
   const sheet = sheets.find((other) => other.owner === owner);
   if (!sheet) return;
-  const hasMine = sheets.some((other) => other.owner === me);
+  const mine = findMine(found.shared, me, found.commonField);
   const copy = () => writeMine(id, sheet.sheet, onChoose);
   openActionSheet(nameSheet(sheet), [
-    ...(hasMine ? [editMine(), copyAgain()] : [createMine()]),
-    propose(),
-    ...(owner === GROUP ? [editForAll()] : []),
+    ...(mine ? [editMine(), copyAgain()] : [createMine()]),
+    ...(sheet.author || mine ? [] : [claim()]),
   ]);
 
   function createMine() {
@@ -36,8 +34,8 @@ export function chooseEditing(id, owner, onChoose) {
       label: "👤 Modifier ma grille",
       detail: "Celle que tu as déjà ; les autres ne changent pas",
       action() {
-        chooseOwner(id, me);
-        onChoose({ owner: me, isEditing: true });
+        chooseOwner(id, mine.owner);
+        onChoose({ owner: mine.owner, isEditing: true });
       },
     };
   }
@@ -53,26 +51,15 @@ export function chooseEditing(id, owner, onChoose) {
     };
   }
 
-  function propose() {
-    const name = nameReceiver(found, owner);
+  function claim() {
     return {
-      label: name ? `💡 Proposer une correction à ${name}` : "💡 Proposer une correction au groupe",
-      detail: "Rien ne change tant que ce n’est pas accepté",
+      label: "✍️ C’est moi qui l’ai écrite",
+      detail: "Elle prend ton nom chez tout le monde, et tu peux la modifier",
       action() {
-        const { shared, commonField } = findShared(id);
-        const writer = { id: me, by: getMyPseudo() };
-        const proposal = startProposal(shared, owner, writer, commonField);
+        claimFirstSheet(findShared(id).shared, { id: me, by: getMyPseudo() });
         saveData();
-        onChoose({ owner: toProposalOwner(proposal), isEditing: true });
+        onChoose({ owner, isEditing: true });
       },
-    };
-  }
-
-  function editForAll() {
-    return {
-      label: "👥 Modifier pour tout le monde",
-      detail: "Cette grille change chez tous les musiciens du groupe",
-      action: () => onChoose({ owner, isForAll: true, isEditing: true }),
     };
   }
 }
