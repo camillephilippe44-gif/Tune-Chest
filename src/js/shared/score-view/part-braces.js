@@ -1,11 +1,16 @@
 /** Accolades A, A′, B… dessinées sur une partition d'abcjs : éditeur et carte d'un morceau. */
 import { UNNAMED } from "../abc/parts.js";
+import { setCssVariables } from "../dom.js";
 import { last } from "../lists.js";
+import { measureText } from "../part-pill/text-width.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 /** Étiquette de la lettre, en points de l'écran ; petite sur la carte d'un morceau. */
-const TAB = { width: 24, height: 22 };
-const SMALL_TAB = { width: 18, height: 18 };
+const TAB = { width: 24, height: 22, textSize: 14 };
+const SMALL_TAB = { width: 18, height: 18, textSize: 12 };
+/** Le nom rétrécit pour tenir dans son étiquette. */
+const TAB_PADDING = 4;
+const SMALLEST_TEXT = 7;
 const HOOK = 5;
 /** Sur une petite portée, l'accolade dépasse quand même de sa lettre. */
 const MIN_BRANCH = 5;
@@ -174,9 +179,11 @@ function createLabel(name, { x, y, tab, path, touchArea }) {
     return label;
   }
   const text = createShape("text", { x, y });
-  text.classList.toggle("is-long", name.length > 2);
-  text.classList.toggle("is-small", tab === SMALL_TAB);
   text.textContent = showPartName(name);
+  const fitted = (tab.width - TAB_PADDING) / measureText(text.textContent);
+  setCssVariables(text, {
+    "--name-size": `${Math.max(SMALLEST_TEXT, Math.min(tab.textSize, fitted)).toFixed(1)}px`,
+  });
   label.append(
     createShape("path", { d: path }),
     createShape("rect", {

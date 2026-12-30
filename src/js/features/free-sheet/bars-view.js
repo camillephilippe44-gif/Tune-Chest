@@ -3,6 +3,7 @@ import { setCssVariables } from "../../shared/dom.js";
 import { areCellsSlanted, createPlaceMark, createSlantedCell } from "../../bridges/sheet.js";
 import { createChordName } from "../../bridges/songs.js";
 import { transposeChord } from "../../shared/music/chord-names.js";
+import { createPartPill } from "../../shared/part-pill/part-pill.js";
 import { listParts } from "../../shared/music/bar-places.js";
 import { countRows, getLabel, getOffset } from "./elements.js";
 import { getLabelPosition, hasLabelPerRow, isLabelCentered } from "./left-labels.js";
@@ -57,8 +58,8 @@ function createLabels(element, isEditing, selection) {
 
 /** Repère de toute la suite : au milieu de sa hauteur, sinon face à une ligne ou entre deux. */
 function createBlockLabel(element) {
-  const label = createLabel(element, 0);
   const isCentered = isLabelCentered(element);
+  const label = createLabel(element, 0, isCentered ? countRows(element) : 1);
   const rowHeight = 100 / countRows(element);
   label.classList.add("free-block-label");
   setCssVariables(label, {
@@ -68,18 +69,15 @@ function createBlockLabel(element) {
   return label;
 }
 
-/** Le nom est dans une pastille (js/shared/part-pill.css). */
-function createLabel(element, row) {
-  const label = createSideText(getLabel(element, row));
-  if (!label.textContent) return label;
-  const pill = document.createElement("span");
-  pill.className = "part-pill";
-  pill.append(...label.childNodes);
-  label.append(pill);
+/** `rows` : nombre de lignes que le nom peut longer. */
+function createLabel(element, row, rows = 1) {
+  const label = document.createElement("b");
+  const name = getLabel(element, row);
+  if (name) label.append(createPartPill(name, rows));
   return label;
 }
 
-/** Texte dans la marge : grand s'il est court, à la verticale s'il est long. */
+/** Texte dans la marge de droite : grand s'il est court, à la verticale s'il est long. */
 function createSideText(text) {
   const label = document.createElement("b");
   const { length } = [...text];

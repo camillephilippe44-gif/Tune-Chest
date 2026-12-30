@@ -1,0 +1,58 @@
+/*
+ * Noms des parties, à gauche des deux sortes de grille : une pastille à la couleur de l'appli
+ * (js/features/navigation/spaces.css), pour ne pas les confondre avec les accords. Toutes ont la
+ * même largeur, `--slot` ; c'est le texte qui s'y adapte (part-pill.js).
+ */
+.part-pill {
+  --slot: 1.55em;
+
+  display: flex;
+  box-sizing: border-box;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--slot);
+  block-size: 1.4em;
+  overflow: hidden;
+  border-radius: 0.42em;
+  background: var(--space, #b94f0b);
+  color: #fff;
+  font-weight: 800;
+  line-height: 1;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.part-pill > span {
+  font-size: min(1em, (var(--slot) - 0.38em) / var(--text-width));
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+/* De bas en haut, le long de la partie */
+.part-pill.is-vertical {
+  --row-height: 2.3em;
+
+  flex: 0 1 auto;
+  inline-size: auto;
+  block-size: min(1.3em, var(--slot));
+  min-block-size: 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding-inline: 0.25em;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.part-pill.is-vertical > span {
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: max(
+    0.45em,
+    min(0.82em, (var(--rows) * var(--row-height) - 0.65em) / var(--text-width))
+  );
+  text-overflow: ellipsis;
+}
+.part-pill.is-folded > span {
+  font-size: 0.52em;
+  text-align: center;
+  white-space: normal;
+}

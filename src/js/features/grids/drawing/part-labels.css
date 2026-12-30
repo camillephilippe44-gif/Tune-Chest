@@ -3,9 +3,11 @@
   position: relative;
   display: flex;
   flex: 0 0 1.55em;
+  flex-direction: column;
   align-items: center;
   margin-right: 5px;
-  font-size: 1em;
+  /* La hauteur vient des lignes, jamais du nom. */
+  contain: size;
 }
 .part-label::before {
   position: absolute;
@@ -18,39 +20,19 @@
   content: "";
 }
 
-/* La pastille est à `--place` de la hauteur, de 0 à 1. */
-.part-label:not(.is-long) > .part-pill {
+/* La pastille est à `--place` de la hauteur, de 0 à 1 ; longue, elle ne dépasse jamais. */
+.part-label > .part-pill {
+  position: relative;
+}
+.part-label > .part-pill:not(.is-vertical) {
   position: absolute;
   top: calc(var(--place) * 100%);
-  left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
 }
-.part-label.is-medium > .part-pill {
-  font-size: 0.72em;
-}
-
-/* Un nom long s'écrit de bas en haut et ne dépasse jamais. */
-.part-label.is-long {
-  font-size: 0.8em;
-  flex-basis: 1.9em;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-}
-.part-label.is-long > .part-pill {
-  position: relative;
-  display: block;
-  flex: 0 1 auto;
-  min-inline-size: 0;
-  padding: 0.45em 0.6em;
-  padding-block: 0.22em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.part-label.is-long::after {
+.part-label > .part-spacer {
   flex: var(--place) 1 0;
-  content: "";
 }
-.part-label.is-long > .part-spacer {
+.part-label::after {
   flex: calc(1 - var(--place)) 1 0;
+  content: "";
 }

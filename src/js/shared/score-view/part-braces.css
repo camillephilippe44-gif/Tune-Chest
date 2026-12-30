@@ -20,19 +20,10 @@
 }
 .part-label-mark text {
   fill: #fff;
-  font-size: 14px;
+  font-size: var(--name-size);
   font-weight: 800;
   text-anchor: middle;
   dominant-baseline: central;
-}
-.part-label-mark text.is-long {
-  font-size: 10px;
-}
-.part-label-mark text.is-small {
-  font-size: 12px;
-}
-.part-label-mark text.is-small.is-long {
-  font-size: 9px;
 }
 
 /* Carte d'un morceau : accolades dans une marge, à gauche du dessin. */

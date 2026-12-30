@@ -27,33 +27,25 @@
   overflow-wrap: anywhere;
 }
 
-/* Textes dans les marges : noms des parties à gauche, « ×2 » à droite */
-.free-handle b,
-.free-offset b,
+/* Textes dans les marges : noms des parties à gauche (js/shared/part-pill/), « ×2 » à droite */
 .free-mark b {
   font-size: min(0.85em, 17px);
   font-weight: 800;
   line-height: 1.05;
 }
-:is(.free-handle, .free-offset) b.is-large {
-  font-size: min(1.25em, 25px);
-}
 .free-mark b.is-large {
   white-space: nowrap;
   font-size: min(0.9em, 18px);
 }
-:is(.free-handle, .free-mark) b.is-vertical {
+.free-mark b.is-vertical {
   max-height: 100%;
   font-size: min(0.78em, 15.5px);
   writing-mode: vertical-rl;
   white-space: nowrap;
 }
-:is(.free-handle, .free-mark) b.is-small {
+.free-mark b.is-small {
   font-size: min(0.68em, 13.5px);
   white-space: normal;
-}
-.free-handle b.is-vertical {
-  transform: rotate(180deg);
 }
 .free-item .free-handle:has(.free-row-label) {
   flex-direction: column;
@@ -82,27 +74,20 @@
   border-radius: 8px;
 }
 
-.free-item .free-handle b:has(.part-pill) {
+.free-item .free-handle b {
+  display: flex;
+  justify-content: center;
   max-width: 100%;
 }
-.free-handle b.is-large .part-pill {
-  font-size: 0.78em;
+.free-item .free-block-label {
+  align-items: center;
 }
-.free-handle b:not(.is-large, .is-vertical) .part-pill {
-  font-size: 0.72em;
+/* La marge garde la même largeur, même quand les accords sont grands. */
+.free-item .part-pill {
+  font-size: min(1em, 20px);
 }
-.free-handle b.is-vertical .part-pill {
-  block-size: auto;
-  padding: 0.6em 0.22em;
-}
-.free-handle b.is-small .part-pill {
-  padding: 0.25em 0.15em;
-  border-radius: 9px;
-  font-size: 0.88em;
-  overflow-wrap: normal;
-}
-.free-offset .part-pill {
-  padding-inline: 0.45em;
+.free-item .part-pill.is-vertical {
+  --row-height: 3em;
 }
 
 /* Mesures : les classes `.bar-grid`, `.grid-bar`… viennent de js/features/grids/ */

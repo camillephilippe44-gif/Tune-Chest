@@ -2,6 +2,7 @@
 import { updateCssVariables } from "../../../shared/dom.js";
 import { SAME_CHORD } from "../../../shared/chord-timing.js";
 import { parseChord } from "../../../bridges/chords.js";
+import { createPartPill } from "../../../shared/part-pill/part-pill.js";
 import { transposeChord } from "../../../shared/music/chord-names.js";
 import { getBarsPerLine, hasRepeats, listIndexes } from "../model/blocks.js";
 import { simplifyBar } from "../model/chord-name.js";
@@ -16,8 +17,6 @@ import { createDiagonalBar } from "./diagonal-bar.js";
 /** Élargissement d'une mesure par accord en plus, selon le réglage. */
 const WIDENING = [0, 0.1, 0.25, 0.45];
 const MAX_COUNTED_CHORDS = 4;
-/** Au-delà, le nom d'une partie s'écrit à la verticale. */
-const LONGEST_FLAT_LABEL = 3;
 
 /**
  * `isEditable` : toutes les mesures montrent ce qui y est écrit, même rien ; `selection` : numéros
@@ -60,13 +59,10 @@ function createTitle(text) {
 }
 
 function createPart(name, { place, hasGap }, lines) {
-  const { part, label, text, rows } = render("part").refs;
+  const { part, label, rows } = render("part").refs;
   part.classList.toggle("has-gap", hasGap);
-  const { length } = [...name];
-  label.classList.toggle("is-long", length > LONGEST_FLAT_LABEL);
-  label.classList.toggle("is-medium", length === LONGEST_FLAT_LABEL);
   label.title = `Partie ${name}`;
-  text.textContent = name;
+  label.append(createPartPill(name, lines.length));
   updateCssVariables(label, { "--place": place });
   rows.append(...lines);
   return part;
