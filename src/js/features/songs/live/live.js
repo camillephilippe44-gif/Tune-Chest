@@ -22,12 +22,14 @@ function keepOldHeadChoice() {
   changeLiveSettings({});
 }
 
-export function openLive(setlist) {
+/** `isReady` : droit à la scène, depuis le début ; on la quitte vers les réglages. */
+export function openLive(setlist, { isReady = false } = {}) {
   closeCurrent();
   keepOldHeadChoice();
   const key = getKey(setlist);
   const titles = listTitles(setlist);
-  showSetup();
+  if (isReady) showStage(null);
+  else showSetup();
 
   function showSetup() {
     const place = lastPlace?.key === key && titles[lastPlace.title] ? lastPlace : null;

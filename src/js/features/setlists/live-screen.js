@@ -11,7 +11,7 @@ import {
 } from "../../bridges/common.js";
 import { addBandChoice, getChosenBand } from "../../bridges/band-choice.js";
 import { createLiveDefaults } from "../../bridges/live-view.js";
-import { createSongCard, editLyrics, openLive } from "../../bridges/setlists.js";
+import { createSongCard, editLyrics, openLive, startLive } from "../../bridges/setlists.js";
 import { addOptions, selectValue } from "../../shared/dom.js";
 import { render } from "./templates.js";
 
@@ -28,7 +28,7 @@ export function showLiveScreen() {
   showScreen(content);
 }
 
-function mountLauncher({ launcher, setlist, start, noSetlist }) {
+function mountLauncher({ launcher, setlist, start, prepare, noSetlist }) {
   const setlists = listSetlists();
   if (!setlists.length) {
     launcher.remove();
@@ -43,9 +43,9 @@ function mountLauncher({ launcher, setlist, start, noSetlist }) {
   setlist.addEventListener("change", () => {
     selectedKey = getKey(setlists[Number(setlist.value)]);
   });
-  start.addEventListener("click", () => {
-    openLive(setlists[Number(setlist.value)]);
-  });
+  const getSelected = () => setlists[Number(setlist.value)];
+  start.addEventListener("click", () => startLive(getSelected()));
+  prepare.addEventListener("click", () => openLive(getSelected()));
 }
 
 /** Dans Band, celles du groupe choisi ; sinon toutes, celles des groupes d'abord. */

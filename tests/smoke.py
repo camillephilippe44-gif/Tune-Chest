@@ -353,10 +353,11 @@ def main():
           const hasNoButton=!!pages()&&!q('.live-stage button');q('.live-line').click();await w(200);const isOnTitle=!pages().children[at()].matches('.live-summary');
           pages().children[at()].click();await w(200);const isBack=pages().children[at()].matches('.live-summary');
           const escape=()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));escape();await w(100);const isOnSettings=!!q('.live-setup');escape();await w(100);const isClosed=!q('.live');
+          ReelMate.app.openLive(list,{isReady:true});await w(200);const isDirect=!!q('.live-stage')&&!q('.live-setup');escape();await w(100);escape();await w(100);
           const before=theme();ReelMate.app.setlistTools.openFullScreen(list);await w(200);const first=theme();q('[data-stage-theme]').click();await w(100);const second=theme();
           q('[data-stage-theme]').click();q('.setlists-full-screen [data-ref=close]').click();await w(100);
-          return JSON.stringify([hasNoButton,isOnTitle,isBack,isOnSettings,isClosed,first!==second,theme()===before])}""")
-        if r != '[true,true,true,true,true,true,true]': err.append(f"[Live et couleurs] attendu une scène sans bouton, un titre ouvert, le retour à la setlist, puis aux réglages, la fermeture, le changement clair / sombre et l'appli inchangée ; obtenu {r}")
+          return JSON.stringify([hasNoButton,isOnTitle,isBack,isOnSettings,isClosed,isDirect,first!==second,theme()===before])}""")
+        if r != '[true,true,true,true,true,true,true,true]': err.append(f"[Live et couleurs] attendu une scène sans bouton, un titre ouvert, le retour à la setlist, puis aux réglages, la fermeture, le lancement direct, le changement clair / sombre et l'appli inchangée ; obtenu {r}")
         else: print("  ✓ Live : réglages, scène sans bouton, titre, retour à la setlist ; bouton clair / sombre")
 
         etape[0] = "source d'une version"

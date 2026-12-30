@@ -70,6 +70,9 @@ export const createSongButtons = (song, onChange) => app.createSongButtons(song,
 /** Paroles et grille d'une chanson de la setlist. */
 export const createSongPreview = (item, onChange) => app.createSongPreview(item, onChange);
 /** Prépare, puis ouvre le mode Live (concert). */
+/** Prépare le Live. */
 export const openLive = (setlist) => app.openLive(setlist);
+/** Déjà prêt : la scène tout de suite, depuis le début. */
+export const startLive = (setlist) => app.openLive(setlist, { isReady: true });
 /** Demande dans quel groupe ranger une setlist personnelle. */
 export const storeInBand = (setlist, onStored) => app.storeSetlistInBand(setlist, onStored);

@@ -255,12 +255,12 @@
 <template id="live">
   <div class="card">
     <b>🎬 Live</b>
-    <p class="mut">
-      Choisis d’abord la taille et les titres à ouvrir, puis la setlist s’affiche en plein écran.
-    </p>
     <div data-ref="launcher">
       <div class="row"><select class="setlists-grow" data-ref="setlist"></select></div>
-      <div class="row"><button class="p" data-ref="start">Préparer le Live</button></div>
+      <div class="row">
+        <button class="p setlists-grow" data-ref="start">▶ Lancer le Live</button>
+        <button data-ref="prepare">Préparer</button>
+      </div>
     </div>
     <p class="mut" data-ref="noSetlist">
       Crée d’abord une setlist : bouton Setlists, en bas de l’écran.
