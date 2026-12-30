@@ -94,6 +94,7 @@
 @import "../js/features/songs/score/score.css";
 @import "../js/features/songs/print/print.css";
 @import "../js/features/songs/live/live.css";
+@import "../js/features/songs/live/live-title.css";
 @import "../js/features/songs/live/live-setlist.css";
 @import "../js/features/songs/live/setup.css";
 @import "../js/features/songs/live/setup-panels.css";

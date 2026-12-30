@@ -4,7 +4,10 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { listPieces, takePieces } from "../../src/js/features/free-sheet/pieces.js";
 import { fillRest } from "../../src/js/features/scores/editor/operations/fill-rests.js";
+import { planScore } from "../../src/js/features/live-view/score-plan.js";
+import { findVerses } from "../../src/js/features/live-view/verses.js";
 import { getCatalogue } from "../../src/js/services/catalogue.js";
+import * as heads from "../../src/js/services/my-heads.js";
 import {
   choosePieces,
   forgetOwnParts,
@@ -131,4 +134,36 @@ test("clair ou sombre : un seul choix pour tous les pleins écrans", () => {
 test("partition libre : sans silence à cet endroit, la note s’ajoute comme d’habitude", () => {
   const score = { abc: "X:1\nK:D\nD|", notes: [], selection: null };
   assert.equal(fillRest(score, { text: "D", length: 1 / 8, name: "Ré4" }), null);
+});
+
+test("autour du nom : un réglage pour tous, un autre pour un titre, et le retour au premier", () => {
+  const { IN_SETLIST, INSTRUMENTS, isInHead, KEYS, ON_PAGE, RHYTHM, showInHead } = heads;
+  assert.ok(isInHead(ON_PAGE, RHYTHM, "gz1") && !isInHead(ON_PAGE, KEYS, "gz1"));
+  showInHead(ON_PAGE, RHYTHM, false);
+  assert.ok(!isInHead(ON_PAGE, RHYTHM, "gz1") && isInHead(IN_SETLIST, RHYTHM, "gz1"));
+  showInHead(ON_PAGE, KEYS, true, "gz1");
+  showInHead(ON_PAGE, INSTRUMENTS, false);
+  assert.ok(isInHead(ON_PAGE, KEYS, "gz1") && isInHead(ON_PAGE, INSTRUMENTS, "gz1"));
+  assert.ok(!isInHead(ON_PAGE, KEYS, "gz2") && heads.hasOwnHead("gz1"));
+  heads.forgetOwnHead("gz1");
+  assert.ok(!isInHead(ON_PAGE, KEYS, "gz1") && !heads.hasOwnHead("gz1"));
+});
+
+test("autour du nom : tout décocher reste possible", () => {
+  for (const part of heads.HEAD_PARTS[heads.ON_PAGE]) {
+    heads.showInHead(heads.ON_PAGE, part, false, "gz1");
+  }
+  assert.ok(!heads.HEAD_PARTS[heads.ON_PAGE].some((part) => heads.isInHead("hp", part, "gz1")));
+});
+
+test("couplets : un vers garde ses accords et le titre de sa partie", () => {
+  const kinds = ["part", "chords", "line", "line", "gap", "chords", "line", "part", "line"];
+  assert.deepEqual(findVerses(kinds), [[[0, 1, 2], [3], [4]], [[5, 6]], [[7, 8]]]);
+});
+
+test("partition du Live : plus petite, elle met plus de mesures par ligne", () => {
+  assert.equal(planScore(354, 22).barsPerLine, 2);
+  assert.equal(planScore(354, 12).barsPerLine, 4);
+  assert.equal(planScore(1144, 16).barsPerLine, 8);
+  assert.ok(planScore(354, 5).width < 354);
 });

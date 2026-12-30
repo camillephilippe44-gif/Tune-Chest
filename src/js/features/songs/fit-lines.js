@@ -39,6 +39,17 @@ export function fitLines(holder, lines, { largest, smallest, setSize }) {
   return size;
 }
 
+/** Largeur de la plus longue ligne, pour un pixel de taille ; en petit, les lettres s'espacent. */
+export function measureLines(holder, lines, { size, setSize }) {
+  if (!lines.length) return 0;
+  holder.classList.remove(TOO_LONG);
+  holder.classList.add(FITTING);
+  setSize(size);
+  const widest = Math.max(...lines.map(({ offsetWidth }) => offsetWidth + 1));
+  holder.classList.remove(FITTING);
+  return widest / size;
+}
+
 /** Lignes chantées et lignes d'accords de paroles affichées (lyrics-view.js). */
 export const listFittedLines = (holder) => [
   ...holder.querySelectorAll(".lyrics-line, .lyrics-chords"),

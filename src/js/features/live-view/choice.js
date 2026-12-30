@@ -14,9 +14,11 @@ import {
   isPartInLive,
   showInLive,
 } from "../../services/my-live.js";
+import { forgetOwnHead, hasOwnHead } from "../../services/my-heads.js";
 import { FREE_GRID, FREE_SCORE, GRID, SCORES } from "../../services/my-practice.js";
 import { findMySheet, moveOldSheet } from "../../services/my-scores.js";
 import { openDialog } from "../../shared/dom.js";
+import { createHeadKinds } from "./heads.js";
 import { getPartName, ORDER, readTitle } from "./parts.js";
 import { openPieces } from "./pieces-window.js";
 import { listGridSources, listScoreSources } from "./sources.js";
@@ -29,7 +31,9 @@ const PIECE_SOURCES = { [GRID]: listGridSources, [SCORES]: listScoreSources };
 export function createChoice(title, onChange = () => {}) {
   const { refs } = render("live-choice");
   refs.reset.addEventListener("click", () => {
-    forgetOwnParts(readTitle(title).key);
+    const { key } = readTitle(title);
+    forgetOwnParts(key);
+    forgetOwnHead(key);
     save();
   });
   draw();
@@ -49,7 +53,12 @@ export function createChoice(title, onChange = () => {}) {
     const writable = [FREE_SCORE, ownTuneId ? GRID : FREE_GRID];
     const parts = ORDER.filter((part) => writable.includes(part) || available.includes(part));
     refs.parts.replaceChildren(...parts.map((part) => createPart(part, described)));
-    refs.reset.hidden = !hasOwnParts(key);
+    refs.heads.replaceChildren(...createHeadKinds(showReset, described));
+    showReset();
+
+    function showReset() {
+      refs.reset.hidden = !hasOwnParts(key) && !hasOwnHead(key);
+    }
   }
 
   function createPart(part, described) {

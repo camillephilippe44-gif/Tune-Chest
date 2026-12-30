@@ -1,40 +1,73 @@
 /** Partitions du Live, à la taille du texte : dessinées quand leur page approche. */
 import { drawSheetScores, renderPlayableScore } from "../../bridges/live-view.js";
 import { arrangeBars } from "../../shared/abc/bars-per-line.js";
+import { updateCssVariables } from "../../shared/dom.js";
+import { planScore } from "./score-plan.js";
 
 const HEADINGS = /^(T|R|C|Z|S|N|H|O|B):.*\n/gm;
 /** Taille du texte pour laquelle une portée est à sa taille d'origine. */
 const USUAL_SIZE = 22;
-const STAFF = { smallest: 300, largest: 1000 };
-/** Largeur à partir de laquelle quatre mesures tiennent sur une ligne. */
-const WIDE_STAFF = 480;
 const PADDING = 4;
+const RESERVED = "is-reserved";
 
 const waiting = new WeakMap();
+/** Hauteur de chaque partition, selon ses mesures par ligne : elle ne dépend pas de sa largeur. */
+const heights = new WeakMap();
 
 export function createScore(abc) {
   const holder = document.createElement("div");
   holder.className = "live-score";
-  // Toujours la portée, sans bouton « ABC ».
-  holder.dataset.abcv = "sc";
   waiting.set(holder, abc);
+  heights.set(holder, new Map());
   return holder;
 }
 
+const listScores = (page) =>
+  [...page.querySelectorAll(".live-score")].filter((holder) => waiting.get(holder));
+
 export function drawScores(page, textSize = USUAL_SIZE) {
   drawSheetScores(page);
-  for (const holder of page.querySelectorAll(".live-score")) {
-    const abc = waiting.get(holder);
-    if (abc) drawScore(holder, abc, textSize);
+  for (const holder of listScores(page)) {
+    const plan = planScore(holder.parentElement.clientWidth, textSize);
+    holder.classList.remove(RESERVED);
+    updateCssVariables(holder, { "--score-width": `${plan.width}px`, "--score-height": "" });
+    drawScore(holder, plan);
   }
 }
 
-function drawScore(holder, abc, textSize) {
-  const wanted = Math.round((holder.clientWidth * USUAL_SIZE) / textSize);
-  const staffwidth = Math.max(STAFF.smallest, Math.min(STAFF.largest, wanted));
-  const barsPerLine = staffwidth < WIDE_STAFF ? 2 : 4;
+/** Garde la place des partitions à cette taille, sans les dessiner : pour essayer vite. */
+export function reserveScores(page, textSize) {
+  for (const holder of listScores(page)) {
+    const plan = planScore(holder.parentElement.clientWidth, textSize);
+    const height = (measureHeight(holder, plan) * plan.width) / plan.staffwidth;
+    holder.replaceChildren();
+    holder.classList.add(RESERVED);
+    updateCssVariables(holder, {
+      "--score-width": `${plan.width}px`,
+      "--score-height": `${height}px`,
+    });
+  }
+}
+
+function measureHeight(holder, plan) {
+  const known = heights.get(holder);
+  if (!known.has(plan.barsPerLine)) {
+    drawScore(holder, plan);
+    const { width, height } = holder.querySelector("svg")?.viewBox.baseVal || {};
+    known.set(plan.barsPerLine, width ? (height * plan.staffwidth) / width : 0);
+  }
+  return known.get(plan.barsPerLine);
+}
+
+function drawScore(holder, { staffwidth, barsPerLine }) {
+  const abc = arrangeBars(waiting.get(holder), barsPerLine).replace(HEADINGS, "");
+  // Le dessin fixe lui-même la taille de son élément : il a le sien.
+  const drawing = document.createElement("div");
+  // Toujours la portée, sans bouton « ABC ».
+  drawing.dataset.abcv = "sc";
+  holder.replaceChildren(drawing);
   try {
-    renderPlayableScore(holder, arrangeBars(abc, barsPerLine).replace(HEADINGS, ""), {
+    renderPlayableScore(drawing, abc, {
       staffwidth,
       paddingtop: PADDING,
       paddingbottom: PADDING,

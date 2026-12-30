@@ -1,0 +1,144 @@
+/* Page d'un titre : son nom sur une ligne si possible, la place est pour la musique */
+.live-title {
+  display: flex;
+  gap: 0.5em;
+  align-items: baseline;
+  margin-bottom: 0.5em;
+  font-size: var(--live-title-size);
+}
+
+.live-title > .live-number {
+  font-size: 0.7em;
+}
+
+.live-title-lines {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  gap: 0 0.6em;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.live-title-text {
+  max-width: 100%;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.live-title-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5em;
+  align-items: baseline;
+}
+
+.live-title-facts > :is(.live-tag, .live-keys, .live-title-artist) {
+  font-size: max(12px, 0.6em);
+}
+
+.live-title .live-remark {
+  margin-top: 0;
+  font-size: max(12px, 0.64em);
+}
+
+.live-keys {
+  color: var(--mut);
+  font-weight: 600;
+  font-size: 0.75em;
+}
+
+.live-title-artist {
+  color: var(--mut);
+}
+
+.live-next {
+  display: flex;
+  gap: 0.7em;
+  align-items: baseline;
+  margin-top: 1.6em;
+  padding: 0.5em 14px;
+  border-radius: 14px;
+  background: var(--live-surface);
+  color: var(--mut);
+  font-size: max(12px, calc(var(--live-title-size) * 0.62));
+}
+
+/* Tout sur un écran (fit-page.js) : la taille du texte et les colonnes sont cherchées. */
+.live-page.is-fitted {
+  padding: calc(var(--st) + 8px) 18px calc(env(safe-area-inset-bottom, 0px) + 10px);
+}
+
+.is-fitted > .live-content {
+  max-width: none;
+}
+
+.is-fitted .live-body {
+  columns: var(--live-columns, auto);
+  column-gap: 28px;
+  column-fill: auto;
+  height: var(--live-body-height, auto);
+}
+
+.is-fitted
+  :is(.live-verse.is-whole, .live-verse-line, .live-block, .live-score, .live-tune, .free-item) {
+  break-inside: avoid;
+}
+
+.is-fitted .free-item.is-title {
+  break-after: avoid;
+}
+
+.is-fitted .live-body > :first-child {
+  margin-top: 0;
+}
+
+.is-fitted :is(.live-grid, .live-tune) {
+  margin-top: 0.4em;
+}
+
+.is-fitted .live-score {
+  margin: 2px 0 6px;
+}
+
+.is-fitted .live-message {
+  margin: 0 0 0.4em;
+}
+
+.is-fitted .live-own-sheet:has(.free-score) {
+  max-width: 28em;
+}
+
+.is-fitted .live-next {
+  margin-top: 0.5em;
+  padding-block: 0.3em;
+}
+
+.is-fitted .lyrics {
+  --lyrics-line-height: 1.2;
+}
+
+.is-fitted .lyrics-part {
+  margin-top: 0.35em;
+}
+
+.is-fitted .lyrics-gap {
+  height: 0.5em;
+}
+
+/* À côté du nom : la tonalité et le capo. */
+.live-title .song-controls {
+  margin: 0;
+}
+
+.live-title .song-controls button {
+  min-height: 28px;
+  padding-block: 0;
+}
+
+/* Le nom d'un morceau et une note restent plus petits que le titre. */
+.is-fitted :is(.live-tune, .live-message) {
+  font-size: min(1em, var(--live-title-size) * 0.85);
+}

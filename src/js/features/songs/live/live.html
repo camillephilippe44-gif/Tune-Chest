@@ -46,7 +46,25 @@
             <button aria-label="Setlist plus grande" data-ref="setlistLarger">A+</button>
           </div>
           <div class="live-setup-sample notr" data-ref="sample"></div>
+          <label class="live-setup-row" data-ref="playedRow">
+            <span>Griser les titres déjà joués</span>
+            <input type="checkbox" data-ref="greysPlayed" />
+          </label>
           <div class="live-setup-row">
+            <span>Taille des titres</span>
+            <button aria-label="Titres plus petits" data-ref="titleSmaller">A−</button>
+            <b class="live-setup-size" data-ref="titleSize"></b>
+            <button aria-label="Titres plus grands" data-ref="titleLarger">A+</button>
+          </div>
+          <div class="live-setup-sample notr" data-ref="titleSample"></div>
+          <label class="live-setup-row">
+            <span>
+              Tout sur un écran
+              <small>Paroles, grilles et partitions, le plus grand possible.</small>
+            </span>
+            <input type="checkbox" data-ref="fitsScreen" />
+          </label>
+          <div class="live-setup-row" data-ref="textRow">
             <span>Taille des paroles et grilles</span>
             <button aria-label="Texte plus petit" data-ref="textSmaller">A−</button>
             <b class="live-setup-size" data-ref="textSize"></b>
@@ -65,19 +83,6 @@
           <p class="mut">
             Pour tous les titres. Pour en régler un à part, touche son 👁 dans la liste.
           </p>
-          <div class="live-defaults-kind">
-            <b>📋 Setlist</b>
-            <div class="live-defaults-parts">
-              <label class="live-default">
-                <input type="checkbox" data-ref="showsKeys" />
-                Tonalités
-              </label>
-              <label class="live-default">
-                <input type="checkbox" data-ref="showsCapos" />
-                Capos
-              </label>
-            </div>
-          </div>
           <div data-ref="kinds"></div>
         </div>
         <div class="live-panel" id="live-panel-3" hidden data-ref="morePanel">
@@ -159,6 +164,11 @@
   </section>
 </template>
 
+<!-- Tout ce qui est sous le nom du titre : en colonnes si l'écran est large -->
+<template id="live-body">
+  <div class="live-body" data-ref="body"></div>
+</template>
+
 <template id="live-heading">
   <div class="live-heading">
     <span class="notr" data-ref="title"></span>
@@ -173,6 +183,7 @@
       <b class="notr" data-ref="title"></b>
       &#32;
       <span class="live-tag" data-ref="tag"></span>
+      <span class="live-tag" data-ref="duration"></span>
       <span data-ref="instruments"></span>
       <div class="live-keys notr" data-ref="keys"></div>
       <div class="live-line-detail notr" data-ref="detail"></div>
@@ -187,8 +198,9 @@
     <span class="live-number" data-ref="number"></span>
     <div class="live-title-lines">
       <div class="live-title-text notr" data-ref="title"></div>
-      <div class="live-title-facts">
+      <div class="live-title-facts" data-ref="facts">
         <span class="live-tag" data-ref="tag"></span>
+        <span class="live-tag" data-ref="duration"></span>
         <span class="live-title-artist notr" data-ref="artist"></span>
         <span class="live-keys notr" data-ref="keys"></span>
         <span data-ref="instruments"></span>

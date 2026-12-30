@@ -46,6 +46,12 @@
   font-weight: 500;
 }
 
+/* Au choix, en alterné : plus aucune couleur, on voit tout de suite où l'on en est */
+.has-grey-played .live-line.is-played {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
 /* Ce que l'on joue maintenant : un seul bloc, même sur plusieurs titres */
 .live-line.is-coming {
   background: var(--live-coming);

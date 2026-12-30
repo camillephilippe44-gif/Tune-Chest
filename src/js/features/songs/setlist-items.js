@@ -112,12 +112,9 @@ export const getUsualDuration = (item) =>
   0;
 
 /**
- * Lignes à afficher : `{ k, num, title, sub, tag, who, speaker, isChained, isOnIntro, txt,
- * ownText, musicians, duration, songKey, titleParts, subParts }`. `who` réunit `isChained`,
- * `speaker` et `isOnIntro` ; `ownText` : mes rappels à moi ; `musicians` : instruments de chacun
- * (shared/instruments/) ; `songKey` : `{ key, capo }`, comme je joue la chanson ; `titleParts` ou
- * `subParts` : morceaux `{ title, key, capo }` dont le titre ou le détail est fait
- * (shared/title-parts/).
+ * Lignes à afficher. `who` réunit `chained` et `presenter` (`isChained`, `speaker`, `isOnIntro`) ;
+ * `sub`, pour une chanson, `singer` et `artist` ; `ownText` : mes rappels ; `musicians` :
+ * instruments de chacun (shared/instruments/) ; `songKey` : `{ key, capo }`, comme je la joue.
  */
 export function describeItems({ items }) {
   const followed = followUsefulInstruments(items);
@@ -126,6 +123,8 @@ export function describeItems({ items }) {
     const line = {
       k: item.k,
       who: describeWho({ ...item, who: writeFirstNames(item.who) }),
+      chained: describeWho({ en: item.en }),
+      presenter: describeWho({ who: writeFirstNames(item.who), io: item.io }),
       speaker: item.who?.trim() || "",
       isChained: Boolean(item.en),
       isOnIntro: Boolean(item.io),
@@ -173,6 +172,8 @@ function describeSongItem(item) {
     songKey: describePlayedKey(song),
     title: item.title || "Chanson",
     sub: [describeSinger(song), item.sub].filter(Boolean).join(" · "),
+    singer: describeSinger(song),
+    artist: item.sub || "",
     tag: isSongTune(item) ? tuneTag : "chanson",
   };
 }

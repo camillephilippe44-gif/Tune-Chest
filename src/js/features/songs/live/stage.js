@@ -2,11 +2,9 @@
 import { setCssVariables } from "../../../shared/dom.js";
 import { hasModifier, isPressingButton } from "../../../shared/keyboard.js";
 import { turnPage } from "../../../shared/turn-page.js";
-import { drawLiveScores } from "../../../bridges/live-view.js";
-import { fitGrids } from "../../../bridges/songs.js";
-import { fitLines, listFittedLines } from "../fit-lines.js";
 import { render } from "../templates.js";
 import { createAutoScroll } from "./auto-scroll.js";
+import { fitPage } from "./fit-page.js";
 import { listenToGestures } from "./gestures.js";
 import { isOnOneLine } from "./live-names.js";
 import { createSummaryPage, createTitlePage } from "./live-pages.js";
@@ -15,16 +13,12 @@ import { findNeighbours, findPosition, listComing, orderPages, SUMMARY } from ".
 import { listChosen } from "./titles.js";
 
 const START = { title: -1, isOnSummary: true };
-const SMALLEST_LYRICS = 11;
-/** Les lettres de même largeur paraissent plus grandes. */
-const FIXED_WIDTH_RATIO = 0.82;
 /** Part de l'écran, quand on avance : la suite reste sous les yeux. */
 const HALF_PAGE = 0.5;
 const WHOLE_PAGE = 0.88;
 /** Place du titre qui vient sur la setlist, depuis le haut : le précédent se voit encore. */
 const COMING_TITLE_HEIGHT = 0.15;
 const HINT_MS = 3500;
-const SLIDE = { duration: 220, easing: "ease-out" };
 
 let hasSeenHint = false;
 
@@ -38,15 +32,17 @@ export function openStage({ setlist, titles, place, onMove, onLeave }) {
   const chosen = listChosen(titles);
   /** Pages des titres, gardées quand l'ordre change. */
   const titlePages = new Map();
-  const drawn = new Set();
   let order = [];
   let position = 0;
   let hinting = 0;
 
   refs.live.classList.add(liveSettings.isDark ? "lydk" : "lylt");
   refs.live.classList.toggle("is-one-line", isOnOneLine());
+  const { isAlternating: comesBack, greysPlayed } = liveSettings;
+  refs.live.classList.toggle("has-grey-played", comesBack && greysPlayed);
   setCssVariables(refs.live, {
     "--live-text-size": `${liveSettings.textSize}px`,
+    "--live-title-size": `${liveSettings.titleSize}px`,
     "--live-setlist-size": `${liveSettings.setlistSize}px`,
   });
   document.body.append(refs.live);
@@ -54,12 +50,7 @@ export function openStage({ setlist, titles, place, onMove, onLeave }) {
   for (const name of ["touchstart", "touchmove"]) {
     refs.pages.addEventListener(name, autoScroll.giveWay, { passive: true });
   }
-  const gestures = listenToGestures(refs.pages, {
-    getPage,
-    onHold: leave,
-    onPull: jump,
-    onTouch: touch,
-  });
+  const gestures = listenToGestures(refs.pages, { onHold: leave, onTouch: touch });
   document.addEventListener("keydown", handleKey);
   addEventListener("resize", fit);
   show(place || START);
@@ -123,22 +114,19 @@ export function openStage({ setlist, titles, place, onMove, onLeave }) {
     const isOnSummary = title === SUMMARY;
     const { previous = -1 } = findNeighbours(order, index);
     onMove({ title: isOnSummary ? previous : title, isOnSummary });
+    for (const near of [index, index + 1, index - 1]) prepare(near);
     if (isOnSummary) autoScroll.stop();
     else autoScroll.start(getPage(), titles[title].line.duration);
-    for (const near of [index, index + 1, index - 1]) drawScores(near);
   }
 
-  /** Les partitions sont longues à dessiner : seulement la page à l'écran et ses voisines. */
-  function drawScores(index) {
+  /** Chercher la bonne taille prend du temps : seulement la page à l'écran et ses voisines. */
+  function prepare(index) {
     const page = refs.pages.children[index];
-    if (!page || page.matches(".live-summary") || drawn.has(page)) return;
-    drawn.add(page);
-    drawLiveScores(page, liveSettings.textSize);
+    if (page && !page.matches(".live-summary")) fitPage(page);
   }
 
   function fit() {
-    fitLyrics();
-    fitGrids(refs.pages);
+    for (const near of [position, position + 1, position - 1]) prepare(near);
     for (const page of refs.pages.querySelectorAll(".live-summary")) placeSetlist(page);
     refs.pages.scrollLeft = position * refs.pages.clientWidth;
   }
@@ -153,34 +141,11 @@ export function openStage({ setlist, titles, place, onMove, onLeave }) {
     const height = page.clientHeight * COMING_TITLE_HEIGHT;
     page.scrollTop += line.getBoundingClientRect().top - top - height;
   }
-  /** Taille choisie, ou plus petite si une ligne ne tient pas : les lignes restent entières. */
-  function fitLyrics() {
-    const ratio = liveSettings.isFixedWidth ? FIXED_WIDTH_RATIO : 1;
-    for (const holder of refs.pages.querySelectorAll(".live-lyrics")) {
-      fitLines(holder, listFittedLines(holder), {
-        smallest: Math.min(SMALLEST_LYRICS, liveSettings.textSize * ratio),
-        largest: liveSettings.textSize * ratio,
-        setSize: (size) => setCssVariables(holder, { "--lyrics-size": `${size}px` }),
-      });
-    }
-  }
-
-  /** De côté, en glissant. */
+  /** De côté, comme en glissant : le seul geste qui change de titre. */
   function move(step) {
     const index = Math.max(0, Math.min(order.length - 1, position + step));
     refs.pages.scrollTo({ left: index * refs.pages.clientWidth, behavior: "smooth" });
   }
-  /** Vers le haut ou le bas : la page arrive du même côté que le geste. */
-  function jump(step) {
-    const index = position + step;
-    if (index < 0 || index >= order.length) return;
-    if (order[index] !== SUMMARY) refs.pages.children[index].scrollTop = 0;
-    goTo(index);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const from = { transform: `translateY(${step * 30}%)`, opacity: 0 };
-    getPage().firstElementChild.animate([from, {}], SLIDE);
-  }
-
   /** Pédale tourne-page, ou clavier : la suite de la chanson, puis la page suivante. */
   function turn(direction) {
     const isOnSummary = order[position] === SUMMARY;

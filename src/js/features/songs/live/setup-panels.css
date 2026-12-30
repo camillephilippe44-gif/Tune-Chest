@@ -101,3 +101,24 @@
   margin: 0;
   color: var(--fg);
 }
+
+.live-setup-row[hidden] {
+  display: none;
+}
+
+.live-setup-sample + .live-setup-row {
+  margin-top: 8px;
+}
+
+.live-setup-row small {
+  display: block;
+  color: var(--mut);
+  font-size: var(--fs-m, 13.5px);
+}
+
+.live-setup-row > input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}

@@ -30,13 +30,14 @@ export function openSetup({ setlist, titles, place, onStart }) {
   mountOrder();
   mountPanels();
   mountSize(refs.setlistSmaller, refs.setlistLarger, "setlistSize");
+  mountSize(refs.titleSmaller, refs.titleLarger, "titleSize");
   mountSize(refs.textSmaller, refs.textLarger, "textSize");
   mountMenu(refs.names, "names");
   mountMenu(refs.touch, "touch");
   mountMenu(refs.scroll, "scrollSpeed", Number);
   mountMenu(refs.font, "isFixedWidth", (value) => value === "1", Number);
-  mountBox(refs.showsKeys, "showsKeys");
-  mountBox(refs.showsCapos, "showsCapos");
+  mountBox(refs.fitsScreen, "fitsScreen");
+  mountBox(refs.greysPlayed, "greysPlayed");
   refs.kinds.append(...createLiveDefaultKinds());
   refs.all.addEventListener("click", () => chooseWhere(() => true));
   refs.none.addEventListener("click", () => chooseWhere(() => false));
@@ -54,7 +55,7 @@ export function openSetup({ setlist, titles, place, onStart }) {
   }
 
   function show() {
-    const { isDark, isAlternating, setlistSize, textSize } = liveSettings;
+    const { isDark, isAlternating, setlistSize, titleSize, textSize } = liveSettings;
     refs.setup.classList.toggle("lydk", isDark);
     refs.setup.classList.toggle("lylt", !isDark);
     refs.theme.replaceChildren(createIcon(isDark ? "sun" : "moon"));
@@ -62,9 +63,15 @@ export function openSetup({ setlist, titles, place, onStart }) {
     markPressed(refs.alternating, isAlternating);
     refs.explanation.textContent = isAlternating ? EXPLANATIONS.alternating : EXPLANATIONS.inOrder;
     refs.setlistSize.textContent = setlistSize;
+    refs.titleSize.textContent = titleSize;
     refs.textSize.textContent = textSize;
+    refs.playedRow.hidden = !isAlternating;
+    refs.textRow.hidden = liveSettings.fitsScreen;
     setCssVariables(refs.sample, { "font-size": `${setlistSize}px` });
-    refs.sample.textContent = titles.length ? getShownName(titles[0].line) : "";
+    setCssVariables(refs.titleSample, { "font-size": `${titleSize}px` });
+    for (const sample of [refs.sample, refs.titleSample]) {
+      sample.textContent = titles.length ? getShownName(titles[0].line) : "";
+    }
     for (const { box, name, title } of boxes) {
       box.checked = isChosen(title);
       name.textContent = getShownName(title.line);

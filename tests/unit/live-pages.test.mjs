@@ -2,7 +2,7 @@
 import "./setup.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readEdges, readPull } from "../../src/js/features/songs/live/gestures.js";
+import { chooseLayout, listColumnCounts } from "../../src/js/features/songs/live/fit-plan.js";
 import * as names from "../../src/js/features/songs/live/live-names.js";
 import { liveSettings } from "../../src/js/features/songs/live/live-settings.js";
 import { getScrollAt, getSecondsAt } from "../../src/js/features/songs/live/scroll-plan.js";
@@ -24,16 +24,37 @@ test("un titre s'écrit en entier, ou par son premier morceau", () => {
 
 test("tonalités et capos : seulement ce que j'ai choisi", () => {
   const line = { subParts: [{ key: "D" }, { key: "Em", capo: 2 }] };
-  assert.equal(names.describePlayedKeys(line), "");
-  liveSettings.showsKeys = true;
-  assert.equal(names.describePlayedKeys(line), "D / Em");
-  assert.equal(names.describePlayedKeys({ songKey: { key: "G", capo: 3 } }), "G");
-  liveSettings.showsCapos = true;
-  assert.equal(names.describePlayedKeys(line), "D / Em (capo 2)");
-  liveSettings.showsKeys = false;
-  assert.equal(names.describePlayedKeys(line), "– / capo 2");
-  assert.equal(names.describePlayedKeys({ songKey: null }), "");
-  liveSettings.showsCapos = false;
+  const keys = { showsKeys: true };
+  const both = { showsKeys: true, showsCapos: true };
+  assert.equal(names.describePlayedKeys(line, {}), "");
+  assert.equal(names.describePlayedKeys(line, keys), "D / Em");
+  assert.equal(names.describePlayedKeys({ songKey: { key: "G", capo: 3 } }, keys), "G");
+  assert.equal(names.describePlayedKeys(line, both), "D / Em (capo 2)");
+  assert.equal(names.describePlayedKeys(line, { showsCapos: true }), "– / capo 2");
+  assert.equal(names.describePlayedKeys({ songKey: null }, both), "");
+});
+
+/** Écran de 700 px de haut ; `lines` vers, qui prennent deux lignes si on les coupe. */
+const createLyricsPage = (lines) => (layout) => {
+  const height = lines * layout.lyricsSize * 1.2 * (layout.isWrapped ? 2 : 1);
+  return height / layout.columns <= 700;
+};
+
+test("tout sur un écran : la plus grande taille qui tient, et des colonnes si elles aident", () => {
+  const phone = { width: 354, widest: 18 };
+  const short = chooseLayout(phone, listColumnCounts(phone), createLyricsPage(12));
+  assert.equal(short.columns, 1);
+  assert.ok(short.lyricsSize > 19 && short.lyricsSize * 18 <= 354, "la largeur décide");
+  const tablet = { width: 1144, widest: 18 };
+  const long = chooseLayout(tablet, listColumnCounts(tablet), createLyricsPage(50));
+  assert.ok(long.columns > 1 && long.lyricsSize > 18);
+  assert.equal(chooseLayout(phone, [1], createLyricsPage(400)), null, "trop long : la page défile");
+});
+
+test("une grille ne se met en colonnes que si l'écran est assez large", () => {
+  assert.deepEqual(listColumnCounts({ width: 354, hasGrids: true }), [1]);
+  assert.deepEqual(listColumnCounts({ width: 700, hasGrids: true }), [1, 2]);
+  assert.deepEqual(listColumnCounts({ width: 354 }), [1, 2]);
 });
 
 const S = sequence.SUMMARY;
@@ -84,25 +105,6 @@ test("on reprend au même endroit, même si le titre n'est plus choisi", () => {
   assert.equal(find(1, true), 2);
   assert.equal(find(3, false), 2);
   assert.equal(find(4, true), 4);
-});
-
-test("glisser plus loin que le bout de la page change de page", () => {
-  const long = { clientHeight: 500, scrollHeight: 1500 };
-  const start = readEdges({ ...long, scrollTop: 0 });
-  const middle = readEdges({ ...long, scrollTop: 400 });
-  const end = readEdges({ ...long, scrollTop: 1000 });
-  const up = { x: 5, y: -120 };
-  const down = { x: 5, y: 120 };
-  assert.deepEqual(
-    [start, middle, end].map((edges) => readPull(up, edges)),
-    [0, 0, 1],
-  );
-  assert.deepEqual(
-    [start, middle, end].map((edges) => readPull(down, edges)),
-    [-1, 0, 0],
-  );
-  assert.equal(readPull({ x: 5, y: -30 }, end), 0, "trop court");
-  assert.equal(readPull({ x: -200, y: -120 }, end), 0, "de côté");
 });
 
 test("selon la durée : la page attend, suit la ligne chantée, et repart d'où on la met", () => {

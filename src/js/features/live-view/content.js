@@ -18,11 +18,12 @@ import {
 } from "../../services/my-practice.js";
 import { findMySheet } from "../../services/my-scores.js";
 import { describeCapos } from "../../shared/capo/capos.js";
-import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
+import { setTextOrRemove, updateCssVariables } from "../../shared/dom.js";
 import { listPartKeys } from "../../shared/music/tune-keys.js";
 import { transposeKeyName } from "../../shared/music/transpose-abc.js";
 import { listNotes, readTitle } from "./parts.js";
 import { createScore } from "./scores.js";
+import { groupVerses } from "./verses.js";
 import { applyPieces, listGridSources, listScoreSources } from "./sources.js";
 import { render } from "./templates.js";
 
@@ -41,7 +42,7 @@ const CREATORS = {
   [SCORES]: createScores,
 };
 
-/** `options` : `{ gridSize, isFixedWidth, redraw }`. */
+/** `options` : `{ isFixedWidth, redraw }`. */
 export function createContent(title, options) {
   const { available, shown, ...described } = readTitle(title);
   const context = { ...described, ...options, shown };
@@ -65,38 +66,51 @@ function createLyrics({ material, isFixedWidth }) {
   const holder = document.createElement("div");
   holder.className = "live-lyrics";
   holder.classList.toggle("live-fixed-width", isFixedWidth);
-  holder.append(getSongParts().createLyrics(material.song));
+  const lyrics = getSongParts().createLyrics(material.song);
+  groupVerses(lyrics);
+  holder.append(lyrics);
   return [holder];
 }
 
-function createGrids({ key, material, gridSize }) {
-  const sources = applyPieces(listGridSources(material, gridSize), getPieces(key, GRID));
+function createGrids({ key, material }) {
+  const sources = applyPieces(listGridSources(material), getPieces(key, GRID));
   return sources.flatMap((source) => {
     const { tune, chosen, draw } = source;
-    if (!tune) return [createSheet(draw(chosen), gridSize)];
-    const grid = draw ? createSheet(draw(chosen), gridSize) : createNoGrid();
-    return [createTuneTitle(tune), grid];
+    if (!tune) return [createSheet(draw(chosen))];
+    const grid = draw ? createSheet(draw(chosen)) : createNoGrid();
+    return [createBlock(createTuneTitle(tune), grid)];
   });
 }
 
-function createSheet(drawing, size, ...names) {
+/** Un morceau et son nom restent dans la même colonne. */
+function createBlock(...content) {
+  const block = document.createElement("div");
+  block.className = "live-block";
+  block.append(...content);
+  return block;
+}
+
+function createSheet(drawing, ...names) {
   const holder = document.createElement("div");
   holder.classList.add("live-grid", "zgv", ...names);
-  setCssVariables(holder, { "font-size": `${size}px` });
   holder.append(drawing);
+  // Tout suit la taille de la page (features/songs/live/fit-page.js).
+  for (const element of holder.querySelectorAll("[style]")) {
+    updateCssVariables(element, { "font-size": "", "--text-size": "" });
+  }
   return holder;
 }
 
-function createOwnSheet({ key, material, gridSize }, part) {
+function createOwnSheet({ key, material }, part) {
   const sheet = findMySheet({ key, sheetsKey: material.sheetsKey }, part);
-  return [createSheet(createSheetPreview(sheet), gridSize, "live-own-sheet")];
+  return [createSheet(createSheetPreview(sheet), "live-own-sheet")];
 }
 
 function createScores({ key, material }) {
   const sources = applyPieces(listScoreSources(material), getPieces(key, SCORES));
   return sources.flatMap(({ tune, chosen, draw }) => {
     const score = createScore(draw(chosen));
-    return material.song ? [score] : [createTuneTitle(tune), score];
+    return material.song ? [score] : [createBlock(createTuneTitle(tune), score)];
   });
 }
 

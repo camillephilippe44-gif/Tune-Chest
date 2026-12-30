@@ -3,12 +3,14 @@ import { app } from "./registry.js";
 
 // Ce que les autres écrans lui demandent
 /**
- * Contenu d'un titre dans le Live. `title` : `{ item, setlist }` ; `options` : `{ gridSize,
- * isFixedWidth, redraw }`.
+ * Contenu d'un titre dans le Live. `title` : `{ item, setlist }` ; `options` : `{ isFixedWidth,
+ * redraw }`.
  */
 export const createLiveContent = (title, options) => app.liveView.createContent(title, options);
 /** Une fois à l'écran : `notesSize`, la taille voulue des partitions. */
 export const drawLiveScores = (page, notesSize) => app.liveView.drawScores(page, notesSize);
+/** Garde seulement leur place, à cette taille : pour chercher la bonne. */
+export const reserveLiveScores = (page, notesSize) => app.liveView.reserveScores(page, notesSize);
 /** Mes choix pour un titre, à poser sur sa page ; `onChange` suit chaque changement. */
 export const createLiveChoice = (title, onChange) => app.liveView.createChoice(title, onChange);
 /** Les mêmes, dans une fenêtre, pendant le Live. */

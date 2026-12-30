@@ -32,6 +32,12 @@
 .live-choice-part:has(input:disabled) > label > span {
   color: var(--mut);
 }
+.live-choice-head > summary {
+  min-height: 44px;
+  font-weight: 600;
+  line-height: 44px;
+  cursor: pointer;
+}
 .live-choice > button {
   margin-top: 10px;
 }
@@ -104,9 +110,15 @@
 .live-score {
   margin: 4px 0 14px;
   overflow: hidden;
+  width: var(--score-width, auto);
+  max-width: 100%;
   border-radius: 8px;
   background: #fff;
   color: #111;
+}
+/* Sa place seulement, le temps de chercher la bonne taille */
+.live-score.is-reserved {
+  height: var(--score-height);
 }
 /* Sur une tablette, quelques mesures ne prennent pas toute la largeur. */
 .live-own-sheet {

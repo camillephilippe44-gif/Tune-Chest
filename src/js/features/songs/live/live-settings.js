@@ -1,7 +1,8 @@
 /**
  * Réglages du Live, gardés sur l'appareil (`tc_live`) : `sl` taille de la setlist, `ts` taille des
  * titres, `dk` fond noir, `mf` police, `nm` noms des titres, `al` alterné, `tp` ce que fait toucher
- * un titre, `as` défilement automatique, `to` et `ca` : tonalités et capos sur la setlist.
+ * un titre, `as` défilement automatique, `tt` taille du nom en haut d'une page, `fi` : chaque titre
+ * tient sur un écran, `gp` : titres joués en gris, en alterné.
  */
 import { readSetting, writeSetting } from "../../../shared/storage.js";
 
@@ -22,8 +23,9 @@ const USUAL = {
   al: 0,
   tp: TOUCH.setlist,
   as: 0,
-  to: 0,
-  ca: 0,
+  tt: 24,
+  fi: 1,
+  gp: 0,
 };
 const saved = { ...USUAL, ...readSetting(STORAGE_KEY, {}) };
 
@@ -38,8 +40,17 @@ export const liveSettings = {
   touch: saved.tp,
   /** 0 : arrêté ; la vitesse, de 1 à 3 ; ou `BY_DURATION`. */
   scrollSpeed: saved.as,
-  showsKeys: Boolean(saved.to),
-  showsCapos: Boolean(saved.ca),
+  titleSize: saved.tt,
+  fitsScreen: Boolean(saved.fi),
+  greysPlayed: Boolean(saved.gp),
+};
+
+/** Jusqu'à la 6.44 β14, tonalités et capos de la setlist étaient réglés ici : `{ to, ca }`. */
+export const takeOldHeadChoice = () => {
+  const { to: showsKeys, ca: showsCapos } = saved;
+  delete saved.to;
+  delete saved.ca;
+  return { showsKeys, showsCapos };
 };
 
 const limitSize = (size) => Math.max(SIZE.smallest, Math.min(SIZE.largest, size));
@@ -48,6 +59,7 @@ export function changeLiveSettings(changes) {
   Object.assign(liveSettings, changes);
   liveSettings.textSize = limitSize(liveSettings.textSize);
   liveSettings.setlistSize = limitSize(liveSettings.setlistSize);
+  liveSettings.titleSize = limitSize(liveSettings.titleSize);
   writeSetting(STORAGE_KEY, {
     sl: liveSettings.setlistSize,
     ts: liveSettings.textSize,
@@ -57,7 +69,8 @@ export function changeLiveSettings(changes) {
     al: Number(liveSettings.isAlternating),
     tp: liveSettings.touch,
     as: liveSettings.scrollSpeed,
-    to: Number(liveSettings.showsKeys),
-    ca: Number(liveSettings.showsCapos),
+    tt: liveSettings.titleSize,
+    fi: Number(liveSettings.fitsScreen),
+    gp: Number(liveSettings.greysPlayed),
   });
 }

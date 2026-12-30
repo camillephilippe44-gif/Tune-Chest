@@ -1,6 +1,7 @@
 /** Mon réglage de départ : ce que je vois, dans tout le Live, des chansons et des suites. */
 import { saveData, translate } from "../../bridges/live-view.js";
 import { isShownByDefault, SETS, showByDefault, SONGS } from "../../services/my-live.js";
+import { createHeadKinds } from "./heads.js";
 import { getPartName, listNamedParts } from "./parts.js";
 import { render } from "./templates.js";
 
@@ -19,9 +20,9 @@ export function createDefaults() {
   }
 }
 
-/** Les cases seules, pour les chansons et pour les suites. */
+/** Les cases seules : autour du nom, puis pour les chansons et pour les suites. */
 export function createDefaultKinds(onChange = () => {}) {
-  return Object.keys(KINDS).map(createKind);
+  return [...createHeadKinds(onChange), ...Object.keys(KINDS).map(createKind)];
 
   function createKind(kind) {
     const { group, title, parts } = render("live-defaults-kind").refs;
