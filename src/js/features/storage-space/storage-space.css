@@ -1,0 +1,100 @@
+/* Écran Stockage */
+.space-size {
+  font-size: 26px;
+}
+.space-bar {
+  height: 12px;
+  margin: 10px 0;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--ac) var(--sounds), var(--play) var(--sounds));
+}
+.space-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.space-legend > span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--ac);
+}
+.space-legend b {
+  margin-right: 4px;
+}
+.space-legend > .is-video::before {
+  background: var(--play);
+}
+.space-choices {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 8px;
+}
+.space-choices > select {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.space-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  padding: 6px 6px 6px 12px;
+}
+.space-file > label {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+}
+.space-file input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+.space-texts {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.space-texts > * {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.space-texts i {
+  margin-right: 4px;
+  font-style: normal;
+}
+.space-file-size {
+  flex: none;
+}
+.space-file > button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 22px;
+}
+/* Toujours sous la main, au-dessus de la barre du bas. */
+.space-actions {
+  position: sticky;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+}
+.space-actions[hidden] {
+  display: none;
+}
+.space-actions > button {
+  width: 100%;
+  min-height: 48px;
+}
+.space-attached {
+  margin-left: 4px;
+}

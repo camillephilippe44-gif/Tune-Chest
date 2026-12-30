@@ -179,6 +179,7 @@
 @import "../js/features/tools/metronome.css";
 @import "../js/features/tools/tuner.css";
 @import "../js/features/trash/trash.css";
+@import "../js/features/storage-space/storage-space.css";
 @import "../js/shared/playback/buttons.css";
 @import "../js/shared/playback/tempo-control.css";
 @import "../js/features/save-alert/save-alert.css";

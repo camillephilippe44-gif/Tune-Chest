@@ -1,19 +1,17 @@
 /** Carte d'un enregistrement dans la liste : son nom, et tout le reste quand on la déplie. */
 import { setTextOrRemove } from "../../../shared/dom.js";
-import { confirmAction, notify, saveData, toast } from "../../../bridges/common.js";
+import { confirmAction, notify, toast } from "../../../bridges/common.js";
 import { describeDetails } from "../details/details-form.js";
 import { openEditDialog } from "../details/edit-dialog.js";
 import { formatDate, formatDuration, formatSize, isAac, isMp3 } from "../format.js";
-import { forgetState } from "../player/state.js";
 import { findOrAddTune } from "../recognition/add-tune.js";
 import { openReview } from "../recognition/review/window.js";
-import { forgetScan } from "../recognition/scan-store.js";
-import { scanRecording, stopScan } from "../recognition/scan.js";
-import { linkWholeRecording, removeRecordingFromTunes } from "../recognition/tune-links.js";
+import { scanRecording } from "../recognition/scan.js";
+import { linkWholeRecording } from "../recognition/tune-links.js";
 import { pickTune } from "../recognition/tune-picker.js";
-import { deleteRecording } from "../storage/recordings.js";
 import { createLinkedTunes, createRecognitionRow } from "./recognition-row.js";
-import { closeCard, isOpen, takeRequest, toggleOpen } from "./open-cards.js";
+import { eraseRecording } from "./erase.js";
+import { isOpen, takeRequest, toggleOpen } from "./open-cards.js";
 import { shareRecording } from "./share.js";
 import { closeTabPlayer, createTabPlayer, listenFrom, showTabPlayer } from "./tab-player.js";
 import { render } from "./templates.js";
@@ -88,12 +86,7 @@ async function remove(player, redraw) {
   const question = `Supprimer « ${name} » ? Il sera effacé de cet appareil.`;
   if (!(await confirmAction(question))) return;
   closeTabPlayer(player);
-  await deleteRecording(id);
-  stopScan(id);
-  forgetScan(id);
-  if (removeRecordingFromTunes(id)) saveData();
-  closeCard(id);
-  forgetState(id);
+  await eraseRecording(id);
   redraw();
 }
 

@@ -20,6 +20,8 @@ import { preparePlaybackSession } from "./player/sound/audio-session.js";
 import { loadBufferSound, unlockBufferSound } from "./player/sound/buffer-sound.js";
 import { pickTune } from "./recognition/tune-picker.js";
 import { enableAutomaticScan, isAutomaticScanOn } from "./recognition/scan-store.js";
+import { createCompression } from "./screen/compression.js";
+import { eraseRecording } from "./screen/erase.js";
 import { watchScans } from "./screen/recognition-row.js";
 import { redrawRecorder, showRecorder } from "./screen/screen.js";
 import { requestRecording } from "./screen/open-cards.js";
@@ -46,6 +48,8 @@ provide({
     createAttachments,
     createTemporaryRecording,
     deleteRecording,
+    eraseRecording,
+    createCompression,
     fillTunePanel,
     findAttachment,
     importAudioFile,

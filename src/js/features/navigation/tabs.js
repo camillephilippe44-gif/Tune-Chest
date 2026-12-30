@@ -98,7 +98,12 @@ const TITLED_TABS = ["grid", "disco"];
 /** Dans Band, le choix du groupe prend la place du titre. */
 const BAND_CHOICE_TABS = ["live", "dic"];
 /** Titres différents du nom de l'onglet. */
-const TITLES = { sets: "📑 Mes suites", subs: "📑 Suites", dic: "🔴 Dictaphone" };
+const TITLES = {
+  sets: "📑 Mes suites",
+  subs: "📑 Suites",
+  dic: "🔴 Dictaphone",
+  sto: "📦 Stockage",
+};
 /** Écrans ouverts depuis un autre onglet, qui reste marqué. */
 const PARENT_TABS = { ses: "agd", off: "agd", wri: "add" };
 

@@ -23,6 +23,7 @@ const SCREENS = {
   rec: () => app.showRecognitionScreen(),
   wri: () => app.showTranscriptionScreen(),
   access: () => app.access.showScreen(),
+  sto: () => app.showStorageScreen(),
   inst: () => app.showInstallScreen(),
   help: () => app.showHelpScreen(),
   rnd: () => app.showRandomScreen(),

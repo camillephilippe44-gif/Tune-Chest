@@ -121,6 +121,7 @@ function mountLinks() {
     acopen: openAccountDialog,
     prfopen: openProfilesDialog,
     instopen: () => goToTab("inst"),
+    stoopen: () => goToTab("sto"),
     dbopen: openDatabases,
     fbopen: openFeedback,
     privopen: openPrivacy,

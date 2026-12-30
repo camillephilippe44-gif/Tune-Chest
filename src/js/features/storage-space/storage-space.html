@@ -1,0 +1,58 @@
+<!-- Écran Stockage -->
+<template id="screen">
+  <div class="card space-total" data-ref="summary">
+    <b class="space-size" data-ref="total"></b>
+    <span class="mut">
+      Dans
+      <span translate="no" data-ref="app"></span>
+    </span>
+    <div class="space-bar" data-ref="bar"></div>
+    <div class="space-legend">
+      <span class="is-sound">
+        <b>Sons</b>
+        <span data-ref="sounds"></span>
+      </span>
+      <span class="is-video">
+        <b>Vidéos</b>
+        <span data-ref="videos"></span>
+      </span>
+    </div>
+  </div>
+  <i data-ref="compression"></i>
+  <p class="mut" data-ref="empty">Aucun son ni vidéo sur cet appareil : rien à ranger.</p>
+  <div data-ref="files">
+    <div class="space-choices">
+      <select aria-label="Montrer" data-ref="kind">
+        <option value="">Sons et vidéos</option>
+        <option value="sound">Sons</option>
+        <option value="video">Vidéos</option>
+      </select>
+      <select aria-label="Trier" data-ref="order">
+        <option value="biggest">Plus gros d’abord</option>
+        <option value="oldest">Plus anciens d’abord</option>
+      </select>
+    </div>
+    <div data-ref="list"></div>
+    <div class="space-actions" hidden data-ref="actions">
+      <button class="p" data-ref="remove"></button>
+    </div>
+  </div>
+</template>
+
+<template id="file">
+  <div class="card space-file" data-ref="row">
+    <label>
+      <input type="checkbox" data-ref="box" />
+      <span class="space-texts">
+        <b translate="no" data-ref="name"></b>
+        <span class="mut">
+          <i data-ref="icon"></i>
+          <span data-ref="facts"></span>
+          <span class="space-attached" data-ref="attached">· 🔗 joint</span>
+        </span>
+      </span>
+      <b class="space-file-size" data-ref="size"></b>
+    </label>
+    <button aria-label="Ouvrir" title="Ouvrir" data-ref="open">›</button>
+  </div>
+</template>

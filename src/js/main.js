@@ -51,6 +51,7 @@ import "./features/import/index.js";
 import "./features/backup/index.js";
 import "./features/random/index.js";
 import "./features/trash/index.js";
+import "./features/storage-space/index.js";
 import "./features/search/index.js";
 import "./features/admin/index.js";
 import "./features/shared-documents/index.js";
