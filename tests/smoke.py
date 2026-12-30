@@ -42,6 +42,12 @@ def main():
         ctx.route("**/*.supabase.co/**", lambda r: r.abort())
         ctx.route("**/tunes.json*", lambda r: r.abort())
         ctx.add_init_script("try{localStorage.getItem('tc_welcome')||localStorage.setItem('tc_welcome','1');localStorage.setItem('tc_nostat','1')}catch(e){}")
+        # Compte les verrous qui gardent l'écran allumé.
+        ctx.add_init_script("""window.awakeLocks = 0;
+            Object.defineProperty(navigator, 'wakeLock', {value: {request: async () => {
+                window.awakeLocks++; const lock = new EventTarget(); lock.released = false;
+                lock.release = async () => { if (!lock.released) { lock.released = true; window.awakeLocks--; } };
+                return lock; }}})""")
         page = ctx.new_page()
         page.on("pageerror", lambda e: note(f"plantage : {e}"))
         page.on("console", lambda m: m.type == "error" and note(f"console : {m.text}"))
@@ -197,6 +203,7 @@ def main():
             page.click(".band-proposal-card [data-ref=open]"); page.wait_for_timeout(300)
             page.click("#v [data-ref=adopt]"); page.wait_for_timeout(300)
             page.evaluate("()=>document.querySelector('#v [data-ref=fullScreen]').click()"); page.wait_for_timeout(300)
+            if page.evaluate("awakeLocks") != 1: raise RuntimeError("l'écran s'éteint pendant la setlist en plein écran")
             page.select_option(".setlists-full-screen [data-ref=names]", "line"); page.wait_for_timeout(200)
             page.click(".setlists-full-screen [data-ref=exportPdf]"); page.wait_for_timeout(300)
             if page.locator(".setlist-output-page canvas").count() != 1: raise RuntimeError("aperçu du PDF absent")

@@ -25,7 +25,6 @@ export function openLive(setlist) {
   const pages = listPages(setlist);
   const { refs } = render("live");
   const autoScroll = createAutoScroll(() => refs.pages.children[currentPage]);
-  let releaseScreen = () => {};
 
   refs.close.addEventListener("click", close);
   refs.previous.addEventListener("click", () => move(-1));
@@ -42,10 +41,6 @@ export function openLive(setlist) {
   addEventListener("resize", fitLyrics);
   document.body.append(refs.live);
   closeCurrent = close;
-  keepScreenOn().then((release) => {
-    releaseScreen = release;
-    if (!refs.live.isConnected) release();
-  });
   draw();
 
   function draw() {
@@ -137,18 +132,7 @@ export function openLive(setlist) {
     autoScroll.stop();
     document.removeEventListener("keydown", handleKey);
     removeEventListener("resize", fitLyrics);
-    releaseScreen();
     refs.live.remove();
     closeCurrent = () => {};
-  }
-}
-
-/** Rend une fonction qui laisse de nouveau l'écran s'éteindre. */
-async function keepScreenOn() {
-  try {
-    const lock = await navigator.wakeLock.request("screen");
-    return () => lock.release();
-  } catch {
-    return () => {};
   }
 }

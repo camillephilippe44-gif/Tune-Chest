@@ -13,7 +13,6 @@ import { openSetTraining } from "./playback.js";
 import { render } from "./templates.js";
 import { showGrids } from "./viewer-grids.js";
 import { showScores } from "./viewer-scores.js";
-import { keepScreenOn } from "./wake-lock.js";
 import { enablePinchZoom } from "../../shared/pinch-zoom.js";
 
 const REDRAW_DELAY = 250;
@@ -32,7 +31,6 @@ export function openViewer(index, view = "scores") {
 export function showViewer({ set, tunes }, view = "scores") {
   stopPlayback();
   document.getElementById("svmod")?.remove();
-  const releaseScreen = keepScreenOn();
   const { dialog, ...refs } = render("viewer").refs;
   const { label, show } = VIEWS[view];
   refs.kind.textContent = label;
@@ -47,7 +45,6 @@ export function showViewer({ set, tunes }, view = "scores") {
     stopRedrawing();
     stopFollowing();
     stopPlayback();
-    releaseScreen();
     dialog.remove();
   };
   refs.close.addEventListener("click", close);

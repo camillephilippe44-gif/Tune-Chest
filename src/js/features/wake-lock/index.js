@@ -1,7 +1,7 @@
 /**
- * Garde l'écran allumé pendant qu'on joue (partition, grille, suite ou paroles en plein écran,
- * concert), pendant une lecture (partition, enregistrement), pendant que le métronome tourne et
- * pendant qu'on enregistre.
+ * Garde l'écran allumé dans tout ce qui s'affiche en plein écran pour jouer (partition, grille,
+ * suite, paroles, setlist, Live, Réviser, céilí), pendant une lecture (partition, enregistrement),
+ * pendant que le métronome tourne et pendant qu'on enregistre.
  */
 import { provide } from "../../bridges/registry.js";
 import { isRecording } from "../../bridges/recorder.js";
@@ -15,9 +15,19 @@ import {
 } from "./awake-video.js";
 import { needsVideo, readDevice } from "./device.js";
 
-/** Fenêtres pendant lesquelles on joue. */
-const PLAYING_WINDOWS =
-  ".song-view, .free-window, #svmod, .full-score, .training-window, .live, .practice";
+/** Fenêtres pendant lesquelles on joue : tout nouveau plein écran s'ajoute ici. */
+const PLAYING_WINDOWS = [
+  ".song-view",
+  ".free-window",
+  "#svmod",
+  "#gmod",
+  ".full-score",
+  ".training-window",
+  ".live",
+  ".practice",
+  ".setlists-full-screen",
+  ".ceilidh-full",
+].join(", ");
 const RETRY_DELAY_MS = 400;
 const RETURN_DELAY_MS = 250;
 /** Une pause d'un instant (boucle, morceau suivant) ne rend pas la veille. */
@@ -99,9 +109,12 @@ document.addEventListener("play", update, true);
 document.addEventListener("pause", () => setTimeout(update, AUDIO_END_DELAY_MS), true);
 
 document.addEventListener("visibilitychange", () => setTimeout(update, RETURN_DELAY_MS));
-new MutationObserver(() => {
+const correct = () => {
   if (isNeeded() !== isKept()) update();
-}).observe(document.body, { childList: true });
+};
+new MutationObserver(correct).observe(document.body, { childList: true });
+// Un verrou refusé une première fois est redemandé au toucher suivant.
+document.addEventListener("click", correct, true);
 if (usesVideo) {
   // Un clic simulé par l'appli ne donne pas le droit de lancer la vidéo : on attend un vrai toucher.
   const prepare = (event) => event.isTrusted && prepareVideo();
