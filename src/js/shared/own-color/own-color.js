@@ -37,6 +37,7 @@ export function createColorPicker(onChoose) {
     if (!isOwnColor(picked)) return;
     const color = picked;
     picked = "";
+    picker.classList.remove("is-picked");
     writeSettingText(KEY, color);
     onChoose(color);
   }
