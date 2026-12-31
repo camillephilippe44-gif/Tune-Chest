@@ -72,6 +72,7 @@ export function mountGrid({ dialog, grid: container, diagramStrip, panel, writin
       return describeBarCut(editor, Number(cell.dataset.bar));
     },
     onSplit: (cell, bar) => editor.drawBar(Number(cell.dataset.bar), bar),
+    onClear: (cells) => editor.clearBars(cells.map((cell) => Number(cell.dataset.bar))),
   });
   watchHandwriting(dialog, editor, { drawBars });
   for (const place of [container, diagramStrip]) {

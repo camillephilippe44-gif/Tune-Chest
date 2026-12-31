@@ -1,14 +1,13 @@
-/** Couleur d'un titre, d'un texte ou du repère d'une suite de mesures : `co`, le nom de la couleur. */
-import { createTextColorDots } from "../../shared/chord-colors/chord-colors.js";
+/**
+ * Couleur d'un titre, d'un texte ou du repère d'une suite de mesures : `co`, son nom ou `#rrggbb`.
+ */
+import { createTextColorDots, showColor } from "../../shared/chord-colors/chord-colors.js";
 import { render } from "./templates.js";
 
 /** Une pastille touchée peut prendre le curseur : elles restent là le temps de la toucher. */
 const HIDING_DELAY = 250;
 
-export function showElementColor(item, { co: color }) {
-  if (color) item.dataset.color = color;
-  else delete item.dataset.color;
-}
+export const showElementColor = (item, { co: color }) => showColor(item, color);
 
 export function setElementColor(element, color) {
   if (color) element.co = color;
@@ -44,13 +43,23 @@ export function mountFloatingColors(field, item, { getElement, onChange }) {
     });
     colors.classList.add("is-floating");
     // Toucher une couleur garde le curseur dans le texte.
-    colors.addEventListener("mousedown", (event) => event.preventDefault());
+    colors.addEventListener("mousedown", (event) => {
+      if (!event.target.closest(".own-color")) event.preventDefault();
+    });
     item.append(colors);
   });
   field.addEventListener("blur", () => {
-    timer = setTimeout(() => {
-      colors?.remove();
-      colors = null;
-    }, HIDING_DELAY);
+    timer = setTimeout(hide, HIDING_DELAY);
   });
+
+  function hide() {
+    // La palette est ouverte : les pastilles partent une fois la couleur choisie.
+    const picker = colors?.querySelector("input");
+    if (picker && picker === document.activeElement) {
+      picker.addEventListener("blur", () => setTimeout(hide), { once: true });
+      return;
+    }
+    colors?.remove();
+    colors = null;
+  }
 }

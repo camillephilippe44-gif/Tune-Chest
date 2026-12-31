@@ -1,4 +1,6 @@
 /** Paroles d'une chanson à l'écran, les mêmes partout : accords au-dessus des mots, traits. */
+import { updateCssVariables } from "../../shared/dom.js";
+import { isOwnColor } from "../../shared/own-color/own-color.js";
 import {
   getSongFormat,
   JUSTIFIED,
@@ -39,7 +41,7 @@ export function createLyrics(
   const starts = listLineStarts(lines);
   const elements = lines.map((line, index) => createLine(context, line, index, starts[index]));
   const lyrics = createElement("div", ["lyrics", "notr", `ly-lh-${songFormat.lh}`]);
-  lyrics.classList.add(...listFormatClasses(lst));
+  applyFormat(lyrics, lst);
   lyrics.classList.toggle("has-large-starts", hasLargeStarts);
   lyrics.classList.toggle("ly-fit", isAllJustified(context, lines));
   lyrics.append(...elements.filter(Boolean));
@@ -169,11 +171,18 @@ export function appendText(parent, { text, formats }, start, end) {
       parent.append(part);
       continue;
     }
-    const element = createElement("span", listFormatClasses(JSON.parse(range.format)));
+    const element = document.createElement("span");
+    applyFormat(element, JSON.parse(range.format));
     element.dataset.format = range.format;
     element.textContent = part;
     parent.append(element);
   }
+}
+
+/** Police, taille, couleur… d'un groupe de lettres, ou de toute la chanson. */
+export function applyFormat(element, format) {
+  element.classList.add(...listFormatClasses(format));
+  updateCssVariables(element, { "--own-color": isOwnColor(format?.c) ? format.c : "" });
 }
 
 function createElement(tag, classes) {

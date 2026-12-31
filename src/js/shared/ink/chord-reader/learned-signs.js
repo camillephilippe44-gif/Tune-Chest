@@ -1,9 +1,11 @@
 /** Signes écrits par la personne pour apprendre son écriture à l'appli, gardés sur l'appareil. */
-import { readSetting, writeSetting } from "../../storage.js";
+import { readSetting, removeSetting, writeSetting } from "../../storage.js";
 
 const KEY = "tc_hand";
 /** Écriture apprise avant : des signes pouvaient y perdre leur dernier trait, elle est ignorée. */
 const VERSION = 2;
+/** Exemples gardés pour chaque signe. */
+const MOST_EXAMPLES = 4;
 /** Assez pour garder la forme d'un trait sans remplir le stockage. */
 const MOST_POINTS = 24;
 
@@ -13,8 +15,17 @@ export function getLearnedSigns() {
   return version === VERSION ? signs : [];
 }
 
-export const saveLearnedSigns = (signs) =>
-  writeSetting(KEY, { version: VERSION, signs: signs.map(lighten) });
+/** Un tour de plus s'ajoute aux précédents : les plus récents restent. */
+export function addLearnedSigns(signs) {
+  const known = [...getLearnedSigns(), ...signs.map(lighten)];
+  const kept = known.filter(({ sign }, index) => {
+    const later = known.slice(index + 1).filter((other) => other.sign === sign);
+    return later.length < MOST_EXAMPLES;
+  });
+  writeSetting(KEY, { version: VERSION, signs: kept });
+}
+
+export const forgetLearnedSigns = () => removeSetting(KEY);
 
 const lighten = ({ sign, strokes }) => ({ sign, strokes: strokes.map(thin) });
 

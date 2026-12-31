@@ -108,6 +108,19 @@
   border-color: var(--act);
 }
 
+.format-colors .own-color {
+  flex: 0 1 36px;
+  width: auto;
+  min-width: 0;
+  height: 38px;
+}
+
+.format-colors .own-color::before {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
 .format-colors i {
   box-sizing: border-box;
   width: 24px;

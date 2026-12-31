@@ -2,9 +2,9 @@
 .pen-tools {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   padding: 7px 3px 4px;
-  overflow-x: auto;
 }
 .pen-tools button:not(.pen-color) {
   flex: none;
@@ -28,6 +28,18 @@
 }
 .pen-tools .pen-color.on {
   box-shadow: 0 0 0 2.5px var(--fg);
+}
+.pen-width {
+  display: flex;
+  flex: 1 1 130px;
+  align-items: center;
+  gap: 4px;
+  max-width: 220px;
+  margin: 0;
+}
+.pen-width input {
+  flex: 1 1 auto;
+  min-width: 60px;
 }
 .pen-sample {
   fill: none;

@@ -34,3 +34,18 @@ test("en accords simplifiés, un accord répété en couleur reste montré", () 
   const parse = () => ({ intervals: [0, 4, 7] });
   assert.deepEqual(simplifyBar(["G", "G", "G!"], "s", parse), ["G", "%", "G!"]);
 });
+
+test("une couleur choisie dans la palette suit l'accord comme les autres", () => {
+  const own = "{b5de00}";
+  assert.equal(setChordColor("Gb7/D>!", own), `Gb7/D>${own}`);
+  assert.equal(setChordColor(`G${own}`, "="), "G=");
+  assert.equal(stripChordTiming(`F#m${own}`), "F#m");
+  assert.equal(transposeChord(`G7${own}`, 2), `A7${own}`);
+  assert.equal(readTypedText(formatTypedChord(`G>${own}`)), `G>${own}`);
+  assert.deepEqual(readChord(`Dm7/A${own}`), {
+    root: "D",
+    quality: "m7",
+    bass: "A",
+    timing: own,
+  });
+});

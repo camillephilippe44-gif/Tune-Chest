@@ -13,6 +13,12 @@
         <path class="pen-sample" d="M3 9Q9 1 13 7T23 5" stroke-width="5" />
       </svg>
     </button>
+    <label class="pen-width" title="Épaisseur">
+      <svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true">
+        <path class="pen-sample" d="M6 13Q11 4 15 10T24 8" data-ref="sample" />
+      </svg>
+      <input type="range" min="1" max="12" step="0.2" aria-label="Épaisseur" data-ref="width" />
+    </label>
     <button title="Gomme : touche un trait pour l’effacer" data-ref="eraser">Gomme</button>
   </div>
 </template>

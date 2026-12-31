@@ -4,6 +4,7 @@
  */
 import { isScribble } from "../music/erased-splits.js";
 import { createBarCutter } from "./bar-cutter.js";
+import { findScribbledBars } from "./scribbled-bars.js";
 import { createTracePath, listMoves, redrawTrace } from "./pen.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -25,10 +26,11 @@ const LISTENING = { capture: true };
 
 /**
  * `readBar(cell)` : `{ key, bar, isTriple, isCounterclockwise, isSlanted }`, ou `null` si on n'y dessine
- * pas ; `onSplit(cell, bar)` : la mesure découpée. Sert aux deux éditeurs de
+ * pas ; `onSplit(cell, bar)` : la mesure découpée ;
+ * `onClear(cells)` : plusieurs mesures rayées ensemble. Sert aux deux éditeurs de
  * grille.
  */
-export function watchSplitPen(container, { readBar, onSplit }) {
+export function watchSplitPen(container, { readBar, onSplit, onClear }) {
   let gesture = null;
   let endedAt = 0;
   const { erase, split } = createBarCutter(onSplit);
@@ -101,6 +103,11 @@ export function watchSplitPen(container, { readBar, onSplit }) {
       return;
     }
     if (!isOnControl) endedAt = Date.now();
+    const scribbled = isStopped ? [] : findScribbledBars(container, points);
+    if (scribbled.length) {
+      onClear(scribbled);
+      return;
+    }
     // Écrire dans un titre ne découpe pas la mesure d'en dessous.
     const cell = findMiddle(points) || (isOnControl ? null : startCell);
     const read = cell && readBar(cell);

@@ -1,6 +1,6 @@
 /** Nom d'un accord tel qu'on le lit dans une grille, avec les flèches de ses décalages. */
 import { readChordTiming, SILENCE } from "../../../shared/chord-timing.js";
-import { getColorName } from "../../../shared/chord-colors/chord-colors.js";
+import { getColorName, showColor } from "../../../shared/chord-colors/chord-colors.js";
 import { formatChord, isBassBelow } from "../../../shared/chord-notation.js";
 import { render } from "../templates.js";
 
@@ -30,7 +30,7 @@ export function createChordLabel(chord) {
 function createColored(label, colorName) {
   const colored = document.createElement("span");
   colored.className = "chord-in-color";
-  colored.dataset.color = colorName;
+  showColor(colored, colorName);
   colored.append(label);
   return colored;
 }

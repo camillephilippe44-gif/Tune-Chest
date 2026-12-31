@@ -4,7 +4,7 @@ import { areCellsSlanted, findTouchedPlace, isCounterclockwise } from "../../bri
 import { watchBarPress } from "../../shared/bar-press.js";
 import { watchSplitPen } from "../../shared/ink/split-pen.js";
 import { listParts } from "../../shared/music/bar-places.js";
-import { drawBar } from "./bar-actions.js";
+import { clearBars, drawBar } from "./bar-actions.js";
 import { listSpan, setSpan } from "./bar-span.js";
 import { ANNOTATE, WRITE_CHORDS } from "./editor.js";
 import { mountFloatingColors } from "./element-color.js";
@@ -14,7 +14,7 @@ import { findMark, REPEAT_TWICE, REPEATS, setMark } from "./right-marks.js";
 
 const FIELDS = "input, textarea";
 
-const readPlace = (cell) => ({
+export const readPlace = (cell) => ({
   elementId: cell.closest(".free-item").dataset.element,
   barIndex: Number(cell.dataset.bar),
 });
@@ -61,6 +61,7 @@ export function watchDrawnSplits(root, editor) {
       };
     },
     onSplit: (cell, bar) => drawBar(editor, readPlace(cell), bar),
+    onClear: (cells) => clearBars(editor, cells.map(readPlace)),
   });
 }
 

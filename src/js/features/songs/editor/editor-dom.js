@@ -1,7 +1,7 @@
 /** Zone d'écriture : la dessiner, la relire, et passer du texte à la page (et retour). */
 import { transposeWord } from "../transposition.js";
-import { getSongFormat, listAlignmentClasses, listFormatClasses } from "../formats.js";
-import { appendSung, appendText } from "../lyrics-view.js";
+import { getSongFormat, listAlignmentClasses } from "../formats.js";
+import { appendSung, appendText, applyFormat } from "../lyrics-view.js";
 import { joinLines, listLineStarts } from "../lyrics-model.js";
 import { countChords, getPartTitle, normalizeText } from "../song-text.js";
 
@@ -40,7 +40,8 @@ export function drawSongFormat(area, lyrics, text) {
   area.className = area.classList.contains("is-choosing-chords")
     ? "lyrics-area notr is-choosing-chords"
     : "lyrics-area notr";
-  area.classList.add(...listFormatClasses(lyrics.lst), `ly-lh-${getSongFormat(lyrics).lh}`);
+  applyFormat(area, lyrics.lst);
+  area.classList.add(`ly-lh-${getSongFormat(lyrics).lh}`);
   area.classList.toggle("is-empty", !text);
 }
 

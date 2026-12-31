@@ -24,7 +24,7 @@ export function createWritingBar(mode, onChange) {
   write.addEventListener("click", () => change({ isCutting: false }));
   cut.addEventListener("click", () => change({ isCutting: true }));
   const isLearned = getLearnedSigns().length > 0;
-  teach.textContent = isLearned ? "Réapprendre mon écriture" : "Apprendre mon écriture";
+  teach.textContent = isLearned ? "Compléter mon écriture" : "Apprendre mon écriture";
   teach.addEventListener("click", () => teachWriting(onChange));
   fold.textContent = mode.isFolded ? "Accords ▴" : "Accords ▾";
   fold.ariaExpanded = String(!mode.isFolded);

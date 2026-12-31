@@ -87,6 +87,7 @@ export const TC_KEYS = {
   tc_fxkey: "piano ou manche dans l’éditeur de partitions",
   tc_fxmin: "éditeur de partitions réduit",
   tc_fxclip: "presse-papiers de notes",
+  tc_mycolor: "dernière couleur choisie dans la palette",
   sessioncat_ink: "stylet : couleur et épaisseur",
   sessioncat_zink: "stylet sur les paroles : couleur et épaisseur",
   // son : lecture, métronome, accordeur, dictaphone, reconnaissance

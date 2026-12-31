@@ -62,6 +62,12 @@ export function createEditor({ tune, grid, index }, { onRedraw, onRecord, onAdva
       writing.drawBar(index, bar);
       editor.record();
     },
+    /** Mesures griffonnées ensemble : vidées en une seule étape. */
+    clearBars(indexes) {
+      editor.isFollowing = false;
+      for (const index of [...indexes].reverse()) writing.drawBar(index, []);
+      editor.commit();
+    },
     /** Rend l'accord changé, ou `null` s'il n'y en a pas. */
     changeLastChord(change) {
       const changed = writing.changeLast(change);

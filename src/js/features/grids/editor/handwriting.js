@@ -28,6 +28,7 @@ export function watchHandwriting(dialog, editor, { drawBars }) {
       const heard = chords.map((chord) => (chord === CONTINUES ? chord : editor.hearChord(chord)));
       change(index, writeIntoBar(bar, part, heard));
     },
+    onClear: (cells) => editor.clearBars(cells.map((cell) => Number(cell.dataset.bar))),
     onCut: ({ index }, bar) => change(index, bar),
   });
 

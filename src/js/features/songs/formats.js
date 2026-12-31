@@ -2,6 +2,8 @@
  * Mise en forme des paroles : `f` police, `c` couleur, `z` taille, `b` gras, `i` italique,
  * `u` souligné, `al` alignement, `lh` interligne. Chaque valeur a sa classe dans lyrics.css.
  */
+import { isOwnColor } from "../../shared/own-color/own-color.js";
+
 export const FONTS = {
   s: "Simple",
   a: "Moderne",
@@ -33,10 +35,13 @@ export const LETTER_FORMATS = ["f", "c", "z", "b", "i", "u"];
 export const LEFT = "l";
 export const JUSTIFIED = "j";
 
+/** Couleur choisie dans la palette : `#rrggbb`, donnée à part dans une variable CSS. */
+const OWN = "own";
+
 /** Classes d'un groupe de lettres, ou de toute la chanson. */
 export const listFormatClasses = (format) =>
   LETTER_FORMATS.filter((name) => format?.[name] != null).map(
-    (name) => `ly-${name}-${format[name]}`,
+    (name) => `ly-${name}-${isOwnColor(format[name]) ? OWN : format[name]}`,
   );
 
 /** Réglages de toute la chanson. */

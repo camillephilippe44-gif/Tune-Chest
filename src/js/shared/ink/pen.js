@@ -1,5 +1,6 @@
 /** Stylet : couleur, épaisseur et gomme, avec la barre d'outils commune à tous les écrans. */
 import { loadTemplates, setCssVariables } from "../dom.js";
+import { createColorPicker, getOwnColor } from "../own-color/own-color.js";
 import { readSetting, writeSetting } from "../storage.js";
 import { INK_COLORS, isPenKnown, rememberPen } from "./known-pen.js";
 import { drawTraceOutline } from "./trace-outline.js";
@@ -33,13 +34,28 @@ export function createPenTools(pen, onChange) {
     pen.isErasing = !pen.isErasing;
     onChange();
   });
-  refs.colors.replaceWith(...INK_COLORS.map(createColorButton));
+  const own = isPreset(pen.color) ? getOwnColor() : pen.color;
+  refs.colors.replaceWith(
+    ...[...INK_COLORS, ...(own ? [own] : [])].map(createColorButton),
+    createColorPicker((color) => choose({ color })),
+  );
+  refs.width.value = pen.width;
+  showSample();
+  refs.width.addEventListener("input", () => {
+    pen.width = Number(refs.width.value);
+    showSample();
+  });
+  refs.width.addEventListener("change", () => choose({}));
   for (const button of content.querySelectorAll("[data-width]")) {
     const width = Number(button.dataset.width);
     button.classList.toggle("p", pen.width === width);
     button.addEventListener("click", () => choose({ width }));
   }
   return content;
+
+  function showSample() {
+    refs.sample.setAttribute("stroke-width", pen.width);
+  }
 
   function createColorButton(inkColor) {
     const color = inkColor === PAPER_BLACK ? TEXT_COLOR : inkColor;
@@ -50,6 +66,8 @@ export function createPenTools(pen, onChange) {
     return button;
   }
 }
+
+const isPreset = (color) => color === TEXT_COLOR || INK_COLORS.includes(color);
 
 /** Un trait `{ id (facultatif), c: couleur, w: épaisseur, p: points }`, en dessin SVG. */
 export function createTracePath(trace) {

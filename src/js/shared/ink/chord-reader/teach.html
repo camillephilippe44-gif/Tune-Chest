@@ -6,17 +6,31 @@
         <b>Ton écriture</b>
         <button class="xb" aria-label="Fermer" title="Fermer" data-ref="close">✕</button>
       </div>
-      <p>
-        Écris&#32;
-        <b class="teach-writing-sign" translate="no" data-ref="sign"></b>
-        &#32;comme d’habitude, puis touche « Suivant ».
-      </p>
-      <div class="teach-writing-pad" data-ref="pad"></div>
-      <div class="teach-writing-foot">
-        <span class="mut" translate="no" data-ref="count"></span>
-        <button data-ref="clear">Effacer</button>
-        <button data-ref="next"></button>
+      <div data-ref="exercise">
+        <p>
+          Écris&#32;
+          <b class="teach-writing-sign" translate="no" data-ref="sign"></b>
+          &#32;comme d’habitude, puis touche « Suivant ».
+        </p>
+        <div class="teach-writing-pad" data-ref="pad"></div>
+        <div class="teach-writing-foot">
+          <span class="mut" translate="no" data-ref="count"></span>
+          <button data-ref="clear">Effacer</button>
+          <button data-ref="next"></button>
+        </div>
       </div>
+      <div data-ref="end" hidden>
+        <p>
+          <b>C’est retenu.</b>
+          &#32;
+          <span>Avec 2 ou 3 tours, l’appli te lit mieux.</span>
+        </p>
+        <div class="teach-writing-foot">
+          <button data-ref="done">Terminer</button>
+          <button class="p" data-ref="again">Encore un tour</button>
+        </div>
+      </div>
+      <button class="teach-writing-forget" data-ref="forget">Oublier mon écriture</button>
     </div>
   </dialog>
 </template>

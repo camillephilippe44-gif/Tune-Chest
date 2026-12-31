@@ -1,15 +1,17 @@
 /**
  * Décalages d'un accord dans sa mesure. Ils s'écrivent après son nom : `<` `>` une croche plus tôt
  * ou plus tard, `^` `_` un temps plus tôt ou plus tard. « G>> » arrive deux croches plus tard.
- * Un dernier signe le met en couleur (COLOR, et js/shared/chord-colors/).
+ * Un dernier signe le met en couleur (COLOR, et js/shared/chord-colors/) ; une couleur choisie dans
+ * la palette s'écrit « {e8710a} ».
  *
  * Une mesure est la liste de ses accords ; « % » prolonge l'accord d'avant, « NC » est un silence.
  */
 export const SAME_CHORD = "%";
 export const SILENCE = "NC";
 
-const TIMING = /[<>^_!=~&]+$/;
-const COLOR = /[!=~&]/;
+const TIMING = /(?:[<>^_!=~&]|\{[0-9a-f]{6}\})+$/;
+const COLOR = /[!=~&]|\{[0-9a-f]{6}\}/;
+const SIGN = /\{[0-9a-f]{6}\}|./g;
 const COLOR_DOTS = { "!": "🔴", "=": "🔵", "~": "🟢", "&": "🟣" };
 const ARROWS = { ">": "▶", "<": "◀", _: "→", "^": "←", ...COLOR_DOTS };
 const TYPED_SILENCE = /(^|\s)(?:N\.?C\.?|silence|∅|𝄽)(?=[<>^_▶◀←→]*(\s|$))/gi;
@@ -51,7 +53,7 @@ export function renameChord(chord, rename) {
 
 /** Accord tel qu'on le tape : les décalages deviennent des flèches. */
 export const formatTypedChord = (chord) =>
-  String(chord).replace(TIMING, (signs) => [...signs].map((sign) => ARROWS[sign]).join(""));
+  String(chord).replace(TIMING, (signs) => signs.replace(SIGN, (sign) => ARROWS[sign] || sign));
 
 /** Texte tapé → signes de la grille : flèches, pastilles de couleur et silences reconnus. */
 export const readTypedText = (text) =>

@@ -14,9 +14,10 @@ import { readChords } from "../../shared/ink/chord-reader/read-chords.js";
 import { watchChordPen } from "../../shared/ink/chord-pen.js";
 import { CONTINUES, findFirstEmptyPart, listParts } from "../../shared/music/bar-places.js";
 import { getLastBeat, writeIntoBar } from "../../shared/music/handwritten-bar.js";
-import { moveOn } from "./bar-actions.js";
+import { clearBars, moveOn } from "./bar-actions.js";
 import { createBar } from "./bars-view.js";
 import { WRITE_CHORDS } from "./editor.js";
+import { readPlace } from "./sheet-editing.js";
 
 /** Le stylet est au repos : le panneau peut changer. */
 const RESTING_DELAY = 1100;
@@ -61,6 +62,7 @@ export function watchHandwriting(root, editor, refreshPanel) {
       moveOn(editor, getLastBeat(written, part, heard.length));
       redrawCells();
     },
+    onClear: (cells) => clearBars(editor, cells.map(readPlace)),
     onCut(place, bar) {
       change({ ...place, part: findFirstEmptyPart(bar) }, bar);
       redrawCells();

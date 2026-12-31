@@ -6,6 +6,7 @@
 @import "./sections.css";
 @import "./tune-list.css";
 @import "../js/shared/chord-colors/chord-colors.css";
+@import "../js/shared/own-color/own-color.css";
 @import "../js/shared/part-pill/part-pill.css";
 @import "../js/shared/full-viewer.css";
 @import "../js/shared/toast/toast.css";

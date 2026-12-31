@@ -5,11 +5,12 @@
  * grille.
  */
 import { isScribble } from "../music/erased-splits.js";
-import { createBarCutter } from "./bar-cutter.js";
+import { createBarCutter, isCuttingCorner } from "./bar-cutter.js";
 import { getBox } from "./chord-reader/clouds.js";
 import { createInkTrace } from "./ink-trace.js";
 import { isLongLine, isShortLine, isTallerThan, isTouching } from "./long-line.js";
 import { listMoves } from "./pen.js";
+import { findScribbledBars } from "./scribbled-bars.js";
 
 const BAR = ".grid-bar[data-bar]";
 const CONTROLS = "input, textarea, select, button, a, summary";
@@ -37,12 +38,12 @@ const LATE_BAR = 0.45;
 /**
  * `isActive()` : on écrit les accords. `findPlace(cell, point)` : `{ key, isSingle, cut }`, la place
  * touchée ; `cut` : la mesure, pour bar-cutter.js. `read(strokes, place)` rend les accords, ou `[]`.
- * `onWrite` reçoit la place et ses accords ; `onCut`, la place et la mesure coupée. Rend `finish()`,
- * qui lit ce qui attend encore.
+ * `onWrite` reçoit la place et ses accords ; `onCut`, la place et la mesure coupée ;
+ * `onClear`, les cases rayées ensemble. Rend `finish()`, qui lit ce qui attend encore.
  */
-export function watchChordPen(container, { isActive, findPlace, read, onWrite, onCut }) {
+export function watchChordPen(container, { isActive, findPlace, read, onWrite, onCut, onClear }) {
   let stroke = null;
-  /** Accord en cours : `{ place, height, strokes, ink, timer }`, puis `readAt` une fois lu. */
+  /** Accord en cours : `{ place, height, bounds, strokes, ink, timer }`, puis `readAt` une fois lu. */
   let writing = null;
   let endedAt = 0;
   let cutPlace = null;
@@ -108,6 +109,12 @@ export function watchChordPen(container, { isActive, findPlace, read, onWrite, o
   }
 
   function addStroke(points, startCell) {
+    if (findScribbledBars(container, points).length) {
+      finish();
+      writing = null;
+      onClear(findScribbledBars(container, points));
+      return;
+    }
     const found = locate([points], startCell);
     if (!found) return;
     if (!canContinue(found.place, points)) {
@@ -115,7 +122,8 @@ export function watchChordPen(container, { isActive, findPlace, read, onWrite, o
       // La mesure vient peut-être d'être coupée : la place n'est plus la même.
       const { cell, place } = locate([points], startCell) || found;
       if (isErasing(points, place) && erase(cell, place, points)) return;
-      writing = { place, height: cell.clientHeight, strokes: [], ink: createInkTrace() };
+      const bounds = cell.getBoundingClientRect();
+      writing = { place, bounds, height: bounds.height, strokes: [], ink: createInkTrace() };
     } else if (writing.readAt) {
       Object.assign(writing, { readAt: 0, ink: createInkTrace() });
       for (const known of writing.strokes) writing.ink.addStroke(known);
@@ -136,7 +144,11 @@ export function watchChordPen(container, { isActive, findPlace, read, onWrite, o
   }
 
   function isLine(points) {
-    return isLongLine(points, writing.height);
+    return isLongLine(points, writing.height) || isAngle(points);
+  }
+
+  function isAngle(points) {
+    return isCuttingCorner(points, writing.bounds, writing.place.cut);
   }
 
   function hasOnlyLines() {
@@ -193,7 +205,7 @@ export function watchChordPen(container, { isActive, findPlace, read, onWrite, o
     if (!writing || writing.readAt) return;
     const { strokes, ink, timer, height } = writing;
     clearTimeout(timer);
-    if (strokes.every((points) => isShortLine(points, height))) {
+    if (strokes.every((points) => isShortLine(points, height) || isAngle(points))) {
       writing = null;
       const cuts = strokes.map(cut);
       if (cuts.includes(true)) ink.remove();

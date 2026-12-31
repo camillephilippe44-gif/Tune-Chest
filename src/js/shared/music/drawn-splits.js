@@ -57,6 +57,9 @@ const OTHER_DIAGONAL = "br,tl";
 const WIDEST_GAP = 0.32;
 const NEAR_CENTER = 0.45;
 const NEAR_EDGE = 0.55;
+/** Un angle passe près du centre ; ses deux branches sont droites, et assez longues. */
+const WIDEST_CORNER = 0.36;
+const SHORTEST_BRANCH = 0.6;
 /** Un trait vertical, de haut en bas, coupe la mesure à cet endroit. */
 const WIDEST_VERTICAL = 0.4;
 const VERTICAL_REACH = 0.5;
@@ -120,6 +123,32 @@ export function readStroke(stroke) {
   if (isTall && right - left < WIDEST_VERTICAL) return { cut: ((left + right) / 2 + 1) / 2 };
   const rays = Object.keys(RAYS).filter((name) => hasRay(points, RAYS[name]));
   return rays.length ? { rays } : guessStroke(stroke);
+}
+
+/**
+ * Vrai pour un angle tracé d'un seul geste : d'un coin au centre, puis vers un autre coin. Aucune
+ * lettre n'a cette forme, à la taille de la case.
+ */
+export function isCorner(stroke) {
+  const points = fillGaps(stroke);
+  const distances = points.map(([x, y]) => Math.hypot(x, y));
+  const nearest = Math.min(...distances);
+  const turn = distances.indexOf(nearest);
+  if (nearest > WIDEST_CORNER || (readStroke(stroke)?.rays || []).length < 2) return false;
+  return isBranch(points.slice(0, turn + 1)) && isBranch(points.slice(turn));
+}
+
+/** Du centre presque jusqu'au bord, en ligne droite. */
+function isBranch(points) {
+  const [[startX, startY], [endX, endY]] = [points[0], last(points)];
+  const [across, up] = [endX - startX, endY - startY];
+  const length = Math.hypot(across, up);
+  return (
+    length > SHORTEST_BRANCH &&
+    points.every(
+      ([x, y]) => Math.abs((x - startX) * up - (y - startY) * across) / length < WIDEST_CORNER,
+    )
+  );
 }
 
 /** Trait mal centré, mais long : son sens suffit. */

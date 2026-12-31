@@ -1,45 +1,75 @@
 /**
- * « Apprendre mon écriture » : la personne écrit deux fois chaque signe courant, en autant de traits
- * et de temps qu'elle veut : seul un bouton passe au signe suivant.
+ * « Apprendre mon écriture » : la personne écrit chaque signe une fois par tour, en autant de traits
+ * et de temps qu'elle veut : seul un bouton passe au signe suivant. Chaque signe est gardé aussitôt.
  */
 import { toast } from "../../../bridges/common.js";
 import { loadTemplates, openDialog } from "../../dom.js";
 import { createInkTrace } from "../ink-trace.js";
 import { isScrollingFinger, listMoves, notePen } from "../pen.js";
 import html from "./teach.html";
-import { saveLearnedSigns } from "./learned-signs.js";
-import { USUAL_SIGNS } from "./spelling.js";
+import { addLearnedSigns, forgetLearnedSigns, getLearnedSigns } from "./learned-signs.js";
+import { TAUGHT_SIGNS } from "./spelling.js";
 
 const render = loadTemplates(html);
-const TIMES = 2;
 const SHOWN = { "#": "♯", b: "♭" };
 
 /** `onLearned` : l'écriture vient d'être gardée. */
 export function teachWriting(onLearned) {
-  const { dialog, pad, sign, count, close, clear, next } = render("teach-writing").refs;
-  const wanted = Array.from({ length: TIMES }, () => USUAL_SIGNS).flat();
-  const learned = [];
+  const {
+    dialog,
+    pad,
+    sign,
+    count,
+    close,
+    clear,
+    next,
+    forget,
+    exercise,
+    end: ending,
+    again,
+    done,
+  } = render("teach-writing").refs;
   let position = 0;
+  let isChanged = false;
   let strokes = [];
   let stroke = null;
   let ink = null;
-  const closeDialog = openDialog(dialog, () => ink?.remove());
+  const closeDialog = openDialog(dialog, () => {
+    ink?.remove();
+    if (isChanged) onLearned();
+  });
   close.addEventListener("click", closeDialog);
   clear.addEventListener("click", () => {
     clearInk();
     show();
   });
   next.addEventListener("click", goOn);
+  forget.hidden = !getLearnedSigns().length;
+  forget.addEventListener("click", () => {
+    forgetLearnedSigns();
+    isChanged = true;
+    forget.hidden = true;
+    toast("Écriture oubliée", "Tu peux recommencer à zéro.");
+  });
+  done.addEventListener("click", closeDialog);
+  again.addEventListener("click", startRound);
   pad.addEventListener("pointerdown", start);
   pad.addEventListener("pointermove", follow);
   pad.addEventListener("pointerup", end);
   pad.addEventListener("pointercancel", end);
-  show();
+  startRound();
+
+  function startRound() {
+    position = 0;
+    exercise.hidden = false;
+    ending.hidden = true;
+    show();
+  }
 
   function show() {
-    const wantedSign = wanted[position];
+    const wantedSign = TAUGHT_SIGNS[position];
     sign.textContent = SHOWN[wantedSign] || wantedSign;
-    count.textContent = `${position + 1} / ${wanted.length}`;
+    count.textContent = `${position + 1} / ${TAUGHT_SIGNS.length}`;
     clear.hidden = !strokes.length;
     next.textContent = strokes.length ? "Suivant" : "Passer";
     next.classList.toggle("p", strokes.length > 0);
@@ -80,17 +110,17 @@ export function teachWriting(onLearned) {
   }
 
   function goOn() {
-    if (strokes.length) learned.push({ sign: wanted[position], strokes });
+    if (strokes.length) {
+      addLearnedSigns([{ sign: TAUGHT_SIGNS[position], strokes }]);
+      isChanged = true;
+    }
     clearInk();
     position++;
-    if (position < wanted.length) {
+    if (position < TAUGHT_SIGNS.length) {
       show();
       return;
     }
-    closeDialog();
-    if (!learned.length) return;
-    saveLearnedSigns(learned);
-    onLearned();
-    toast("✍️ Écriture apprise", "L’appli s’en sert dès maintenant.");
+    exercise.hidden = true;
+    ending.hidden = false;
   }
 }

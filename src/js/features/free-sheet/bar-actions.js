@@ -110,6 +110,16 @@ export function drawBar(editor, place, bar) {
   editor.update();
 }
 
+/** Mesures griffonnées ensemble : accords et découpages s'en vont, en une seule étape. */
+export function clearBars(editor, places) {
+  for (const place of places) editor.setBarAt(place, []);
+  const isWriting = editor.state.selection?.barIndex != null;
+  const selection = isWriting ? { ...places[0], part: 0 } : null;
+  Object.assign(editor.state, { selection, span: null });
+  Object.assign(editor.state, { lastPart: null, written: null, choice: "" });
+  editor.update();
+}
+
 /** Revient au dernier accord écrit, si l'on était passé à la mesure suivante. */
 export function returnToWritten({ state, getWritten }) {
   const written = getWritten();

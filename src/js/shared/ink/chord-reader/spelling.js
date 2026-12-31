@@ -60,4 +60,4 @@ export const FIRST_SIGNS = createTree();
 export const canEnd = (branch) => Boolean(branch[END]);
 export const listNext = (branch) => Object.keys(branch).filter(Boolean);
 /** Signes à connaître pour lire les accords, dans l'ordre où on les apprend. */
-export const USUAL_SIGNS = [..."ABCDEFG", "#", "b", "m", "7", "/"];
+export const TAUGHT_SIGNS = [..."ABCDEFG", ..."#bm7/", ..."2469su", "%"];

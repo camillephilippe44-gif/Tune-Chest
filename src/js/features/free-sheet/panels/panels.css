@@ -3,10 +3,6 @@
   color: var(--danger);
 }
 
-.free-ink-modes {
-  flex: 1 1 0;
-}
-
 /* Boutons d'ajout */
 .free-add {
   display: flex;

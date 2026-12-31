@@ -1,5 +1,6 @@
 /** Barre de mise en forme : police, taille, interligne, couleur, gras, alignement, annuler. */
-import { addOptions } from "../../../shared/dom.js";
+import { addOptions, updateCssVariables } from "../../../shared/dom.js";
+import { createColorPicker, getOwnColor, isOwnColor } from "../../../shared/own-color/own-color.js";
 import { translate } from "../../../bridges/common.js";
 import { COLORS, FONTS, LINE_HEIGHTS, SIZES } from "../formats.js";
 import { render } from "../templates.js";
@@ -11,7 +12,16 @@ export function bindFormatBar(refs, doc, area) {
   fill(refs.font, FONTS);
   fill(refs.size, SIZES);
   fill(refs.lineHeight, LINE_HEIGHTS, (label) => `≡ ${translate(label)}`);
-  refs.colors.append(...Object.entries(COLORS).map(createColorButton));
+  const own = createColorButton([getOwnColor(), "Ma dernière couleur"]);
+  const ownButton = own.querySelector("button");
+  refs.colors.append(
+    ...Object.entries(COLORS).map(createColorButton),
+    own,
+    createColorPicker((color) => {
+      showOwn(color);
+      area.setFormat("c", color);
+    }),
+  );
   const buttons = [...refs.formatBar.querySelectorAll("[data-format-name]")];
 
   for (const [name, select] of Object.entries(selects)) {
@@ -47,7 +57,15 @@ export function bindFormatBar(refs, doc, area) {
     draw();
   }
 
+  function showOwn(color) {
+    ownButton.hidden = !color;
+    ownButton.dataset.formatValue = color;
+    updateCssVariables(ownButton, { "--own-color": color });
+  }
+
   function draw() {
+    const color = doc.getFormat("c");
+    showOwn(isOwnColor(color) ? color : getOwnColor());
     refs.wholeText.classList.toggle("on", !doc.hasSelection);
     refs.selection.classList.toggle("on", doc.hasSelection);
     refs.selection.disabled = !doc.hasSelection;
@@ -74,6 +92,6 @@ function createColorButton([value, label]) {
   refs.color.dataset.formatValue = value;
   refs.color.title = label;
   refs.color.ariaLabel = label;
-  refs.dot.classList.add(`ly-c-${value}`);
+  refs.dot.classList.add(`ly-c-${isOwnColor(value) || !value ? "own" : value}`);
   return content;
 }
