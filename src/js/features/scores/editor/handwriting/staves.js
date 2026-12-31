@@ -1,0 +1,71 @@
+/** Où sont les portées, les notes et les barres à l'écran, pour écrire dessus au stylet. */
+const GAPS = 4;
+const EDGE = 1;
+/** Première note de la ligne du bas, selon la clé. */
+const BOTTOM_PITCHES = { treble: 2, bass: -10, alto: -4 };
+
+const getCenter = ({ left, right }) => (left + right) / 2;
+const getBounds = (shape) => shape?.getBoundingClientRect();
+
+/** Portées visibles : `[{ top, bottom, gap }]`, en pixels. Celles des tablatures ont une autre hauteur. */
+export function listStaves(paper) {
+  const boxes = [...paper.querySelectorAll(".abcjs-staff")].map(getBounds);
+  const heights = boxes.map(({ height }) => height).filter(Boolean);
+  const usual = Math.min(...heights);
+  return boxes
+    .filter(({ height }) => height && Math.abs(height - usual) <= EDGE)
+    .map(({ top, bottom, height }) => ({ top, bottom, gap: height / GAPS }));
+}
+
+/** Portée la plus proche de cette hauteur. */
+export const findStaff = (staves, y) =>
+  staves.reduce((best, staff) => (getGap(staff, y) < getGap(best, y) ? staff : best), staves[0]);
+const getGap = ({ top, bottom }, y) => Math.abs(y - (top + bottom) / 2);
+
+/** Hauteur d'un rond, en numéro de note ; `y` en interlignes depuis la ligne du haut. */
+export function toPitch({ visual }, y) {
+  const staff = (visual?.lines || []).flatMap(({ staff: list = [] }) => list)[0];
+  const bottom = BOTTOM_PITCHES[staff?.clef?.type] ?? BOTTOM_PITCHES.treble;
+  return bottom + Math.round((GAPS - y) * 2);
+}
+
+const isOnStaff = (box, { top, bottom, gap }) =>
+  box && box.width + box.height > 0 && box.bottom > top - gap * 3 && box.top < bottom + gap * 3;
+
+/** Rond d'une note, ou dessin d'un silence. */
+export const getHeadBox = ({ element, shapes }) =>
+  getBounds(element.abselem?.heads?.[0]?.graphelem || shapes[0]);
+
+/** Barres écrites : `[{ start, position, box }]`. */
+export function listBars({ visual, abc, toPosition }) {
+  const end = abc.trimEnd().length;
+  return (visual?.lines || [])
+    .flatMap(({ staff: list = [] }) => list.slice(0, 1))
+    .flatMap(({ voices = [] }) => voices[0] || [])
+    .filter(({ el_type: type, startChar }) => type === "bar" && startChar != null)
+    .map((element) => ({
+      start: toPosition(element.startChar),
+      position: toPosition(element.endChar),
+      box: getBounds(element.abselem?.elemset?.[0]),
+    }))
+    .filter(({ start, box }) => start < end && box);
+}
+
+/** Notes et barres de cette portée, de gauche à droite : `{ x, start, position, isBar }`. */
+export function listPlaces(score, staff) {
+  const notes = score.notes.map((note) => ({
+    ...note,
+    position: note.textEnd,
+    box: getHeadBox(note),
+  }));
+  const bars = listBars(score).map((bar) => ({ ...bar, isBar: true }));
+  return [...notes, ...bars]
+    .filter(({ box }) => isOnStaff(box, staff))
+    .map(({ start, textStart = start, position, isBar, box }) => ({
+      x: getCenter(box),
+      start: textStart,
+      position,
+      isBar,
+    }))
+    .sort((a, b) => a.x - b.x);
+}

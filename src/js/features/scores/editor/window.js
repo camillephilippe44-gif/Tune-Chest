@@ -17,6 +17,7 @@ import { findNoteIndex, selectNote } from "./abc/score.js";
 import { createBraceChoice } from "./brace-choice.js";
 import { createActions, readCopiedNotes } from "./actions.js";
 import { watchGestures } from "./gestures/index.js";
+import { watchMusicPen } from "./handwriting/music-pen.js";
 import { centerNote } from "./gestures/line-scroll.js";
 import { removeEmptyBars } from "./operations/delete-bar.js";
 import { createNoteInput } from "./note-input.js";
@@ -45,6 +46,9 @@ const HELP = {
   scoreAndTablature:
     "Touche une note pour la sélectionner et fais-la glisser pour la changer ; ou touche la " +
     "tablature pour y écrire directement les chiffres au clavier.",
+  writing:
+    "Écris les notes au stylet, puis lève-le un instant : elles se mettent au propre. Griffonne " +
+    "pour effacer. Le doigt fait défiler.",
   tablature:
     "Touche un chiffre, puis tape la case au clavier, ou touche le manche (TAB) en bas pour " +
     "changer la note (✏️ Remplacer) ou en ajouter une (＋ Ajouter).",
@@ -128,6 +132,18 @@ export function openScoreEditor(tuneId, options = null) {
     refs.paper.scrollIntoView({ block: "nearest" });
   }
 
+  let musicPen = null;
+  function toggleWriting() {
+    musicPen?.stop();
+    session.isWriting = !session.isWriting;
+    const area = { paper: refs.paper, frame: refs.paper.parentElement };
+    musicPen = session.isWriting ? watchMusicPen(session, area, say) : null;
+    refs.writing.classList.toggle("p", session.isWriting);
+    refs.writing.ariaPressed = String(session.isWriting);
+    session.draw();
+    say(session.isWriting ? HELP.writing : "");
+  }
+
   function leave() {
     deleteDraft();
     stopPlayback();
@@ -144,6 +160,7 @@ export function openScoreEditor(tuneId, options = null) {
     if (!session.isChanged || (await confirmAction(question))) leave();
   }
   function save() {
+    musicPen?.finish();
     const { abc } = session.score;
     leave();
     if (options) options.onSave(abc);
@@ -158,6 +175,7 @@ export function openScoreEditor(tuneId, options = null) {
     settings,
     refresh,
     say,
+    toggleWriting,
     togglePlay: createPlayer(session, refs, { say }),
     braceChoice,
     ...panels,

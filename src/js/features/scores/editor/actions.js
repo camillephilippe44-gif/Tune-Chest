@@ -172,6 +172,7 @@ export function createActions(session, refs, tools) {
           : "Lecture une seule fois.",
       );
     },
+    toggleWriting: tools.toggleWriting,
     toggleView() {
       session.isLine = !session.isLine;
       writeSettingText(VIEW_KEY, session.isLine ? "line" : "page");

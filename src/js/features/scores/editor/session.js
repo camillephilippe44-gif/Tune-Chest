@@ -32,6 +32,8 @@ export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw,
     history,
     isChanged,
     isLine: false,
+    /** Vrai quand le stylet écrit la musique (`handwriting/`). */
+    isWriting: false,
     /** Vrai quand la prochaine note touchée doit étendre la sélection. */
     isExtending: false,
     /** Vrai pendant le choix des mesures d'une accolade (`brace-choice.js`). */
@@ -62,7 +64,14 @@ export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw,
   function draw() {
     stopPlayback();
     try {
-      Object.assign(score, drawScore(paper, score.abc, { isLine: session.isLine, onTouch }));
+      Object.assign(
+        score,
+        drawScore(paper, score.abc, {
+          isLine: session.isLine,
+          isWriting: session.isWriting,
+          onTouch,
+        }),
+      );
     } catch (error) {
       say(`ABC invalide : ${error.message}`, true);
       return;
