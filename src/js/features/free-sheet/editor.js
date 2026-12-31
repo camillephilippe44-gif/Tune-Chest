@@ -12,6 +12,7 @@ import { getBeatIndex, isPlayedChord } from "../../shared/music/bar-places.js";
 import { listBars, removeEmptyBlocks } from "./elements.js";
 import { getSetShift } from "./set-capos.js";
 import { createHistory } from "./history.js";
+import { createWritingMode } from "../../shared/ink/writing-bar.js";
 import { findSubject, getSheet, setSheet } from "./subject.js";
 
 /** Ce que le stylet écrit. */
@@ -29,6 +30,8 @@ export function createEditor(target, isEditing, { onChange, onRecord }) {
   const state = {
     isEditing,
     inkMode: NO_INK,
+    /** Écrire ou découper, accords du bas repliés ou non. */
+    writing: createWritingMode(),
     selection: null,
     span: null,
     lastPart: null,

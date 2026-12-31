@@ -1,7 +1,12 @@
 /** Trait qui coupe la mesure, ou barre d'une lettre (src/js/shared/ink/long-line.js). */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isLongLine, isTallerThan, isTouching } from "../../src/js/shared/ink/long-line.js";
+import {
+  isLongLine,
+  isStraight,
+  isTallerThan,
+  isTouching,
+} from "../../src/js/shared/ink/long-line.js";
 
 const HEIGHT = 66;
 const LINE = [
@@ -69,4 +74,32 @@ test("la barre d'une basse n'est pas plus haute que l'accord", () => {
   ];
   assert.equal(isTallerThan(slash, [letter]), false);
   assert.equal(isTallerThan(LINE, [letter]), true);
+});
+
+test("un vrai stylet tremble : un trait droit reste un trait", () => {
+  const shaky = Array.from({ length: 70 }, (_, index) => [
+    150 - index * 2 + (index % 2 ? 2 : -2),
+    4 + index * 0.8 + (index % 3 ? 1.5 : -2),
+  ]);
+  assert.equal(isLongLine(shaky, HEIGHT), true);
+});
+
+test("un « C » ou un aller-retour n'est pas droit", () => {
+  const round = [
+    [30, 5],
+    [8, 14],
+    [5, 30],
+    [12, 50],
+    [32, 58],
+  ];
+  assert.equal(isStraight(round), false);
+  assert.equal(
+    isStraight([
+      [0, 0],
+      [0, 60],
+      [0, 5],
+      [0, 58],
+    ]),
+    false,
+  );
 });

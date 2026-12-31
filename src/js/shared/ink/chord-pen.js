@@ -8,7 +8,7 @@ import { isScribble } from "../music/erased-splits.js";
 import { createBarCutter } from "./bar-cutter.js";
 import { getBox } from "./chord-reader/clouds.js";
 import { createInkTrace } from "./ink-trace.js";
-import { isLongLine, isTallerThan, isTouching } from "./long-line.js";
+import { isLongLine, isShortLine, isTallerThan, isTouching } from "./long-line.js";
 import { listMoves } from "./pen.js";
 
 const BAR = ".grid-bar[data-bar]";
@@ -184,12 +184,13 @@ export function watchChordPen(container, { isActive, findPlace, read, onWrite, o
   /** Lit ce qui est en cours, s'il y a quelque chose : un découpage, ou un accord. */
   function finish() {
     if (!writing || writing.readAt) return;
-    const { strokes, ink, timer } = writing;
+    const { strokes, ink, timer, height } = writing;
     clearTimeout(timer);
-    if (hasOnlyLines()) {
+    if (strokes.every((points) => isShortLine(points, height))) {
       writing = null;
-      ink.remove();
-      strokes.forEach(cut);
+      const cuts = strokes.map(cut);
+      if (cuts.includes(true)) ink.remove();
+      else showUnclear(ink);
       return;
     }
     const [first, ...others] = strokes;
@@ -218,6 +219,10 @@ export function watchChordPen(container, { isActive, findPlace, read, onWrite, o
       return;
     }
     writing = null;
+    showUnclear(ink);
+  }
+
+  function showUnclear(ink) {
     ink.markUnclear();
     setTimeout(ink.remove, UNCLEAR_DELAY);
   }

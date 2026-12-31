@@ -4,7 +4,7 @@ import { loadTemplates, openDialog } from "../../dom.js";
 import { createInkTrace } from "../ink-trace.js";
 import { listMoves } from "../pen.js";
 import html from "./teach.html";
-import { getLearnedSigns, saveLearnedSigns } from "./learned-signs.js";
+import { saveLearnedSigns } from "./learned-signs.js";
 import { USUAL_SIGNS } from "./spelling.js";
 
 const render = loadTemplates(html);
@@ -13,16 +13,8 @@ const TIMES = 2;
 const PAUSE = 750;
 const SHOWN = { "#": "♯", b: "♭" };
 
-/** Ligne d'aide montrée pendant qu'on écrit les accords. */
-export function createWritingHelp() {
-  const { help, teach } = render("writing-help").refs;
-  const isLearned = getLearnedSigns().length > 0;
-  teach.textContent = isLearned ? "Réapprendre mon écriture" : "Apprendre mon écriture";
-  teach.addEventListener("click", teachWriting);
-  return help;
-}
-
-function teachWriting() {
+/** `onLearned` : l'écriture vient d'être gardée. */
+export function teachWriting(onLearned) {
   const { dialog, pad, sign, count, close, skip } = render("teach-writing").refs;
   const wanted = Array.from({ length: TIMES }, () => USUAL_SIGNS).flat();
   const learned = [];
@@ -92,8 +84,10 @@ function teachWriting() {
       show();
       return;
     }
-    if (learned.length) saveLearnedSigns(learned);
     closeDialog();
-    if (learned.length) toast("✍️ Écriture apprise", "L’appli s’en sert dès maintenant.");
+    if (!learned.length) return;
+    saveLearnedSigns(learned);
+    onLearned();
+    toast("✍️ Écriture apprise", "L’appli s’en sert dès maintenant.");
   }
 }

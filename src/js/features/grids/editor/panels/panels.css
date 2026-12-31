@@ -262,6 +262,18 @@
     display: block;
     max-height: none;
   }
+  /* Accords repliés pendant l'écriture au stylet : toute la largeur va à la grille. */
+  html.wide .is-handwriting .grid-editor-page:has(.is-folded) {
+    padding-right: 24px;
+  }
+  html.wide .grid-editor-panel.is-folded {
+    top: auto;
+    left: 0;
+    width: auto;
+    padding: 8px 24px 14px;
+    border-top: 1px solid var(--bd);
+    border-left: 0;
+  }
   html.wide .is-reduced .chord-details {
     display: block;
   }

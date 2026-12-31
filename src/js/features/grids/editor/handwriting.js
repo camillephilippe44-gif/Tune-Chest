@@ -11,7 +11,7 @@ import { preferences } from "./preferences.js";
 /** `drawBars` redessine les mesures seules, sans toucher au reste de la fenêtre. */
 export function watchHandwriting(dialog, editor, { drawBars }) {
   watchChordPen(dialog, {
-    isActive: () => preferences.isHandwriting,
+    isActive: () => preferences.isHandwriting && !preferences.writing.isCutting,
     findPlace(cell, point) {
       const index = Number(cell.dataset.bar);
       const bar = editor.getBarAt(index);

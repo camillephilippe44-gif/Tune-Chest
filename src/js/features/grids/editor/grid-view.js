@@ -12,14 +12,14 @@ import { findTouchedPlace } from "../drawing/chosen-place.js";
 import { selectBar, selectFrom, selectRange, touchBar } from "../model/selection.js";
 import { clearCursor, showCursor } from "../playback/cursor.js";
 import { settings } from "../settings.js";
-import { createWritingHelp } from "../../../shared/ink/chord-reader/teach.js";
+import { createWritingBar } from "../../../shared/ink/writing-bar.js";
 import { describeBarCut } from "./bar-cut.js";
 import { watchHandwriting } from "./handwriting.js";
 import { preferences } from "./preferences.js";
 
 const LARGEST_TEXT = 22;
 
-export function mountGrid({ dialog, grid: container, diagramStrip, handwritingHelp }, editor) {
+export function mountGrid({ dialog, grid: container, diagramStrip, panel, writingBar }, editor) {
   const { selection } = editor;
   const markSelected = () => {
     const selected = new Set(editor.listSelected());
@@ -68,7 +68,7 @@ export function mountGrid({ dialog, grid: container, diagramStrip, handwritingHe
   // Toute la fenêtre : un trait peut partir un peu au-dessus de la grille.
   watchSplitPen(dialog, {
     readBar(cell) {
-      if (preferences.isHandwriting) return null;
+      if (preferences.isHandwriting && !preferences.writing.isCutting) return null;
       return describeBarCut(editor, Number(cell.dataset.bar));
     },
     onSplit: (cell, bar) => editor.drawBar(Number(cell.dataset.bar), bar),
@@ -87,9 +87,16 @@ export function mountGrid({ dialog, grid: container, diagramStrip, handwritingHe
     const { isHandwriting } = preferences;
     const putBack = dialog.classList.contains("is-handwriting") !== isHandwriting && holdPlace();
     dialog.classList.toggle("is-handwriting", isHandwriting);
-    handwritingHelp.replaceChildren(...(isHandwriting ? [createWritingHelp()] : []));
+    drawWritingBar();
     drawBars();
     if (putBack) putBack();
+  }
+
+  function drawWritingBar() {
+    const { isHandwriting, writing } = preferences;
+    const bars = isHandwriting ? [createWritingBar(writing, drawWritingBar)] : [];
+    writingBar.replaceChildren(...bars);
+    panel.classList.toggle("is-folded", isHandwriting && writing.isFolded);
   }
 
   /** En changeant de mode, les cases changent de taille : la première visible reste en place. */

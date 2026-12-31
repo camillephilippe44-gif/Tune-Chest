@@ -9,8 +9,10 @@ import { getBox } from "./chord-reader/clouds.js";
 const LONG = 0.8;
 const LONG_IN_LARGE = 0.65;
 const LONGEST_LETTER = 80;
-/** Longueur tracée, comparée à la distance entre les deux bouts. */
-const STRAIGHT = 1.15;
+/** Seul dans sa case, un trait plus court coupe aussi : aucun accord ne s'écrit d'un seul trait droit. */
+const SHORT = 0.4;
+/** Écart permis avec la droite qui joint les deux bouts, et retour en arrière, en part de celle-ci. */
+const STRAIGHT = 0.15;
 /** Le trait dépasse nettement l'accord d'à côté : ce n'est pas le « / » d'une basse. */
 const TALLER = 1.35;
 /** Écart permis entre la barre d'une lettre et le reste, en part de la hauteur de la case. */
@@ -21,12 +23,29 @@ const measure = ([x, y], [otherX, otherY]) => Math.hypot(otherX - x, otherY - y)
 
 /** `height` : hauteur de la case. */
 export function isLongLine(points, height) {
-  const ends = measure(points[0], last(points));
-  const drawn = points
-    .slice(1)
-    .reduce((sum, point, index) => sum + measure(points[index], point), 0);
   const shortest = Math.min(height * LONG, Math.max(height * LONG_IN_LARGE, LONGEST_LETTER));
-  return ends >= shortest && drawn <= ends * STRAIGHT;
+  return getLength(points) >= shortest && isStraight(points);
+}
+
+export const isShortLine = (points, height) =>
+  getLength(points) >= height * SHORT && isStraight(points);
+
+const getLength = (points) => measure(points[0], last(points));
+
+/** Un vrai stylet tremble un peu et envoie beaucoup de points : leur distance à la droite compte. */
+export function isStraight(points) {
+  const [[startX, startY], [endX, endY]] = [points[0], last(points)];
+  const length = getLength(points);
+  if (!length) return false;
+  const [across, down] = [(endX - startX) / length, (endY - startY) / length];
+  let farthest = 0;
+  return points.every(([x, y]) => {
+    const along = (x - startX) * across + (y - startY) * down;
+    const aside = Math.abs((x - startX) * down - (y - startY) * across);
+    farthest = Math.max(farthest, along);
+    const back = Math.max(farthest - along, farthest - length);
+    return aside <= length * STRAIGHT && back <= length * STRAIGHT;
+  });
 }
 
 /** Vrai si ce trait dépasse nettement ce qui est déjà écrit. */

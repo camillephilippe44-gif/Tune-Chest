@@ -6,7 +6,7 @@ import { watchSplitPen } from "../../shared/ink/split-pen.js";
 import { listParts } from "../../shared/music/bar-places.js";
 import { drawBar } from "./bar-actions.js";
 import { listSpan, setSpan } from "./bar-span.js";
-import { ANNOTATE } from "./editor.js";
+import { ANNOTATE, WRITE_CHORDS } from "./editor.js";
 import { mountFloatingColors } from "./element-color.js";
 import { BARS, countLines, countRows } from "./elements.js";
 import { writeScoreBlock } from "./score-editing.js";
@@ -44,13 +44,14 @@ export function watchSpan(root, editor) {
 
 /**
  * Un trait au stylet dans une mesure la découpe, un griffonnage enlève un trait ou un accord ; pas
- * pendant qu'on annote ni qu'on écrit les accords.
+ * pendant qu'on annote. En écrivant les accords : seulement avec « Découper ».
  */
 export function watchDrawnSplits(root, editor) {
   watchSplitPen(root, {
     readBar(cell) {
-      const { isEditing, inkMode } = editor.state;
-      if (!isEditing || inkMode) return null;
+      const { isEditing, inkMode, writing } = editor.state;
+      const canCut = !inkMode || (inkMode === WRITE_CHORDS && writing.isCutting);
+      if (!isEditing || !canCut) return null;
       const { elementId, barIndex } = readPlace(cell);
       return {
         key: `${elementId}/${barIndex}`,

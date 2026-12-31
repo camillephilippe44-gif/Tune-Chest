@@ -13,7 +13,7 @@ import { createElement, INK } from "./elements.js";
 import { listSpan } from "./bar-span.js";
 import { createComparison } from "./comparison/comparison.js";
 import { mountScrollRail } from "../../shared/scroll-rail/scroll-rail.js";
-import { createWritingHelp } from "../../shared/ink/chord-reader/teach.js";
+import { createWritingMode } from "../../shared/ink/writing-bar.js";
 import { watchHandwriting } from "./handwriting.js";
 import { createHeader } from "./header.js";
 import { createInkLayer } from "./ink-layer.js";
@@ -22,6 +22,7 @@ import { createAddButtons } from "./panels/add-buttons.js";
 import { createBarPanel } from "./panels/bar-panel.js";
 import { createElementPanel } from "./panels/element-panel.js";
 import { createInkPanel } from "./panels/ink-panel.js";
+import { createWritingPanel } from "./panels/writing-panel.js";
 import { createSpanPanel } from "./panels/span-panel.js";
 import { mountSheetEditing, watchDrawnSplits, watchSpan } from "./sheet-editing.js";
 import { hideSelection, replaceLabels } from "./in-place.js";
@@ -212,7 +213,6 @@ export function openFreeSheet(
     else setTextOrRemove(refs.capo, describeSetShift(parts, elements));
 
     const isAnnotating = isWriting && inkMode === ANNOTATE;
-    if (isWriting && inkMode === WRITE_CHORDS) refs.sheet.append(createWritingHelp());
     if (!isWriting) refs.sheet.append(...createDiagrams(sheet, editor.showChordIn));
     if (elements.length || isAnnotating) {
       const shown = isAnnotating ? [...elements, blankInk] : elements;
@@ -232,8 +232,8 @@ export function openFreeSheet(
     if (!state.isEditing) return [];
     if (state.span) return [createSpanPanel(editor)];
     const isBar = state.selection?.barIndex != null;
-    // Les accords s'écrivent au stylet ou se touchent en bas : le panneau de la mesure reste là.
-    if (state.inkMode && !isBar) return [createInkPanel(editor, ink.pen, openInk)];
+    if (state.inkMode === WRITE_CHORDS) return [createWritingPanel(editor, refreshPanel)];
+    if (state.inkMode) return [createInkPanel(editor, ink.pen, openInk)];
     if (!editor.getSelectedElement()) return [];
     return [isBar ? createBarPanel(editor) : createElementPanel(editor, actions)];
   }
@@ -263,6 +263,7 @@ export function openFreeSheet(
     const isKept = mode !== ANNOTATE && (mode || selection);
     const kept = isKept && bar ? { part: 0, ...bar } : null;
     Object.assign(state, { inkMode: mode, selection: kept, span: null, choice: "" });
+    state.writing = createWritingMode();
     ink.pen.isErasing = false;
     if (!mode) {
       editor.removeEmptyBlocks();

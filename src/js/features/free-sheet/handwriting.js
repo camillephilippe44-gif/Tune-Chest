@@ -28,7 +28,8 @@ export function watchHandwriting(root, editor, refreshPanel) {
   root.addEventListener("pointerdown", () => restTimer && whenResting(), true);
 
   return watchChordPen(root, {
-    isActive: () => state.isEditing && state.inkMode === WRITE_CHORDS && !state.span,
+    isActive: () =>
+      state.isEditing && state.inkMode === WRITE_CHORDS && !state.writing.isCutting && !state.span,
     findPlace(cell, point) {
       const { element: elementId } = cell.closest(".free-item").dataset;
       const barIndex = Number(cell.dataset.bar);

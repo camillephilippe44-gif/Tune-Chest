@@ -1,4 +1,5 @@
 /** Ce qui est ouvert dans l'éditeur. L'onglet, les options et la taille du panneau sont retenus. */
+import { createWritingMode } from "../../../shared/ink/writing-bar.js";
 import { readSettingText, writeSettingText } from "../../../shared/storage.js";
 
 export const CHORDS = "a";
@@ -14,8 +15,10 @@ export const preferences = {
   areBarToolsOpen: false,
   /** Placement et type de chaque accord de la mesure. */
   areDetailsOpen: false,
-  /** Chaque case devient un champ où écrire au stylet. */
+  /** On écrit les accords au stylet dans les cases. */
   isHandwriting: false,
+  /** Écrire ou découper au stylet, accords du bas repliés ou non. */
+  writing: createWritingMode(),
   isKeyOpen: false,
 };
 

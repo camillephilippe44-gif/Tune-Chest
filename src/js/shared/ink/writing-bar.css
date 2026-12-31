@@ -1,0 +1,33 @@
+.writing-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.writing-bar .seg {
+  flex: 1 1 210px;
+  max-width: 320px;
+}
+.writing-bar .seg button {
+  min-height: 40px;
+  font-size: 15px;
+}
+.writing-bar > button {
+  flex: none;
+  width: auto;
+  min-height: 42px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.writing-bar > button:last-child {
+  margin-left: auto;
+}
+/* Accords repliés : seule cette barre reste en bas. */
+.is-folded.is-folded > :not(.writing-bar, .has-writing-bar) {
+  display: none;
+}
+.writing-bar > .seg,
+.writing-bar > button {
+  margin-top: 0;
+  margin-bottom: 0;
+}

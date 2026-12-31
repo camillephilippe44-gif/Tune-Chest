@@ -2,6 +2,7 @@
 import { saveData, toast } from "../../../bridges/common.js";
 import { openGridsOfOthers, setDiagramKey } from "../../../bridges/grids.js";
 import { openTuneExport } from "../../../bridges/sharing.js";
+import { createWritingMode } from "../../../shared/ink/writing-bar.js";
 import { parseKey } from "../../../shared/music/keys.js";
 import { fillCapos, setCapo } from "../capo.js";
 import { createDiagramChoice } from "../diagram-choice.js";
@@ -53,12 +54,8 @@ export function mountOptions(container, editor, { editorWindow, onKeyChange }) {
 /** Cases où écrire au stylet, ou grille ordinaire. */
 export function toggleHandwriting(editor) {
   preferences.isHandwriting = !preferences.isHandwriting;
+  preferences.writing = createWritingMode();
   editor.redraw();
-  if (!preferences.isHandwriting) return;
-  toast(
-    "✍️ Écriture à la main",
-    "Écris dans les cases avec le stylet : les accords sont reconnus tout seuls.",
-  );
 }
 
 function describeVisibility(grid) {
