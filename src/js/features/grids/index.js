@@ -21,7 +21,6 @@ import { createPlaceMark, findTouchedPlace } from "./drawing/chosen-place.js";
 import { createGridMark, createOriginBadge } from "./drawing/origin-badge.js";
 import { openGridEditor } from "./editor/window.js";
 import { openGridViewer } from "./full-screen/viewer.js";
-import { readHandwriting } from "./model/handwriting.js";
 import {
   applyMeter,
   BY_HAND,
@@ -90,7 +89,6 @@ provide({
     openNewGrid,
     previewChord,
     readGridFromScore,
-    readHandwriting,
     setBarStyle,
     setWidening,
     showCursor,

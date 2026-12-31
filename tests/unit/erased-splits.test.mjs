@@ -50,6 +50,15 @@ test("une diagonale rayée, au milieu ou sur un bout, disparaît", () => {
   assert.equal(erase("1/2,1/2", scribble(0.6, 0.6)), "1");
 });
 
+test("au centre, là où les traits se rejoignent, tous s'en vont", () => {
+  const upright = Array.from({ length: 8 }, (_, index) => [
+    index % 2 ? 0.1 : -0.1,
+    0.2 - index * 0.06,
+  ]);
+  assert.equal(erase("1/2,1/2", upright), "1");
+  assert.equal(erase("1/4,1/4,1/4,1/4", upright), "1");
+});
+
 test("à côté des traits, rien ne change", () => {
   assert.equal(erase("1/2,1/2", scribble(-0.7, 0.7, 0.15)), null);
   assert.equal(erase("1", scribble(0, 0)), null);

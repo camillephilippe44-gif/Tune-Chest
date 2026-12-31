@@ -80,6 +80,7 @@ export const TC_KEYS = {
   tc_cov: "pochettes de disques déjà trouvées",
   // éditeur de partitions, stylet
   tc_pen: "un stylet a déjà servi sur cet appareil (champs protégés de « Griffonner »)",
+  tc_hand: "écriture de la personne : ses signes d’accords, tracés au stylet",
   tc_fxview: "vue de l’éditeur de partitions",
   tc_fxloop: "lecture en boucle dans l’éditeur",
   tc_fxpan: "panneau de l’éditeur de partitions",

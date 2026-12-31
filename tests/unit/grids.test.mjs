@@ -16,7 +16,6 @@ import { listChordNotes } from "../../src/js/shared/music/chord-notes.js";
 import { countBeats, splitDiagonally } from "../../src/js/features/grids/model/diagonals.js";
 import { listDifferentBars } from "../../src/js/features/grids/score/different-repeats.js";
 import { layOutGrid } from "../../src/js/features/grids/model/grid-layout.js";
-import { readHandwriting } from "../../src/js/features/grids/model/handwriting.js";
 import { getPartKey, setPartKey } from "../../src/js/features/grids/model/part-keys.js";
 import { listParts } from "../../src/js/features/grids/model/parts.js";
 import {
@@ -205,12 +204,6 @@ test("tonalité de chaque partie", () => {
   assert.equal("pk" in tune, false);
   setPartKey(tune, 0, { tonic: "", mode: "" });
   assert.equal(tune.key, "?");
-});
-
-test("écriture au stylet : accords reconnus, lettres confondues, texte illisible", () => {
-  assert.deepEqual(readHandwriting("Em D/F#", []), { chords: ["Em", "D/F#"], isUnclear: false });
-  assert.deepEqual(readHandwriting("6", ["G"]).chords, ["G"]);
-  assert.equal(readHandwriting("zzz", []).isUnclear, true);
 });
 
 test("mesure en diagonales : découpage selon la part de chaque accord", () => {

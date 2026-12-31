@@ -1,0 +1,82 @@
+.writing-help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 4px 0 8px;
+  font-size: var(--fs-s, 12.5px);
+}
+.writing-help button {
+  flex: none;
+  width: auto;
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.teach-writing {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  box-sizing: border-box;
+  border: 0;
+  background: rgb(0 0 0 / 45%);
+  color: var(--fg);
+}
+.teach-writing-box {
+  width: min(100%, 420px);
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--bg);
+}
+.teach-writing-head,
+.teach-writing-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.teach-writing-foot button {
+  width: auto;
+  min-height: 42px;
+  padding: 0 18px;
+}
+.teach-writing p {
+  margin: 8px 0;
+}
+.teach-writing-sign {
+  color: var(--ac);
+  font-size: 30px;
+}
+.teach-writing-pad {
+  height: 200px;
+  margin-bottom: 12px;
+  border: 1.5px solid var(--bd);
+  border-radius: 12px;
+  background: var(--card);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* Encre pas encore lue, par-dessus la page */
+.written-ink {
+  position: fixed;
+  inset: 0;
+  z-index: 10002;
+  width: 100%;
+  height: 100%;
+  color: var(--ac);
+  pointer-events: none;
+}
+.written-ink.is-unclear {
+  color: var(--danger);
+  opacity: 0.6;
+}

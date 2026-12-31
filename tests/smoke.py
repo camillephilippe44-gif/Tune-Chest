@@ -197,7 +197,7 @@ def main():
             menu = page.locator(".action-sheet .action").count()
             page.locator(".action-sheet .action", has_text="Partager dans ReelMate").click()
             page.wait_for_function("()=>!document.querySelector('.share-dialog [data-ref=link]').disabled", timeout=5000)
-            page.click(".share-dialog [data-ref=qrCode]"); page.wait_for_selector(".share-qr-image > *", timeout=5000)
+            page.click(".share-dialog [data-ref=qrCode]"); page.wait_for_selector(".share-qr-image > :visible", timeout=5000)
             page.click(".share-dialog [data-ref=close]"); r = menu
         except Exception as e: r = "ERR " + str(e).splitlines()[0]
         if r != 5: err.append(f"[exporter] attendu 5 choix, un lien et un QR code ; obtenu {r}")

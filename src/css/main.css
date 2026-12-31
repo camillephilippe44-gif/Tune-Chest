@@ -72,6 +72,7 @@
 @import "../js/shared/tune-panel/tune-panel.css";
 @import "../js/shared/tune-panel/version-choice/version-choice.css";
 @import "../js/shared/ink/ink.css";
+@import "../js/shared/ink/chord-reader/teach.css";
 @import "../js/shared/undo-arrows.css";
 @import "../js/features/free-sheet/sheet.css";
 @import "../js/features/free-sheet/window.css";

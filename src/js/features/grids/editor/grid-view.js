@@ -9,12 +9,12 @@ import { findFirstVisible, rememberPlace } from "../../../shared/ink/still-page.
 import { watchSplitPen } from "../../../shared/ink/split-pen.js";
 import { listParts } from "../../../shared/music/bar-places.js";
 import { findTouchedPlace } from "../drawing/chosen-place.js";
-import { isCounterclockwise } from "../drawing/diagonal-bar.js";
-import { countBeats } from "../model/diagonals.js";
 import { selectBar, selectFrom, selectRange, touchBar } from "../model/selection.js";
 import { clearCursor, showCursor } from "../playback/cursor.js";
 import { settings } from "../settings.js";
-import { mountHandwriting } from "./handwriting.js";
+import { createWritingHelp } from "../../../shared/ink/chord-reader/teach.js";
+import { describeBarCut } from "./bar-cut.js";
+import { watchHandwriting } from "./handwriting.js";
 import { preferences } from "./preferences.js";
 
 const LARGEST_TEXT = 22;
@@ -68,18 +68,12 @@ export function mountGrid({ dialog, grid: container, diagramStrip, handwritingHe
   // Toute la fenêtre : un trait peut partir un peu au-dessus de la grille.
   watchSplitPen(dialog, {
     readBar(cell) {
-      const index = Number(cell.dataset.bar);
-      return {
-        key: index,
-        bar: editor.getBarAt(index),
-        isTriple: countBeats(editor.grid.ts) === 3,
-        isCounterclockwise: isCounterclockwise(),
-        isSlanted: settings.isDiagonal,
-        isWriting: preferences.isHandwriting,
-      };
+      if (preferences.isHandwriting) return null;
+      return describeBarCut(editor, Number(cell.dataset.bar));
     },
     onSplit: (cell, bar) => editor.drawBar(Number(cell.dataset.bar), bar),
   });
+  watchHandwriting(dialog, editor, { drawBars });
   for (const place of [container, diagramStrip]) {
     watchDiagrams(place, {
       getGrid: () => editor.grid,
@@ -93,9 +87,8 @@ export function mountGrid({ dialog, grid: container, diagramStrip, handwritingHe
     const { isHandwriting } = preferences;
     const putBack = dialog.classList.contains("is-handwriting") !== isHandwriting && holdPlace();
     dialog.classList.toggle("is-handwriting", isHandwriting);
-    handwritingHelp.hidden = !isHandwriting;
+    handwritingHelp.replaceChildren(...(isHandwriting ? [createWritingHelp()] : []));
     drawBars();
-    if (isHandwriting) mountHandwriting(container, editor);
     if (putBack) putBack();
   }
 

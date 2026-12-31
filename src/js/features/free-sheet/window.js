@@ -13,7 +13,8 @@ import { createElement, INK } from "./elements.js";
 import { listSpan } from "./bar-span.js";
 import { createComparison } from "./comparison/comparison.js";
 import { mountScrollRail } from "../../shared/scroll-rail/scroll-rail.js";
-import { mountHandwriting } from "./handwriting.js";
+import { createWritingHelp } from "../../shared/ink/chord-reader/teach.js";
+import { watchHandwriting } from "./handwriting.js";
 import { createHeader } from "./header.js";
 import { createInkLayer } from "./ink-layer.js";
 import { watchKeyboard } from "./keyboard.js";
@@ -87,8 +88,6 @@ export function openFreeSheet(
   /** Bloc d'écriture prêt en bas de la feuille ; ajouté seulement si on y écrit. */
   let blankInk = createElement(INK);
   let drawnSelection = "";
-  /** Lit ce qui vient d'être écrit au stylet dans une case. */
-  let finishWriting = null;
 
   const ink = createInkLayer(root, editor, {
     getBlank: () => blankInk,
@@ -99,7 +98,7 @@ export function openFreeSheet(
   watchSpan(root, editor);
   const scroller = root.querySelector(".free-scroller");
   mountScrollRail(root, { scroller: ".is-editing > .free-scroller" });
-  root.addEventListener("pointerdown", (event) => finishWriting?.(event), true);
+  const finishWriting = watchHandwriting(root, editor, refreshPanel);
   const stopKeyboard = watchKeyboard(editor, { openInk, close });
   watchChordPress(root, (chord) => {
     if (!canWrite) return askHow();
@@ -113,6 +112,7 @@ export function openFreeSheet(
   keepScreenOn();
 
   function close() {
+    finishWriting();
     closeOpened = null;
     stopKeyboard();
     editor.removeEmptyBlocks();
@@ -134,8 +134,6 @@ export function openFreeSheet(
     const { isEditing: isWriting, inkMode } = state;
     root.classList.toggle("is-editing", isWriting);
     root.classList.toggle("is-annotating", isWriting && inkMode === ANNOTATE);
-    const isRecognizing = isWriting && inkMode === WRITE_CHORDS && !state.span;
-    root.classList.toggle("is-recognizing", isRecognizing);
     root.classList.toggle("is-writing-chords", isWriting && inkMode === WRITE_CHORDS);
     // Safari oublie le défilement qui suit si la zone qui défile est remplacée : elle reste.
     for (const child of [...root.children]) if (child !== scroller) child.remove();
@@ -143,7 +141,6 @@ export function openFreeSheet(
     scroller.replaceChildren(createBody(subject));
     scroller.after(...createPanel());
     adaptTextSize();
-    finishWriting = isRecognizing ? mountHandwriting(root, editor, refreshPanel) : null;
     restoreScroll();
     fitSlantedCells(root);
     drawSheetScores(root);
@@ -215,6 +212,7 @@ export function openFreeSheet(
     else setTextOrRemove(refs.capo, describeSetShift(parts, elements));
 
     const isAnnotating = isWriting && inkMode === ANNOTATE;
+    if (isWriting && inkMode === WRITE_CHORDS) refs.sheet.append(createWritingHelp());
     if (!isWriting) refs.sheet.append(...createDiagrams(sheet, editor.showChordIn));
     if (elements.length || isAnnotating) {
       const shown = isAnnotating ? [...elements, blankInk] : elements;
@@ -258,8 +256,7 @@ export function openFreeSheet(
   }
 
   function openInk(mode) {
-    // Lit ce qui vient d'être écrit.
-    root.querySelector(".free-handwriting:focus")?.blur();
+    finishWriting();
     const { selection } = state;
     const { place, putBack } = holdVisibleBar(scroller);
     const bar = selection?.barIndex == null ? place : selection;

@@ -32,10 +32,10 @@ const STEP = 0.04;
 /** Tous les traits se touchent au centre : il ne compte pour aucun. */
 const [NEAREST_CENTER, FARTHEST] = [0.25, 1.15];
 
-/** `points` en pixels : `[[x, y]]`. */
-export const isScribble = (points) =>
+/** `points` en pixels : `[[x, y]]`. `turns` : changements de sens attendus. */
+export const isScribble = (points, turns = MIN_TURNS) =>
   AXES.some(
-    ([alongX, alongY]) => countTurns(points.map(([x, y]) => x * alongX + y * alongY)) >= MIN_TURNS,
+    ([alongX, alongY]) => countTurns(points.map(([x, y]) => x * alongX + y * alongY)) >= turns,
   );
 
 /** Changements de sens, sans compter les petits tremblements. */
@@ -72,12 +72,20 @@ function eraseRays(bar, points, { isTriple, isCounterclockwise }) {
     rays,
     (name) => points.filter((point) => isNearRay(point, name)).length,
   );
-  if (!erased.length) return null;
+  if (!erased.length) return rays.length && isAtCenter(points) ? WHOLE : null;
   const kept = rays.filter((name) => !erased.includes(name));
   if (kept.length < 2) return WHOLE;
   // Mesure à trois temps : elle a un trait vers le haut.
   if (rays.includes("t")) return kept.includes("t") ? findDrawnShape(kept) : WHOLE;
   return completeShape(kept, isCounterclockwise);
+}
+
+/** Griffonné là où tous les traits se rejoignent : ils s'en vont tous. */
+function isAtCenter(points) {
+  return [0, 1].every((axis) => {
+    const sum = points.reduce((total, point) => total + point[axis], 0);
+    return Math.abs(sum / points.length) < NEAREST_CENTER;
+  });
 }
 
 function isNearRay([x, y], name) {

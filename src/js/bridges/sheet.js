@@ -70,9 +70,6 @@ export const readTypedChords = (text) =>
 export const listUsualChords = (key) => listKeyChords(key);
 export const isKnownKey = (key) => Boolean(parseKey(key));
 export const playChord = (chord) => app.grids.previewChord(chord);
-/** Lit une écriture au stylet : `{ chords, isUnclear }`. */
-export const readHandwriting = (text, usualChords) =>
-  app.grids.readHandwriting(text, usualChords, readSymbols);
 /** Chiffrage d'un rythme : `jig` → `6/8`. */
 export const getRhythmMeter = (rhythm) => findMeter(rhythm)?.join("/");
 

@@ -44,20 +44,19 @@ export function watchSpan(root, editor) {
 
 /**
  * Un trait au stylet dans une mesure la découpe, un griffonnage enlève un trait ou un accord ; pas
- * pendant qu'on annote. Quand on écrit les accords, seul un long trait compte.
+ * pendant qu'on annote ni qu'on écrit les accords.
  */
 export function watchDrawnSplits(root, editor) {
   watchSplitPen(root, {
     readBar(cell) {
       const { isEditing, inkMode } = editor.state;
-      if (!isEditing || inkMode === ANNOTATE) return null;
+      if (!isEditing || inkMode) return null;
       const { elementId, barIndex } = readPlace(cell);
       return {
         key: `${elementId}/${barIndex}`,
         bar: editor.findElement(elementId).m[barIndex],
         isCounterclockwise: isCounterclockwise(),
         isSlanted: areCellsSlanted(),
-        isWriting: Boolean(inkMode),
       };
     },
     onSplit: (cell, bar) => drawBar(editor, readPlace(cell), bar),

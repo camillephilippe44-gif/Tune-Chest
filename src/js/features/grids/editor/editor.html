@@ -86,19 +86,7 @@
           <span data-ref="soundButtons"></span>
           <span data-ref="tempo"></span>
         </div>
-        <details class="handwriting-help" data-ref="handwritingHelp">
-          <summary>
-            ✍️
-            <b>Écris les accords à la main</b>
-            &#32; directement dans les cases, sans les sélectionner.
-          </summary>
-          <span class="mut">
-            2 ou 4 accords dans une mesure : sépare-les par un espace ou « / » entouré d’espaces (la
-            mesure se coupe en 2 ou en 4 ; « D/F# » reste un accord avec basse). ← / → : un temps
-            plus tôt / plus tard, ◀ / ▶ (ou &lt; / &gt;) : une croche plus tôt / plus tard. « % » :
-            on garde l’accord.
-          </span>
-        </details>
+        <div data-ref="handwritingHelp"></div>
         <div data-ref="diagramStrip"></div>
         <div data-ref="grid"></div>
         <div class="grid-editor-panel" data-ref="panel">
@@ -224,17 +212,4 @@
       data-ref="propose"
     ></button>
   </div>
-</template>
-
-<!-- Case où l'on écrit au stylet -->
-<template id="bar-writing">
-  <input
-    class="bar-writing"
-    autocomplete="off"
-    autocorrect="off"
-    autocapitalize="none"
-    spellcheck="false"
-    data-ref="input"
-  />
-  <span class="bar-reading" data-ref="reading"></span>
 </template>

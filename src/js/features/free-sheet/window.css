@@ -204,33 +204,9 @@ html.penseen .free-window.is-annotating :is(.free-handle, .grid-bar) {
 }
 
 /* Écrire les accords : une case par partie de la mesure, et les traits du découpage visibles */
-.free-window .free-bars .free-handwriting {
-  inset: auto;
-  top: calc(var(--top) + 2px);
-  left: calc(var(--left) + 2px);
-  width: calc(var(--width) - 4px);
-  height: calc(var(--height) - 4px);
-  padding: 0 2px;
-  border-radius: 6px;
-  background: none;
-  font-size: max(16px, 0.62em);
-  -webkit-touch-callout: none;
-}
-.free-window .free-bars .free-handwriting.is-tight {
-  padding: 0;
-  font-size: 14px;
-  letter-spacing: -0.03em;
-}
-.free-window .free-bars .free-handwriting:focus {
-  background: var(--bg);
-}
 .is-writing-chords .free-bars.bar-grid .grid-bar {
   height: 4.4em;
 }
-.is-recognizing .free-bars :is(.diagonal-chord, .bar-chord, .bar-chord *) {
-  color: transparent;
-}
-
 @media (max-width: 599px) {
   .free-pen-button {
     display: none;
