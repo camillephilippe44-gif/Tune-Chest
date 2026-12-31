@@ -68,6 +68,12 @@ test("dans l'autre sens de lecture, les traits rayés sont ceux qu'on voit", () 
   assert.equal(erase("1/4,1/2,1/4", scribble(0.6, 0.6), options), "1/2,1/2");
 });
 
+test("le trait entre le dernier temps et le premier reste tant que la mesure est découpée", () => {
+  const quarters = "1/4,1/4,1/4,1/4";
+  assert.equal(erase(quarters, scribble(-0.6, -0.6)), quarters);
+  assert.equal(erase(quarters, scribble(0.6, 0.6), { isCounterclockwise: true }), quarters);
+});
+
 test("traits verticaux : on enlève celui qu'on raye", () => {
   const options = { isSlanted: false };
   assert.equal(erase("1/2,1/2", scribble(0, 0), options), "1");

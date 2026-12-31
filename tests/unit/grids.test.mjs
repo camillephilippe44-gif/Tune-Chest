@@ -236,6 +236,54 @@ test("mesure en diagonales : un accord tenu au milieu, dans les deux sens", () =
   assert.ok(first[1] > 0 && held[2] < 0 && held[3] < 0 && final[0] > 0);
 });
 
+test("mesure en diagonales : le dernier temps n'est jamais collé au premier", () => {
+  /** Quart de la case où tombe chaque temps, dans l'ordre de lecture. */
+  const clockwise = [
+    [-1, 0],
+    [0, 1],
+    [1, 0],
+    [0, -1],
+  ];
+  const counterclockwise = [
+    [0, 1],
+    [-1, 0],
+    [0, -1],
+    [1, 0],
+  ];
+  const bars = [
+    ["G", "D"],
+    ["G", "%", "%", "D"],
+    ["G", "D", "%", "%"],
+    ["G", "%", "D", "C"],
+    ["G", "D", "C", "%"],
+    ["G", "D", "%", "C"],
+    ["G", "D", "C", "A"],
+  ];
+  for (const [quarters, isCounterclockwise] of [
+    [clockwise, false],
+    [counterclockwise, true],
+  ]) {
+    for (const bar of bars) {
+      const beats = bar.length === 2 ? [bar[0], "%", bar[1], "%"] : bar;
+      const { lines } = splitDiagonally(bar, "4/4", isCounterclockwise);
+      const drawn = lines.flatMap(([x1, y1, x2, y2]) =>
+        [
+          [x1, y1],
+          [x2, y2],
+        ]
+          .filter(([x]) => x)
+          .map(String),
+      );
+      const expected = beats.flatMap((beat, index) => {
+        const [x, y] = quarters[index];
+        const [previousX, previousY] = quarters.at(index - 1);
+        return beat === "%" ? [] : [String([x + previousX, y + previousY])];
+      });
+      assert.deepEqual([...new Set(drawn)].sort(), expected.sort(), bar.join(" "));
+    }
+  }
+});
+
 test("« ×2 » : au milieu des lignes de son bloc", () => {
   const grid = { m: Array(16).fill(["G"]), rep: [2, 2], k: 4 };
   const rows = layOutGrid(grid).flatMap((block) => block.rows);

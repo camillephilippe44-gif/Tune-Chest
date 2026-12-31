@@ -24,37 +24,34 @@ export const RAYS = {
 export const WHOLE = "1";
 export const HALVES = "1/2,1/2";
 const QUARTERS = "1/4,1/4,1/4,1/4";
-const MIDDLE_LONG = "1/4,1/2,1/4";
 const THIRDS = "1/3,1/3,1/3";
 const LONG_THEN_SHORT = "2/3,1/3";
 const SHORT_THEN_LONG = "1/3,2/3";
 
-/** Demi-traits de chaque forme, dans l'ordre alphabétique. */
+/** Demi-traits de chaque forme, dans l'ordre alphabétique, dans le sens horaire. */
 const SHAPES = {
   [WHOLE]: "",
   [HALVES]: "bl,tr",
-  "3/4,1/4": "br,tr",
+  "3/4,1/4": "bl,br",
   "1/4,3/4": "bl,tl",
   "1/2,1/4,1/4": "bl,br,tr",
   "1/4,1/4,1/2": "bl,tl,tr",
-  [MIDDLE_LONG]: "bl,br,tl",
+  "1/4,1/2,1/4": "bl,br,tl",
   [QUARTERS]: "bl,br,tl,tr",
   [LONG_THEN_SHORT]: "br,t",
   [SHORT_THEN_LONG]: "bl,t",
   [THIRDS]: "bl,br,t",
 };
-/** Dans l'autre sens de lecture, le trait du haut à droite remplace celui du bas à gauche. */
-const COUNTERCLOCKWISE_MIDDLE_LONG = "br,tl,tr";
-/** Dessins inachevés, ou tracés dans l'autre sens : la forme la plus proche. */
-const NEAREST = {
-  tr: HALVES,
-  bl: HALVES,
-  "br,tl": HALVES,
-  br: "3/4,1/4",
-  tl: "1/4,3/4",
-  "bl,br": "1/2,1/4,1/4",
-  "tl,tr": "1/4,1/4,1/2",
+/** Dans l'autre sens, le trait du haut à droite remplace celui du bas à gauche. */
+const COUNTERCLOCKWISE_SHAPES = {
+  ...SHAPES,
+  "3/4,1/4": "br,tr",
+  "1/4,3/4": "tl,tr",
+  "1/4,1/2,1/4": "br,tl,tr",
 };
+const getShapes = (isCounterclockwise) => (isCounterclockwise ? COUNTERCLOCKWISE_SHAPES : SHAPES);
+/** Une seule diagonale, tracée dans l'autre sens : deux accords. */
+const OTHER_DIAGONAL = "br,tl";
 
 /** Un demi-trait est reconnu s'il suit sa direction, du centre presque jusqu'au bord. */
 const WIDEST_GAP = 0.32;
@@ -160,19 +157,32 @@ function findShape(rays, { isTriple, isCounterclockwise }) {
   const drawn = corners.join();
   if (isTriple) {
     if (corners.length > 2) return THIRDS;
-    return drawn === SHAPES["1/4,3/4"] ? SHORT_THEN_LONG : LONG_THEN_SHORT;
+    const isShortFirst = drawn === "bl,tl" || drawn === "tl,tr";
+    return isShortFirst ? SHORT_THEN_LONG : LONG_THEN_SHORT;
   }
-  if (drawn === COUNTERCLOCKWISE_MIDDLE_LONG) return isCounterclockwise ? MIDDLE_LONG : QUARTERS;
-  return Object.keys(SHAPES).find((shape) => SHAPES[shape] === drawn) || NEAREST[drawn];
+  return completeShape(corners, isCounterclockwise);
+}
+
+/**
+ * Forme à quatre temps de ces demi-traits. Le trait qui sépare le dernier temps du premier est
+ * toujours là : s'il manque, il est ajouté.
+ */
+export function completeShape(corners, isCounterclockwise) {
+  if ([...corners].sort().join() === OTHER_DIAGONAL) return HALVES;
+  const closing = isCounterclockwise ? TOP_RIGHT : BOTTOM_LEFT;
+  if (corners.length === 1 && corners[0] === closing) return HALVES;
+  return findDrawnShape(new Set([...corners, closing]), isCounterclockwise);
 }
 
 /** Demi-traits d'une forme, tels qu'ils sont dessinés. */
-export function listRays(shape, isCounterclockwise) {
-  const isMirrored = isCounterclockwise && shape === MIDDLE_LONG;
-  return (isMirrored ? COUNTERCLOCKWISE_MIDDLE_LONG : SHAPES[shape]).split(",").filter(Boolean);
+export const listRays = (shape, isCounterclockwise) =>
+  getShapes(isCounterclockwise)[shape].split(",").filter(Boolean);
+
+export function findDrawnShape(rays, isCounterclockwise) {
+  const shapes = getShapes(isCounterclockwise);
+  const drawn = [...rays].sort().join();
+  return Object.keys(shapes).find((shape) => shapes[shape] === drawn);
 }
-export const findDrawnShape = (rays) =>
-  Object.keys(SHAPES).find((shape) => SHAPES[shape] === [...rays].sort().join());
 
 function findNearest(places, cut, isThirds) {
   if (isThirds && places.length > 1) return places[cut < TRIPLE_MIDDLE ? 0 : 1];
@@ -210,7 +220,7 @@ export function addStroke(
   const read = readStroke(stroke);
   if (!read) return null;
   if (read.cut !== undefined) return { shape: cutAt(current, read.cut, isTriple), rays: null };
-  const known = drawn || SHAPES[current].split(",").filter(Boolean);
+  const known = drawn || listRays(current, isCounterclockwise);
   const rays = new Set([...known, ...read.rays]);
   return { shape: findShape(rays, { isTriple, isCounterclockwise }), rays: [...rays] };
 }

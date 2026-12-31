@@ -4,9 +4,9 @@
  */
 import { CONTINUES, isChord, listParts, SPLITS } from "./bar-places.js";
 import {
+  completeShape,
   findDrawnShape,
   getBeats,
-  HALVES,
   listRays,
   listStarts,
   RAYS,
@@ -31,8 +31,6 @@ const ENOUGH = 1 / 3;
 const STEP = 0.04;
 /** Tous les traits se touchent au centre : il ne compte pour aucun. */
 const [NEAREST_CENTER, FARTHEST] = [0.25, 1.15];
-/** Il reste une seule diagonale, dans l'autre sens : deux accords. */
-const OTHER_DIAGONAL = "br,tl";
 
 /** `points` en pixels : `[[x, y]]`. */
 export const isScribble = (points) =>
@@ -76,8 +74,10 @@ function eraseRays(bar, points, { isTriple, isCounterclockwise }) {
   );
   if (!erased.length) return null;
   const kept = rays.filter((name) => !erased.includes(name));
-  if ([...kept].sort().join() === OTHER_DIAGONAL) return HALVES;
-  return findDrawnShape(kept) || WHOLE;
+  if (kept.length < 2) return WHOLE;
+  // Mesure à trois temps : elle a un trait vers le haut.
+  if (rays.includes("t")) return kept.includes("t") ? findDrawnShape(kept) : WHOLE;
+  return completeShape(kept, isCounterclockwise);
 }
 
 function isNearRay([x, y], name) {

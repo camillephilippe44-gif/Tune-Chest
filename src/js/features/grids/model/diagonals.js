@@ -28,15 +28,16 @@ const NARROW_LEFT = [-0.97, -0.44, -0.48, 0.44];
 const NARROW_RIGHT = [0.48, -0.44, 0.97, 0.44];
 const LOW_THIRD = [-0.46, -0.97, 0.46, -0.48];
 
+/**
+ * Sens horaire : on commence à gauche. Le trait du bas à gauche, qui sépare le dernier temps du
+ * premier, est dans toutes les mesures à quatre temps découpées.
+ */
 const LAYOUTS = {
   1: { lines: [], areas: [[-0.92, -0.82, 0.92, 0.82]] },
   "1/2,1/2": { lines: [RISING], areas: [UPPER_LEFT_HALF, LOWER_RIGHT_HALF] },
   "3/4,1/4": {
-    lines: [TO_TOP_RIGHT, TO_BOTTOM_RIGHT],
-    areas: [
-      [-0.95, -0.85, -0.04, 0.85],
-      [0.42, -0.42, 0.97, 0.42],
-    ],
+    lines: [TO_BOTTOM_LEFT, TO_BOTTOM_RIGHT],
+    areas: [UPPER_LEFT_HALF, [-0.42, -0.97, 0.42, -0.42]],
   },
   "1/4,3/4": {
     lines: [TO_TOP_LEFT, TO_BOTTOM_LEFT],
@@ -73,6 +74,11 @@ const LAYOUTS = {
 };
 /** Dans l'autre sens : on commence en haut, et on tourne vers la gauche. */
 const COUNTERCLOCKWISE_AREAS = {
+  "3/4,1/4": [
+    [-0.95, -0.85, -0.04, 0.85],
+    [0.42, -0.42, 0.97, 0.42],
+  ],
+  "1/4,3/4": [[-0.42, 0.42, 0.42, 0.97], LOWER_LEFT_HALF],
   "1/2,1/4,1/4": [UPPER_LEFT_HALF, BOTTOM, RIGHT],
   "1/4,1/4,1/2": [TOP, LEFT, LOWER_RIGHT_HALF],
   "1/4,1/2,1/4": [TOP, LOWER_LEFT_HALF, RIGHT],
@@ -80,8 +86,12 @@ const COUNTERCLOCKWISE_AREAS = {
   "1/3,1/3,1/3": [[-0.97, 0.03, -0.05, 0.95], LOW_THIRD, [0.05, 0.03, 0.97, 0.95]],
 };
 
-/** Seul découpage dont les traits changent aussi avec le sens. */
-const COUNTERCLOCKWISE_LINES = { "1/4,1/2,1/4": [FALLING, TO_TOP_RIGHT] };
+/** Découpages dont les traits changent aussi : le dernier temps finit au trait du haut à droite. */
+const COUNTERCLOCKWISE_LINES = {
+  "3/4,1/4": [TO_TOP_RIGHT, TO_BOTTOM_RIGHT],
+  "1/4,3/4": [TO_TOP_LEFT, TO_TOP_RIGHT],
+  "1/4,1/2,1/4": [FALLING, TO_TOP_RIGHT],
+};
 
 /** Temps d'une mesure : ternaire en 6/8, 9/8, 12/8. */
 export function countBeats(meter) {

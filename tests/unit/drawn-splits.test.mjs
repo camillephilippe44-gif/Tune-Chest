@@ -76,9 +76,24 @@ test("une croix coupe en quatre, quel que soit l'ordre des traits", () => {
 test("les formes intermédiaires", () => {
   assert.equal(draw([RISING, HALF_DOWN]).shape, "1/2,1/4,1/4");
   assert.equal(draw([RISING, HALF_UP_LEFT]).shape, "1/4,1/4,1/2");
-  assert.equal(draw([ANGLE]).shape, "3/4,1/4");
+  assert.equal(draw([ANGLE.map(([x, y]) => [y, -x])]).shape, "3/4,1/4");
   assert.equal(draw([ANGLE.map(([x, y]) => [-x, y])]).shape, "1/4,3/4");
   assert.equal(draw([TOP_LINE, HALF_DOWN]).shape, "2/3,1/3");
+});
+
+test("l'autre sens de lecture a ses propres formes", () => {
+  const options = { isCounterclockwise: true };
+  const topAngle = ANGLE.map(([x, y]) => [y, x]);
+  assert.equal(draw([ANGLE], options).shape, "3/4,1/4");
+  assert.equal(draw([topAngle], options).shape, "1/4,3/4");
+  assert.equal(draw([RISING, HALF_UP_LEFT], options).shape, "1/4,1/4,1/2");
+  assert.equal(draw([topAngle, HALF_DOWN], options).shape, "1/4,1/2,1/4");
+});
+
+test("le trait entre le dernier temps et le premier s'ajoute tout seul", () => {
+  assert.equal(draw([ANGLE]).shape, "1/2,1/4,1/4");
+  const leftAngle = ANGLE.map(([x, y]) => [-x, y]);
+  assert.equal(draw([leftAngle], { isCounterclockwise: true }).shape, "1/4,1/4,1/2");
 });
 
 test("mesure à trois temps : une diagonale, puis une croix", () => {
