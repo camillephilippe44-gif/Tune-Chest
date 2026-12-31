@@ -18,7 +18,7 @@ import {
 } from "./store.js";
 import { render } from "./templates.js";
 import { chooseTopic } from "./topic-bar.js";
-import { getTopic, hasOnlySmileys, keepTopic, readTopic } from "./topics.js";
+import { getTopic, hasOnlySmileys, keepTopic, readTopic, showTopic } from "./topics.js";
 
 /** Événement envoyé par une bulle : `detail` est mon message, à corriger ou à supprimer. */
 export const MENU_EVENT = "message-menu";
@@ -106,7 +106,7 @@ function fillTopic(button, topic) {
     button.remove();
     return;
   }
-  button.textContent = `🎵 ${topic}`;
+  button.textContent = showTopic(topic);
   button.addEventListener("click", () => chooseTopic(topic));
 }
 

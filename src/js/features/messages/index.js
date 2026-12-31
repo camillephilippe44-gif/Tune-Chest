@@ -4,6 +4,7 @@ import { getActiveTab, openTab, rememberPlace, scrollToTop } from "../../bridges
 import { getConversation, setConversation } from "../../bridges/messages.js";
 import { drawBlockedMusicians } from "./blocked.js";
 import { showConversations } from "./conversations.js";
+import { fetchReplies, sendReply } from "./feedback-replies.js";
 import { checkInbox, countWaiting, forgetInbox, showCount, startInbox } from "./inbox.js";
 import { openSendDialog } from "./send/send-dialog.js";
 import { sendMessage } from "./store.js";
@@ -29,6 +30,7 @@ provide({
   openConversation,
   sendMessage,
   drawBlockedMusicians,
+  feedbackReplies: { fetch: fetchReplies, send: sendReply },
   // Autres écrans, par js/bridges/account.js et legacy-songs.js
   inbox: {
     check: checkInbox,

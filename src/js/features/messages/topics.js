@@ -6,6 +6,11 @@ import { normalizeTitle } from "../../core/tunes/titles.js";
 
 const MARK = "🎵 #";
 const TAGGED = /^🎵 #(.+)\n([\s\S]+)$/;
+/** Sujet d'une réponse à un retour : « Retour n° 4 : Pour l'instant, sur mon… ». */
+const FEEDBACK = "Retour n° ";
+const FEEDBACK_TOPIC = /^Retour n° (\d+)/;
+export const FEEDBACK_START = `${MARK}${FEEDBACK}`;
+const EXCERPT_LENGTH = 50;
 /** Symbole devant le nom d'un envoi : « 🎵 Titre » pour une chanson. */
 const SYMBOLS = /^[^\p{L}\p{N}]+/u;
 
@@ -26,6 +31,19 @@ export function readTopic(body) {
   return { topic, text };
 }
 
+export function nameFeedbackTopic({ id, body }) {
+  const text = cleanTopic(body);
+  const isCut = text.length > EXCERPT_LENGTH;
+  const excerpt = isCut ? `${text.slice(0, EXCERPT_LENGTH).trim()}…` : text;
+  return `${FEEDBACK}${id} : ${excerpt}`;
+}
+
+/** Numéro du retour dont parle ce sujet, ou 0. */
+export const readFeedbackId = (topic) => Number(FEEDBACK_TOPIC.exec(topic)?.[1] || 0);
+
+/** Sujet tel qu'on le montre, avec son symbole. */
+export const showTopic = (topic) => `${readFeedbackId(topic) ? "💬" : "🎵"} ${topic}`;
+
 /** Morceau d'un message, ou nom d'un envoi. */
 export const getTopic = (item) =>
   item.isShare ? cleanTopic(item.label) : readTopic(item.body).topic;
@@ -44,5 +62,5 @@ export const hasOnlySmileys = (text) => ONLY_SMILEYS.test(text);
 /** En une ligne, pour la liste des conversations. */
 export function summarize(body) {
   const { topic, text } = readTopic(body);
-  return topic ? `🎵 ${topic} · ${text}` : text;
+  return topic ? `${showTopic(topic)} · ${text}` : text;
 }

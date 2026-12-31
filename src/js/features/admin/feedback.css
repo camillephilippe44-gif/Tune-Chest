@@ -124,3 +124,24 @@
   margin-top: 4px;
   white-space: pre-wrap;
 }
+
+/* Réponses, sous le retour */
+.feedback-reply {
+  margin-top: 8px;
+  padding-left: 10px;
+  border-left: 3px solid var(--bd);
+}
+
+.feedback-reply.is-mine {
+  border-left-color: var(--ac);
+}
+
+.feedback-answer {
+  margin-top: 8px;
+}
+
+.feedback-answer-buttons {
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 6px;
+}

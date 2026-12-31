@@ -50,3 +50,9 @@ export const describeInvitation = (invitation) => app.invitations.describeKind(i
 /** `onDone` est appelée si l'invitation a été acceptée. */
 export const joinSharing = (invitation, onDone) => app.invitations.join(invitation, onDone);
 export const refuseInvitation = (invitation) => app.invitations.refuse(invitation);
+
+// Réponses aux retours (js/features/admin/)
+/** `Map(numéro du retour → [{ isMine, text, date }])`. */
+export const fetchFeedbackReplies = () => app.feedbackReplies.fetch();
+/** Écrit à l'auteur du retour, dans ses messages. */
+export const sendFeedbackReply = (feedback, text) => app.feedbackReplies.send(feedback, text);

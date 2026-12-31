@@ -1,5 +1,6 @@
 /** Messages et blocages : lecture et changements sur le serveur. */
 import { getMyId, requestServer } from "../../bridges/common.js";
+import { FEEDBACK_START } from "./topics.js";
 
 const MESSAGES = "/rest/v1/messages";
 const EDIT_MESSAGE = "/rest/v1/rpc/tc_edit_message";
@@ -9,6 +10,7 @@ const SHARES = "/rest/v1/shares";
 const BLOCKS = "/rest/v1/blocks";
 const MEMBERS = "/rest/v1/members";
 const LATEST_COUNT = 400;
+const FEEDBACK_COUNT = 1000;
 const THREAD_COUNT = 300;
 const UNREAD_COUNT = 99;
 const RECEIVED_COUNT = 50;
@@ -34,6 +36,13 @@ export function fetchLatestMessages() {
 export function fetchMessagesWith(userId) {
   const order = `order=created_at.asc&limit=${THREAD_COUNT}`;
   return read(`${MESSAGES}?select=*&${betweenMeAnd(userId)}&${order}`);
+}
+
+/** Mes messages qui parlent d'un retour (topics.js), du plus ancien au plus récent. */
+export function fetchFeedbackMessages() {
+  const filter = `body=like.${encodeURIComponent(`${FEEDBACK_START}*`)}`;
+  const order = `order=created_at.asc&limit=${FEEDBACK_COUNT}`;
+  return read(`${MESSAGES}?select=from_user,body,created_at&${filter}&${order}`);
 }
 
 /** Morceaux et suites échangés avec un musicien, pas encore ajoutés ni ignorés. */

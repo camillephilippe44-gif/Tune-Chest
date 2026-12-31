@@ -88,3 +88,36 @@
     <div class="feedback-body notr" data-ref="body"></div>
   </div>
 </template>
+
+<template id="feedback-replies">
+  <div data-ref="replies"></div>
+  <p class="mut feedback-hint" data-ref="noAccount">
+    Envoyé sans compte : pas de réponse possible dans l’appli.
+  </p>
+  <button class="feedback-answer" data-ref="open">Répondre</button>
+  <div hidden data-ref="form">
+    <textarea
+      class="feedback-text notr"
+      rows="5"
+      maxlength="1900"
+      aria-label="Ta réponse"
+      placeholder="Ta réponse, envoyée dans ses messages"
+      data-ref="text"
+    ></textarea>
+    <p class="feedback-hint" role="alert" data-ref="message"></p>
+    <div class="row feedback-answer-buttons">
+      <button data-ref="cancel">Annuler</button>
+      <button class="p" data-ref="send">Envoyer</button>
+    </div>
+  </div>
+</template>
+
+<template id="feedback-reply">
+  <div class="feedback-reply" data-ref="reply">
+    <div class="mut feedback-hint">
+      <b data-ref="author"></b>
+      <span data-ref="date"></span>
+    </div>
+    <div class="feedback-body notr" data-ref="text"></div>
+  </div>
+</template>

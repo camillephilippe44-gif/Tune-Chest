@@ -99,3 +99,18 @@ test("une réaction fait redessiner la conversation", async () => {
   assert.equal(createThreadKey("", [{ ...received }]), before);
   assert.notEqual(createThreadKey("", [{ ...received, reaction: "👍" }]), before);
 });
+
+test("une réponse à un retour porte son numéro et ses premiers mots", async () => {
+  const { nameFeedbackTopic, readFeedbackId, readTopic, showTopic, writeTopic } =
+    await import("../../src/js/features/messages/topics.js");
+  const topic = nameFeedbackTopic({
+    id: 14,
+    body: "Hello,\nsur mon ordinateur Mac " + "x".repeat(80),
+  });
+  assert.match(topic, /^Retour n° 14 : Hello, sur mon ordinateur Mac x+…$/);
+  assert.equal(readTopic(writeTopic(topic, "Merci !\nÀ bientôt")).topic, topic);
+  assert.equal(readFeedbackId(topic), 14);
+  assert.equal(readFeedbackId("Retour au pays"), 0);
+  assert.match(showTopic(topic), /^💬 /);
+  assert.equal(showTopic("The Kesh"), "🎵 The Kesh");
+});

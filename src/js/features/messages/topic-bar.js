@@ -2,7 +2,7 @@
 import { getTunes } from "../../bridges/common.js";
 import { getConversation, pickTune, setConversation } from "../../bridges/messages.js";
 import { openFullScore } from "../../bridges/tune.js";
-import { isSameTopic, writeTopic } from "./topics.js";
+import { isSameTopic, showTopic, writeTopic } from "./topics.js";
 
 /** Longueur acceptée par le serveur, étiquette comprise. */
 const MAX_LENGTH = 2000;
@@ -36,7 +36,7 @@ function drawBar({ topicBar, topic: label, openScore, chooseTopic: button, text 
   const { topic = "" } = getConversation();
   topicBar.hidden = !topic;
   button.hidden = Boolean(topic);
-  label.textContent = `🎵 ${topic}`;
+  label.textContent = showTopic(topic);
   openScore.hidden = !findScore();
   text.maxLength = getMaxLength(topic);
 }

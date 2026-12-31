@@ -1,6 +1,7 @@
 /** Tous les retours reçus, pour l'administrateur : tri, état, copie. */
 import { addOptions, selectValue, setCssVariables } from "../../shared/dom.js";
 import { confirmAction, notify, requestServer } from "../../bridges/common.js";
+import { fetchFeedbackReplies } from "../../bridges/messages.js";
 import {
   filterFeedback,
   getAuthor,
@@ -11,6 +12,7 @@ import {
   STATUSES,
   toText,
 } from "./feedback-format.js";
+import { createReplies } from "./feedback-replies.js";
 import { createMessage, loadInto, render } from "./templates.js";
 
 const TABLE = "/rest/v1/feedback";
@@ -23,12 +25,13 @@ export async function drawFeedbackList(container) {
     retry: () => drawFeedbackList(container),
   });
   if (!all) return;
+  const replies = await loadReplies();
 
   const { content, refs } = render("feedback-list");
   const getShown = () => filterFeedback(all, refs.filter.value);
   const draw = () => {
     refs.summary.textContent = summarize(all);
-    const shown = getShown().map((feedback) => createCard(feedback, draw));
+    const shown = getShown().map((feedback) => createCard(feedback, replies, draw));
     if (!shown.length) shown.push(createMessage("Rien à traiter 🎉"));
     refs.feedback.replaceChildren(...shown);
   };
@@ -45,6 +48,16 @@ export async function drawFeedbackList(container) {
   container.replaceChildren(content);
 }
 
+/** Sans les réponses, les retours restent lisibles. */
+async function loadReplies() {
+  try {
+    return await fetchFeedbackReplies();
+  } catch (error) {
+    console.warn("Réponses aux retours non chargées", error);
+    return new Map();
+  }
+}
+
 function summarize(all) {
   const newCount = all.filter(({ status }) => status === NEW).length;
   return (
@@ -55,7 +68,7 @@ function summarize(all) {
   );
 }
 
-function createCard(feedback, redraw) {
+function createCard(feedback, replies, redraw) {
   const { content, refs } = render("feedback-card");
   if (feedback.status === NEW) setCssVariables(refs.card, { "--rc": "var(--ac)" });
   refs.icon.textContent = `${getKind(feedback).icon} `;
@@ -69,6 +82,13 @@ function createCard(feedback, redraw) {
   refs.version.textContent = `v${feedback.app_version || "?"}`;
   refs.device.textContent = feedback.device || "";
   refs.body.textContent = feedback.body;
+  const known = replies.get(feedback.id) || [];
+  const keepReply = async (reply) => {
+    replies.set(feedback.id, [...known, reply]);
+    if (feedback.status === NEW) await markAsSeen(feedback);
+    redraw();
+  };
+  refs.card.append(createReplies(feedback, known, keepReply));
   addOptions(
     refs.status,
     Object.entries(STATUSES).map(([value, label]) => ({ value, label })),
@@ -84,6 +104,15 @@ function createCard(feedback, redraw) {
     }
   });
   return content;
+}
+
+/** Un retour auquel on a répondu n'est plus nouveau. */
+async function markAsSeen(feedback) {
+  try {
+    await changeStatus(feedback, SEEN);
+  } catch (error) {
+    console.warn("Retour non marqué comme vu", error);
+  }
 }
 
 async function changeStatus(feedback, status) {
