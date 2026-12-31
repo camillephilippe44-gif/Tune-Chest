@@ -2,12 +2,19 @@
 import { readSetting, writeSetting } from "../../storage.js";
 
 const KEY = "tc_hand";
+/** Écriture apprise avant : des signes pouvaient y perdre leur dernier trait, elle est ignorée. */
+const VERSION = 2;
 /** Assez pour garder la forme d'un trait sans remplir le stockage. */
 const MOST_POINTS = 24;
 
 /** `[{ sign, strokes: [[[x, y]]] }]` */
-export const getLearnedSigns = () => readSetting(KEY, []);
-export const saveLearnedSigns = (signs) => writeSetting(KEY, signs.map(lighten));
+export function getLearnedSigns() {
+  const { version, signs } = readSetting(KEY, {});
+  return version === VERSION ? signs : [];
+}
+
+export const saveLearnedSigns = (signs) =>
+  writeSetting(KEY, { version: VERSION, signs: signs.map(lighten) });
 
 const lighten = ({ sign, strokes }) => ({ sign, strokes: strokes.map(thin) });
 

@@ -33,6 +33,12 @@
   min-height: 42px;
   padding: 0 18px;
 }
+.teach-writing-foot {
+  gap: 8px;
+}
+.teach-writing-foot > span {
+  margin-right: auto;
+}
 .teach-writing p {
   margin: 8px 0;
 }

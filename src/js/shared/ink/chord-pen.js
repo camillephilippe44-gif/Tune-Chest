@@ -31,6 +31,8 @@ const REACH = 24;
 /** Un accord peut déborder sur la place d'à côté : l'écart reste petit, en part de sa hauteur. */
 const TOUCHING = 0.12;
 const LATE_START = 0.4;
+/** Dernière barre d'un « E » écrit lentement : bien plus basse que la lettre, et sur elle. */
+const LATE_BAR = 0.45;
 
 /**
  * `isActive()` : on écrit les accords. `findPlace(cell, point)` : `{ key, isSingle, cut }`, la place
@@ -152,7 +154,12 @@ export function watchChordPen(container, { isActive, findPlace, read, onWrite, o
     const isSame = place.key === key;
     if (readAt) {
       const isAfter = box.left > written.left + written.width * LATE_START;
-      return isSame && isAfter && Date.now() - readAt < LATE;
+      const isBar =
+        box.height < written.height * LATE_BAR &&
+        box.right > written.left &&
+        box.top < written.bottom + written.height * TOUCHING &&
+        box.bottom > written.top - written.height * TOUCHING;
+      return isSame && (isAfter || isBar) && Date.now() - readAt < LATE;
     }
     if (isSame) return true;
     const gap = Math.max(box.left - written.right, written.left - box.right);
