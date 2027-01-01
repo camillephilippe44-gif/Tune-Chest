@@ -5,6 +5,8 @@ import { isFilming } from "./filming-window.js";
 import { createLessonVideos } from "./lesson-videos.js";
 import { BEST, getVideoQuality, isBestUseful, setVideoQuality } from "./quality.js";
 import { practiseOnline } from "./online/add-online.js";
+import { listForFolder } from "./common-folder.js";
+import { restoreFile } from "./new-video.js";
 import { showVideos } from "./screen.js";
 import { deleteVideo, listVideos } from "./storage.js";
 
@@ -21,6 +23,9 @@ provide({
     list: listVideos,
     remove: deleteVideo,
     unfold,
+    // js/bridges/common-folder.js
+    listForFolder,
+    restoreFile,
     // js/bridges/settings.js
     settings: { getVideoQuality, setVideoQuality, isBestUseful, BEST },
   },

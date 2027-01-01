@@ -16,6 +16,8 @@ import {
 } from "../../bridges/musicians.js";
 import { isBannedByAdmin } from "../../bridges/roles.js";
 import { isLearning } from "../../bridges/teaching.js";
+import { SESSION } from "../../shared/apps.js";
+import { createShortSubscribeButton } from "./subscriptions/subscribe-button.js";
 import { createMemberButton } from "./space-member.js";
 import { render } from "./templates.js";
 
@@ -40,6 +42,11 @@ export function createMusicianRow(musician, { isBest }) {
   setTextOrRemove(refs.instruments, getInstruments(userId).join(", "));
   refs.catalogue.textContent = describeCatalogue(musician);
   refs.actions.append(createFriendButtons(userId));
+  // Les suites se lisent dans ReelMate : ailleurs, le bouton ne mènerait nulle part.
+  const hasSets = canSeeCatalogue(userId) && musician.nt != null;
+  if (getSpace() === SESSION && !isMe && hasSets) {
+    refs.actions.append(createShortSubscribeButton(musician));
+  }
   // Un élève n'ajoute personne à une fiche.
   const canAdd = getSpace() !== "s" && !isLearning();
   if (canAdd && !isMe) refs.actions.append(createMemberButton(musician));

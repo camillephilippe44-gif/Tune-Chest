@@ -1,6 +1,7 @@
 /** Moteur de l'accordeur : écoute le micro, trouve la note, relance le micro s'il se bloque. */
 import { getActiveTab } from "../../bridges/common.js";
 import {
+  addMicrophoneListener,
   getMicrophoneName,
   getMicrophoneState,
   getSampleRate,
@@ -8,6 +9,7 @@ import {
   idleMicrophone,
   openMicrophone,
   readMicrophone,
+  removeMicrophoneListener,
   resetMicrophone,
   setTunerRunning,
 } from "./microphone.js";
@@ -43,6 +45,7 @@ let lastRevival = 0;
 let wakeUpNeeded = false;
 let frame = 0;
 let listeners = { onNote() {}, onLevel() {}, onStatus() {}, onStateChange() {} };
+const sendSamples = (samples, sampleRate) => listeners.onSamples?.(samples, sampleRate);
 
 /** L'accordeur est à l'écran : son onglet, ou sa petite fenêtre (tuner-window.js). */
 let isInWindow = false;
@@ -51,7 +54,10 @@ export function setTunerWindow(isOpen) {
 }
 const isShown = () => isInWindow || getActiveTab() === TAB;
 
-/** `onNote(hertz ou 0)`, `onLevel(volume)`, `onStatus(message)`, `onStateChange()`. */
+/**
+ * `onNote(hertz ou 0)`, `onLevel(volume)`, `onStatus(message)`, `onStateChange()`, et
+ * `onSamples(échantillons, débit)`, facultative : tout le son, bloc après bloc.
+ */
 export function watchTuner(newListeners) {
   listeners = newListeners;
 }
@@ -75,6 +81,7 @@ export async function startTuner(timeout = OPEN_TIMEOUT_MS) {
   if (!isShown()) return;
 
   setRunning(true);
+  addMicrophoneListener(sendSamples);
   listeners.onStatus(describeMicrophone(getMicrophoneName()));
   listen();
 }
@@ -83,6 +90,7 @@ export function stopTuner() {
   if (!running) return;
   cancelAnimationFrame(frame);
   setRunning(false);
+  removeMicrophoneListener(sendSamples);
   idleMicrophone();
 }
 

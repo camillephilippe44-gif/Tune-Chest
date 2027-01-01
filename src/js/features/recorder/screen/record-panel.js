@@ -2,6 +2,7 @@
 import { TEACHING } from "../../../shared/apps.js";
 import { toMeterPercent } from "../../../shared/audio/sound-meter.js";
 import { updateCssVariables } from "../../../shared/dom.js";
+import { createFolderButton } from "../../../bridges/common-folder.js";
 import { describeMicrophoneError, getMicrophoneLevel } from "../../../bridges/audio.js";
 import {
   confirmAction,
@@ -55,6 +56,7 @@ export function fillRecordPanel(panel, redraw) {
 function createReadyView(redraw) {
   const { content, refs } = render("ready");
   const { start, countdown, file, message, videos } = refs;
+  refs.options.append(createFolderButton(redraw));
   // Teach a déjà ses vidéos dans la barre du bas.
   if (getSpace() === TEACHING) videos.remove();
   videos.addEventListener("click", () => {

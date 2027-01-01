@@ -1,0 +1,5 @@
+/* Dossier commun aux trois applis, sous les boutons des vidéos */
+.video-folder {
+  display: flex;
+  justify-content: center;
+}

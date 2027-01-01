@@ -56,7 +56,8 @@
   align-items: stretch;
   gap: 4px;
 }
-.musician-member {
+.musician-member,
+.musician-subscribe {
   flex: none;
   padding: 4px 9px;
   font-size: var(--fs-m, 13.5px);

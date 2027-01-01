@@ -9,6 +9,7 @@ import { createAttachments } from "./attachments/attachments.js";
 import { isRecording } from "./capture/capture.js";
 import { enablePlace, isPlaceEnabled } from "./capture/place.js";
 import { recoverInterruptedRecordings } from "./capture/recover.js";
+import { listForFolder, restoreFile } from "./common-folder.js";
 import { convertFormerQuality, getQualityName, setQualityName } from "./capture/quality.js";
 import { startChannel } from "./devices/channel.js";
 import { deviceId, getDeviceName, renameDevice } from "./devices/identity.js";
@@ -55,7 +56,9 @@ provide({
     findAttachment,
     importAudioFile,
     isRecording,
+    listForFolder,
     listRecordings,
+    restoreFile,
     openRecording,
     openTemporary,
     pause: stopBottomPlayer,

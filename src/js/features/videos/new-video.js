@@ -66,6 +66,18 @@ async function importFile(file, lessonId, onAdded) {
   keep({ blob: file, dur, mime, name, lessonId, src: IMPORTED }, onAdded);
 }
 
+/** Une vidéo du dossier commun (js/features/common-folder/), avec le numéro qu'elle avait. */
+export async function restoreFile(file, { id, name }) {
+  const now = Date.now();
+  const video = {
+    ...{ id: id || String(now), t: Number(id) || now, dur: await readDuration(file) },
+    ...{ name: name || createName(new Date(now)), mime: file.type || "video/mp4" },
+    ...{ sz: file.size, ls: "", src: id ? FILMED : IMPORTED },
+  };
+  await addVideo(video, file);
+  return video;
+}
+
 async function keep({ blob, dur, mime, name, lessonId, src }, onAdded) {
   const now = Date.now();
   const video = {

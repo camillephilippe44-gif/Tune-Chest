@@ -1,7 +1,7 @@
 /** Carte d'une vidéo : son nom ; dépliée, le film, sa vitesse, et le cours auquel elle est jointe. */
 import { askText, confirmAction, translate } from "../../bridges/common.js";
 import { listLessons } from "../../bridges/videos.js";
-import { formatDuration, formatMegabytes } from "../../shared/media-format.js";
+import { formatDuration, formatMegabytes, getVideoExtension } from "../../shared/media-format.js";
 import { addOptions } from "../../shared/dom.js";
 import { shareFile } from "../../shared/share-file.js";
 import { createFoldingCard } from "./folding-card.js";
@@ -104,13 +104,8 @@ function mountLesson(select, video, redraw) {
   });
 }
 
-function getExtension(mime) {
-  if (/webm/.test(mime)) return "webm";
-  return /quicktime/.test(mime) ? "mov" : "mp4";
-}
-
 async function share({ id, name, mime }) {
   const blob = await readFilm(id);
   if (!blob) return;
-  await shareFile(blob, `${name.replace(FORBIDDEN, "").trim()}.${getExtension(mime)}`, mime);
+  await shareFile(blob, `${name.replace(FORBIDDEN, "").trim()}.${getVideoExtension(mime)}`, mime);
 }

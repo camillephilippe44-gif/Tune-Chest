@@ -3,6 +3,7 @@
  * Dans Teach, à côté des audios ; ailleurs, dans Apprendre ou depuis le dictaphone.
  */
 import { getActiveTab, getSpace, showScreen } from "../../bridges/common.js";
+import { createFolderButton } from "../../bridges/common-folder.js";
 import { listMyVideos } from "./online/collection.js";
 import { TEACHING } from "../../shared/apps.js";
 import { formatMegabytes } from "../../shared/media-format.js";
@@ -35,6 +36,7 @@ export async function showVideos() {
     }),
   );
   (getSpace() === TEACHING ? refs.forAll : refs.forLessons).remove();
+  refs.folder.append(createFolderButton(redraw));
   showScreen(content);
 
   const kept = await listVideos();

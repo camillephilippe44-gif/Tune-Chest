@@ -13,3 +13,9 @@ export function formatMegabytes(bytes) {
   if (bytes >= GIGABYTE) return `${(bytes / GIGABYTE).toFixed(1)} Go`;
   return `${(bytes / MEGABYTE).toFixed(bytes >= 10 * MEGABYTE ? 0 : 1)} Mo`;
 }
+
+/** Extension du fichier d'une vidéo. */
+export function getVideoExtension(mime) {
+  if (/webm/.test(mime)) return "webm";
+  return /quicktime/.test(mime) ? "mov" : "mp4";
+}

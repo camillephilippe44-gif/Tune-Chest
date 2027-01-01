@@ -69,6 +69,58 @@
   background: #d6452f;
 }
 
+/* Stroboscope : des cases qui glissent, et s'arrêtent quand la note est juste */
+.tuner-display {
+  max-width: 300px;
+  margin-inline: auto;
+}
+
+.tuner-strobe {
+  --case: 72px;
+  --band-color: var(--fg);
+
+  display: grid;
+  gap: 4px;
+  max-width: 420px;
+  height: 120px;
+  margin: 6px auto 0;
+}
+
+.tuner-strobe.is-in-tune {
+  --band-color: var(--in-tune);
+}
+
+.tuner-band {
+  position: relative;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgb(128 128 128 / 14%);
+}
+
+.tuner-band.is-octave {
+  --case: 36px;
+}
+
+.tuner-band.is-second-octave {
+  --case: 18px;
+}
+
+.tuner-band > i {
+  position: absolute;
+  inset: 0 calc(-1 * var(--case));
+  background: repeating-linear-gradient(
+    90deg,
+    var(--band-color) 0 calc(var(--case) / 2),
+    transparent 0 var(--case)
+  );
+  opacity: calc(0.15 + 0.85 * var(--strength, 0));
+  transform: translateX(calc(var(--shift, 0) * var(--case)));
+}
+
+.tuner-strobe.is-silent .tuner-band > i {
+  opacity: 0.12;
+}
+
 /* Note entendue */
 .tuner-note {
   margin-top: 4px;

@@ -87,7 +87,12 @@
 
 <template id="tuner">
   <div class="card tuner">
-    <div class="tuner-gauge">
+    <div class="seg tuner-display" role="group" aria-label="Affichage de l’accordeur">
+      <button data-ref="showNeedle">Aiguille</button>
+      <button data-ref="showStrobe">Stroboscope</button>
+    </div>
+    <div data-ref="display"></div>
+    <div class="tuner-gauge" data-ref="gauge">
       <div class="tuner-arc"></div>
       <div class="tuner-target"></div>
       <div class="tuner-needle" data-ref="needle"></div>
@@ -123,6 +128,15 @@
   </div>
 </template>
 
+<!-- Chaque bande montre deux fois plus de cases que celle du dessus : une octave de plus. -->
+<template id="tuner-strobe">
+  <div class="tuner-strobe is-silent" aria-hidden="true" data-ref="strobe">
+    <div class="tuner-band"><i data-ref="first"></i></div>
+    <div class="tuner-band is-octave"><i data-ref="second"></i></div>
+    <div class="tuner-band is-second-octave"><i data-ref="third"></i></div>
+  </div>
+</template>
+
 <template id="tuner-window">
   <div class="overlay tuner-window" role="dialog" aria-label="Accordeur" data-ref="overlay">
     <div class="tuner-window-box">
@@ -148,6 +162,13 @@
   <p class="mut tuner-small tuner-explanation">
     Approche le téléphone de ton instrument et joue une corde à la fois. L’aiguille devient verte
     quand tu es juste (à ±3 cents).
+  </p>
+</template>
+
+<template id="explain-strobe">
+  <p class="mut tuner-small tuner-explanation">
+    Les bandes glissent vers la droite si c’est trop haut, vers la gauche si c’est trop bas. Quand
+    elles s’arrêtent, tu es juste (à ±1 cent).
   </p>
 </template>
 

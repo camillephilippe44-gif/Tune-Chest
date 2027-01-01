@@ -58,7 +58,8 @@ async function restore(card, file, key) {
   return recording;
 }
 
-async function createRecording(file) {
+/** Un fichier lisible devient un enregistrement, pas encore gardé ; sinon, rien. */
+export async function createRecording(file) {
   const mime = await detectMime(file);
   // Copie en mémoire : le fichier choisi peut disparaître (Google Drive, pièce jointe).
   const blob = new Blob([await file.arrayBuffer()], { type: file.type || mime });

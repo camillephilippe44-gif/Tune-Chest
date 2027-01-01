@@ -3,6 +3,7 @@ import { showScreen } from "../../bridges/common.js";
 import { addOptions, setCssVariables } from "../../shared/dom.js";
 import { readSetting, writeSetting } from "../../shared/storage.js";
 import { comparePitch, describeNote } from "./pitch.js";
+import { createStrobe, isInTune } from "./strobe.js";
 import { render } from "./templates.js";
 import { isTunerRunning, startTuner, stopTuner, watchTuner } from "./tuner.js";
 import { CHROMATIC, DEFAULT_REFERENCE, REFERENCES, TUNINGS } from "./tunings.js";
@@ -12,14 +13,21 @@ const DEGREES_PER_CENT = 1.1;
 const NEEDLE_CLASSES = ["tuner-in-tune", "tuner-close", "tuner-far"];
 
 const saved = readSetting("tc_tun", {});
-const settings = { reference: saved.ref || DEFAULT_REFERENCE, tuning: saved.ins || CHROMATIC };
+const settings = {
+  reference: saved.ref || DEFAULT_REFERENCE,
+  tuning: saved.ins || CHROMATIC,
+  isStrobe: Boolean(saved.st),
+};
 const saveSettings = () =>
-  writeSetting("tc_tun", { ref: settings.reference, ins: settings.tuning });
+  writeSetting("tc_tun", { ref: settings.reference, ins: settings.tuning, st: settings.isStrobe });
 const getTuning = () => TUNINGS[settings.tuning] || TUNINGS[CHROMATIC];
 
 export function showTunerScreen() {
   const { content, refs } = createTuner(showTunerScreen);
-  refs.explanation.append(render(getTuning().explanation || "explain-default").content);
+  refs.explanation.append(
+    render(getTuning().explanation || (settings.isStrobe ? "explain-strobe" : "explain-default"))
+      .content,
+  );
   showScreen(content);
   startTuner();
 }
@@ -31,18 +39,27 @@ export function createTuner(redraw) {
   if (stringElements.length) refs.strings.append(...stringElements);
   else refs.strings.remove();
   mountSettings(refs, redraw);
+  mountDisplayChoice(refs, redraw);
+  const strobe = settings.isStrobe && mountStrobe(refs);
   refs.toggle.addEventListener("click", () => {
     if (isTunerRunning()) stopTuner();
     else startTuner();
   });
 
   watchTuner({
-    onNote: (frequency) => drawNote(refs, stringElements, frequency),
+    onNote(frequency) {
+      const pitch = drawNote(refs, stringElements, frequency);
+      if (strobe) strobe.aim(pitch?.targetFrequency || 0);
+    },
+    onSamples: strobe?.read,
     onLevel: (volume) => drawLevel(refs.level, volume),
     onStatus(message) {
       refs.status.textContent = message;
     },
-    onStateChange: () => drawToggle(refs.toggle),
+    onStateChange() {
+      drawToggle(refs.toggle);
+      if (strobe && !isTunerRunning()) strobe.aim(0);
+    },
   });
   return { content, refs };
 }
@@ -71,7 +88,7 @@ function formatStringCents(cents) {
   return `${cents > 0 ? "+" : "−"}${Math.abs(cents).toFixed(1).replace(".", ",")} c`;
 }
 
-/** Affiche la note entendue ; `frequency` vaut 0 quand il n'y en a pas. */
+/** Affiche la note entendue et la rend ; `frequency` vaut 0 quand il n'y en a pas. */
 function drawNote(refs, stringElements, frequency) {
   const pitch = frequency && comparePitch(frequency, settings.reference, getTuning().strings);
   refs.silence.hidden = Boolean(pitch);
@@ -84,26 +101,58 @@ function drawNote(refs, stringElements, frequency) {
     refs.advice.textContent = "";
     refs.frequency.textContent = "";
     setCssVariables(refs.needle, { "--angle": "0deg" });
-    return;
+    return null;
   }
 
   refs.name.textContent = pitch.name;
   refs.letter.textContent = pitch.letter;
   refs.octave.textContent = pitch.octave;
-  refs.note.classList.toggle("tuner-in-tune", pitch.isInTune);
-  refs.advice.textContent = describeGap(pitch);
   const target = pitch.targetFrequency.toFixed(2);
   refs.frequency.textContent = `${frequency.toFixed(1)} Hz · cible ${target} Hz`;
   refs.needle.classList.add(getNeedleClass(pitch));
   const angle = clampCents(pitch.cents) * DEGREES_PER_CENT;
   setCssVariables(refs.needle, { "--angle": `${angle}deg` });
+  // Le stroboscope donne un écart plus fin, quelques instants plus tard.
+  if (!settings.isStrobe) {
+    refs.note.classList.toggle("tuner-in-tune", pitch.isInTune);
+    refs.advice.textContent = describeGap(pitch);
+  }
+  return pitch;
+}
+
+/** Les bandes prennent la place de l'aiguille. */
+function mountStrobe({ gauge, display, note, advice }) {
+  gauge.remove();
+  return createStrobe(display, (cents) => {
+    if (cents === null) return;
+    note.classList.toggle("tuner-in-tune", isInTune(cents));
+    advice.textContent = describeGap({ cents, isInTune: isInTune(cents) }, 1);
+  });
+}
+
+function mountDisplayChoice({ showNeedle, showStrobe }, redraw) {
+  const choices = [
+    [showNeedle, false],
+    [showStrobe, true],
+  ];
+  for (const [button, isStrobe] of choices) {
+    button.classList.toggle("on", settings.isStrobe === isStrobe);
+    button.setAttribute("aria-pressed", settings.isStrobe === isStrobe);
+    button.addEventListener("click", () => {
+      if (settings.isStrobe === isStrobe) return;
+      settings.isStrobe = isStrobe;
+      saveSettings();
+      redraw();
+    });
+  }
 }
 
 const clampCents = (cents) => Math.max(-NEEDLE_MAX_CENTS, Math.min(NEEDLE_MAX_CENTS, cents));
 
-function describeGap({ cents, isInTune }) {
-  const gap = `${cents > 0 ? "+" : ""}${cents.toFixed(0)} cents`;
-  if (isInTune) return `${gap} ✓ juste`;
+function describeGap({ cents, isInTune: isRight }, decimals = 0) {
+  const number = cents.toFixed(decimals).replace(".", ",");
+  const gap = `${cents > 0 ? "+" : ""}${number} cents`;
+  if (isRight) return `${gap} ✓ juste`;
   return cents < 0 ? `${gap} · trop bas, monte` : `${gap} · trop haut, descends`;
 }
 

@@ -38,7 +38,7 @@ const FAILURE_LABELS = {
   [FAILURES.absent]: "L’enregistrement n’est plus sur l’autre appareil.",
   [FAILURES.noAnswer]:
     "L’autre appareil ne répond pas : ouvre ReelMate dessus (écran allumé), puis réessaie. " +
-    "Si c’est une autre icône de ce téléphone, passe par Fichiers.",
+    "Si c’est une autre icône de ce téléphone, passe par 📂 Dossier commun.",
   [FAILURES.network]:
     "Connexion directe impossible entre les deux appareils sur ce réseau. " +
     "Mets-les sur le même Wi-Fi et réessaie.",
