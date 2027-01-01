@@ -19,3 +19,21 @@
     display: none;
   }
 }
+
+/* On écrit : les outils laissent toute la place à la portée. */
+.score-editor.is-writing .editor-tools {
+  display: none;
+}
+.score-editor.is-writing .editor-message.is-warning {
+  display: block;
+}
+@media (min-width: 1100px) {
+  html.wide .score-editor.is-writing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .score-editor.is-writing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

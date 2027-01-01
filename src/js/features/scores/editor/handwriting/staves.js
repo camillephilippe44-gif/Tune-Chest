@@ -1,4 +1,7 @@
 /** Où sont les portées, les notes et les barres à l'écran, pour écrire dessus au stylet. */
+import { getPitch, isRest, listHeads } from "../abc/notes.js";
+import { readNoteAt } from "../abc/score.js";
+
 const GAPS = 4;
 const EDGE = 1;
 /** Première note de la ligne du bas, selon la clé. */
@@ -22,12 +25,13 @@ export const findStaff = (staves, y) =>
   staves.reduce((best, staff) => (getGap(staff, y) < getGap(best, y) ? staff : best), staves[0]);
 const getGap = ({ top, bottom }, y) => Math.abs(y - (top + bottom) / 2);
 
-/** Hauteur d'un rond, en numéro de note ; `y` en interlignes depuis la ligne du haut. */
-export function toPitch({ visual }, y) {
+function getBottomPitch({ visual }) {
   const staff = (visual?.lines || []).flatMap(({ staff: list = [] }) => list)[0];
-  const bottom = BOTTOM_PITCHES[staff?.clef?.type] ?? BOTTOM_PITCHES.treble;
-  return bottom + Math.round((GAPS - y) * 2);
+  return BOTTOM_PITCHES[staff?.clef?.type] ?? BOTTOM_PITCHES.treble;
 }
+/** Hauteur d'un rond, en numéro de note ; `y` en interlignes depuis la ligne du haut. */
+export const toPitch = (score, y) => getBottomPitch(score) + Math.round((GAPS - y) * 2);
+const toHeight = (score, pitch) => GAPS - (pitch - getBottomPitch(score)) / 2;
 
 const isOnStaff = (box, { top, bottom, gap }) =>
   box && box.width + box.height > 0 && box.bottom > top - gap * 3 && box.top < bottom + gap * 3;
@@ -67,5 +71,21 @@ export function listPlaces(score, staff) {
       position,
       isBar,
     }))
+    .sort((a, b) => a.x - b.x);
+}
+
+/** Notes de cette portée, en interlignes : `[{ index, x, heads: [y] }]` ; un silence n'a pas de rond. */
+export function listSights(score, staff) {
+  return score.notes
+    .map((note, index) => ({ note, index, box: getHeadBox(note) }))
+    .filter(({ box }) => isOnStaff(box, staff))
+    .map(({ note, index, box }) => {
+      const written = readNoteAt(score.abc, note);
+      const isSilent = !written || isRest(written);
+      const heads = isSilent
+        ? []
+        : listHeads(written).map((head) => toHeight(score, getPitch(head)));
+      return { index, x: getCenter(box) / staff.gap, heads };
+    })
     .sort((a, b) => a.x - b.x);
 }

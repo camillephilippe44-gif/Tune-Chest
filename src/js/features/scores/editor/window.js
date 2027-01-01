@@ -48,8 +48,8 @@ const HELP = {
     "Touche une note pour la sélectionner et fais-la glisser pour la changer ; ou touche la " +
     "tablature pour y écrire directement les chiffres au clavier.",
   writing:
-    "Écris les notes au stylet, puis lève-le un instant : elles se mettent au propre. Griffonne " +
-    "pour effacer. Le doigt fait défiler.",
+    "Écris les notes au stylet, puis lève-le un instant : elles se mettent au propre. Écris " +
+    "par-dessus une note pour la changer, griffonne pour l’effacer. Le doigt fait défiler.",
   tablature:
     "Touche un chiffre, puis tape la case au clavier, ou touche le manche (TAB) en bas pour " +
     "changer la note (✏️ Remplacer) ou en ajouter une (＋ Ajouter).",
@@ -113,7 +113,8 @@ export function openScoreEditor(tuneId, options = null) {
         onClean: () => session.apply(removeEmptyBars(session.score)),
       });
       if (session.isLine && selection) {
-        centerNote(refs.paper, notes[findNoteIndex(notes, selection.start)]);
+        const note = notes[findNoteIndex(notes, selection.start)];
+        centerNote(refs.paper, note, { isWriting: session.isWriting });
       }
       if (session.isChanged) saveDraft(describeDraft(tuneId, tune, options, session.score.abc));
     },
@@ -143,11 +144,13 @@ export function openScoreEditor(tuneId, options = null) {
     musicPen = session.isWriting ? watchMusicPen(session, area, say) : null;
     refs.writing.classList.toggle("p", session.isWriting);
     refs.writing.ariaPressed = String(session.isWriting);
+    refs.editor.classList.toggle("is-writing", session.isWriting);
     session.draw();
     say(session.isWriting ? HELP.writing : "");
   }
 
   function leave() {
+    musicPen?.stop();
     deleteDraft();
     stopPlayback();
     speaker.close();

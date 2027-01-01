@@ -6,8 +6,17 @@ import { isScribble } from "../../../../shared/music/erased-splits.js";
 import { createInkTrace } from "../../../../shared/ink/ink-trace.js";
 import { getBox } from "../../../../shared/ink/chord-reader/clouds.js";
 import { listMoves, notePen } from "../../../../shared/ink/pen.js";
+import { correctNotes } from "./correct-notes.js";
 import { readMusic } from "./read-music.js";
-import { findStaff, getHeadBox, listBars, listPlaces, listStaves, toPitch } from "./staves.js";
+import {
+  findStaff,
+  getHeadBox,
+  listBars,
+  listPlaces,
+  listSights,
+  listStaves,
+  toPitch,
+} from "./staves.js";
 import { eraseMusic, writeMusic } from "./write-music.js";
 
 const PAUSE = 1300;
@@ -126,21 +135,19 @@ export function watchMusicPen(session, area, say) {
       return;
     }
     const { gap } = staff;
-    const { items, unread } = read(written);
-    if (!items.length) {
+    const { score } = session;
+    const music = read(written);
+    const named = { ...music, items: music.items.map((item) => nameHeads(score, item)) };
+    const { items, changes, unread } = correctNotes(score, named, listSights(score, staff));
+    if (!items.length && !changes.length) {
       trace.markUnclear();
       setTimeout(trace.remove, UNCLEAR_DELAY);
       say("Pas compris : écris un rond, puis sa queue.", true);
       return;
     }
     trace.remove();
-    const { score } = session;
-    const notes = items.map(({ x, heads = [], ...item }) => ({
-      ...item,
-      x: x * gap,
-      pitches: heads.map((y) => toPitch(score, y)).sort((a, b) => a - b),
-    }));
-    session.apply(writeMusic(score, notes, listPlaces(score, staff)));
+    const placed = items.map((item) => ({ ...item, x: item.x * gap }));
+    session.apply(writeMusic(score, placed, listPlaces(score, staff), changes));
     if (unread) say("Un signe n’a pas été compris : regarde ce qui est écrit.", true);
   }
 
@@ -156,6 +163,20 @@ export function watchMusicPen(session, area, say) {
     if (!stroke && Date.now() - endedAt > CLICK_DELAY) return;
     if (paper.contains(event.target)) event.stopPropagation();
   }
+}
+
+/** Hauteur des ronds en numéros de note, du grave à l'aigu, avec leurs altérations. */
+function nameHeads(score, item) {
+  if (!item.heads) return item;
+  const heads = item.heads
+    .map((y, index) => ({ pitch: toPitch(score, y), sign: item.accidentals?.[index] }))
+    .filter(({ pitch }, index, all) => all.findIndex((head) => head.pitch === pitch) === index)
+    .sort((a, b) => a.pitch - b.pitch);
+  return {
+    ...item,
+    pitches: heads.map(({ pitch }) => pitch),
+    signs: heads.map(({ sign }) => sign),
+  };
 }
 
 const isWithin = (value, start, end, slip) => value >= start - slip && value <= end + slip;

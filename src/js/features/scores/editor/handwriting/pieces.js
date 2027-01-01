@@ -7,18 +7,30 @@ import { last } from "../../../../shared/lists.js";
 import { getBox } from "../../../../shared/ink/chord-reader/clouds.js";
 
 const STEP = 0.1;
+const TREMBLE = 0.22;
 /** Points de part et d'autre qui donnent la direction du trait. */
 const REACH = 3;
 const STEEP = 2;
-const SHORTEST_STEM = 1.6;
-const SMALLEST_REST = 0.35;
-/** Deux passages sur la même queue. */
-const SAME_STEM = 0.5;
+/** `sameStem` : deux passages sur la même queue. */
+const NOTE_CUT = { shortestStem: 1.6, sameStem: 0.5, smallestRest: 0.35 };
 
 export const measureBox = (points) => {
   const box = getBox([points]);
   return { ...box, x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 };
 };
+
+/** Longueur du trait, sans compter les petits tremblements. */
+export function getLength(points) {
+  let [from] = points;
+  let length = 0;
+  for (const point of points) {
+    const move = Math.hypot(point[0] - from[0], point[1] - from[1]);
+    if (move < TREMBLE) continue;
+    length += move;
+    from = point;
+  }
+  return length;
+}
 
 /** Points tous les dixièmes d'interligne. */
 function spread(points) {
@@ -42,7 +54,7 @@ function getSlope(points, index) {
 }
 
 /** `{ stems: [{ x, top, bottom }], pieces: [points] }` */
-export function cutStrokes(strokes) {
+export function cutStrokes(strokes, { shortestStem, sameStem, smallestRest } = NOTE_CUT) {
   const stems = [];
   const pieces = [];
   for (const stroke of strokes) {
@@ -54,7 +66,7 @@ export function cutStrokes(strokes) {
       while (end < points.length && slopes[end] === slopes[start]) end++;
       const run = points.slice(start, end);
       const { left, right, top, bottom } = measureBox(run);
-      if (slopes[start] && bottom - top >= SHORTEST_STEM) {
+      if (slopes[start] && bottom - top >= shortestStem) {
         addStem({ x: (left + right) / 2, top, bottom });
         addPiece(rest, rest.length === points.length);
         rest = [];
@@ -68,7 +80,7 @@ export function cutStrokes(strokes) {
   function addStem(stem) {
     const same = stems.find(
       ({ x, top, bottom }) =>
-        Math.abs(x - stem.x) < SAME_STEM && top < stem.bottom && bottom > stem.top,
+        Math.abs(x - stem.x) < sameStem && top < stem.bottom && bottom > stem.top,
     );
     if (!same) stems.push(stem);
     else {
@@ -79,6 +91,6 @@ export function cutStrokes(strokes) {
   function addPiece(points, isAlone) {
     if (!points.length) return;
     const { width, height } = measureBox(points);
-    if (isAlone || Math.max(width, height) >= SMALLEST_REST) pieces.push(points);
+    if (isAlone || Math.max(width, height) >= smallestRest) pieces.push(points);
   }
 }

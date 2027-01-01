@@ -1,10 +1,13 @@
 /**
- * Lit des notes écrites à la main sur une portée : la hauteur du rond donne la note ; le rond vide ou
- * plein, la queue, les crochets et les barres donnent la durée. Aucun accès à l'écran. `strokes` en
- * interlignes : y vaut 0 sur la ligne du haut et 4 sur celle du bas.
+ * Lit de la musique écrite à la main sur une portée : la hauteur du rond donne la note ; le rond vide
+ * ou plein, la queue, les crochets et les barres donnent la durée. Silences, ♯ ♭ ♮ et triolets :
+ * `read-signs.js`. Aucun accès à l'écran. `strokes` en interlignes : y vaut 0 sur la ligne du haut et
+ * 4 sur celle du bas.
  */
 import { last } from "../../../../shared/lists.js";
-import { cutStrokes, measureBox } from "./pieces.js";
+import { attachSigns, isDotOf } from "./attach-signs.js";
+import { cutStrokes, getLength as measureLength, measureBox } from "./pieces.js";
+import { readSigns } from "./read-signs.js";
 
 const DOT_SIZE = 0.45;
 const HEAD_WIDTH = 2.6;
@@ -16,7 +19,6 @@ const BEAM_SPAN = 0.75;
 const NEAR_X = 0.7;
 const NEAR_Y = 0.9;
 const NEAR_BEAM = 1.3;
-const DOT_REACH = 1.9;
 /** Un rond vide n'a presque pas d'encre au milieu, et se referme. */
 const HOLLOW_CENTER = 0.45;
 const HOLLOW_INK = 0.05;
@@ -26,28 +28,38 @@ const HOLLOW_OPENING = 0.6;
 const STAFF_HEIGHT = 4;
 const BAR_SLIP = 0.9;
 
+/** Un rond noirci a plus d'encre, pour sa taille, qu'un crochet. */
+const LEAST_HEAD_INK = 1.9;
+/** Pause et demi-pause : un petit pavé plat, sous une ligne ou dessus. */
+const BLOCK = { height: 0.72, ratio: 1.4, width: 0.6, top: 0.95, middle: 1.5, bottom: 2.1 };
+
 /**
- * Rend `{ items, unread }` : `items`, de gauche à droite, des notes `{ x, heads: [y], length: [1, 8],
- * isJoined }` (`isJoined` : reliée à la suivante) et des barres `{ x, isBar: true }` ; `unread` :
- * nombre de morceaux non compris.
+ * Rend `{ items, marks, unread }` : `items`, de gauche à droite, des notes `{ x, heads: [y],
+ * accidentals: [sign], length: [1, 8], isJoined, triplet }` (`isJoined` : reliée à la suivante ;
+ * `triplet` : place dans un triolet, 0 à 2 ; `isBare` : un rond sans queue), des silences
+ * `{ x, isRest: true, length }` et des barres `{ x, isBar: true }` ; `marks` : signes sans note
+ * nouvelle, pour celles déjà écrites (`correct-notes.js`) ; `unread` : morceaux non compris.
  */
 export function readMusic(strokes) {
-  const { stems, pieces } = cutStrokes(strokes);
+  const signs = readSigns(strokes);
+  const { stems, pieces } = cutStrokes(signs.strokes);
   const all = pieces.map((points) => ({ points, box: measureBox(points) }));
   const beams = all.filter((piece) => isBeam(piece) && listBeamStems(piece, stems).length > 1);
   const others = all.filter((piece) => !beams.includes(piece));
   const dots = others.filter(({ box }) => Math.max(box.width, box.height) < DOT_SIZE);
   const blobs = mergeInside(others.filter((piece) => !dots.includes(piece)));
-  const known = blobs.filter(({ box }) => box.width <= HEAD_WIDTH && box.height <= HEAD_HEIGHT);
 
   const notes = [];
+  const rests = [...signs.rests];
   const bars = [];
-  let unread = blobs.length - known.length;
+  const marks = [];
+  let unread = 0;
   const owned = new Map(stems.map((stem) => [stem, []]));
-  for (const blob of known) {
-    const stem = findStem(blob, stems);
+  for (const blob of blobs) {
+    const isKnown = blob.box.width <= HEAD_WIDTH && blob.box.height <= HEAD_HEIGHT;
+    const stem = isKnown && findStem(blob, stems);
     if (stem) owned.get(stem).push(blob);
-    else notes.push({ blobs: [blob], stem: null, tails: 0 });
+    else readAlone(blob, isKnown);
   }
   for (const [stem, near] of owned) {
     const { heads, flags } = sortBlobs(near, stem);
@@ -55,11 +67,13 @@ export function readMusic(strokes) {
     if (heads.length) {
       notes.push({ blobs: heads, stem, beams: linked, tails: flags.length + linked.length });
     } else if (isBarLine(stem)) bars.push({ x: stem.x, isBar: true });
-    else unread++;
+    else marks.push({ kind: "stem", ...stem });
   }
-  for (const dot of dots) {
-    const note = notes.find(({ blobs: heads }) => heads.some((head) => isDotOf(dot, head)));
+  for (const { box } of dots) {
+    const isNear = ({ blobs: heads }) => heads.some((head) => isDotOf(box, head.box));
+    const note = notes.find(isNear) || rests.find((rest) => isDotOf(box, rest.box, true));
     if (note) note.isDotted = true;
+    else marks.push({ kind: "dot", box });
   }
   notes.sort((a, b) => getX(a) - getX(b));
   const written = notes.map((note, index) => ({
@@ -67,9 +81,36 @@ export function readMusic(strokes) {
     heads: note.blobs.map(({ box }) => box.y),
     length: getLength(note),
     isJoined: Boolean(note.beams?.some((beam) => notes[index + 1]?.beams?.includes(beam))),
+    ...(!note.stem && { isBare: true }),
   }));
-  return { items: [...written, ...bars].sort((a, b) => a.x - b.x), unread };
+  const silent = rests.map(({ x, length: [count, base], isDotted }) => ({
+    x,
+    isRest: true,
+    length: isDotted ? [3 * count, base * 2] : [count, base],
+  }));
+  const items = [...written, ...silent, ...bars].sort((a, b) => a.x - b.x);
+  return { items, marks: [...marks, ...attachSigns(items, signs)], unread };
+
+  /** Un morceau sans queue. */
+  function readAlone(blob, isKnown) {
+    const { box, points } = blob;
+    if (isKnown && isBlock(box)) {
+      rests.push({ x: box.x, box, length: [1, box.y < BLOCK.middle ? 1 : 2] });
+    } else if (isBeam(blob)) marks.push({ kind: "beam", box });
+    else if (!isKnown) unread++;
+    else if (isHollow(blob) || measureLength(points) / getSize(box) >= LEAST_HEAD_INK) {
+      notes.push({ blobs: [blob], stem: null, tails: 0 });
+    } else marks.push({ kind: "flag", box });
+  }
 }
+
+const getSize = ({ width, height }) => Math.max(width, height);
+const isBlock = ({ width, height, top, bottom }) =>
+  height > 0.15 &&
+  height <= BLOCK.height &&
+  width >= Math.max(BLOCK.width, height * BLOCK.ratio) &&
+  top >= BLOCK.top - 0.3 &&
+  bottom <= BLOCK.bottom + 0.3;
 
 const getX = ({ blobs: [{ box }] }) => box.x;
 
@@ -122,10 +163,6 @@ function sortBlobs(blobs, { x }) {
 const getInk = ({ points, box }) => points.length / Math.max(box.width, box.height);
 
 const isBarLine = ({ top, bottom }) => top <= BAR_SLIP && bottom >= STAFF_HEIGHT - BAR_SLIP;
-
-function isDotOf({ box: dot }, { box }) {
-  return dot.x > box.right && dot.x < box.right + DOT_REACH && Math.abs(dot.y - box.y) < NEAR_Y;
-}
 
 function isHollow({ points, box }) {
   if (Math.max(box.width, box.height) < HOLLOW_SIZE) return false;

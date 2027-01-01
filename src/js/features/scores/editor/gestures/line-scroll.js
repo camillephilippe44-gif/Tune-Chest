@@ -9,15 +9,20 @@ const FRAME = 16;
 const MAX_FRAME = 40;
 
 const EDGE = 30;
+/** Au stylet, la place libre reste à droite : la suite s'écrit là. */
+const WRITING_LIMIT = 0.68;
+const WRITING_PLACE = 0.3;
 
 /** Ramène la note choisie au milieu si elle est cachée ou au bord. */
-export function centerNote(paper, note) {
+export function centerNote(paper, note, { isWriting = false } = {}) {
   requestAnimationFrame(() => {
-    const box = note.shapes[0]?.getBoundingClientRect();
+    const box = note?.shapes[0]?.getBoundingClientRect();
     if (!box) return;
     const frame = paper.getBoundingClientRect();
-    const isVisible = box.left >= frame.left + EDGE && box.right <= frame.right - EDGE;
-    if (!isVisible) paper.scrollLeft += box.left - frame.left - frame.width / 2;
+    const end = isWriting ? frame.left + frame.width * WRITING_LIMIT : frame.right - EDGE;
+    const isVisible = box.left >= frame.left + EDGE && box.right <= end;
+    const place = frame.width * (isWriting ? WRITING_PLACE : 1 / 2);
+    if (!isVisible) paper.scrollLeft += box.left - frame.left - place;
   });
 }
 

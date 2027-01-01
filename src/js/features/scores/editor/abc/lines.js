@@ -56,15 +56,15 @@ function joinMusic(abc) {
 }
 
 /**
- * Remet 4 mesures par ligne. Rend `{ abc, insertions }` : positions, dans le nouveau texte, des
+ * Remet `barsPerLine` mesures par ligne. Rend `{ abc, insertions }` : positions, dans le nouveau texte, des
  * retours à la ligne ajoutés ; `toOriginalPosition` s'en sert pour revenir au texte d'origine.
  */
-export function breakLines(abc) {
+export function breakLines(abc, barsPerLine = BARS_PER_LINE) {
   const shown = hidePartLines(abc);
   // Des paroles suivent leur ligne de notes : elle reste entière.
   if (LYRICS.test(abc)) return { abc: shown, insertions: [] };
-  if (SEVERAL_VOICES.test(abc)) return breakEveryLine(shown);
-  return breakAt(joinMusic(abc), listLineStarts(abc, BARS_PER_LINE).slice(1));
+  if (SEVERAL_VOICES.test(abc)) return breakEveryLine(shown, barsPerLine);
+  return breakAt(joinMusic(abc), listLineStarts(abc, barsPerLine).slice(1));
 }
 
 /** Va à la ligne avant chaque position ; l'espace d'avant laisse sa place au retour à la ligne. */
@@ -82,8 +82,8 @@ function breakAt(abc, positions) {
   return { abc: text + abc.slice(start), insertions };
 }
 
-/** Plusieurs voix : chaque ligne de musique est coupée toutes les 4 mesures. */
-function breakEveryLine(abc) {
+/** Plusieurs voix : chaque ligne de musique est coupée toutes les `barsPerLine` mesures. */
+function breakEveryLine(abc, barsPerLine) {
   const lines = abc.split("\n");
   const keyLine = lines.findIndex((line) => KEY_FIELD.test(line));
   if (keyLine < 0) return { abc, insertions: [] };
@@ -94,7 +94,7 @@ function breakEveryLine(abc) {
     text += "\n";
     if (isFieldLine(line)) text += line;
     else {
-      for (const { content, isBroken, isInserted } of splitMusicLine(line)) {
+      for (const { content, isBroken, isInserted } of splitMusicLine(line, barsPerLine)) {
         text += content;
         if (isInserted) insertions.push(text.length);
         if (isBroken) text += "\n";
@@ -119,10 +119,10 @@ function joinMusicLines(lines) {
 const MUSIC = /"[^"]*"|![^!\s|]*!|\[[A-Za-z]:[^\]]*\]|((?:\||:(?=[:|]))[|:\]]*[\d,]*)|[A-Ga-gzx]/g;
 
 /**
- * Coupe après chaque groupe de 4 mesures. L'espace qui suit la barre laisse sa place au retour à
+ * Coupe après chaque groupe de mesures. L'espace qui suit la barre laisse sa place au retour à
  * la ligne ; sans espace, le retour est ajouté (`isInserted`), et les positions se décalent.
  */
-function splitMusicLine(line) {
+function splitMusicLine(line, barsPerLine) {
   const pieces = [];
   let start = 0;
   let barCount = 0;
@@ -134,7 +134,7 @@ function splitMusicLine(line) {
     hasNote = false;
     barCount++;
     const end = match.index + content.length;
-    if (barCount % BARS_PER_LINE || end === line.length) continue;
+    if (barCount % barsPerLine || end === line.length) continue;
     const isInserted = line[end] !== " ";
     pieces.push({ content: line.slice(start, end), isBroken: true, isInserted });
     start = isInserted ? end : end + 1;
