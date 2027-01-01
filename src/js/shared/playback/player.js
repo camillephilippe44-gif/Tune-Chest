@@ -8,7 +8,9 @@ import { clearCursor, showCursor } from "./cursor.js";
 import { arrangeEvents, createCountIn, startFrom } from "./events.js";
 import { markPlayingButton, resetButtons } from "./play-button.js";
 import { createSpeedReader } from "./rhythm-tempo.js";
-import { getCountIn, isMelodyMuted, isPumped } from "./settings.js";
+import { CHORD_INSTRUMENT } from "./instruments.js";
+import { getCountIn, getInstrument, getInstrumentId, isMelodyMuted, isPumped } from "./settings.js";
+import { loadSamples } from "./samples.js";
 import { closeSoundGraph, createSoundGraph, resumeQuietly } from "./sound-graph.js";
 import { createSwing } from "./swing.js";
 import { createTimeline } from "./timeline.js";
@@ -19,6 +21,8 @@ const TICK_MS = 30;
 /** Les notes sont programmées un peu à l'avance : la page peut ralentir sans trou dans le son. */
 const AHEAD_SECONDS = 0.2;
 const FIRST_NOTE_SECONDS = 0.1;
+/** Première écoute d'un instrument : au-delà, la lecture part avec un son fabriqué. */
+const MAX_WAIT_MS = 2500;
 const MIN_NOTE_SECONDS = 0.08;
 const MIN_CHORD_SECONDS = 0.15;
 /** Une note touchée un peu en retard est jouée quand même. */
@@ -163,14 +167,34 @@ function startPlayback({ events, start, firstAbc, ...arrangement }) {
     lastMove: Date.now(),
     restarts: 0,
   };
+  waitForSamples(current);
   timer = setInterval(tick, TICK_MS);
   tick();
+}
+
+/** Le son est déjà autorisé par la touche de la personne : seule la première note attend. */
+function waitForSamples(playback) {
+  const { events } = playback;
+  const needed = [
+    events.some(({ pitch }) => pitch) && getInstrument().recording && getInstrumentId(),
+    events.some(({ chord }) => chord) && CHORD_INSTRUMENT,
+  ].filter(Boolean);
+  const start = () => {
+    playback.isWaiting = false;
+  };
+  playback.isWaiting = needed.length > 0;
+  Promise.all(needed.map(loadSamples)).then(start);
+  setTimeout(start, MAX_WAIT_MS);
 }
 
 function tick() {
   const playback = current;
   const now = playback.graph.context.currentTime;
   if (!checkClock(playback, now)) return;
+  if (playback.isWaiting) {
+    playback.clock = now + FIRST_NOTE_SECONDS;
+    return;
+  }
   if (now > playback.clock) {
     const { timeline, position, clock } = playback;
     playback.position = timeline.advance(position, now - clock);

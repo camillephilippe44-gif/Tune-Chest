@@ -1,8 +1,12 @@
 /** Fabrique le son de chaque note, accord ou battement. `time` et `duration` sont en secondes. */
+import { CHORD_INSTRUMENT } from "./instruments.js";
+import { getSampledNotes, playSample } from "./samples.js";
 import { createGain, createWave, fillWithFadingNoise } from "./sound-graph.js";
 
 const CHORD_HARMONICS = [0, 1, 0.55, 0.32, 0.2, 0.11, 0.06, 0.03, 0.015];
 const CHORD_VOLUME = 2.2;
+/** Le même, avec de vraies notes de guitare. */
+const RECORDED_CHORD_VOLUME = 7.5;
 const CLICK_HZ = { strong: 1100, weak: 1650 };
 const DRUM_NOISE_SECONDS = 0.05;
 /** Le son s'arrête après s'être éteint. */
@@ -25,6 +29,13 @@ export function playClick({ context, output }, strength, time) {
 
 /** `notes` : `[[hauteur, volume]]`. */
 export function playChord(graph, notes, time, duration) {
+  const recorded = getSampledNotes(CHORD_INSTRUMENT);
+  if (recorded) {
+    for (const [pitch, level] of notes) {
+      playSample(graph, recorded, { pitch, level: level * RECORDED_CHORD_VOLUME, time, duration });
+    }
+    return;
+  }
   const { context, direct, reverb } = graph;
   graph.chordWave ??= createWave(context, CHORD_HARMONICS);
   const decay = Math.min(0.9, Math.max(0.3, duration * 0.45));
@@ -50,6 +61,12 @@ export function playNote(graph, writtenPitch, time, duration) {
   const { context, instrument, input, wave, vibrato } = graph;
   const { fixedPitch, transposition = 0, pitchDrop, noise, scoop, decay } = instrument;
   const pitch = fixedPitch ?? writtenPitch + transposition;
+  const recorded = getSampledNotes(graph.instrumentId);
+  if (recorded) {
+    const { recording: level, release } = instrument;
+    playSample(graph, recorded, { pitch, level, time, duration, release });
+    return;
+  }
   const oscillator = context.createOscillator();
   oscillator.setPeriodicWave(wave);
   oscillator.frequency.value = toFrequency(pitch);

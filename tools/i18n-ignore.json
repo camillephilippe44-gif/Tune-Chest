@@ -421,6 +421,8 @@
   "Protection des données refusée",
   "Présence indisponible",
   "Pseudos non chargés",
+  "Son d’instrument non chargé",
+  "Réponse ${response.status}",
   "Fichier du dossier commun non lu",
   "onCents(écart ou null)",
   "onSamples(échantillons, débit)",

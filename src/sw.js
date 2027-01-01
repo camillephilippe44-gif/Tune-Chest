@@ -36,6 +36,13 @@ const OTHER_LIBRARIES = /cdn\.jsdelivr\.net\/npm\/(jsqr|qrcode-generator)@/;
 /** Adresses à usage unique, à ne pas garder : ?c=, ?r=, ?maj=. */
 const SINGLE_USE_ADDRESS = /[?&](c|r|maj)=\d+/;
 
+/**
+ * Sons des instruments : gardés dès leur première écoute, d'une version à l'autre, et une seule fois
+ * pour les applis qui partagent la même mémoire.
+ */
+const SOUND_CACHE = "tc-sounds";
+const SOUND_FILE = /\/(sounds\/\w+\.bin)$/;
+
 /** Nombre de messages non lus, lu aussi par l'appli (js/features/messages/inbox.js). */
 const BADGE_CACHE = "tc-badge";
 const BADGE_KEY = "/tc-badge";
@@ -83,9 +90,22 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const { origin, pathname } = new URL(request.url);
   if (origin === location.origin) {
-    if (!isOtherApp(pathname) || isSisterApp(pathname)) event.respondWith(readAppFile(request));
+    if (SOUND_FILE.test(pathname)) event.respondWith(readSound(request));
+    else if (!isOtherApp(pathname) || isSisterApp(pathname))
+      event.respondWith(readAppFile(request));
   } else if (isLibrary(request.url)) event.respondWith(readLibrary(request));
 });
+
+async function readSound(request) {
+  const { pathname, search } = new URL(request.url);
+  const key = `/${SOUND_FILE.exec(pathname)[1]}${search}`;
+  const cache = await caches.open(SOUND_CACHE);
+  const copy = await cache.match(key);
+  if (copy) return copy;
+  const response = await fetch(request);
+  if (response.ok) await cache.put(key, response.clone()).catch(() => {});
+  return response;
+}
 
 const isIn = (folders, path) => path.startsWith(SCOPE) && folders.test(path.slice(SCOPE.length));
 const isOtherApp = (path) => isIn(OTHER_APP, path);

@@ -1,5 +1,5 @@
 /** Chemin du son : instrument → timbre → réverbération → volume général → limiteur → haut-parleur. */
-import { getInstrument } from "./settings.js";
+import { getInstrument, getInstrumentId } from "./settings.js";
 
 /** Avance du son, en secondes : une tablette lente a le temps de le calculer sans grésiller. */
 const LATENCY_SECONDS = 0.1;
@@ -35,7 +35,8 @@ export function createSoundGraph() {
   wet.connect(output);
   const wave = createWave(context, instrument.harmonics);
   const vibrato = instrument.vibrato ? createVibrato(context, instrument.vibrato) : null;
-  return { context, instrument, input, direct, reverb, output, wave, vibrato };
+  const instrumentId = getInstrumentId();
+  return { context, instrumentId, instrument, input, direct, reverb, output, wave, vibrato };
 }
 
 export function createGain(context, level) {

@@ -1,0 +1,9 @@
+Sons des instruments (fichiers .bin de ce dossier)
+
+Source : FluidR3 GM, de Frank Wen, dans la version MP3 de Benjamin Gleitzman
+(midi-js-soundfonts, https://github.com/gleitz/midi-js-soundfonts).
+Licence : Creative Commons Attribution 3.0 (CC BY 3.0),
+https://creativecommons.org/licenses/by/3.0/
+
+Modifications faites pour ReelMate (tools/prepare_sounds.py) : une note sur trois, coupée à son
+attaque, raccourcie, mise au même volume et réencodée.

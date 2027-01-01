@@ -9,3 +9,4 @@ Fichiers d'autres projets, gardés **séparés et intacts** (voir `docs/adr/0004
 
 Chargées depuis un CDN (avec mise en cache par le service worker) : abcjs 6.2.3 (MIT), qrcode-generator 1.4.4 et jsQR 1.4.0 (synchronisation par QR), pdf.js 3.11.174 (import de PDF).
 Le dictionnaire de positions d'accords (`data/dgdb.js`) est dérivé de chords-db (MIT, `LICENSE-chords-db.txt` à la racine de `src/`).
+Les sons des instruments (`sounds/`) viennent de FluidR3 GM (CC BY 3.0, `sounds/LICENSE-FluidR3.txt`).
