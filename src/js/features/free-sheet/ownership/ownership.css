@@ -5,3 +5,13 @@
   color: var(--mut);
   font-size: 13px;
 }
+
+/* Les grilles d'un morceau, au-dessus de la feuille */
+.free-tune-grids {
+  max-width: 640px;
+  margin: 0 auto 8px;
+  padding: 4px 0 8px;
+}
+.free-tune-grids button {
+  margin: 0;
+}

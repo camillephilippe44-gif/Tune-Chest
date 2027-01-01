@@ -33,13 +33,7 @@
     <div class="svtp">
       <button class="p tg" data-l="▶ Écouter" data-ref="play">▶ Écouter</button>
       <span data-ref="soundButtons"></span>
-      <button
-        title="Grille en diagonales (à la française)"
-        aria-label="Grille en diagonales"
-        data-ref="diagonals"
-      >
-        ⧄
-      </button>
+      <button data-ref="diagonals"></button>
       <span data-ref="tempo"></span>
     </div>
     <div class="svlv">
@@ -62,5 +56,9 @@
 <template id="grid-viewer-versions">
   <span class="mut">Grille</span>
   <span class="grid-viewer-buttons" data-ref="buttons"></span>
+  <button title="Ajouter une grille" aria-label="Ajouter une grille" data-ref="create">＋</button>
   <button data-ref="makeFavorite">★ En faire ma préférée</button>
+  <button title="Supprimer cette grille" aria-label="Supprimer la grille" data-ref="remove">
+    🗑
+  </button>
 </template>

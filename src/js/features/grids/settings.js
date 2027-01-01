@@ -34,16 +34,24 @@ export function setDiagonal(isDiagonal) {
   writeSettingText("tc_galt", settings.isDiagonal ? "1" : "0");
 }
 
-/** Façon d'afficher les mesures : classique, ou sens de lecture des diagonales. */
+/** Façon d'afficher les mesures : classique, ou en diagonales. */
 export const PLAIN = "plain";
-export const getBarStyle = () => (settings.isDiagonal ? settings.direction : PLAIN);
-export function setBarStyle(style) {
-  if (style !== PLAIN) {
-    settings.direction = style === COUNTERCLOCKWISE ? COUNTERCLOCKWISE : CLOCKWISE;
-    writeSettingText("tc_gdir", settings.direction);
-  }
-  setDiagonal(style !== PLAIN);
+export const DIAGONAL = "diagonal";
+export const getBarStyle = () => (settings.isDiagonal ? DIAGONAL : PLAIN);
+export const setBarStyle = (style) => setDiagonal(style === DIAGONAL);
+
+/** Le sens se choisit d'avance, même quand les mesures sont classiques. */
+export const getDirection = () => settings.direction;
+export function setDirection(direction) {
+  settings.direction = direction === COUNTERCLOCKWISE ? COUNTERCLOCKWISE : CLOCKWISE;
+  writeSettingText("tc_gdir", settings.direction);
 }
+
+/** Bouton qui passe de classique à diagonales : `{ icon, title }`, avec le sens choisi. */
+export const describeDiagonals = () =>
+  settings.direction === COUNTERCLOCKWISE
+    ? { icon: "⧄↺", title: "Diagonales (sens anti-horaire), ou cases classiques" }
+    : { icon: "⧄↻", title: "Diagonales (sens horaire), ou cases classiques" };
 
 export function setWidening(widening) {
   settings.widening = clamp(widening, 0, MAX_WIDENING);

@@ -15,6 +15,7 @@ import {
   getSets,
 } from "../../bridges/common.js";
 import { describeBandSetItem, getBandSetRhythm, listBandSetParts } from "../../bridges/band.js";
+import { removeEmptyFreeGrids } from "../../shared/free-grids.js";
 import { convertCellGrid, findSong, hasCellGrid } from "../../bridges/sheet.js";
 import {
   dropSheet,
@@ -36,11 +37,12 @@ export const getWriter = () => getMyId() || GROUP;
 /**
  * `{ title, rhythm, keys, holder, field, song, parts, shared, owner, canWrite }`, ou `null`.
  * `id` : un set, un de ses morceaux (set/morceau), une chanson ou un morceau ;
+ * `version` : numéro de la grille libre d'un morceau (`ownTune`) ;
  * `owner` : le musicien, dans un groupe ; `canWrite` : c'est la mienne, je peux la modifier ;
  * `parts` : les morceaux du set, avec mon capo sur chacun.
  * À relire à chaque fois : la synchro peut remplacer le set ou la chanson pendant l'écriture.
  */
-export function findSubject({ id, owner, title: name }) {
+export function findSubject({ id, owner, title: name, version = 0 }) {
   const [, field, titleKey] = MY_SHEET.exec(id) || [];
   if (field) return describeMySheet(titleKey, field, name);
   const shared = findShared(id);
@@ -50,7 +52,15 @@ export function findSubject({ id, owner, title: name }) {
   const tune = findTune(id);
   if (!tune) return null;
   const { title, rhythm, key } = tune;
-  return { title: displayTitle(title), rhythm, keys: [key], holder: tune, field: "zg" };
+  const place = findTuneSheet(tune, version);
+  return place && { title: displayTitle(title), rhythm, keys: [key], ownTune: tune, ...place };
+}
+
+/** La grille libre n° `version` d'un morceau (js/shared/free-grids.js) ; `null` si elle n'y est plus. */
+function findTuneSheet(tune, version) {
+  if (!version) return { holder: tune, field: "zg", version };
+  const field = version - 1;
+  return tune.zgo?.[field] ? { holder: tune.zgo, field, version } : null;
 }
 
 function describeSharedSheet(found, owner) {
@@ -157,8 +167,9 @@ export function setSheet({ holder, field }, sheet) {
 }
 
 /** Une feuille vide n'est pas gardée. */
-export function removeSheet({ holder, field, song, shared, owner, commonField, mine }) {
-  if (mine) removeMySheet(mine.key, mine.part);
+export function removeSheet({ holder, field, song, shared, owner, commonField, mine, ownTune }) {
+  if (ownTune) removeEmptyFreeGrids(ownTune);
+  else if (mine) removeMySheet(mine.key, mine.part);
   else if (shared) dropSheet(shared, owner, commonField);
   else delete holder[field];
   if (song && (!shared || owner === GROUP)) delete song.grid;
@@ -170,4 +181,4 @@ export function convertOldGrid(subject) {
   if (song && !song.zg?.e?.length && hasCellGrid(song)) song.zg = convertCellGrid(song.grid);
 }
 
-export const hasFreeSheet = (tune) => Boolean(tune?.zg?.e?.length);
+export { hasFreeGrid as hasFreeSheet } from "../../shared/free-grids.js";

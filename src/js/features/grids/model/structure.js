@@ -1,15 +1,15 @@
 /** Structure d'un morceau d'après sa partition : nombre de mesures, et blocs de 8 joués deux fois. */
+import { readMusic, splitParts } from "../../../core/tunes/abc-sections.js";
 import { BLOCK_SIZE, countBlocks, listBlocks, setRepeats } from "./blocks.js";
 
-const IGNORED = /"[^"]*"|![^!\s|]*!|\{[^}]*\}|\[[A-Za-z]:[^\]]*\]/g;
-/** Fin d'une partie : reprise, double barre ou barre finale ; pas la barre d'une 1re fois. */
-const PART_END = /:\|+(?!\s*\[?[12])|\|\||\|\]/g;
 const REPEAT_START = /^\s*(\|\|?:|::|\|:)/;
-const ENDING_MARKS = /(\||\[)\s*[12]/g;
 const FIRST_ENDING = /(?:\||\[)\s*1(?=\s|[A-Ga-g~(^_=])/;
 const SECOND_ENDING = /(?:\||\[)\s*2(?=\s|[A-Ga-g~(^_=])/;
 const PICKUP_SHARE = 0.65;
+/** Sans partition : deux parties de 8 mesures, chacune jouée deux fois ; une seule en single reel. */
 const DEFAULT_BAR_COUNT = 16;
+const DEFAULT_REPEATS = [2, 2];
+const SINGLE_REEL = "single reel";
 
 const hasNotes = (text) => /[A-Ga-gz]/.test(text);
 const countBars = (text) => text.split(/\||\[\|/).filter((bar) => /[A-Ga-gzZx]/.test(bar)).length;
@@ -29,34 +29,6 @@ export function readStructure(abc) {
   if (!barCount) return null;
   const allRepeats = Array.from({ length: countBlocks(barCount) }, (_, i) => repeats[i] || 1);
   return { barCount, repeats: allRepeats.some((repeat) => repeat > 1) ? allRepeats : null };
-}
-
-/** Notes de la partition, sans en-têtes, accords, ornements ni commentaires. */
-function readMusic(abc) {
-  const lines = String(abc || "")
-    .replace(/\r/g, "")
-    .split("\n");
-  const keyLine = lines.findIndex((line) => line.startsWith("K:"));
-  if (keyLine < 0) return "";
-  return lines
-    .slice(keyLine + 1)
-    .map((line) => line.replace(/%.*$/, ""))
-    .filter((line) => !/^[A-Za-z]:/.test(line))
-    .join(" ")
-    .replace(IGNORED, " ")
-    .replace(/\s+/g, " ");
-}
-
-function splitParts(music) {
-  const parts = [];
-  let start = 0;
-  for (const match of music.matchAll(PART_END)) {
-    parts.push({ text: music.slice(start, match.index), end: match[0] });
-    start = match.index + match[0].length;
-  }
-  const rest = music.slice(start);
-  if (hasNotes(rest.replace(ENDING_MARKS, ""))) parts.push({ text: rest, end: "" });
-  return parts.filter(({ text }) => hasNotes(text));
 }
 
 /** Une première mesure bien plus courte que les autres est une levée : elle ne compte pas. */
@@ -133,10 +105,16 @@ export function applyStructure(grid, { barCount, repeats }) {
 export const createEmptyBars = (count) => Array.from({ length: count }, () => []);
 /** Grille vierge, aux mesures du morceau. */
 export function createBlankGrid(tune) {
-  const structure = readStructure(tune.abc);
-  const grid = { m: createEmptyBars(structure?.barCount || tune.bars || DEFAULT_BAR_COUNT), k: 4 };
-  setRepeats(grid, structure?.repeats);
+  const { barCount, repeats } = readStructure(tune.abc) || getUsualStructure(tune);
+  const grid = { m: createEmptyBars(barCount), k: 4 };
+  setRepeats(grid, repeats);
   return grid;
+}
+
+function getUsualStructure({ rhythm, bars }) {
+  if (bars && bars % (2 * DEFAULT_BAR_COUNT)) return { barCount: bars, repeats: null };
+  const isPlayedOnce = rhythm === SINGLE_REEL;
+  return { barCount: DEFAULT_BAR_COUNT, repeats: isPlayedOnce ? null : DEFAULT_REPEATS };
 }
 
 /** Vrai si la grille joue autant de mesures que le morceau. */

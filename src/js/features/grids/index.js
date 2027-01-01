@@ -19,7 +19,7 @@ import {
 } from "./drawing/diagonal-bar.js";
 import { createPlaceMark, findTouchedPlace } from "./drawing/chosen-place.js";
 import { createGridMark, createOriginBadge } from "./drawing/origin-badge.js";
-import { openGridEditor } from "./editor/window.js";
+import { addGrid, openGridEditor } from "./editor/window.js";
 import { openGridViewer } from "./full-screen/viewer.js";
 import {
   applyMeter,
@@ -42,7 +42,17 @@ import { getDisplayedAbc } from "./score/displayed-abc.js";
 import { measureScore } from "./score/measure-score.js";
 import { readGridFromScore } from "./score/read-chords.js";
 import { showGridScreen } from "./screen/screen.js";
-import { getBarStyle, setBarStyle, setDiagonal, settings, setWidening } from "./settings.js";
+import {
+  describeDiagonals,
+  getBarStyle,
+  getDirection,
+  setBarStyle,
+  setDiagonal,
+  setDirection,
+  settings,
+  setWidening,
+} from "./settings.js";
+import { createGridBar } from "./grid-bar.js";
 
 const CLEANING_DELAY_MS = 2500;
 
@@ -70,7 +80,9 @@ provide({
     findTouchedPlace,
     fitGrids,
     isCounterclockwise,
+    describeDiagonals,
     getBarStyle,
+    getDirection,
     getDisplayedAbc,
     getOrigin,
     getUsualPosition,
@@ -83,6 +95,8 @@ provide({
     listPublicGrids,
     measureScore,
     openActionSheet,
+    addGrid,
+    createGridBar,
     openGridEditor,
     openGridOutput,
     openGridViewer,
@@ -90,6 +104,7 @@ provide({
     previewChord,
     readGridFromScore,
     setBarStyle,
+    setDirection,
     setWidening,
     showCursor,
     splitBar,

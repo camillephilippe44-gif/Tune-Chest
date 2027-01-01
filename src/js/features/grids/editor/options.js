@@ -7,7 +7,7 @@ import { parseKey } from "../../../shared/music/keys.js";
 import { fillCapos, setCapo } from "../capo.js";
 import { createDiagramChoice } from "../diagram-choice.js";
 import { AUTOMATIC, getOrigin, listGrids } from "../model/tune-grids.js";
-import { setDiagonal, settings } from "../settings.js";
+import { describeDiagonals, setDiagonal, settings } from "../settings.js";
 import { render } from "../templates.js";
 import { mountKeyForm } from "./key-form.js";
 import { preferences } from "./preferences.js";
@@ -25,6 +25,9 @@ export function mountOptions(container, editor, { editorWindow, onKeyChange }) {
   refs.others.addEventListener("click", () =>
     openGridsOfOthers(tune.id, () => editorWindow.showVersion(listGrids(tune).length - 1)),
   );
+  const { icon, title } = describeDiagonals();
+  refs.diagonalsIcon.textContent = icon;
+  refs.diagonals.title = title;
   refs.diagonals.addEventListener("click", () => {
     setDiagonal(!settings.isDiagonal);
     editor.redraw();

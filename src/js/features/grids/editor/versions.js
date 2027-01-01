@@ -1,21 +1,29 @@
 /** Versions de la grille : choisir, ranger, créer, supprimer. */
 import { copyData } from "../../../shared/lists.js";
-import { saveData } from "../../../bridges/common.js";
+import { findTune, saveData } from "../../../bridges/common.js";
+import { openFreeSheet, openGrid, redrawCurrentScreen } from "../../../bridges/grids.js";
+import {
+  addFreeGrid,
+  isFreeGridFavorite,
+  setFreeGridFavorite,
+} from "../../../shared/free-grids.js";
 import { openActionSheet } from "../action-sheet.js";
 import { deleteGrid } from "../delete-grid.js";
 import { createBlankGrid, readStructure } from "../model/structure.js";
 import { listGrids, setGrids } from "../model/tune-grids.js";
 import { render } from "../templates.js";
-import { createVersionButtons } from "../version-buttons.js";
+import { countGrids, createVersionButtons } from "../version-buttons.js";
 import { readGridFromScore } from "../score/read-chords.js";
 
 export function mountVersions(container, editor, editorWindow) {
   const { tune, index } = editor;
   const grids = listGrids(tune);
   const { content, refs } = render("editor-versions");
-  refs.buttons.append(
-    ...createVersionButtons(grids, index, editorWindow.showVersion, { isCompact: true }),
-  );
+  const show = (chosen) => {
+    if (chosen.isFree) editorWindow.leave(() => openGrid(tune, chosen));
+    else editorWindow.showVersion(chosen.index);
+  };
+  refs.buttons.append(...createVersionButtons(tune, { index }, show, { isCompact: true }));
   refs.create.addEventListener("click", () => chooseNewVersion(editor, editorWindow));
   refs.remove.addEventListener("click", () => removeVersion(editor, editorWindow));
 
@@ -23,15 +31,16 @@ export function mountVersions(container, editor, editorWindow) {
     const others = grids.filter((grid) => grid !== editor.grid);
     others.splice(position, 0, editor.grid);
     setGrids(tune, others);
+    if (position === 0) setFreeGridFavorite(tune, false);
     saveData();
     editorWindow.showVersion(position);
   };
   refs.up.addEventListener("click", () => moveTo(index - 1));
   refs.down.addEventListener("click", () => moveTo(index + 1));
   refs.favorite.addEventListener("click", () => moveTo(0));
-  const isAlone = grids.length < 2;
+  const isAlone = countGrids(tune) < 2;
   refs.up.disabled = index === 0;
-  refs.favorite.disabled = index === 0;
+  refs.favorite.disabled = index === 0 && !isFreeGridFavorite(tune);
   refs.down.disabled = index === grids.length - 1;
   if (isAlone) for (const button of [refs.up, refs.down, refs.favorite]) button.remove();
   container.classList.toggle("is-alone", isAlone);
@@ -78,7 +87,19 @@ function chooseNewVersion({ tune, grid }, editorWindow) {
         editorWindow.propose();
       },
     },
+    {
+      label: "✏️ Grille libre",
+      detail: "Noter vite une suite d’accords, une partie, un plan, sans durée définie",
+      action: () => editorWindow.leave(() => startFreeGrid(tune)),
+    },
   ]);
+}
+
+function startFreeGrid({ id }) {
+  // Quitter sans enregistrer a pu remplacer le contenu du morceau : il est relu.
+  const tune = findTune(id);
+  const version = addFreeGrid(tune);
+  openFreeSheet(id, { version, isEditing: true, onClose: redrawCurrentScreen });
 }
 
 function describeStructure(structure) {

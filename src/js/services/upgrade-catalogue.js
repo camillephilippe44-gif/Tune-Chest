@@ -1,4 +1,5 @@
 /** Mises à niveau d'un catalogue enregistré par une ancienne version de l'appli. Calcul pur. */
+import { countPartsAndBars } from "../core/tunes/measure-tune.js";
 import { readComposer } from "../core/tunes/read-tunes.js";
 import { cleanTitle } from "../core/tunes/titles.js";
 
@@ -17,6 +18,7 @@ export function upgradeCatalogue(catalogue) {
     cleanTitles(catalogue, "migArt"),
     cleanTitles(catalogue, "migRyT"),
     readComposers(catalogue),
+    recountParts(catalogue),
   ];
   const renamedReels = renameSingleReels(catalogue);
   const publishedTunes = publishTunesOfSets(catalogue);
@@ -50,6 +52,17 @@ function readComposers(catalogue) {
     const isAir = tune.rhythm === "air";
     if (isAir) tune.rhythm = "slow air";
     return composer || isAir;
+  });
+}
+
+/** Morceaux comptés comme une seule partie, souvent à tort. */
+function recountParts(catalogue) {
+  return runOnce(catalogue, "migPt", (tune) => {
+    if (!tune.abc || Number(tune.parts) !== 1) return false;
+    const { parts, bars } = countPartsAndBars(tune.abc);
+    if (parts < 2) return false;
+    Object.assign(tune, { parts, bars });
+    return true;
   });
 }
 

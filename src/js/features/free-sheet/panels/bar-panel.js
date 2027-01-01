@@ -2,6 +2,7 @@
 import { ACCIDENTALS, getAccidental } from "../../../shared/music/accidentals.js";
 import {
   areCellsSlanted,
+  describeDiagonals,
   createSplitIcon,
   describeSplit,
   formatTypedChord,
@@ -98,6 +99,7 @@ function mountBarTools(editor, { tools, barTools: place }) {
 }
 
 function mountSplits(editor, container) {
+  const { icon, title } = describeDiagonals();
   const { shape: currentShape } = describeSplit(editor.getBar());
   container.append(
     ...SPLITS.map(({ shape, beats }) =>
@@ -107,12 +109,12 @@ function mountSplits(editor, container) {
       }),
     ),
     createButton(
-      "⧄",
+      icon,
       () => {
         toggleSlantedCells();
         editor.redraw();
       },
-      { label: "Mesures en diagonales, ou cases classiques", isOn: areCellsSlanted() },
+      { label: title, isOn: areCellsSlanted() },
     ),
   );
 }

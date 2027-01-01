@@ -21,6 +21,7 @@ const KEYS = [
 ];
 const PART_COUNTS = [1, 2, 3, 4, 5, 6];
 const USUAL_PART_COUNT = 2;
+const SINGLE_REEL = "single reel";
 const IN_BARS_HELP = "Tu connais la longueur : parties de 8 mesures.";
 const FREE_HELP =
   "Pour noter vite une suite d’accords, une partie ou un plan : des blocs libres, sans nombre de mesures.";
@@ -46,6 +47,10 @@ export function openNewGrid(title = "") {
   addOptions(refs.key, KEYS.map(toOption));
   addOptions(refs.partCount, PART_COUNTS.map(toOption));
   refs.partCount.value = USUAL_PART_COUNT;
+  // Un single reel a deux parties de 8 mesures ; les autres airs, deux parties de 8 jouées deux fois.
+  refs.rhythm.addEventListener("change", () => {
+    refs.isRepeated.checked = refs.rhythm.value !== SINGLE_REEL;
+  });
 
   const close = openDialog(dialog);
   refs.close.addEventListener("click", close);

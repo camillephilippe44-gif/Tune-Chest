@@ -6,6 +6,7 @@ import { removeWrittenChords } from "../shared/music/written-chords.js";
 import { getActiveTab, getTunes, redrawTuneList, saveData, toElement } from "./common.js";
 import { ENDLESS } from "../shared/playback/events.js";
 import { followPlayback, play } from "../shared/playback/player.js";
+import { removeEmptyFreeGrids } from "../shared/free-grids.js";
 import { isLooping } from "../shared/playback/settings.js";
 export { countPartsAndBars as countScore } from "../core/tunes/measure-tune.js";
 export { createCountInButton, createMelodyButton } from "../shared/playback/buttons.js";
@@ -85,8 +86,16 @@ export function setFavoritesFollowKey(follows) {
 // Autres écrans
 export { getRhythmColor } from "../shared/music/rhythms.js";
 export const hasFreeSheet = (tune) => app.hasFreeSheet(tune);
-export const openFreeSheet = (id, { isEditing, onClose }) =>
-  app.openFreeSheet(String(id), { isEditing, onClose });
+export const chooseGridKind = (tune, options) => app.chooseGridKind(tune, options);
+/** Une des grilles d'un morceau : `{ isFree, index }`. */
+export function openGrid(tune, { isFree, index }, onClose = redrawCurrentScreen) {
+  const id = String(tune.id);
+  if (isFree) {
+    removeEmptyFreeGrids(tune);
+    app.openFreeSheet(id, { version: index, onClose });
+  } else app.grids.openGridViewer(id, { version: index });
+}
+export const openFreeSheet = (id, options) => app.openFreeSheet(String(id), options);
 export const openGridsOfOthers = (id, onAdded) => app.otherVersions.openGrids(id, onAdded);
 export const showKeyboardHelp = () => app.toggleKeyboardHelp();
 /** Bandeau « Annuler », affiché quelques secondes. */

@@ -34,6 +34,8 @@ export const createSetAttachments = (set) => app.recorder.createAttachments(`z:$
 
 // Morceaux du groupe
 export const viewTuneGrid = (id) => app.grids.openGridViewer(id);
+/** Une grille en mesures de plus. */
+export const addTuneGrid = (id) => app.grids.addGrid(id);
 export const editTuneGrid = (id) => app.grids.openGridEditor(id);
 /** The Session et les autres bases ; voir js/features/databases/search/tune-choice.js. */
 export const mountTuneChoice = (container, onChoose) =>

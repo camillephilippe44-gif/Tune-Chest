@@ -17,6 +17,7 @@ import { findNoteIndex, selectNote } from "./abc/score.js";
 import { createBraceChoice } from "./brace-choice.js";
 import { createActions, readCopiedNotes } from "./actions.js";
 import { watchGestures } from "./gestures/index.js";
+import { isTestVersion } from "../../../shared/app-version.js";
 import { watchMusicPen } from "./handwriting/music-pen.js";
 import { centerNote } from "./gestures/line-scroll.js";
 import { removeEmptyBars } from "./operations/delete-bar.js";
@@ -132,6 +133,8 @@ export function openScoreEditor(tuneId, options = null) {
     refs.paper.scrollIntoView({ block: "nearest" });
   }
 
+  // À l'essai : les notes écrites au stylet ne sont proposées que dans la version de test.
+  if (!isTestVersion()) refs.writing.remove();
   let musicPen = null;
   function toggleWriting() {
     musicPen?.stop();

@@ -51,6 +51,13 @@ function mountGridChoices() {
       redrawScreen();
     },
   });
+  mountChoice("gdirsel", {
+    read: () => getGridSettings().getDirection(),
+    write(direction) {
+      getGridSettings().setDirection(direction);
+      redrawScreen();
+    },
+  });
   mountChoice("gwidsel", {
     read: () => String(getGridSettings().getWidening()),
     write(widening) {

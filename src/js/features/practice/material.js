@@ -8,6 +8,7 @@ import {
   getSongParts,
   isGridFilled,
 } from "../../bridges/practice.js";
+import { hasFreeGrid, isFreeGridFavorite } from "../../shared/free-grids.js";
 import { listSongLinks } from "../../shared/links.js";
 import { findMySheet, getSuiteKey, getTuneKey } from "../../services/my-scores.js";
 import {
@@ -69,9 +70,11 @@ function listOwnTunes(item, setlist) {
   return ids.map((id) => shared[String(id)] || findTune(id)).filter(Boolean);
 }
 
-/** Un de mes morceaux peut avoir une grille libre à la place d'une grille en mesures. */
+/** Un de mes morceaux : sa grille libre si elle a l'étoile, ou s'il n'a pas de grille en mesures. */
 const addFreeGrid = (tune) =>
-  tune.zg?.e?.length && !isGridFilled(tune.grid) ? { ...tune, sheet: tune.zg } : tune;
+  isFreeGridFavorite(tune) || (hasFreeGrid(tune) && !isGridFilled(tune.grid))
+    ? { ...tune, sheet: tune.zg }
+    : tune;
 
 export const hasTuneGrid = ({ sheet, grid }) => Boolean(sheet) || isGridFilled(grid);
 

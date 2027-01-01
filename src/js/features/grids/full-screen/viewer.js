@@ -32,12 +32,12 @@ import { createOriginBadge } from "../drawing/origin-badge.js";
 import { openGridEditor } from "../editor/window.js";
 import { getBarsPerLine } from "../model/blocks.js";
 import { simplifyChord } from "../model/chord-name.js";
-import { applyMeter, BY_HAND, getOrigin, listGrids, setGrids } from "../model/tune-grids.js";
+import { applyMeter, BY_HAND, getOrigin, listGrids } from "../model/tune-grids.js";
 import { listChordEvents } from "../playback/chord-events.js";
 import { clearCursor, showCursor } from "../playback/cursor.js";
-import { setDiagonal, settings } from "../settings.js";
+import { describeDiagonals, setDiagonal, settings } from "../settings.js";
 import { render } from "../templates.js";
-import { createVersionButtons } from "../version-buttons.js";
+import { createGridBar } from "../grid-bar.js";
 import { openGridOutput } from "../print/output-dialog.js";
 import { openTuneExport } from "../../../bridges/sharing.js";
 import { createBareScreen } from "./bare-screen.js";
@@ -77,24 +77,22 @@ export function openGridViewer(subject, { version = 0, startsNow = false } = {})
   };
   const showVersions = () => {
     fillHeading(refs, tune, getGrid());
-    const grids = listGrids(tune);
-    refs.versions.hidden = grids.length < 2;
-    const { content, refs: found } = render("grid-viewer-versions");
-    const choose = (chosen) => {
-      stopPlayback();
-      index = chosen;
-      showVersions();
-      draw();
-    };
-    found.buttons.append(...createVersionButtons(grids, index, choose, { showsOrigin: true }));
-    if (index === 0 || isReadOnly) found.makeFavorite.remove();
-    found.makeFavorite.addEventListener("click", () => {
-      const others = grids.filter((grid) => grid !== getGrid());
-      setGrids(tune, [getGrid(), ...others]);
-      save();
-      choose(0);
-    });
-    refs.versions.replaceChildren(content);
+    refs.versions.hidden = isReadOnly && listGrids(tune).length < 2;
+    const bar = createGridBar(
+      tune,
+      { isFree: false, index },
+      {
+        isReadOnly,
+        onLeave: () => close(),
+        onChoose(chosen) {
+          stopPlayback();
+          index = chosen;
+          showVersions();
+          draw();
+        },
+      },
+    );
+    refs.versions.replaceChildren(bar);
   };
 
   // Lecture
@@ -128,6 +126,10 @@ export function openGridViewer(subject, { version = 0, startsNow = false } = {})
   refs.level.replaceWith(createLevelSelect(draw));
   refs.soundButtons.replaceWith(createCountInButton(), createMelodyButton());
   refs.tempo.replaceWith(createTempoControl(tune.abc));
+  const { icon, title } = describeDiagonals();
+  refs.diagonals.textContent = icon;
+  refs.diagonals.title = title;
+  refs.diagonals.ariaLabel = title;
   mountToggle(
     refs.diagonals,
     () => settings.isDiagonal,

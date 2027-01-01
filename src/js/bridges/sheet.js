@@ -38,6 +38,8 @@ export const openBlockEditor = ({ title, abc, place, onSave }) =>
 // Dessin d'une mesure (js/features/grids/drawing/)
 /** Réglage « Cases coupées en biais », comme dans les grilles irlandaises. */
 export const areCellsSlanted = () => app.grids.areBarsDiagonal();
+/** `{ icon, title }` du bouton, avec le sens choisi dans les réglages. */
+export const describeDiagonals = () => app.grids.describeDiagonals();
 export const toggleSlantedCells = () => app.grids.toggleDiagonal();
 /** Découpage d'une mesure, et place de chaque accord : `[gauche, bas, droite, haut]` de -1 à 1. */
 export function describeSplit(bar) {
@@ -72,6 +74,10 @@ export const isKnownKey = (key) => Boolean(parseKey(key));
 export const playChord = (chord) => app.grids.previewChord(chord);
 /** Chiffrage d'un rythme : `jig` → `6/8`. */
 export const getRhythmMeter = (rhythm) => findMeter(rhythm)?.join("/");
+
+/** Toutes les grilles du morceau, ＋, étoile et suppression (js/features/grids/grid-bar.js). */
+export const createGridBar = (tune, shown, actions) =>
+  app.grids.createGridBar(tune, shown, actions);
 
 // Mesures copiées, communes avec l'éditeur de grille en mesures
 export const getCopiedBars = () => app.grids.clipboard.bars;

@@ -1,5 +1,7 @@
 /** Partition affichée, versions, grille et lecture d'un morceau. */
 import { app } from "./registry.js";
+import { isFreeGridFavorite } from "../shared/free-grids.js";
+import { openGrid } from "./grids.js";
 import { countPartsAndBars } from "../core/tunes/measure-tune.js";
 import { readTunes } from "../core/tunes/read-tunes.js";
 import { getTuneKey, normalizeTitle } from "../core/tunes/titles.js";
@@ -160,10 +162,14 @@ export const createScoreDiagrams = (tune) =>
   app.scoreDiagrams.createList(tune, app.grids.getDisplayedAbc(tune));
 /** Ma partition libre sur ce morceau. `options` : `{ title, onClose }`. */
 export const openMySheet = (key, part, options) => app.openMySheet(key, part, options);
+/** Ma grille préférée ; s'il n'y en a aucune, le choix : en mesures ou libre. */
 export function openTuneGrid(tune, onChange) {
-  if (hasGrid(tune)) app.grids.openGridViewer(String(tune.id));
-  else if (app.hasFreeSheet(tune)) app.openFreeSheet(String(tune.id), { onClose: onChange });
-  else app.chooseGridKind(tune, onChange);
+  const isFree = isFreeGridFavorite(tune) || (!hasGrid(tune) && app.hasFreeSheet(tune));
+  if (!isFree && !hasGrid(tune)) {
+    app.chooseGridKind(tune, { onClose: onChange });
+    return;
+  }
+  openGrid(tune, { isFree, index: 0 }, onChange);
 }
 export const writeScoreOnGrid = (id) => app.grids.writeScoreOnGrid(id);
 export const linkGridToTune = (id) => app.grids.linkGridToTune(id);

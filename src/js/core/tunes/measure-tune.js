@@ -1,8 +1,8 @@
 /** Compte les parties et les mesures d'une partition ABC, reprises déroulées. C'est une estimation. */
+import { guessPartCount, readMusic, splitParts } from "./abc-sections.js";
+
 const NOTE = /[A-Ga-gz]/;
 const NOTE_OR_REST = /[A-Ga-gzZx]/;
-/** Fin de partie : reprise, double barre ou barre finale. */
-const PART_END = /:\|+(?!\s*\[?[12])|\|\||\|\]/g;
 const FIRST_ENDING = /(?:\||\[)\s*1(?=\s|[A-Ga-g~(^_=])/;
 const SECOND_ENDING = /(?:\||\[)\s*2(?=\s|[A-Ga-g~(^_=])/;
 const REPEAT_START = /^\s*(\|\|?:|::|\|:)/;
@@ -17,36 +17,14 @@ export function countPartsAndBars(abc) {
     if (!parts.length) return { parts: 1, bars: 0 };
     const usualLength = findUsualBarLength(parts);
     const bars = parts.reduce((total, part) => total + countPlayedBars(part, usualLength), 0);
-    return { parts: parts.length, bars };
+    // D'un seul tenant, sans aucune coupure écrite : au moins deux parties.
+    const [only, ...others] = parts;
+    if (others.length) return { parts: parts.length, bars };
+    const written = isRepeated(only) ? bars / 2 : bars;
+    return { parts: guessPartCount(bars, written), bars };
   } catch {
     return { parts: 0, bars: 0 };
   }
-}
-
-/** La musique seule : sans en-tête, commentaires, accords, ornements ni petites notes. */
-function readMusic(abc) {
-  const lines = abc.replace(/\r/g, "").split("\n");
-  const keyLine = lines.findIndex((line) => line.startsWith("K:"));
-  return lines
-    .slice(keyLine + 1)
-    .map((line) => line.replace(/%.*$/, ""))
-    .filter((line) => !/^[A-Za-z]:/.test(line))
-    .join(" ")
-    .replace(/"[^"]*"|![^!\s|]*!|\{[^}]*\}|\[[A-Za-z]:[^\]]*\]/g, " ")
-    .replace(/\s+/g, " ");
-}
-
-/** `[{ text, end }]` ; `end` : le signe qui ferme la partie, vide pour une fin non fermée. */
-function splitParts(music) {
-  const parts = [];
-  let start = 0;
-  for (const match of music.matchAll(PART_END)) {
-    parts.push({ text: music.slice(start, match.index), end: match[0] });
-    start = match.index + match[0].length;
-  }
-  const rest = music.slice(start);
-  if (NOTE.test(rest.replace(/(\||\[)\s*[12]/g, ""))) parts.push({ text: rest, end: "" });
-  return parts.filter(({ text }) => NOTE.test(text));
 }
 
 /** Longueur médiane d'une mesure, en caractères. */
@@ -59,12 +37,14 @@ function findUsualBarLength(parts) {
 }
 const getBarLength = (bar) => bar.replace(/[\s:]/g, "").length;
 
+const isRepeated = ({ text, end }) =>
+  end.startsWith(":") || SECOND_ENDING.test(text) || REPEAT_START.test(text);
+
 function countPlayedBars({ text, end }, usualLength) {
   const music = removePickup(text, usualLength);
   const first = music.search(FIRST_ENDING);
   const second = music.search(SECOND_ENDING);
-  const isRepeated = end.startsWith(":") || second >= 0 || REPEAT_START.test(text);
-  const times = isRepeated ? 2 : 1;
+  const times = isRepeated({ text, end }) ? 2 : 1;
   if (first < 0) return times * countBars(music);
   const firstEnding = countBars(music.slice(first, second > first ? second : music.length));
   const secondEnding = second > first ? countBars(music.slice(second)) : firstEnding;

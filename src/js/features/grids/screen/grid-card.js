@@ -1,7 +1,7 @@
 /** Un morceau de l'onglet « Grilles » : ses boutons, et sa grille une fois déplié. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { displayTitle, saveData } from "../../../bridges/common.js";
-import { getRhythmColor } from "../../../bridges/grids.js";
+import { getRhythmColor, openGrid } from "../../../bridges/grids.js";
 import { openTuneExport } from "../../../bridges/sharing.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { fillCapos, setCapo } from "../capo.js";
@@ -11,7 +11,7 @@ import { openGridEditor } from "../editor/window.js";
 import { openGridViewer } from "../full-screen/viewer.js";
 import { listFilledGrids, listGrids } from "../model/tune-grids.js";
 import { render } from "../templates.js";
-import { createVersionButtons } from "../version-buttons.js";
+import { countGrids, createVersionButtons } from "../version-buttons.js";
 
 const LAST_CAPO = 10;
 
@@ -68,12 +68,17 @@ export function createGridCard(tune, { redraw, refresh }) {
     saveData();
     redraw();
   });
-  const showVersion = (index) => {
+  const showVersion = ({ isFree, index }) => {
+    if (isFree) {
+      openGrid(tune, { isFree, index }, refresh);
+      return;
+    }
     shownVersions.set(id, index);
     redraw();
   };
-  if (grids.length > 1) refs.versions.append(...createVersionButtons(grids, version, showVersion));
-  else refs.versions.remove();
+  if (countGrids(tune) > 1) {
+    refs.versions.append(...createVersionButtons(tune, { index: version }, showVersion));
+  } else refs.versions.remove();
   refs.grid.replaceWith(createBarGrid(grid));
   return card;
 }

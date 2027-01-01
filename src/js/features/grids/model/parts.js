@@ -5,12 +5,15 @@
  * (toujours A puis A′) ou `span` (un seul A) ; `pn` = noms choisis, `{ groupe: nom }` ;
  * `pl` = hauteur des lettres (part-labels.js).
  */
+import { getUsualPartLength } from "../../../core/tunes/abc-sections.js";
 import { readChordTiming, SAME_CHORD } from "../../../shared/chord-timing.js";
 import { last } from "../../../shared/lists.js";
 import { getBarsPerLine, listBlocks, listIndexes, BLOCK_SIZE } from "./blocks.js";
 
 const LETTERS = 26;
 const SMALLEST_HALF = 4;
+/** Plus court, et sans compter par 8 : ce n'est qu'un passage. */
+const SHORTEST_TUNE = 14;
 
 /**
  * Lignes de la grille avec leur partie : `[{ start, end, block, isBlockStart, isBlockEnd,
@@ -20,12 +23,15 @@ const SMALLEST_HALF = 4;
 export function listParts(grid) {
   const rows = listRows(grid);
   if (grid.pp === "off" || !rows.length) return null;
-  const partLength = findPartLength(grid, last(rows).playedBlockEnd);
+  const playedCount = last(rows).playedBlockEnd;
+  const partLength = findPartLength(grid, playedCount);
   if (!partLength) return null;
+  const lastPart = grid.pp ? Infinity : Math.max(1, Math.round(playedCount / partLength)) - 1;
 
   const parts = [];
   for (const row of rows) {
-    row.part = Math.floor(row.playedStart / partLength);
+    // Une ou deux mesures en trop restent avec la dernière partie.
+    row.part = Math.min(lastPart, Math.floor(row.playedStart / partLength));
     (parts[row.part] ??= []).push(row);
   }
   parts.forEach((partRows, index) => {
@@ -62,9 +68,10 @@ export function listRows(grid) {
 function findPartLength(grid, playedCount) {
   const chosen = Number(grid.pp) || 0;
   if (chosen) return chosen;
-  if (playedCount < BLOCK_SIZE || playedCount % BLOCK_SIZE) return null;
-  const isShort = playedCount === 16 || playedCount === 24;
-  return isShort || playedCount % 16 ? 8 : 16;
+  const isWhole = playedCount && playedCount % BLOCK_SIZE === 0;
+  if (!isWhole && playedCount < SHORTEST_TUNE) return null;
+  const length = getUsualPartLength(playedCount);
+  return playedCount % length === BLOCK_SIZE ? BLOCK_SIZE : length;
 }
 
 function labelPart(rows, { grid, index, partLength }) {

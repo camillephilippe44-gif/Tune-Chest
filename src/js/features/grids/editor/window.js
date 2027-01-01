@@ -8,6 +8,7 @@ import {
   setDiagramKey,
 } from "../../../bridges/grids.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
+import { hasFreeGrid, setFreeGridFavorite } from "../../../shared/free-grids.js";
 import { createBlankGrid } from "../model/structure.js";
 import { applyMeter, listGrids, removeEmptyGrids, setGrids } from "../model/tune-grids.js";
 import { render } from "../templates.js";
@@ -46,8 +47,18 @@ export function openGridEditor(id, index = 0) {
   current.showVersion(index);
 }
 
+/** Une grille de plus ; la première est lue dans la partition. */
+export function addGrid(id) {
+  const tune = findTune(id);
+  const isFirst = !listGrids(tune).length;
+  openGridEditor(id);
+  if (!isFirst) current.addVersion(createBlankGrid(tune));
+}
+
 function prepareGrid(tune) {
   if (!Array.isArray(tune.grid?.m)) {
+    // L'étoile reste sur la grille libre déjà écrite.
+    if (hasFreeGrid(tune)) setFreeGridFavorite(tune, true);
     tune.grid = readGridFromScore(tune.abc) || createBlankGrid(tune);
     saveData();
   }
@@ -125,21 +136,25 @@ function createWindow(tune) {
     redrawCurrentScreen();
   }
 
-  function leave() {
+  /** `onLeft` : ce qu'il faut ouvrir ensuite. */
+  function leave(onLeft = () => {}) {
     if (!session.isChanged()) {
       close();
+      onLeft();
       return;
     }
     askBeforeLeaving({
       onSave: async () => {
         await save();
         if (isOpen()) close();
+        onLeft();
       },
       onLeave: () => {
         session.cancel();
         saveData();
         close();
         toast("↩︎ Modifications annulées", "La grille est revenue à son état d’ouverture.");
+        onLeft();
       },
     });
   }
@@ -187,7 +202,7 @@ function drawVersion(editorWindow, session, { tune, grid, index }) {
     showOptions();
   });
   refs.save.addEventListener("click", editorWindow.save);
-  refs.close.addEventListener("click", editorWindow.leave);
+  refs.close.addEventListener("click", () => editorWindow.leave());
 
   mountVersions(refs.versions, editor, editorWindow);
   const showOptionChoices = mountOptions(refs.optionPanel, editor, {

@@ -31,7 +31,7 @@ import { describeSetShift } from "./set-capos.js";
 import { createSheet } from "./sheet-view.js";
 import { startFirst } from "./sheet-choice.js";
 import { chooseEditing } from "./ownership/editing-choice.js";
-import { createOwnership } from "./ownership/ownership.js";
+import { createTop } from "./ownership/ownership.js";
 import {
   convertOldGrid,
   findShared,
@@ -52,14 +52,14 @@ const [SMALLEST_SCALE, LARGEST_SCALE] = [0.85, 1.8];
 let closeOpened = null;
 
 /**
- * `id` et `owner` : voir `findSubject` ; sans `owner`, la grille que je regarde. `onClose` est
+ * `id`, `owner` et `version` : voir `findSubject` ; sans `owner`, la grille que je regarde. `onClose` est
  * appelée quand la fenêtre se ferme ; `title` : nom d'un titre hors groupe. Une feuille vide s'ouvre
  * pour écrire. La grille d'un autre ne se modifie pas : on en fait sa version
  * (ownership/editing-choice.js). `comparedTo` : l'autre grille à comparer, sans rien écrire.
  */
 export function openFreeSheet(
   id,
-  { owner, title, comparedTo, isEditing: isWanted = false, onClose = () => {} } = {},
+  { owner, title, version, comparedTo, isEditing: isWanted = false, onClose = () => {} } = {},
 ) {
   stopPlayback();
   const isEditing = isWanted && !comparedTo;
@@ -68,7 +68,7 @@ export function openFreeSheet(
   convertOldGrid(findShared(id));
   const shown = findShownSheet(id);
   if (findShared(id) && !owner && !shown) return startFirst(id, reopen);
-  const target = { id, title, owner: owner || shown?.owner };
+  const target = { id, title, version, owner: owner || shown?.owner };
   const opened = findSubject(target);
   if (!opened) return;
   convertOldGrid(opened);
@@ -207,7 +207,7 @@ export function openFreeSheet(
       refs.sheet.append(comparison.sheet);
       return refs.body;
     }
-    refs.choice.replaceWith(createOwnership(id, subject, state, reopen) || "");
+    refs.choice.replaceWith(createTop(id, subject, state, { reopen, close }) || "");
     const hasCapo = song && canUseSongCapo(song) && !inkMode && !selection;
     if (hasCapo) refs.capo.append(createSongCapo(song, draw));
     else setTextOrRemove(refs.capo, describeSetShift(parts, elements));
