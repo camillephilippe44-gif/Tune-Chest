@@ -142,8 +142,8 @@ export function openScoreEditor(tuneId, options = null) {
   function toggleWriting() {
     notePen?.stop();
     session.isWriting = !session.isWriting;
-    const area = { paper: refs.paper, frame: refs.paper.parentElement };
-    if (session.isWriting) area.frame.before(choices.element);
+    const area = { paper: refs.paper, frame: refs.scroller };
+    if (session.isWriting) refs.paper.parentElement.before(choices.element);
     else choices.element.remove();
     notePen = session.isWriting ? watchNotePen(session, area, { choices, say }) : null;
     refs.writing.classList.toggle("p", session.isWriting);

@@ -13,13 +13,14 @@ import { createAutoRhythm } from "./auto-rhythm.js";
 import { drawNote, MIDDLE_LINE } from "./drawn-notes.js";
 import { getOrder, isTripletFull, locate, toItems } from "./pending-notes.js";
 import { findBarLine, findScribbled, findTarget, getMiddle, isOnStaff } from "./pen-targets.js";
-import { getStrokeKind } from "./stroke-kind.js";
+import { findCrossing, getStrokeKind } from "./stroke-kind.js";
 import { findStaff, getHeadBox, listBars, listPlaces, listStaves, toPitch } from "./staves.js";
-import { writeMusic } from "./write-music.js";
+import { eraseBar, eraseNote, writeMusic } from "./write-music.js";
 
 const PAUSE = 1300;
 const CLICK_DELAY = 500;
 const LISTENING = { capture: true, passive: false };
+const CONTROLS = "button, a, input, select, .pen-choices";
 const MOUSE_EVENTS = ["mousedown", "mouseup", "click"];
 
 const snap = (value) => Math.round(value * 2) / 2;
@@ -30,8 +31,7 @@ export function watchNotePen(session, { paper, frame }, { choices, say }) {
   const rhythm = createAutoRhythm();
   /** Notes posées qui attendent : voir `pending-notes.js`, avec `y`, `staff` et `drawing`. */
   let pending = [];
-  /** Triolet commencé. */
-  let group = null;
+  let group = null; // Triolet commencé.
   let stroke = null;
   let timer = 0;
   let endedAt = 0;
@@ -61,7 +61,7 @@ export function watchNotePen(session, { paper, frame }, { choices, say }) {
       if (isWriting()) event.stopPropagation();
       return;
     }
-    if (event.button !== 0) return;
+    if (event.button !== 0 || event.target.closest(CONTROLS)) return;
     event.stopPropagation();
     notePen(event);
     clearTimeout(timer);
@@ -71,7 +71,16 @@ export function watchNotePen(session, { paper, frame }, { choices, say }) {
     const staff = findStaff(staves, y);
     if (!staff) return;
     const line = staves.indexOf(staff);
-    stroke = { id: event.pointerId, points: [[x, y]], staff, line, kind: "note" };
+    const isOnPaper = paper.parentElement.contains(event.target);
+    stroke = {
+      id: event.pointerId,
+      points: [[x, y]],
+      staves,
+      staff,
+      line,
+      kind: "note",
+      isOnPaper,
+    };
     const aimed = { x, y: (y - staff.top) / staff.gap, staff, line };
     stroke.target = findTarget(session.score, pending, aimed);
     showStroke();
@@ -99,7 +108,7 @@ export function watchNotePen(session, { paper, frame }, { choices, say }) {
     if (ended.kind === "scribble") erase(getBox([ended.points]), ended.staff);
     else if (choices.state.isRepeat) repeatBar(ended);
     else if (ended.kind === "bar") putBar(ended);
-    else putNote(ended);
+    else if (ended.isOnPaper) putNote(ended);
     wait();
   }
 
@@ -123,9 +132,11 @@ export function watchNotePen(session, { paper, frame }, { choices, say }) {
 
   /** Montre ce que fera le stylet s'il se lève maintenant. */
   function showStroke() {
-    const { points, staff } = stroke;
+    const { points, staves, staff, target } = stroke;
     const box = getBox([points]);
-    if (stroke.kind !== "scribble") stroke.kind = getStrokeKind(points, box, staff);
+    // Un grand trait peut partir loin de sa portée : son milieu la désigne.
+    const crossed = findStaff(staves, (box.top + box.bottom) / 2);
+    if (stroke.kind !== "scribble") stroke.kind = getStrokeKind(points, box, crossed, target || {});
     stroke.drawing?.remove();
     stroke.drawing = null;
     if (stroke.kind === "scribble") {
@@ -133,8 +144,9 @@ export function watchNotePen(session, { paper, frame }, { choices, say }) {
       stroke.redraw ??= stroke.ink.addStroke(points);
       stroke.redraw();
     } else if (stroke.kind === "bar") {
-      stroke.drawing = drawNote({ kind: "bar", x: getMiddle(box) }, staff);
-    } else if (!choices.state.isRepeat) {
+      stroke.bar = { kind: "bar", x: findCrossing(points, crossed), staff: crossed };
+      stroke.drawing = drawNote(stroke.bar, crossed);
+    } else if (stroke.isOnPaper && !choices.state.isRepeat) {
       stroke.drawing = drawNote(readNote(stroke), staff, { isAimed: true });
     }
   }
@@ -210,12 +222,12 @@ export function watchNotePen(session, { paper, frame }, { choices, say }) {
     choices.clearSigns();
   }
 
-  function putBar({ points, staff, line }) {
-    const x = getMiddle(getBox([points]));
+  function putBar({ bar, staves }) {
+    const { x, staff } = bar;
     const isKnown = listBars(session.score).some(
       ({ box }) => isOnStaff(box, staff) && Math.abs(getMiddle(box) - x) <= staff.gap,
     );
-    if (!isKnown) add({ kind: "bar", x, staff, line });
+    if (!isKnown) add({ ...bar, line: staves.indexOf(staff) });
   }
 
   function repeatBar({ points: [[x]], staff }) {
@@ -282,17 +294,7 @@ export function watchNotePen(session, { paper, frame }, { choices, say }) {
 
   /** Écrire ne choisit pas la note d'en dessous. */
   function ignoreMouse(event) {
+    if (event.target.closest(CONTROLS)) return;
     if (stroke || Date.now() - endedAt <= CLICK_DELAY) event.stopPropagation();
   }
 }
-
-const eraseNote = ({ textStart: start, textEnd: end, length }) => ({
-  ...{ start, end, text: "" },
-  gained: -length,
-  isErased: true,
-});
-const eraseBar = ({ start, position }) => ({
-  ...{ start, end: position, text: " " },
-  gained: 0,
-  isErased: true,
-});

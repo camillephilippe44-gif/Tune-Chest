@@ -113,12 +113,12 @@ test("toucher une barre passe de simple à reprise", () => {
 
 test("viser, tracer une barre, griffonner", () => {
   const staff = { top: 100, gap: 20 };
-  const getKind = (points) => {
+  const getKind = (points, options) => {
     const [across, down] = [0, 1].map((axis) => points.map((point) => point[axis]));
     const [left, right] = [Math.min(...across), Math.max(...across)];
     const [top, bottom] = [Math.min(...down), Math.max(...down)];
     const box = { left, right, top, bottom, width: right - left, height: bottom - top };
-    return getStrokeKind(points, box, staff);
+    return getStrokeKind(points, box, staff, options);
   };
   assert.equal(getKind([[50, 140]]), "note");
   assert.equal(
@@ -148,6 +148,29 @@ test("viser, tracer une barre, griffonner", () => {
     ]),
     "scribble",
   );
+  // Grand et penché, courbé, de bas en haut, trop court d'un côté, très au-delà de la portée.
+  const bars = [
+    [50, 60, 75, 140, 95, 220],
+    [50, 90, 70, 140, 48, 195],
+    [60, 190, 52, 140, 50, 92],
+    [50, 118, 52, 140, 53, 176],
+    [40, 20, 60, 140, 80, 260],
+  ];
+  for (const [x1, y1, x2, y2, x3, y3] of bars) {
+    const points = [
+      [x1, y1],
+      [x2, y2],
+      [x3, y3],
+    ];
+    assert.equal(getKind(points), "bar", points.join(" "));
+  }
+  // Une note tenue peut monter loin sans devenir une barre.
+  const slide = [
+    [50, 170],
+    [52, 140],
+    [51, 105],
+  ];
+  assert.equal(getKind(slide, { isHeld: true }), "note");
 });
 
 const auto = (x, pitch, more) => note(x, pitch, EIGHTH, { isFree: true, ...more });
@@ -223,4 +246,13 @@ test("Auto : un point ajouté sur une note écrite ajuste le reste de la mesure"
   const balances = rhythm.followCorrection(score, 0, { isLengthChosen: true });
   result.followUps = [...(result.followUps || []), ...balances];
   assert.equal(apply(score, result), "G3 A B2 c2 | G8 |");
+});
+
+test("quatre mesures par ligne, sans ligne vide, même écrites une par une", () => {
+  const bar = { pending: [auto(0, 4), auto(1, 4), line(2)] };
+  const abc = writeAuto("", ...Array.from({ length: 9 }, () => bar));
+  assert.deepEqual(
+    abc.split("\n").map((text) => text.split("|").length - 1),
+    [4, 4, 1],
+  );
 });

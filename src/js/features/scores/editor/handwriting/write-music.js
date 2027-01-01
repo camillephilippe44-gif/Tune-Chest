@@ -78,7 +78,11 @@ function createEdit(score, items, { index, places, gained }) {
   // À la fin, la mesure se ferme toute seule dès qu’elle est complète, ou trop longue.
   const full = next ? 0 : getBarLength(meter);
   let filled = next ? 0 : measureLastBar(score) + gained;
-  let barCount = next ? 0 : countBarsOnLine(abc);
+  // Les espaces et le retour à la ligne de la fin sont repris, pour ne pas s'accumuler.
+  const isAtEnd = !next && !abc.slice(start).trim();
+  const isLineFull = Boolean(previous?.isBar) && countBarsOnLine(abc) >= BARS_PER_LINE;
+  const isNewLine = isAtEnd && (isLineFull || abc.slice(start).includes("\n"));
+  let barCount = next || isNewLine ? 0 : countBarsOnLine(abc);
   let isAfterBar = !previous || Boolean(previous.isBar);
   let text = "";
   if (!isAfterBar && isFull() && !items[0].isBar) addBar();
@@ -95,16 +99,17 @@ function createEdit(score, items, { index, places, gained }) {
     if (isFull()) addBar();
   });
   const isFirst = !previous && !next;
-  return { start, end: start, text: text && (isFirst ? "\n" : " ") + text };
+  const end = isAtEnd && text ? abc.length : start;
+  return { start, end, text: text && (isFirst || isNewLine ? "\n" : " ") + text };
 
   function isFull() {
     return full > 0 && filled > full - TOLERANCE;
   }
   function addBar() {
     barCount++;
-    const isLineFull = barCount >= BARS_PER_LINE && !next;
-    text = `${text.trimEnd()} |${isLineFull ? "\n" : " "}`;
-    if (isLineFull) barCount = 0;
+    const isLineOver = barCount >= BARS_PER_LINE && !next;
+    text = `${text.trimEnd()} |${isLineOver ? "\n" : " "}`;
+    if (isLineOver) barCount = 0;
     isAfterBar = true;
     filled = 0;
   }
@@ -125,3 +130,15 @@ const measureGained = ({ abc }, changes) =>
     .filter(({ start }) => start > findLastBar(abc))
     .reduce((sum, { gained }) => sum + gained, 0);
 const countBarsOnLine = (abc) => (last(abc.trimEnd().split("\n")).match(/\|+/g) || []).length;
+
+/** Changements qui effacent une note, ou une barre (`listBars`). */
+export const eraseNote = ({ textStart: start, textEnd: end, length }) => ({
+  ...{ start, end, text: "" },
+  gained: -length,
+  isErased: true,
+});
+export const eraseBar = ({ start, position }) => ({
+  ...{ start, end: position, text: " " },
+  gained: 0,
+  isErased: true,
+});
