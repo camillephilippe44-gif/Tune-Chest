@@ -1,18 +1,23 @@
-/** Notes lues au stylet → texte ABC, à l'endroit où elles sont écrites. Aucun accès à l'écran. */
-import { getUnit } from "../../../../shared/abc/lengths.js";
+/** Notes posées au stylet → texte ABC, à l'endroit où elles sont écrites. Aucun accès à l'écran. */
+import { fromFraction, getUnit } from "../../../../shared/abc/lengths.js";
+import { writePitch } from "../../../../shared/abc/pitches.js";
 import { last } from "../../../../shared/lists.js";
 import { applyEdits, getBarLength } from "../abc/score.js";
-import { regroup } from "../operations/grouping.js";
-import { writeItem } from "./correct-notes.js";
+import { regroupBars } from "../operations/grouping.js";
 
 const TOLERANCE = 1e-6;
 const BARS_PER_LINE = 4;
 const TRIPLET_RATIO = 2 / 3;
 
+/** Note ou silence en ABC. */
+const writeItem = ({ isRest, pitch, accidental = "", length }, unit) =>
+  (isRest ? "z" : accidental + writePitch(pitch)) + fromFraction(length, unit);
+
 /**
- * `items` : notes `{ x, pitches, signs, length, isJoined, triplet }`, silences `{ x, isRest, length }`
- * et barres `{ x, isBar }`. `places` : ce qui est déjà écrit, de gauche à droite,
- * `{ x, position, isBar }`. `changes` : corrections des notes déjà écrites (`correct-notes.js`).
+ * `items` : notes `{ x, pitch, accidental, length, triplet }` (`triplet` : place dans un triolet, 0 à
+ * 2), silences `{ x, isRest, length }` et barres `{ x, isBar }`. `places` : ce qui est déjà écrit, de
+ * gauche à droite, `{ x, position, isBar }`. `changes` : notes effacées, barres changées ou effacées,
+ * `{ start, end, text, gained, isErased }` (`gained` : durée gagnée).
  */
 export function writeMusic(score, items, places, changes = []) {
   const groups = new Map();
@@ -28,15 +33,20 @@ export function writeMusic(score, items, places, changes = []) {
   const edits = [...changes, ...added.filter(({ text }) => text)];
   if (!edits.length) return { message: "" };
   const count = items.filter(({ isBar }) => !isBar).length;
-  const isLinked =
-    items.some(({ isJoined }) => isJoined) ||
-    changes.some(({ text, gained: more }) => !text && !more);
+  const range = getRange(edits);
   return {
     abc: applyEdits(score.abc, edits),
     selection: selectWritten(edits),
-    followUps: isLinked ? [] : [regroup],
+    followUps: [(written) => regroupBars(written, range)],
     message: describe(count, changes),
   };
+}
+
+/** Ce qui a changé, dans le nouveau texte : d'une note avant à une note après. */
+function getRange(edits) {
+  const start = Math.min(...edits.map((edit) => edit.start));
+  const gained = edits.reduce((sum, edit) => sum + edit.text.length - (edit.end - edit.start), 0);
+  return { start: start - 1, end: Math.max(...edits.map(({ end }) => end)) + gained + 1 };
 }
 
 /** Choisit la dernière note écrite ou corrigée. */
@@ -79,8 +89,7 @@ function createEdit(score, items, { index, places, gained }) {
       return;
     }
     const isInTriplet = item.triplet != null;
-    const isStuck = item.isJoined || (isInTriplet && item.triplet < 2);
-    text += (item.triplet === 0 ? "(3" : "") + writeItem(item, unit) + (isStuck ? "" : " ");
+    text += `${item.triplet === 0 ? "(3" : ""}${writeItem(item, unit)} `;
     isAfterBar = false;
     filled += (item.length[0] / item.length[1]) * (isInTriplet ? TRIPLET_RATIO : 1);
     if (isFull()) addBar();
@@ -115,4 +124,4 @@ const measureGained = ({ abc }, changes) =>
   changes
     .filter(({ start }) => start > findLastBar(abc))
     .reduce((sum, { gained }) => sum + gained, 0);
-const countBarsOnLine = (abc) => last(abc.trimEnd().split("\n")).split("|").length - 1;
+const countBarsOnLine = (abc) => (last(abc.trimEnd().split("\n")).match(/\|+/g) || []).length;

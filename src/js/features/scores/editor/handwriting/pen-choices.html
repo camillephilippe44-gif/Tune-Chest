@@ -1,0 +1,43 @@
+<!-- Au-dessus de la portée : ce que le stylet pose. Dessins repris de la ligne des notes. -->
+<template id="pen-choices">
+  <div class="pen-choices" data-ref="choices" role="group" aria-label="Ce que pose le stylet">
+    <button
+      data-sign="isAuto"
+      title="Auto : le rythme se calcule d’après le nombre de notes dans la mesure"
+      aria-label="Auto : le rythme se calcule d’après le nombre de notes dans la mesure"
+    >
+      Auto
+    </button>
+    <span class="separator"></span>
+    <button data-length="1/16" title="Double-croche" aria-label="Double-croche"></button>
+    <button data-length="1/8" title="Croche" aria-label="Croche"></button>
+    <button data-length="1/4" title="Noire" aria-label="Noire"></button>
+    <button data-length="1/2" title="Blanche" aria-label="Blanche"></button>
+    <button data-length="1/1" title="Ronde" aria-label="Ronde"></button>
+    <span class="separator"></span>
+    <button data-sign="isDotted" title="Pointée" aria-label="Pointée"></button>
+    <button data-sign="isTriplet" title="Triolet" aria-label="Triolet"><b>3</b></button>
+    <button data-sign="isRest" title="Silence" aria-label="Silence">
+      <svg class="line-icon" width="16" height="28" viewBox="0 0 16 28" aria-hidden="true">
+        <path d="M6 5l5 5.5-5 4.5 5 5.5c-4-1.5-6 .5-3 4" />
+      </svg>
+    </button>
+    <span class="separator"></span>
+    <button data-sign="^" title="Dièse" aria-label="Dièse">♯</button>
+    <button data-sign="_" title="Bémol" aria-label="Bémol">♭</button>
+    <button data-sign="=" title="Bécarre" aria-label="Bécarre">♮</button>
+    <span class="separator"></span>
+    <button
+      data-sign="isRepeat"
+      title="Reprise : touche ensuite une barre de mesure"
+      aria-label="Reprise : touche ensuite une barre de mesure"
+    >
+      <svg class="line-icon" width="18" height="28" viewBox="0 0 18 28" aria-hidden="true">
+        <circle cx="4" cy="11" r="1.6" fill="currentColor" stroke="none" />
+        <circle cx="4" cy="17" r="1.6" fill="currentColor" stroke="none" />
+        <path d="M9 5v18" />
+        <path d="M14 5v18" stroke-width="3" />
+      </svg>
+    </button>
+  </div>
+</template>

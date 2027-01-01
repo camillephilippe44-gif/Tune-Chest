@@ -39,6 +39,21 @@ export function regroup(score, position = null) {
   return { abc: applyEdits(abc, edits), selection: moveSelection(selection, edits) };
 }
 
+/** La même chose pour toutes les mesures entre deux endroits du texte. */
+export function regroupBars(score, { start, end }) {
+  const { abc, notes, selection, meter } = score;
+  if (!meter || !notes.length) return null;
+  const edits = [];
+  const until = findNearestIndex(notes, end);
+  for (let index = Math.max(0, findNearestIndex(notes, start) - 1); index <= until;) {
+    const bar = findBar(score, index);
+    edits.push(...listGroupEdits(score, bar));
+    index = bar.last + 1;
+  }
+  if (!edits.length) return null;
+  return { abc: applyEdits(abc, edits), selection: moveSelection(selection, edits) };
+}
+
 /**
  * Changements entre deux notes d'une mesure. `length` : durée d'un groupe ; sans elle, celle du
  * chiffrage. `isPartial` : ce n'est qu'un morceau de mesure, compté depuis sa première note.
@@ -118,7 +133,7 @@ function isGroupEnd(start, end, groupLength) {
   );
 }
 
-function moveSelection(selection, edits) {
+export function moveSelection(selection, edits) {
   if (!selection) return selection;
   const move = (position) =>
     edits

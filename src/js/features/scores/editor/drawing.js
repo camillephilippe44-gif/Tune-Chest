@@ -24,7 +24,8 @@ const LARGE_WIDTH = 900;
 /** Place des notes graves, sous la dernière portée. */
 const WRITING_BOTTOM = 36;
 const WRITING_BAR_WIDTH = 300;
-const BLANK_BAR = "x2x2x2x2|";
+/** Sans barre : elles viennent toutes seules, là où la mesure est complète. */
+const BLANK_BAR = "x2x2x2x2";
 const BARS_PER_LINE = 4;
 /** En page : deux mesures par ligne, pour que le stylet ait la place. */
 const WRITING_BARS_PER_LINE = 2;

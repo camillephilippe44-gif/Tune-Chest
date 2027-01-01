@@ -19,6 +19,7 @@ import { createActions, readCopiedNotes } from "./actions.js";
 import { watchGestures } from "./gestures/index.js";
 import { isTestVersion } from "../../../shared/app-version.js";
 import { watchNotePen } from "./handwriting/note-pen.js";
+import { createPenChoices } from "./handwriting/pen-choices.js";
 import { centerNote } from "./gestures/line-scroll.js";
 import { removeEmptyBars } from "./operations/delete-bar.js";
 import { createNoteInput } from "./note-input.js";
@@ -48,8 +49,8 @@ const HELP = {
     "Touche une note pour la sélectionner et fais-la glisser pour la changer ; ou touche la " +
     "tablature pour y écrire directement les chiffres au clavier.",
   writing:
-    "Écris seulement les notes : un rond vide ou noirci, à sa hauteur. Écris par-dessus une note " +
-    "pour la changer, griffonne en large pour l’effacer. Le doigt fait défiler.",
+    "Auto : touche les notes, puis trace la barre de mesure ; le rythme se calcule. Une durée " +
+    "ou un point choisi s’impose, le reste s’ajuste. Glisse pour viser, griffonne pour effacer.",
   tablature:
     "Touche un chiffre, puis tape la case au clavier, ou touche le manche (TAB) en bas pour " +
     "changer la note (✏️ Remplacer) ou en ajouter une (＋ Ajouter).",
@@ -136,12 +137,15 @@ export function openScoreEditor(tuneId, options = null) {
 
   // À l'essai : les notes écrites au stylet ne sont proposées que dans la version de test.
   if (!isTestVersion()) refs.writing.remove();
+  const choices = createPenChoices(refs.editor);
   let notePen = null;
   function toggleWriting() {
     notePen?.stop();
     session.isWriting = !session.isWriting;
     const area = { paper: refs.paper, frame: refs.paper.parentElement };
-    notePen = session.isWriting ? watchNotePen(session, area, say) : null;
+    if (session.isWriting) area.frame.before(choices.element);
+    else choices.element.remove();
+    notePen = session.isWriting ? watchNotePen(session, area, { choices, say }) : null;
     refs.writing.classList.toggle("p", session.isWriting);
     refs.writing.ariaPressed = String(session.isWriting);
     refs.editor.classList.toggle("is-writing", session.isWriting);

@@ -10,8 +10,8 @@ const MAX_FRAME = 40;
 
 const EDGE = 30;
 /** Au stylet, la place libre reste à droite : la suite s'écrit là. */
-const WRITING_LIMIT = 0.68;
-const WRITING_PLACE = 0.3;
+const WRITING_LIMIT = 0.5;
+const WRITING_PLACE = 0.25;
 
 /** Ramène la note choisie au milieu si elle est cachée ou au bord. */
 export function centerNote(paper, note, { isWriting = false } = {}) {
