@@ -177,7 +177,7 @@ function waitForSamples(playback) {
   const { events } = playback;
   const needed = [
     events.some(({ pitch }) => pitch) && getInstrument().recording && getInstrumentId(),
-    events.some(({ chord }) => chord) && CHORD_INSTRUMENT,
+    events.some(({ chord }) => chord) && !getInstrument().hasOwnChords && CHORD_INSTRUMENT,
   ].filter(Boolean);
   const start = () => {
     playback.isWaiting = false;

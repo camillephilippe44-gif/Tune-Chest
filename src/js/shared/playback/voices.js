@@ -29,7 +29,7 @@ export function playClick({ context, output }, strength, time) {
 
 /** `notes` : `[[hauteur, volume]]`. */
 export function playChord(graph, notes, time, duration) {
-  const recorded = getSampledNotes(CHORD_INSTRUMENT);
+  const recorded = graph.instrument.hasOwnChords ? null : getSampledNotes(CHORD_INSTRUMENT);
   if (recorded) {
     for (const [pitch, level] of notes) {
       playSample(graph, recorded, { pitch, level: level * RECORDED_CHORD_VOLUME, time, duration });

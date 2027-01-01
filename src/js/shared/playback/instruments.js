@@ -3,6 +3,7 @@
  * avant la fin du téléchargement, l'appli fabrique le son avec ces réglages :
  *
  * - `recording` : volume des vraies notes, pour que tous les instruments s'entendent pareil ;
+ * - `hasOwnChords` : les accords aussi ont le son fabriqué, au lieu de la guitare ;
  * - `harmonics` : force de chaque harmonique, à partir de la fondamentale ;
  * - `attack`, `release` : durées en secondes ; `peak` : volume ;
  * - `decay(hauteur)` : corde pincée ou frappée, qui s'éteint ; sinon le son est tenu ;
@@ -19,6 +20,14 @@ export const INSTRUMENTS = {
   piano: {
     name: "Piano",
     recording: 0.74,
+    harmonics: [0, 1, 0.5, 0.28, 0.14, 0.07, 0.04, 0.02],
+    attack: 0.004,
+    peak: 0.2,
+    decay: (pitch) => clamp(0.9 - (pitch - 40) * 0.012, 0.18, 0.9),
+  },
+  formerPiano: {
+    name: "Piano d’origine",
+    hasOwnChords: true,
     harmonics: [0, 1, 0.5, 0.28, 0.14, 0.07, 0.04, 0.02],
     attack: 0.004,
     peak: 0.2,

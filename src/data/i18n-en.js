@@ -1320,6 +1320,7 @@ export const EN2={
 "Vrais instruments, téléchargés à la première écoute":"Real instruments, downloaded the first time you listen",
 "Sons des instruments : FluidR3 GM":"Instrument sounds: FluidR3 GM",
 "Frank Wen et Benjamin Gleitzman, licence CC BY 3.0, sons raccourcis":"Frank Wen and Benjamin Gleitzman, CC BY 3.0 licence, sounds shortened",
+"Piano d’origine":"Original piano",
 "Qualité des vidéos":"Video quality",
 "S’adapte à ce que sait faire ta caméra":"Adapts to what your camera can do",
 "Petite · ≈ 14 Mo/min":"Small · ≈ 14 MB/min",
