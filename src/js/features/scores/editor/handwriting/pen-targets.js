@@ -1,6 +1,6 @@
 /** Ce qui se trouve sous le stylet : notes posées, notes et barres déjà écrites. */
 import { MIDDLE_LINE } from "./drawn-notes.js";
-import { getHeadBox, listBars, listSights } from "./staves.js";
+import { getHeadBox, listBars, listSights, listVisible } from "./staves.js";
 
 const SLIP = 0.3;
 /** En interlignes : aussi près, le stylet prend la note au lieu d'en poser une autre ; ou la barre. */
@@ -11,7 +11,7 @@ const HELD_HEIGHT = 0.8;
 
 export const getMiddle = ({ left, right }) => (left + right) / 2;
 /** Cette barre ou cette note est-elle sur cette portée ? */
-export const isOnStaff = ({ top, bottom }, staff) => {
+const isOnStaff = ({ top, bottom }, staff) => {
   const middle = (top + bottom) / 2;
   return middle >= staff.top - staff.gap * 3 && middle <= staff.bottom + staff.gap * 3;
 };
@@ -28,9 +28,7 @@ export function findTarget(score, pending, { x, y, staff, line }) {
     isHeld: height != null && Math.abs(height - y) <= HELD_HEIGHT,
     from: y,
   });
-  const posed = pending.find(
-    (note) => note.kind !== "bar" && note.line === line && isNear(note, OVER_NOTE),
-  );
+  const posed = pending.find((note) => note.line === line && isNear(note, OVER_NOTE));
   if (posed) return { ...describe(posed.y), posed };
   const [written] = listSights(score, staff)
     .map((sight) => ({ ...sight, x: sight.x * gap }))
@@ -48,7 +46,7 @@ export function findBarLine(score, { x, staff }) {
   return near[0]?.bar;
 }
 
-/** Ce qu'un griffonnage recouvre : `{ posed, notes: [numéro], bars }`. */
+/** Ce qu'un griffonnage recouvre : `{ posed, notes: [numéro] }`. */
 export function findScribbled(score, pending, box, { gap }) {
   const isWithin = (value, start, end) => value >= start - gap * SLIP && value <= end + gap * SLIP;
   const isUnder = (shape) =>
@@ -60,7 +58,8 @@ export function findScribbled(score, pending, box, { gap }) {
       const height = staff.top + y * staff.gap;
       return isUnder({ left: x, right: x, top: height, bottom: height });
     }),
-    notes: score.notes.flatMap((note, index) => (isUnder(getHeadBox(note)) ? [index] : [])),
-    bars: listBars(score).filter(({ box: bar }) => isUnder(bar)),
+    notes: listVisible(score)
+      .filter(({ note }) => isUnder(getHeadBox(note)))
+      .map(({ index }) => index),
   };
 }

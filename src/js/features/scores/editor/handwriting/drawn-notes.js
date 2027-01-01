@@ -18,13 +18,13 @@ const SIGNS = { "^": "♯", _: "♭", "=": "♮" };
 const NAME_HEIGHT = 4.6;
 
 /**
- * `note` : `{ kind, x, y, pitch, length, accidental, isTriplet, isFree }`, où `x` est en pixels et `y` en
+ * `note` : `{ x, y, pitch, length, accidental, isRest, isTriplet }`, où `x` est en pixels et `y` en
  * interlignes. `isAimed` : le stylet la tient encore, son nom est écrit.
  */
 export function drawNote(note, { top, gap }, { isAimed = false } = {}) {
   const layer = create("svg", { class: "written-ink" });
   const place = create("g", { transform: `translate(${note.x} ${top}) scale(${gap})` });
-  place.append(...(DRAWINGS[note.kind] || drawSounding)(note));
+  place.append(...(note.isRest ? drawRest(note) : drawSounding(note)));
   layer.append(place);
   const write = (text, x, y, size) =>
     layer.append(
@@ -41,27 +41,24 @@ export function drawNote(note, { top, gap }, { isAimed = false } = {}) {
     );
   if (note.accidental) write(SIGNS[note.accidental], -1.4, note.y + 0.6, SIGN_SIZE);
   if (note.isTriplet) write("3", 0, Math.min(note.y, MIDDLE_LINE) - STEM.height - 0.5, 1.3);
-  if (isAimed && note.kind === "note") {
+  if (isAimed && !note.isRest) {
     write(namePitch(note.pitch, note.accidental), 0, note.y - NAME_HEIGHT, SIGN_SIZE);
   }
   document.body.append(layer);
   return layer;
 }
 
-const DRAWINGS = {
-  bar: () => [drawLine(0, 0, 0, BOTTOM_LINE, STEM.width)],
-  rest: ({ length }) => [
-    create("path", {
-      class: "drawn-line",
-      transform: `translate(0 ${MIDDLE_LINE})`,
-      d: REST,
-      "stroke-width": 0.22,
-    }),
-    ...drawDot(MIDDLE_LINE, length),
-  ],
-};
+const drawRest = ({ length }) => [
+  create("path", {
+    class: "drawn-line",
+    transform: `translate(0 ${MIDDLE_LINE})`,
+    d: REST,
+    "stroke-width": 0.22,
+  }),
+  ...drawDot(MIDDLE_LINE, length),
+];
 
-function drawSounding({ y, length, isFree }) {
+function drawSounding({ y, length }) {
   const duration = length[0] / length[1];
   const isHollow = duration >= 1 / 2;
   const head = create("ellipse", {
@@ -70,8 +67,7 @@ function drawSounding({ y, length, isFree }) {
     transform: `translate(0 ${y}) rotate(${LEAN})`,
   });
   const shapes = [...listLedgers(y), head, ...drawDot(y, length)];
-  // Durée pas encore calculée : le rond seul.
-  if (duration >= 1 || isFree) return shapes;
+  if (duration >= 1) return shapes;
   const isUp = y >= MIDDLE_LINE;
   const side = isUp ? STEM.side : -STEM.side;
   const end = y + (isUp ? -STEM.height : STEM.height);

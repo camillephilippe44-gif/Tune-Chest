@@ -44,35 +44,32 @@
   top: -8px;
   z-index: 3;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 5px;
   margin-bottom: 8px;
   padding: 6px;
-  overflow-x: auto;
   border: 1px solid var(--bd);
   border-radius: 14px;
   background: var(--card);
-}
-.pen-choices > :first-child {
-  margin-left: auto;
-}
-.pen-choices > :last-child {
-  margin-right: auto;
 }
 .score-editor .pen-choices button {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 46px;
+  width: 44px;
   height: 46px;
   padding: 0;
   font-size: 23px;
+  touch-action: manipulation;
 }
-.score-editor .pen-choices button[data-sign="isAuto"] {
+.score-editor .pen-choices button[data-sign="isAuto"],
+.score-editor .pen-choices button[data-ref="addBars"] {
   width: auto;
-  padding: 0 12px;
-  font-size: 16px;
+  padding: 0 9px;
+  font-size: 15px;
   font-weight: 700;
 }
 .pen-choices button.on {
@@ -99,4 +96,9 @@
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
+}
+
+/* « Combien de mesures ? » s'ouvre par-dessus l'éditeur */
+.bar-count-dialog {
+  z-index: 420;
 }

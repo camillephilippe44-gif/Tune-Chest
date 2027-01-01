@@ -10,6 +10,7 @@ import { redrawTunes } from "../../../bridges/scores.js";
 import { deleteDraft, saveDraft } from "../draft/storage.js";
 import { isTablatureOnly, recomputeStats, toggleEditorAnnotation } from "../../../bridges/tune.js";
 import { readChangedFields } from "../../../shared/music/abc-fields.js";
+import { hasBlankBars } from "../../../shared/music/blank-bars.js";
 import { correctScore } from "../../../shared/music/corrections.js";
 import { readSettingText } from "../../../shared/storage.js";
 import { hasNotes } from "./abc/lines.js";
@@ -18,8 +19,7 @@ import { createBraceChoice } from "./brace-choice.js";
 import { createActions, readCopiedNotes } from "./actions.js";
 import { watchGestures } from "./gestures/index.js";
 import { isTestVersion } from "../../../shared/app-version.js";
-import { watchNotePen } from "./handwriting/note-pen.js";
-import { createPenChoices } from "./handwriting/pen-choices.js";
+import { createPenMode } from "./handwriting/pen-mode.js";
 import { centerNote } from "./gestures/line-scroll.js";
 import { removeEmptyBars } from "./operations/delete-bar.js";
 import { createNoteInput } from "./note-input.js";
@@ -48,15 +48,15 @@ const HELP = {
   scoreAndTablature:
     "Touche une note pour la sélectionner et fais-la glisser pour la changer ; ou touche la " +
     "tablature pour y écrire directement les chiffres au clavier.",
-  writing:
-    "Auto : touche les notes, puis trace la barre de mesure ; le rythme se calcule. Une durée " +
-    "ou un point choisi s’impose, le reste s’ajuste. Glisse pour viser, griffonne pour effacer.",
   tablature:
     "Touche un chiffre, puis tape la case au clavier, ou touche le manche (TAB) en bas pour " +
     "changer la note (✏️ Remplacer) ou en ajouter une (＋ Ajouter).",
   empty:
     "Partition vide : choisis une durée, puis joue les notes en bas, au 🎹. Les barres de " +
     "mesure se placent toutes seules.",
+  preparedBars:
+    "Mesures prêtes : touche le crayon en haut pour écrire au stylet, ou choisis une durée et " +
+    "joue les notes en bas, au 🎹.",
   emptyBars:
     "Choisis une durée, puis joue les notes en bas, au 🎹 : elles prennent la place des silences. " +
     "Touche un silence pour écrire à cet endroit.",
@@ -81,7 +81,7 @@ export function openScoreEditor(tuneId, options = null) {
     inputMode: "add",
     isLooping: readSettingText(LOOP_KEY) !== "0",
     copied: readCopiedNotes(),
-    fillsRests: Boolean(options?.fillsRests),
+    fillsRests: Boolean(options?.fillsRests || hasBlankBars(tune.abc)),
   };
   const speaker = createSpeaker();
 
@@ -93,6 +93,7 @@ export function openScoreEditor(tuneId, options = null) {
     refreshToolbar(session, refs, settings);
     showScale(session.score, refs, strings);
     tabCursor?.refresh();
+    penMode.showChosen();
   };
   const session = createSession({
     abc: tune.abc.replace(/\r/g, "").replace(OLD_VARIATIONS, ""),
@@ -137,24 +138,10 @@ export function openScoreEditor(tuneId, options = null) {
 
   // À l'essai : les notes écrites au stylet ne sont proposées que dans la version de test.
   if (!isTestVersion()) refs.writing.remove();
-  const choices = createPenChoices(refs.editor);
-  let notePen = null;
-  function toggleWriting() {
-    notePen?.stop();
-    session.isWriting = !session.isWriting;
-    const area = { paper: refs.paper, frame: refs.scroller };
-    if (session.isWriting) refs.paper.parentElement.before(choices.element);
-    else choices.element.remove();
-    notePen = session.isWriting ? watchNotePen(session, area, { choices, say }) : null;
-    refs.writing.classList.toggle("p", session.isWriting);
-    refs.writing.ariaPressed = String(session.isWriting);
-    refs.editor.classList.toggle("is-writing", session.isWriting);
-    session.draw();
-    say(session.isWriting ? HELP.writing : "");
-  }
+  const penMode = createPenMode(session, refs, { say, settings });
 
   function leave() {
-    notePen?.stop();
+    penMode.stop();
     deleteDraft();
     stopPlayback();
     speaker.close();
@@ -170,7 +157,7 @@ export function openScoreEditor(tuneId, options = null) {
     if (!session.isChanged || (await confirmAction(question))) leave();
   }
   function save() {
-    notePen?.finish();
+    penMode.stop();
     const { abc } = session.score;
     leave();
     if (options) options.onSave(abc);
@@ -185,7 +172,7 @@ export function openScoreEditor(tuneId, options = null) {
     settings,
     refresh,
     say,
-    toggleWriting,
+    penMode,
     togglePlay: createPlayer(session, refs, { say }),
     braceChoice,
     ...panels,
@@ -219,6 +206,7 @@ export function openScoreEditor(tuneId, options = null) {
   });
   session.draw();
   if (options?.fillsRests) say(HELP.emptyBars);
+  else if (settings.fillsRests) say(HELP.preparedBars);
   else if (options?.blank && !session.score.notes.length) say(HELP.empty);
 }
 

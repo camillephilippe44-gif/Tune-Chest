@@ -17,16 +17,13 @@ const PART_LABELS_WIDTH = 46;
 const PART_LABELS_HEIGHT = 24;
 
 const LINE_SCALE = 1.45;
-/** Au stylet, une portée plus grande, et des mesures vides pour continuer. */
+/** Au stylet, une portée plus grande. */
 const WRITING_SCALE = 2.1;
 const LARGE_WRITING_SCALE = 2.7;
 const LARGE_WIDTH = 900;
 /** Place des notes graves, sous la dernière portée. */
 const WRITING_BOTTOM = 36;
 const WRITING_BAR_WIDTH = 300;
-/** Sans barre : elles viennent toutes seules, là où la mesure est complète. */
-const BLANK_BAR = "x2x2x2x2";
-const BARS_PER_LINE = 4;
 /** En page : deux mesures par ligne, pour que le stylet ait la place. */
 const WRITING_BARS_PER_LINE = 2;
 const WRITING_PAGE_WIDTH = 400;
@@ -83,30 +80,14 @@ function trimWidth(paper) {
 }
 
 function layOut(abc, { isEmpty, isLine, isWriting }) {
-  if (isWriting) return addBlankBars(abc, { isEmpty, isLine });
   if (isEmpty) return { abc: abc.trimEnd() + EMPTY_BARS, insertions: [] };
-  return isLine ? { abc: joinLines(abc), insertions: [] } : breakLines(abc);
-}
-
-function addBlankBars(abc, { isEmpty, isLine }) {
-  const music = abc.trimEnd();
-  const blanks = (count) => BLANK_BAR.repeat(count);
-  if (isLine) {
-    const start = joinLines(music) + (isEmpty ? "\n" : " ");
-    return { abc: start + blanks(BARS_PER_LINE), insertions: [] };
-  }
-  const count = WRITING_BARS_PER_LINE;
-  if (isEmpty) return { abc: `${music}\n${blanks(count)}\n${blanks(count)}`, insertions: [] };
-  const { abc: shown, insertions } = breakLines(music, count);
-  const lastLine = last(shown.split("\n"));
-  const missing = FIELD_LINE.test(lastLine) ? 0 : count - lastLine.split("|").length + 1;
-  const end = missing > 0 ? ` ${blanks(missing)}` : "";
-  return { abc: `${shown}${end}\n${blanks(count)}`, insertions };
+  if (isLine) return { abc: joinLines(abc), insertions: [] };
+  return breakLines(abc, isWriting ? WRITING_BARS_PER_LINE : undefined);
 }
 
 function getLineSize(abc, isWriting, paper) {
-  const barCount = (getMusic(abc).match(/:?\|+:?|::/g) || []).length + 2;
-  const count = barCount + (isWriting ? BARS_PER_LINE : 0);
+  const barLineCount = (getMusic(abc).match(/:?\|+:?|::/g) || []).length;
+  const count = barLineCount + (isWriting ? 0 : 2);
   return {
     scale: isWriting ? getWritingScale(paper) : LINE_SCALE,
     staffwidth: Math.max(MIN_LINE_WIDTH, count * (isWriting ? WRITING_BAR_WIDTH : LINE_BAR_WIDTH)),
@@ -152,8 +133,6 @@ function readVoices(visual, abc, toPosition) {
         for (const element of elements) {
           if (isMain && element.el_type === "bar") bars.push([]);
           if (element.el_type !== "note" || element.startChar == null) continue;
-          // Mesures vides ajoutées pour écrire à la suite.
-          if (toPosition(element.startChar) >= abc.trimEnd().length) continue;
           const note = readElement(element, abc, toPosition, lengthReaders[voice]);
           notes.push(note);
           if (isMain) last(bars).push(note);

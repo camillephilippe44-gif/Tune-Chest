@@ -1,31 +1,69 @@
-<!-- Au-dessus de la portée : ce que le stylet pose. Dessins repris de la ligne des notes. -->
+<!-- Au-dessus de la portée : ce que le stylet pose, ou change sur la note choisie. Les dessins sont
+     repris des boutons de l'éditeur. -->
 <template id="pen-choices">
   <div class="pen-choices" data-ref="choices" role="group" aria-label="Ce que pose le stylet">
     <button
       data-sign="isAuto"
-      title="Auto : le rythme se calcule d’après le nombre de notes dans la mesure"
-      aria-label="Auto : le rythme se calcule d’après le nombre de notes dans la mesure"
+      title="Auto : croches par défaut, et la mesure quittée se complète selon le rythme"
+      aria-label="Auto : croches par défaut, et la mesure quittée se complète selon le rythme"
     >
       Auto
     </button>
     <span class="separator"></span>
-    <button data-length="1/16" title="Double-croche" aria-label="Double-croche"></button>
-    <button data-length="1/8" title="Croche" aria-label="Croche"></button>
-    <button data-length="1/4" title="Noire" aria-label="Noire"></button>
-    <button data-length="1/2" title="Blanche" aria-label="Blanche"></button>
-    <button data-length="1/1" title="Ronde" aria-label="Ronde"></button>
-    <span class="separator"></span>
-    <button data-sign="isDotted" title="Pointée" aria-label="Pointée"></button>
-    <button data-sign="isTriplet" title="Triolet" aria-label="Triolet"><b>3</b></button>
-    <button data-sign="isRest" title="Silence" aria-label="Silence">
+    <button
+      data-pick="setLength"
+      data-value="1/16"
+      title="Double-croche"
+      aria-label="Double-croche"
+    ></button>
+    <button data-pick="setLength" data-value="1/8" title="Croche" aria-label="Croche"></button>
+    <button data-pick="setLength" data-value="1/4" title="Noire" aria-label="Noire"></button>
+    <button data-pick="setLength" data-value="1/2" title="Blanche" aria-label="Blanche"></button>
+    <button data-pick="setLength" data-value="1/1" title="Ronde" aria-label="Ronde"></button>
+    <button data-pick="toggleDot" title="Pointée" aria-label="Pointée"></button>
+    <button data-pick="toggleTriplet" title="Triolet" aria-label="Triolet"><b>3</b></button>
+    <button data-pick="toggleRest" title="Silence" aria-label="Silence">
       <svg class="line-icon" width="16" height="28" viewBox="0 0 16 28" aria-hidden="true">
         <path d="M6 5l5 5.5-5 4.5 5 5.5c-4-1.5-6 .5-3 4" />
       </svg>
     </button>
     <span class="separator"></span>
-    <button data-sign="^" title="Dièse" aria-label="Dièse">♯</button>
-    <button data-sign="_" title="Bémol" aria-label="Bémol">♭</button>
-    <button data-sign="=" title="Bécarre" aria-label="Bécarre">♮</button>
+    <button data-pick="setAccidental" data-value="^" title="Dièse" aria-label="Dièse">♯</button>
+    <button data-pick="setAccidental" data-value="_" title="Bémol" aria-label="Bémol">♭</button>
+    <button data-pick="setAccidental" data-value="=" title="Bécarre" aria-label="Bécarre">♮</button>
+    <span class="separator"></span>
+    <button data-pick="toggleRoll" title="Roll" aria-label="Roll"></button>
+    <button
+      data-pick="toggleMark"
+      data-value="shortRoll"
+      title="Short roll"
+      aria-label="Short roll"
+    ></button>
+    <button
+      data-pick="toggleMark"
+      data-value="downRoll"
+      title="Down roll"
+      aria-label="Down roll"
+    ></button>
+    <button
+      data-pick="toggleGrace"
+      data-value="cut"
+      title="Cut (note d’agrément au-dessus)"
+      aria-label="Cut (note d’agrément au-dessus)"
+    ></button>
+    <button
+      data-pick="toggleGrace"
+      data-value="tap"
+      title="Tap / strike (note d’agrément en dessous)"
+      aria-label="Tap / strike (note d’agrément en dessous)"
+    ></button>
+    <button data-pick="toggleMark" data-value="trill" title="Trille" aria-label="Trille"></button>
+    <button
+      data-pick="toggleMark"
+      data-value="staccato"
+      title="Staccato"
+      aria-label="Staccato"
+    ></button>
     <span class="separator"></span>
     <button
       data-sign="isRepeat"
@@ -38,6 +76,13 @@
         <path d="M9 5v18" />
         <path d="M14 5v18" stroke-width="3" />
       </svg>
+    </button>
+    <button
+      data-ref="addBars"
+      title="Ajouter 4 mesures vides à la fin"
+      aria-label="Ajouter 4 mesures vides à la fin"
+    >
+      ＋4 mes.
     </button>
   </div>
 </template>

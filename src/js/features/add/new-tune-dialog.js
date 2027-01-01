@@ -1,5 +1,8 @@
 /** Fenêtre « Nouveau morceau » : titre, rythme et tonalité d'une partition vierge. */
+import { createBarCount } from "../../shared/bar-count/bar-count.js";
 import { addOptions, openDialog } from "../../shared/dom.js";
+import { createBlankBars } from "../../shared/music/blank-bars.js";
+import { findMeter } from "../../shared/music/rhythms.js";
 import {
   confirmAction,
   displayTitle,
@@ -30,6 +33,8 @@ export function openNewTuneDialog(suggestedTitle) {
   const toOption = (value) => ({ value, label: value });
   addOptions(refs.rhythm, listBlankRhythms().map(toOption));
   addOptions(refs.key, KEYS.map(toOption));
+  const barCount = createBarCount();
+  refs.choices.after(barCount.element);
   refs.title.value = suggestedTitle;
   refs.close.addEventListener("click", close);
   refs.open.addEventListener("click", () => {
@@ -41,7 +46,9 @@ export function openNewTuneDialog(suggestedTitle) {
     close();
     openNewScoreEditor({
       title,
-      abc: createBlankAbc(title, refs.rhythm.value, refs.key.value),
+      abc:
+        createBlankAbc(title, refs.rhythm.value, refs.key.value) +
+        createBlankBars(findMeter(refs.rhythm.value), barCount.read()),
       onSave: (abc) => saveDraft(title, abc),
     });
   });

@@ -158,7 +158,7 @@ export function createActions(session, refs, tools) {
       refs.check.scrollIntoView({ behavior: "smooth", block: "center" });
     },
 
-    undo: session.undo,
+    undo: () => tools.penMode.takeBack() || session.undo(),
     redo: session.redo,
     playSelection: () => tools.togglePlay({ isFromSelection: true, isLooping: settings.isLooping }),
     playAll: () => tools.togglePlay({ isFromSelection: false, isLooping: settings.isLooping }),
@@ -172,7 +172,7 @@ export function createActions(session, refs, tools) {
           : "Lecture une seule fois.",
       );
     },
-    toggleWriting: tools.toggleWriting,
+    toggleWriting: tools.penMode.toggle,
     toggleView() {
       session.isLine = !session.isLine;
       writeSettingText(VIEW_KEY, session.isLine ? "line" : "page");

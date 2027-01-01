@@ -5,6 +5,7 @@ import {
   isKnownKey,
   renderPlayableScore,
 } from "../../bridges/sheet.js";
+import { createBlankBars } from "../../shared/music/blank-bars.js";
 import { render } from "./templates.js";
 
 const USUAL_METER = "4/4";
@@ -22,15 +23,13 @@ const waiting = new WeakMap();
 
 const readField = (abc, name) => new RegExp(`^${name}:(.*)$`, "m").exec(abc || "")?.[1].trim();
 
-/** Mesures vides : un silence dans chacune, que les notes écrites remplacent. */
+/** Mesures vides, prêtes à écrire : les notes y prennent la place de silences invisibles. */
 export function createBlankScore({ barCount, previous, rhythm, key }) {
   const meter = readField(previous, "M") || getRhythmMeter(rhythm) || USUAL_METER;
   const known = isKnownKey(key) ? String(key).replace(/\s+/g, "") : USUAL_KEY;
-  const [beats, unit] = meter.split("/").map(Number);
-  const rest = `z${(beats * 8) / unit}`;
-  const bars = Array.from({ length: barCount }, () => rest).join(" | ");
   const signature = readField(previous, "K") || known;
-  return `X:1\nM:${meter}\nL:1/8\nK:${signature}\n${bars} |\n`;
+  const bars = createBlankBars(meter.split("/").map(Number), { count: barCount });
+  return `X:1\nM:${meter}\nL:1/8\nK:${signature}\n${bars}`;
 }
 
 export function createScoreBlock({ abc }) {

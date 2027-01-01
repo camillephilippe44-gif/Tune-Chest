@@ -1,6 +1,7 @@
 /** Où sont les portées, les notes et les barres à l'écran, pour écrire dessus au stylet. */
 import { getPitch, isRest, listHeads } from "../abc/notes.js";
 import { readNoteAt } from "../abc/score.js";
+import { isBlank } from "./measures.js";
 
 const GAPS = 4;
 const EDGE = 1;
@@ -55,29 +56,28 @@ export function listBars({ visual, abc, toPosition }) {
     .filter(({ start, box }) => start < end && box);
 }
 
-/** Notes et barres de cette portée, de gauche à droite : `{ x, start, position, isBar }`. */
+/** Notes et silences visibles, sans les places libres : `{ note, index }`. */
+export const listVisible = (score) =>
+  score.notes.map((note, index) => ({ note, index })).filter(({ note }) => !isBlank(score, note));
+
+/** Notes et barres de cette portée, de gauche à droite : `{ x, index, position, isBar }`. */
 export function listPlaces(score, staff) {
-  const notes = score.notes.map((note) => ({
-    ...note,
+  const notes = listVisible(score).map(({ note, index }) => ({
+    index,
     position: note.textEnd,
     box: getHeadBox(note),
   }));
   const bars = listBars(score).map((bar) => ({ ...bar, isBar: true }));
   return [...notes, ...bars]
     .filter(({ box }) => isOnStaff(box, staff))
-    .map(({ start, textStart = start, position, isBar, box }) => ({
-      x: getCenter(box),
-      start: textStart,
-      position,
-      isBar,
-    }))
+    .map(({ index, position, isBar, box }) => ({ x: getCenter(box), index, position, isBar }))
     .sort((a, b) => a.x - b.x);
 }
 
 /** Notes de cette portée, en interlignes : `[{ index, x, heads: [y] }]` ; un silence n'a pas de rond. */
 export function listSights(score, staff) {
-  return score.notes
-    .map((note, index) => ({ note, index, box: getHeadBox(note) }))
+  return listVisible(score)
+    .map(({ note, index }) => ({ note, index, box: getHeadBox(note) }))
     .filter(({ box }) => isOnStaff(box, staff))
     .map(({ note, index, box }) => {
       const written = readNoteAt(score.abc, note);

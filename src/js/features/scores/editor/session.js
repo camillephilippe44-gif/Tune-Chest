@@ -129,11 +129,11 @@ export function createSession({ abc, isChanged, paper, speaker, onTouch, onDraw,
 
   /**
    * Choisit une note tenue sous le doigt sans rien redessiner : l'iPhone perd le doigt si le dessin
-   * touché est remplacé.
+   * touché est remplacé. Sans note, plus rien n'est choisi.
    */
   function hold(note, head = null) {
     if (score.selection) listSelectedNotes(score).forEach(showNormal);
-    score.selection = selectNote(note);
+    score.selection = note && selectNote(note);
     score.head = head;
     followCopied(score.abc);
     showColors();

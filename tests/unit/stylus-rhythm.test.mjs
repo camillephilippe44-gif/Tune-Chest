@@ -1,6 +1,7 @@
 /** Rythme calculé d'après le nombre de notes dans la mesure. */
 import assert from "node:assert/strict";
 import test from "node:test";
+import { listHabits } from "../../src/js/features/scores/editor/handwriting/habits.js";
 import { shareBar } from "../../src/js/features/scores/editor/handwriting/rhythm.js";
 
 const free = (length = 1) => ({ length, isFixed: false });
@@ -63,4 +64,19 @@ test("une note pointée raccourcit la suivante ; une note retirée allonge sa vo
   const seven = Array.from({ length: 7 }, () => free());
   assert.equal(shareBar(seven, 8, { near: 4 }).join(" "), "1 1 1 1 2 1 1");
   assert.equal(shareBar([fixed(4), free(2), free(4)], 8, { near: 0 }).join(" "), "4 2 2");
+});
+
+test("habitudes : chaque découpage a le bon nombre de notes et remplit la mesure", () => {
+  const first = (rhythm, count, total, more) =>
+    listHabits(rhythm, { count, total, ...more })[0]?.join(" ");
+  assert.equal(first("reel", 7, 8), "1 1 1 1 2 1 1");
+  assert.equal(first("reel", 7, 8, { isEnding: true }), "1 1 1 1 1 1 2");
+  assert.equal(first("jig", 5, 6, { isCompound: true }), "2 1 1 1 1");
+  assert.equal(first("jig", 4, 6, { isCompound: true, isEnding: true }), "1 1 1 3");
+  assert.equal(first("slip jig", 6, 9, { isCompound: true }), "2 1 2 1 2 1");
+  assert.equal(first("slide", 8, 12, { isCompound: true }), "2 1 2 1 2 1 2 1");
+  assert.equal(first("polka", 3, 4), "2 1 1");
+  assert.equal(first("waltz", 2, 6), "4 2");
+  assert.equal(first("mazurka", 4, 6), "1 1 2 2");
+  assert.equal(first("hornpipe", 4, 6), undefined);
 });

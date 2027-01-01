@@ -1,21 +1,24 @@
 /**
- * Poser les notes au stylet : il vise la hauteur, la durée est choisie au-dessus de la portée ou
- * calculée (Auto).
+ * Poser les notes au stylet, dans des mesures déjà là : il vise la hauteur, la durée est une croche
+ * ou celle choisie au-dessus de la portée.
  * La note suit le stylet et se pose quand il se lève ; une pause la fait entrer dans la partition,
- * pour que rien ne bouge pendant qu'on écrit. Un trait qui traverse la portée fait une barre,
+ * pour que rien ne bouge pendant qu'on écrit. Toucher une note la choisit, la glisser la déplace,
  * griffonner efface. Le doigt fait défiler, sauf pendant l'écriture : c'est alors la main posée.
  */
 import { createInkTrace } from "../../../../shared/ink/ink-trace.js";
 import { getBox } from "../../../../shared/ink/chord-reader/clouds.js";
 import { listMoves, notePen } from "../../../../shared/ink/pen.js";
-import { changeBar, correctWritten, getWrittenPitch, reopenLastBar } from "./correct-written.js";
-import { createAutoRhythm } from "./auto-rhythm.js";
+import { getSelectedIndex } from "../abc/score.js";
+import { moveNote } from "../operations/pitch.js";
+import { changeBar, deleteBlankMeasure } from "./bar-lines.js";
+import { changeChosen } from "./change-chosen.js";
 import { drawNote, MIDDLE_LINE } from "./drawn-notes.js";
-import { getOrder, isTripletFull, locate, toItems } from "./pending-notes.js";
-import { findBarLine, findScribbled, findTarget, getMiddle, isOnStaff } from "./pen-targets.js";
-import { findCrossing, getStrokeKind } from "./stroke-kind.js";
-import { findStaff, getHeadBox, listBars, listPlaces, listStaves, toPitch } from "./staves.js";
-import { eraseBar, eraseNote, writeMusic } from "./write-music.js";
+import { findMeasure, isBlank } from "./measures.js";
+import { getOrder, isTripletFull, toItems } from "./pending-notes.js";
+import { findBarLine, findScribbled, findTarget, getMiddle } from "./pen-targets.js";
+import { getStrokeKind } from "./stroke-kind.js";
+import { findStaff, listPlaces, listStaves, toPitch } from "./staves.js";
+import { completeMeasures, writeNotes } from "./write-notes.js";
 
 const PAUSE = 1300;
 const CLICK_DELAY = 500;
@@ -25,18 +28,19 @@ const MOUSE_EVENTS = ["mousedown", "mouseup", "click"];
 
 const snap = (value) => Math.round(value * 2) / 2;
 
-/** Rend `{ stop, finish }` ; `finish` écrit ce qui attend. `choices` : voir `pen-choices.js`. */
+/** Rend `{ stop, finish, takeBack, change }`. `choices` : voir `pen-choices.js`. */
 export function watchNotePen(session, { paper, frame }, { choices, say }) {
   const listeners = new AbortController();
-  const rhythm = createAutoRhythm();
   /** Notes posées qui attendent : voir `pending-notes.js`, avec `y`, `staff` et `drawing`. */
   let pending = [];
+  /** Mesures commencées, à compléter quand on passe à la suite. */
+  const begun = new Set();
   let group = null; // Triolet commencé.
   let stroke = null;
   let timer = 0;
   let endedAt = 0;
-  const listen = (target, type, listener) =>
-    target.addEventListener(type, listener, { ...LISTENING, signal: listeners.signal });
+  const options = { ...LISTENING, signal: listeners.signal };
+  const listen = (target, type, listener) => target.addEventListener(type, listener, options);
 
   listen(frame, "pointerdown", start);
   listen(frame, "pointermove", follow);
@@ -49,38 +53,35 @@ export function watchNotePen(session, { paper, frame }, { choices, say }) {
   listen(window, "scroll", finish);
   return {
     finish,
+    change,
+    takeBack,
     stop() {
+      if (listeners.signal.aborted) return;
       cancelStroke();
       finish();
+      completeBegun();
       listeners.abort();
     },
   };
 
   function start(event) {
+    if (event.target.closest(CONTROLS)) return;
     if (event.pointerType === "touch") {
       if (isWriting()) event.stopPropagation();
       return;
     }
-    if (event.button !== 0 || event.target.closest(CONTROLS)) return;
+    if (event.button !== 0) return;
     event.stopPropagation();
     notePen(event);
     clearTimeout(timer);
     cancelStroke();
+    if (!paper.parentElement.contains(event.target)) return;
     const { clientX: x, clientY: y } = event;
     const staves = listStaves(paper);
     const staff = findStaff(staves, y);
     if (!staff) return;
     const line = staves.indexOf(staff);
-    const isOnPaper = paper.parentElement.contains(event.target);
-    stroke = {
-      id: event.pointerId,
-      points: [[x, y]],
-      staves,
-      staff,
-      line,
-      kind: "note",
-      isOnPaper,
-    };
+    stroke = { id: event.pointerId, points: [[x, y]], staff, line, kind: "note" };
     const aimed = { x, y: (y - staff.top) / staff.gap, staff, line };
     stroke.target = findTarget(session.score, pending, aimed);
     showStroke();
@@ -102,14 +103,14 @@ export function watchNotePen(session, { paper, frame }, { choices, say }) {
     if (event.pointerId !== stroke?.id) return;
     event.stopPropagation();
     const ended = stroke;
-    ended.note = readNote(ended);
+    const note = readNote(ended);
     cancelStroke();
     endedAt = Date.now();
-    if (ended.kind === "scribble") erase(getBox([ended.points]), ended.staff);
+    if (ended.kind === "scribble") erase(getBox([ended.points]), ended);
     else if (choices.state.isRepeat) repeatBar(ended);
-    else if (ended.kind === "bar") putBar(ended);
-    else if (ended.isOnPaper) putNote(ended);
-    wait();
+    else if (ended.target) touch(ended.target, note);
+    else putNote(note);
+    if (pending.length) wait();
   }
 
   function cancel(event) {
@@ -119,34 +120,27 @@ export function watchNotePen(session, { paper, frame }, { choices, say }) {
   }
 
   function cancelStroke() {
-    stroke?.drawing?.remove();
-    stroke?.ink?.remove();
+    for (const shape of [stroke?.drawing, stroke?.ink]) shape?.remove();
     stroke = null;
   }
 
   /** Un triolet commencé attend ses trois notes. */
   function wait() {
     clearTimeout(timer);
-    timer = setTimeout(() => (group && choices.state.isTriplet ? wait() : finish()), PAUSE);
+    timer = setTimeout(() => (group ? wait() : finish()), PAUSE);
   }
 
   /** Montre ce que fera le stylet s'il se lève maintenant. */
   function showStroke() {
-    const { points, staves, staff, target } = stroke;
-    const box = getBox([points]);
-    // Un grand trait peut partir loin de sa portée : son milieu la désigne.
-    const crossed = findStaff(staves, (box.top + box.bottom) / 2);
-    if (stroke.kind !== "scribble") stroke.kind = getStrokeKind(points, box, crossed, target || {});
+    const { points, staff } = stroke;
+    if (stroke.kind !== "scribble") stroke.kind = getStrokeKind(points, getBox([points]), staff);
     stroke.drawing?.remove();
     stroke.drawing = null;
     if (stroke.kind === "scribble") {
       stroke.ink ??= createInkTrace();
       stroke.redraw ??= stroke.ink.addStroke(points);
       stroke.redraw();
-    } else if (stroke.kind === "bar") {
-      stroke.bar = { kind: "bar", x: findCrossing(points, crossed), staff: crossed };
-      stroke.drawing = drawNote(stroke.bar, crossed);
-    } else if (stroke.isOnPaper && !choices.state.isRepeat) {
+    } else if (!choices.state.isRepeat) {
       stroke.drawing = drawNote(readNote(stroke), staff, { isAimed: true });
     }
   }
@@ -156,29 +150,23 @@ export function watchNotePen(session, { paper, frame }, { choices, say }) {
     const [x, penY] = points[points.length - 1];
     const aimed = (penY - staff.top) / staff.gap;
     const y = target?.isHeld ? target.y + snap(aimed - target.from) : snap(aimed);
-    const { accidental, isRest, isTriplet } = choices.state;
+    const next = target?.posed || choices.readNext();
+    const { isRest } = next;
     return {
-      kind: isRest ? "rest" : "note",
+      ...{ ...next, staff, line },
       x: target?.posed?.x ?? target?.written?.x ?? x,
       y: isRest ? MIDDLE_LINE : y,
       pitch: toPitch(session.score, y),
-      length: choices.readLength(),
-      isFree: choices.isFree(),
-      ...{ accidental, isTriplet, staff, line },
     };
   }
 
-  function putNote({ note, target }) {
-    if (target?.written) correct(target.written.index, note);
-    else if (target?.posed) change(target.posed, note, target);
-    else {
-      if (choices.state.isTriplet) group ??= {};
-      add({ ...note, group });
-      if (group && isTripletFull(pending, group)) group = null;
-      choices.clearSigns({ isInTriplet: Boolean(group) });
-    }
+  function putNote(note) {
+    if (note.isTriplet) group ??= {};
+    add({ ...note, group });
+    if (group && isTripletFull(pending, group)) group = null;
+    choices.clear({ isInTriplet: Boolean(group) });
+    if (session.score.selection) session.hold(null);
   }
-
   function add(note) {
     pending.push({ ...note, drawing: drawNote(note, note.staff) });
   }
@@ -187,97 +175,107 @@ export function watchNotePen(session, { paper, frame }, { choices, say }) {
     pending = pending.filter((other) => other !== note);
   }
 
-  /** Note posée mais pas encore entrée : glissée, elle garde sa durée. */
-  function change(posed, note, target) {
-    const isMoved = target.isHeld && note.y !== posed.y;
-    // En Auto, toucher une note sans rien choisir la laisse comme elle est.
-    const isKept = isMoved || (note.isFree && !note.accidental && note.kind === "note");
-    const { length, accidental, kind, isFree } = isKept ? posed : note;
-    remove(posed);
-    const { isTriplet } = posed;
-    const { y, pitch } = note;
-    add({ ...posed, ...{ y, pitch, length, accidental, kind, isTriplet, isFree } });
-    if (!isMoved) choices.clearSigns({ isInTriplet: Boolean(group) });
-  }
-
-  function correct(written, { pitch, length, isFree }) {
-    const { notes } = session.score;
-    const place = getHeadBox(notes[written]);
-    const line = listStaves(paper).findIndex((staff) => isOnStaff(place, staff));
-    const order = getOrder({ line, x: getMiddle(place) });
-    const before = pending.filter((note) => note.kind !== "bar" && getOrder(note) < order).length;
-    const steps = pitch - (getWrittenPitch(session.score, written) ?? pitch);
-    const choice = { ...choices.state, length, isFree };
-    finish();
-    const index = written + before;
-    const { score } = session;
-    const result = correctWritten(score, index, { choice, steps, pitch });
-    const isLengthChosen = !steps && !isFree && !choice.accidental;
-    const balances = rhythm.followCorrection(score, index, { isLengthChosen });
-    if (result?.abc != null && choice.isAuto) {
-      result.followUps = [...(result.followUps || []), ...balances];
+  /** Note touchée : elle est choisie. Glissée, elle change de hauteur. */
+  function touch({ posed, written, y }, note) {
+    const isMoved = y != null && note.y !== y;
+    const picks = choices.listPicks();
+    if (posed) {
+      remove(posed);
+      const placed = isMoved ? { ...posed, y: note.y, pitch: note.pitch } : posed;
+      add(placed);
+      commit({ chosen: pending[pending.length - 1] });
+    } else {
+      const { index } = written;
+      const isAgain = index === getSelectedIndex(session.score) && !isMoved && !picks.length;
+      if (pending.length) commit({ chosenIndex: index });
+      else session.hold(isAgain ? null : session.score.notes[index]);
+      if (isMoved) session.apply(moveNote(session.score, Math.round((y - note.y) * 2)));
     }
-    session.apply(result, { isSilent: true });
-    rhythm.remember(session.score);
-    choices.clearSigns();
+    if (picks.length) change(picks);
+    choices.clear();
   }
 
-  function putBar({ bar, staves }) {
-    const { x, staff } = bar;
-    const isKnown = listBars(session.score).some(
-      ({ box }) => isOnStaff(box, staff) && Math.abs(getMiddle(box) - x) <= staff.gap,
-    );
-    if (!isKnown) add({ ...bar, line: staves.indexOf(staff) });
+  /** Change la note choisie ; rend faux s'il n'y en a pas. */
+  function change(picks) {
+    const { score } = session;
+    const index = getSelectedIndex(score);
+    if (index < 0 || isBlank(score, score.notes[index])) return false;
+    begun.add(findMeasure(score, index));
+    session.apply(changeChosen(score, picks, choices.state), { isSilent: true });
+    return true;
   }
 
   function repeatBar({ points: [[x]], staff }) {
+    finish();
     const bar = findBarLine(session.score, { x, staff });
-    if (!bar) {
-      say("Reprise : touche une barre de mesure déjà écrite.", true);
-      return;
-    }
-    commit([changeBar(session.score, bar)]);
-    choices.clearSigns();
+    if (bar) session.apply(changeBar(session.score, bar));
+    else say("Reprise : touche une barre de mesure.", true);
+    choices.clear();
   }
 
-  /** Efface ce que le griffonnage recouvre : d'abord les notes, sinon les barres. */
-  function erase(box, staff) {
-    const { posed, notes, bars } = findScribbled(session.score, pending, box, staff);
+  /** Efface ce que le griffonnage recouvre : des notes, sinon une mesure vide en trop. */
+  function erase(box, { staff, line }) {
+    const { posed, notes } = findScribbled(session.score, pending, box, staff);
     posed.forEach(remove);
     if (group && !pending.some((note) => note.group === group)) group = null;
-    if (notes.length) {
-      commit(
-        notes.map((index) => eraseNote(session.score.notes[index])),
-        notes,
-      );
-    } else if (bars.length && !posed.length) commit(bars.map(eraseBar));
+    if (notes.length) commit({ erased: notes });
+    else if (!posed.length) {
+      finish();
+      const x = getOrder({ line, x: getMiddle(box) });
+      const before = listAllPlaces().filter((place) => place.isBar && place.x < x);
+      const result = deleteBlankMeasure(session.score, before[before.length - 1]?.position ?? 0);
+      if (!result) return;
+      begun.clear();
+      session.apply(result);
+    }
   }
 
   function finish() {
     clearTimeout(timer);
-    if (pending.length) commit([]);
+    if (pending.length) commit();
+  }
+  /** Retire la dernière note posée, pas encore dans la partition. */
+  function takeBack() {
+    if (!pending.length) return false;
+    remove(pending[pending.length - 1]);
+    return true;
+  }
+
+  function listAllPlaces() {
+    return listStaves(paper).flatMap((staff, line) =>
+      listPlaces(session.score, staff).map((place) => ({
+        ...place,
+        x: getOrder({ line, x: place.x }),
+      })),
+    );
   }
 
   /**
-   * Écrit ce qui attend, avec ces changements, d'un seul coup : un seul « Annuler ». `erased` :
-   * numéros des notes effacées.
+   * Écrit ce qui attend, d'un seul coup : un seul « Annuler ». `chosen` ou `chosenIndex` : note posée
+   * ou déjà écrite à choisir ; `erased` : numéros des notes effacées.
    */
-  function commit(changes, erased = []) {
-    const { score } = session;
-    const places = listStaves(paper).flatMap((staff, line) =>
-      listPlaces(score, staff).map((place) => ({ ...place, x: getOrder({ line, x: place.x }) })),
-    );
+  function commit({ chosen = null, chosenIndex = null, erased = [] } = {}) {
+    clearTimeout(timer);
     const items = toItems(pending);
     for (const { drawing } of pending) drawing.remove();
     pending = [];
-    if (group) choices.clearSigns();
     group = null;
-    const result = writeMusic(score, items, places, changes);
-    const balances = rhythm.followWriting(score, locate(items, places), erased);
-    if (choices.state.isAuto) result.followUps = [...(result.followUps || []), ...balances];
-    const isManual = changes.length && !choices.state.isAuto;
-    session.apply(isManual ? reopenLastBar(score, result) : result);
-    rhythm.remember(session.score);
+    const { isAuto } = choices.state;
+    const wanted = { chosen, chosenIndex, erased, isAuto };
+    const { result, numbers } = writeNotes(session.score, items, listAllPlaces(), wanted);
+    const left = [...begun].filter((number) => !numbers.includes(number));
+    if (isAuto) result.followUps.push(...completeMeasures(left));
+    session.apply(result);
+    for (const number of numbers) begun.add(number);
+    // La dernière note écrite a servi à faire suivre la portée : la prochaine ne la change pas.
+    if (!chosen && chosenIndex == null) session.hold(null);
+  }
+
+  /** On arrête d'écrire : la dernière mesure du morceau se complète aussi. */
+  function completeBegun() {
+    if (!begun.size || !choices.state.isAuto) return;
+    const { abc } = session.score;
+    session.apply({ abc, followUps: completeMeasures([...begun], { isOver: true }) });
   }
 
   function isWriting() {
@@ -286,6 +284,8 @@ export function watchNotePen(session, { paper, frame }, { choices, say }) {
 
   /** Stylet : sans cela, l'iPad attend de voir s'il défile. Main posée : rien ne doit bouger. */
   function keepStill(event) {
+    // Annulé, un appui au stylet ne ferait pas de clic : les boutons le reçoivent en entier.
+    if (event.target.closest(CONTROLS)) return;
     const isPen = [...event.changedTouches].some(({ touchType }) => touchType === "stylus");
     if (!isPen && !isWriting()) return;
     event.stopPropagation();

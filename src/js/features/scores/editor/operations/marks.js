@@ -50,6 +50,9 @@ const MARKS = {
   },
 };
 
+/** Signe écrit devant une note : `"^∿"`, `!trill!`… */
+export const writeMarkSign = (name) => MARKS[name].addTo("");
+
 /** `name` : `shortRoll`, `downRoll`, `trill` ou `staccato`. */
 export function toggleMark(score, name) {
   const note = readSelectedNote(score);

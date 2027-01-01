@@ -49,8 +49,9 @@ export function toggleGrace(score, kind) {
 
 const hasGrace = ({ prefix }) => prefix.search(GRACE_NOTES) >= 0;
 const removeGrace = (note) => ({ ...note, prefix: note.prefix.replace(GRACE_NOTES, "") });
-const writeGrace = (note, kind) =>
-  `{${writePitch(getPitch(listHeads(note)[0]) + KINDS[kind].steps)}}`;
+/** Petite note à écrire devant une note de cette hauteur. */
+export const writeGraceBefore = (pitch, kind) => `{${writePitch(pitch + KINDS[kind].steps)}}`;
+const writeGrace = (note, kind) => writeGraceBefore(getPitch(listHeads(note)[0]), kind);
 
 function toggleBeforeNote(score, kind) {
   const note = readSelectedNote(score);
