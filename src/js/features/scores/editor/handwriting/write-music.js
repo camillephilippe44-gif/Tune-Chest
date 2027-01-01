@@ -1,7 +1,7 @@
 /** Notes lues au stylet → texte ABC, à l'endroit où elles sont écrites. Aucun accès à l'écran. */
 import { getUnit } from "../../../../shared/abc/lengths.js";
 import { last } from "../../../../shared/lists.js";
-import { applyEdits, getBarLength, warn } from "../abc/score.js";
+import { applyEdits, getBarLength } from "../abc/score.js";
 import { regroup } from "../operations/grouping.js";
 import { writeItem } from "./correct-notes.js";
 
@@ -65,7 +65,7 @@ function createEdit(score, items, { index, places, gained }) {
   const previous = places[index - 1];
   const next = places[index];
   const start = previous ? previous.position : (next?.start ?? abc.trimEnd().length);
-  // À la fin, la mesure se ferme toute seule quand elle est complète.
+  // À la fin, la mesure se ferme toute seule dès qu’elle est complète, ou trop longue.
   const full = next ? 0 : getBarLength(meter);
   let filled = next ? 0 : measureLastBar(score) + gained;
   let barCount = next ? 0 : countBarsOnLine(abc);
@@ -89,7 +89,7 @@ function createEdit(score, items, { index, places, gained }) {
   return { start, end: start, text: text && (isFirst ? "\n" : " ") + text };
 
   function isFull() {
-    return full > 0 && Math.abs(filled - full) < TOLERANCE;
+    return full > 0 && filled > full - TOLERANCE;
   }
   function addBar() {
     barCount++;
@@ -116,16 +116,3 @@ const measureGained = ({ abc }, changes) =>
     .filter(({ start }) => start > findLastBar(abc))
     .reduce((sum, { gained }) => sum + gained, 0);
 const countBarsOnLine = (abc) => last(abc.trimEnd().split("\n")).split("|").length - 1;
-
-/** Notes et barres griffonnées. */
-export function eraseMusic(score, notes, bars) {
-  if (!notes.length && !bars.length) return warn("Rien à effacer ici.");
-  const edits = notes.length
-    ? notes.map(({ textStart, end }) => ({ start: textStart, end, text: "" }))
-    : bars.map(({ start, position }) => ({ start, end: position, text: " " }));
-  return {
-    abc: applyEdits(score.abc, edits),
-    selection: null,
-    message: notes.length > 1 ? `${notes.length} notes effacées.` : "Effacé.",
-  };
-}

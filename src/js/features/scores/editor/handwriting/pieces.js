@@ -33,7 +33,7 @@ export function getLength(points) {
 }
 
 /** Points tous les dixièmes d'interligne. */
-function spread(points) {
+export function spread(points) {
   const result = [points[0]];
   points.slice(1).forEach(([x, y]) => {
     const [fromX, fromY] = last(result);

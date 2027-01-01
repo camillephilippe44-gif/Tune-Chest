@@ -18,7 +18,7 @@ import { createBraceChoice } from "./brace-choice.js";
 import { createActions, readCopiedNotes } from "./actions.js";
 import { watchGestures } from "./gestures/index.js";
 import { isTestVersion } from "../../../shared/app-version.js";
-import { watchMusicPen } from "./handwriting/music-pen.js";
+import { watchNotePen } from "./handwriting/note-pen.js";
 import { centerNote } from "./gestures/line-scroll.js";
 import { removeEmptyBars } from "./operations/delete-bar.js";
 import { createNoteInput } from "./note-input.js";
@@ -48,8 +48,8 @@ const HELP = {
     "Touche une note pour la sélectionner et fais-la glisser pour la changer ; ou touche la " +
     "tablature pour y écrire directement les chiffres au clavier.",
   writing:
-    "Écris les notes au stylet, puis lève-le un instant : elles se mettent au propre. Écris " +
-    "par-dessus une note pour la changer, griffonne pour l’effacer. Le doigt fait défiler.",
+    "Écris seulement les notes : un rond vide ou noirci, à sa hauteur. Écris par-dessus une note " +
+    "pour la changer, griffonne en large pour l’effacer. Le doigt fait défiler.",
   tablature:
     "Touche un chiffre, puis tape la case au clavier, ou touche le manche (TAB) en bas pour " +
     "changer la note (✏️ Remplacer) ou en ajouter une (＋ Ajouter).",
@@ -136,12 +136,12 @@ export function openScoreEditor(tuneId, options = null) {
 
   // À l'essai : les notes écrites au stylet ne sont proposées que dans la version de test.
   if (!isTestVersion()) refs.writing.remove();
-  let musicPen = null;
+  let notePen = null;
   function toggleWriting() {
-    musicPen?.stop();
+    notePen?.stop();
     session.isWriting = !session.isWriting;
     const area = { paper: refs.paper, frame: refs.paper.parentElement };
-    musicPen = session.isWriting ? watchMusicPen(session, area, say) : null;
+    notePen = session.isWriting ? watchNotePen(session, area, say) : null;
     refs.writing.classList.toggle("p", session.isWriting);
     refs.writing.ariaPressed = String(session.isWriting);
     refs.editor.classList.toggle("is-writing", session.isWriting);
@@ -150,7 +150,7 @@ export function openScoreEditor(tuneId, options = null) {
   }
 
   function leave() {
-    musicPen?.stop();
+    notePen?.stop();
     deleteDraft();
     stopPlayback();
     speaker.close();
@@ -166,7 +166,7 @@ export function openScoreEditor(tuneId, options = null) {
     if (!session.isChanged || (await confirmAction(question))) leave();
   }
   function save() {
-    musicPen?.finish();
+    notePen?.finish();
     const { abc } = session.score;
     leave();
     if (options) options.onSave(abc);

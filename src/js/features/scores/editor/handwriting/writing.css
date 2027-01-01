@@ -37,3 +37,15 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Note au propre, en attendant d'entrer dans la partition */
+.drawn-head {
+  fill: currentColor;
+}
+.drawn-head.is-hollow {
+  fill: none;
+  stroke: currentColor;
+}
+.drawn-ledger {
+  stroke: currentColor;
+}

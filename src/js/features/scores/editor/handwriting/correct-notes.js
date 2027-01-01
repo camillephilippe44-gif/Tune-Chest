@@ -84,7 +84,7 @@ function isBeamed({ abc, notes }, index) {
 }
 
 /** Les accords et le début d'un triolet restent ; les ornements s'en vont avec la note. */
-function replaceNote({ score }, { prefix }, item) {
+export function replaceNote({ score }, { prefix }, item) {
   const kept = item.isRest
     ? (prefix.match(QUOTED_TEXT) || []).join("") + (TRIPLET.exec(prefix)?.[0] || "")
     : prefix;
@@ -115,7 +115,7 @@ function fillHead({ score }, note, { length: [count, base], pitches: [pitch], si
   );
 }
 
-function describeChange({ abc }, place, changed) {
+export function describeChange({ abc }, place, changed) {
   const { textStart: start, textEnd: end, length } = place;
   if (changed === ERASED) return { start, end, text: "", gained: -length, isErased: true };
   const before = getWrittenLength(abc, readNoteAt(abc, { textStart: start, end }));
