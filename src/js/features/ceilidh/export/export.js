@@ -2,6 +2,7 @@
  * « Page interactive » du menu « 📤 Exporter » : une page web à garder ou à envoyer, qui s'ouvre sans
  * l'appli.
  */
+import { describeGridCheck } from "../model/grid-check.js";
 import { notify } from "../../../bridges/common.js";
 import { listAccompaniment } from "../../../shared/playback/player.js";
 import { countItemBars, describeItem, describeTimes, getTourBars } from "../model/items.js";
@@ -52,6 +53,7 @@ function describeTune(item) {
     getTourBars(item) && `${getTourBars(item)} mes. ${describeTimes(item)}`,
     item.b && `${countItemBars(item)} mesures en tout`,
     item.n,
+    describeGridCheck(item),
   ];
   return {
     title,

@@ -157,6 +157,19 @@
         <span>Total</span>
         <b data-ref="total"></b>
       </div>
+      <label class="ceilidh-step">
+        <span>
+          🎸 Grille à vérifier
+          <small class="mut ceilidh-small">Harmonie particulière, pour les accompagnateurs</small>
+        </span>
+        <input type="checkbox" class="sw" data-ref="gridCheck" />
+      </label>
+      <input
+        class="ceilidh-search"
+        placeholder="Pourquoi (ex. passe en La à la 2e partie)"
+        aria-label="Pourquoi vérifier la grille"
+        data-ref="gridNote"
+      />
       <input
         class="ceilidh-search"
         placeholder="Remarque (ex. partir sur B)"
@@ -192,5 +205,32 @@
       <div data-ref="figure"></div>
       <div class="row"><button class="p" data-ref="done">OK</button></div>
     </div>
+  </div>
+</template>
+
+<template id="grid-checks">
+  <div class="overlay sheet-backdrop ceilidh-picker" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>🎸 Grilles à vérifier</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div data-ref="list"></div>
+    </div>
+  </div>
+</template>
+
+<template id="grid-check">
+  <div class="ceilidh-known" data-ref="row">
+    <div class="ceilidh-missing">
+      <button class="tg" data-l="▶" aria-label="Écouter" data-ref="play">▶</button>
+      <div class="ceilidh-missing-text">
+        <b translate="no" data-ref="title"></b>
+        <span class="mut ceilidh-small" data-ref="details"></span>
+        <span class="ceilidh-repeat" translate="no" data-ref="note"></span>
+      </div>
+    </div>
+    <i data-ref="extras"></i>
+    <button data-ref="mine"></button>
   </div>
 </template>

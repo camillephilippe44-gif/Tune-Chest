@@ -4,6 +4,7 @@ import { displayTitle, getMyId, notify, saveData } from "../../../bridges/common
 import { sendMessageToFriend } from "../../../bridges/messages.js";
 import { reloadMembers } from "../../../bridges/musicians.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
+import { listGridChecks } from "../model/grid-check.js";
 import { countAnswers, getNews, markTold } from "../model/review.js";
 
 const WHERE = "Dans ReelMate Band : Setlists → 💃 Céilí";
@@ -18,9 +19,15 @@ export async function loadMusicians(program) {
 
 export const isWaitingInvitation = ({ status }) => status === "invited";
 
-export const writeRequest = ({ name }) =>
-  `💃 « ${name} » : le programme est prêt. Dis-moi quels morceaux tu connais, et propose-en d’autres ` +
-  `si besoin. ${WHERE}, ouvre le programme, puis « 🎧 Je connais ? ».`;
+export const writeRequest = (program) =>
+  `💃 « ${program.name} » : le programme est prêt. Dis-moi quels morceaux tu connais, et propose-en ` +
+  `d’autres si besoin. ${WHERE}, ouvre le programme, puis « 🎧 Je connais ? ».` +
+  writeGridChecks(program);
+/** Les accompagnateurs savent par quoi commencer. */
+function writeGridChecks(program) {
+  const titles = listGridChecks(program).map(({ tune }) => displayTitle(tune.title));
+  return titles.length ? ` 🎸 Grilles à vérifier : ${titles.join(", ")}.` : "";
+}
 export const writeValidation = ({ name }) =>
   `✅ « ${name} » : le programme est validé. ${WHERE} pour le réviser.`;
 

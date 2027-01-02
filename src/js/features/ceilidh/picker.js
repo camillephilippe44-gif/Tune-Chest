@@ -15,6 +15,7 @@ import { chooseByEar } from "../../bridges/search.js";
 import { matchesQuery } from "../../bridges/tune.js";
 import { playScores } from "./play-scores.js";
 import { describeTune } from "./figure-card.js";
+import { recallGridCheck } from "./model/grid-check.js";
 import { listGroupTunes, listTunesFor } from "./model/group-repertoires.js";
 import { describeItem } from "./model/items.js";
 import { countFilledBars, isSuspectOn, usesAllTunes } from "./model/programs.js";
@@ -55,6 +56,7 @@ export function openPicker(figure, number, { onClose, replaced = null }) {
     if (isProposal) propose(program, { figure, replaced, item });
     else if (replaced) figure.items.splice(figure.items.indexOf(replaced), 1, item);
     else figure.items.push(item);
+    recallGridCheck(item);
     saveData();
     if (replaced) close();
     else draw();

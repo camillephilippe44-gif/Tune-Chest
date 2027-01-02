@@ -1,6 +1,7 @@
 /** Fenêtre qui corrige un morceau d'une figure : tours, mesures d'un tour, partie en plus, remarque. */
 import { openDialog } from "../../shared/dom.js";
 import { displayTitle, saveData } from "../../bridges/common.js";
+import { getGridNote, isGridToCheck, setGridNote, toggleGridCheck } from "./model/grid-check.js";
 import {
   changeTimes,
   countItemBars,
@@ -29,6 +30,8 @@ export function openItemDialog(item, { onReplace, onGet, onClose }) {
     refs.times.textContent = `×${item.k || 1}`;
     refs.tour.value = getTourBars(item) || "";
     drawParts(refs, item, change);
+    refs.gridCheck.checked = isGridToCheck(item);
+    refs.gridNote.hidden = !isGridToCheck(item);
     refs.review.textContent = item.rv ? "✓ C’est revu" : "⚑ À revoir";
     refs.total.textContent = `${countItemBars(item)} mesures`;
   };
@@ -52,6 +55,15 @@ export function openItemDialog(item, { onReplace, onGet, onClose }) {
   refs.review.addEventListener(
     "click",
     change(() => toggleReview(item)),
+  );
+  refs.gridCheck.addEventListener(
+    "change",
+    change(() => toggleGridCheck(item)),
+  );
+  refs.gridNote.value = getGridNote(item);
+  refs.gridNote.addEventListener(
+    "change",
+    change(() => setGridNote(item, refs.gridNote.value.trim())),
   );
   refs.remark.value = item.n || "";
   refs.remark.addEventListener(

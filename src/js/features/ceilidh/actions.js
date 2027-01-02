@@ -4,9 +4,11 @@ import { openActionSheet } from "../../bridges/sets.js";
 import { SHARE_DETAIL, SHARE_LABEL } from "../../shared/print/export-labels.js";
 import { exportProgram } from "./export/export.js";
 import { playLikeCeilidh, practisePart } from "./practice.js";
+import { openGridChecks } from "./grid-check-dialog.js";
 import { listScoresAtTempo } from "./figure-speed.js";
 import { openFullScreen } from "./live/full-screen.js";
 import { listGroupTunes } from "./model/group-repertoires.js";
+import { listGridChecks } from "./model/grid-check.js";
 import { refillFigures } from "./model/fill-program.js";
 import { countCeilidhTunes, listFigures, listFigureTunes, listScores } from "./model/programs.js";
 import { playBeginnings, playScores } from "./play-scores.js";
@@ -36,6 +38,10 @@ export function createActions(part, { filledMessage, redraw, onIncludeOthers = (
   refs.export.addEventListener("click", () => openExport(part));
   refs.known.hidden = !listFigures(part).some(({ items }) => items.length);
   refs.known.addEventListener("click", () => askWhatIsKnown(part, redraw));
+  const checkCount = listGridChecks(part).length;
+  refs.gridChecks.hidden = !checkCount;
+  refs.gridChecks.textContent = `🎸 Grilles à vérifier (${checkCount})`;
+  refs.gridChecks.addEventListener("click", () => openGridChecks(part, redraw));
   return content;
 }
 

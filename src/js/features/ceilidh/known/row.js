@@ -1,6 +1,8 @@
 /** Un morceau de « Je connais ? » : lecture, début de la partition, et ma réponse. */
 import { displayTitle } from "../../../bridges/common.js";
 import { openFullScore } from "../../../bridges/sharing.js";
+import { setTextOrRemove } from "../../../shared/dom.js";
+import { describeGridCheck } from "../model/grid-check.js";
 import { KNOWN, LEARNING, UNKNOWN } from "../model/knowledge.js";
 import { playScores } from "../play-scores.js";
 import { mountOpening } from "../../../shared/score-view/tune-opening.js";
@@ -12,6 +14,7 @@ const ANSWERS = { known: KNOWN, learning: LEARNING, unknown: UNKNOWN };
 export function createRow({ tune, item, set, number }, { watch, onAnswer, onReplace }) {
   const { refs } = render("known-tune");
   const place = `${set.name}, fig. ${number}`;
+  setTextOrRemove(refs.gridCheck, describeGridCheck(item));
   let { abc } = tune;
   refs.title.textContent = displayTitle(tune.title);
   refs.details.textContent = [tune.key, place].filter(Boolean).join(" · ");

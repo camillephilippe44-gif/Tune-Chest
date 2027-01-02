@@ -7,6 +7,7 @@ import { playSets } from "./actions.js";
 import { playBeginnings, playScores } from "./play-scores.js";
 import { RHYTHMS } from "./model/known-sets.js";
 import { fillFigure } from "./model/fill-program.js";
+import { describeGridCheck } from "./model/grid-check.js";
 import { findPlayedFigures, reuseFigure } from "./model/played-sets.js";
 import { changeTimes, describeItem, describeTimes, getItemTune, setRemark } from "./model/items.js";
 import { openItemDialog } from "./item-dialog.js";
@@ -146,6 +147,7 @@ function createTuneRow(figure, item, { number, onChange, watch }) {
     refs.get.remove();
   }
   setTextOrRemove(refs.remark, item.n);
+  setTextOrRemove(refs.gridCheck, describeGridCheck(item));
   if (!item.rv) refs.review.remove();
   const other = findOtherPlace(getOpenProgram(), tune, item);
   setTextOrRemove(refs.repeat, other && `⚠ Déjà dans ${describePlace(other)}`);

@@ -15,7 +15,7 @@ export function createExtras(tune, { watch, onChange }) {
 }
 
 /** Le morceau d'un autre musicien se lit ; on n'y ajoute rien. */
-function mountGrids(button, tune, onChange) {
+export function mountGrids(button, tune, onChange) {
   const count = listGrids(tune).length + listFreeGrids(tune).length;
   const isMine = listAllTunes().includes(tune);
   if (!count && !isMine) {
