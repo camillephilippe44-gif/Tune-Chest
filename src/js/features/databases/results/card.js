@@ -9,6 +9,7 @@ import {
 } from "../../../bridges/tune.js";
 import { openTuneInCatalog } from "../../../bridges/catalog.js";
 import {
+  countPartsAndBars,
   createTempoControl,
   displayTitle,
   playTunes,
@@ -18,6 +19,7 @@ import { getPopularityIcon } from "../popularity.js";
 import { createTuneDiscsButton } from "../discs/tune-discs.js";
 import { THE_SESSION } from "../tunes.js";
 import { render } from "../templates.js";
+import { describeAgreement, describeLength, getUsualLength } from "../versions/usual-version.js";
 import { addRecord } from "./add-record.js";
 
 /**
@@ -65,11 +67,20 @@ function fillTags(refs, { record, number }, tune) {
   const isShared = prof || cw || (versionSource && versionSource !== THE_SESSION);
   refs.rhythm.textContent = rhythm;
   refs.key.textContent = key;
+  fillLength(refs.length, record);
   setTextOrRemove(refs.source, isShared ? src : "");
   setTextOrRemove(refs.number, number ? `version ${number}` : "");
   if (!tune) refs.owned.remove();
   setTextOrRemove(refs.tunebooks, tunebooks && `${getPopularityIcon(tunebooks)} ${tunebooks}`);
   refs.tunebooks.title = `Dans ${tunebooks} carnets de membres de The Session`;
+}
+
+/** Durée de la partition montrée ; au toucher long, ce qu'en disent les autres versions. */
+function fillLength(tag, record) {
+  const { bars, parts } = countPartsAndBars(record.abc);
+  setTextOrRemove(tag, bars && describeLength({ bars, parts }));
+  const usual = getUsualLength(record);
+  if (usual) tag.title = describeAgreement(usual);
 }
 
 function fillVersions(button, { record, number, isGroup }, onClick) {

@@ -212,3 +212,14 @@
 .online-result-text .mut {
   display: block;
 }
+
+/* Durées vérifiées */
+.length-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin: 6px 0 0;
+  text-align: left;
+  white-space: normal;
+}

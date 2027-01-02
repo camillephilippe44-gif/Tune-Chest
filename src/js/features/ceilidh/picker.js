@@ -1,15 +1,12 @@
 /** Fenêtre « ＋ Morceau » : choisir les morceaux d'une figure. */
+import { isCeilidhTune } from "../../shared/ceilidh-tunes.js";
 import { addOptions, openDialog, selectValue } from "../../shared/dom.js";
 import { displayTitle, saveData } from "../../bridges/common.js";
 import { matchesQuery } from "../../bridges/tune.js";
 import { describeTune } from "./figure-card.js";
-import {
-  countFilledBars,
-  isCeilidhTune,
-  listPlayableTunes,
-  usesAllTunes,
-} from "./model/programs.js";
-import { state } from "./state.js";
+import { countFilledBars, listPlayableTunes, usesAllTunes } from "./model/programs.js";
+import { findOtherPlace } from "./model/repeats.js";
+import { getOpenProgram, state } from "./state.js";
 import { render } from "./templates.js";
 
 const MAX_TUNES = 60;
@@ -50,10 +47,11 @@ export function openPicker(figure, number, onClose) {
 /** En cherchant un titre, on le trouve même s'il n'est pas marqué « céilí ». */
 const canUseAll = (query) => Boolean(query) || usesAllTunes(state.includesOthers);
 
+/** Sans ceux qui sont déjà dans le programme : on ne joue pas deux fois un morceau. */
 function findTunes(figure, query) {
-  const chosen = new Set(figure.items.map(({ id }) => String(id)));
+  const program = getOpenProgram();
   return listPlayableTunes(figure, canUseAll(query)).filter(
-    ({ id, title }) => !chosen.has(String(id)) && (!query || matchesQuery(title, query)),
+    (tune) => (!query || matchesQuery(tune.title, query)) && !findOtherPlace(program, tune),
   );
 }
 
@@ -100,7 +98,7 @@ function createRow(tune, remaining, add) {
 
 function createEmptyMessage({ r: rhythm }, query) {
   const { content, refs } = render("picker-empty");
-  refs.message.textContent = `Aucun morceau ${rhythm} avec des mesures connues.`;
+  refs.message.textContent = `Aucun morceau ${rhythm} à proposer, ou déjà dans le programme.`;
   if (canUseAll(query)) refs.hint.remove();
   return content;
 }

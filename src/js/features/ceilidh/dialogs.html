@@ -1,0 +1,92 @@
+<!-- Fenêtres de Céilí : choisir un morceau, reprendre ou ajouter un set -->
+<template id="picker">
+  <div class="overlay sheet-backdrop ceilidh-picker" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <input class="ceilidh-search" placeholder="Rechercher un titre" data-ref="search" />
+      <div class="row">
+        <select class="ceilidh-half" data-ref="key"></select>
+        <select class="ceilidh-half" data-ref="bars"></select>
+      </div>
+      <div data-ref="list"></div>
+    </div>
+  </div>
+</template>
+
+<template id="picker-tune">
+  <div class="row ceilidh-tune">
+    <span class="ceilidh-tune-text">
+      <b translate="no" data-ref="title"></b>
+      <br />
+      <span class="mut ceilidh-small" data-ref="details"></span>
+    </span>
+    <button class="ceilidh-add" data-ref="add"></button>
+  </div>
+</template>
+
+<template id="picker-empty">
+  <p class="mut" data-ref="message"></p>
+  <p class="mut" data-ref="hint">
+    Coche « Inclure aussi les morceaux non tagués Céilí » dans le programme, ou cherche un titre.
+  </p>
+</template>
+
+<template id="played">
+  <div class="overlay sheet-backdrop ceilidh-picker" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div data-ref="list"></div>
+    </div>
+  </div>
+</template>
+
+<template id="played-row">
+  <div class="row ceilidh-played">
+    <div class="ceilidh-tune-text">
+      <b translate="no" data-ref="title"></b>
+      <div class="ceilidh-small" translate="no" data-ref="origin"></div>
+      <div class="mut ceilidh-small" translate="no" data-ref="figures"></div>
+    </div>
+    <button class="p" data-ref="choose">Reprendre</button>
+  </div>
+</template>
+
+<template id="add-set">
+  <div class="overlay sheet-backdrop ceilidh-picker" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>＋ Ajouter un set</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <input class="ceilidh-search" placeholder="Nom du set" data-ref="name" />
+      <h4 class="ceilidh-heading" data-ref="playedTitle">Déjà joués, avec leurs morceaux</h4>
+      <div data-ref="played"></div>
+      <h4 class="ceilidh-heading" data-ref="knownTitle">Sets connus, à remplir</h4>
+      <div data-ref="known"></div>
+      <h4 class="ceilidh-heading">Nouveau set</h4>
+      <textarea
+        class="ceilidh-search"
+        rows="2"
+        placeholder="Figures (facultatif) : reel 128, jig 96, hornpipe 160"
+        data-ref="figures"
+      ></textarea>
+      <button class="p" data-ref="create">Créer ce set</button>
+    </div>
+  </div>
+</template>
+
+<template id="known-set">
+  <div class="row ceilidh-played">
+    <div class="ceilidh-tune-text">
+      <b translate="no" data-ref="name"></b>
+      <div class="mut ceilidh-small" data-ref="figures"></div>
+    </div>
+    <button data-ref="choose">Ajouter</button>
+  </div>
+</template>

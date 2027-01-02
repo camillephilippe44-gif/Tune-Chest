@@ -1,20 +1,17 @@
 <template id="list">
+  <div data-ref="tabs"></div>
   <div class="card">
     <b>💃 Programmes Céilí</b>
-    <p class="mut">
+    <p class="mut" data-ref="intro">
       Un programme = une soirée : plusieurs sets, chaque set étant une suite de figures (rythme +
       nombre de mesures). Chaque figure se remplit avec des morceaux dont les mesures tombent juste.
     </p>
-    <p class="mut" data-ref="tuneCount"></p>
-    <p class="mut" data-ref="howToTag">
-      Pour taguer un morceau : Mes morceaux → ouvrir le morceau → Style / origine → Céilí.
-    </p>
-  </div>
-  <div class="card">
-    <b>＋ Nouveau programme</b>
+    <div class="row">
+      <select class="ceilidh-wide" aria-label="Groupe" data-ref="group"></select>
+    </div>
     <div class="row">
       <input class="ceilidh-wide" placeholder="Nom (ex. Bal du 14 février)" data-ref="name" />
-      <button class="p" data-ref="create">Créer</button>
+      <button class="p" data-ref="create">＋ Programme</button>
     </div>
   </div>
 </template>
@@ -25,6 +22,7 @@
       <span data-ref="isShared">👥</span>
       <span translate="no" data-ref="name"></span>
     </div>
+    <div class="ceilidh-small" translate="no" data-ref="group"></div>
     <div class="mut ceilidh-small" data-ref="shared"></div>
     <span class="tag" data-ref="sets"></span>
     <span class="tag" data-ref="figureCount"></span>
@@ -56,20 +54,16 @@
   <div class="row"><button data-ref="back">‹ Programmes</button></div>
   <div data-ref="sharing"></div>
   <div class="card">
-    <input class="ceilidh-name" data-ref="name" />
+    <input class="ceilidh-name" aria-label="Nom" data-ref="name" />
+    <div class="row">
+      <select class="ceilidh-wide" aria-label="Groupe" data-ref="group"></select>
+    </div>
     <div class="mut" data-ref="summary"></div>
     <div data-ref="actions"></div>
   </div>
+  <div data-ref="check"></div>
   <div data-ref="sets"></div>
-  <div class="card">
-    <b>＋ Ajouter un set</b>
-    <div class="row">
-      <select class="ceilidh-wide" data-ref="knownSets">
-        <option value="">Set vide</option>
-      </select>
-      <button class="p" data-ref="addSet">Ajouter</button>
-    </div>
-  </div>
+  <div class="row"><button class="p" data-ref="addSet">＋ Ajouter un set</button></div>
 </template>
 
 <template id="set-card">
@@ -84,7 +78,6 @@
     <div class="mut ceilidh-figures" data-ref="figures"></div>
     <div class="row">
       <button class="p" data-ref="open">Ouvrir</button>
-      <button title="Remplir au hasard" aria-label="Remplir au hasard" data-ref="fill">🎲</button>
       <button title="Monter" aria-label="Monter" data-ref="up">↑</button>
       <button title="Descendre" aria-label="Descendre" data-ref="down">↓</button>
       <button data-ref="remove">🗑 Supprimer</button>
@@ -102,6 +95,7 @@
   <div class="card">
     <input class="ceilidh-name" data-ref="name" />
     <div class="mut" data-ref="summary"></div>
+    <div class="row"><button data-ref="reuse"></button></div>
     <div data-ref="actions"></div>
   </div>
   <div data-ref="figures"></div>
@@ -128,6 +122,7 @@
     <div data-ref="tunes"></div>
     <div class="row">
       <button data-ref="add">＋ Morceau</button>
+      <button data-ref="reuse"></button>
       <button data-ref="fill">🎲 Hasard</button>
       <button class="tg" data-l="▶ Figure" data-ref="play">▶ Figure</button>
       <button data-ref="clear">Vider</button>
@@ -143,6 +138,7 @@
       <b translate="no" data-ref="title"></b>
       <br />
       <span class="mut ceilidh-small" data-ref="details"></span>
+      <span class="ceilidh-repeat" data-ref="repeat"></span>
     </span>
     <button aria-label="Une fois de moins" data-ref="fewer">−</button>
     <span data-ref="times"></span>
@@ -151,39 +147,19 @@
   </div>
 </template>
 
-<template id="picker">
-  <div class="overlay sheet-backdrop ceilidh-picker" data-ref="dialog">
-    <div class="sheet">
-      <div class="row sheet-header">
-        <b data-ref="title"></b>
-        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
-      </div>
-      <input class="ceilidh-search" placeholder="Rechercher un titre" data-ref="search" />
-      <div class="row">
-        <select class="ceilidh-half" data-ref="key"></select>
-        <select class="ceilidh-half" data-ref="bars"></select>
-      </div>
-      <div data-ref="list"></div>
-    </div>
+<template id="check">
+  <div class="card ceilidh-check" data-ref="card">
+    <b data-ref="title"></b>
+    <div data-ref="list"></div>
+    <button data-ref="more">Tout voir</button>
   </div>
 </template>
 
-<template id="picker-tune">
-  <div class="row ceilidh-tune">
-    <span class="ceilidh-tune-text">
-      <b translate="no" data-ref="title"></b>
-      <br />
-      <span class="mut ceilidh-small" data-ref="details"></span>
-    </span>
-    <button class="ceilidh-add" data-ref="add"></button>
-  </div>
-</template>
-
-<template id="picker-empty">
-  <p class="mut" data-ref="message"></p>
-  <p class="mut" data-ref="hint">
-    Coche « Inclure aussi les morceaux non tagués Céilí » dans le programme, ou cherche un titre.
-  </p>
+<template id="check-line">
+  <button class="ceilidh-check-line" data-ref="open">
+    <b translate="no" data-ref="place"></b>
+    <span data-ref="text"></span>
+  </button>
 </template>
 
 <template id="full-screen">

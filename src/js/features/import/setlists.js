@@ -1,4 +1,5 @@
 /** Import des setlists, des chansons et des programmes céilí. Chaque fonction rend le nombre d'ajouts. */
+import { addCeilidhOnly, findCeilidhOnlyTune } from "../../shared/ceilidh-tunes.js";
 import { createTuneId } from "../../core/tunes/tune-id.js";
 import {
   addSong,
@@ -83,7 +84,21 @@ export function importSongs({ songs }) {
   return count;
 }
 
-export function importCeilidhPrograms({ kelly: programs }, tuneIds) {
+/** Morceaux du céilí seulement : ils gardent leur identifiant, connu des programmes. */
+function importCeilidhTunes({ ktunes }, tuneIds) {
+  for (const received of asArray(ktunes)) {
+    if (received?.id == null) continue;
+    tuneIds[received.id] = received.id;
+    if (!findCeilidhOnlyTune(received.id)) addCeilidhOnly(clone(received));
+  }
+}
+
+export function importCeilidhPrograms(received, tuneIds) {
+  importCeilidhTunes(received, tuneIds);
+  return importPrograms(received, tuneIds);
+}
+
+function importPrograms({ kelly: programs }, tuneIds) {
   let count = 0;
   for (const received of asArray(programs)) {
     const alreadyThere = getCeilidhPrograms().some((program) => program.name === received?.name);

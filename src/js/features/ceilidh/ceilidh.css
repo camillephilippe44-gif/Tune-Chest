@@ -4,6 +4,10 @@
   flex: 1 1 auto;
 }
 
+.ceilidh-fixed {
+  flex: none;
+}
+
 .ceilidh-half {
   flex: 1 1 0;
 }
@@ -50,7 +54,7 @@
 }
 
 .ceilidh-state .is-wrong {
-  background: #c62828;
+  background: #8a5a00;
   color: #fff;
 }
 
@@ -72,6 +76,102 @@
   flex: 1 1 0;
   min-width: 0;
   font-size: var(--fs-l, 15px);
+}
+
+.ceilidh-repeat {
+  display: block;
+  color: var(--act);
+  font-weight: 600;
+  font-size: var(--fs-s, 12.5px);
+}
+
+/* Répertoire */
+.ceilidh-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.ceilidh-filters select {
+  width: 100%;
+  min-width: 0;
+}
+
+.ceilidh-card {
+  padding-block: 8px;
+}
+
+.ceilidh-tune .ceilidh-head {
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  white-space: normal;
+}
+
+.ceilidh-head > span {
+  display: block;
+  font-weight: 400;
+}
+
+.ceilidh-size {
+  gap: 16px;
+  margin: 8px 0;
+}
+
+.ceilidh-size label {
+  white-space: nowrap;
+}
+
+.ceilidh-size input {
+  width: 72px;
+}
+
+/* Ce qui reste à corriger */
+.ceilidh-check {
+  border-color: var(--ac);
+}
+
+.ceilidh-check.is-complete {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.ceilidh-check-line {
+  display: block;
+  width: 100%;
+  margin: 6px 0 0;
+  text-align: left;
+  white-space: normal;
+}
+
+.ceilidh-check-line b {
+  display: block;
+  font-size: var(--fs-s, 12.5px);
+}
+
+/* Sets et figures déjà joués */
+.ceilidh-played {
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--bd);
+}
+
+.ceilidh-played > button {
+  flex: none;
+}
+
+.ceilidh-played .ceilidh-tune-text {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ceilidh-heading {
+  margin: 16px 0 2px;
 }
 
 /* Choix d'un morceau */

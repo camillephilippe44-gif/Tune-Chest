@@ -1,10 +1,15 @@
 /** Carte d'une figure : rythme, nombre de mesures, et morceaux qui la remplissent. */
-import { addOptions, setCssVariables } from "../../shared/dom.js";
+import { isCeilidhTune } from "../../shared/ceilidh-tunes.js";
+import { addOptions, setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { confirmAction, displayTitle, findTune, notify } from "../../bridges/common.js";
 import { getRhythmColor } from "../../bridges/tune.js";
 import { playFigures, playScores } from "./actions.js";
 import { RHYTHMS } from "./model/known-sets.js";
-import { countFilledBars, fillFigure, isCeilidhTune } from "./model/programs.js";
+import { fillFigure } from "./model/fill-program.js";
+import { findPlayedFigures, reuseFigure } from "./model/played-sets.js";
+import { countFilledBars } from "./model/programs.js";
+import { describePlace, findOtherPlace } from "./model/repeats.js";
+import { announceReuse, openPlayed } from "./played-dialog.js";
 import { openPicker } from "./picker.js";
 import { getOpenProgram, state } from "./state.js";
 import { render } from "./templates.js";
@@ -24,6 +29,7 @@ export function createFigureCard(set, index, onChange) {
     ...figure.items.flatMap((item) => createTuneRow(figure, item, onChange) || []),
   );
   refs.add.addEventListener("click", () => openPicker(figure, index + 1, onChange));
+  fillReuse(refs.reuse, figure, index + 1, onChange);
   refs.fill.addEventListener("click", () => {
     const isExact = fillFigure(figure, getOpenProgram(), state.includesOthers);
     onChange();
@@ -45,6 +51,29 @@ export function createFigureCard(set, index, onChange) {
     onChange();
   });
   return content;
+}
+
+/** « ↺ Déjà jouée » : seulement si une figure pareille est dans un autre programme. */
+function fillReuse(button, figure, number, onChange) {
+  const program = getOpenProgram();
+  const played = findPlayedFigures(program, figure);
+  if (!played.length) {
+    button.remove();
+    return;
+  }
+  button.textContent = `↺ Déjà jouée (${played.length})`;
+  const choices = played.map((one) => ({
+    title: describePlace(one),
+    program: one.program,
+    figures: [one.figure],
+    onChoose() {
+      announceReuse(reuseFigure(program, figure, one));
+      onChange();
+    },
+  }));
+  button.addEventListener("click", () =>
+    openPlayed(`Fig. ${number} · ${figure.r} ${figure.bars} mesures`, choices),
+  );
 }
 
 function fillShape({ rhythm, bars }, figure, onChange) {
@@ -85,6 +114,8 @@ function createTuneRow(figure, item, onChange) {
   const { content, refs } = render("figure-tune");
   refs.title.textContent = displayTitle(tune.title);
   refs.details.textContent = describeTune(tune);
+  const other = findOtherPlace(getOpenProgram(), tune, item);
+  setTextOrRemove(refs.repeat, other && `⚠ Déjà dans ${describePlace(other)}`);
   refs.times.textContent = `×${item.k}`;
   refs.play.addEventListener("click", () => playScores(refs.play, tune.abc ? [tune.abc] : []));
   const changeTimes = (shift) => {
@@ -100,5 +131,13 @@ function createTuneRow(figure, item, onChange) {
   return content;
 }
 
-export const describeTune = (tune) =>
-  `${tune.key} · ${tune.bars} mes.${isCeilidhTune(tune) ? " · 💃" : ""}`;
+/** Tonalité et durée. `hidesTag` : là où tous les morceaux sont jouables en céilí. */
+export const describeTune = (tune, { hidesTag = false } = {}) =>
+  [
+    tune.key,
+    `${tune.bars || "?"} mes.`,
+    tune.parts && `${tune.parts} partie${tune.parts > 1 ? "s" : ""}`,
+    !hidesTag && isCeilidhTune(tune) && "💃",
+  ]
+    .filter(Boolean)
+    .join(" · ");

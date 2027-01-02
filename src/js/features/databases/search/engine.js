@@ -13,10 +13,11 @@ const OTHER_VERSION = 0.5;
 /**
  * `accepts` est absent, ou filtre les fiches ; `isWantedKey`, leur tonalité : une fiche dont
  * seule une autre version va est rendue avec cette version devant. Sans titre ni filtre, rien n'est
- * cherché. Rend des fiches ; `alias` est l'autre nom par lequel le morceau a été trouvé.
+ * cherché. `prepare` choisit la version à mettre devant. Rend des fiches ; `alias` est l'autre nom
+ * par lequel le morceau a été trouvé.
  */
 export function searchRecords(records, query, options = {}) {
-  const { source = "", accepts = null, isWantedKey = null } = options;
+  const { source = "", accepts = null, isWantedKey = null, prepare = (one) => one } = options;
   const title = normalizeTitle(query);
   if (!title && !accepts && !isWantedKey) return [];
   const words = splitWords(query);
@@ -25,14 +26,16 @@ export function searchRecords(records, query, options = {}) {
     if (source && stored.src !== source) continue;
     const match = title ? compare(stored, title, words) : { rank: RANK.start };
     const record = match && (isWantedKey ? putKeyFirst(stored, isWantedKey) : stored);
-    if (!record || (accepts && !accepts(record))) continue;
+    if (!record) continue;
+    if (accepts && !accepts(title && !isWantedKey ? prepare(record) : record)) continue;
     const { alias } = match;
     const rank = match.rank + (record === stored ? 0 : OTHER_VERSION);
     found.push({ rank, record: alias ? { ...record, alias } : record });
   }
   found.sort(compareResults);
   const grouped = groupVersions(found.map(({ record }) => record));
-  return grouped.slice(0, title ? MAX_RESULTS : MAX_WITHOUT_TITLE);
+  const shown = grouped.slice(0, title ? MAX_RESULTS : MAX_WITHOUT_TITLE);
+  return isWantedKey ? shown : shown.map(prepare);
 }
 
 /** Fiche dont la première version est dans la tonalité voulue ; `null` si aucune ne l'est. */

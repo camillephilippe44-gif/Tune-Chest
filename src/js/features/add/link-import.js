@@ -1,7 +1,12 @@
 /** Importe d'un coup les morceaux d'une liste de liens thesession.org. */
 import { setTextOrRemove } from "../../shared/dom.js";
 import { getTunes, refreshNavigation, saveData, toast } from "../../bridges/common.js";
-import { downloadTheSession, loadTuneDatabases, parseAbc } from "../../bridges/search.js";
+import {
+  downloadTheSession,
+  loadTuneDatabases,
+  parseAbc,
+  putUsualFirst,
+} from "../../bridges/search.js";
 import { getSheetCsvUrl, parseTuneLinks } from "./links.js";
 import { render } from "./templates.js";
 import { THE_SESSION } from "./thesession-tunes.js";
@@ -89,7 +94,7 @@ function importTune({ tuneId, settingId }, record, isToLearn, report) {
     return;
   }
   const version = record?.alts?.find((other) => settingId && other.sid === settingId);
-  const [tune] = record ? parseAbc((version ?? record).abc) : [];
+  const [tune] = record ? parseAbc((version ?? putUsualFirst(record)).abc) : [];
   if (!tune) {
     report.missing.push(tuneId);
     return;

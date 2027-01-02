@@ -1,3 +1,17 @@
+/** Rythmes proposés pour une figure. */
+export const RHYTHMS = [
+  "reel",
+  "jig",
+  "slide",
+  "hornpipe",
+  "polka",
+  "slip jig",
+  "waltz",
+  "mazurka",
+  "march",
+  "barndance",
+];
+
 /**
  * Sets de céilí connus : le rythme et le nombre de mesures de chaque figure.
  * Les durées varient d'un endroit à l'autre : elles se changent dans le programme.
@@ -47,24 +61,25 @@ export const KNOWN_SETS = [
     figures: "polka 96, polka 160, polka 192, polka 192",
   },
   { name: "Skirdagh (2 premières figures)", figures: "jig 208, polka 136" },
-].map(({ name, figures }) => ({ name, figures: figures.split(", ").map(readFigure) }));
+].map(({ name, figures }) => ({ name, figures: readFigures(figures) }));
 
-/** « slip jig 48 » → `{ rhythm: "slip jig", bars: 48 }` */
-function readFigure(text) {
-  const [, rhythm, bars] = /^(.+) (\d+)$/.exec(text);
-  return { rhythm, bars: Number(bars) };
+/**
+ * « reel 128, 3 x slip jig 48 » → `[{ rhythm, bars }]`. Accepte le rythme au pluriel, avant ou après
+ * le nombre, et une figure par ligne ; ce qui n'est pas compris est ignoré.
+ */
+export function readFigures(text) {
+  return text
+    .toLowerCase()
+    .split(/[,;+\n]/)
+    .flatMap((part) => {
+      const rhythm = listLongestFirst().find((name) => part.includes(name));
+      const bars = Number(/\d{2,3}/.exec(part)?.[0]);
+      if (!rhythm || !bars) return [];
+      const count = Number(/(\d)\s*[x×]/.exec(part)?.[1] || 1);
+      return Array.from({ length: count }, () => ({ rhythm, bars }));
+    });
 }
-
-/** Rythmes proposés pour une figure. */
-export const RHYTHMS = [
-  "reel",
-  "jig",
-  "slide",
-  "hornpipe",
-  "polka",
-  "slip jig",
-  "waltz",
-  "mazurka",
-  "march",
-  "barndance",
-];
+/** « slip jig » avant « jig ». */
+function listLongestFirst() {
+  return [...RHYTHMS].sort((a, b) => b.length - a.length);
+}

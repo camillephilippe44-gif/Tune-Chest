@@ -51,6 +51,9 @@ export async function loadSessionTunes() {
   return index.byId;
 }
 
+/** Fiches de The Session d'un titre simplifié, si la base est déjà lue. */
+export const listSessionRecordsByTitle = (title) => index?.byTitle.get(title) || [];
+
 /** Numéro d'un morceau sur The Session, si la base est déjà lue. */
 export function findSessionId(tune) {
   if (tune.tsid) return tune.tsid;

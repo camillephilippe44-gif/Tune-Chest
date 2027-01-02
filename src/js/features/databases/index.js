@@ -6,6 +6,7 @@ import * as discFinder from "./discs/disc-finder.js";
 import { showDiscScreen } from "./discs/screen.js";
 import { forgetOrigin, openDiscs } from "./discs/state.js";
 import { createTuneDiscs, createTuneDiscsButton } from "./discs/tune-discs.js";
+import { scheduleLengthCheck } from "./length-check/length-check.js";
 import { showNeighbours } from "./neighbours.js";
 import { addRecord } from "./results/add-record.js";
 import { createTuneList } from "./results/list.js";
@@ -24,6 +25,7 @@ import { describeDownloadError, downloadJson } from "./the-session/files.js";
 import { getTunesUpdate, updateTunes } from "./the-session/update.js";
 import { findSessionId, loadSessionId, loadSessionVersions, loadTunes } from "./tunes.js";
 import { openSessionVersions } from "./versions/session-versions.js";
+import { putUsualFirst } from "./versions/usual-version.js";
 import { openDatabaseWindow } from "./window.js";
 
 provide({
@@ -50,9 +52,11 @@ provide({
     mountTuneChoice,
     openDiscs,
     openSessionVersions,
+    putUsualFirst,
     openWindow: openDatabaseWindow,
     refreshSearch,
-    search: async (query, options) => searchRecords(await loadAllTunes(), query, options),
+    search: async (query, options) =>
+      searchRecords(await loadAllTunes(), query, { prepare: putUsualFirst, ...options }),
     setSearchText,
     showNeighbours,
     updateTunes,
@@ -66,4 +70,5 @@ provide({
 window.addEventListener("load", () => {
   loadTunes();
   keepUpToDate();
+  scheduleLengthCheck();
 });

@@ -3,6 +3,7 @@ import { normalizeTitle } from "../../../bridges/common.js";
 import { findMeter } from "../../../shared/music/rhythms.js";
 import { createTuneRecords } from "../the-session/records.js";
 import { THE_SESSION } from "../tunes.js";
+import { putUsualFirst } from "../versions/usual-version.js";
 import { searchRecords } from "./engine.js";
 
 const SITE = "https://thesession.org";
@@ -34,7 +35,8 @@ export function sortFound(tunes, query) {
 /** La fiche complète d'un titre, avec sa partition et ses autres versions. */
 export async function fetchRecord(tuneId) {
   const tune = await fetchJson(`/tunes/${encodeURIComponent(tuneId)}`);
-  return toRecord(tune);
+  const record = toRecord(tune);
+  return record && putUsualFirst(record);
 }
 
 export function toRecord({ id, name, type, tunebooks, settings = [] }) {

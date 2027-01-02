@@ -1,7 +1,8 @@
 /** Contenu d'un partage : ce qui part vers les autres membres, et ce qui en revient. */
-import { getSets, getSongs, getTunes, copySongDetails } from "../../bridges/common.js";
+import { getSets, getSongs, copySongDetails } from "../../bridges/common.js";
 import { getPublicGrid } from "../../bridges/grids.js";
 import { getSetCategory } from "../../bridges/setlists.js";
+import { listAllTunes } from "../../shared/ceilidh-tunes.js";
 import { copyData } from "../../shared/lists.js";
 import { replaceContent } from "../../core/replace-content.js";
 import { BAND, getKind, SETLIST } from "./kinds.js";
@@ -46,7 +47,7 @@ const copySong = (song) => ({
 });
 
 const catalog = {
-  findTune: (id) => copyIfFound(getTunes(), (tune) => String(tune.id) === String(id), copyTune),
+  findTune: (id) => copyIfFound(listAllTunes(), (tune) => String(tune.id) === String(id), copyTune),
   findSet: (uid) => copyIfFound(getSets(), (set) => set.uid === uid, copySet),
   findSong: (id) => copyIfFound(getSongs(), (song) => song.id === id, copySong),
 };

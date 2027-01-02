@@ -1,6 +1,7 @@
 /** Affiche la liste des programmes, le programme ouvert, ou le set ouvert. */
 import { syncSharedDocuments } from "../../bridges/sharing.js";
 import { drawList } from "./list.js";
+import { drawRepertoire } from "./repertoire.js";
 import { drawProgram } from "./program.js";
 import { drawSet } from "./set.js";
 import { NONE, getOpenProgram, getOpenSet, state } from "./state.js";
@@ -11,6 +12,10 @@ export function showCeilidhs() {
 }
 
 function draw() {
+  if (state.showsRepertoire) {
+    drawRepertoire(draw);
+    return;
+  }
   if (!getOpenProgram()) state.program = NONE;
   if (!getOpenSet()) state.set = NONE;
   if (state.program === NONE) drawList(draw);

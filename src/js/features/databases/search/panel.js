@@ -5,6 +5,7 @@ import { createTuneList } from "../results/list.js";
 import { render } from "../templates.js";
 import { isOldFormat } from "../the-session/update.js";
 import { loadTunes, THE_SESSION } from "../tunes.js";
+import { putUsualFirst } from "../versions/usual-version.js";
 import { showDiscResults } from "./disc-results.js";
 import { createDownload } from "./download.js";
 import { searchRecords } from "./engine.js";
@@ -74,6 +75,7 @@ export function mountSearch(refs, getKind) {
       source: getSource(refs.sources),
       accepts: hasFilters() && acceptsRecord,
       isWantedKey: getKeyFilter(),
+      prepare: putUsualFirst,
     };
     const found = keepOwned(searchRecords(tunes, query, options));
     if (isDownloaded || found.length) show(found, createHeading(found.length));

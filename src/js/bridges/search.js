@@ -24,6 +24,8 @@ export const openNewGrid = (title) => app.grids.openNewGrid(title);
 /** Morceaux des bases de recherche : voir js/features/databases/tunes.js. */
 /** Réglages : bases de morceaux gardées sur l'appareil. */
 export const openDatabases = () => app.databases.openWindow();
+/** La fiche, avec devant une version qui a la durée la plus fréquente. */
+export const putUsualFirst = (record) => app.databases.putUsualFirst(record);
 export const loadTuneDatabases = () => app.databases.loadTunes();
 /** Télécharge The Session ; `say(texte)` raconte l'avancement. Rend le nombre de morceaux. */
 export const downloadTheSession = (say) => app.databases.updateTunes(say);

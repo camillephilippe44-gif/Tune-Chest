@@ -115,6 +115,7 @@ export const TC_KEYS = {
   tc_ssc: "dernière recherche de l’ajout de morceau",
   // Groupe
   tc_bdv: "vue de l’agenda du groupe",
+  tc_klg: "groupe choisi dans les programmes de céilí",
   tc_bdm: "membres des groupes (cache)",
   tc_bdn: "prénoms des musiciens des groupes (cache)",
   tc_bdl: "noms de famille des musiciens des groupes (cache)",

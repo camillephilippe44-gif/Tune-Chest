@@ -1,5 +1,4 @@
 /** Un programme : ses sets, dans l'ordre de la soirée. */
-import { addOptions } from "../../shared/dom.js";
 import { createSharingBar, openMembers, startSharing } from "../../bridges/sharing.js";
 import {
   confirmAction,
@@ -9,10 +8,13 @@ import {
   showScreen,
   stopPlayback,
 } from "../../bridges/common.js";
-import { bindName, createActions, describeMissingTags, refill } from "./actions.js";
-import { KNOWN_SETS } from "./model/known-sets.js";
-import { addSet, describeFigures, listFigures, listPrograms } from "./model/programs.js";
-import { NONE, getOpenProgram, openProgram, state } from "./state.js";
+import { bindName, createActions, describeMissingTags } from "./actions.js";
+import { openAddSet } from "./add-set.js";
+import { createCheck } from "./check.js";
+import { fillGroupChoice } from "./group-choice.js";
+import { getGroup, setGroup } from "./model/groups.js";
+import { describeFigures, listFigures, listPrograms } from "./model/programs.js";
+import { NONE, getOpenProgram, openProgram, showGroup, state } from "./state.js";
 import { render } from "./templates.js";
 import { fillTotals } from "./totals.js";
 
@@ -29,15 +31,27 @@ export function drawProgram(redraw) {
   refs.summary.textContent = describeProgram(program);
   refs.actions.replaceWith(createActions(program, { filledMessage: "Programme rempli !", redraw }));
   refs.sets.replaceWith(...program.sets.map((set, index) => createSetCard(program, index, redraw)));
-  addOptions(
-    refs.knownSets,
-    KNOWN_SETS.map(({ name }, index) => ({ value: index, label: name })),
-  );
-  refs.addSet.addEventListener("click", () => {
-    addSet(program, refs.knownSets.value);
-    saveData();
+  const openSet = (set) => {
+    state.set = program.sets.indexOf(set);
     redraw();
+  };
+  refs.check.replaceWith(createCheck(program, openSet));
+  fillGroupChoice(refs.group, {
+    value: getGroup(program),
+    none: "Groupe à choisir",
+    onChange(name) {
+      setGroup(program, name);
+      showGroup(name);
+      saveData();
+      redraw();
+    },
   });
+  refs.addSet.addEventListener("click", () =>
+    openAddSet(program, (set) => {
+      saveData();
+      openSet(set);
+    }),
+  );
   showScreen(content);
 }
 
@@ -97,7 +111,6 @@ function createSetCard(program, index, redraw) {
     state.set = index;
     redraw();
   });
-  refs.fill.addEventListener("click", () => refill(set.figs, "Set rempli !", redraw));
   refs.up.addEventListener("click", () => move(-1));
   refs.down.addEventListener("click", () => move(1));
   refs.remove.addEventListener("click", async () => {

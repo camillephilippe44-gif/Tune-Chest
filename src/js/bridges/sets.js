@@ -151,6 +151,8 @@ export function packCollections() {
       notes: song.notes || undefined,
     })),
     kelly: app.listCeilidhPrograms().map(packCeilidh),
+    // Morceaux gardés seulement dans Céilí (js/shared/ceilidh-tunes.js)
+    ktunes: getData().ktunes?.length ? getData().ktunes : undefined,
   };
 }
 function packCeilidh(program) {

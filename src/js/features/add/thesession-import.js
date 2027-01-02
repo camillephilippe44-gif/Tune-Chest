@@ -9,7 +9,7 @@ import {
   refreshNavigation,
   saveData,
 } from "../../bridges/common.js";
-import { loadTuneDatabases, parseAbc } from "../../bridges/search.js";
+import { loadTuneDatabases, parseAbc, putUsualFirst } from "../../bridges/search.js";
 import { fetchSets, fetchTune, fetchTunebook } from "./thesession-api.js";
 import { listSetTuneIds, listWantedTunes, THE_SESSION, toAbc } from "./thesession-tunes.js";
 
@@ -82,7 +82,7 @@ const findKnownTune = (tuneId, name) =>
 
 /** Prend la partition dans la base de l'appli, sinon sur le site. */
 async function createTune(tuneId, record, isToLearn) {
-  const abc = record?.abc || (await fetchAbc(tuneId));
+  const abc = (record && putUsualFirst(record).abc) || (await fetchAbc(tuneId));
   const [tune] = abc ? parseAbc(abc) : [];
   if (!tune) return null;
   Object.assign(tune, {

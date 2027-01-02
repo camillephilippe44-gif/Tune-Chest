@@ -1,0 +1,90 @@
+<!-- Onglet « Répertoire » de Céilí -->
+<template id="tabs">
+  <div class="seg">
+    <button data-ref="programs">Programmes</button>
+    <button data-ref="repertoire">Répertoire</button>
+  </div>
+</template>
+
+<template id="repertoire">
+  <div data-ref="tabs"></div>
+  <div class="row">
+    <input
+      class="ceilidh-wide"
+      type="search"
+      placeholder="Rechercher un titre"
+      aria-label="Rechercher un titre"
+      data-ref="search"
+    />
+    <button class="p ceilidh-fixed" data-ref="add">＋ Ajouter</button>
+  </div>
+  <div class="ceilidh-filters">
+    <select aria-label="Rythme" data-ref="rhythm"></select>
+    <select aria-label="Mesures" data-ref="bars"></select>
+    <select aria-label="Parties" data-ref="parts"></select>
+    <select aria-label="Tonalité" data-ref="key"></select>
+  </div>
+  <p class="mut" data-ref="count"></p>
+  <p class="mut" hidden data-ref="empty">
+    Ajoute ici les morceaux que tu peux jouer en céilí : les programmes se remplissent avec eux.
+  </p>
+  <div data-ref="list"></div>
+  <button hidden data-ref="more">Voir la suite</button>
+</template>
+
+<template id="repertoire-tune">
+  <div class="card ceilidh-card">
+    <div class="row ceilidh-tune">
+      <button class="tg" data-l="▶" aria-label="Écouter" data-ref="play">▶</button>
+      <button class="ceilidh-tune-text ceilidh-head" data-ref="head">
+        <b translate="no" data-ref="title"></b>
+        <span class="mut ceilidh-small" data-ref="details"></span>
+        <span class="ceilidh-small" data-ref="only">Seulement dans Céilí</span>
+      </button>
+    </div>
+    <div data-ref="body">
+      <div class="score clickable-score" data-ref="score"></div>
+      <div class="row ceilidh-size">
+        <label>
+          Parties
+          <input type="number" inputmode="numeric" min="0" max="20" data-ref="parts" />
+        </label>
+        <label>
+          Mesures
+          <input type="number" inputmode="numeric" min="0" max="600" step="8" data-ref="bars" />
+        </label>
+      </div>
+      <div class="row">
+        <button data-ref="versions">🔀 Versions</button>
+        <button data-ref="open">Ouvrir dans Mes morceaux</button>
+        <button data-ref="move">＋ Mes morceaux</button>
+        <button data-ref="remove">Retirer du répertoire</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="add-tunes">
+  <div class="overlay sheet-backdrop ceilidh-picker" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>＋ Ajouter au répertoire Céilí</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <input
+        class="ceilidh-search"
+        type="search"
+        placeholder="Rechercher un titre"
+        aria-label="Rechercher un titre"
+        data-ref="search"
+      />
+      <h4 class="ceilidh-heading" data-ref="ownTitle">Mes morceaux</h4>
+      <div data-ref="own"></div>
+      <div hidden data-ref="elsewhere">
+        <h4 class="ceilidh-heading">The Session et les autres bases</h4>
+        <p class="mut ceilidh-small">Ajoutés seulement dans Céilí, pas dans Mes morceaux.</p>
+      </div>
+      <div data-ref="databases"></div>
+    </div>
+  </div>
+</template>

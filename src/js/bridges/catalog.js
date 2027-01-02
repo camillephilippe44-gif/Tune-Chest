@@ -1,4 +1,5 @@
 /** Catalogue : filtres et morceau déplié (js/features/catalog/state.js), suites. */
+import { findCeilidhOnlyTune } from "../shared/ceilidh-tunes.js";
 import { app } from "./registry.js";
 import {
   getActiveTab,
@@ -67,6 +68,8 @@ export function startSet(tuneIds) {
 
 /** Morceau d'un groupe ou d'une setlist partagée, ou chanson : ce qui n'est pas dans Mes morceaux. */
 export function findOutsideCatalog(id) {
+  const ceilidhTune = findCeilidhOnlyTune(id);
+  if (ceilidhTune) return ceilidhTune;
   const { setlists, kelly, studs, bands } = getData();
   // Le répertoire du groupe d'abord : le lot partagé peut être en retard sur lui.
   const bandItem = bands?.length && app.findBandItem(id);

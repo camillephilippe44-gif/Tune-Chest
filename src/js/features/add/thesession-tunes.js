@@ -1,4 +1,5 @@
 /** Morceaux et suites tels que thesession.org les décrit : calculs seulement. */
+import { findUsualLength } from "../../core/tunes/usual-length.js";
 
 export const THE_SESSION = "thesession.org";
 
@@ -36,10 +37,16 @@ export function listWantedTunes(tunebook, sets) {
   return wanted;
 }
 
-/** Partition ABC de la première version d'un morceau ; vide s'il n'en a pas. */
-export function toAbc({ name, type, meter, settings }) {
-  const setting = settings?.[0];
-  if (!setting?.abc) return "";
+/**
+ * Partition ABC d'un morceau ; vide s'il n'en a pas. C'est la première version qui a la durée la
+ * plus fréquente.
+ */
+export function toAbc({ settings, ...tune }) {
+  const scores = (settings || []).filter(({ abc }) => abc).map((one) => writeAbc(tune, one));
+  return scores[findUsualLength(scores)?.index ?? 0] || "";
+}
+
+function writeAbc({ name, type, meter }, { key, abc }) {
   const rhythm = String(type || "").toLowerCase();
   return [
     "X:1",
@@ -47,8 +54,8 @@ export function toAbc({ name, type, meter, settings }) {
     `R:${rhythm}`,
     `M:${meter || METERS[rhythm] || DEFAULT_METER}`,
     "L:1/8",
-    `K:${setting.key || ""}`,
-    String(setting.abc).replace(/\r/g, ""),
+    `K:${key || ""}`,
+    String(abc).replace(/\r/g, ""),
   ].join("\n");
 }
 

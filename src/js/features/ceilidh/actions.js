@@ -1,11 +1,12 @@
 /** Boutons communs à un programme entier et à un seul set : remplir, écouter, montrer, exporter. */
-import { notify, playTunes, saveData } from "../../bridges/common.js";
+import { confirmAction, notify, playTunes, saveData } from "../../bridges/common.js";
 import { openActionSheet } from "../../bridges/sets.js";
 import { togglePlayback } from "../../bridges/tune.js";
 import { SHARE_DETAIL, SHARE_LABEL } from "../../shared/print/export-labels.js";
 import { exportProgram } from "./export/export.js";
 import { openFullScreen } from "./full-screen.js";
-import { countCeilidhTunes, listFigures, listScores, refillFigures } from "./model/programs.js";
+import { refillFigures } from "./model/fill-program.js";
+import { countCeilidhTunes, listFigures, listScores } from "./model/programs.js";
 import { shareProgram } from "./share.js";
 import { getOpenProgram, state } from "./state.js";
 import { render } from "./templates.js";
@@ -18,7 +19,7 @@ export function createActions(part, { filledMessage, redraw, onIncludeOthers = (
     state.includesOthers = refs.includeOthers.checked;
     onIncludeOthers();
   });
-  refs.fill.addEventListener("click", () => refill(listFigures(part), filledMessage, redraw));
+  refs.fill.addEventListener("click", () => askToRefill(listFigures(part), filledMessage, redraw));
   refs.play.addEventListener("click", () => playFigures(refs.play, listFigures(part)));
   refs.fullScreen.addEventListener("click", () => openFullScreen(part));
   refs.export.addEventListener("click", () => openExport(part));
@@ -35,7 +36,7 @@ const openExport = (part) =>
     { label: SHARE_LABEL, detail: SHARE_DETAIL, action: () => shareProgram(part) },
   ]);
 
-export function refill(figures, filledMessage, redraw) {
+function refill(figures, filledMessage, redraw) {
   const badCount = refillFigures(figures, getOpenProgram(), state.includesOthers);
   saveData();
   redraw();
@@ -43,6 +44,13 @@ export function refill(figures, filledMessage, redraw) {
   notify(
     badCount ? `${badCount} figure${plural} sans combinaison exacte (voir ⚠).` : filledMessage,
   );
+}
+
+/** Tout remplir efface ce qui a été choisi : on demande d'abord. */
+async function askToRefill(figures, filledMessage, redraw) {
+  const question = "Remplacer les morceaux déjà choisis par d’autres, au hasard ?";
+  const hasTunes = figures.some(({ items }) => items.length);
+  if (!hasTunes || (await confirmAction(question))) refill(figures, filledMessage, redraw);
 }
 
 export function playFigures(button, figures) {

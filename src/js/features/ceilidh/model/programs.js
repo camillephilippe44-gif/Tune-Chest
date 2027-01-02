@@ -2,9 +2,8 @@
  * Programmes de céilí, enregistrés dans le catalogue (`kelly`). Un programme contient des sets
  * (`sets`), chaque set des figures (`figs`) : `{ r: rythme, bars, items: [{ id, k: nombre de fois }] }`.
  */
-import { findTune, getCollection, getTunes, normalizeTitle } from "../../../bridges/common.js";
-import { chooseTunes } from "./fill-figure.js";
-import { KNOWN_SETS } from "./known-sets.js";
+import { findTune, getCollection } from "../../../bridges/common.js";
+import { isCeilidhTune, listAllTunes, listCeilidhTunes } from "../../../shared/ceilidh-tunes.js";
 
 const NEW_FIGURE = { rhythm: "reel", bars: 128 };
 /** Rythmes qui se jouent sur les mêmes figures. */
@@ -36,17 +35,14 @@ export function createProgram(name) {
 const createFigure = ({ rhythm, bars }) => ({ r: rhythm, bars, items: [] });
 export const createNewFigure = () => createFigure(NEW_FIGURE);
 
-/** `knownSet` : numéro dans `KNOWN_SETS`, ou rien pour un set vide. */
-export function addSet(program, knownSet) {
-  const known = KNOWN_SETS[knownSet];
-  const figures = known ? known.figures : [NEW_FIGURE];
-  const name = known ? known.name : `Set ${program.sets.length + 1}`;
-  program.sets.push({ name, figs: figures.map(createFigure) });
+/** Ajoute un set à remplir ; `figures` : `[{ rhythm, bars }]`. Rend le set. */
+export function addSet(program, { name, figures }) {
+  const set = { name: name || `Set ${program.sets.length + 1}`, figs: figures.map(createFigure) };
+  program.sets.push(set);
+  return set;
 }
 
-/** Morceau marqué « 💃 jouable en céilí ». */
-export const isCeilidhTune = (tune) => Boolean(tune?.kl);
-export const countCeilidhTunes = () => getTunes().filter(isCeilidhTune).length;
+export const countCeilidhTunes = () => listCeilidhTunes().length;
 
 /** Sans morceau marqué « céilí », tous ceux du bon rythme sont utilisés. */
 export const usesAllTunes = (includesOthers) => includesOthers || !countCeilidhTunes();
@@ -55,7 +51,7 @@ export const isPlayableOn = (rhythm, tuneRhythm) =>
   tuneRhythm === rhythm || Boolean(EQUIVALENT_RHYTHMS[rhythm]?.includes(tuneRhythm));
 
 export const listPlayableTunes = (figure, allTunes) =>
-  getTunes().filter(
+  listAllTunes().filter(
     (tune) =>
       tune.abc &&
       !tune.learn &&
@@ -89,22 +85,15 @@ export const listScores = (figures) =>
     .map(({ abc }) => abc)
     .filter(Boolean);
 
-/**
- * Remplit une figure au hasard, si possible sans reprendre un morceau du reste du programme.
- * Rend `false` si les mesures ne tombent pas juste.
- */
-export function fillFigure(figure, program, includesOthers) {
-  const others = listFigures(program).filter((other) => other !== figure);
-  const used = new Set(others.flatMap(listFigureTunes).map(({ title }) => normalizeTitle(title)));
-  const tunes = listPlayableTunes(figure, usesAllTunes(includesOthers));
-  const unused = tunes.filter(({ title }) => !used.has(normalizeTitle(title)));
-  const choice = chooseTunes(figure.bars, unused) || chooseTunes(figure.bars, tunes);
-  figure.items = choice?.items || [];
-  return choice?.gap === 0;
-}
-
-/** Vide des figures puis les remplit. Rend le nombre de celles qui ne tombent pas juste. */
-export function refillFigures(figures, program, includesOthers) {
-  for (const figure of figures) figure.items = [];
-  return figures.filter((figure) => !fillFigure(figure, program, includesOthers)).length;
+// Un morceau supprimé
+const hasId = (id) => (item) => String(item.id) === String(id);
+export const isInPrograms = (id) =>
+  listPrograms()
+    .flatMap(listFigures)
+    .some(({ items }) => items.some(hasId(id)));
+/** Le retire de toutes les figures. */
+export function dropTune(id) {
+  for (const figure of listPrograms().flatMap(listFigures)) {
+    figure.items = figure.items.filter((item) => !hasId(id)(item));
+  }
 }

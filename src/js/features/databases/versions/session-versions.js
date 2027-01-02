@@ -1,5 +1,5 @@
 /** Fenêtre « 🔀 Versions » : toutes les versions d'un morceau sur The Session. */
-import { openDialog } from "../../../shared/dom.js";
+import { openDialog, setTextOrRemove } from "../../../shared/dom.js";
 import { getNotes } from "../../../shared/catalog-tunes.js";
 import {
   getOpeningBars,
@@ -11,6 +11,7 @@ import {
 } from "../../../bridges/tune.js";
 import {
   confirmAction,
+  countPartsAndBars,
   displayTitle,
   findTune,
   getActiveTab,
@@ -22,6 +23,7 @@ import {
   stopPlayback,
   toast,
 } from "../../../bridges/common.js";
+import { describeAgreement, describeLength, getUsualLength } from "./usual-version.js";
 import { createMessage, plural } from "../messages.js";
 import { render } from "../templates.js";
 import { isOldFormat } from "../the-session/update.js";
@@ -53,12 +55,15 @@ export async function openSessionVersions(tuneId) {
   link.textContent = "Ouvrir sur The Session ↗";
   link.href = `${THE_SESSION}/${sessionId}`;
   const list = [record, ...(record.alts || [])];
+  const usual = getUsualLength(record);
   const cards = list.map(({ abc, key }, index) =>
-    createVersion({ abc, key, number: index + 1 }, tune, async () => {
+    createVersion({ abc, key, number: index + 1, usual }, tune, async () => {
       if (await applyVersion(tune, { abc, number: index + 1, sessionId })) close();
     }),
   );
   const intro = [createMessage(describe(list.length))];
+  const agreement = usual && describeAgreement(usual);
+  if (agreement) intro.push(createMessage(`✓ Durée la plus fréquente : ${agreement}.`));
   if (!record.alts && isOldFormat()) intro.unshift(createMessage(OLD_DATABASE));
   versions.replaceChildren(...intro, ...cards.map(({ card }) => card));
   for (const { drawScore } of cards) drawScore();
@@ -68,11 +73,12 @@ const describe = (count) =>
   `${count} ${plural("version", count)} sur The Session. « Utiliser » remplace la partition de ton ` +
   "morceau (titre, notes, répertoires, niveau… sont conservés).";
 
-function createVersion({ abc, key, number }, tune, onUse) {
+function createVersion({ abc, key, number, usual }, tune, onUse) {
   const { card, ...refs } = render("session-version").refs;
   let isOpen = false;
   refs.number.textContent = `version ${number}`;
   refs.key.textContent = key;
+  fillLength(refs.length, abc, usual);
   const isCurrent = getNotes(abc) === getNotes(tune.abc);
   (isCurrent ? refs.use : refs.current).remove();
   refs.use.addEventListener("click", onUse);
@@ -98,6 +104,13 @@ function createVersion({ abc, key, number }, tune, onUse) {
     if (!isOpen && !target.closest(".abcsw")) toggle();
   });
   return { card, drawScore };
+}
+
+/** « 32 mes. · 2 parties », et ✓ si c'est la durée de la plupart des versions. */
+function fillLength(tag, abc, usual) {
+  const { bars, parts } = countPartsAndBars(abc);
+  const isUsual = usual && usual.count > 1 && usual.bars === bars;
+  setTextOrRemove(tag, bars && `${isUsual ? "✓ " : ""}${describeLength({ bars, parts })}`);
 }
 
 /** Rend `true` si la partition a été remplacée. */

@@ -3,6 +3,7 @@ import { createMessage } from "../messages.js";
 import { readRecord } from "../results/add-record.js";
 import { createTuneList } from "../results/list.js";
 import { loadTunes } from "../tunes.js";
+import { putUsualFirst } from "../versions/usual-version.js";
 import { createDownload } from "./download.js";
 import { searchRecords } from "./engine.js";
 import { loadAllTunes } from "./panel.js";
@@ -38,7 +39,7 @@ export function mountTuneChoice(container, onChoose) {
     const hasSession = (await loadTunes()).length > 0;
     const tunes = await loadAllTunes();
     if (query !== lastQuery || !container.isConnected) return;
-    show(searchRecords(tunes, query));
+    show(searchRecords(tunes, query, { prepare: putUsualFirst }));
     if (!hasSession) {
       container.append(createDownload("no-database", () => search(lastQuery)));
     } else if (!records.length) container.append(createMessage("Rien à afficher ici."));

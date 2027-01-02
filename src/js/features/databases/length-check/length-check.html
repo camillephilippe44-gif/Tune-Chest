@@ -1,0 +1,35 @@
+<!-- Durées des morceaux déjà importés, vérifiées une fois -->
+<template id="length-report">
+  <div class="overlay sheet-backdrop database-dialog" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>📏 Durées vérifiées</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut">
+        Mesures et parties comparées avec les autres versions de chaque morceau. Tes partitions
+        n’ont pas changé.
+      </p>
+      <h4 data-ref="doubtfulTitle"></h4>
+      <p class="mut" data-ref="doubtfulHelp">
+        Ta partition est différente des autres : rien n’a été changé. Touche un morceau pour le
+        voir.
+      </p>
+      <div data-ref="doubtful"></div>
+      <h4 data-ref="changedTitle"></h4>
+      <div data-ref="changed"></div>
+      <div class="row"><button class="p" data-ref="done">OK</button></div>
+    </div>
+  </div>
+</template>
+
+<template id="length-line">
+  <button class="length-line" data-ref="open">
+    <b translate="no" data-ref="title"></b>
+    <span>
+      <span class="mut" data-ref="before"></span>
+      →
+      <span data-ref="after"></span>
+    </span>
+  </button>
+</template>
