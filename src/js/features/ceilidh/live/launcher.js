@@ -1,7 +1,6 @@
 /** Carte « Céilí » de l'onglet Live : ouvrir un programme tel qu'il est, même incomplet. */
 import { addOptions, selectValue } from "../../../shared/dom.js";
-import { getChosenBand } from "../../../bridges/band-choice.js";
-import { getGroup, isInGroup } from "../model/groups.js";
+import { getGroup } from "../model/groups.js";
 import { listPrograms } from "../model/programs.js";
 import { render } from "../templates.js";
 import { openFullScreen } from "./full-screen.js";
@@ -11,7 +10,10 @@ import { startCeilidhLive } from "./live.js";
 let chosenId = null;
 
 export function createLauncher() {
-  const programs = sortPrograms(listPrograms().filter(({ sets }) => sets.length));
+  // Le plus récent d'abord, tous groupes compris : certains n'existent que dans Céilí.
+  const programs = listPrograms()
+    .filter(({ sets }) => sets.length)
+    .reverse();
   if (!programs.length) return "";
   const { content, refs } = render("live-launcher");
   addOptions(
@@ -27,13 +29,6 @@ export function createLauncher() {
     startCeilidhLive(program, { onLeave: (place) => openFullScreen(program, undefined, place) });
   });
   return content;
-}
-
-/** Ceux du groupe choisi d'abord, puis les autres : certains groupes n'existent que dans Céilí. */
-function sortPrograms(programs) {
-  const band = getChosenBand();
-  const isMine = (program) => Boolean(band) && isInGroup(program, band.name);
-  return [...programs.filter(isMine), ...programs.filter((program) => !isMine(program))];
 }
 
 const describe = (program) => [program.name, getGroup(program)].filter(Boolean).join(" · ");
