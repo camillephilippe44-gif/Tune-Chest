@@ -108,7 +108,12 @@ function drawNote(refs, stringElements, frequency) {
   refs.letter.textContent = pitch.letter;
   refs.octave.textContent = pitch.octave;
   const target = pitch.targetFrequency.toFixed(2);
-  refs.frequency.textContent = `${frequency.toFixed(1)} Hz · cible ${target} Hz`;
+  refs.frequency.textContent = [
+    `${frequency.toFixed(1)} Hz · cible ${target} Hz`,
+    pitch.isHarmonic && "harmonique",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   refs.needle.classList.add(getNeedleClass(pitch));
   const angle = clampCents(pitch.cents) * DEGREES_PER_CENT;
   setCssVariables(refs.needle, { "--angle": `${angle}deg` });

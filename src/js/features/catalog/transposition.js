@@ -1,4 +1,4 @@
-/** Crée une copie transposée d'un morceau. */
+/** Crée une copie d'un morceau avec une autre note de départ, un autre mode, ou les deux. */
 import { addOptions } from "../../shared/dom.js";
 import { getTunes, normalizeTitle, notify, toast } from "../../bridges/common.js";
 import { createTransposedCopy } from "../../shared/transposed-copy.js";
@@ -24,11 +24,13 @@ const NOTE_NAMES = {
   Bb: "Sib",
   B: "Si",
 };
+/** Les quatre modes joués dans cette musique. */
+const MODE_NAMES = { maj: "majeur", min: "mineur", dor: "dorien", mix: "mixolydien" };
 const INTERVALS = Array.from({ length: 12 }, (_, index) => index + 1);
 
 export function createTransposition(tune) {
   const { content, refs } = render("transposition");
-  const { tonic: current } = splitKey(tune.key);
+  const { tonic: current, mode: currentMode } = splitKey(tune.key);
   addGroupOptions(
     refs.tonics,
     TONICS.filter((tonic) => tonic !== current).map((tonic) => ({
@@ -42,23 +44,33 @@ export function createTransposition(tune) {
     refs.down,
     INTERVALS.map((interval) => toOption(-interval)),
   );
-  refs.confirm.addEventListener("click", () => addTransposedCopy(tune, refs.target.value));
+  const modes = Object.entries(MODE_NAMES).filter(([mode]) => mode !== currentMode);
+  refs.mode.append(...modes.map(([mode, label]) => new Option(label, mode)));
+  refs.confirm.addEventListener("click", () =>
+    addTransposedCopy(tune, readGoal(refs.target.value, refs.mode.value)),
+  );
   return content;
 }
 
 const addGroupOptions = (group, options) =>
   group.append(...options.map(({ value, label }) => new Option(label, value)));
 
-/** `target` : « t:D » (vers Ré) ou « s:-2 » (deux demi-tons plus bas). */
-function addTransposedCopy(tune, target) {
+/** `target` : « t:D » (vers Ré), « s:-2 » (deux demi-tons plus bas), ou rien. */
+function readGoal(target, mode) {
   const [kind, value] = target.split(":");
-  if (!kind) {
-    notify("Choisis la tonalité.");
+  const goal = mode ? { mode } : {};
+  if (kind === "t") goal.tonic = value;
+  if (kind === "s") goal.semi = Number(value);
+  return goal;
+}
+
+function addTransposedCopy(tune, goal) {
+  if (!Object.keys(goal).length) {
+    notify("Choisis une note de départ ou un mode.");
     return;
   }
   let copy;
   try {
-    const goal = kind === "t" ? { tonic: value } : { semi: Number(value) };
     copy = createTransposedCopy(tune, goal);
   } catch (error) {
     notify(error.message);

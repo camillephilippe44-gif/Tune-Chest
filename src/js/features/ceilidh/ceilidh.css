@@ -285,3 +285,15 @@
   min-height: 44px;
   margin: 4px 0 0;
 }
+
+/* Un set à durée précise se voit tout de suite : là, il faut compter les parties. */
+.ceilidh-set.is-timed {
+  border-left: 5px solid var(--ac);
+  background: var(--soft);
+}
+
+.ceilidh-past > summary {
+  min-height: 44px;
+  padding: 12px 4px;
+  font-weight: 600;
+}

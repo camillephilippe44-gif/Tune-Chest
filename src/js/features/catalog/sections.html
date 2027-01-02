@@ -195,16 +195,20 @@
 
 <template id="transposition">
   <div class="row">
-    <select id="trsel" aria-label="Transposer" data-ref="target">
-      <option value="">Transposer…</option>
-      <optgroup label="Vers une tonalité" data-ref="tonics"></optgroup>
+    <select id="trsel" aria-label="Note de départ" data-ref="target">
+      <option value="">Même note</option>
+      <optgroup label="Vers une note" data-ref="tonics"></optgroup>
       <optgroup label="Vers le haut" data-ref="up"></optgroup>
       <optgroup label="Vers le bas" data-ref="down"></optgroup>
+    </select>
+    <select aria-label="Mode" data-ref="mode">
+      <option value="">Même mode</option>
     </select>
     <button class="p" data-ref="confirm">Créer la copie</button>
   </div>
   <p class="mut">
-    Crée une copie du morceau transposée (même titre). L’original reste inchangé. Vérifie d’abord la
-    tonalité affichée plus haut : le calcul part d’elle.
+    Choisis une note, un mode, ou les deux : une copie du morceau est créée (même titre), avec ses
+    accords. L’original reste inchangé. Vérifie d’abord la tonalité affichée plus haut : le calcul
+    part d’elle.
   </p>
 </template>

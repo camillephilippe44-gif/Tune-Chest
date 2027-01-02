@@ -6,9 +6,16 @@ export const NONE = -1;
 
 /**
  * Des numéros plutôt que les objets : la synchro peut remplacer tout le catalogue.
- * `includesOthers` : remplir aussi avec les morceaux qui ne sont pas marqués « céilí ».
+ * `includesOthers` : remplir aussi avec les morceaux qui ne sont pas marqués « céilí » ;
+ * `showsPast` : anciens céilís dépliés.
  */
-export const state = { program: NONE, set: NONE, includesOthers: false, showsRepertoire: false };
+export const state = {
+  program: NONE,
+  set: NONE,
+  includesOthers: false,
+  showsRepertoire: false,
+  showsPast: false,
+};
 
 /** Groupe dont on montre les programmes, gardé sur l'appareil ; vide pour tous. */
 const GROUP_KEY = "tc_klg";

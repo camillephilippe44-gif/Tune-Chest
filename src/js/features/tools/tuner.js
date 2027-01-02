@@ -1,5 +1,6 @@
 /** Moteur de l'accordeur : écoute le micro, trouve la note, relance le micro s'il se bloque. */
 import { getActiveTab } from "../../bridges/common.js";
+import { FIRST_BACKGROUND, followBackground, getThreshold } from "./background.js";
 import {
   addMicrophoneListener,
   getMicrophoneName,
@@ -120,7 +121,7 @@ function listen() {
   const samples = new Float32Array(SAMPLES);
   const sampleRate = getSampleRate();
   const isDead = createDeadDetector();
-  let background = 0.002;
+  let background = FIRST_BACKGROUND;
   let readings = [];
   let lastNote = 0;
   let frameCount = 0;
@@ -133,7 +134,6 @@ function listen() {
     const now = performance.now();
     readMicrophone(samples);
     const { volume, fingerprint } = summarize(samples);
-    background = followBackground(background, volume);
     listeners.onLevel(volume);
     if (isDead(volume, fingerprint, now)) {
       revive();
@@ -141,6 +141,7 @@ function listen() {
     }
 
     const frequency = detectPitch(samples, sampleRate, getThreshold(background));
+    background = followBackground(background, volume, Boolean(frequency));
     if (frequency) {
       readings = [...readings, frequency].slice(-READINGS_KEPT);
       lastNote = now;
@@ -163,13 +164,6 @@ function summarize(samples) {
   }
   return { volume: Math.sqrt(energy / (samples.length / 2)), fingerprint };
 }
-
-/** Bruit de fond : descend vite, remonte lentement. */
-const followBackground = (background, volume) =>
-  volume < background ? background * 0.8 + volume * 0.2 : background * 0.997 + volume * 0.003;
-
-/** Volume minimal d'une note : suit le bruit de fond, car chaque micro a son niveau. */
-const getThreshold = (background) => Math.max(0.0012, Math.min(0.006, background * 2.2));
 
 const getMedian = (values) => values.slice().sort((a, b) => a - b)[values.length >> 1];
 

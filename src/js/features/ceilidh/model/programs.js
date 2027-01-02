@@ -92,6 +92,9 @@ export function describeFigures(figures) {
     complete: figures.filter(isComplete).length,
   };
 }
+/** Un set où il faut compter les parties : une figure au moins a une durée précise. */
+export const isTimed = ({ figs }) => figs.some(({ bars }) => bars);
+
 export const listFigures = ({ sets }) => sets.flatMap(({ figs }) => figs);
 
 // Morceaux

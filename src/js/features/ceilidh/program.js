@@ -13,7 +13,7 @@ import { openAddSet } from "./add-set.js";
 import { createCheck } from "./check.js";
 import { fillGroupChoice } from "./group-choice.js";
 import { getGroup, setGroup } from "./model/groups.js";
-import { describeFigures, listFigures, listPrograms } from "./model/programs.js";
+import { describeFigures, isTimed, listFigures, listPrograms } from "./model/programs.js";
 import { NONE, getOpenProgram, openProgram, showGroup, state } from "./state.js";
 import { createReviewCard } from "./review/card.js";
 import { render } from "./templates.js";
@@ -104,8 +104,12 @@ function createSetCard(program, index, redraw) {
   const { content, refs } = render("set-card");
   refs.number.textContent = `${index + 1}. `;
   refs.name.textContent = set.name;
+  refs.card.classList.toggle("is-timed", isTimed(set));
   fillTotals(refs, describeFigures(set.figs));
-  refs.figures.textContent = set.figs.map(({ r: rhythm, bars }) => `${rhythm} ${bars}`).join(" · ");
+  if (!isTimed(set)) refs.barCount.textContent = "durée libre";
+  refs.figures.textContent = set.figs
+    .map(({ r: rhythm, bars }) => [rhythm, bars].filter(Boolean).join(" "))
+    .join(" · ");
   const saveAndRedraw = () => {
     saveData();
     redraw();

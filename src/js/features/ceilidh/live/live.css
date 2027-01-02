@@ -54,6 +54,14 @@
 
 .ceilidh-full h3 {
   margin: 26px 0 2px;
+  color: var(--mut);
+}
+
+/* Set à durée précise, comme dans le programme */
+.ceilidh-full .is-timed > h3 {
+  padding: 4px 10px;
+  border-left: 5px solid var(--ac);
+  background: var(--soft);
   color: var(--ac);
 }
 

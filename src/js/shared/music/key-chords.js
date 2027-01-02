@@ -55,7 +55,7 @@ export function listColorChords(keyName) {
   const key = parseKey(keyName);
   if (!key) return [];
   const names = getKeyNoteNames(key);
-  const scale = MAJOR_SCALE.map((interval) => toNote(interval - key.shift)).sort((a, b) => a - b);
+  const scale = listScale(key);
   const getSeventh = (degree) => getSeventhType(scale, degree);
   return Array.from({ length: 12 }, (_, interval) => {
     const note = toNote(key.note + interval);
@@ -68,7 +68,12 @@ export function listColorChords(keyName) {
     return leadsToDiminished ? `${names[note]}m7b5` : `${SHARP_NAMES[note]}dim`;
   });
 }
-function getSeventhType(scale, degree) {
+/** Notes de la gamme, en demi-tons depuis la tonique. */
+export const listScale = ({ shift }) =>
+  MAJOR_SCALE.map((interval) => toNote(interval - shift)).sort((a, b) => a - b);
+
+/** Septième que la gamme donne à un degré (0 : la tonique). */
+export function getSeventhType(scale, degree) {
   const intervals = [2, 4, 6].map((step) => toNote(scale[(degree + step) % 7] - scale[degree]));
   return SEVENTH_TYPES[intervals.join()] || (intervals[0] === 4 ? "maj7" : "m7");
 }

@@ -1,4 +1,5 @@
 /** Transpose une partition ABC : tonalité, notes, altérations et accords. Calcul pur. */
+import { createChordChange } from "./change-chords.js";
 import { LETTER_NOTES, toNote } from "./keys.js";
 
 const LETTERS = "CDEFGAB";
@@ -17,6 +18,7 @@ const MODE_FIFTHS = {
   lyd: 1,
   loc: -5,
 };
+const MOST_FIFTHS = 7;
 const SHARP_ORDER = "FCGDAEB";
 const FLAT_ORDER = "BEADGCF";
 /** Écritures possibles de chaque note, comme tonique. */
@@ -109,23 +111,27 @@ function measureInterval(key, tonic) {
 
 /**
  * Tonalité d'arrivée : `{ name, letterShift, fifths }`. Entre deux écritures (C# ou Db), on prend
- * la moins altérée. `letterShift` : nombre de lettres dont chaque note se déplace.
+ * la moins altérée, sauf si `tonic` est donnée et que son armure existe. `letterShift` : nombre de
+ * lettres dont chaque note se déplace.
  */
-function findTargetKey(key, semitones, tonic) {
-  const names = tonic ? [tonic] : SPELLINGS[toNote(getPitchClass(key) + semitones)];
+function findTargetKey(key, semitones, tonic, modeFifths = key.modeFifths) {
+  const isWritable = tonic && Math.abs(countTonicFifths(tonic) + modeFifths) <= MOST_FIFTHS;
+  const names = isWritable ? [tonic] : SPELLINGS[toNote(getPitchClass(key) + semitones)];
   const targets = names.map((name) => {
     const letter = name[0];
     const alteration = readAlteration(name[1]);
     return {
       name,
       letterShift: findLetterShift(key, { letter, alteration }, semitones),
-      fifths: LETTER_FIFTHS[letter] + 7 * alteration + key.modeFifths,
+      fifths: countTonicFifths(name) + modeFifths,
     };
   });
   return targets.reduce((best, target) =>
     Math.abs(target.fifths) < Math.abs(best.fifths) ? target : best,
   );
 }
+const countTonicFifths = (name) => LETTER_FIFTHS[name[0]] + 7 * readAlteration(name[1]);
+
 function findLetterShift(key, target, semitones) {
   const start = LETTERS.indexOf(key.letter);
   const distance = LETTERS.indexOf(target.letter) - start;
@@ -135,8 +141,10 @@ function findLetterShift(key, target, semitones) {
 }
 
 /**
- * `target` : `{ tonic: "G" }`, ou `{ semi: 2 }` en demi-tons. Rend `{ abc, s }`, `s` étant
- * l'intervalle en demi-tons. Lance une erreur, à montrer, si c'est impossible.
+ * `target` : `{ tonic: "G" }`, ou `{ semi: 2 }` en demi-tons ; `mode` (« dor »), facultatif, change
+ * aussi le mode : les notes de la gamme suivent, celles qui lui sont étrangères restent.
+ * Rend `{ abc, s }`, `s` étant l'intervalle en demi-tons. Lance une erreur, à montrer, si c'est
+ * impossible.
  * writtenKey : la tonalité du morceau (« Bb maj »), peut-être corrigée dans l'appli. L'intervalle
  * se compte à partir d'elle ; les notes se lisent toujours avec l'armure écrite dans l'ABC.
  */
@@ -146,12 +154,13 @@ export function transposeAbc(abc, target, writtenKey = "") {
   if (keyIndex < 0) throw new Error("Pas de tonalité (K:) dans l’ABC.");
   const key = readKeyLine(lines[keyIndex]);
   if (!key) throw new Error("Tonalité non standard : transposition impossible.");
-  const { tonic } = target;
   const start = readCorrectedKey(writtenKey, key);
+  const { mode } = target;
+  const tonic = target.tonic || (mode && !target.semi ? nameTonic(start) : undefined);
   const semitones = tonic ? measureInterval(start, tonic) : Number(target.semi) || 0;
   if (!semitones && !tonic) throw new Error("Choisis un intervalle différent de zéro.");
 
-  const transposition = createTransposition(semitones);
+  const transposition = createTransposition(semitones, mode);
   lines[keyIndex] = transposition.changeKey(key, tonic, start);
   for (let index = keyIndex + 1; index < lines.length; index++) {
     lines[index] = transposition.transposeLine(lines[index]);
@@ -159,12 +168,13 @@ export function transposeAbc(abc, target, writtenKey = "") {
   return { abc: lines.join("\n"), s: semitones };
 }
 
+const isSameKey = (a, b) => getPitchClass(a) === getPitchClass(b) && a.modeFifths === b.modeFifths;
+
 /** Tonalité corrigée dans l'appli ; celle de l'ABC si c'est la même, ou si elle est inconnue. */
 function readCorrectedKey(name, key) {
   const corrected = readKeyLine(`K:${name}`);
   if (!corrected) return key;
-  const isSame = getPitchClass(corrected) === getPitchClass(key);
-  if (isSame && corrected.modeFifths === key.modeFifths) return key;
+  if (isSameKey(corrected, key)) return key;
   return { ...corrected, ending: corrected.ending.trim().replace("maj", "") };
 }
 
@@ -191,8 +201,9 @@ export function transposeKeyName(name, semitones) {
 export const getKeySignature = (name) => readKeyLine(`K:${name}`)?.fifths ?? null;
 
 /** Retient la tonalité en cours, et les altérations déjà écrites dans la mesure. */
-function createTransposition(semitones) {
+function createTransposition(semitones, newMode) {
   let current;
+  let main;
   let written;
   const startBar = () => {
     written = { source: new Map(), target: new Map() };
@@ -200,14 +211,23 @@ function createTransposition(semitones) {
   startBar();
 
   function changeKey(key, tonic, start = key) {
-    const target = findTargetKey(start, semitones, tonic);
+    main ||= start;
+    // Une partie dans une autre tonalité garde son mode.
+    const mode = isSameKey(start, main) ? newMode : undefined;
+    const modeFifths = mode ? MODE_FIFTHS[mode] : start.modeFifths;
+    const target = findTargetKey(start, semitones, tonic, modeFifths);
+    const ending = mode ? mode.replace("maj", "") : start.ending;
+    const name = target.name + ending;
     current = {
+      scale: getSignature(start.fifths),
+      changedScale: getSignature(start.fifths + modeFifths - start.modeFifths),
+      changeChord: mode && createChordChange(nameTonic(start) + start.ending, name),
       letterShift: target.letterShift,
       hasFlats: target.fifths < 0,
       source: getSignature(key.fifths),
       target: getSignature(target.fifths),
     };
-    return `K:${target.name}${start.ending}`;
+    return `K:${name}`;
   }
   function changeKeyInTune(text) {
     const key = readKeyLine(text);
@@ -231,7 +251,9 @@ function createTransposition(semitones) {
 
   function transposeChord(chord) {
     const match = CHORD.exec(chord);
-    if (!semitones || !match || !CHORD_TYPE.test(match[3])) return chord;
+    if (!match || !CHORD_TYPE.test(match[3])) return chord;
+    if (current.changeChord) return current.changeChord(chord);
+    if (!semitones) return chord;
     const [, letter, sign, type, bassLetter, bassSign] = match;
     const names = current.hasFlats ? FLATS : SHARPS;
     const move = (from, fromSign) =>
@@ -246,7 +268,9 @@ function createTransposition(semitones) {
     const position = letter + 7 * octave;
     if (sign) written.source.set(position, WRITTEN_ALTERATIONS[sign]);
     const alteration = written.source.get(position) ?? current.source[letter];
-    const pitch = 12 * octave + NATURALS[letter] + alteration + semitones;
+    const { scale, changedScale } = current;
+    const changed = alteration === scale[letter] ? changedScale[letter] : alteration;
+    const pitch = 12 * octave + NATURALS[letter] + changed + semitones;
     return writeNote(position + current.letterShift, pitch);
   }
   function writeNote(position, pitch) {

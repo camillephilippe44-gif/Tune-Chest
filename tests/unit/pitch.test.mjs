@@ -1,6 +1,11 @@
 /** Accordeur : fréquence d'un son et note visée (src/js/features/tools/pitch.js). */
 import assert from "node:assert/strict";
 import test from "node:test";
+import {
+  FIRST_BACKGROUND,
+  followBackground,
+  getThreshold,
+} from "../../src/js/features/tools/background.js";
 import { comparePitch, detectPitch } from "../../src/js/features/tools/pitch.js";
 import { TUNINGS } from "../../src/js/features/tools/tunings.js";
 
@@ -48,4 +53,32 @@ test("loin des cordes, revient à la note la plus proche", () => {
   const pitch = comparePitch(100, 440, TUNINGS.fid.strings);
   assert.equal(pitch.stringIndex, -1);
   assert.equal(pitch.letter, "G");
+});
+
+test("l'harmonique de la 12e case vise sa corde, une octave plus haut", () => {
+  const violin = comparePitch(392, 440, TUNINGS.fid.strings);
+  assert.deepEqual([violin.stringIndex, violin.isHarmonic, violin.octave], [0, true, 4]);
+  const open = comparePitch(196, 440, TUNINGS.fid.strings);
+  assert.deepEqual([open.stringIndex, open.isHarmonic], [0, false]);
+  assert.ok(Math.abs(open.cents - violin.cents) < 0.1);
+});
+
+test("une corde détendue n'est pas prise pour l'harmonique d'une autre", () => {
+  const pitch = comparePitch(587.3 * 2 ** (1 / 12), 440, TUNINGS.fid.strings);
+  assert.equal(pitch.stringIndex, 3);
+});
+
+test("la corde à vide qui résonne un peu ne fausse pas l'harmonique", () => {
+  const sound = createSound(164.8).map(
+    (sample, index) => sample + 0.03 * Math.sin((2 * Math.PI * 82.4 * index) / SAMPLE_RATE + 1),
+  );
+  assert.ok(Math.abs(detectPitch(sound, SAMPLE_RATE, 0.006) - 164.8) < 0.2);
+});
+
+test("une note forte ne cache pas l'harmonique douce qui suit", () => {
+  let background = FIRST_BACKGROUND;
+  for (let count = 0; count < 400; count++) background = followBackground(background, 0.05, true);
+  assert.ok(getThreshold(background) < 0.005);
+  for (let count = 0; count < 400; count++) background = followBackground(background, 0.05, false);
+  assert.equal(getThreshold(background), 0.006);
 });

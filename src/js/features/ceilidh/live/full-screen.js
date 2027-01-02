@@ -8,6 +8,7 @@ import { render } from "../templates.js";
 import { choosePages, isBySet, startCeilidhLive } from "./live.js";
 import { openLiveFix } from "./live-fix.js";
 import { createWatch } from "../../../shared/score-view/tune-opening.js";
+import { isTimed } from "../model/programs.js";
 import { createOpening } from "./opening.js";
 import { getFigureName, getSetName, listTunes } from "./titles.js";
 
@@ -53,6 +54,7 @@ export function openFullScreen(part, onClose = () => {}, place = null) {
     // Un seul set : son nom est déjà celui de l'écran.
     if (part.sets.length === 1 && set.name === part.name) parts.title.remove();
     else parts.title.textContent = getSetName(part, set);
+    parts.set.classList.toggle("is-timed", isTimed(set));
     parts.set.append(...set.figs.map((figure, index) => createFigure(set, figure, index)));
     shown.set(set, parts.set);
     return parts.set;

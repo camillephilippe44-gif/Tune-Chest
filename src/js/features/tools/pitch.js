@@ -12,6 +12,10 @@ const IN_TUNE_CENTS = 3;
 const CLOSE_CENTS = 12;
 /** Au-delà de cet écart (en demi-tons), la note jouée n'est pas une corde de l'instrument. */
 const STRING_RANGE = 2.5;
+/** L'harmonique de la 12e case : la corde, une octave plus haut. */
+const HARMONIC = 12;
+/** Plus serré que pour une corde à vide : celle d'à côté, détendue, n'est qu'à deux demi-tons. */
+const HARMONIC_RANGE = 0.8;
 
 const FRENCH = ["Do", "Do♯", "Ré", "Ré♯", "Mi", "Fa", "Fa♯", "Sol", "Sol♯", "La", "La♯", "Si"];
 const LETTERS = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
@@ -28,7 +32,7 @@ export function detectPitch(samples, sampleRate, threshold) {
 
   const differences = measureDifferences(samples, window, longest);
   const period = findPeriod(differences, shortest, longest);
-  return period ? sampleRate / refinePeriod(differences, period) : 0;
+  return period ? sampleRate / measurePeriod(differences, period, longest) : 0;
 }
 
 function getVolume(samples, window) {
@@ -67,6 +71,21 @@ function findPeriod(differences, shortest, longest) {
   return differences[deepest] < DOUBTFUL ? deepest : 0;
 }
 
+/**
+ * Sur deux périodes, c'est plus précis : la corde à vide qui résonne un peu sous son harmonique
+ * ne fausse plus la mesure.
+ */
+function measurePeriod(differences, period, longest) {
+  const first = refinePeriod(differences, period);
+  let double = Math.round(2 * first);
+  if (double + 1 > longest) return first;
+  for (const shift of [double - 1, double + 1]) {
+    if (differences[shift] < differences[double]) double = shift;
+  }
+  const isNeater = differences[double] < differences[period] && double < longest;
+  return isNeater ? refinePeriod(differences, double) / 2 : first;
+}
+
 /** Place le creux entre deux échantillons, avec une parabole. */
 function refinePeriod(differences, period) {
   const before = differences[period - 1];
@@ -78,26 +97,39 @@ function refinePeriod(differences, period) {
 
 /**
  * Compare une fréquence à la corde la plus proche, ou à la note la plus proche.
- * `reference` : fréquence du La. Rend la note visée et l'écart en centièmes de demi-ton.
+ * `reference` : fréquence du La. Rend la note visée et l'écart en centièmes de demi-ton ;
+ * `isHarmonic` : la corde est jouée en harmonique, à la 12e case.
  */
 export function comparePitch(frequency, reference, strings) {
   const played = A4_MIDI + 12 * Math.log2(frequency / reference);
-  const getGap = ({ midi, cents }) => Math.abs(played - (midi + cents / 100));
-  const gaps = strings.map(getGap);
-  const smallest = Math.min(...gaps);
-  const stringIndex = smallest < STRING_RANGE ? gaps.indexOf(smallest) : -1;
-
-  const target = strings[stringIndex] || { midi: Math.round(played), cents: 0 };
+  const { stringIndex, isHarmonic } = findString(played, strings);
+  const string = strings[stringIndex] || { midi: Math.round(played), cents: 0 };
+  const target = { ...string, midi: string.midi + (isHarmonic ? HARMONIC : 0) };
   const targetMidi = target.midi + target.cents / 100;
   const cents = (played - targetMidi) * 100;
   return {
     ...describeNote(target.midi),
     stringIndex,
+    isHarmonic,
     cents,
     targetFrequency: reference * 2 ** ((targetMidi - A4_MIDI) / 12),
     isInTune: Math.abs(cents) < IN_TUNE_CENTS,
     isClose: Math.abs(cents) < CLOSE_CENTS,
   };
+}
+
+/** La corde à vide d'abord : en DADGAD, l'harmonique du Ré grave est aussi la corde de Ré suivante. */
+function findString(played, strings) {
+  const open = findNearest(played, strings);
+  const harmonic = findNearest(played - HARMONIC, strings);
+  const isHarmonic = harmonic.gap < HARMONIC_RANGE && harmonic.gap < open.gap;
+  if (isHarmonic) return { stringIndex: harmonic.index, isHarmonic };
+  return { stringIndex: open.gap < STRING_RANGE ? open.index : -1, isHarmonic };
+}
+function findNearest(played, strings) {
+  const gaps = strings.map(({ midi, cents }) => Math.abs(played - (midi + cents / 100)));
+  const gap = Math.min(...gaps);
+  return { gap, index: gaps.indexOf(gap) };
 }
 
 /** Nom français, lettre et octave d'une note MIDI. */

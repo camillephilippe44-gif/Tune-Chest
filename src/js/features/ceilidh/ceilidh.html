@@ -16,6 +16,13 @@
   </div>
 </template>
 
+<template id="past-programs">
+  <details class="ceilidh-past" data-ref="past">
+    <summary data-ref="title"></summary>
+    <div data-ref="cards"></div>
+  </details>
+</template>
+
 <template id="program-card">
   <div class="card">
     <div class="t">
@@ -85,7 +92,7 @@
 </template>
 
 <template id="set-card">
-  <div class="card">
+  <div class="card ceilidh-set" data-ref="card">
     <div class="t">
       <span data-ref="number"></span>
       <span data-ref="name"></span>

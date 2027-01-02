@@ -6,7 +6,8 @@ import { confirmAction, notify, saveData, showScreen } from "../../bridges/commo
 import { createProgram, describeFigures, listFigures, listPrograms } from "./model/programs.js";
 import { fillGroupChoice } from "./group-choice.js";
 import { getGroup, isInGroup, setGroup } from "./model/groups.js";
-import { getShownGroup, openProgram, showGroup } from "./state.js";
+import { splitPrograms } from "./model/past-programs.js";
+import { getShownGroup, openProgram, showGroup, state } from "./state.js";
 import { createTabs } from "./tabs.js";
 import { describeStage } from "./review/card.js";
 import { render } from "./templates.js";
@@ -38,8 +39,23 @@ export function drawList(redraw) {
   const shown = listPrograms()
     .filter((program) => isInGroup(program, group))
     .reverse();
-  content.append(...shown.map((program) => createCard(program, redraw)));
+  const today = new Date().toLocaleDateString("sv");
+  const { current, past } = splitPrograms(shown, today);
+  content.append(...current.map((program) => createCard(program, redraw)));
+  if (past.length) content.append(createPast(past, redraw));
   showScreen(content);
+}
+
+/** Repliés en arrivant ; dépliés, ils le restent en revenant d'un programme. */
+function createPast(programs, redraw) {
+  const { past, title, cards } = render("past-programs").refs;
+  title.textContent = `Anciens céilís (${programs.length})`;
+  past.open = state.showsPast;
+  past.addEventListener("toggle", () => {
+    state.showsPast = past.open;
+  });
+  cards.append(...programs.map((program) => createCard(program, redraw)));
+  return past;
 }
 
 function createCard(program, redraw) {
