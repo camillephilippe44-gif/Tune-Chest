@@ -2,8 +2,8 @@
 import { notify, playTunes } from "../../bridges/common.js";
 import { playOpenings, togglePlayback } from "../../bridges/tune.js";
 
-export function playScores(button, scores) {
-  if (scores.length) togglePlayback(button, "■ Stop", () => playTunes(scores));
+export function playScores(button, scores, options) {
+  if (scores.length) togglePlayback(button, "■ Stop", () => playTunes(scores, options));
   else notify("Pas de partition à lire.");
 }
 

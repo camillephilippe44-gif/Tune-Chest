@@ -37,7 +37,16 @@
 
 <template id="full-screen-tune">
   <div class="ceilidh-full-tune" data-ref="tune">
-    <b translate="no" data-ref="title"></b>
+    <div class="ceilidh-full-title">
+      <b translate="no" data-ref="title"></b>
+      <button
+        class="ceilidh-review"
+        title="Une erreur, un enchaînement qui ne va pas : à corriger après"
+        data-ref="review"
+      >
+        ⚑ À revoir
+      </button>
+    </div>
     <div class="mut" data-ref="details"></div>
     <div class="ceilidh-full-remark" translate="no" data-ref="remark"></div>
     <div class="mut" data-ref="missing">Pas dans tes morceaux</div>

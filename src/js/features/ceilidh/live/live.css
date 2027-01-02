@@ -133,3 +133,25 @@
   font-weight: 600;
   font-size: min(1em, var(--live-title-size) * 0.8);
 }
+
+.ceilidh-full-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Marqué pendant la soirée, à corriger plus tard */
+.ceilidh-full .ceilidh-review {
+  flex: none;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 10px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.ceilidh-review[aria-pressed="true"] {
+  border-color: #8a5a00;
+  background: #8a5a00;
+  color: #fff;
+}

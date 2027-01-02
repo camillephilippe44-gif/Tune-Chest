@@ -1,9 +1,9 @@
 /** Carte d'une figure : rythme, nombre de mesures, et morceaux qui la remplissent. */
 import { isCeilidhTune } from "../../shared/ceilidh-tunes.js";
 import { addOptions, setCssVariables, setTextOrRemove } from "../../shared/dom.js";
-import { confirmAction, displayTitle, notify } from "../../bridges/common.js";
+import { confirmAction, displayTitle, notify, saveData } from "../../bridges/common.js";
 import { getRhythmColor } from "../../bridges/tune.js";
-import { playFigures } from "./actions.js";
+import { playSets } from "./actions.js";
 import { playBeginnings, playScores } from "./play-scores.js";
 import { RHYTHMS } from "./model/known-sets.js";
 import { fillFigure } from "./model/fill-program.js";
@@ -18,6 +18,7 @@ import { openMissingOne } from "./missing/one.js";
 import { createWatch } from "./score-opening.js";
 import { getOpenProgram, state } from "./state.js";
 import { createExtras } from "./tune-extras.js";
+import { createTempoControl } from "./tempo-control.js";
 import { render } from "./templates.js";
 
 /** La figure dure autant que les danseurs le veulent. */
@@ -31,6 +32,7 @@ export function createFigureCard(set, index, onChange) {
   refs.number.textContent = `Fig. ${index + 1}`;
   fillShape(refs, figure, onChange);
   fillState(refs.state, figure);
+  refs.tempo.replaceWith(createTempoControl(figure, set.name, saveData));
   const watch = createWatch();
   refs.tunes.replaceWith(
     ...figure.items.flatMap(
@@ -58,7 +60,9 @@ export function createFigureCard(set, index, onChange) {
   const tunes = listFigureTunes(figure);
   if (tunes.length < 2) refs.beginnings.remove();
   refs.beginnings.addEventListener("click", () => playBeginnings(refs.beginnings, tunes));
-  refs.play.addEventListener("click", () => playFigures(refs.play, [figure]));
+  refs.play.addEventListener("click", () =>
+    playSets(refs.play, [{ name: set.name, figs: [figure] }]),
+  );
   refs.clear.addEventListener("click", () => {
     figure.items = [];
     onChange();
@@ -142,6 +146,7 @@ function createTuneRow(figure, item, { number, onChange, watch }) {
     refs.get.remove();
   }
   setTextOrRemove(refs.remark, item.n);
+  if (!item.rv) refs.review.remove();
   const other = findOtherPlace(getOpenProgram(), tune, item);
   setTextOrRemove(refs.repeat, other && `⚠ Déjà dans ${describePlace(other)}`);
   refs.times.textContent = describeTimes(item);

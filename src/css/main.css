@@ -135,6 +135,7 @@
 @import "../js/features/keyboard/keyboard.css";
 @import "../js/features/exchange/exchange.css";
 @import "../js/features/ceilidh/ceilidh.css";
+@import "../js/features/ceilidh/tempo.css";
 @import "../js/features/ceilidh/live/live.css";
 @import "../js/features/ceilidh/missing/missing.css";
 @import "../js/features/ceilidh/known/known.css";

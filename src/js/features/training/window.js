@@ -81,7 +81,7 @@ export function openTrainingWindow(title, pieces) {
   refs.play.addEventListener("click", () => start());
   refs.close.addEventListener("click", close);
   fillSpeed(refs, pieces);
-  fillTimes(refs, { isSet, onChange: restart });
+  fillTimes(refs, { isSet, isDanced: Boolean(pieces[0].turns), onChange: restart });
   fillOptions(refs.options, pieces, restart);
   refs.more.addEventListener("click", () => {
     refs.options.hidden = !refs.options.hidden;
@@ -113,7 +113,8 @@ export function openTrainingWindow(title, pieces) {
 function fillSpeed({ speed, speedValue, tempoValue }, pieces) {
   const rhythms = pieces.map(({ abc }) => readRhythmTempo(abc));
   const [{ family, beat }] = rhythms;
-  const isSingle = rhythms.every((rhythm) => rhythm.family === family);
+  // Au céilí, le tempo est écrit au-dessus de chaque figure.
+  const isSingle = !pieces[0].turns && rhythms.every((rhythm) => rhythm.family === family);
   const show = () => {
     speedValue.textContent = `${training.speed} %`;
     const tempo = Math.round((getRhythmTempo(family) * training.speed) / 100);
@@ -128,10 +129,11 @@ function fillSpeed({ speed, speedValue, tempoValue }, pieces) {
   show();
 }
 
-/** 1 à 4 fois, et 🔁 pour recommencer sans fin. */
-function fillTimes({ times, timesLabel }, { isSet, onChange }) {
+/** 1 à 4 fois, et 🔁 pour recommencer sans fin ; un set de céilí a déjà ses tours. */
+function fillTimes({ times, timesLabel }, { isSet, isDanced, onChange }) {
   timesLabel.textContent = isSet ? "Chaque morceau" : "Combien de fois";
-  const buttons = TIMES.map((count) => {
+  if (isDanced) timesLabel.textContent = "Comme au céilí";
+  const buttons = (isDanced ? [] : TIMES).map((count) => {
     const button = createChoice(`${count} ×`, () => changeTraining({ times: count }));
     button.dataset.times = count;
     return button;

@@ -37,8 +37,9 @@ function createLine(problem, onOpen) {
   return content;
 }
 
-function describe({ title, other, missing, isEmpty, remark, rhythm, wanted }) {
+function describe({ title, other, missing, isEmpty, isToReview, remark, rhythm, wanted }) {
   if (remark) return remark;
+  if (isToReview) return `⚑ « ${displayTitle(title)} » à revoir`;
   if (isEmpty) return "à remplir";
   if (rhythm) return `« ${displayTitle(title)} » est noté ${rhythm}, figure en ${wanted}`;
   if (title) return `« ${displayTitle(title)} » est déjà dans ${other}`;

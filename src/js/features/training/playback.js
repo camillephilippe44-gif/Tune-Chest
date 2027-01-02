@@ -1,4 +1,5 @@
 /** Lecture de l'entraînement : tout, un passage en boucle, ou phrase par phrase. */
+import { displayTitle } from "../../bridges/common.js";
 import { play } from "../../shared/playback/player.js";
 import { ENDLESS } from "../../shared/playback/events.js";
 import {
@@ -8,9 +9,12 @@ import {
   setPlaybackSpeed,
 } from "../../bridges/training.js";
 import { createCallAndResponse } from "./phrases.js";
-import { listTurns } from "./program.js";
+import { findDancedStart, listDancedTurns, listTurns } from "./program.js";
 import { training } from "./state.js";
 import { planTempo } from "./tempo-plan.js";
+
+/** Silence entre deux figures, en rondes : quelques secondes, le temps de se replacer. */
+const FIGURE_REST = 3;
 
 /**
  * `passage` : `{ piece, start, end }` ou `null` ; `from` : `{ piece, time }`, la note de départ.
@@ -19,6 +23,7 @@ import { planTempo } from "./tempo-plan.js";
  */
 export function startTraining(pieces, { passage, from, onMove, say }) {
   if (passage) playPassage(pieces, passage, { onMove, say });
+  else if (pieces[0].turns) playDanced(pieces, { from, onMove, say });
   else if (training.hasPhrases && pieces.length === 1) playPhrases(pieces[0], { onMove, say });
   else playAll(pieces, { from, onMove, say });
 }
@@ -59,6 +64,31 @@ function playAll(pieces, { from, onMove, say }) {
   });
 }
 
+/** Comme au céilí : les tours de chaque morceau, et un silence entre deux figures. */
+function playDanced(pieces, { from, onMove, say }) {
+  const turns = listDancedTurns(pieces);
+  const plays = turns.map(({ piece }) => pieces[piece]);
+  const isFigureEnd = (index) =>
+    plays[index + 1] && plays[index + 1].figure !== plays[index].figure;
+  playLoops(plays, {
+    start: from ? findDancedStart(turns, from) : 0,
+    isLooping: training.isLooping,
+    cuts: turns.map(({ cut }) => cut),
+    rests: turns.map((_, index) => (isFigureEnd(index) ? FIGURE_REST : null)),
+    say,
+    onMove(move) {
+      if (!move) {
+        onMove(null);
+        return;
+      }
+      const { piece, time, times, cut } = turns[move.index];
+      const { figureName, tune } = pieces[piece];
+      say(`${figureName} · ${displayTitle(tune.title)} · ${time + 1}/${times}`);
+      onMove({ piece, time: move.time + (cut?.start || 0) });
+    },
+  });
+}
+
 function describeTurn(pieces, piece, time, times) {
   const count = times > 1 ? `${time + 1}/${times}` : "";
   if (pieces.length === 1) return count;
@@ -66,8 +96,10 @@ function describeTurn(pieces, piece, time, times) {
 }
 
 /** Joue, en boucle si demandé ; « de plus en plus vite » change la vitesse à chaque tour. */
-function playLoops(plays, { passage = null, start = 0, isLooping, onMove, say }) {
-  const { speed, isFaster, hasChords } = training;
+function playLoops(plays, options) {
+  const { passage = null, start = 0, cuts, rests, isLooping, onMove, say } = options;
+  const { speed, hasChords } = training;
+  const isFaster = training.isFaster && !cuts;
   const plan = isFaster ? planTempo({ ...training, t0: speed }) : null;
   const scores = plays.map(({ abc }) => (hasChords ? abc : removeChords(abc)));
   play({
@@ -76,6 +108,8 @@ function playLoops(plays, { passage = null, start = 0, isLooping, onMove, say })
     speed,
     speeds: plays.map((item) => item.speed),
     passage,
+    cuts,
+    rests,
     start,
     repeats: plan?.loops ?? (isLooping ? ENDLESS : 1),
   });

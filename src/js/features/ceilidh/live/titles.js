@@ -6,14 +6,25 @@ import { displayTitle, translate } from "../../../bridges/common.js";
 import { getRhythmColor } from "../../../bridges/tune.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import { describeItem, describeTimes, getItemTune } from "../model/items.js";
+import { getTempo } from "../model/tempos.js";
 
 const EMPTY = "à remplir";
 
-/** « reel · 128 mes. » ; une danse libre n'a pas de durée. */
-export const describeShape = ({ r: rhythm, bars }) =>
-  bars ? `${rhythm} · ${bars} mes.` : `${rhythm} · libre`;
-export const getFigureName = (figure, index) =>
-  `Figure ${index + 1} · ${figure.r}${figure.bars ? ` · ${figure.bars} mes.` : ""}`;
+const describeTempo = (figure, { name }) => `♩\u00a0${getTempo(figure, name)}`;
+/** « reel · 128 mes. · ♩ 118 » ; une danse libre n'a pas de durée. */
+const describeShape = (figure, set) => {
+  const { r: rhythm, bars } = figure;
+  return [rhythm, bars ? `${bars} mes.` : "libre", describeTempo(figure, set)].join(" · ");
+};
+export const getFigureName = (figure, index, set) =>
+  [
+    `Figure ${index + 1}`,
+    figure.r,
+    figure.bars && `${figure.bars} mes.`,
+    describeTempo(figure, set),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 export const getSetName = ({ sets }, set) =>
   sets.length > 1 ? `${sets.indexOf(set) + 1}. ${set.name}` : set.name;
 
@@ -49,7 +60,10 @@ const createSetLine = (set, index, createBody) => ({
   color: getRhythmColor(set.figs[0]?.r),
   createBody: () =>
     createBody(
-      set.figs.map((figure, place) => ({ figure, name: translate(getFigureName(figure, place)) })),
+      set.figs.map((figure, place) => ({
+        figure,
+        name: translate(getFigureName(figure, place, set)),
+      })),
     ),
 });
 
@@ -57,7 +71,7 @@ const createFigureLine = (set, { figure, index, createBody }) => ({
   number: index + 1,
   title: describeFigure(figure),
   name: set.name,
-  tag: translate(describeShape(figure)),
+  tag: translate(describeShape(figure, set)),
   remark: figure.n,
   color: getRhythmColor(figure.r),
   createBody: () => createBody([{ figure }]),

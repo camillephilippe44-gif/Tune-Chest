@@ -37,6 +37,7 @@ export const describePlace = ({ set, number }) => `${set.name}, fig. ${number}`;
 
 /**
  * Ce qui reste à corriger, dans l'ordre : `[{ set, place, title | missing | isEmpty | remark }]` ;
+ * `isToReview` : marqué pendant la soirée ;
  * `rhythm` et `wanted` pour un morceau d'un autre rythme que la figure.
  */
 export function listProblems(program) {
@@ -46,7 +47,8 @@ export function listProblems(program) {
   for (const set of program.sets) {
     set.figs.forEach((figure, index) => {
       const place = describePlace({ set, number: index + 1 });
-      for (const { tune } of places.filter((one) => one.figure === figure)) {
+      for (const { tune, item } of places.filter((one) => one.figure === figure)) {
+        if (item.rv) problems.push({ set, place, title: tune.title, isToReview: true });
         const first = seen.find((one) => isSameTune(one.tune, tune));
         if (first) problems.push({ set, place, title: tune.title, other: first.place });
         else seen.push({ tune, place });

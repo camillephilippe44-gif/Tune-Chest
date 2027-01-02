@@ -1,5 +1,25 @@
 /** Ce que l'on joue, dans l'ordre : chaque morceau autant de fois que demandé. Calcul pur. */
 
+/**
+ * Un set de céilí : `turns` de chaque morceau donne les passages de chaque tour, ou `null` s'il est
+ * joué en entier. Rend `[{ piece, time, times, cut }]`, un par passage ; `cut` : `{ start, end }`.
+ */
+export const listDancedTurns = (pieces) =>
+  pieces.flatMap(({ turns }, piece) =>
+    turns.flatMap((ranges, time) =>
+      (ranges || [null]).map((cut) => ({ piece, time, times: turns.length, cut })),
+    ),
+  );
+
+/** Où commencer pour entendre la note touchée : le premier tour où elle est jouée. */
+export function findDancedStart(turns, { piece, time }) {
+  const isPlayed = ({ cut }) => !cut || (time >= cut.start && time < (cut.end ?? Infinity));
+  const index = turns.findIndex((turn) => turn.piece === piece && isPlayed(turn));
+  const first = turns.findIndex((turn) => turn.piece === piece);
+  if (index < 0) return { index: first, time: 0 };
+  return { index, time: time - (turns[index].cut?.start || 0) };
+}
+
 /** Rend `[{ piece, time }]` : numéro du morceau, et combientième fois (la première est 0). */
 export const listTurns = (pieceCount, times) =>
   Array.from({ length: pieceCount }, (_, piece) =>

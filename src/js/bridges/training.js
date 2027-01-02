@@ -30,13 +30,20 @@ export const listMeasuredParts = (abc) => readParts(abc);
  */
 export function listAccompaniment(plays) {
   if (!plays.some(({ tune }) => hasGrid(tune) && !tune.accOff)) return null;
+  // Un morceau joué plusieurs fois n'est lu qu'une fois.
+  const known = new Map();
   return plays.map(({ tune, abc }) => {
-    if (tune.accOff) return [];
-    try {
-      return app.listTuneChords(tune, abc);
-    } catch (error) {
-      console.warn("Accompagnement impossible", error);
-      return [];
-    }
+    if (!known.has(abc)) known.set(abc, readAccompaniment(tune, abc));
+    return known.get(abc);
   });
+}
+
+function readAccompaniment(tune, abc) {
+  if (tune.accOff) return [];
+  try {
+    return app.listTuneChords(tune, abc);
+  } catch (error) {
+    console.warn("Accompagnement impossible", error);
+    return [];
+  }
 }

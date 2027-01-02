@@ -23,7 +23,11 @@ export function fillOptions(container, pieces, onChange) {
     refs.melody.remove();
     refs.chords.remove();
   }
-  if (isSet) {
+  // Un set de céilí a déjà le tempo de chaque figure.
+  if (pieces[0].turns) {
+    refs.phrases.remove();
+    refs.ownSpeeds.remove();
+  } else if (isSet) {
     refs.phrases.remove();
     refs.speedRows.replaceChildren(...pieces.map((piece) => createOwnSpeed(piece, onChange)));
   } else refs.ownSpeeds.remove();

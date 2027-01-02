@@ -230,8 +230,12 @@ export const restoreFullBackup = (backup) => app.restoreFullBackup(backup);
 export const drawExportCard = () => app.drawExportCard();
 
 // Lecture audio
-/** `pause` : silence entre deux partitions, en rondes ; sans lui, elles s'enchaînent en mesure. */
-export const playTunes = (abcList, { pause = null } = {}) => play({ scores: abcList, pause });
+/**
+ * `pause` : silence entre deux partitions, en rondes ; sans lui, elles s'enchaînent en mesure.
+ * `speeds` : vitesse de chacune, en pour cent du tempo de son rythme.
+ */
+export const playTunes = (abcList, { pause = null, speeds } = {}) =>
+  play({ scores: abcList, pause, speeds });
 /** Joue une seule partition, reprises comprises. */
 export const playAbc = (abc) => play({ scores: [abc] });
 /** Joue la version affichée du morceau, avec ses accords s'ils sont activés. */

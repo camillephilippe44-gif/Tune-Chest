@@ -71,7 +71,8 @@ export const getScoreStarts = () => starts;
  * `isPlain` : jamais de pompe, pour entendre un seul accord ; `repeats` : nombre de tours ;
  * `pause` : silence entre deux partitions, en rondes (sans lui, elles s'enchaînent en mesure) ;
  * `speed` : vitesse, en pour cent du tempo du rythme ; `speeds` : la même chose pour chaque
- * partition, en plus ; `passage` : `{ start, end }`, partie à jouer de la première partition.
+ * partition, en plus ; `passage` : `{ start, end }`, partie à jouer de la première partition ;
+ * `cuts` et `rests` : voir events.js.
  */
 export function play({
   scores,
@@ -85,6 +86,8 @@ export function play({
   speed = 100,
   speeds = [],
   passage = null,
+  cuts = [],
+  rests = [],
 }) {
   stopPlayback();
   percent = speed;
@@ -94,15 +97,15 @@ export function play({
   try {
     const hasOwnChords = Boolean(chords || chordsByScore);
     const arrangement = arrangeEvents({
-      scores: scores.map((abc, index) =>
-        prepareScore(abc, {
-          chords: chordsByScore ? chordsByScore[index] : chords,
-          isPumped: isPumped() && !isPlain,
-        }),
-      ),
+      scores: prepareScores(scores, {
+        getChords: (index) => (chordsByScore ? chordsByScore[index] : chords),
+        isPumped: isPumped() && !isPlain,
+      }),
       repeats,
       pause,
       passage,
+      cuts,
+      rests,
     });
     starts = arrangement.starts;
     const timeline = createScoreTimeline(scores, speeds, arrangement);
@@ -120,6 +123,19 @@ export function play({
     stopPlayback();
     showNotice("Lecture audio indisponible sur cet appareil.");
   }
+}
+
+/** Un morceau joué plusieurs fois avec les mêmes accords n'est lu qu'une fois. */
+function prepareScores(scores, { getChords, isPumped: hasPump }) {
+  const known = [];
+  return scores.map((abc, index) => {
+    const chords = getChords(index);
+    const same = known.find((one) => one.abc === abc && one.chords === chords);
+    if (same) return same.score;
+    const score = prepareScore(abc, { chords, isPumped: hasPump });
+    known.push({ abc, chords, score });
+    return score;
+  });
 }
 
 /** L'accompagnement d'abcjs, toujours en pompe, est coupé : ReelMate joue le sien. */

@@ -133,7 +133,10 @@
       />
       <span class="mut">mes.</span>
     </div>
-    <div class="ceilidh-state"><span class="tag" data-ref="state"></span></div>
+    <div class="ceilidh-state">
+      <span class="tag" data-ref="state"></span>
+      <span data-ref="tempo"></span>
+    </div>
     <div data-ref="tunes"></div>
     <input
       class="ceilidh-remark"
@@ -160,6 +163,22 @@
   </div>
 </template>
 
+<template id="figure-tempo">
+  <span class="ceilidh-tempo">
+    <span class="mut" aria-hidden="true">♩</span>
+    <button aria-label="Moins vite" data-ref="slower">−</button>
+    <input type="number" inputmode="numeric" aria-label="Tempo" data-ref="tempo" />
+    <button aria-label="Plus vite" data-ref="faster">＋</button>
+  </span>
+</template>
+
+<template id="danced-heading">
+  <div class="ceilidh-danced" data-ref="heading">
+    <b data-ref="name"></b>
+    <span data-ref="tempo"></span>
+  </div>
+</template>
+
 <template id="figure-tune">
   <div class="row ceilidh-tune">
     <button
@@ -180,6 +199,7 @@
       <span class="mut ceilidh-small" data-ref="details"></span>
       <span class="mut ceilidh-small" data-ref="missing">Pas dans tes morceaux</span>
       <span class="ceilidh-small" translate="no" data-ref="remark"></span>
+      <span class="ceilidh-repeat" data-ref="review">⚑ À revoir</span>
       <span class="ceilidh-repeat" data-ref="repeat"></span>
     </button>
     <button aria-label="Une fois de moins" data-ref="fewer">−</button>

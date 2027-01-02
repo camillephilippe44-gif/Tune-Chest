@@ -33,8 +33,8 @@ test("une page par figure : le nom de chaque set, puis ses morceaux", () => {
     lines.map(({ title }) => title),
     ["1. Premier set", "Alpha / Bravo", "à remplir", "2. Second set", "à remplir"],
   );
-  assert.equal(lines[1].tag, "reel · 128 mes.");
-  assert.equal(lines[2].tag, "reel · libre");
+  assert.equal(lines[1].tag, "reel · 128 mes. · ♩\u00a0118");
+  assert.equal(lines[2].tag, "reel · libre · ♩\u00a0118");
   assert.equal(lines[2].remark, "fling en fin");
 });
 
@@ -43,7 +43,7 @@ test("une page par set : toutes ses figures, avec leur nom", () => {
   assert.equal(line.detail, "reel 128 · reel");
   assert.deepEqual(
     line.createBody().map(({ name }) => name),
-    ["Figure 1 · reel · 128 mes.", "Figure 2 · reel"],
+    ["Figure 1 · reel · 128 mes. · ♩\u00a0118", "Figure 2 · reel · ♩\u00a0118"],
   );
 });
 

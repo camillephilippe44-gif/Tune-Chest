@@ -18,9 +18,18 @@ const PASSAGE_MARGIN = 0.01;
  * morceau. `repeats` : nombre de tours, ou `ENDLESS` ; `loopLength` vaut 0 sans répétition.
  * `pause` : silence entre deux partitions ; sans lui, elles s'enchaînent en mesure.
  * `passage` : `{ start, end }`, seul morceau à jouer de la première partition.
+ * `cuts` : pour chaque partition, `null` ou `{ start, end }`, la partie gardée ; la musique continue en
+ * mesure. `rests` : silence après chaque partition, en rondes, ou rien.
  */
-export function arrangeEvents({ scores, repeats, pause = null, passage = null }) {
-  const parts = scores.map(readEvents);
+export function arrangeEvents({
+  scores,
+  repeats,
+  pause = null,
+  passage = null,
+  cuts = [],
+  rests = [],
+}) {
+  const parts = scores.map((score, index) => cutScore(readEvents(score), cuts[index]));
   if (passage) parts[0] = takePassage(parts[0], passage);
   const isRepeated = repeats === ENDLESS || repeats > 1;
   const events = [];
@@ -29,7 +38,7 @@ export function arrangeEvents({ scores, repeats, pause = null, passage = null })
   parts.forEach((part, index) => {
     const isLast = index === parts.length - 1;
     const next = isLast && isRepeated ? parts[0] : parts[index + 1];
-    const partLength = next ? findNextStart(part, next, pause) : part.length;
+    const partLength = next ? findNextStart(part, next, rests[index] || pause) : part.length;
     starts.push(length);
     const played = next ? cutEvents(part.events, partLength) : part.events;
     events.push(...played.map((event) => shift(event, length)));
@@ -63,6 +72,13 @@ function takePassage({ events, barLength }, { start, end }) {
     .filter(({ time }) => time < end - TOLERANCE)
     .map((event) => ({ ...event, time: Math.max(0, event.time - start) }));
   return { events: cutEvents(chosen, length), length, barLength, isPassage: true };
+}
+
+/** Garde une partie d'un tour ; sa levée, prise sur la fin de la partie d'avant, est comprise. */
+function cutScore(part, cut) {
+  if (!cut) return part;
+  const end = Math.min(cut.end ?? part.length, part.length);
+  return { ...takePassage(part, { start: cut.start, end }), pickup: part.pickup, isPassage: false };
 }
 
 /** Ce qui reste à jouer à partir de `start` ; l'accord déjà commencé y est repris. */

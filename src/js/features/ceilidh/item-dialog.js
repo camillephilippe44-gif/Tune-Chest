@@ -11,6 +11,7 @@ import {
   listRemoved,
   setRemark,
   setTourBars,
+  toggleReview,
   toggleUnit,
 } from "./model/items.js";
 import { render } from "./templates.js";
@@ -28,6 +29,7 @@ export function openItemDialog(item, { onReplace, onGet, onClose }) {
     refs.times.textContent = `×${item.k || 1}`;
     refs.tour.value = getTourBars(item) || "";
     drawParts(refs, item, change);
+    refs.review.textContent = item.rv ? "✓ C’est revu" : "⚑ À revoir";
     refs.total.textContent = `${countItemBars(item)} mesures`;
   };
   const change = (apply) => () => {
@@ -46,6 +48,10 @@ export function openItemDialog(item, { onReplace, onGet, onClose }) {
   refs.tour.addEventListener(
     "change",
     change(() => setTourBars(item, Math.min(MAX_BARS, Math.round(Number(refs.tour.value)) || 0))),
+  );
+  refs.review.addEventListener(
+    "click",
+    change(() => toggleReview(item)),
   );
   refs.remark.value = item.n || "";
   refs.remark.addEventListener(

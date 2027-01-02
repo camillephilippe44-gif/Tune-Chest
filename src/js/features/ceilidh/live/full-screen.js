@@ -61,7 +61,7 @@ export function openFullScreen(part, onClose = () => {}, place = null) {
   function createFigure(set, figure, index) {
     const { refs: parts } = render("full-screen-figure");
     setCssVariables(parts.figure, { "--rc": getRhythmColor(figure.r) });
-    parts.title.textContent = getFigureName(figure, index);
+    parts.title.textContent = getFigureName(figure, index, set);
     setTextOrRemove(parts.remark, figure.n);
     parts.fix.addEventListener("click", () => openLiveFix(set, figure, () => redraw(set, figure)));
     const tunes = listTunes(figure);

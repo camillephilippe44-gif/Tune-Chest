@@ -1,0 +1,33 @@
+/* Tempo d'une figure */
+.ceilidh-tempo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+.ceilidh-tempo button {
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+}
+
+.ceilidh-state .ceilidh-tempo input,
+.ceilidh-danced .ceilidh-tempo input {
+  flex: none;
+  box-sizing: border-box;
+  width: 62px;
+  min-width: 0;
+  padding-inline: 4px;
+  margin: 0;
+  text-align: center;
+}
+
+/* Figure, au-dessus de ses partitions, quand le set est joué d'un trait */
+.ceilidh-danced {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 4px 4px;
+}

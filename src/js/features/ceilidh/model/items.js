@@ -1,7 +1,8 @@
 /**
  * Un morceau d'une figure. Champs : id (catalogue), k (nombre de fois), m (mesures d'un tour, si ce
  * ne sont pas celles du catalogue), b (mesures en plus ou en moins), p (parties enlevées de chaque
- * tour, `[[], [2, 3]]`, voir units.js ; b en donne alors le total), n (remarque), t et key (titre et
+ * tour, `[[], [2, 3]]`, voir units.js ; b en donne alors le total), n (remarque), rv (à revoir, marqué
+ * pendant la soirée), t et key (titre et
  * tonalité d'un morceau que l'on n'a pas).
  */
 import { findTune } from "../../../bridges/common.js";
@@ -17,6 +18,11 @@ export function describeItem(item) {
   if (tune) return tune;
   // « ? » : le rythme n'est pas connu, le titre suffit pour reconnaître un doublon.
   return item.t ? { title: item.t, key: item.key || "", rhythm: "?" } : undefined;
+}
+
+export function toggleReview(item) {
+  if (item.rv) delete item.rv;
+  else item.rv = 1;
 }
 
 export const getTourBars = (item) => item.m || Number(getItemTune(item)?.bars) || 0;
