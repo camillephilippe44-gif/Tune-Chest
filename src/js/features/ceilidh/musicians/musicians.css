@@ -1,0 +1,55 @@
+.ceilidh-musicians {
+  z-index: 78;
+}
+
+.ceilidh-musicians input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ceilidh-musician {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-weight: 400;
+  text-align: left;
+}
+
+.ceilidh-musician > :first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.ceilidh-musician .mut {
+  display: block;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.ceilidh-musician-found {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 6px 12px;
+  text-align: left;
+}
+
+.ceilidh-musicians-button {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  text-align: left;
+}
+
+.ceilidh-musicians-button > .mut {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-s, 12.5px);
+  font-weight: 400;
+}

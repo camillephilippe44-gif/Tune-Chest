@@ -5,7 +5,8 @@ import { openForm } from "../accounts/parts.js";
 import { mountPlaceField } from "../accounts/place-field.js";
 import { changeRecord } from "../accounts/records.js";
 import { isCalendarAddress } from "../agenda/google-calendars.js";
-import { mountChoice } from "../choice.js";
+import { mountChoice } from "../../../shared/choice.js";
+import { mountPartChoice } from "../../../shared/musician-parts.js";
 import { listPseudos } from "../members.js";
 import { render } from "../templates.js";
 
@@ -17,6 +18,7 @@ export function openMusicianEditor(band, musician, refresh) {
   const isMember = listPseudos(band).includes(musician.id);
   const role = mountChoice(refs.role, musician.sub ? SUBSTITUTE : HOLDER, showRole);
   showRole(role.getValue());
+  const part = mountPartChoice(refs.part, musician);
   const doNothing = () => {};
   refs.name.textContent = getFirstName(musician.id);
   refs.instruments.value = musician.ins || "";
@@ -36,7 +38,13 @@ export function openMusicianEditor(band, musician, refresh) {
       if (calendar && !isCalendarAddress(calendar))
         return "Écris une adresse d’agenda, par exemple prenom@gmail.com.";
       const sub = role.getValue() === SUBSTITUTE ? 1 : "";
-      return { sub, ins: refs.instruments.value.trim(), dep: home.getPlace(), gc: calendar };
+      return {
+        sub,
+        ins: refs.instruments.value.trim(),
+        ro: part.getValue(),
+        dep: home.getPlace(),
+        gc: calendar,
+      };
     },
     onSave: (values) => changeRecord(musician, values),
   });

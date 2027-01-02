@@ -3,7 +3,7 @@ import { getFirstName } from "../first-names.js";
 import { addOptions, selectValue } from "../../../shared/dom.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
 import { getCurrentDay } from "../agenda/events.js";
-import { mountChoice } from "../choice.js";
+import { mountChoice } from "../../../shared/choice.js";
 import { listPseudos } from "../members.js";
 import { render } from "../templates.js";
 import {

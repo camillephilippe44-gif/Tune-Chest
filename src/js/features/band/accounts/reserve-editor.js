@@ -1,5 +1,5 @@
 /** Fenêtre d'une réserve. Écrire une autre somme, c'est l'avoir recomptée. */
-import { mountChoice } from "../choice.js";
+import { mountChoice } from "../../../shared/choice.js";
 import { render } from "../templates.js";
 import { parseAmount, toField } from "./money.js";
 import { openForm } from "./parts.js";

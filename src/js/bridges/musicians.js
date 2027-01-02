@@ -19,6 +19,8 @@ export const openConversation = (userId, pseudo, topic) =>
 
 // Amis (js/features/friends/)
 export const areFriendsLoaded = () => app.friendships.ok;
+/** `[{ user_id, pseudo, prenom, nom }]` ; échoue sans connexion. */
+export const listFriends = () => app.listFriends();
 export const loadFriends = () => app.loadFriends(true);
 /** Voir les états dans js/features/friends/relations.js ; vide sans relation. */
 export const getFriendStatus = (userId) => app.getFriendStatus(userId);

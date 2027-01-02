@@ -10,6 +10,7 @@ import {
   friendships,
   getReceivedRequests,
   getStatus,
+  listFriends,
   loadFriends,
   onFriendsLoaded,
 } from "./store.js";
@@ -20,6 +21,7 @@ const REFRESH_INTERVAL_MS = 2 * 60 * 1000;
 provide({
   friendships,
   loadFriends,
+  listFriends,
   getFriendStatus: getStatus,
   canSeeCatalogue,
   getReceivedRequests,

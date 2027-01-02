@@ -51,6 +51,7 @@ export const findRepertoire = (key) =>
   listRepertoires().find(
     (one) => one.key === key || (key.startsWith("n:") && isSameName(one.name, key.slice(2))),
   );
+export const findRepertoireNamed = (name) => findRepertoire(`n:${name}`);
 export const getRepertoireTunes = (repertoire) => getHolderTunes(repertoire?.holder);
 
 /** Répertoire à part, pour un groupe qui n'existe que dans Céilí. Rend sa clé. */

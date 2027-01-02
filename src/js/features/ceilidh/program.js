@@ -12,6 +12,7 @@ import { askWhatIsKnown, bindName, createActions, describeMissingTags } from "./
 import { openAddSet } from "./add-set.js";
 import { createCheck } from "./check.js";
 import { fillGroupChoice } from "./group-choice.js";
+import { openMusicians } from "./musicians/dialog.js";
 import { getGroup, setGroup } from "./model/groups.js";
 import { describeFigures, isTimed, listFigures, listPrograms } from "./model/programs.js";
 import { NONE, getOpenProgram, openProgram, showGroup, state } from "./state.js";
@@ -56,6 +57,9 @@ export function drawProgram(redraw) {
       redraw();
     },
   });
+  const group = getGroup(program);
+  if (group) refs.musicians.addEventListener("click", () => openMusicians(group, redraw));
+  else refs.musicians.remove();
   refs.addSet.addEventListener("click", () =>
     openAddSet(program, (set) => {
       saveData();

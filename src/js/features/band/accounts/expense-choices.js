@@ -1,6 +1,6 @@
 /** Boutons de la fenêtre d'un frais, d'après les réglages du groupe : tarifs et types de frais. */
 import { saveData, translate } from "../../../bridges/common.js";
-import { mountChoice } from "../choice.js";
+import { mountChoice } from "../../../shared/choice.js";
 import { listRates, listTypeNames, parseRate, saveFirstRate } from "../settings/settings.js";
 import { render } from "../templates.js";
 import { formatRate, getCurrencySymbol } from "./money.js";

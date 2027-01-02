@@ -1,6 +1,11 @@
 /** Prénoms des musiciens d'un groupe, montrés à la place des pseudos (js/features/band/). */
 import { app } from "./registry.js";
 
+/** Fenêtre des musiciens d'un groupe de Band : instruments, mélodie ou accompagnement. */
+export const openBandMusicians = (band, onClose) => app.openBandMusicians(band, onClose);
+/** Leurs pseudos ou leurs noms, sans les remplaçants. */
+export const listBandMusicians = (band) => app.listBandMusicians(band);
+
 /** Prénom, suivi du début du nom si deux musiciens ont le même. */
 export const getMusicianFirstName = (name) => app.getBandFirstName(name);
 /** Le pseudo de celui dont on a écrit le prénom, sinon le nom écrit. */

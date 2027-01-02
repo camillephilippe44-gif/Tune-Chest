@@ -1,0 +1,74 @@
+<!-- Musiciens d'un groupe de Céilí. notr : texte jamais traduit. -->
+<template id="musicians">
+  <div class="overlay sheet-backdrop ceilidh-musicians" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>👥 Musiciens</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut notr" data-ref="group"></p>
+      <div class="row-list" data-ref="list"></div>
+      <div data-ref="invite">
+        <input
+          class="ceilidh-musician-search"
+          placeholder="Ajouter : prénom, nom ou pseudo"
+          aria-label="Ajouter un musicien"
+          autocapitalize="none"
+          autocomplete="off"
+          data-ref="search"
+        />
+        <div data-ref="found"></div>
+      </div>
+      <p class="mut" data-ref="notice">Seul le créateur de ce répertoire peut inviter.</p>
+      <div data-ref="sharing"></div>
+    </div>
+  </div>
+</template>
+
+<template id="musician">
+  <button class="ceilidh-musician" data-ref="open">
+    <span>
+      <b class="notr" data-ref="name"></b>
+      <span data-ref="me">&#32;(toi)</span>
+      <span class="mut" data-ref="details"></span>
+      <span class="mut" data-ref="invited">invité(e), pas encore rejoint</span>
+    </span>
+    <span aria-hidden="true">✏️</span>
+  </button>
+</template>
+
+<template id="musician-found">
+  <button class="ceilidh-musician-found" data-ref="add">
+    ＋&#32;
+    <b class="notr" data-ref="name"></b>
+    &#32;
+    <span class="mut" data-ref="details"></span>
+  </button>
+</template>
+
+<template id="musician-dialog">
+  <div class="overlay sheet-backdrop ceilidh-musicians" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b class="notr" data-ref="name"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <label class="mut">
+        Instruments
+        <input placeholder="ex. violon, chant" data-ref="instruments" />
+      </label>
+      <div class="seg" role="group" aria-label="Mélodie ou accompagnement" data-ref="part"></div>
+      <div class="row">
+        <button class="p" data-ref="save">Enregistrer</button>
+        <button data-ref="remove">🗑 Retirer du groupe</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="musicians-button">
+  <button class="ceilidh-musicians-button" data-ref="open">
+    <b>👥 Musiciens</b>
+    <span class="mut notr" data-ref="names"></span>
+  </button>
+</template>

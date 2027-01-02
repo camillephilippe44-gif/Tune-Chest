@@ -1,6 +1,6 @@
 /** Fenêtre d'une ligne de compta : recette, dépense ou virement d'une réserve à l'autre. */
 import { getCurrentDay } from "../agenda/events.js";
-import { mountChoice } from "../choice.js";
+import { mountChoice } from "../../../shared/choice.js";
 import { render } from "../templates.js";
 import { parseAmount, toField } from "./money.js";
 import { fillEventChoice, fillReserveChoice, openForm } from "./parts.js";

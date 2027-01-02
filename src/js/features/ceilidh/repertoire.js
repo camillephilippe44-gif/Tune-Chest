@@ -9,11 +9,9 @@ import { openAddGroupTunes } from "./add-group-tunes.js";
 import { openAddTunes } from "./add-tunes.js";
 import { createMissingButton } from "./missing/dialog.js";
 import { getRepertoireTunes, removeRepertoire } from "./model/group-repertoires.js";
-import {
-  createRepertoireSharing,
-  fillRepertoireChoice,
-  findShownRepertoire,
-} from "./repertoire-choice.js";
+import { openMusicians } from "./musicians/dialog.js";
+import { createMusiciansButton } from "./musicians/names.js";
+import { fillRepertoireChoice, findShownRepertoire } from "./repertoire-choice.js";
 import { changeGroupActions, changeOwnActions } from "./repertoire-actions.js";
 import { describeGroupTune, describeOwnTune, listGroup, listOwn } from "./repertoire-tunes.js";
 import { createTabs } from "./tabs.js";
@@ -61,7 +59,9 @@ function createHeader(redraw) {
   const { content, refs } = render("repertoire");
   refs.tabs.replaceWith(createTabs(redraw));
   fillRepertoireChoice(refs.choice, redraw);
-  refs.sharing.replaceWith(group ? createRepertoireSharing(group, redraw) : "");
+  refs.musicians.replaceWith(
+    group ? createMusiciansButton(group, () => openMusicians(group.name, redraw)) : "",
+  );
   refs.missing.replaceWith(group ? "" : createMissingButton(redraw));
   refs.add.addEventListener("click", () =>
     group ? openAddGroupTunes(group, redraw) : openAddTunes(redraw),
@@ -81,7 +81,7 @@ function createRemoval(group, redraw) {
   const { content, refs } = render("repertoire-removal");
   refs.remove.addEventListener("click", async () => {
     if (group.holder.sh) {
-      notify("Répertoire partagé : touche « Membres » et quitte le partage avant de le supprimer.");
+      notify("Quitte d’abord le partage : « Musiciens », puis « Membres ».");
       return;
     }
     const question = "Supprimer ce répertoire ? Tes morceaux et tes programmes restent.";

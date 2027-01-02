@@ -7,7 +7,7 @@ import { forgetEvent, updateLinkedSetlists } from "../setlists/versions.js";
 import { listActive } from "../accounts/records.js";
 import { openCallDialog } from "../substitutes/call-dialog.js";
 import { describeEventTarget, findTarget } from "../substitutes/substitutes.js";
-import { mountChoice } from "../choice.js";
+import { mountChoice } from "../../../shared/choice.js";
 import { mountCalendarLinks } from "./calendar-links.js";
 import { addToPhoneCalendar } from "./phone-calendar.js";
 import { mountUsualHours } from "./usual-hours.js";

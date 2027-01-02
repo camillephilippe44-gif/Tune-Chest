@@ -4,7 +4,7 @@ import { notify, saveData, toast } from "../../../bridges/common.js";
 import { createId, getMyPseudo } from "../../../bridges/sharing.js";
 import { logActivity, POLL, POLL_CREATED } from "../activity.js";
 import { render } from "../templates.js";
-import { mountChoice } from "../choice.js";
+import { mountChoice } from "../../../shared/choice.js";
 import { REHEARSAL } from "./events.js";
 import { cleanDates, RESIDENCY } from "./polls.js";
 import { mountProposedDates } from "./proposed-dates.js";

@@ -3,7 +3,7 @@ import { getFirstName } from "../first-names.js";
 import { addOptions, selectValue } from "../../../shared/dom.js";
 import { formatMonth } from "../../../bridges/common.js";
 import { getMyPseudo } from "../../../bridges/sharing.js";
-import { mountChoice } from "../choice.js";
+import { mountChoice } from "../../../shared/choice.js";
 import { updateView, view } from "../store.js";
 import { createMessage, render } from "../templates.js";
 import { openExpenseEditor } from "./expense-editor.js";

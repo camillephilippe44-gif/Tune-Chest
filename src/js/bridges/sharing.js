@@ -22,6 +22,11 @@ export const syncSharedDocuments = () => app.sharedDocuments.syncAll();
 export const startSharing = (shared) => app.sharedDocuments.startSharing(shared);
 export const openMembers = (shared, onChange) => app.sharedDocuments.openMembers(shared, onChange);
 
+/** Membres d'un partage : `[{ user_id, pseudo, role, status }]`. Ces trois-là échouent sans réseau. */
+export const fetchMembers = (shared) => app.sharedDocuments.fetchMembers(shared);
+export const inviteTo = (shared, userId) => app.sharedDocuments.invite(shared, userId);
+export const removeFrom = (shared, userId) => app.sharedDocuments.removeMember(shared, userId);
+
 /** Musiciens qui ont un compte : `[{ user_id, pseudo, prenom, nom }]`, sans moi. */
 export const searchMusicians = (query) => app.sharedDocuments.searchMusicians(query);
 

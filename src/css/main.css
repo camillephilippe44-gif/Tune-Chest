@@ -140,6 +140,7 @@
 @import "../js/features/ceilidh/missing/missing.css";
 @import "../js/features/ceilidh/known/known.css";
 @import "../js/features/ceilidh/review/review.css";
+@import "../js/features/ceilidh/musicians/musicians.css";
 @import "../js/features/scores/draft/draft.css";
 @import "../js/features/recognition/recognition.css";
 @import "../js/features/training/training.css";

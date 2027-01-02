@@ -1,7 +1,8 @@
 /** Musiciens du groupe : titulaires, qui comptent dans les frais, et remplaçants. */
 import { findByFirstName, getFirstName } from "../first-names.js";
 import { openDialog, setTextOrRemove } from "../../../shared/dom.js";
-import { saveData } from "../../../bridges/common.js";
+import { saveData, translate } from "../../../bridges/common.js";
+import { getPartName } from "../../../shared/musician-parts.js";
 import { listPseudos } from "../members.js";
 import { render } from "../templates.js";
 import { openMusicianEditor } from "../settings/musician-editor.js";
@@ -45,7 +46,12 @@ export function openMusiciansDialog(band, refresh) {
     const home = !settings?.sub && settings?.dep && `🏠 ${settings.dep.n}`;
     setTextOrRemove(
       row.details,
-      [settings?.ins, home, settings?.sub && settings.uid && "📱 ReelMate"]
+      [
+        settings?.ins,
+        translate(getPartName(settings)),
+        home,
+        settings?.sub && settings.uid && "📱 ReelMate",
+      ]
         .filter(Boolean)
         .join(" · "),
     );

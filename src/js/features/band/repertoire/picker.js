@@ -7,7 +7,7 @@ import { addOptions, openDialog, setCssVariables } from "../../../shared/dom.js"
 import { getSets, getTunes, normalizeTitle, saveData, translate } from "../../../bridges/common.js";
 import { getRhythmColor } from "../../../bridges/tune.js";
 import { createMessage, render } from "../templates.js";
-import { mountChoice } from "../choice.js";
+import { mountChoice } from "../../../shared/choice.js";
 import { loadCatalogs } from "./catalogs.js";
 import {
   describeTune,

@@ -40,6 +40,16 @@ export async function loadFriends(force = false) {
   return friendships;
 }
 
+/** Mes amis, avec leurs noms : `[{ user_id, pseudo, prenom, nom }]` ; échoue sans connexion. */
+export async function listFriends() {
+  const { relations } = await loadFriends();
+  const ids = Object.keys(relations).filter((id) => relations[id].status === FRIEND);
+  if (!ids.length) return [];
+  const path = "/rest/v1/members?select=user_id,pseudo,prenom,nom";
+  const friends = (await requestServer(`${path}&user_id=in.(${ids.join(",")})`)) || [];
+  return friends.filter(({ pseudo }) => pseudo).sort((a, b) => a.pseudo.localeCompare(b.pseudo));
+}
+
 /** Sans liste (serveur muet), on fait comme si tout le monde était ami : le serveur, lui, protège. */
 export function getStatus(userId) {
   if (!friendships.ok) return FRIEND;

@@ -5,7 +5,7 @@ import { ACCOUNT_LISTS, mountRemovedButton } from "./removed-dialog.js";
 import { createReserves } from "./reserves-screen.js";
 import { createSales } from "./sales-screen.js";
 import { HAS_TREASURY } from "./shown-parts.js";
-import { mountChoice } from "../choice.js";
+import { mountChoice } from "../../../shared/choice.js";
 import { updateView, view } from "../store.js";
 import { render } from "../templates.js";
 

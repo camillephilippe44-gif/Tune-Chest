@@ -9,7 +9,13 @@ import { describeInvitationKind } from "./kinds.js";
 import { openMembers } from "./members-dialog.js";
 import { findInPools } from "./pool.js";
 import { filterMusicians, splitQuery } from "./musician-search.js";
-import { fetchInvitations, removeMember, searchMusicians } from "./server.js";
+import {
+  fetchInvitations,
+  fetchMembers,
+  inviteMember,
+  removeMember,
+  searchMusicians,
+} from "./server.js";
 import { createSharingBar } from "./sharing-bar.js";
 import { startSharing } from "./start-sharing.js";
 import { scheduleSharedSync, startSharedSync, syncAll } from "./sync.js";
@@ -25,6 +31,9 @@ provide({
     findSong: (id) => findInPools(listPoolOwners(), "c", id),
     findTune: (id) => findInPools(listPoolOwners(), "t", id),
     openMembers,
+    fetchMembers: ({ sh: sharing }) => fetchMembers(sharing.id),
+    invite: ({ sh: sharing }, userId) => inviteMember(sharing.id, userId),
+    removeMember: ({ sh: sharing }, userId) => removeMember(sharing.id, userId),
     searchMusicians: findMusicians,
     startSharing,
     syncAll,

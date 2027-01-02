@@ -1,6 +1,6 @@
 /** Départ, arrivée, aller ou aller-retour : les kilomètres se calculent dès que tout est choisi. */
 import { measureRoad } from "../../../services/road-distance.js";
-import { mountChoice } from "../choice.js";
+import { mountChoice } from "../../../shared/choice.js";
 import { mountPlaceField } from "./place-field.js";
 
 const RETURN = "2";
