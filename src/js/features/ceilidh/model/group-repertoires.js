@@ -1,5 +1,5 @@
 /** Répertoire Céilí de chaque groupe : le choisir, le remplir, et y prendre les morceaux. */
-import { getBands, getData, normalizeTitle } from "../../../bridges/common.js";
+import { findTune, getBands, getData, normalizeTitle } from "../../../bridges/common.js";
 import { copyTuneForSharing } from "../../../bridges/sharing.js";
 import {
   findGroupTune,
@@ -9,6 +9,7 @@ import {
 import { listAllTunes } from "../../../shared/ceilidh-tunes.js";
 import { createRandomId } from "../../../shared/ids.js";
 import { getGroup, isInGroup, listGroups } from "./groups.js";
+import { listUnknownKeys } from "./knowledge.js";
 import {
   isPlayableOn,
   listFigures,
@@ -125,13 +126,28 @@ export function listProgramTunes({ name }) {
   return [...new Set(tunes)];
 }
 
-/** Répertoire du groupe d'un programme ; vide s'il n'y en a pas encore. */
+/**
+ * `{ usable, setAside }` : ceux que quelqu'un du groupe ne connaît pas sont mis de côté. Rien n'est
+ * effacé : dès qu'il les connaît ou les apprend, ils reviennent.
+ */
+export function splitRepertoire(repertoire) {
+  const tunes = getRepertoireTunes(repertoire);
+  const keys = listUnknownKeys(listPrograms().filter((one) => isInGroup(one, repertoire.name)));
+  const unknown = keys.map(findTune).filter(Boolean);
+  const isUnknown = (tune) => keys.includes(String(tune.id)) || Boolean(findIn(unknown, tune));
+  return {
+    usable: tunes.filter((tune) => !isUnknown(tune)),
+    setAside: tunes.filter(isUnknown),
+  };
+}
+
+/** Répertoire du groupe d'un programme, sans les morceaux mis de côté ; vide s'il n'y en a pas. */
 export function listGroupTunes(program) {
   const name = program && getGroup(program);
   if (!name) return [];
   return listRepertoires()
     .filter((one) => isSameName(one.name, name))
-    .flatMap(getRepertoireTunes);
+    .flatMap((one) => splitRepertoire(one).usable);
 }
 
 /**

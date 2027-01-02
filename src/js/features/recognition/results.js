@@ -1,5 +1,5 @@
 /** Morceaux trouvés d'après un enregistrement. */
-import { drawFoundTunes } from "../../bridges/search.js";
+import { drawFoundTunes, drawTuneChoice } from "../../bridges/search.js";
 import { findTune, getTunes } from "../../bridges/common.js";
 import { describeShift } from "./shift.js";
 import { render } from "./templates.js";
@@ -14,8 +14,11 @@ const TRY_AGAIN =
   "Réessaie pendant 30 secondes du même morceau, à un tempo régulier, " +
   "le téléphone plus près de la mélodie.";
 
-/** Rend `{ content, afterShown }` ; `afterShown()` finit le dessin, une fois à l'écran. */
-export function createResults(analysis) {
+/**
+ * `onChoose` : choisir un air, sans l'ajouter à Mes morceaux. Rend `{ content, afterShown }` ;
+ * `afterShown()` finit le dessin, une fois à l'écran.
+ */
+export function createResults(analysis, onChoose = null) {
   const { content, refs } = render("results");
   const results = selectResults(analysis);
   const { poolSize } = analysis;
@@ -24,7 +27,9 @@ export function createResults(analysis) {
   return {
     content,
     afterShown() {
-      if (list) drawFoundTunes(list, () => results.map(toRecord));
+      const listRecords = () => results.map(toRecord);
+      if (list && onChoose) drawTuneChoice(list, listRecords, onChoose);
+      else if (list) drawFoundTunes(list, listRecords);
     },
   };
 }

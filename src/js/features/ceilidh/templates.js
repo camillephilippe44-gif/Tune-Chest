@@ -1,8 +1,9 @@
 import { loadTemplates } from "../../shared/dom.js";
 import screens from "./ceilidh.html";
 import dialogs from "./dialogs.html";
+import known from "./known/known.html";
 import live from "./live/live.html";
 import missing from "./missing/missing.html";
 import repertoire from "./repertoire.html";
 
-export const render = loadTemplates(screens + dialogs + live + missing + repertoire);
+export const render = loadTemplates(screens + dialogs + known + live + missing + repertoire);

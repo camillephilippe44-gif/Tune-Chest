@@ -1,12 +1,14 @@
 /** Fenêtre « ＋ Ajouter » du répertoire Céilí : depuis Mes morceaux, ou depuis les bases. */
 import { openDialog } from "../../shared/dom.js";
-import { addCeilidhOnly, isCeilidhTune, listCeilidhTunes } from "../../shared/ceilidh-tunes.js";
+import { isCeilidhTune, listCeilidhTunes } from "../../shared/ceilidh-tunes.js";
 import { mountTuneChoice } from "../../bridges/band.js";
 import { displayTitle, getTunes, saveData, stopPlayback, toast } from "../../bridges/common.js";
-import { playScores } from "./actions.js";
+import { playScores } from "./play-scores.js";
 import { createWatch, mountOpening } from "./score-opening.js";
+import { chooseByEar } from "../../bridges/search.js";
 import { matchesQuery } from "../../bridges/tune.js";
 import { describeTune } from "./figure-card.js";
+import { storeFound } from "./found-tune.js";
 import { isSameTune } from "./model/repeats.js";
 import { render } from "./templates.js";
 
@@ -20,10 +22,12 @@ export function openAddTunes(onClose) {
     onClose();
   });
   refs.close.addEventListener("click", close);
-  const searchDatabases = mountTuneChoice(refs.databases, (tune) => {
+  const addAndRedraw = (tune) => {
     addFound(tune);
     drawOwn();
-  });
+  };
+  const searchDatabases = mountTuneChoice(refs.databases, addAndRedraw);
+  refs.listen.addEventListener("click", () => chooseByEar(addAndRedraw));
   const watch = createWatch();
   let timer = null;
   refs.search.addEventListener("input", () => {
@@ -71,9 +75,7 @@ function addFound(tune) {
     toast("Déjà dans le répertoire Céilí", title);
     return;
   }
-  const own = getTunes().find((other) => isSameTune(other, tune));
-  if (own) own.kl = true;
-  else addCeilidhOnly(tune);
+  storeFound(tune);
   saveData();
   toast("Ajouté au répertoire Céilí", title);
 }

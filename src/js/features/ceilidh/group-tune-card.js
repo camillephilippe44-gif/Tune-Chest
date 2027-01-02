@@ -4,7 +4,7 @@ import { getMusicianFirstName } from "../../bridges/band-names.js";
 import { displayTitle, getTunes, saveData, stopPlayback, toast } from "../../bridges/common.js";
 import { renderPlayableScore } from "../../bridges/tune.js";
 import { setTextOrRemove } from "../../shared/dom.js";
-import { playScores } from "./actions.js";
+import { playScores } from "./play-scores.js";
 import { describeTune } from "./figure-card.js";
 import { removeFromRepertoire } from "./model/group-repertoires.js";
 import { isSameTune } from "./model/repeats.js";

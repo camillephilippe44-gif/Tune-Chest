@@ -98,6 +98,18 @@
   <div data-ref="results"></div>
 </template>
 
+<template id="choose">
+  <div class="overlay sheet-backdrop recognition-choice" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>🎤 Reconnaître un morceau</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div data-ref="recorder"></div>
+    </div>
+  </div>
+</template>
+
 <template id="video">
   <iframe
     class="recognition-video"

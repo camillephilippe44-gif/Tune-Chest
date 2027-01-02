@@ -1,14 +1,16 @@
 /** Boutons communs à un programme entier et à un seul set : remplir, écouter, montrer, exporter. */
-import { confirmAction, notify, playTunes, saveData } from "../../bridges/common.js";
+import { confirmAction, notify, saveData } from "../../bridges/common.js";
 import { openActionSheet } from "../../bridges/sets.js";
-import { togglePlayback } from "../../bridges/tune.js";
 import { SHARE_DETAIL, SHARE_LABEL } from "../../shared/print/export-labels.js";
 import { exportProgram } from "./export/export.js";
 import { practisePart } from "./practice.js";
 import { openFullScreen } from "./live/full-screen.js";
 import { listGroupTunes } from "./model/group-repertoires.js";
 import { refillFigures } from "./model/fill-program.js";
-import { countCeilidhTunes, listFigures, listScores } from "./model/programs.js";
+import { countCeilidhTunes, listFigures, listFigureTunes, listScores } from "./model/programs.js";
+import { playBeginnings, playScores } from "./play-scores.js";
+import { openKnown } from "./known/dialog.js";
+import { replaceInFigure } from "./locate.js";
 import { shareProgram } from "./share.js";
 import { getOpenProgram, state } from "./state.js";
 import { render } from "./templates.js";
@@ -24,6 +26,9 @@ export function createActions(part, { filledMessage, redraw, onIncludeOthers = (
   });
   refs.fill.addEventListener("click", () => askToRefill(listFigures(part), filledMessage, redraw));
   refs.play.addEventListener("click", () => playFigures(refs.play, listFigures(part)));
+  refs.beginnings.addEventListener("click", () =>
+    playBeginnings(refs.beginnings, listFigures(part).flatMap(listFigureTunes)),
+  );
   refs.fullScreen.addEventListener("click", () => openFullScreen(part, redraw));
   refs.practise.addEventListener("click", () => {
     if (!practisePart(getOpenProgram(), part, { onClose: redraw })) {
@@ -31,6 +36,10 @@ export function createActions(part, { filledMessage, redraw, onIncludeOthers = (
     }
   });
   refs.export.addEventListener("click", () => openExport(part));
+  refs.known.hidden = !listFigures(part).some(({ items }) => items.length);
+  refs.known.addEventListener("click", () =>
+    openKnown(part, { onReplace: (line) => replaceInFigure(line, redraw), onClose: () => {} }),
+  );
   return content;
 }
 
@@ -64,11 +73,6 @@ async function askToRefill(figures, filledMessage, redraw) {
 export function playFigures(button, figures) {
   playScores(button, listScores(figures));
 }
-export function playScores(button, scores) {
-  if (scores.length) togglePlayback(button, "■ Stop", () => playTunes(scores));
-  else notify("Pas de partition à lire.");
-}
-
 /** Le groupe du programme ouvert a son répertoire : les figures se remplissent avec lui. */
 const hasGroupTunes = () => listGroupTunes(getOpenProgram()).length > 0;
 

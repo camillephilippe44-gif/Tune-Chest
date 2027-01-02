@@ -57,7 +57,22 @@ export const setSearchText = (text) => app.databases.setSearchText(text);
 export const drawFoundTunes = (container, listRecords) =>
   app.databases.createTuneList(container, listRecords).draw();
 
+/** Mêmes cartes, mais le bouton choisit : `onChoose` reçoit le morceau, sans toucher au catalogue. */
+export const drawTuneChoice = (container, listRecords, onChoose) =>
+  app.databases
+    .createTuneList(container, listRecords, {
+      isAdded: () => false,
+      onAdd(record) {
+        const own = record.tuneId != null && app.findTune(record.tuneId);
+        const tune = own || readDatabaseTune(record);
+        if (tune) onChoose(tune);
+      },
+    })
+    .draw();
+
 // Reconnaissance (js/features/recognition/)
+/** On joue ou on importe un son ; `onChoose` reçoit le morceau choisi parmi ceux reconnus. */
+export const chooseByEar = (onChoose) => app.recognition.chooseByEar(onChoose);
 /** Écran « Écrire une partition » : on joue, l'appli écrit. */
 export const startTranscription = () => app.goToTab("wri");
 

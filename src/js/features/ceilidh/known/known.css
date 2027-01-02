@@ -1,0 +1,59 @@
+/* « Je connais ? » : un morceau par ligne, le début de sa partition dessous */
+.ceilidh-known {
+  padding: 4px 0 10px;
+  border-bottom: 1px solid var(--bd);
+}
+
+.ceilidh-known .ceilidh-missing {
+  border-bottom: 0;
+}
+
+/* Le titre ouvre le morceau */
+.ceilidh-known button.ceilidh-known-title {
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  text-align: start;
+}
+
+.ceilidh-known-answers {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+
+.ceilidh-known-answers button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 6px;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.ceilidh-known-answers button[aria-pressed="true"] {
+  border-color: var(--act);
+  background: var(--act);
+  color: #fff;
+}
+
+/* Figure où l'on vient remplacer un morceau */
+.ceilidh-figure.is-located {
+  outline: 3px solid var(--act);
+  outline-offset: 2px;
+}
+
+/* Où l'on est dans la figure, en choisissant un morceau */
+.ceilidh-place {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.ceilidh-place mark {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--act);
+  color: #fff;
+}

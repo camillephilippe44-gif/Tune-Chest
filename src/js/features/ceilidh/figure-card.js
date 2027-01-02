@@ -3,13 +3,14 @@ import { isCeilidhTune } from "../../shared/ceilidh-tunes.js";
 import { addOptions, setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { confirmAction, displayTitle, notify } from "../../bridges/common.js";
 import { getRhythmColor } from "../../bridges/tune.js";
-import { playFigures, playScores } from "./actions.js";
+import { playFigures } from "./actions.js";
+import { playBeginnings, playScores } from "./play-scores.js";
 import { RHYTHMS } from "./model/known-sets.js";
 import { fillFigure } from "./model/fill-program.js";
 import { findPlayedFigures, reuseFigure } from "./model/played-sets.js";
 import { changeTimes, describeItem, describeTimes, getItemTune, setRemark } from "./model/items.js";
 import { openItemDialog } from "./item-dialog.js";
-import { countFilledBars } from "./model/programs.js";
+import { listFigureTunes, countFilledBars } from "./model/programs.js";
 import { describePlace, findOtherPlace } from "./model/repeats.js";
 import { announceReuse, openPlayed } from "./played-dialog.js";
 import { openPicker } from "./picker.js";
@@ -54,6 +55,9 @@ export function createFigureCard(set, index, onChange) {
             " (ajoute des morceaux de la bonne longueur).",
     );
   });
+  const tunes = listFigureTunes(figure);
+  if (tunes.length < 2) refs.beginnings.remove();
+  refs.beginnings.addEventListener("click", () => playBeginnings(refs.beginnings, tunes));
   refs.play.addEventListener("click", () => playFigures(refs.play, [figure]));
   refs.clear.addEventListener("click", () => {
     figure.items = [];

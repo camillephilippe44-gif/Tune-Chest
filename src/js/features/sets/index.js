@@ -3,6 +3,7 @@ import { provide } from "../../bridges/registry.js";
 import { getSets, saveData } from "../../bridges/common.js";
 import { markContextMigrationDone, needsContextMigration } from "../../bridges/sets.js";
 import { takeOpening } from "./abc-text.js";
+import { playOpenings } from "./playback.js";
 import { changeSetTunes } from "./automatic-name.js";
 import {
   countBars,
@@ -58,6 +59,7 @@ provide({
   addTuneContexts: shareContexts,
 
   // Partitions et accords à jouer.
+  playOpenings,
   takeOpening,
   listSetScores: listScores,
   hasWrittenChords,

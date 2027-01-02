@@ -10,7 +10,7 @@ import {
   toast,
 } from "../../bridges/common.js";
 import { openSessionVersions, renderPlayableScore } from "../../bridges/tune.js";
-import { playScores } from "./actions.js";
+import { playScores } from "./play-scores.js";
 import { describeTune } from "./figure-card.js";
 import { dropTune, isInPrograms } from "./model/programs.js";
 import { render } from "./templates.js";

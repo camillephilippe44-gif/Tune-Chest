@@ -1,18 +1,24 @@
 /** Fenêtre « ＋ Morceau » : choisir les morceaux d'une figure. */
 import { isCeilidhTune } from "../../shared/ceilidh-tunes.js";
+import { simplifyKey } from "../../core/tunes/simplify-key.js";
 import { addOptions, openDialog, selectValue } from "../../shared/dom.js";
-import { displayTitle, saveData, stopPlayback } from "../../bridges/common.js";
+import { mountTuneChoice } from "../../bridges/band.js";
+import { confirmAction, displayTitle, saveData, stopPlayback } from "../../bridges/common.js";
+import { chooseByEar } from "../../bridges/search.js";
 import { matchesQuery } from "../../bridges/tune.js";
-import { playScores } from "./actions.js";
+import { playScores } from "./play-scores.js";
 import { describeTune } from "./figure-card.js";
 import { listGroupTunes, listTunesFor } from "./model/group-repertoires.js";
-import { countFilledBars, usesAllTunes } from "./model/programs.js";
+import { describeItem } from "./model/items.js";
+import { countFilledBars, isSuspectOn, usesAllTunes } from "./model/programs.js";
 import { findOtherPlace } from "./model/repeats.js";
+import { storeFound } from "./found-tune.js";
 import { createWatch, mountOpening } from "./score-opening.js";
 import { getOpenProgram, state } from "./state.js";
 import { render } from "./templates.js";
 
 const MAX_TUNES = 60;
+const TYPING_DELAY_MS = 250;
 const MAX_TIMES = 4;
 const USUAL_TIMES = 3;
 const USUAL_BARS = 32;
@@ -30,31 +36,54 @@ export function openPicker(figure, number, { onClose, replaced = null }) {
   const watch = createWatch();
   refs.close.addEventListener("click", close);
 
-  const draw = () => {
+  const replacedKey = simplifyKey(replaced && describeItem(replaced)?.key);
+  const getRemaining = () => {
     const others = figure.items.filter((item) => item !== replaced);
-    const remaining = figure.bars ? figure.bars - countFilledBars({ items: others }) : 0;
+    return figure.bars ? figure.bars - countFilledBars({ items: others }) : 0;
+  };
+  const add = (item) => {
+    if (replaced) figure.items.splice(figure.items.indexOf(replaced), 1, item);
+    else figure.items.push(item);
+    saveData();
+    if (replaced) close();
+    else draw();
+  };
+  const addFound = async (tune) => {
+    if (!(await acceptsRhythm(figure, tune))) return;
+    const stored = storeFound(tune);
+    const length = stored.bars ? {} : { m: USUAL_BARS };
+    add({ id: stored.id, k: chooseTimes(stored, getRemaining()).times, ...length });
+  };
+  const searchDatabases = mountTuneChoice(refs.databases, addFound);
+  refs.listen.addEventListener("click", () => chooseByEar(addFound));
+
+  const draw = () => {
+    const remaining = getRemaining();
     const start = `Fig. ${number} · ${figure.r}`;
     refs.title.textContent = figure.bars ? `${start} · reste ${remaining} mes.` : start;
-    const tunes = findTunes(figure, refs.search.value);
+    drawPlace(refs.place, figure, replaced);
+    const tunes = findTunes(figure, refs.search.value, Boolean(replaced));
     fillChoices(refs, tunes);
     const shown = tunes
       .filter(({ key }) => !refs.key.value || key === refs.key.value)
       .filter(({ bars }) => !refs.bars.value || String(bars) === refs.bars.value)
-      .sort((a, b) => compareTunes(a, b, remaining))
+      .sort((a, b) => compareTunes(a, b, { remaining, key: replacedKey }))
       .slice(0, MAX_TUNES);
-    const add = (item) => {
-      if (replaced) figure.items.splice(figure.items.indexOf(replaced), 1, item);
-      else figure.items.push(item);
-      saveData();
-      if (replaced) close();
-      else draw();
-    };
-    refs.list.replaceChildren(...shown.map((tune) => createRow(tune, remaining, { add, watch })));
+    const wanted = { remaining, key: replacedKey };
+    refs.list.replaceChildren(...shown.map((tune) => createRow(tune, wanted, { add, watch })));
     if (!shown.length) refs.list.append(createEmptyMessage(figure, refs.search.value));
     const title = refs.search.value.trim();
     if (title) refs.list.append(createTitleOnly(title, add));
   };
-  refs.search.addEventListener("input", draw);
+  let timer = null;
+  refs.search.addEventListener("input", () => {
+    draw();
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      refs.elsewhere.hidden = !refs.search.value.trim();
+      searchDatabases(refs.search.value);
+    }, TYPING_DELAY_MS);
+  });
   refs.key.addEventListener("change", draw);
   refs.bars.addEventListener("change", draw);
   draw();
@@ -64,9 +93,10 @@ export function openPicker(figure, number, { onClose, replaced = null }) {
 const canUseAll = (query) => Boolean(query) || usesAllTunes(state.includesOthers);
 
 /** Sans ceux qui sont déjà dans le programme : on ne joue pas deux fois un morceau. */
-function findTunes(figure, query) {
+function findTunes(figure, query, isReplacing) {
   const program = getOpenProgram();
-  const { includesOthers } = state;
+  // Pour remplacer, tous les airs possibles : ceux du groupe, puis les miens.
+  const includesOthers = state.includesOthers || isReplacing;
   return listTunesFor(figure, program, { includesOthers, isSearch: Boolean(query) }).filter(
     (tune) => (!query || matchesQuery(tune.title, query)) && !findOtherPlace(program, tune),
   );
@@ -95,24 +125,63 @@ function findExactTimes({ bars }, remaining) {
   return Number.isInteger(times) && times >= 1 && times <= MAX_TIMES ? times : 0;
 }
 
-/** D'abord ceux qui finissent la figure, puis ceux marqués « céilí ». */
-const compareTunes = (a, b, remaining) =>
+const hasKey = (tune, key) => Boolean(key) && simplifyKey(tune.key) === key;
+
+/** D'abord la tonalité remplacée, puis ceux qui finissent la figure, puis ceux marqués « céilí ». */
+const compareTunes = (a, b, { remaining, key }) =>
+  hasKey(b, key) - hasKey(a, key) ||
   Boolean(findExactTimes(b, remaining)) - Boolean(findExactTimes(a, remaining)) ||
   isCeilidhTune(b) - isCeilidhTune(a) ||
   a.title.localeCompare(b.title);
 
-function createRow(tune, remaining, { add, watch }) {
-  const { content, refs } = render("picker-tune");
+/** Nombre de tours à proposer ; `isExact` : la figure tombe juste. */
+function chooseTimes(tune, remaining) {
   const exactTimes = findExactTimes(tune, remaining);
-  const closest = Math.max(1, Math.min(MAX_TIMES, Math.round(remaining / tune.bars)));
-  const times = exactTimes || (remaining ? closest : USUAL_TIMES);
+  const closest = Math.round(remaining / (tune.bars || USUAL_BARS));
+  const usual = remaining ? Math.max(1, Math.min(MAX_TIMES, closest)) : USUAL_TIMES;
+  return { times: exactTimes || usual, isExact: exactTimes > 0 };
+}
+
+function createRow(tune, { remaining, key }, { add, watch }) {
+  const { content, refs } = render("picker-tune");
+  const { times, isExact } = chooseTimes(tune, remaining);
   refs.title.textContent = displayTitle(tune.title);
-  refs.details.textContent = describeTune(tune) + (exactTimes ? " · ✓ complète la figure" : "");
+  refs.details.textContent = [
+    describeTune(tune),
+    hasKey(tune, key) && "même tonalité",
+    isExact && "✓ complète la figure",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   refs.play.addEventListener("click", () => playScores(refs.play, [tune.abc]));
   mountOpening({ ...refs, holder: refs.extras }, tune, watch);
   refs.add.textContent = `＋ ×${times}`;
   refs.add.addEventListener("click", () => add({ id: tune.id, k: times }));
   return content;
+}
+
+/** « Premier ×3 → Deuxième ×2 » : on voit si l'on choisit au début ou à la fin de la figure. */
+function drawPlace(element, { items }, replaced) {
+  const names = items.map((item) => {
+    const { tune } = render(item === replaced ? "place-here" : "place-tune").refs;
+    tune.textContent = `${displayTitle(describeItem(item)?.title || "?")} ×${item.k || 1}`;
+    return tune;
+  });
+  if (names.length && !replaced) {
+    const { tune } = render("place-here").refs;
+    tune.textContent = "＋";
+    names.push(tune);
+  }
+  element.replaceChildren(...names.flatMap((name, index) => (index ? [" → ", name] : [name])));
+}
+
+/** Un air d'un autre rythme porte souvent le même nom : on demande. */
+async function acceptsRhythm({ r: rhythm }, tune) {
+  if (!isSuspectOn(rhythm, tune.rhythm)) return true;
+  const title = displayTitle(tune.title);
+  return confirmAction(
+    `« ${title} » est noté ${tune.rhythm}, figure en ${rhythm}. Le mettre quand même ?`,
+  );
 }
 
 /** Un morceau que l'on n'a pas : son titre seulement, pour ne pas bloquer le programme. */

@@ -6,14 +6,29 @@
         <b data-ref="title"></b>
         <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
       </div>
-      <input class="ceilidh-search" placeholder="Rechercher un titre" data-ref="search" />
+      <p class="ceilidh-place ceilidh-small" translate="no" data-ref="place"></p>
+      <div class="row">
+        <input class="ceilidh-wide" placeholder="Rechercher un titre" data-ref="search" />
+        <button class="ceilidh-fixed" title="Jouer ou importer un air" data-ref="listen">
+          🎤 Reconnaître
+        </button>
+      </div>
       <div class="row">
         <select class="ceilidh-half" data-ref="key"></select>
         <select class="ceilidh-half" data-ref="bars"></select>
       </div>
       <div data-ref="list"></div>
+      <h4 class="ceilidh-heading" hidden data-ref="elsewhere">The Session et les autres bases</h4>
+      <div data-ref="databases"></div>
     </div>
   </div>
+</template>
+
+<template id="place-tune">
+  <span data-ref="tune"></span>
+</template>
+<template id="place-here">
+  <mark data-ref="tune"></mark>
 </template>
 
 <template id="picker-tune">

@@ -38,11 +38,20 @@ const VIDEO_NOT_HEARD =
 
 /** Éléments de l'écran affiché : un enregistrement en cours continue si on change d'onglet. */
 let refs = null;
+/** Reçoit le morceau choisi, quand on reconnaît un air pour le mettre ailleurs (choose.js). */
+let onChoose = null;
 
 export const showRecognitionScreen = () => showRecorder(false);
 export const showTranscriptionScreen = () => showRecorder(true);
 
 function showRecorder(isTranscribing) {
+  showScreen(mountRecorder(isTranscribing));
+  if (recognition.analysis) showResults();
+}
+
+/** Rend l'enregistreur, à afficher ; `choose` : voir `onChoose`. */
+export function mountRecorder(isTranscribing, choose = null) {
+  onChoose = choose;
   if (setTranscribing(isTranscribing)) cancelRecording();
   const { content, refs: newRefs } = render("screen");
   refs = newRefs;
@@ -56,8 +65,7 @@ function showRecorder(isTranscribing) {
     const { link, linkMessage: message, video: player } = refs;
     mountVideoLink({ link, message, player }, recordVideo);
   }
-  showScreen(content);
-  if (recognition.analysis) showResults();
+  return content;
 }
 
 function fillChoices() {
@@ -143,7 +151,7 @@ const display = {
 
 function showResults() {
   const create = recognition.isTranscribing ? createTranscription : createResults;
-  const { content, afterShown } = create(recognition.analysis);
+  const { content, afterShown } = create(recognition.analysis, onChoose);
   refs.results.replaceChildren(content);
   afterShown();
 }

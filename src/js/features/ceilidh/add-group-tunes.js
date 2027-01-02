@@ -2,8 +2,9 @@
 import { addOptions, openDialog } from "../../shared/dom.js";
 import { mountTuneChoice } from "../../bridges/band.js";
 import { displayTitle, saveData, stopPlayback, toast, translate } from "../../bridges/common.js";
+import { chooseByEar } from "../../bridges/search.js";
 import { matchesQuery } from "../../bridges/tune.js";
-import { playScores } from "./actions.js";
+import { playScores } from "./play-scores.js";
 import { describeTune } from "./figure-card.js";
 import { listOwnSources, loadMusicianSources } from "./group-sources.js";
 import {
@@ -43,6 +44,7 @@ export function openAddGroupTunes({ key, name }, onClose) {
   };
   const watch = createWatch();
   const searchDatabases = mountTuneChoice(refs.databases, (tune) => add([tune]));
+  refs.listen.addEventListener("click", () => chooseByEar((tune) => add([tune])));
   let timer = null;
 
   const findTunes = () => {

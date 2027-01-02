@@ -42,11 +42,24 @@
   </label>
   <div class="row">
     <button class="p" data-ref="fill">🎲 Tout remplir au hasard</button>
+  </div>
+  <div class="row">
+    <button
+      class="tg"
+      data-l="▶ Débuts"
+      title="Deux mesures de chaque morceau"
+      data-ref="beginnings"
+    >
+      ▶ Débuts
+    </button>
     <button class="tg" data-l="▶ Tout écouter" data-ref="play">▶ Tout écouter</button>
   </div>
   <div class="row">
     <button data-ref="fullScreen">⛶ Plein écran</button>
     <button data-ref="practise">🔁 Réviser</button>
+    <button title="Écouter chaque morceau et dire si je le connais" data-ref="known">
+      🎧 Je connais ?
+    </button>
     <button title="Page interactive, partager" data-ref="export">📤 Exporter</button>
   </div>
 </template>
@@ -132,6 +145,14 @@
       <button data-ref="add">＋ Morceau</button>
       <button data-ref="reuse"></button>
       <button data-ref="fill">🎲 Hasard</button>
+      <button
+        class="tg"
+        data-l="▶ Débuts"
+        title="Deux mesures de chaque morceau"
+        data-ref="beginnings"
+      >
+        ▶ Débuts
+      </button>
       <button class="tg" data-l="▶ Figure" data-ref="play">▶ Figure</button>
       <button data-ref="clear">Vider</button>
       <button aria-label="Supprimer" data-ref="remove">🗑</button>

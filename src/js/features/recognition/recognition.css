@@ -122,3 +122,8 @@
   min-height: 140px;
   font-family: monospace;
 }
+
+/* Choisir un air en l'écoutant : au-dessus de la fenêtre d'où l'on vient */
+.recognition-choice {
+  z-index: 96;
+}

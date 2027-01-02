@@ -1,0 +1,52 @@
+<!-- « Je connais ? » : tous les morceaux d'un programme, rythme par rythme -->
+<template id="known-dialog">
+  <div class="overlay sheet-backdrop ceilidh-picker" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>🎧 Je connais ?</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut ceilidh-small" data-ref="count"></p>
+      <div data-ref="download"></div>
+      <div data-ref="list"></div>
+      <div class="ceilidh-missing-end" data-ref="end">
+        <button data-ref="all">✓ Je connais tous les autres</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="known-rhythm">
+  <h4 class="ceilidh-heading" data-ref="rhythm"></h4>
+</template>
+
+<template id="known-tune">
+  <div class="ceilidh-known" data-ref="row">
+    <div class="ceilidh-missing">
+      <button class="tg" data-l="▶" aria-label="Écouter" data-ref="play">▶</button>
+      <div class="ceilidh-missing-text">
+        <button class="ceilidh-known-title" translate="no" data-ref="title"></button>
+        <span class="mut ceilidh-small" data-ref="details"></span>
+        <span class="ceilidh-small" translate="no" data-ref="others"></span>
+      </div>
+    </div>
+    <div class="ceilidh-known-answers">
+      <button title="Je connais ce morceau" data-ref="known">✓ Connu</button>
+      <button title="Je l’apprends pour ce céilí" data-ref="learning">🌱 J’apprends</button>
+      <button title="Je ne connais pas ce morceau" data-ref="unknown">✕ Pas connu</button>
+      <button title="Le remplacer, dans sa figure" aria-label="Remplacer" data-ref="replace">
+        🔀
+      </button>
+    </div>
+    <div class="ceilidh-extras" data-ref="extras">
+      <button
+        class="ceilidh-full-score"
+        aria-label="Toute la partition, ou seulement le début"
+        aria-expanded="false"
+        data-ref="toggle"
+      >
+        <div data-abcv="sc" data-ref="score"></div>
+      </button>
+    </div>
+  </div>
+</template>

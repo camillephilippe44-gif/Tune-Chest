@@ -6,7 +6,11 @@ import { confirmAction, notify, saveData, showScreen } from "../../bridges/commo
 import { openAddGroupTunes } from "./add-group-tunes.js";
 import { openAddTunes } from "./add-tunes.js";
 import { createGroupTuneCard } from "./group-tune-card.js";
-import { getRepertoireTunes, removeRepertoire } from "./model/group-repertoires.js";
+import {
+  getRepertoireTunes,
+  removeRepertoire,
+  splitRepertoire,
+} from "./model/group-repertoires.js";
 import { filterTunes, listChoices, NO_FILTER } from "./model/repertoire.js";
 import { createMissingButton } from "./missing/dialog.js";
 import {
@@ -90,7 +94,9 @@ function fillRemoval(button, group, redraw) {
 
 function drawTunes(refs, draw) {
   const group = findShownRepertoire();
-  const tunes = group ? getRepertoireTunes(group) : listCeilidhTunes();
+  const { usable: tunes, setAside } = group
+    ? splitRepertoire(group)
+    : { usable: listCeilidhTunes(), setAside: [] };
   const choices = listChoices(tunes, shown.filters);
   for (const [name, { all, name: getLabel }] of Object.entries(LABELS)) {
     const select = refs[name];
@@ -104,13 +110,13 @@ function drawTunes(refs, draw) {
   }
   const found = filterTunes(tunes, shown.query, shown.filters);
   refs.count.textContent = `${found.length} ${found.length > 1 ? "morceaux" : "morceau"}`;
-  refs.empty.hidden = tunes.length > 0;
+  refs.empty.hidden = tunes.length + setAside.length > 0;
   if (group) {
     refs.empty.textContent =
       "Mettez ici tout ce que vous jouez ensemble : tes morceaux, ceux des autres musiciens, ou d’autres.";
   }
   const createCard = group ? createGroupTuneCard.bind(null, group) : createTuneCard;
-  const cards = found.slice(0, shown.count).map((tune) =>
+  const toCard = (tune) =>
     createCard(tune, {
       isOpen: shown.openId === String(tune.id),
       onToggle() {
@@ -118,10 +124,14 @@ function drawTunes(refs, draw) {
         draw();
       },
       onChange: draw,
-    }),
-  );
+    });
+  const cards = found.slice(0, shown.count).map(toCard);
   refs.list.replaceChildren(...cards.map(({ content }) => content));
-  for (const { drawScore } of cards) drawScore();
+  const asideCards = setAside.map(toCard);
+  refs.aside.hidden = !setAside.length;
+  refs.asideCount.textContent = `Pas connus de tous (${setAside.length})`;
+  refs.asideList.replaceChildren(...asideCards.map(({ content }) => content));
+  for (const { drawScore } of [...cards, ...asideCards]) drawScore();
   refs.more.hidden = found.length <= shown.count;
   refs.more.onclick = () => {
     shown.count += MAX_SHOWN;

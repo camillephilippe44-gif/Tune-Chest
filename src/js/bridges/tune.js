@@ -25,6 +25,8 @@ export { findTouchedTime } from "../shared/playback/touched-note.js";
 export const getShownAbc = (tune) => app.versions.getShownAbc(tune);
 export const getPlayableAbc = (tune) => app.muteChords(tune, app.versions.getShownAbc(tune));
 /** Premières mesures d'une partition. */
+/** Joue les deux premières mesures de chaque morceau, avec un court silence entre eux. */
+export const playOpenings = (tunes) => app.playOpenings(tunes);
 export const getOpeningBars = (abc) => app.takeOpening(abc);
 export const getOpeningAbc = (tune) => app.takeOpening(getPlayableAbc(tune));
 export const getTablatureLegend = () => app.tablature.createLegend();
