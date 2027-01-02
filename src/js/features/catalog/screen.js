@@ -3,11 +3,15 @@ import { getActiveTab, getTunes, showScreen } from "../../bridges/common.js";
 import { fillFilterPanel } from "./filter-panel.js";
 import { drawList } from "./list.js";
 import { fillSelectButton } from "./selection.js";
+import { getSource } from "./source.js";
 import { render } from "./templates.js";
 import { getFilters, setOpenTuneId } from "./state.js";
 
 export function drawCatalog() {
   const { content, refs } = render("screen");
+  const source = getSource();
+  refs.header.replaceWith(source?.createHeader?.() || "");
+  refs.footer.replaceWith(source?.createFooter?.() || "");
   refs.search.value = getFilters().q;
   refs.search.addEventListener("input", () => {
     getFilters().q = refs.search.value;

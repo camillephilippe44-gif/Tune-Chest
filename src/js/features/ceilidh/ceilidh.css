@@ -90,23 +90,6 @@
   font-size: var(--fs-s, 12.5px);
 }
 
-/* Répertoire */
-.ceilidh-filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 8px;
-  margin: 8px 0;
-}
-
-.ceilidh-filters select {
-  width: 100%;
-  min-width: 0;
-}
-
-.ceilidh-card {
-  padding-block: 8px;
-}
-
 .ceilidh-tune .ceilidh-head {
   padding: 6px 4px;
   border: 0;
@@ -119,19 +102,6 @@
 .ceilidh-head > span {
   display: block;
   font-weight: 400;
-}
-
-.ceilidh-size {
-  gap: 16px;
-  margin: 8px 0;
-}
-
-.ceilidh-size label {
-  white-space: nowrap;
-}
-
-.ceilidh-size input {
-  width: 72px;
 }
 
 .ceilidh-remark {

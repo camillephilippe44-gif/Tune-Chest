@@ -9,3 +9,6 @@ export const createCeilidhLauncher = () =>
 export const showCeilidhRepertoire = (shared) => app.showCeilidhRepertoire(shared);
 /** Programmes à réviser, sous la forme de setlists, le plus récent d'abord. */
 export const listCeilidhSetlists = () => app.listCeilidhSetlists();
+/** Ce morceau est joué dans un programme ; le retirer de tous. */
+export const isInCeilidhs = (tuneId) => app.isInCeilidhs(tuneId);
+export const dropFromCeilidhs = (tuneId) => app.dropFromCeilidhs(tuneId);

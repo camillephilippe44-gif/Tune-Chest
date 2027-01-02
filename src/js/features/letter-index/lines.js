@@ -16,6 +16,7 @@ export function readList() {
   switch (getActiveTab()) {
     case "cat":
     case "learn":
+    case "kelly":
       return !OTHER_SORTS.includes(getFilters().o)
         ? readCards("list", ".card.tc[data-id]:not(.op)")
         : null;

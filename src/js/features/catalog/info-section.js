@@ -7,6 +7,7 @@ import {
   stopPlayback,
   toast,
 } from "../../bridges/common.js";
+import { isCeilidhOnly } from "../../shared/ceilidh-tunes.js";
 import { createRepertoireButtons } from "../../shared/repertoires.js";
 import { isPanelOpen, togglePanel } from "./card-state.js";
 import { createComposerField } from "./composer-field.js";
@@ -117,7 +118,7 @@ async function askNewStyle(tune) {
 }
 
 function fillActions(refs, tune) {
-  if (tune.learn) {
+  if (tune.learn || isCeilidhOnly(tune)) {
     refs.learn.remove();
     refs.addToSet.remove();
   } else if (!tune.abc) {

@@ -1610,6 +1610,7 @@ export const EN2={
 "Setlists":"Setlists",
 "Live":"Live",
 "Ajouter à Mes morceaux":"Add to My tunes",
+"Ajouter à Mes morceaux, pour le modifier":"Add to My tunes, to edit it",
 "Aucun morceau.":"No tunes.",
 "cette fiche de cours":"this lesson page",
 "à venir":"upcoming",

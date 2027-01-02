@@ -12,6 +12,8 @@ import { startSet } from "../../bridges/catalog.js";
 import { getRhythmColor } from "../../bridges/tune.js";
 import { toggle } from "./card-state.js";
 import { redrawList } from "./redraw.js";
+import { isCeilidhOnly } from "../../shared/ceilidh-tunes.js";
+import { getSource } from "./source.js";
 import { openSelectionDialog } from "./selection-dialog.js";
 import { render } from "./templates.js";
 
@@ -82,7 +84,7 @@ export function createSelectableCard(tune) {
 /** Barre du bas. Elle disparaît quand on quitte la sélection ou le catalogue. */
 export function drawSelectionBar() {
   document.getElementById("selbar")?.remove();
-  const isShown = isActive && ["cat", "learn"].includes(getActiveTab());
+  const isShown = isActive && (getSource() || ["cat", "learn"].includes(getActiveTab()));
   if (!isShown) return;
   const { bar, ...refs } = render("selection-bar").refs;
   refs.count.textContent = `${selected.size} sélectionné${selected.size > 1 ? "s" : ""}`;
@@ -130,7 +132,7 @@ function createSetFromSelection() {
     notify("Sélectionne au moins un morceau.");
     return;
   }
-  const playable = listSelected().filter(({ abc, learn }) => abc && !learn);
+  const playable = listSelected().filter((tune) => tune.abc && !tune.learn && !isCeilidhOnly(tune));
   if (!playable.length) {
     notify(
       "Aucun de ces morceaux n’a de partition ou n’est connu : impossible de les mettre dans une suite.",

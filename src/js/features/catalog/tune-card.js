@@ -1,5 +1,5 @@
 /** Carte d'un morceau dans Mes morceaux et À apprendre, repliée ou ouverte. */
-import { setCssVariables } from "../../shared/dom.js";
+import { setCssVariables, setTextOrRemove } from "../../shared/dom.js";
 import { getActiveTab, stopPlayback } from "../../bridges/common.js";
 import { isWideLayout } from "../../bridges/catalog.js";
 import { createTuneDiscs } from "../../bridges/discography.js";
@@ -17,6 +17,7 @@ import { createSetLine } from "./sets-of-tune.js";
 import { render } from "./templates.js";
 import { createTuneHead } from "./tune-head.js";
 import { isOnFace } from "./tune-row.js";
+import { getSource, isForeign } from "./source.js";
 import { createSourceLine } from "./source/source-line.js";
 import { createVersionButtons, createVersionsSection } from "./versions.js";
 import { getOpenTuneId, setOpenTuneId } from "./state.js";
@@ -42,21 +43,31 @@ export function createOpenCard(tune) {
   preview.remove();
   note.remove();
   card.classList.add("op");
-  card.append(
-    createSetLine(tune),
-    createVersionButtons(tune),
-    tune.abc ? createScorePanel(tune, card) : createMissingScore(tune),
-    createSourceLine(tune),
-    createDraftPanel(tune, card),
-    createLearningPanel(tune),
-    createActions(tune, card),
-    ...createSections(tune, card),
-  );
+  card.append(...(isForeign(tune) ? createForeignBody(tune, card) : createOwnBody(tune, card)));
   card.addEventListener("click", ({ target }) => {
     if (target.closest(".tcx") && !isWideLayout()) toggleOpen(tune);
   });
   return card;
 }
+
+const createScore = (tune) => (tune.abc ? createScorePanel(tune) : createMissingScore(tune));
+
+const createOwnBody = (tune, card) => [
+  createSetLine(tune),
+  createVersionButtons(tune),
+  createScore(tune),
+  createSourceLine(tune),
+  createDraftPanel(tune, card),
+  createLearningPanel(tune),
+  createActions(tune, card),
+  ...createSections(tune, card),
+];
+const createForeignBody = (tune, card) =>
+  [
+    createScore(tune),
+    createActions(tune, card),
+    isSectionOpen("discs", tune) && createTuneDiscs(tune),
+  ].filter(Boolean);
 
 function createSections(tune, card) {
   const isInfoOpen = isSectionOpen("info", tune);
@@ -80,6 +91,7 @@ function createCard(tune, { isOpen }) {
   });
   play?.addEventListener("click", () => togglePlayback(play, "■", () => playPreview(tune)));
   refs.card.prepend(content);
+  setTextOrRemove(refs.remark, getSource()?.describe?.(tune));
   return refs;
 }
 

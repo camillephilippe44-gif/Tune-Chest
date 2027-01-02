@@ -1,6 +1,6 @@
 /** Liste de Mes morceaux et de À apprendre : groupes de cartes. */
 import { setCssVariables } from "../../shared/dom.js";
-import { getActiveTab, getTunes, stopPlayback } from "../../bridges/common.js";
+import { getActiveTab, stopPlayback } from "../../bridges/common.js";
 import { isWideLayout, searchToAdd } from "../../bridges/catalog.js";
 import { forgetOpenScore, getRhythmColor, matchesQuery, rankRhythm } from "../../bridges/tune.js";
 import { openGroups, toggle } from "./card-state.js";
@@ -9,6 +9,7 @@ import { groupTunes, sortTunes } from "./grouping.js";
 import { drawPreviews } from "./previews.js";
 import { redrawList } from "./redraw.js";
 import { drawOpenScore } from "./score-panel.js";
+import { getSource, isForeign, listTunes } from "./source.js";
 import { createSelectableCard, isSelecting, setShownTunes } from "./selection.js";
 import { splitStyles } from "./styles.js";
 import { render } from "./templates.js";
@@ -19,6 +20,7 @@ import { listRepertoires } from "../../shared/repertoires.js";
 const NOTHING_TO_LEARN =
   "Rien à apprendre pour l’instant. Ajoute un titre depuis « Ajouter »," +
   " ou touche « À apprendre » sur un morceau.";
+const NO_MATCH = "Aucun morceau ne correspond.";
 const NO_TUNE =
   "Aucun morceau pour l’instant. Touche ＋ Ajouter pour en chercher un par son " +
   "titre, ou Outils puis Reconnaître pour le retrouver en le jouant.";
@@ -26,18 +28,22 @@ const NO_TUNE =
 export function drawList() {
   const list = document.getElementById("list");
   const tab = getActiveTab();
+  const source = getSource();
+  const all = listTunes();
+  const aside = source?.getAside?.() || { tunes: [] };
   forgetOpenScore();
-  if (tab === "learn" && !getTunes().some(({ learn }) => learn)) {
+  showCount(0);
+  if (tab === "learn" && !all.some(({ learn }) => learn)) {
     list.replaceChildren(createMessage(NOTHING_TO_LEARN));
     return;
   }
-  if (!getTunes().length) {
-    list.replaceChildren(createMessage(NO_TUNE));
+  if (!all.length && !aside.tunes.length) {
+    list.replaceChildren(createMessage(source?.getEmptyText() || NO_TUNE));
     return;
   }
 
   const filters = getFilters();
-  const tunes = filterTunes(getTunes(), filters, tab, {
+  const tunes = filterTunes(all, filters, tab, {
     now: Date.now(),
     matchesText: matchesQuery,
     getStyles: splitStyles,
@@ -45,13 +51,32 @@ export function drawList() {
   const openCard = {};
   list.replaceChildren(
     ...createGroups(tunes, filters, tab, openCard),
-    ...(filters.q.trim() && tab !== "learn" ? [createAddCard(filters.q.trim(), tunes)] : []),
+    ...createAsideGroup(aside, openCard),
+    ...(filters.q.trim() && tab !== "learn" && !source
+      ? [createAddCard(filters.q.trim(), tunes)]
+      : []),
   );
-  setShownTunes(tunes);
+  if (source && !tunes.length && !aside.tunes.length) list.append(createMessage(NO_MATCH));
+  setShownTunes(tunes.filter((tune) => !isForeign(tune)));
   drawPreviews(list);
-  document.getElementById("lcnt").textContent =
-    `${tunes.length} morceau${tunes.length > 1 ? "x" : ""}`;
+  showCount(tunes.length);
   if (openCard.card) drawOpenScore(openCard.tune, openCard.card);
+}
+
+function showCount(count) {
+  document.getElementById("lcnt").textContent = `${count} morceau${count > 1 ? "x" : ""}`;
+}
+
+/** Replié au départ : des morceaux mis de côté par l'écran qui reprend la liste. */
+function createAsideGroup({ label, tunes }, openCard) {
+  if (!tunes.length) return [];
+  const key = `aside|${label}`;
+  const isOpen = openGroups.has(key);
+  const header = createGroupHeader(label, tunes.length, {
+    isOpen,
+    onToggle: () => toggleGroup(key),
+  });
+  return [header, ...(isOpen ? tunes.flatMap((tune) => createCards(tune, openCard)) : [])];
 }
 
 function createMessage(text) {
@@ -109,7 +134,7 @@ function createGroupHeader(label, tuneCount, { isOpen, color, onToggle }) {
 
 /** Un morceau présent dans plusieurs groupes n'est ouvert que dans le premier. */
 function createCards(tune, openCard) {
-  if (isSelecting()) return [createSelectableCard(tune)];
+  if (isSelecting()) return [isForeign(tune) ? createClosedCard(tune) : createSelectableCard(tune)];
   if (!isTuneOpen(tune) || openCard.card) return [createClosedCard(tune)];
   Object.assign(openCard, { tune, card: createOpenCard(tune) });
   if (!isWideLayout()) return [openCard.card];

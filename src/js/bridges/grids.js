@@ -102,12 +102,15 @@ export const showKeyboardHelp = () => app.toggleKeyboardHelp();
 export function offerUndo(text, onUndo, duration) {
   app.dialogs.showUndoBar({ detail: text, onUndo, duration });
 }
+/** Mes morceaux, À apprendre, ou le répertoire Céilí, qui reprend la même liste. */
+const isTuneListShown = (tab) =>
+  ["cat", "learn", "kelly"].includes(tab) && Boolean(document.getElementById("list"));
 /** Redessine l'écran qui était sous une grille. */
 export function redrawCurrentScreen() {
   const tab = getActiveTab();
   if (tab === "grid") app.showGridScreen();
   else if (tab === "songs" || tab === "learnsongs") app.showSongsScreen();
-  else if (tab === "cat" || tab === "learn") redrawTuneList();
+  else if (isTuneListShown(tab)) redrawTuneList();
   else redrawSongScreens(tab);
 }
 /** Montre un morceau dans son onglet, sans filtre qui le cacherait. */

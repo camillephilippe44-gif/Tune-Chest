@@ -1,4 +1,4 @@
-/** Céilí : durée la plus fréquente, sets déjà joués, filtres du répertoire. Morceaux inventés. */
+/** Céilí : durée la plus fréquente, sets déjà joués. Morceaux inventés. */
 import assert from "node:assert/strict";
 import test from "node:test";
 import { findUsualLength } from "../../src/js/core/tunes/usual-length.js";
@@ -6,11 +6,6 @@ import { putUsualFirst } from "../../src/js/features/databases/versions/usual-ve
 import { readFigures } from "../../src/js/features/ceilidh/model/known-sets.js";
 import { compareNames } from "../../src/js/features/ceilidh/model/played-sets.js";
 import { isSameTune } from "../../src/js/features/ceilidh/model/repeats.js";
-import {
-  filterTunes,
-  listChoices,
-  NO_FILTER,
-} from "../../src/js/features/ceilidh/model/repertoire.js";
 
 /** Deux parties reprises de `bars` mesures écrites. */
 const write = (bars, note = "G") => {
@@ -68,18 +63,4 @@ test("même morceau : ni le titre seul, ni deux numéros différents", () => {
   assert.ok(isSameTune(tune, { id: 2, title: "Essai", rhythm: "reel" }));
   assert.ok(!isSameTune(tune, { id: 2, title: "Essai", rhythm: "jig" }));
   assert.ok(!isSameTune({ ...tune, tsid: 5 }, { ...tune, id: 2, tsid: 6 }));
-});
-
-test("les filtres du répertoire ne proposent que ce qui existe", () => {
-  const tunes = [
-    { title: "B", rhythm: "reel", bars: 32, parts: 2, key: "G maj" },
-    { title: "A", rhythm: "reel", bars: 48, parts: 3, key: "D maj" },
-    { title: "C", rhythm: "jig", bars: 32, parts: 2, key: "D maj" },
-  ];
-  const filters = { ...NO_FILTER, rhythm: "reel" };
-  const choices = listChoices(tunes, filters);
-  assert.deepEqual(choices.bars, ["32", "48"]);
-  assert.deepEqual(choices.rhythm, ["jig", "reel"]);
-  const titles = filterTunes(tunes, "", filters).map(({ title }) => title);
-  assert.deepEqual(titles, ["A", "B"]);
 });

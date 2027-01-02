@@ -3,13 +3,13 @@ import { getActiveTab, redrawTuneList, stopPlayback } from "../../bridges/common
 import { getOpenTuneId, setOpenTuneId } from "../../bridges/catalog.js";
 import { openFirstGroup } from "./folded-groups.js";
 
-const TABS = ["cat", "learn"];
+const TABS = ["cat", "learn", "kelly"];
 const STEPS = { ArrowUp: -1, ArrowDown: 1 };
 const CARDS = "#list .card.tc[data-id]";
 const PLAY_BUTTON = '[data-a="play"]';
 
 export function readTuneListKey(event) {
-  if (!TABS.includes(getActiveTab())) return;
+  if (!TABS.includes(getActiveTab()) || !document.getElementById("list")) return;
   const cards = [...document.querySelectorAll(CARDS)];
   if (!cards.length) {
     openFirstGroup(event, "#list");

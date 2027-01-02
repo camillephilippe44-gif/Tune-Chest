@@ -55,16 +55,18 @@ const TESTS = {
 };
 
 /**
- * `tab` : `cat` (Mes morceaux) ou `learn` (À apprendre).
+ * `tab` : `cat` (Mes morceaux), `learn` (À apprendre), ou un autre écran, qui montre aussi ses
+ * brouillons et ce qui s'apprend.
  * `tools` : `{ now, matchesText(titre, recherche), getStyles(morceau) }`.
  */
 export function filterTunes(tunes, filters, tab, tools) {
   const isLearning = tab === "learn";
+  const isSplit = isLearning || tab === "cat";
   const showsDrafts = areDraftsShown(filters, tab);
   const active = Object.keys(TESTS).filter((name) => filters[name]);
   return tunes.filter((tune) => {
-    if (Boolean(tune.draft) !== showsDrafts) return false;
-    if (!showsDrafts && Boolean(tune.learn) !== isLearning) return false;
+    if (isSplit && Boolean(tune.draft) !== showsDrafts) return false;
+    if (isSplit && !showsDrafts && Boolean(tune.learn) !== isLearning) return false;
     if (isLearning && filters.wip && !matchesNumber(getProgress(tune), filters.wip)) return false;
     return active.every((name) => TESTS[name](tune, filters[name], tools));
   });

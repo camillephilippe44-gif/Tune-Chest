@@ -24,6 +24,7 @@ import { createInstrumentSelect, setInstrument } from "../../bridges/diagrams.js
 import { openActionSheet } from "../../bridges/sets.js";
 import { createSessionCredit } from "../../shared/session-credit/session-credit.js";
 import { redrawList } from "./redraw.js";
+import { isForeign } from "./source.js";
 import { render } from "./templates.js";
 
 const PLAYING = "■ Stop";
@@ -50,7 +51,8 @@ export function createScorePanel(tune) {
 }
 
 function fillChordButtons({ accompaniment, chords }, tune) {
-  if (!hasAccompaniment(tune)) {
+  // Ces réglages se gardent dans le morceau : pas dans celui d'un autre.
+  if (!hasAccompaniment(tune) || isForeign(tune)) {
     accompaniment.remove();
     chords.remove();
     return;

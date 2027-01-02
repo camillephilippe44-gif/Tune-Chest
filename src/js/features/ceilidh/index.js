@@ -2,7 +2,7 @@
 import { provide } from "../../bridges/registry.js";
 import { listPracticeSetlists } from "./practice.js";
 import { createLauncher } from "./live/launcher.js";
-import { listPrograms } from "./model/programs.js";
+import { dropTune, isInPrograms, listPrograms } from "./model/programs.js";
 import { showCeilidhs } from "./screen.js";
 import { showRepertoire, state } from "./state.js";
 
@@ -15,6 +15,8 @@ provide({
   listCeilidhSetlists: listPracticeSetlists,
   // Programmes partagés (js/features/shared-documents/), sauvegarde et import
   listCeilidhPrograms: listPrograms,
+  isInCeilidhs: isInPrograms,
+  dropFromCeilidhs: dropTune,
   showCeilidhRepertoire({ id }) {
     showRepertoire(`r:${id}`);
     state.showsRepertoire = true;

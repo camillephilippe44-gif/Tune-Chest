@@ -1,4 +1,5 @@
 /** Affiche la liste des programmes, le programme ouvert, ou le set ouvert. */
+import { leaveTuneBrowser } from "../../bridges/catalog.js";
 import { syncSharedDocuments } from "../../bridges/sharing.js";
 import { drawList } from "./list.js";
 import { drawRepertoire } from "./repertoire.js";
@@ -16,6 +17,7 @@ function draw() {
     drawRepertoire(draw);
     return;
   }
+  leaveTuneBrowser();
   if (!getOpenProgram()) state.program = NONE;
   if (!getOpenSet()) state.set = NONE;
   if (state.program === NONE) drawList(draw);

@@ -1,18 +1,19 @@
 /** Ce que propose chaque filtre du catalogue : `{ value, label }`. */
-import { compareRhythms, getTunes } from "../../bridges/common.js";
+import { compareRhythms } from "../../bridges/common.js";
 import { PROGRESS } from "../../shared/learning-progress.js";
 import { UNKNOWN } from "./filters.js";
 import { DIFFICULTIES, POPULARITIES, POPULARITY_ORDER, getLevelLabel } from "./labels.js";
+import { listTunes } from "./source.js";
 import { hasStyle, listComposers, listDistinct, listStyles } from "./styles.js";
 
 const ALWAYS_OFFERED = ["march", "slow air", "mazurka", "polska"];
 
 const choice = (value, label = String(value)) => ({ value: String(value), label });
 
-const listValues = (name) => listDistinct(getTunes().map((tune) => tune[name]));
+const listValues = (name) => listDistinct(listTunes().map((tune) => tune[name]));
 
 function listNumbers(name, unit) {
-  const numbers = new Set(getTunes().map((tune) => tune[name] || 0));
+  const numbers = new Set(listTunes().map((tune) => tune[name] || 0));
   numbers.delete(0);
   return [...numbers].sort((a, b) => a - b).map((number) => choice(number, `${number} ${unit}`));
 }
@@ -39,7 +40,7 @@ export const FILTERS = [
   {
     id: "r",
     choices: () => {
-      const rhythms = new Set([...getTunes().map((tune) => tune.rhythm), ...ALWAYS_OFFERED]);
+      const rhythms = new Set([...listTunes().map((tune) => tune.rhythm), ...ALWAYS_OFFERED]);
       const sorted = [...rhythms].sort(compareRhythms);
       return [choice("", "Tous rythmes"), ...sorted.map((rhythm) => choice(rhythm))];
     },
@@ -47,7 +48,7 @@ export const FILTERS = [
   {
     id: "k",
     choices: () => {
-      const keys = [...new Set(getTunes().map((tune) => tune.key))].sort();
+      const keys = [...new Set(listTunes().map((tune) => tune.key))].sort();
       return [choice("", "Toutes tonalités"), ...keys.map((key) => choice(key))];
     },
   },
@@ -105,7 +106,7 @@ export const FILTERS = [
     choices: () => [
       choice("", "Tous styles"),
       ...listStyles()
-        .filter((style) => getTunes().some((tune) => hasStyle(tune, style)))
+        .filter((style) => listTunes().some((tune) => hasStyle(tune, style)))
         .map((style) => choice(style, `🗺 ${style}`)),
       choice(UNKNOWN, "Style non renseigné"),
     ],

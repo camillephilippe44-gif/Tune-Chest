@@ -41,8 +41,10 @@ export function openTuneInCatalog(tune) {
 function showTuneInCatalog(tune) {
   stopPlayback();
   setOpenTuneId(String(tune.id));
+  // L'onglet d'abord : les filtres ne sont pas les mêmes partout.
+  app.activeTab = tune.learn && !tune.draft ? "learn" : "cat";
   Object.assign(app.catalogFilters, { q: "", dr: tune.draft ? "1" : "" });
-  openTab(tune.learn && !tune.draft ? "learn" : "cat");
+  openTab(getActiveTab());
   setTimeout(() => {
     const card = findCard(tune);
     if (card) {
@@ -61,6 +63,10 @@ const findCard = ({ id }) => document.querySelector(`.card.tc[data-id="${id}"]`)
 export const revealSet = (index) => app.revealSet(index);
 /** L'onglet Suites montre les suites en brouillon, ou les autres : celle-ci en fait-elle partie ? */
 export const isSetInView = (set) => app.isSetInView(set);
+
+/** Liste de Mes morceaux, pour les morceaux d'un autre écran (js/features/catalog/source.js). */
+export const showTuneBrowser = (source) => app.showTuneBrowser(source);
+export const leaveTuneBrowser = () => app.leaveTuneBrowser();
 
 /** Commence une suite avec ces morceaux. */
 export function startSet(tuneIds) {

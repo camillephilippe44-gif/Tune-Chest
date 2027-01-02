@@ -185,3 +185,11 @@ test("avancement : degrés, anciens « en cours », et retour à zéro une fois 
   assert.deepEqual(listTitles({ wip: "1" }, "learn"), ["Morrison's"]);
   assert.deepEqual(listTitles({ wip: "2" }, "learn"), []);
 });
+
+test("ailleurs que dans Mes morceaux, rien n'est mis de côté", () => {
+  const tunes = [{ title: "A", learn: true }, { title: "B", draft: true }, { title: "C" }];
+  const listTitles = (tab) =>
+    filterTunes(tunes, DEFAULT_FILTERS, tab, TOOLS).map(({ title }) => title);
+  assert.deepEqual(listTitles("kelly"), ["A", "B", "C"]);
+  assert.deepEqual(listTitles("cat"), ["C"]);
+});

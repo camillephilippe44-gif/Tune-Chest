@@ -16,6 +16,7 @@ import {
 import { drawList } from "./list.js";
 import { setDrawings } from "./redraw.js";
 import { drawCatalog } from "./screen.js";
+import { setSource } from "./source.js";
 import { drawSelectionBar } from "./selection.js";
 import { hasStyle, listStyles } from "./styles.js";
 import { render } from "./templates.js";
@@ -26,6 +27,15 @@ setDrawings({ list: drawList, screen: drawCatalog });
 provide({
   showCatalog: drawCatalog,
   drawTuneList: drawList,
+  // La même liste, avec les morceaux d'un autre écran (source.js).
+  showTuneBrowser(source) {
+    setSource(source);
+    drawCatalog();
+  },
+  leaveTuneBrowser() {
+    setSource(null);
+    drawSelectionBar();
+  },
   drawSelectionBar,
   findTune: (id) =>
     getTunes().find((tune) => String(tune.id) === String(id)) ?? findOutsideCatalog(String(id)),

@@ -19,6 +19,7 @@ import { moveToDrafts } from "./draft.js";
 import { toggleLearning } from "./learning.js";
 import { askToRemove } from "./remove-tune.js";
 import { redrawList } from "./redraw.js";
+import { getSource } from "./source.js";
 import { render } from "./templates.js";
 import { openTuneExport } from "../../bridges/sharing.js";
 
@@ -26,7 +27,9 @@ const SCROLL_DELAY = 60;
 
 export function createActions(tune, card) {
   const { content, refs } = render("actions");
-  refs.actions.append(...listActions(tune, card).filter(Boolean).map(createAction));
+  const actions = listActions(tune, card).filter(Boolean);
+  const changed = getSource()?.changeActions?.(tune, actions) || actions;
+  refs.actions.append(...changed.map(createAction));
   return content;
 }
 
@@ -51,6 +54,7 @@ function listActions(tune, card) {
   const isInfoOpen = isSectionOpen("info", tune);
   return [
     {
+      id: "versions",
       icon: "🔀",
       label: versions ? `Versions (${versions + 1})` : "Versions",
       title: "Mes versions, celles des autres musiciens et de The Session",
@@ -60,12 +64,14 @@ function listActions(tune, card) {
       onClick: () => showSection("versions", tune),
     },
     tune.abc && {
+      id: "editor",
       icon: "🎼",
       label: "Éditeur",
       title: isTablatureOnly() ? "Éditeur de tablature" : "Éditeur de partition",
       onClick: () => editScore(String(tune.id), card),
     },
     {
+      id: "edit",
       icon: "✏️",
       label: "Modifier",
       title: "Rythme, tonalité, parties, transposer…",
@@ -75,6 +81,7 @@ function listActions(tune, card) {
     createGridAction(tune),
     createFreeScoreAction(tune),
     {
+      id: "info",
       icon: "ℹ️",
       label: "Infos",
       title: "Infos",
@@ -82,6 +89,7 @@ function listActions(tune, card) {
       onClick: () => showSection("info", tune),
     },
     {
+      id: "learn",
       icon: "📚",
       label: tune.learn ? "À appr. ✓" : "Apprendre",
       title: tune.learn ? "Retirer de « À apprendre »" : "Envoyer dans « À apprendre »",
@@ -93,12 +101,14 @@ function listActions(tune, card) {
       },
     },
     !tune.draft && {
+      id: "draft",
       icon: "📝",
       label: "Brouillon",
       title: "Mettre en brouillon : à finir, visible de toi seul",
       onClick: () => moveToDrafts(tune),
     },
     {
+      id: "links",
       icon: "🎧",
       label: "En ligne",
       title: "Écouter des musiciens jouer ce morceau : YouTube, Spotify, Deezer…",
@@ -107,6 +117,7 @@ function listActions(tune, card) {
       onClick: () => showSection("links", tune),
     },
     {
+      id: "discs",
       icon: "💿",
       label: "Disques",
       title: "Discographie : les disques où ce morceau est joué",
@@ -115,6 +126,7 @@ function listActions(tune, card) {
     },
     // `annotates` : le stylet marque lui-même le bouton (js/features/ink/).
     tune.abc && {
+      id: "ink",
       icon: "✍️",
       label: "Annoter",
       title: "Annoter la partition (stylet, souris)",
@@ -123,12 +135,14 @@ function listActions(tune, card) {
       onClick: () => toggleAnnotation(tune),
     },
     {
+      id: "export",
       icon: "📤",
       label: "Exporter",
       title: "Imprimer, PDF, envoyer, partager",
       onClick: () => openTuneExport(tune),
     },
     {
+      id: "remove",
       icon: "🗑",
       label: "Supprimer",
       title: "Supprimer le morceau",
@@ -141,6 +155,7 @@ function listActions(tune, card) {
 function createGridAction(tune) {
   const isDone = hasGrid(tune) || hasFreeSheet(tune);
   return {
+    id: "grid",
     icon: "🎸",
     label: isDone ? "Grille ✓" : "+ Grille",
     title: isDone ? "Voir la grille d’accords" : "Créer une grille d’accords",
@@ -158,6 +173,7 @@ function createFreeScoreAction(tune) {
   const isDone = Boolean(getMySheet(key, FREE_SCORE));
   if (!isDone && getCurrentApp() !== BAND) return null;
   return {
+    id: "free",
     icon: "🎻",
     label: isDone ? "Libre ✓" : "Libre",
     title: "Ma partition libre sur ce morceau",
