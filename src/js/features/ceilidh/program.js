@@ -7,11 +7,13 @@ import {
   saveData,
   showScreen,
   stopPlayback,
+  toast,
 } from "../../bridges/common.js";
 import { askWhatIsKnown, bindName, createActions, describeMissingTags } from "./actions.js";
 import { openAddSet } from "./add-set.js";
 import { createCheck } from "./check.js";
 import { fillGroupChoice } from "./group-choice.js";
+import { findSharedGroup, shareWithGroup } from "./musicians/group-programs.js";
 import { openMusicians } from "./musicians/dialog.js";
 import { getGroup, setGroup } from "./model/groups.js";
 import { describeFigures, isTimed, listFigures, listPrograms } from "./model/programs.js";
@@ -86,16 +88,26 @@ function createSharing(program, redraw) {
       openProgram(listPrograms().indexOf(program));
       redraw();
     });
+  const group = findSharedGroup(program);
+  const start = async () => {
+    if (group) {
+      if (!(await shareWithGroup(program, group))) return;
+      toast("👥 Programme partagé avec le groupe", group.name);
+      redraw();
+    } else if (await startSharing(program)) {
+      redraw();
+      showMembers();
+    }
+  };
   return createSharingBar(program, {
+    label: group && "👥 Partager avec le groupe",
     async onStart({ currentTarget: button }) {
       button.disabled = true;
       try {
-        if (await startSharing(program)) {
-          redraw();
-          showMembers();
-        }
+        await start();
       } catch (error) {
         notify(describeError(error));
+        redraw();
       }
       button.disabled = false;
     },

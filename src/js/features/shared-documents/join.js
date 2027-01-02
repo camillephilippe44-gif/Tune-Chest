@@ -20,7 +20,8 @@ import { copyData } from "../../shared/lists.js";
 import { writeContent } from "./content.js";
 import { askWhatToDo, KEEP_ALL } from "./join-dialog.js";
 import { BAND, CEILIDH, COURSE, SETLIST } from "./kinds.js";
-import { acceptInvitation, fetchDocument } from "./server.js";
+import { settleInvitations } from "./linked-programs.js";
+import { acceptInvitation, fetchDocument, fetchInvitations } from "./server.js";
 
 /** `onDone` est appelée si l'invitation a été acceptée. */
 export async function joinSharing(invitation, onDone) {
@@ -49,6 +50,9 @@ export async function joinSharing(invitation, onDone) {
   const shared = addShared(kind, document, invitation.doc_id);
   if (choice === KEEP_ALL && missing.length) importTunes(missing);
   else notify(describeJoined(kind, shared));
+  // Les programmes du groupe suivent, sans autre question.
+  if (shared.rep)
+    await settleInvitations(await fetchInvitations(getMyId()).catch(() => []), addProgram);
   onDone();
   if (kind === BAND) showBand(shared);
   if (kind === COURSE) showCourses();
@@ -105,6 +109,9 @@ function addShared(kind, { rev, data, updated_by: author, updated_at: date }, id
   if (kind === COURSE) closeCourseSheet();
   return shared;
 }
+
+/** Un programme venu avec son groupe. */
+export const addProgram = (document, id) => addShared(CEILIDH, document, id);
 
 function importTunes(tunes) {
   openImport({ app: "tune-chest", v: 2, tunes: tunes.map((tune) => ({ ...tune })), sets: [] });

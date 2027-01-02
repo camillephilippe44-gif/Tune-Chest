@@ -13,6 +13,7 @@ import { mountPartChoice } from "../../../shared/musician-parts.js";
 import { readMusicians } from "../model/musicians.js";
 import { render } from "../templates.js";
 import { ensureRepertoire, saveMusician } from "./accounts.js";
+import { removeFromPrograms } from "./group-programs.js";
 import { getMusicianName } from "./names.js";
 
 /** `entry` : `{ musician, account }` (model/musicians.js). */
@@ -33,7 +34,10 @@ export function openMusician(repertoire, entry, { canInvite, refresh }) {
   // Je quitte le partage dans « Membres » ; un membre n'est retiré que par le créateur.
   if (account && (account.userId === getMyId() || !canInvite)) refs.remove.remove();
   refs.remove.addEventListener("click", async () => {
-    if (!(await confirmAction("Retirer ce musicien ?"))) return;
+    const question = account
+      ? "Retirer ce musicien du groupe et de ses programmes à venir ?"
+      : "Retirer ce musicien ?";
+    if (!(await confirmAction(question))) return;
     if (!(await remove(repertoire, entry))) return;
     close();
     refresh();
@@ -47,7 +51,10 @@ const listOwnInstruments = (account) =>
 async function remove(repertoire, { musician, account }) {
   const { holder } = ensureRepertoire(repertoire);
   try {
-    if (account?.role && holder.sh) await removeFrom(holder, account.userId);
+    if (account?.role && holder.sh) {
+      await removeFromPrograms(repertoire.name, account.userId);
+      await removeFrom(holder, account.userId);
+    }
   } catch (error) {
     notify(describeError(error));
     return false;

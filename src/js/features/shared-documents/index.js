@@ -4,8 +4,9 @@ import { onCatalogueSaved } from "../../services/catalogue.js";
 import { getBands, getMyId, isSignedIn } from "../../bridges/common.js";
 import { listShared } from "../../bridges/sharing.js";
 import { copyTune } from "./content.js";
-import { joinSharing } from "./join.js";
+import { addProgram, joinSharing } from "./join.js";
 import { describeInvitationKind } from "./kinds.js";
+import { settleInvitations } from "./linked-programs.js";
 import { openMembers } from "./members-dialog.js";
 import { findInPools } from "./pool.js";
 import { filterMusicians, splitQuery } from "./musician-search.js";
@@ -60,7 +61,7 @@ const listPoolOwners = () => [...listShared(), ...getBands()];
 async function listInvitations() {
   if (!isSignedIn()) return [];
   try {
-    return await fetchInvitations(getMyId());
+    return await settleInvitations(await fetchInvitations(getMyId()), addProgram);
   } catch (error) {
     console.warn("Invitations non chargées", error);
     return [];

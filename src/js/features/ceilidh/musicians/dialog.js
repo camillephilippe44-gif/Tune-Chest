@@ -12,6 +12,7 @@ import { joinAccounts, readMusicians } from "../model/musicians.js";
 import { render } from "../templates.js";
 import { listKnownAccounts, loadAccounts } from "./accounts.js";
 import { openMusician } from "./editor.js";
+import { listUpcoming } from "./group-programs.js";
 import { mountInvitation } from "./invitation.js";
 import { getMusicianName } from "./names.js";
 
@@ -49,6 +50,9 @@ export function openMusicians(groupName, onClose) {
     const canInvite = !holder?.sh || Boolean(holder.sh.own);
     refs.invite.hidden = !canInvite;
     refs.notice.hidden = canInvite;
+    const programs = listUpcoming(groupName);
+    refs.programs.hidden = !programs.length;
+    refs.programNames.textContent = programs.map(({ name }) => name).join(", ");
     refs.list.replaceChildren(
       ...listEntries().map((entry) =>
         createRow(entry, () => openMusician(read(), entry, { canInvite, refresh })),

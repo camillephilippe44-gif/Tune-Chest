@@ -6,11 +6,12 @@ import { getMusicianFirstName } from "../../bridges/band-names.js";
 import { agree, getWords } from "./kinds.js";
 import { render } from "./templates.js";
 
-export function createSharingBar(shared, { onStart, onMembers }) {
+/** `label` : ce que dit le bouton tant que rien n'est partagé. */
+export function createSharingBar(shared, { label, onStart, onMembers }) {
   const { title, this: thisOne } = getWords(shared);
   if (!shared.sh) {
     const { content, refs } = render("not-shared");
-    refs.start.textContent = `👥 Travailler à plusieurs sur ${thisOne}`;
+    refs.start.textContent = label || `👥 Travailler à plusieurs sur ${thisOne}`;
     refs.start.addEventListener("click", onStart);
     return content;
   }

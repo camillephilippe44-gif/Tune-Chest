@@ -54,11 +54,12 @@ export function getInvitationKind({ shared_docs: document }) {
   return kind || SETLIST;
 }
 
-const isRepertoire = ({ shared_docs: document }) =>
+/** Répertoire de céilí d'un groupe, reconnu à son titre. */
+export const isRepertoireInvitation = ({ shared_docs: document }) =>
   Boolean(document?.title?.startsWith(REPERTOIRE_PREFIX));
 
 export const describeInvitationKind = (invitation) =>
-  (isRepertoire(invitation) && "ce répertoire céilí") ||
+  (isRepertoireInvitation(invitation) && "ce répertoire céilí") ||
   {
     [COURSE]: "cette fiche de cours",
     [BAND]: "ce groupe",

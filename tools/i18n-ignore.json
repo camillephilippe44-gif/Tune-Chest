@@ -341,6 +341,7 @@
   "Installation refusée par le navigateur",
   "Invitation de ${invitation.invited_by || \"?\"}. ${words.start} contient ${describeCount(tuneCount, missing.length)}.",
   "Invitations non chargées",
+  "Invitation non acceptée",
   "Isère",
   "Joué par au moins ${count} musiciens",
   "La Réunion",

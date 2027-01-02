@@ -14,6 +14,9 @@ export function getProgramDay({ day, name }) {
   return [year, place, number].map((part) => String(part).padStart(2, "0")).join("-");
 }
 
+/** Daté d'aujourd'hui ou plus tard ; sans date, on ne sait pas. */
+export const isUpcoming = (program, today) => getProgramDay(program) >= today;
+
 /** À venir ou, sans date, envoyé aux musiciens et pas encore validé. */
 function isCurrent(program, today) {
   const day = getProgramDay(program);

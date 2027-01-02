@@ -28,6 +28,10 @@ export async function fetchDocumentIfChanged(id, knownRevision) {
   const information = await readDocument(id, INFORMATION);
   return !information || information.rev === knownRevision ? information : fetchDocument(id);
 }
+/** Programmes donnés avec ce répertoire, sans télécharger ses morceaux. */
+export async function fetchLinkedPrograms(id) {
+  return (await readDocument(id, "progs:data->progs"))?.progs || [];
+}
 /** Rend l'identifiant du nouveau partage. */
 export const createDocument = (kind, title, data) =>
   callFunction("/rest/v1/rpc/tc_doc_create", { p_kind: kind, p_title: title, p_data: data });

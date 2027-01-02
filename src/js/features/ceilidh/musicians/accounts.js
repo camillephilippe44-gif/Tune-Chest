@@ -2,9 +2,16 @@
 import { getMusicianFirstName, loadNamesOf } from "../../../bridges/band-names.js";
 import { getMyId, saveData } from "../../../bridges/common.js";
 import { getInstruments } from "../../../bridges/musicians.js";
-import { fetchMembers, getMyPseudo, inviteTo, startSharing } from "../../../bridges/sharing.js";
+import {
+  fetchMembers,
+  getMyPseudo,
+  inviteTo,
+  startSharing,
+  syncSharedDocuments,
+} from "../../../bridges/sharing.js";
 import { createRepertoire, findRepertoire } from "../model/group-repertoires.js";
 import { findAccount, readMusicians, writeMusician } from "../model/musicians.js";
+import { inviteToPrograms, linkPrograms, listUpcoming } from "./group-programs.js";
 
 const describe = ({ user_id: userId, pseudo, role, status }) => ({
   userId,
@@ -45,13 +52,17 @@ export const addName = (repertoire, name) =>
   saveMusician(repertoire, { account: null }, { id: name });
 
 /**
- * Invite un musicien dans le répertoire du groupe, partagé au besoin. Rend `false` si je n'ai pas
- * encore de compte ; échoue sans connexion, ou s'il est déjà invité.
+ * Invite un musicien dans le répertoire du groupe et ses programmes à venir, partagés au besoin.
+ * Rend `false` si je n'ai pas encore de compte ; échoue sans connexion, ou s'il est déjà invité.
  */
 export async function inviteMusician(repertoire, { user_id: userId, pseudo, prenom }) {
   const { holder } = ensureRepertoire(repertoire);
+  const programs = listUpcoming(repertoire.name);
+  if (!(await linkPrograms(holder, programs))) return false;
   if (!holder.sh && !(await startSharing(holder))) return false;
+  await syncSharedDocuments();
   await inviteTo(holder, userId);
+  await inviteToPrograms(programs, userId);
   await loadNamesOf([userId]);
   const account = { userId, pseudo, firstName: prenom || getMusicianFirstName(pseudo) };
   const musician = findAccount(readMusicians({ name: repertoire.name, holder }), account);
