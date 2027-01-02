@@ -8,7 +8,7 @@ import { forgetOrigin, openDiscs } from "./discs/state.js";
 import { createTuneDiscs, createTuneDiscsButton } from "./discs/tune-discs.js";
 import { scheduleLengthCheck } from "./length-check/length-check.js";
 import { showNeighbours } from "./neighbours.js";
-import { addRecord } from "./results/add-record.js";
+import { addRecord, readRecord } from "./results/add-record.js";
 import { createTuneList } from "./results/list.js";
 import { searchRecords } from "./search/engine.js";
 import {
@@ -53,6 +53,7 @@ provide({
     openDiscs,
     openSessionVersions,
     putUsualFirst,
+    readRecord,
     openWindow: openDatabaseWindow,
     refreshSearch,
     search: async (query, options) =>

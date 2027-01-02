@@ -39,6 +39,8 @@ export const loadMelodyPool = () => app.recognition.loadTunePool();
 /** Compare des hauteurs aux morceaux ; rend `[{ t: morceau, pct }]`, du plus au moins proche. */
 export const compareMelody = (pitches, pool, rhythm, onProgress) =>
   app.recognition.findMelody(pitches, pool, { rhythm }, onProgress);
+/** Morceau d'une fiche, rangé nulle part ; `null` s'il est illisible. */
+export const readDatabaseTune = (record) => app.databases.readRecord(record);
 /** Ajoute un morceau d'une base au catalogue. Rend le morceau, ou rien s'il est illisible. */
 export const addDatabaseTune = (record, isToLearn) =>
   app.databases.addRecord(record, { isToLearn });

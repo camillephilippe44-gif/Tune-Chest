@@ -4,6 +4,7 @@ import { listCeilidhTunes } from "../../shared/ceilidh-tunes.js";
 import { showScreen } from "../../bridges/common.js";
 import { openAddTunes } from "./add-tunes.js";
 import { filterTunes, listChoices, NO_FILTER } from "./model/repertoire.js";
+import { createMissingButton } from "./missing/dialog.js";
 import { createTabs } from "./tabs.js";
 import { createTuneCard } from "./tune-card.js";
 import { render } from "./templates.js";
@@ -23,6 +24,7 @@ const shown = { query: "", filters: { ...NO_FILTER }, openId: null, count: MAX_S
 export function drawRepertoire(redraw) {
   const { content, refs } = render("repertoire");
   refs.tabs.replaceWith(createTabs(redraw));
+  refs.missing.replaceWith(createMissingButton(redraw));
   refs.search.value = shown.query;
   const draw = () => drawTunes(refs, draw);
   const restart = () => {

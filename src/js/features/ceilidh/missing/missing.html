@@ -1,0 +1,40 @@
+<!-- « Morceaux à écouter » : les titres des programmes que l'on n'a pas encore -->
+<template id="missing-button">
+  <button class="ceilidh-missing-button" data-ref="open"></button>
+</template>
+
+<template id="missing-dialog">
+  <div class="overlay sheet-backdrop ceilidh-picker" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>🎧 Morceaux à écouter</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut ceilidh-small">
+        ✓ je le connais · ✕ je ne le connais pas. Rien n’est ajouté avant le bouton du bas. Airs
+        cherchés dans The Session et tes autres bases.
+      </p>
+      <div data-ref="list"></div>
+      <button hidden data-ref="more">Afficher plus</button>
+      <div class="ceilidh-missing-end">
+        <button class="p" data-ref="add"></button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="missing-tune">
+  <div class="ceilidh-missing" data-ref="row">
+    <button class="tg" data-l="▶" aria-label="Écouter" disabled data-ref="play">▶</button>
+    <div class="ceilidh-missing-text">
+      <b translate="no" data-ref="title"></b>
+      <span class="mut ceilidh-small" data-ref="details"></span>
+      <span class="ceilidh-missing-links">
+        <button class="lnk" hidden data-ref="next"></button>
+        <button class="lnk" data-ref="search">Autre titre</button>
+      </span>
+    </div>
+    <button aria-label="Je le connais" title="Je le connais" disabled data-ref="yes">✓</button>
+    <button aria-label="Je ne le connais pas" title="Je ne le connais pas" data-ref="no">✕</button>
+  </div>
+</template>
