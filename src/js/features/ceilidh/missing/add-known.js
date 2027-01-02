@@ -60,7 +60,7 @@ function add({ title, items }, record) {
 }
 
 /** Le titre des programmes, celui que l'on reconnaît ; celui de la base reste cherchable (`ot`). */
-function keepOwnTitle(tune, title) {
+export function keepOwnTitle(tune, title) {
   if (tune.title === title) return;
   tune.ot = tune.title;
   tune.title = title;

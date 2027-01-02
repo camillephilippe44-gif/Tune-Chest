@@ -1,4 +1,4 @@
-/** Fenêtre « 🔀 Changer la version » d'un morceau du groupe : on cherche partout, puis on trie. */
+/** Fenêtre « 🔀 Changer la version » d'un morceau : on cherche partout, puis on trie. */
 import { describeError, stopPlayback } from "../../../bridges/common.js";
 import { loadTemplates, openDialog } from "../../dom.js";
 import { normalizeAbc } from "../../music/abc-text.js";
@@ -17,8 +17,11 @@ const SOURCES = [
 /** Un message plus court vient du navigateur et n'explique rien. */
 const MIN_EXPLANATION_LENGTH = 20;
 
-/** `onChoose` reçoit la version choisie : `{ abc, key… }`. */
-export function openVersionChoice(tune, onChoose) {
+/**
+ * `onChoose` reçoit la version choisie, `{ abc, key… }`, et ses origines, `[{ source, name }]`.
+ * Sans options, les textes sont ceux d'un groupe ; `accepts(version)` écarte d'autres airs.
+ */
+export function openVersionChoice(tune, onChoose, { hint, current, accepts = () => true } = {}) {
   stopPlayback();
   const { dialog, title, close: closeButton, ...refs } = render("version-choice").refs;
   const close = openDialog(dialog, stopPlayback);
@@ -28,6 +31,7 @@ export function openVersionChoice(tune, onChoose) {
   let shownSource = ALL;
   let pendingCount = 0;
   title.textContent = `🔀 ${tune.title}`;
+  if (hint) refs.hint.textContent = hint;
   closeButton.addEventListener("click", close);
 
   for (const { load } of createSearches(tune)) search(load);
@@ -36,7 +40,7 @@ export function openVersionChoice(tune, onChoose) {
   async function search(load) {
     pendingCount += 1;
     try {
-      found.push(...(await load()));
+      found.push(...(await load()).filter(({ tune: version }) => accepts(version)));
     } catch (error) {
       showProblem(error);
     }
@@ -57,7 +61,8 @@ export function openVersionChoice(tune, onChoose) {
     const { notes, origins } = version;
     if (!cards.has(notes)) {
       const isCurrent = notes === currentNotes;
-      cards.set(notes, createVersionCard(render, version, { isCurrent, onChoose: choose }));
+      const options = { isCurrent, currentLabel: current, onChoose: choose };
+      cards.set(notes, createVersionCard(render, version, options));
     }
     const { card, update } = cards.get(notes);
     update(origins);
@@ -65,7 +70,7 @@ export function openVersionChoice(tune, onChoose) {
 
     function choose() {
       close();
-      onChoose(version.tune);
+      onChoose(version.tune, version.origins);
     }
   }
 

@@ -143,16 +143,16 @@ function createTuneRow(figure, item, { number, onChange, watch }) {
   refs.times.textContent = describeTimes(item);
   if (!tune.abc) refs.play.remove();
   refs.play.addEventListener("click", () => playScores(refs.play, [tune.abc]));
+  const get = () => openMissingOne(item, { onReplace: replace, onClose: onChange });
   const replace = () => openPicker(figure, number, { onClose: onChange, replaced: item });
   refs.edit.addEventListener("click", () =>
     openItemDialog(item, {
       onClose: onChange,
       onReplace: replace,
+      onGet: get,
     }),
   );
-  refs.get.addEventListener("click", () =>
-    openMissingOne(item, { onReplace: replace, onClose: onChange }),
-  );
+  refs.get.addEventListener("click", get);
   refs.extras.replaceWith(isOwned ? createExtras(tune, { watch, onChange }) : "");
   const change = (shift) => {
     changeTimes(item, shift);

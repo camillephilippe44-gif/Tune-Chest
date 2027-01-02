@@ -67,8 +67,9 @@ const HELP = {
  * Corrige la partition d'un morceau, ou écrit une nouvelle partition si `options` est donné :
  * `{ title, abc, blank: partition vide permise, dk: sorte de brouillon, resume: brouillon repris,
  * tid: morceau du brouillon, fillsRests: les notes remplacent les silences, onSave(abc) }`.
+ * `onSaved` : une fois le morceau corrigé, redessine l'écran d'où l'on vient.
  */
-export function openScoreEditor(tuneId, options = null) {
+export function openScoreEditor(tuneId, options = null, onSaved = redrawTunes) {
   const tune = options || findTune(tuneId);
   if (!tune || (!tune.abc && !options?.blank)) {
     notify("Ce morceau n’a pas de partition à corriger.");
@@ -166,7 +167,10 @@ export function openScoreEditor(tuneId, options = null) {
     const { abc } = session.score;
     leave();
     if (options) options.onSave(abc);
-    else saveTune(tune, abc);
+    else {
+      saveTune(tune, abc);
+      onSaved();
+    }
   }
   /** iOS coupe le son quand l'appli passe en arrière-plan : il est rouvert à la note suivante. */
   function wakeUp() {
@@ -262,6 +266,5 @@ function saveTune(tune, abc) {
   readChangedFields(tune, former);
   recomputeStats(tune);
   saveData();
-  redrawTunes();
   notify("Partition corrigée.");
 }

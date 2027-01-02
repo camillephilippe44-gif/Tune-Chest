@@ -74,6 +74,8 @@ export async function loadSessionVersions(tune) {
   await loadTunes();
   const linked = index.byId.get(String(tune.tsid));
   const records = linked ? [linked] : index.byTitle.get(normalizeTitle(tune.title)) || [];
-  const versions = records.flatMap(({ alts = [], abc, key }) => [{ abc, key }, ...alts]);
+  const versions = records.flatMap(({ alts = [], abc, key, rhythm }) =>
+    [{ abc, key }, ...alts].map((version) => ({ rhythm, ...version })),
+  );
   return { versions, isLoaded: index.byId.size > 0 };
 }

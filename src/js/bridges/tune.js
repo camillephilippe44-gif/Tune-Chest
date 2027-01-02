@@ -142,6 +142,8 @@ export const declareDeletions = (count) => app.deviceSync.declareDeletions(count
 export const practiseOnline = (url, name) => app.videos.practiseOnline(url, name);
 
 // Fenêtres
+/** Corrige la partition d'un de mes morceaux ; `onSaved` : une fois enregistrée. */
+export const editTuneScore = (id, onSaved) => app.openScoreEditor(id, null, onSaved);
 /** Ouvre l'éditeur ; `card` : si elle affiche l'ABC, l'éditeur s'ouvre sur l'ABC. */
 export function editScore(id, card) {
   const editor = card.querySelector(".abcvE");

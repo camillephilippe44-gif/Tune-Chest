@@ -52,6 +52,15 @@ export function makeFavorite(tune, index) {
   else delete tune.vlbl;
 }
 
+/** Met `version` à la place de la préférée, qui reste dans les autres. `from` : voir addVersion. */
+export function preferVersion(tune, version, from) {
+  const notes = normalizeAbc(version.abc);
+  if (normalizeAbc(tune.abc) === notes) return;
+  addVersion(tune, version, from);
+  const place = (tune.alts || []).findIndex(({ abc }) => normalizeAbc(abc) === notes);
+  if (place >= 0) makeFavorite(tune, place + 1);
+}
+
 /** La source suit ses notes (js/shared/version-source/). */
 function moveSource({ vs: source }, target) {
   if (source) target.vs = source;

@@ -5,6 +5,7 @@ import {
   changeTimes,
   countItemBars,
   describeItem,
+  getItemTune,
   getTourBars,
   listItemUnits,
   listRemoved,
@@ -13,11 +14,12 @@ import {
   toggleUnit,
 } from "./model/items.js";
 import { render } from "./templates.js";
+import { chooseVersion, editScoreOf } from "./tune-version.js";
 
 const MAX_BARS = 600;
 
-/** `onReplace` : choisir un autre morceau à la place. */
-export function openItemDialog(item, { onReplace, onClose }) {
+/** `onReplace` : choisir un autre morceau à la place ; `onGet` : trouver celui que l'on n'a pas. */
+export function openItemDialog(item, { onReplace, onGet, onClose }) {
   const { refs } = render("item-dialog");
   const close = openDialog(refs.dialog, onClose);
   for (const button of [refs.close, refs.done]) button.addEventListener("click", close);
@@ -50,10 +52,22 @@ export function openItemDialog(item, { onReplace, onClose }) {
     "change",
     change(() => setRemark(item, refs.remark.value.trim())),
   );
-  refs.replace.addEventListener("click", () => {
+  const closeThen = (action) => () => {
     close();
-    onReplace();
-  });
+    action();
+  };
+  refs.replace.addEventListener("click", closeThen(onReplace));
+  const tune = getItemTune(item);
+  if (!tune) refs.version.textContent = "＋ Trouver sa partition";
+  refs.version.addEventListener(
+    "click",
+    closeThen(tune ? () => chooseVersion(item, onClose) : onGet),
+  );
+  if (!tune?.abc) refs.score.remove();
+  refs.score.addEventListener(
+    "click",
+    closeThen(() => editScoreOf(item, onClose)),
+  );
   draw();
 }
 

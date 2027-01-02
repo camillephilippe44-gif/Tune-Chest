@@ -9,6 +9,7 @@ import { render } from "../templates.js";
 import { addOneTune, placeTune } from "./add-known.js";
 import { createRow } from "./row.js";
 import { findCandidates } from "./search.js";
+import { findVersion } from "../tune-version.js";
 
 /** `onReplace` ouvre le choix d'un de mes morceaux, pour cette figure seulement. */
 export function openMissingOne(item, { onReplace, onClose }) {
@@ -28,6 +29,10 @@ export function openMissingOne(item, { onReplace, onClose }) {
   refs.replace.addEventListener("click", () => {
     close();
     onReplace();
+  });
+  refs.versions.addEventListener("click", () => {
+    close();
+    findVersion(line, onClose);
   });
   refs.write.addEventListener("click", () => {
     close();

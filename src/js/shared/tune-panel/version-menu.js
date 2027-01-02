@@ -1,8 +1,9 @@
 /** « ✏️ Modifier » : changer la version que joue le groupe, pour tout le monde. */
 import { saveData, toast, translate } from "../../bridges/common.js";
 import { editBandScore, findBandTune, openActionSheet } from "../../bridges/band-tunes.js";
-import { parseTune, recomputeStats } from "../../bridges/tune.js";
+import { recomputeStats } from "../../bridges/tune.js";
 import { readChangedFields } from "../music/abc-fields.js";
+import { completeVersion } from "./version-choice/complete-version.js";
 import { openVersionChoice } from "./version-choice/version-choice.js";
 import { isSameVersion, keepOldVersion, restoreOldVersion, useVersionOf } from "./band-version.js";
 
@@ -49,14 +50,6 @@ export const chooseBandVersion = ({ tuneId, onChange }) =>
       useVersionOf(tune, completeVersion(version, tune)),
     ),
   );
-
-/** Une version rangée à côté d'une autre n'a pas toujours son rythme ni son nombre de mesures. */
-function completeVersion(version, { rhythm: usualRhythm }) {
-  const read = parseTune(version.abc) || {};
-  const known = Object.fromEntries(Object.entries(version).filter(([, value]) => value));
-  const { rhythm } = { ...read, ...known };
-  return { ...read, ...known, rhythm: rhythm && rhythm !== "?" ? rhythm : usualRhythm };
-}
 
 /** Le morceau est relu à chaque fois : la synchro remplace les objets. */
 function changeBandTune({ tuneId, onChange }, apply) {

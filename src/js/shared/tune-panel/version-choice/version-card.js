@@ -1,5 +1,5 @@
 /** Carte d'une version : d'où elle vient, ses premières mesures, ▶ et « Choisir ». */
-import { playTunes, stopPlayback } from "../../../bridges/common.js";
+import { countPartsAndBars, playTunes, stopPlayback } from "../../../bridges/common.js";
 import {
   getOpeningBars,
   renderPlayableScore,
@@ -26,7 +26,7 @@ function drawWhenVisible(score, draw) {
 }
 
 /** Rend `{ card, update }` ; `update(origins)` : la même partition est aussi trouvée ailleurs. */
-export function createVersionCard(render, { tune }, { isCurrent, onChoose }) {
+export function createVersionCard(render, { tune }, { isCurrent, currentLabel, onChoose }) {
   const { card, origins, details, play, score, current, choose } = render("version-card").refs;
   const melody = removeWrittenChords(tune.abc);
   let isOpen = false;
@@ -46,9 +46,8 @@ export function createVersionCard(render, { tune }, { isCurrent, onChoose }) {
     draw();
   };
 
-  details.textContent = [getKeyLabel(tune), tune.bars && `${tune.bars} mes.`]
-    .filter(Boolean)
-    .join(" · ");
+  details.textContent = describe(tune);
+  if (currentLabel) current.textContent = currentLabel;
   play.addEventListener("click", () => togglePlayback(play, "■", () => playTunes([melody])));
   score.addEventListener("click", toggle);
   score.addEventListener("keydown", ({ key }) => key === "Enter" && toggle());
@@ -62,4 +61,17 @@ export function createVersionCard(render, { tune }, { isCurrent, onChoose }) {
     card,
     update: (names) => (origins.textContent = names.map(({ name }) => name).join(", ")),
   };
+}
+
+/** « reel · G maj · 32 mes. · 2 parties » ; la durée se lit sur la partition si elle manque. */
+function describe(tune) {
+  const { bars, parts } = tune.bars ? tune : countPartsAndBars(tune.abc);
+  return [
+    tune.rhythm !== "?" && tune.rhythm,
+    getKeyLabel(tune),
+    bars && `${bars} mes.`,
+    parts && `${parts} partie${parts > 1 ? "s" : ""}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
