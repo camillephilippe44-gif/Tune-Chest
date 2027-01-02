@@ -1,0 +1,76 @@
+<!-- Parcours d'un programme partagé : envoi, avis, validation -->
+<template id="review-card">
+  <div class="card ceilidh-review-card">
+    <b data-ref="stage"></b>
+    <div class="row">
+      <button class="p" data-ref="answer">🎧 Je connais ?</button>
+      <button class="p" data-ref="tell">📨 Envoyer mes changements</button>
+      <button data-ref="opinions"></button>
+      <button data-ref="send"></button>
+      <button class="p" data-ref="validate">✅ Valider le programme</button>
+      <button data-ref="reopen">Rouvrir la discussion</button>
+    </div>
+  </div>
+</template>
+
+<template id="review-dialog">
+  <div class="overlay sheet-backdrop ceilidh-picker" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>💬 Avis des musiciens</b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div data-ref="musicians"></div>
+      <p class="mut" data-ref="nothing">
+        Aucun remplacement proposé, aucun morceau noté pas connu.
+      </p>
+      <h4 class="ceilidh-heading" data-ref="proposalsTitle">Remplacements proposés</h4>
+      <div data-ref="proposals"></div>
+      <h4 class="ceilidh-heading" data-ref="doubtsTitle">Pas connus de tous</h4>
+      <div data-ref="doubts"></div>
+    </div>
+  </div>
+</template>
+
+<template id="review-musician">
+  <div class="ceilidh-review-line">
+    <b translate="no" data-ref="name"></b>
+    <span class="mut ceilidh-small" data-ref="progress"></span>
+  </div>
+</template>
+
+<template id="review-proposal">
+  <div class="ceilidh-proposal">
+    <div class="ceilidh-small ceilidh-proposal-by">
+      <b translate="no" data-ref="by"></b>
+      <span class="mut" data-ref="place"></span>
+    </div>
+    <div class="ceilidh-proposal-tune" data-ref="formerRow">
+      <button class="tg" data-l="▶" aria-label="Écouter" data-ref="playFormer">▶</button>
+      <s translate="no" data-ref="former"></s>
+    </div>
+    <div class="ceilidh-proposal-tune">
+      <button class="tg" data-l="▶" aria-label="Écouter" data-ref="playProposed">▶</button>
+      <b translate="no" data-ref="proposed"></b>
+    </div>
+    <p class="mut ceilidh-small" data-ref="gone">
+      Le morceau à remplacer n’est plus dans le programme.
+    </p>
+    <div class="row">
+      <button class="p" data-ref="accept">✓ Accepter</button>
+      <button data-ref="refuse"></button>
+    </div>
+  </div>
+</template>
+
+<template id="review-doubt">
+  <div class="ceilidh-review-line">
+    <div>
+      <b translate="no" data-ref="title"></b>
+      <div class="mut ceilidh-small" translate="no" data-ref="details"></div>
+    </div>
+    <button title="Le remplacer, dans sa figure" aria-label="Remplacer" data-ref="replace">
+      🔀
+    </button>
+  </div>
+</template>

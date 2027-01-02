@@ -24,6 +24,7 @@
     </div>
     <div class="ceilidh-small" translate="no" data-ref="group"></div>
     <div class="mut ceilidh-small" data-ref="shared"></div>
+    <div class="ceilidh-small" data-ref="stage"></div>
     <span class="tag" data-ref="sets"></span>
     <span class="tag" data-ref="figureCount"></span>
     <span class="tag" data-ref="barCount"></span>
@@ -67,10 +68,12 @@
 <template id="program">
   <div class="row"><button data-ref="back">‹ Programmes</button></div>
   <div data-ref="sharing"></div>
+  <div data-ref="review"></div>
   <div class="card">
     <input class="ceilidh-name" aria-label="Nom" data-ref="name" />
     <div class="row">
       <select class="ceilidh-wide" aria-label="Groupe" data-ref="group"></select>
+      <input type="date" aria-label="Date du céilí" title="Date du céilí" data-ref="day" />
     </div>
     <div class="mut" data-ref="summary"></div>
     <div data-ref="actions"></div>

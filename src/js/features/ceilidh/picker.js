@@ -3,7 +3,14 @@ import { isCeilidhTune } from "../../shared/ceilidh-tunes.js";
 import { simplifyKey } from "../../core/tunes/simplify-key.js";
 import { addOptions, openDialog, selectValue } from "../../shared/dom.js";
 import { mountTuneChoice } from "../../bridges/band.js";
-import { confirmAction, displayTitle, saveData, stopPlayback } from "../../bridges/common.js";
+import {
+  confirmAction,
+  displayTitle,
+  notify,
+  saveData,
+  stopPlayback,
+} from "../../bridges/common.js";
+import { getMyPseudo } from "../../bridges/sharing.js";
 import { chooseByEar } from "../../bridges/search.js";
 import { matchesQuery } from "../../bridges/tune.js";
 import { playScores } from "./play-scores.js";
@@ -11,6 +18,7 @@ import { describeTune } from "./figure-card.js";
 import { listGroupTunes, listTunesFor } from "./model/group-repertoires.js";
 import { describeItem } from "./model/items.js";
 import { countFilledBars, isSuspectOn, usesAllTunes } from "./model/programs.js";
+import { addProposal, mustPropose } from "./model/review.js";
 import { findOtherPlace } from "./model/repeats.js";
 import { storeFound } from "./found-tune.js";
 import { createWatch, mountOpening } from "./score-opening.js";
@@ -41,8 +49,11 @@ export function openPicker(figure, number, { onClose, replaced = null }) {
     const others = figure.items.filter((item) => item !== replaced);
     return figure.bars ? figure.bars - countFilledBars({ items: others }) : 0;
   };
+  const program = getOpenProgram();
+  const isProposal = Boolean(replaced) && mustPropose(program);
   const add = (item) => {
-    if (replaced) figure.items.splice(figure.items.indexOf(replaced), 1, item);
+    if (isProposal) propose(program, { figure, replaced, item });
+    else if (replaced) figure.items.splice(figure.items.indexOf(replaced), 1, item);
     else figure.items.push(item);
     saveData();
     if (replaced) close();
@@ -87,6 +98,12 @@ export function openPicker(figure, number, { onClose, replaced = null }) {
   refs.key.addEventListener("change", draw);
   refs.bars.addEventListener("change", draw);
   draw();
+}
+
+/** Un invité propose ; celui qui a créé le programme décidera. */
+function propose(program, { figure, replaced, item }) {
+  addProposal(program, { figure, replaced, item, pseudo: getMyPseudo() });
+  notify("Remplacement proposé : celui qui a créé le programme choisira.");
 }
 
 /** En cherchant un titre, on le trouve même s'il n'est pas marqué « céilí ». */

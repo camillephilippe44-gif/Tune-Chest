@@ -1,0 +1,48 @@
+/* Parcours d'un programme partagé */
+.ceilidh-review-card .row {
+  margin-top: 8px;
+}
+
+.ceilidh-review-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--bd);
+}
+
+.ceilidh-review-line button {
+  flex: none;
+  min-width: 48px;
+  min-height: 44px;
+  margin: 0;
+}
+
+.ceilidh-proposal {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--bd);
+}
+
+.ceilidh-proposal-by {
+  display: flex;
+  gap: 8px;
+}
+
+.ceilidh-proposal-tune {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.ceilidh-proposal-tune[hidden] {
+  display: none;
+}
+
+.ceilidh-proposal-tune button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+}

@@ -1,6 +1,7 @@
 /**
  * Qui connaît quoi dans un programme : `kn`, `{ [morceau]: { [pseudo]: réponse } }`, dans le programme
- * pour que chacun voie les réponses des autres. « _ » : quelqu'un sans compte.
+ * pour que chacun voie les réponses des autres. « _ » : quelqu'un sans compte. Une fois le céilí passé
+ * (`day`), un morceau que l'on apprenait est connu, sauf si l'on répond autre chose.
  */
 import { normalizeTitle } from "../../../core/tunes/titles.js";
 import { describeItem } from "./items.js";
@@ -36,8 +37,12 @@ export function listKnowledge({ sets }) {
   }));
 }
 
+const isPast = ({ day }) => Boolean(day) && day < new Date().toISOString().slice(0, 10);
+const settle = (program, answer) => (answer === LEARNING && isPast(program) ? KNOWN : answer);
+
 /** `KNOWN`, `LEARNING`, `UNKNOWN`, ou rien sans réponse. */
-export const getOwnAnswer = ({ kn: answers = {} }, key, pseudo) => answers[key]?.[pseudo || NOBODY];
+export const getOwnAnswer = (program, key, pseudo) =>
+  settle(program, program.kn?.[key]?.[pseudo || NOBODY]);
 
 /** `answer` absent : enlève la réponse. */
 export function setOwnAnswer(program, key, pseudo, answer) {
@@ -49,10 +54,10 @@ export function setOwnAnswer(program, key, pseudo, answer) {
 }
 
 /** Pseudos des autres musiciens, par réponse : `{ [KNOWN]: [], [LEARNING]: [], [UNKNOWN]: [] }`. */
-export function listOtherAnswers({ kn: answers = {} }, key, pseudo) {
+export function listOtherAnswers(program, key, pseudo) {
   const others = { [KNOWN]: [], [LEARNING]: [], [UNKNOWN]: [] };
-  for (const [name, answer] of Object.entries(answers[key] || {})) {
-    if (name !== NOBODY && name !== pseudo) others[answer]?.push(name);
+  for (const [name, answer] of Object.entries(program.kn?.[key] || {})) {
+    if (name !== NOBODY && name !== pseudo) others[settle(program, answer)]?.push(name);
   }
   return others;
 }

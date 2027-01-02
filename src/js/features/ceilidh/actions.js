@@ -12,6 +12,7 @@ import { countCeilidhTunes, listFigures, listFigureTunes, listScores } from "./m
 import { playBeginnings, playScores } from "./play-scores.js";
 import { openKnown } from "./known/dialog.js";
 import { replaceInFigure } from "./locate.js";
+import { reportWhenDone } from "./review/send.js";
 import { shareProgram } from "./share.js";
 import { getOpenProgram, state } from "./state.js";
 import { render } from "./templates.js";
@@ -34,11 +35,16 @@ export function createActions(part, { filledMessage, redraw, onIncludeOthers = (
   refs.practise.addEventListener("click", () => openPractice(part, redraw));
   refs.export.addEventListener("click", () => openExport(part));
   refs.known.hidden = !listFigures(part).some(({ items }) => items.length);
-  refs.known.addEventListener("click", () =>
-    openKnown(part, { onReplace: (line) => replaceInFigure(line, redraw), onClose: () => {} }),
-  );
+  refs.known.addEventListener("click", () => askWhatIsKnown(part, redraw));
   return content;
 }
+
+/** « Je connais ? », sur un programme ou un seul set. */
+export const askWhatIsKnown = (part, redraw) =>
+  openKnown(part, {
+    onReplace: (line) => replaceInFigure(line, redraw),
+    onClose: () => reportWhenDone(getOpenProgram(), redraw),
+  });
 
 /** Un set d'un trait, comme au céilí, ou les morceaux un par un. */
 function openPractice(part, redraw) {

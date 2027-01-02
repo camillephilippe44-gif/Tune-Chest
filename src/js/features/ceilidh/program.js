@@ -8,13 +8,14 @@ import {
   showScreen,
   stopPlayback,
 } from "../../bridges/common.js";
-import { bindName, createActions, describeMissingTags } from "./actions.js";
+import { askWhatIsKnown, bindName, createActions, describeMissingTags } from "./actions.js";
 import { openAddSet } from "./add-set.js";
 import { createCheck } from "./check.js";
 import { fillGroupChoice } from "./group-choice.js";
 import { getGroup, setGroup } from "./model/groups.js";
 import { describeFigures, listFigures, listPrograms } from "./model/programs.js";
 import { NONE, getOpenProgram, openProgram, showGroup, state } from "./state.js";
+import { createReviewCard } from "./review/card.js";
 import { render } from "./templates.js";
 import { fillTotals } from "./totals.js";
 
@@ -27,6 +28,15 @@ export function drawProgram(redraw) {
     redraw();
   });
   refs.sharing.replaceWith(createSharing(program, redraw));
+  refs.review.replaceWith(
+    createReviewCard(program, { redraw, onAnswer: () => askWhatIsKnown(program, redraw) }),
+  );
+  refs.day.value = program.day || "";
+  refs.day.addEventListener("change", () => {
+    if (refs.day.value) program.day = refs.day.value;
+    else delete program.day;
+    saveData();
+  });
   bindName(refs.name, program);
   refs.summary.textContent = describeProgram(program);
   refs.actions.replaceWith(createActions(program, { filledMessage: "Programme rempli !", redraw }));

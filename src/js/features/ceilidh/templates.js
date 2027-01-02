@@ -5,5 +5,8 @@ import known from "./known/known.html";
 import live from "./live/live.html";
 import missing from "./missing/missing.html";
 import repertoire from "./repertoire.html";
+import review from "./review/review.html";
 
-export const render = loadTemplates(screens + dialogs + known + live + missing + repertoire);
+export const render = loadTemplates(
+  screens + dialogs + known + live + missing + repertoire + review,
+);

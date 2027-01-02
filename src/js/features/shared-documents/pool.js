@@ -17,7 +17,7 @@ export function fillPool(shared, catalog) {
   else if (kind === SETLIST) shared.pool = createSetlistPool(shared, catalog);
 }
 
-function createCeilidhPool({ sets = [], pool }, catalog) {
+function createCeilidhPool({ sets = [], pool, props: proposals = {} }, catalog) {
   const collector = createCollector(pool, catalog);
   for (const set of sets) {
     set.uid ||= createItemId();
@@ -27,6 +27,10 @@ function createCeilidhPool({ sets = [], pool }, catalog) {
         if (item?.id != null) collector.addTune(item.id);
       }
     }
+  }
+  // Les remplacements proposés s'écoutent aussi chez les autres.
+  for (const { item } of Object.values(proposals)) {
+    if (item.id != null) collector.addTune(item.id);
   }
   return collector.pool;
 }

@@ -30,11 +30,18 @@ export async function loadSpaceMembers(space) {
   return new Set(members.map(({ user_id: userId }) => userId));
 }
 
-/** Prévient un ami par un message, donc par une notification ; sinon, il verra dans l'appli. */
+/**
+ * Prévient un ami par un message, donc par une notification ; sinon, il verra dans l'appli. Rend vrai
+ * si le message est parti.
+ */
 export const sendMessageToFriend = (userId, text) =>
   app
     .sendMessage(userId, text.slice(0, MAX_LENGTH))
-    .catch((error) => console.warn("Message non envoyé", error));
+    .then(() => true)
+    .catch((error) => {
+      console.warn("Message non envoyé", error);
+      return false;
+    });
 
 // Boîte de réception
 /** Un lien ou un code ReelMate, collé depuis un message. */

@@ -1,12 +1,14 @@
 /** Liste des programmes. */
 import { setTextOrRemove } from "../../shared/dom.js";
 import { formatTimeAgo } from "../../shared/dates.js";
+import { getMusicianFirstName } from "../../bridges/band-names.js";
 import { confirmAction, notify, saveData, showScreen } from "../../bridges/common.js";
 import { createProgram, describeFigures, listFigures, listPrograms } from "./model/programs.js";
 import { fillGroupChoice } from "./group-choice.js";
 import { getGroup, isInGroup, setGroup } from "./model/groups.js";
 import { getShownGroup, openProgram, showGroup } from "./state.js";
 import { createTabs } from "./tabs.js";
+import { describeStage } from "./review/card.js";
 import { render } from "./templates.js";
 import { fillTotals } from "./totals.js";
 
@@ -46,9 +48,11 @@ function createCard(program, redraw) {
   refs.name.textContent = name;
   if (!sharing) refs.isShared.remove();
   if (sharing?.by) {
-    refs.shared.textContent = `Partagé · modifié par ${sharing.by} ${formatTimeAgo(sharing.at)}`;
+    const author = getMusicianFirstName(sharing.by);
+    refs.shared.textContent = `Partagé · modifié par ${author} ${formatTimeAgo(sharing.at)}`;
   } else refs.shared.remove();
   setTextOrRemove(refs.group, getGroup(program));
+  setTextOrRemove(refs.stage, describeStage(program));
   refs.sets.textContent = `${sets.length} set${sets.length > 1 ? "s" : ""}`;
   fillTotals(refs, describeFigures(listFigures(program)));
   refs.open.addEventListener("click", () => {
