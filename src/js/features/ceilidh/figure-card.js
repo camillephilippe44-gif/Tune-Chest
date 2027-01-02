@@ -1,12 +1,14 @@
 /** Carte d'une figure : rythme, nombre de mesures, et morceaux qui la remplissent. */
 import { isCeilidhTune } from "../../shared/ceilidh-tunes.js";
 import { addOptions, setCssVariables, setTextOrRemove } from "../../shared/dom.js";
-import { confirmAction, displayTitle, findTune, notify } from "../../bridges/common.js";
+import { confirmAction, displayTitle, notify } from "../../bridges/common.js";
 import { getRhythmColor } from "../../bridges/tune.js";
 import { playFigures, playScores } from "./actions.js";
 import { RHYTHMS } from "./model/known-sets.js";
 import { fillFigure } from "./model/fill-program.js";
 import { findPlayedFigures, reuseFigure } from "./model/played-sets.js";
+import { changeTimes, describeItem, describeTimes, getItemTune, setRemark } from "./model/items.js";
+import { openItemDialog } from "./item-dialog.js";
 import { countFilledBars } from "./model/programs.js";
 import { describePlace, findOtherPlace } from "./model/repeats.js";
 import { announceReuse, openPlayed } from "./played-dialog.js";
@@ -14,8 +16,8 @@ import { openPicker } from "./picker.js";
 import { getOpenProgram, state } from "./state.js";
 import { render } from "./templates.js";
 
-const MAX_TIMES = 8;
-const DEFAULT_BARS = 8;
+/** La figure dure autant que les danseurs le veulent. */
+const NO_LENGTH = 0;
 
 /** `onChange` enregistre et redessine. */
 export function createFigureCard(set, index, onChange) {
@@ -26,9 +28,17 @@ export function createFigureCard(set, index, onChange) {
   fillShape(refs, figure, onChange);
   fillState(refs.state, figure);
   refs.tunes.replaceWith(
-    ...figure.items.flatMap((item) => createTuneRow(figure, item, onChange) || []),
+    ...figure.items.flatMap(
+      (item) => createTuneRow(figure, item, { number: index + 1, onChange }) || [],
+    ),
   );
-  refs.add.addEventListener("click", () => openPicker(figure, index + 1, onChange));
+  refs.add.addEventListener("click", () => openPicker(figure, index + 1, { onClose: onChange }));
+  refs.remark.value = figure.n || "";
+  refs.remark.addEventListener("change", () => {
+    setRemark(figure, refs.remark.value.trim());
+    onChange();
+  });
+  if (!figure.bars) refs.fill.remove();
   fillReuse(refs.reuse, figure, index + 1, onChange);
   refs.fill.addEventListener("click", () => {
     const isExact = fillFigure(figure, getOpenProgram(), state.includesOthers);
@@ -86,9 +96,9 @@ function fillShape({ rhythm, bars }, figure, onChange) {
     figure.r = rhythm.value;
     onChange();
   });
-  bars.value = figure.bars;
+  bars.value = figure.bars || "";
   bars.addEventListener("change", () => {
-    figure.bars = Math.max(1, Number(bars.value) || DEFAULT_BARS);
+    figure.bars = Math.max(NO_LENGTH, Math.round(Number(bars.value)) || NO_LENGTH);
     onChange();
   });
 }
@@ -99,6 +109,10 @@ function fillState(element, figure) {
     return;
   }
   const filled = countFilledBars(figure);
+  if (!figure.bars) {
+    element.textContent = `${filled} mesures`;
+    return;
+  }
   const missing = figure.bars - filled;
   element.classList.add(missing ? "is-wrong" : "is-exact");
   const gap = missing > 0 ? `reste ${missing}` : `dépasse de ${-missing}`;
@@ -108,22 +122,32 @@ function fillState(element, figure) {
 }
 
 /** Rien pour un morceau supprimé du catalogue. */
-function createTuneRow(figure, item, onChange) {
-  const tune = findTune(item.id);
+function createTuneRow(figure, item, { number, onChange }) {
+  const tune = describeItem(item);
   if (!tune) return null;
   const { content, refs } = render("figure-tune");
+  const isOwned = Boolean(getItemTune(item));
   refs.title.textContent = displayTitle(tune.title);
-  refs.details.textContent = describeTune(tune);
+  refs.details.textContent = isOwned ? describeTune(tune, { hidesTag: true }) : tune.key;
+  if (isOwned) refs.missing.remove();
+  setTextOrRemove(refs.remark, item.n);
   const other = findOtherPlace(getOpenProgram(), tune, item);
   setTextOrRemove(refs.repeat, other && `⚠ Déjà dans ${describePlace(other)}`);
-  refs.times.textContent = `×${item.k}`;
-  refs.play.addEventListener("click", () => playScores(refs.play, tune.abc ? [tune.abc] : []));
-  const changeTimes = (shift) => {
-    item.k = Math.max(1, Math.min(MAX_TIMES, (item.k || 1) + shift));
+  refs.times.textContent = describeTimes(item);
+  if (!tune.abc) refs.play.remove();
+  refs.play.addEventListener("click", () => playScores(refs.play, [tune.abc]));
+  refs.edit.addEventListener("click", () =>
+    openItemDialog(item, {
+      onClose: onChange,
+      onReplace: () => openPicker(figure, number, { onClose: onChange, replaced: item }),
+    }),
+  );
+  const change = (shift) => {
+    changeTimes(item, shift);
     onChange();
   };
-  refs.fewer.addEventListener("click", () => changeTimes(-1));
-  refs.more.addEventListener("click", () => changeTimes(1));
+  refs.fewer.addEventListener("click", () => change(-1));
+  refs.more.addEventListener("click", () => change(1));
   refs.remove.addEventListener("click", () => {
     figure.items.splice(figure.items.indexOf(item), 1);
     onChange();

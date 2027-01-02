@@ -2,8 +2,9 @@
  * « Page interactive » du menu « 📤 Exporter » : une page web à garder ou à envoyer, qui s'ouvre sans
  * l'appli.
  */
-import { findTune, notify } from "../../../bridges/common.js";
+import { notify } from "../../../bridges/common.js";
 import { listAccompaniment } from "../../../shared/playback/player.js";
+import { countItemBars, describeItem, describeTimes, getTourBars } from "../model/items.js";
 import { render } from "../templates.js";
 import style from "./ceilidh.page.css";
 import script from "./ceilidh.page.js";
@@ -42,11 +43,22 @@ export function describeProgram({ name, sets }) {
     })),
   };
 }
-function describeTune({ id, k: times }) {
-  const tune = findTune(id);
+function describeTune(item) {
+  const tune = describeItem(item);
   if (!tune) return [];
-  const { title, key, bars, abc = "" } = tune;
-  return { title, key, bars, times, abc, chords: abc ? listChords(abc) : [] };
+  const { title, key, abc = "" } = tune;
+  const details = [
+    key,
+    getTourBars(item) && `${getTourBars(item)} mes. ${describeTimes(item)}`,
+    item.b && `${countItemBars(item)} mesures en tout`,
+    item.n,
+  ];
+  return {
+    title,
+    details: details.filter(Boolean).join(", "),
+    abc,
+    chords: abc ? listChords(abc) : [],
+  };
 }
 function listChords(abc) {
   try {

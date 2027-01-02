@@ -11,18 +11,23 @@ import { render } from "./templates.js";
 
 const MAX_TUNES = 60;
 const MAX_TIMES = 4;
+const USUAL_TIMES = 3;
+const USUAL_BARS = 32;
 const ALL_KEYS = { value: "", label: "Toutes tonalités" };
 const ALL_LENGTHS = { value: "", label: "Toutes mesures" };
 
-export function openPicker(figure, number, onClose) {
+/** `replaced` : morceau de la figure à remplacer ; sinon, le morceau choisi est ajouté. */
+export function openPicker(figure, number, { onClose, replaced = null }) {
   document.querySelector(".ceilidh-picker")?.remove();
   const { refs } = render("picker");
   const close = openDialog(refs.dialog, onClose);
   refs.close.addEventListener("click", close);
 
   const draw = () => {
-    const remaining = figure.bars - countFilledBars(figure);
-    refs.title.textContent = `Fig. ${number} · ${figure.r} · reste ${remaining} mes.`;
+    const others = figure.items.filter((item) => item !== replaced);
+    const remaining = figure.bars ? figure.bars - countFilledBars({ items: others }) : 0;
+    const start = `Fig. ${number} · ${figure.r}`;
+    refs.title.textContent = figure.bars ? `${start} · reste ${remaining} mes.` : start;
     const tunes = findTunes(figure, refs.search.value);
     fillChoices(refs, tunes);
     const shown = tunes
@@ -30,13 +35,17 @@ export function openPicker(figure, number, onClose) {
       .filter(({ bars }) => !refs.bars.value || String(bars) === refs.bars.value)
       .sort((a, b) => compareTunes(a, b, remaining))
       .slice(0, MAX_TUNES);
-    const add = (tune, times) => {
-      figure.items.push({ id: tune.id, k: times });
+    const add = (item) => {
+      if (replaced) figure.items.splice(figure.items.indexOf(replaced), 1, item);
+      else figure.items.push(item);
       saveData();
-      draw();
+      if (replaced) close();
+      else draw();
     };
     refs.list.replaceChildren(...shown.map((tune) => createRow(tune, remaining, add)));
     if (!shown.length) refs.list.append(createEmptyMessage(figure, refs.search.value));
+    const title = refs.search.value.trim();
+    if (title) refs.list.append(createTitleOnly(title, add));
   };
   refs.search.addEventListener("input", draw);
   refs.key.addEventListener("change", draw);
@@ -88,11 +97,19 @@ function createRow(tune, remaining, add) {
   const { content, refs } = render("picker-tune");
   const exactTimes = findExactTimes(tune, remaining);
   const closest = Math.max(1, Math.min(MAX_TIMES, Math.round(remaining / tune.bars)));
-  const times = exactTimes || closest;
+  const times = exactTimes || (remaining ? closest : USUAL_TIMES);
   refs.title.textContent = displayTitle(tune.title);
   refs.details.textContent = describeTune(tune) + (exactTimes ? " · ✓ complète la figure" : "");
   refs.add.textContent = `＋ ×${times}`;
-  refs.add.addEventListener("click", () => add(tune, times));
+  refs.add.addEventListener("click", () => add({ id: tune.id, k: times }));
+  return content;
+}
+
+/** Un morceau que l'on n'a pas : son titre seulement, pour ne pas bloquer le programme. */
+function createTitleOnly(title, add) {
+  const { content, refs } = render("picker-title");
+  refs.add.textContent = `＋ « ${title} », sans partition`;
+  refs.add.addEventListener("click", () => add({ t: title, k: USUAL_TIMES, m: USUAL_BARS }));
   return content;
 }
 

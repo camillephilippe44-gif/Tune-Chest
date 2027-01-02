@@ -107,8 +107,8 @@ function importPrograms({ kelly: programs }, tuneIds) {
     const figures = (program.sets || []).flatMap((set) => set.figs || []);
     for (const figure of figures) {
       figure.items = (figure.items || [])
-        .filter((item) => tuneIds[item.id] != null)
-        .map((item) => ({ ...item, id: tuneIds[item.id] }));
+        .filter((item) => tuneIds[item.id] != null || item.t)
+        .map((item) => (item.id == null ? item : { ...item, id: tuneIds[item.id] }));
     }
     getCeilidhPrograms().push(program);
     count += 1;

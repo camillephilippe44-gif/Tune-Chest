@@ -21,7 +21,7 @@ export function createActions(part, { filledMessage, redraw, onIncludeOthers = (
   });
   refs.fill.addEventListener("click", () => askToRefill(listFigures(part), filledMessage, redraw));
   refs.play.addEventListener("click", () => playFigures(refs.play, listFigures(part)));
-  refs.fullScreen.addEventListener("click", () => openFullScreen(part));
+  refs.fullScreen.addEventListener("click", () => openFullScreen(part, redraw));
   refs.export.addEventListener("click", () => openExport(part));
   return content;
 }

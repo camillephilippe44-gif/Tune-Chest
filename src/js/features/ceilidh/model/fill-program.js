@@ -3,8 +3,9 @@ import { chooseTunes } from "./fill-figure.js";
 import { listPlayableTunes, usesAllTunes } from "./programs.js";
 import { findOtherPlace } from "./repeats.js";
 
-/** Rend `false` si les mesures ne tombent pas juste. */
+/** Une danse sans durée fixe reste telle quelle. Rend `false` si les mesures ne tombent pas juste. */
 export function fillFigure(figure, program, includesOthers) {
+  if (!figure.bars) return true;
   figure.items = [];
   const tunes = listPlayableTunes(figure, usesAllTunes(includesOthers));
   const unused = tunes.filter((tune) => !findOtherPlace(program, tune));
@@ -15,6 +16,7 @@ export function fillFigure(figure, program, includesOthers) {
 
 /** Vide des figures puis les remplit. Rend le nombre de celles qui ne tombent pas juste. */
 export function refillFigures(figures, program, includesOthers) {
-  for (const figure of figures) figure.items = [];
-  return figures.filter((figure) => !fillFigure(figure, program, includesOthers)).length;
+  const timed = figures.filter(({ bars }) => bars);
+  for (const figure of timed) figure.items = [];
+  return timed.filter((figure) => !fillFigure(figure, program, includesOthers)).length;
 }

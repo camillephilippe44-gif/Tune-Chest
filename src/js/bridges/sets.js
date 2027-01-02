@@ -160,7 +160,7 @@ function packCeilidh(program) {
   const items = (copy.sets || [])
     .flatMap(({ figs }) => figs || [])
     .flatMap((figure) => figure.items);
-  for (const item of items) if (item) item.id = String(item.id);
+  for (const item of items) if (item?.id != null) item.id = String(item.id);
   return copy;
 }
 export const getSetId = (set) => app.ensureUid(set);

@@ -90,3 +90,64 @@
     <button data-ref="choose">Ajouter</button>
   </div>
 </template>
+
+<template id="picker-title">
+  <div class="row"><button data-ref="add"></button></div>
+</template>
+
+<template id="item-dialog">
+  <div class="overlay sheet-backdrop ceilidh-picker" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b translate="no" data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="ceilidh-step">
+        <span>Nombre de fois</span>
+        <button aria-label="Une fois de moins" data-ref="fewer">−</button>
+        <b data-ref="times"></b>
+        <button aria-label="Une fois de plus" data-ref="more">＋</button>
+      </div>
+      <label class="ceilidh-step">
+        <span>Mesures par tour</span>
+        <input type="number" inputmode="numeric" min="0" max="600" step="8" data-ref="tour" />
+      </label>
+      <div class="ceilidh-step">
+        <span>
+          Partie en plus ou en moins
+          <span class="mut ceilidh-small">8 mesures à chaque fois</span>
+        </span>
+        <button aria-label="Une partie de moins" data-ref="shorter">−</button>
+        <b data-ref="extra"></b>
+        <button aria-label="Une partie de plus" data-ref="longer">＋</button>
+      </div>
+      <div class="ceilidh-step">
+        <span>Total</span>
+        <b data-ref="total"></b>
+      </div>
+      <input
+        class="ceilidh-search"
+        placeholder="Remarque (ex. partir sur B)"
+        aria-label="Remarque"
+        data-ref="remark"
+      />
+      <div class="row">
+        <button data-ref="replace">🔀 Autre morceau</button>
+        <button class="p" data-ref="done">OK</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="live-fix">
+  <div class="overlay sheet-backdrop ceilidh-picker" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b translate="no" data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div data-ref="figure"></div>
+      <div class="row"><button class="p" data-ref="done">OK</button></div>
+    </div>
+  </div>
+</template>

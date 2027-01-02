@@ -129,6 +129,41 @@
   width: 72px;
 }
 
+.ceilidh-remark {
+  width: 100%;
+  margin: 6px 0;
+}
+
+/* Corriger un morceau d'une figure */
+.ceilidh-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+}
+
+.ceilidh-step > span {
+  flex: 1;
+}
+
+.ceilidh-step > span > .ceilidh-small {
+  display: block;
+}
+
+.ceilidh-step button {
+  flex: none;
+  width: 48px;
+}
+
+.ceilidh-step > b {
+  min-width: 44px;
+  text-align: center;
+}
+
+.ceilidh-step input {
+  width: 96px;
+}
+
 /* Ce qui reste à corriger */
 .ceilidh-check {
   border-color: var(--ac);
@@ -175,8 +210,9 @@
 }
 
 /* Choix d'un morceau */
+/* Par-dessus le plein écran */
 .ceilidh-picker {
-  z-index: 90;
+  z-index: 96;
 }
 
 .ceilidh-search {
@@ -222,6 +258,23 @@
   margin: 12px 0 4px;
 }
 
+.ceilidh-full-figure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ceilidh-full-figure .tg {
+  flex: none;
+  width: auto;
+}
+
+.ceilidh-full-remark {
+  margin: 0 0 4px;
+  color: var(--ac);
+}
+
 .ceilidh-full-tune {
   margin: 4px 0;
   font-size: 20px;
@@ -229,4 +282,10 @@
 
 .ceilidh-full-tune .mut {
   font-size: var(--fs-l, 15px);
+}
+
+/* « ×3 − 8 mes. » passe sur deux lignes, pour laisser la place au titre. */
+.ceilidh-times {
+  max-width: 3.4em;
+  text-align: center;
 }

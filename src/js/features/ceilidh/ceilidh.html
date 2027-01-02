@@ -110,8 +110,9 @@
       <input
         type="number"
         inputmode="numeric"
-        min="8"
+        min="0"
         max="600"
+        placeholder="libre"
         step="8"
         aria-label="Nombre de mesures"
         data-ref="bars"
@@ -120,6 +121,12 @@
     </div>
     <div class="ceilidh-state"><span class="tag" data-ref="state"></span></div>
     <div data-ref="tunes"></div>
+    <input
+      class="ceilidh-remark"
+      placeholder="Remarque (ex. durée à vérifier)"
+      aria-label="Remarque"
+      data-ref="remark"
+    />
     <div class="row">
       <button data-ref="add">＋ Morceau</button>
       <button data-ref="reuse"></button>
@@ -134,14 +141,15 @@
 <template id="figure-tune">
   <div class="row ceilidh-tune">
     <button class="tg" data-l="▶" aria-label="Écouter" data-ref="play">▶</button>
-    <span class="ceilidh-tune-text">
+    <button class="ceilidh-tune-text ceilidh-head" title="Corriger" data-ref="edit">
       <b translate="no" data-ref="title"></b>
-      <br />
       <span class="mut ceilidh-small" data-ref="details"></span>
+      <span class="mut ceilidh-small" data-ref="missing">Pas dans tes morceaux</span>
+      <span class="ceilidh-small" translate="no" data-ref="remark"></span>
       <span class="ceilidh-repeat" data-ref="repeat"></span>
-    </span>
+    </button>
     <button aria-label="Une fois de moins" data-ref="fewer">−</button>
-    <span data-ref="times"></span>
+    <span class="ceilidh-times" data-ref="times"></span>
     <button aria-label="Une fois de plus" data-ref="more">＋</button>
     <button aria-label="Retirer" data-ref="remove">✕</button>
   </div>
@@ -172,11 +180,16 @@
     ></button>
     <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
     <h2 translate="no" data-ref="name"></h2>
+    <div data-ref="sets"></div>
   </div>
 </template>
 
 <template id="full-screen-figure">
-  <h4 data-ref="title"></h4>
+  <div class="ceilidh-full-figure">
+    <h4 data-ref="title"></h4>
+    <button class="tg" title="Corriger cette figure" data-ref="fix">✏️ Corriger</button>
+  </div>
+  <p class="ceilidh-full-remark" translate="no" data-ref="remark"></p>
 </template>
 
 <template id="full-screen-tune">

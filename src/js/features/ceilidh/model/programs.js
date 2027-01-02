@@ -1,8 +1,10 @@
 /**
  * Programmes de céilí, enregistrés dans le catalogue (`kelly`). Un programme contient des sets
- * (`sets`), chaque set des figures (`figs`) : `{ r: rythme, bars, items: [{ id, k: nombre de fois }] }`.
+ * (`sets`), chaque set des figures (`figs`) : `{ r: rythme, bars, items, n: remarque }`, `bars` à 0 pour
+ * une danse sans durée fixe ; les morceaux (`items`) sont décrits dans items.js.
  */
-import { findTune, getCollection } from "../../../bridges/common.js";
+import { getCollection } from "../../../bridges/common.js";
+import { countItemBars, getItemTune } from "./items.js";
 import { isCeilidhTune, listAllTunes, listCeilidhTunes } from "../../../shared/ceilidh-tunes.js";
 
 const NEW_FIGURE = { rhythm: "reel", bars: 128 };
@@ -37,7 +39,13 @@ export const createNewFigure = () => createFigure(NEW_FIGURE);
 
 /** Ajoute un set à remplir ; `figures` : `[{ rhythm, bars }]`. Rend le set. */
 export function addSet(program, { name, figures }) {
-  const set = { name: name || `Set ${program.sets.length + 1}`, figs: figures.map(createFigure) };
+  // Deux sets peuvent porter le même nom : la synchro les distingue par `uid`.
+  const uid = `${Date.now()}-${program.sets.length}`;
+  const set = {
+    uid,
+    name: name || `Set ${program.sets.length + 1}`,
+    figs: figures.map(createFigure),
+  };
   program.sets.push(set);
   return set;
 }
@@ -62,10 +70,9 @@ export const listPlayableTunes = (figure, allTunes) =>
 
 // Mesures
 const sum = (numbers) => numbers.reduce((total, number) => total + number, 0);
-export const countItemBars = ({ id, k: times }) => (findTune(id)?.bars || 0) * (times || 1);
 export const countFilledBars = ({ items }) => sum(items.map(countItemBars));
 export const isComplete = (figure) =>
-  figure.items.length > 0 && countFilledBars(figure) === figure.bars;
+  figure.items.length > 0 && (!figure.bars || countFilledBars(figure) === figure.bars);
 
 /** `{ figures, bars, complete }` : nombre de figures, de mesures, et de figures bien remplies. */
 export function describeFigures(figures) {
@@ -78,7 +85,7 @@ export function describeFigures(figures) {
 export const listFigures = ({ sets }) => sets.flatMap(({ figs }) => figs);
 
 // Morceaux
-export const listFigureTunes = ({ items }) => items.map(({ id }) => findTune(id)).filter(Boolean);
+export const listFigureTunes = ({ items }) => items.map(getItemTune).filter(Boolean);
 export const listScores = (figures) =>
   figures
     .flatMap(listFigureTunes)

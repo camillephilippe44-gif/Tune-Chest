@@ -19,7 +19,7 @@ export function shareProgram(program) {
     const { r: rhythm, bars, items } = figure;
     return {
       name: `${name}${isNamed ? ` · ${set.name}` : ""} · Fig. ${number} (${rhythm}, ${bars} mes.)`,
-      ids: items.map(({ id }) => String(id)),
+      ids: items.filter(({ id }) => id != null).map(({ id }) => String(id)),
       ctx: [],
     };
   };

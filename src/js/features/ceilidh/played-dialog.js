@@ -1,6 +1,7 @@
 /** Fenêtre « Déjà joué » : reprendre un set entier ou une figure d'un autre programme. */
 import { openDialog, setTextOrRemove } from "../../shared/dom.js";
-import { displayTitle, findTune, notify } from "../../bridges/common.js";
+import { displayTitle, notify } from "../../bridges/common.js";
+import { describeItem, describeTimes } from "./model/items.js";
 import { getGroup } from "./model/groups.js";
 import { render } from "./templates.js";
 
@@ -27,11 +28,11 @@ export function createPlayedRow({ title, program, figures, onChoose }, close) {
 
 function createFigure({ r: rhythm, bars, items }) {
   const line = document.createElement("div");
-  const tunes = items.flatMap(({ id, k: times }) => {
-    const tune = findTune(id);
-    return tune ? [`${displayTitle(tune.title)} ×${times}`] : [];
+  const tunes = items.flatMap((item) => {
+    const tune = describeItem(item);
+    return tune ? [`${displayTitle(tune.title)} ${describeTimes(item)}`] : [];
   });
-  line.textContent = `${rhythm} ${bars} : ${tunes.join(", ") || "—"}`;
+  line.textContent = `${rhythm} ${bars || ""} : ${tunes.join(", ") || "—"}`;
   return line;
 }
 

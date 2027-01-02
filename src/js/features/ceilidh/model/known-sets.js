@@ -10,6 +10,7 @@ export const RHYTHMS = [
   "mazurka",
   "march",
   "barndance",
+  "fling",
 ];
 
 /**

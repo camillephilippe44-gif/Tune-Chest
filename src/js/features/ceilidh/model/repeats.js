@@ -1,5 +1,6 @@
 /** Morceaux joués deux fois dans un programme, et figures à finir. */
-import { findTune, normalizeTitle } from "../../../bridges/common.js";
+import { normalizeTitle } from "../../../bridges/common.js";
+import { describeItem } from "./items.js";
 import { countFilledBars, isComplete } from "./programs.js";
 
 const UNKNOWN = "?";
@@ -9,7 +10,7 @@ const UNKNOWN = "?";
  * ne dit que ce sont deux morceaux de The Session.
  */
 export function isSameTune(a, b) {
-  if (String(a.id) === String(b.id)) return true;
+  if (a.id != null && String(a.id) === String(b.id)) return true;
   if (a.tsid && b.tsid) return String(a.tsid) === String(b.tsid);
   if (normalizeTitle(a.title) !== normalizeTitle(b.title)) return false;
   return a.rhythm === b.rhythm || [a.rhythm, b.rhythm].includes(UNKNOWN);
@@ -20,7 +21,7 @@ export const listPlaces = ({ sets }) =>
   sets.flatMap((set) =>
     set.figs.flatMap((figure, index) =>
       figure.items.flatMap((item) => {
-        const tune = findTune(item.id);
+        const tune = describeItem(item);
         return tune ? [{ tune, item, set, figure, number: index + 1 }] : [];
       }),
     ),
@@ -34,7 +35,7 @@ export const findOtherPlace = (program, tune, exceptItem = null) =>
 
 export const describePlace = ({ set, number }) => `${set.name}, fig. ${number}`;
 
-/** Ce qui reste à corriger, dans l'ordre : `[{ set, place, title | missing }]`. */
+/** Ce qui reste à corriger, dans l'ordre : `[{ set, place, title | missing | isEmpty | remark }]`. */
 export function listProblems(program) {
   const problems = [];
   const seen = [];
@@ -47,7 +48,9 @@ export function listProblems(program) {
         if (first) problems.push({ set, place, title: tune.title, other: first.place });
         else seen.push({ tune, place });
       }
-      if (!isComplete(figure)) {
+      if (figure.n) problems.push({ set, place, remark: figure.n });
+      if (!figure.items.length) problems.push({ set, place, isEmpty: true });
+      else if (!isComplete(figure)) {
         problems.push({ set, place, missing: figure.bars - countFilledBars(figure) });
       }
     });

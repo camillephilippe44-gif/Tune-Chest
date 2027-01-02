@@ -2,7 +2,8 @@
 import { normalizeTitle } from "../../../bridges/common.js";
 import { copyData } from "../../../shared/lists.js";
 import { getGroup } from "./groups.js";
-import { isPlayableOn, listFigureTunes, listPrograms } from "./programs.js";
+import { describeItem } from "./items.js";
+import { isPlayableOn, listPrograms } from "./programs.js";
 import { findOtherPlace } from "./repeats.js";
 
 const DETAILS = /\([^)]*\)/g;
@@ -22,8 +23,7 @@ export function compareNames(a, b) {
   return first.length === second.length ? 2 : 1;
 }
 
-const getContent = ({ figs }) =>
-  JSON.stringify(figs.map(({ r, bars, items }) => [r, bars, items.map(({ id, k }) => [id, k])]));
+const getContent = ({ figs }) => JSON.stringify(figs.map(({ r, bars, items }) => [r, bars, items]));
 
 /** Ceux du même groupe d'abord, puis les plus récents. */
 function listOthers(program) {
@@ -60,7 +60,7 @@ export function findPlayedFigures(program, figure) {
       set.figs.map((one, index) => ({ figure: one, number: index + 1, set, program: other })),
     )
     .filter(({ figure: { r: rhythm, bars, items } }) => {
-      const content = items.map(({ id, k }) => `${id}×${k}`).join();
+      const content = items.length && JSON.stringify(items);
       if (!content || bars !== figure.bars || !isPlayableOn(figure.r, rhythm)) return false;
       return !known.has(content) && Boolean(known.add(content));
     });
@@ -73,11 +73,11 @@ export function findPlayedFigures(program, figure) {
 export function reuseFigure(program, figure, { figure: played, program: source }) {
   figure.items = [];
   const left = [];
-  for (const { id, k } of played.items) {
-    const [tune] = listFigureTunes({ items: [{ id }] });
+  for (const item of played.items) {
+    const tune = describeItem(item);
     if (!tune) continue;
     if (findOtherPlace(program, tune)) left.push(tune.title);
-    else figure.items.push({ id, k });
+    else figure.items.push(copyData(item));
   }
   keepShared(program, source, figure.items);
   return left;
@@ -94,7 +94,7 @@ export function reuseSet(program, set, { set: played, program: source }) {
 /** Un morceau reçu d'un autre musicien n'est que dans le lot joint à son programme. */
 function keepShared(program, { pool }, items) {
   for (const { id } of items) {
-    const tune = pool?.t?.[id];
+    const tune = id != null && pool?.t?.[id];
     if (!tune) continue;
     program.pool = { t: {}, s: {}, c: {}, ...program.pool };
     program.pool.t[id] ??= copyData(tune);
