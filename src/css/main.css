@@ -184,6 +184,7 @@
 @import "../js/features/recorder/devices/remote-list.css";
 @import "../js/shared/media-filters.css";
 @import "../js/shared/scroll-rail/scroll-rail.css";
+@import "../js/features/duplicates/duplicates.css";
 @import "../js/features/random/random.css";
 @import "../js/features/review/review.css";
 @import "../js/features/search/search.css";

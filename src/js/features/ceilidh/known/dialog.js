@@ -17,7 +17,7 @@ import {
 } from "../model/knowledge.js";
 import { listMissing } from "../model/missing-tunes.js";
 import { listPrograms } from "../model/programs.js";
-import { createWatch } from "../score-opening.js";
+import { createWatch } from "../../../shared/score-view/tune-opening.js";
 import { getOpenProgram } from "../state.js";
 import { render } from "../templates.js";
 import { createRow } from "./row.js";

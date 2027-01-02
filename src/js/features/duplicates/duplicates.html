@@ -1,0 +1,45 @@
+<!-- « Doublons possibles » : deux versions l'une sous l'autre -->
+<template id="duplicates-dialog">
+  <div class="overlay sheet-backdrop" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b data-ref="count"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <p class="mut" data-ref="hint">
+        Garde une version : l’autre est supprimée, et remplacée là où tu la joues.
+      </p>
+      <p class="mut" data-ref="none">✓ Aucun doublon à vérifier.</p>
+      <div data-ref="list"></div>
+    </div>
+  </div>
+</template>
+
+<template id="duplicates-pair">
+  <div class="duplicates-pair" data-ref="pair">
+    <div data-ref="versions"></div>
+    <button class="duplicates-both" data-ref="both">Pas un doublon : garder les deux</button>
+  </div>
+</template>
+
+<template id="duplicates-version">
+  <div class="duplicates-version" data-ref="version">
+    <div class="duplicates-head">
+      <button class="tg" data-l="▶" aria-label="Écouter" data-ref="play">▶</button>
+      <div class="duplicates-text">
+        <b translate="no" data-ref="title"></b>
+        <span class="mut" data-ref="details"></span>
+        <span class="mut" data-ref="uses"></span>
+      </div>
+      <button class="p" data-ref="keep">Garder celle-ci</button>
+    </div>
+    <button
+      class="duplicates-score"
+      aria-label="Toute la partition, ou seulement le début"
+      aria-expanded="false"
+      data-ref="toggle"
+    >
+      <div data-abcv="sc" data-ref="score"></div>
+    </button>
+  </div>
+</template>

@@ -7,7 +7,7 @@ import { getRhythmColor } from "../../../bridges/tune.js";
 import { render } from "../templates.js";
 import { choosePages, isBySet, startCeilidhLive } from "./live.js";
 import { openLiveFix } from "./live-fix.js";
-import { createWatch } from "../score-opening.js";
+import { createWatch } from "../../../shared/score-view/tune-opening.js";
 import { createOpening } from "./opening.js";
 import { getFigureName, getSetName, listTunes } from "./titles.js";
 

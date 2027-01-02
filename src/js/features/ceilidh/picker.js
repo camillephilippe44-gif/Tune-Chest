@@ -21,7 +21,7 @@ import { countFilledBars, isSuspectOn, usesAllTunes } from "./model/programs.js"
 import { addProposal, mustPropose } from "./model/review.js";
 import { findOtherPlace } from "./model/repeats.js";
 import { storeFound } from "./found-tune.js";
-import { createWatch, mountOpening } from "./score-opening.js";
+import { createWatch, mountOpening } from "../../shared/score-view/tune-opening.js";
 import { getOpenProgram, state } from "./state.js";
 import { render } from "./templates.js";
 

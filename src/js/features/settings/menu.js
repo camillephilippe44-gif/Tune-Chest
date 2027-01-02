@@ -9,6 +9,7 @@ import {
   getLanguage,
 } from "../../bridges/common.js";
 import { getAccount, getKnownPseudo } from "../../bridges/account.js";
+import { openDuplicates } from "../../bridges/catalog.js";
 import { openDatabases } from "../../bridges/search.js";
 import { STORAGE } from "../../bridges/profiles.js";
 import { openAccountDialog } from "./account-dialog.js";
@@ -122,6 +123,7 @@ function mountLinks() {
     prfopen: openProfilesDialog,
     instopen: () => goToTab("inst"),
     stoopen: () => goToTab("sto"),
+    dupopen: openDuplicates,
     dbopen: openDatabases,
     fbopen: openFeedback,
     privopen: openPrivacy,

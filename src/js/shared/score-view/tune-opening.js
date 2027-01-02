@@ -5,7 +5,7 @@ import {
   renderPlayableScore,
   renderPreview,
 } from "../../bridges/tune.js";
-import { arrangeBars } from "../../shared/abc/bars-per-line.js";
+import { arrangeBars } from "../abc/bars-per-line.js";
 
 const DRAW_DISTANCE = "600px";
 const DRAWN = "is-drawn";

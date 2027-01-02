@@ -15,7 +15,7 @@ import { describePlace, findOtherPlace } from "./model/repeats.js";
 import { announceReuse, openPlayed } from "./played-dialog.js";
 import { openPicker } from "./picker.js";
 import { openMissingOne } from "./missing/one.js";
-import { createWatch } from "./score-opening.js";
+import { createWatch } from "../../shared/score-view/tune-opening.js";
 import { getOpenProgram, state } from "./state.js";
 import { createExtras } from "./tune-extras.js";
 import { createTempoControl } from "./tempo-control.js";

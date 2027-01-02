@@ -4,7 +4,7 @@ import { isCeilidhTune, listCeilidhTunes } from "../../shared/ceilidh-tunes.js";
 import { mountTuneChoice } from "../../bridges/band.js";
 import { displayTitle, getTunes, saveData, stopPlayback, toast } from "../../bridges/common.js";
 import { playScores } from "./play-scores.js";
-import { createWatch, mountOpening } from "./score-opening.js";
+import { createWatch, mountOpening } from "../../shared/score-view/tune-opening.js";
 import { chooseByEar } from "../../bridges/search.js";
 import { matchesQuery } from "../../bridges/tune.js";
 import { describeTune } from "./figure-card.js";

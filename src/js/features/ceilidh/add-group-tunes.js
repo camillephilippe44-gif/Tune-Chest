@@ -13,7 +13,7 @@ import {
   isInRepertoire,
   listNewTunes,
 } from "./model/group-repertoires.js";
-import { createWatch, mountOpening } from "./score-opening.js";
+import { createWatch, mountOpening } from "../../shared/score-view/tune-opening.js";
 import { render } from "./templates.js";
 
 const MAX_SHOWN = 60;

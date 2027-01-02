@@ -3,7 +3,7 @@ import { displayTitle } from "../../../bridges/common.js";
 import { openFullScore } from "../../../bridges/sharing.js";
 import { KNOWN, LEARNING, UNKNOWN } from "../model/knowledge.js";
 import { playScores } from "../play-scores.js";
-import { mountOpening } from "../score-opening.js";
+import { mountOpening } from "../../../shared/score-view/tune-opening.js";
 import { render } from "../templates.js";
 
 const ANSWERS = { known: KNOWN, learning: LEARNING, unknown: UNKNOWN };

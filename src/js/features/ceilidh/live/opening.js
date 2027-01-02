@@ -2,7 +2,7 @@
 import { displayTitle, saveData } from "../../../bridges/common.js";
 import { setTextOrRemove } from "../../../shared/dom.js";
 import { getItemTune, toggleReview } from "../model/items.js";
-import { mountOpening } from "../score-opening.js";
+import { mountOpening } from "../../../shared/score-view/tune-opening.js";
 import { render } from "../templates.js";
 import { describeTune } from "./titles.js";
 

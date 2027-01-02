@@ -1,0 +1,54 @@
+/* Doublons possibles */
+.duplicates-pair {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+}
+
+.duplicates-version {
+  padding-bottom: 10px;
+}
+
+.duplicates-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.duplicates-head button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+}
+
+.duplicates-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.duplicates-text span {
+  display: block;
+  font-size: var(--fs-s, 12.5px);
+}
+
+.duplicates-score {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  margin: 8px 0 0;
+  padding: 4px;
+  border: 0;
+  background: #fff;
+}
+
+.duplicates-version.is-whole .duplicates-score {
+  max-width: 900px;
+}
+
+.duplicates-both {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+}

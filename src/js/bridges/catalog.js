@@ -89,3 +89,6 @@ export function openTuneCard(tune) {
   rememberPlace();
   showTuneInCatalog(tune);
 }
+
+/** Réglages → Vérifier les doublons (js/features/duplicates/). */
+export const openDuplicates = () => app.duplicates.open();

@@ -50,6 +50,7 @@ import "./features/friend-updates/index.js";
 import "./features/other-versions/index.js";
 import "./features/import/index.js";
 import "./features/backup/index.js";
+import "./features/duplicates/index.js";
 import "./features/random/index.js";
 import "./features/trash/index.js";
 import "./features/storage-space/index.js";

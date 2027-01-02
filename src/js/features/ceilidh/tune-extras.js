@@ -2,7 +2,7 @@
 import { chooseGridKind, listGrids, openGrid } from "../../bridges/grids.js";
 import { listAllTunes } from "../../shared/ceilidh-tunes.js";
 import { isFreeGridFavorite, listFreeGrids } from "../../shared/free-grids.js";
-import { mountOpening } from "./score-opening.js";
+import { mountOpening } from "../../shared/score-view/tune-opening.js";
 import { render } from "./templates.js";
 
 /** `onChange` : une grille a pu être ajoutée. Rend une chaîne vide s'il n'y a rien à montrer. */
