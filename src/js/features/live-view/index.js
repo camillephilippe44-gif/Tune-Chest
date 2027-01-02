@@ -3,7 +3,7 @@ import { provide } from "../../bridges/registry.js";
 import { createChoice, openChoice } from "./choice.js";
 import { createContent } from "./content.js";
 import { createDefaultKinds, createDefaults } from "./defaults.js";
-import { drawScores, reserveScores } from "./scores.js";
+import { createScore, drawScores, reserveScores } from "./scores.js";
 
 // Appelés par js/bridges/live-view.js
 provide({
@@ -12,6 +12,7 @@ provide({
     createChoice,
     createDefaultKinds,
     createDefaults,
+    createScore,
     drawScores,
     openChoice,
     reserveScores,

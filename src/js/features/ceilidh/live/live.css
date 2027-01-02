@@ -1,0 +1,135 @@
+/* Programme de céilí en plein écran */
+.ceilidh-full {
+  z-index: 95;
+  box-sizing: border-box;
+  padding: calc(var(--st) + 56px) 18px calc(env(safe-area-inset-bottom, 0px) + 30px);
+  overflow: auto;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* Rien ne passe sous les deux boutons du haut. */
+.ceilidh-full::before {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: calc(var(--st) + 54px);
+  background: var(--bg);
+  content: "";
+}
+
+.ceilidh-full .xb {
+  position: fixed;
+  top: calc(var(--st) + 8px);
+  right: 12px;
+  z-index: 2;
+}
+
+.ceilidh-full-theme {
+  position: fixed;
+  top: calc(var(--st) + 8px);
+  left: 12px;
+  z-index: 2;
+  width: auto;
+}
+
+.ceilidh-full h2 {
+  margin: 0 0 10px;
+}
+
+.ceilidh-full-live {
+  max-width: 480px;
+}
+
+.ceilidh-full-live > select {
+  flex: 1 1 0;
+}
+
+.ceilidh-full-live > .p {
+  flex: none;
+  width: auto;
+}
+
+.ceilidh-full h3 {
+  margin: 26px 0 2px;
+  color: var(--ac);
+}
+
+/* Un trait à la couleur du rythme, comme dans la setlist du Live */
+.ceilidh-full-figure {
+  margin-top: 14px;
+  padding-left: 12px;
+  border-left: 3px solid var(--rc);
+  scroll-margin-top: calc(var(--st) + 56px);
+}
+
+.ceilidh-full-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ceilidh-full-head > h4 {
+  margin: 0;
+}
+
+.ceilidh-full-head > .tg {
+  flex: none;
+  width: auto;
+}
+
+.ceilidh-full-remark {
+  margin: 0 0 4px;
+  color: var(--ac);
+}
+
+.ceilidh-full-tunes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px 18px;
+  margin-top: 6px;
+}
+
+.ceilidh-full-tune {
+  min-width: 0;
+}
+
+.ceilidh-full-tune.is-whole {
+  grid-column: 1 / -1;
+}
+
+.ceilidh-full-tune > b {
+  font-size: 18px;
+}
+
+/* Une partition se lit toujours en noir sur blanc. */
+.ceilidh-full-score {
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  min-height: 0;
+  margin: 4px 0 0;
+  padding: 4px 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: none;
+  color: #111;
+}
+
+/* Sa place, avant d'être dessinée */
+.ceilidh-full-score > :not(.is-drawn) {
+  aspect-ratio: 7.2;
+}
+
+/* Dans le Live, un set entier : le nom de chaque figure */
+.ceilidh-live-figure {
+  margin-bottom: 0.2em;
+  color: var(--live-remark);
+  font-weight: 600;
+  font-size: min(1em, var(--live-title-size) * 0.8);
+}

@@ -10,6 +10,7 @@ import {
   showScreen,
 } from "../../bridges/common.js";
 import { addBandChoice, getChosenBand } from "../../bridges/band-choice.js";
+import { createCeilidhLauncher } from "../../bridges/ceilidh.js";
 import { createLiveDefaults } from "../../bridges/live-view.js";
 import { createSongCard, editLyrics, openLive, startLive } from "../../bridges/setlists.js";
 import { addOptions, selectValue } from "../../shared/dom.js";
@@ -22,6 +23,7 @@ const getKey = ({ id, name }) => id ?? name;
 export function showLiveScreen() {
   const { content, refs } = render("live");
   addBandChoice(content, showLiveScreen);
+  refs.ceilidh.replaceWith(createCeilidhLauncher());
   refs.defaults.replaceWith(createLiveDefaults());
   mountLauncher(refs);
   mountSongs(refs);

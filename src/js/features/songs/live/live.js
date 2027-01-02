@@ -2,8 +2,10 @@
 import { CAPOS, IN_SETLIST, KEYS, ON_PAGE, showInHead } from "../../../services/my-heads.js";
 import { changeLiveSettings, takeOldHeadChoice } from "./live-settings.js";
 import { openSetup } from "./setup.js";
+import { createSummaryLines, createTitlePage } from "./live-pages.js";
+import { createProgramPages } from "./program-pages.js";
 import { openStage } from "./stage.js";
-import { listTitles } from "./titles.js";
+import { listChosen, listTitles } from "./titles.js";
 
 /** Où l'on s'est arrêté : `{ key, title, isOnSummary }`, jusqu'à la fermeture de l'appli. */
 let lastPlace = null;
@@ -37,11 +39,26 @@ export function openLive(setlist, { isReady = false } = {}) {
   }
   function showStage(place) {
     closeCurrent = openStage({
-      setlist,
       titles,
+      chosen: listChosen(titles),
+      pages: {
+        createTitle: (index) => createTitlePage(titles[index], titles[index + 1]),
+        createLines: () => createSummaryLines(setlist),
+      },
       place,
       onMove: (reached) => (lastPlace = { key, ...reached }),
       onLeave: showSetup,
     });
   }
+}
+
+/**
+ * La même scène pour un programme de céilí (js/features/ceilidh/live/) ; `lines` : program-pages.js,
+ * `options` : `{ isDark, place, onMove, onLeave }`. Tous les titres s'ouvrent.
+ */
+export function openLiveProgram(lines, options) {
+  closeCurrent();
+  const pages = createProgramPages(lines);
+  const titles = pages.titles.map((line) => ({ line }));
+  closeCurrent = openStage({ titles, chosen: [...titles.keys()], pages, ...options });
 }

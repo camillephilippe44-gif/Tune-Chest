@@ -9,6 +9,8 @@ import { app } from "./registry.js";
 export const createLiveContent = (title, options) => app.liveView.createContent(title, options);
 /** Une fois à l'écran : `notesSize`, la taille voulue des partitions. */
 export const drawLiveScores = (page, notesSize) => app.liveView.drawScores(page, notesSize);
+/** Premières mesures d'un morceau, dessinées avec la page (céilí). */
+export const createLiveOpening = (abc) => app.liveView.createScore(abc, { isOpening: true });
 /** Garde seulement leur place, à cette taille : pour chercher la bonne. */
 export const reserveLiveScores = (page, notesSize) => app.liveView.reserveScores(page, notesSize);
 /** Mes choix pour un titre, à poser sur sa page ; `onChange` suit chaque changement. */

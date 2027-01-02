@@ -1,8 +1,8 @@
 /** Correction d'une figure pendant le céilí, par-dessus le plein écran. */
-import { openDialog } from "../../shared/dom.js";
-import { saveData } from "../../bridges/common.js";
-import { createFigureCard } from "./figure-card.js";
-import { render } from "./templates.js";
+import { openDialog } from "../../../shared/dom.js";
+import { saveData } from "../../../bridges/common.js";
+import { createFigureCard } from "../figure-card.js";
+import { render } from "../templates.js";
 
 export function openLiveFix(set, figure, onClose) {
   const { refs } = render("live-fix");

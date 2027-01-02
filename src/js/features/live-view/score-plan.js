@@ -10,11 +10,14 @@ const LAYOUTS = [
 
 /**
  * `available` : place en largeur, en pixels. Rend `{ staffwidth, barsPerLine, width }` ; `width`,
- * plus petite que la place quand il faut réduire encore la partition.
+ * plus petite que la place quand il faut réduire encore la partition. `mostBars` : pas plus de
+ * mesures par ligne.
  */
-export function planScore(available, textSize) {
+export function planScore(available, textSize, mostBars = Infinity) {
   const wanted = Math.round((available * USUAL_SIZE) / textSize);
-  const { barsPerLine, largest } = LAYOUTS.find(({ from }) => wanted >= from);
+  const { barsPerLine, largest } = LAYOUTS.find(
+    ({ barsPerLine: count, from }) => count <= mostBars && wanted >= from,
+  );
   const staffwidth = Math.max(SMALLEST_STAFF, Math.min(largest, wanted));
   const width = Math.min(available, Math.round((staffwidth * textSize) / USUAL_SIZE));
   return { staffwidth, barsPerLine, width };

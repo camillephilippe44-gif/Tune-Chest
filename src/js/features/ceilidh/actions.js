@@ -4,7 +4,7 @@ import { openActionSheet } from "../../bridges/sets.js";
 import { togglePlayback } from "../../bridges/tune.js";
 import { SHARE_DETAIL, SHARE_LABEL } from "../../shared/print/export-labels.js";
 import { exportProgram } from "./export/export.js";
-import { openFullScreen } from "./full-screen.js";
+import { openFullScreen } from "./live/full-screen.js";
 import { refillFigures } from "./model/fill-program.js";
 import { countCeilidhTunes, listFigures, listScores } from "./model/programs.js";
 import { shareProgram } from "./share.js";

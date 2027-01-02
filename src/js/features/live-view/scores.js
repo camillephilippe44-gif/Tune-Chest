@@ -9,18 +9,22 @@ const HEADINGS = /^(T|R|C|Z|S|N|H|O|B):.*\n/gm;
 const USUAL_SIZE = 22;
 const PADDING = 4;
 const RESERVED = "is-reserved";
+/** Mesures d'un début de partition : toutes sur une ligne, jamais étirées sur une portée de huit. */
+const OPENING_BARS = 4;
 
 const waiting = new WeakMap();
 const excerpts = new WeakSet();
+const openings = new WeakSet();
 /** Hauteur de chaque partition, selon ses mesures par ligne : elle ne dépend pas de sa largeur. */
 const heights = new WeakMap();
 
-/** `isExcerpt` : sans numéros de mesure. */
-export function createScore(abc, { isExcerpt = false } = {}) {
+/** `isExcerpt` : sans numéros de mesure ; `isOpening` : seulement les premières mesures. */
+export function createScore(abc, { isExcerpt = false, isOpening = false } = {}) {
   const holder = document.createElement("div");
   holder.className = "live-score";
   waiting.set(holder, abc);
-  if (isExcerpt) excerpts.add(holder);
+  if (isExcerpt || isOpening) excerpts.add(holder);
+  if (isOpening) openings.add(holder);
   heights.set(holder, new Map());
   return holder;
 }
@@ -28,10 +32,17 @@ export function createScore(abc, { isExcerpt = false } = {}) {
 const listScores = (page) =>
   [...page.querySelectorAll(".live-score")].filter((holder) => waiting.get(holder));
 
+const planHolder = (holder, textSize) =>
+  planScore(
+    holder.parentElement.clientWidth,
+    textSize,
+    openings.has(holder) ? OPENING_BARS : Infinity,
+  );
+
 export function drawScores(page, textSize = USUAL_SIZE) {
   drawSheetScores(page);
   for (const holder of listScores(page)) {
-    const plan = planScore(holder.parentElement.clientWidth, textSize);
+    const plan = planHolder(holder, textSize);
     holder.classList.remove(RESERVED);
     updateCssVariables(holder, { "--score-width": `${plan.width}px`, "--score-height": "" });
     drawScore(holder, plan);
@@ -41,7 +52,7 @@ export function drawScores(page, textSize = USUAL_SIZE) {
 /** Garde la place des partitions à cette taille, sans les dessiner : pour essayer vite. */
 export function reserveScores(page, textSize) {
   for (const holder of listScores(page)) {
-    const plan = planScore(holder.parentElement.clientWidth, textSize);
+    const plan = planHolder(holder, textSize);
     const height = (measureHeight(holder, plan) * plan.width) / plan.staffwidth;
     holder.replaceChildren();
     holder.classList.add(RESERVED);

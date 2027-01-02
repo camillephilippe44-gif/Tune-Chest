@@ -26,49 +26,33 @@ export function createTitlePage(title, next) {
   if (controls) heading.querySelector(".live-title-lines").append(controls);
   refs.content.append(heading, content);
   if (heads.isInHead(heads.ON_PAGE, heads.NEXT, getTitleKey(title.item)))
-    refs.content.append(createEnd(next));
+    refs.content.append(createEnd(next && getShownName(next.line)));
   return refs.page;
 }
 
-function createEnd(next) {
-  if (!next) return render("live-end").content;
+/** `nextName` : le titre qui suit ; sans lui, c'est la fin. */
+export function createEnd(nextName) {
+  if (!nextName) return render("live-end").content;
   const { content, refs } = render("live-next");
-  refs.name.textContent = getShownName(next.line);
+  refs.name.textContent = nextName;
   return content;
 }
 
-/** `coming` : positions des titres à jouer maintenant ; `next` : celui qui s'ouvrira ensuite. */
-export function createSummaryPage(setlist, { coming, next }) {
-  const { refs } = render("live-page");
-  refs.page.classList.add("live-summary");
-  const firstComing = coming.length ? Math.min(...coming) : Infinity;
-  let position = -1;
-  describeItems(setlist).forEach((line, index) => {
-    if (line.k === HEADING) {
-      refs.content.append(createHeading(line));
-      return;
-    }
-    position += 1;
-    const title = position;
-    const element = createSummaryLine(setlist.items[index], line);
-    element.classList.toggle("is-coming", coming.includes(title));
-    element.classList.toggle("is-played", title < firstComing);
-    element.classList.toggle("is-next", title === next);
-    element.dataset.title = title;
-    refs.content.append(element);
-  });
-  return refs.page;
-}
+/** Lignes de la setlist, titres de parties compris. */
+export const createSummaryLines = (setlist) =>
+  describeItems(setlist).map((line, index) =>
+    line.k === HEADING ? createHeading(line) : createSummaryLine(setlist.items[index], line),
+  );
 
 /** Ce que j'ai choisi de lire à cet endroit : `has(part)`. Une partie de setlist : comme les autres. */
 const readChoice = (place, item) => (part) =>
   heads.isInHead(place, part, item && getTitleKey(item));
 
 function createHeading(line) {
-  const { content, refs } = render("live-heading");
+  const { refs } = render("live-heading");
   refs.title.textContent = getFullName(line);
   fillRemark(refs.remark, line, readChoice(heads.IN_SETLIST));
-  return content;
+  return refs.title.parentElement;
 }
 
 function createSummaryLine(item, line) {

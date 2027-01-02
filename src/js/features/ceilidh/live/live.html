@@ -1,0 +1,93 @@
+<!-- Plein écran : lire, corriger, ouvrir le Live -->
+<template id="full-screen">
+  <div class="overlay ceilidh-full" data-ref="window">
+    <button
+      class="ceilidh-full-theme"
+      aria-label="Fond clair ou sombre"
+      title="Fond clair ou sombre"
+      data-stage-theme
+    ></button>
+    <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+    <h2 translate="no" data-ref="name"></h2>
+    <div class="row ceilidh-full-live">
+      <select aria-label="Pages du Live" data-ref="pages"></select>
+      <button class="p" data-ref="live">🎬 Live</button>
+    </div>
+    <div data-ref="sets"></div>
+  </div>
+</template>
+
+<template id="full-screen-set">
+  <section data-ref="set">
+    <h3 translate="no" data-ref="title"></h3>
+  </section>
+</template>
+
+<template id="full-screen-figure">
+  <section class="ceilidh-full-figure" data-ref="figure">
+    <div class="ceilidh-full-head">
+      <h4 data-ref="title"></h4>
+      <button class="tg" title="Corriger cette figure" data-ref="fix">✏️ Corriger</button>
+    </div>
+    <p class="ceilidh-full-remark" translate="no" data-ref="remark"></p>
+    <p class="mut" data-ref="empty">à remplir</p>
+    <div class="ceilidh-full-tunes" data-ref="tunes"></div>
+  </section>
+</template>
+
+<template id="full-screen-tune">
+  <div class="ceilidh-full-tune" data-ref="tune">
+    <b translate="no" data-ref="title"></b>
+    <div class="mut" data-ref="details"></div>
+    <div class="ceilidh-full-remark" translate="no" data-ref="remark"></div>
+    <div class="mut" data-ref="missing">Pas dans tes morceaux</div>
+    <button
+      class="ceilidh-full-score"
+      aria-label="Toute la partition, ou seulement le début"
+      aria-expanded="false"
+      data-ref="toggle"
+    >
+      <div data-abcv="sc" data-ref="score"></div>
+    </button>
+  </div>
+</template>
+
+<!-- Onglet Live -->
+<template id="live-launcher">
+  <div class="card">
+    <b>💃 Céilí</b>
+    <div class="row">
+      <select
+        class="ceilidh-wide"
+        translate="no"
+        aria-label="Programme"
+        data-ref="program"
+      ></select>
+    </div>
+    <div class="row">
+      <button class="p ceilidh-wide" data-ref="start">▶ Lancer le Live</button>
+      <button data-ref="look">Voir et corriger</button>
+    </div>
+  </div>
+</template>
+
+<!-- Pages du Live -->
+<template id="live-opening">
+  <div class="live-block" data-ref="block">
+    <div class="live-tune">
+      <b class="notr" data-ref="title"></b>
+      &#32;
+      <span data-ref="details"></span>
+      <div class="live-remark notr" data-ref="remark"></div>
+    </div>
+    <i data-ref="score"></i>
+  </div>
+</template>
+
+<template id="live-figure">
+  <div class="ceilidh-live-figure notr" data-ref="figure"></div>
+</template>
+
+<template id="live-empty">
+  <div class="live-block" data-ref="block"><p class="live-message">à remplir</p></div>
+</template>

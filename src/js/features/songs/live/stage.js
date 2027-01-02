@@ -7,10 +7,9 @@ import { createAutoScroll } from "./auto-scroll.js";
 import { fitPage } from "./fit-page.js";
 import { listenToHold, listenToTouches } from "./gestures.js";
 import { isOnOneLine } from "./live-names.js";
-import { createSummaryPage, createTitlePage } from "./live-pages.js";
 import { liveSettings, TOUCH } from "./live-settings.js";
 import { findNeighbours, findPosition, listComing, orderPages, SUMMARY } from "./sequence.js";
-import { listChosen } from "./titles.js";
+import { createSummaryShell, fillSummary } from "./summary-page.js";
 
 const START = { title: -1, isOnSummary: true };
 /** Part de l'écran, quand on avance : la suite reste sous les yeux. */
@@ -19,24 +18,33 @@ const WHOLE_PAGE = 0.88;
 /** Place du titre qui vient sur la setlist, depuis le haut : le précédent se voit encore. */
 const COMING_TITLE_HEIGHT = 0.15;
 const HINT_MS = 3500;
+const SUMMARY_PAGE = ".live-summary";
 
 let hasSeenHint = false;
 
 /**
- * `place` : où reprendre, ou rien ; `onMove(place)` suit chaque page ; `onLeave` : retour aux
- * réglages. Rend la fonction qui ferme.
+ * `chosen` : positions des titres à ouvrir ; `pages` : `createTitle` rend la page d'un titre, et
+ * `createLines` les lignes de la setlist. `place` : où reprendre, ou rien ; `onMove(place)` suit
+ * chaque page ; `onLeave` : retour aux réglages. Rend la fonction qui ferme.
  */
-export function openStage({ setlist, titles, place, onMove, onLeave }) {
+export function openStage({
+  titles,
+  chosen,
+  pages,
+  place,
+  onMove,
+  onLeave,
+  isDark = liveSettings.isDark,
+}) {
   const { refs } = render("live-stage");
   const autoScroll = createAutoScroll();
-  const chosen = listChosen(titles);
   /** Pages des titres, gardées quand l'ordre change. */
   const titlePages = new Map();
   let order = [];
   let position = 0;
   let hinting = 0;
 
-  refs.live.classList.add(liveSettings.isDark ? "lydk" : "lylt");
+  refs.live.classList.add(isDark ? "lydk" : "lylt");
   refs.live.classList.toggle("is-one-line", isOnOneLine());
   const { isAlternating: comesBack, greysPlayed } = liveSettings;
   refs.live.classList.toggle("has-grey-played", comesBack && greysPlayed);
@@ -85,10 +93,10 @@ export function openStage({ setlist, titles, place, onMove, onLeave }) {
     if (title === SUMMARY) {
       const { previous, next } = findNeighbours(order, index);
       const coming = listComing({ previous: played ?? previous, next }, titles.length);
-      return createSummaryPage(setlist, { coming, next });
+      return createSummaryShell({ coming, next });
     }
     if (!titlePages.has(title)) {
-      titlePages.set(title, createTitlePage(titles[title], titles[title + 1]));
+      titlePages.set(title, pages.createTitle(title));
     }
     return titlePages.get(title);
   }
@@ -123,12 +131,14 @@ export function openStage({ setlist, titles, place, onMove, onLeave }) {
   /** Chercher la bonne taille prend du temps : seulement la page à l'écran et ses voisines. */
   function prepare(index) {
     const page = refs.pages.children[index];
-    if (page && !page.matches(".live-summary")) fitPage(page);
+    if (!page) return;
+    if (!page.matches(SUMMARY_PAGE)) fitPage(page);
+    else if (fillSummary(page, pages.createLines)) placeSetlist(page);
   }
 
   function fit() {
     for (const near of [position, position + 1, position - 1]) prepare(near);
-    for (const page of refs.pages.querySelectorAll(".live-summary")) placeSetlist(page);
+    for (const page of refs.pages.querySelectorAll(SUMMARY_PAGE)) placeSetlist(page);
     refs.pages.scrollLeft = position * refs.pages.clientWidth;
   }
   /** La setlist se place d'elle-même : ce qui vient en haut ; tout est joué, la fin. */
