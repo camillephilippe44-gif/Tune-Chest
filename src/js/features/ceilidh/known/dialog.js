@@ -1,6 +1,6 @@
 /** Fenêtre « Je connais ? » : écouter chaque morceau d'un programme et dire si on le connaît. */
 import { getMusicianFirstName, loadNamesOfPseudos } from "../../../bridges/band-names.js";
-import { findTune, saveData, stopPlayback } from "../../../bridges/common.js";
+import { findTune, refreshNavigation, saveData, stopPlayback } from "../../../bridges/common.js";
 import { createDatabaseDownload, hasTuneDatabase } from "../../../bridges/sets.js";
 import { fetchMyPseudo } from "../../../bridges/sharing.js";
 import { openDialog } from "../../../shared/dom.js";
@@ -20,6 +20,7 @@ import { listPrograms } from "../model/programs.js";
 import { createWatch } from "../../../shared/score-view/tune-opening.js";
 import { getOpenProgram } from "../state.js";
 import { render } from "../templates.js";
+import { keepKnown } from "./keep-known.js";
 import { createRow } from "./row.js";
 
 /** `part` : le programme, ou un seul set ; `onReplace` reçoit la ligne et va à la figure. */
@@ -40,14 +41,27 @@ export async function openKnown(part, { onReplace, onClose }) {
   adoptAnswers(program, others, listKeys(all), pseudo);
   const watch = createWatch();
   const rows = new Map();
+  // Se tromper de bouton ne laisse rien dans Mes morceaux.
+  const undoKept = new Map();
   const isUnanswered = ({ key }) => getOwnAnswer(program, key, pseudo) === undefined;
 
   /** Toucher de nouveau la même réponse l'enlève. */
-  function answer({ key }, given) {
-    const isSame = getOwnAnswer(program, key, pseudo) === given;
-    setOwnAnswer(program, key, pseudo, isSame ? undefined : given);
+  function answer(line, given) {
+    const isSame = getOwnAnswer(program, line.key, pseudo) === given;
+    setOwnAnswer(program, line.key, pseudo, isSame ? undefined : given);
+    undoKept.get(line.key)?.();
+    undoKept.delete(line.key);
+    if (given === KNOWN && !isSame) keep([line]);
     saveData();
+    refreshNavigation();
     drawAnswers();
+  }
+
+  function keep(lines) {
+    for (const line of lines) {
+      const undo = keepKnown(line);
+      if (undo) undoKept.set(line.key, undo);
+    }
   }
 
   function drawAnswers() {
@@ -72,7 +86,10 @@ export async function openKnown(part, { onReplace, onClose }) {
       `à répondre : ${waiting}`,
       `j’apprends : ${count(LEARNING)}`,
       `pas connus : ${count(UNKNOWN)}`,
-    ].join(" · ");
+      undoKept.size && `rangés dans Mes morceaux : ${undoKept.size}`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
     refs.end.hidden = !waiting;
   }
 
@@ -94,8 +111,11 @@ export async function openKnown(part, { onReplace, onClose }) {
     }
   }
   refs.all.addEventListener("click", () => {
-    for (const { key } of all.filter(isUnanswered)) setOwnAnswer(program, key, pseudo, KNOWN);
+    const lines = all.filter(isUnanswered);
+    for (const { key } of lines) setOwnAnswer(program, key, pseudo, KNOWN);
+    keep(lines);
     saveData();
+    refreshNavigation();
     drawAnswers();
   });
   drawAnswers();

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { app } from "../../src/js/bridges/registry.js";
+import { keepKnown } from "../../src/js/features/ceilidh/known/keep-known.js";
 import {
   adoptAnswers,
   getOwnAnswer,
@@ -126,4 +127,35 @@ test("la dernière réponse compte", () => {
   const programs = [{ kn: { 1: { bob: UNKNOWN } } }, { kn: { 1: { bob: KNOWN } } }];
   assert.deepEqual(listUnknownKeys(programs), []);
   assert.deepEqual(listUnknownKeys(programs.reverse()), ["1"]);
+});
+
+test("« Connu » range le morceau dans Mes morceaux, jouable en céilí, et s'annule", () => {
+  const data = getCatalogue();
+  const score = "X:1\nK:G\nGABc|";
+  const shared = { ...write("p1", "Vent du port"), abc: score };
+  const line = { item: { id: "p1" } };
+  const findTune = app.findTune;
+  app.findTune = (id) => (String(id) === "p1" ? shared : undefined);
+  app.deviceSync = { declareDeletions() {} };
+  app.grids = { ...app.grids, readGridFromScore: () => null };
+  data.ktunes = [];
+  data.tunes = [];
+
+  const remove = keepKnown(line);
+  assert.equal(data.tunes.length, 1);
+  assert.equal(data.tunes[0].kl, true);
+  assert.equal(typeof data.tunes[0].src, "string");
+  assert.notEqual(data.tunes[0].id, "p1");
+  assert.equal(keepKnown(line), null);
+  remove();
+  assert.equal(data.tunes.length, 0);
+
+  data.tunes = [{ ...write(7, "Vent du port"), abc: score }];
+  const unmark = keepKnown(line);
+  assert.equal(data.tunes.length, 1);
+  assert.equal(data.tunes[0].kl, true);
+  unmark();
+  assert.equal(data.tunes[0].kl, false);
+  assert.equal(keepKnown({ item: { t: "Titre seul" } }), null);
+  app.findTune = findTune;
 });
