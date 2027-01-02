@@ -22,6 +22,7 @@ import { isTestVersion } from "../../../shared/app-version.js";
 import { createPenMode } from "./handwriting/pen-mode.js";
 import { centerNote } from "./gestures/line-scroll.js";
 import { removeEmptyBars } from "./operations/delete-bar.js";
+import { createOverview } from "./overview/overview.js";
 import { createNoteInput } from "./note-input.js";
 import { drawPartLabels } from "./part-labels.js";
 import { createPlayer, showTempo } from "./playback.js";
@@ -118,6 +119,7 @@ export function openScoreEditor(tuneId, options = null) {
         const note = notes[findNoteIndex(notes, selection.start)];
         centerNote(refs.paper, note, { isWriting: session.isWriting });
       }
+      overview.draw();
       if (session.isChanged) saveDraft(describeDraft(tuneId, tune, options, session.score.abc));
     },
   });
@@ -139,9 +141,12 @@ export function openScoreEditor(tuneId, options = null) {
   // À l'essai : les notes écrites au stylet ne sont proposées que dans la version de test.
   if (!isTestVersion()) refs.writing.remove();
   const penMode = createPenMode(session, refs, { say, settings });
+  const overview = createOverview(session, refs.paper, { beforeMove: penMode.finish });
+  refs.paper.parentElement.after(overview.element);
 
   function leave() {
     penMode.stop();
+    overview.stop();
     deleteDraft();
     stopPlayback();
     speaker.close();

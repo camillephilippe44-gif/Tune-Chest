@@ -11,13 +11,16 @@ const PADDING = 4;
 const RESERVED = "is-reserved";
 
 const waiting = new WeakMap();
+const excerpts = new WeakSet();
 /** Hauteur de chaque partition, selon ses mesures par ligne : elle ne dépend pas de sa largeur. */
 const heights = new WeakMap();
 
-export function createScore(abc) {
+/** `isExcerpt` : sans numéros de mesure. */
+export function createScore(abc, { isExcerpt = false } = {}) {
   const holder = document.createElement("div");
   holder.className = "live-score";
   waiting.set(holder, abc);
+  if (isExcerpt) excerpts.add(holder);
   heights.set(holder, new Map());
   return holder;
 }
@@ -68,6 +71,7 @@ function drawScore(holder, { staffwidth, barsPerLine }) {
   holder.replaceChildren(drawing);
   try {
     renderPlayableScore(drawing, abc, {
+      ...(excerpts.has(holder) ? { barNumbers: false } : {}),
       staffwidth,
       paddingtop: PADDING,
       paddingbottom: PADDING,

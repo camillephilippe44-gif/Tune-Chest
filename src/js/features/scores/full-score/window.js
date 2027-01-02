@@ -5,12 +5,14 @@ import {
   getShownAbc,
   playWithScore,
   preparePlayback,
+  redrawTunes,
   updateWakeLock,
 } from "../../../bridges/scores.js";
 import { hasModifier, isPressingButton, isWritingSpace } from "../../../shared/keyboard.js";
 import { createInstrumentSelect, setInstrument } from "../../../bridges/diagrams.js";
 import { togglePlayback } from "../../../bridges/tune.js";
 import { enablePinchZoom } from "../../../shared/pinch-zoom.js";
+import { areBarNumbersShown, showBarNumbers } from "../../../shared/score-view/bar-numbers.js";
 import { rememberDrawnScore } from "../../../shared/score-view/drawn-scores.js";
 import { getKeyLabel } from "../../../shared/music/tune-keys.js";
 import {
@@ -112,6 +114,14 @@ export function openFullScore(tuneId) {
     if (!button) return;
     const { setting, value } = button.dataset;
     change({ [setting]: readChoice(setting, value) });
+  });
+  // Le même choix que dans les réglages : il vaut pour toutes les partitions.
+  refs.barNumbers.checked = areBarNumbersShown();
+  refs.barNumbers.addEventListener("change", () => {
+    showBarNumbers(refs.barNumbers.checked);
+    stopPlayback();
+    draw();
+    redrawTunes();
   });
   refs.options.addEventListener("change", ({ target }) => {
     if (target.dataset.setting) change({ [target.dataset.setting]: target.checked });

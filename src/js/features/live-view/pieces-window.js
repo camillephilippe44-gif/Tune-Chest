@@ -41,7 +41,7 @@ export function openPieces({ key, part, sources, onClose }) {
   function createPiece(name, { draw }) {
     const { piece, content } = render("live-piece").refs;
     const drawing = draw([name]);
-    content.append(part === GRID ? drawing : createScore(drawing));
+    content.append(part === GRID ? drawing : createScore(drawing, { isExcerpt: true }));
     pieces.set(name, piece);
     piece.addEventListener("click", () => toggle(name));
     piece.addEventListener("keydown", (event) => {

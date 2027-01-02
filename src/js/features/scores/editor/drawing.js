@@ -44,6 +44,7 @@ export function drawScore(paper, abc, { isLine, isWriting, onTouch }) {
   if (isLine) paper.removeAttribute("style");
   const visual = drawAbc(paper, shown, {
     add_classes: true,
+    barNumbers: true,
     selectTypes: getTabInstrument() ? ["note", "tabNumber"] : ["note"],
     selectionColor: SELECTION_COLOR,
     clickListener: onTouch,

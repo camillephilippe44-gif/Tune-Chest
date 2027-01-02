@@ -3,7 +3,8 @@
  *
  * Réglages gardés : sz (taille des notes), mp (mesures par ligne : auto ou un nombre), or (p ou l :
  * portrait, paysage), sp (écart des portées), hd (détails), ch (accords), abc (texte ABC),
- * gr (grille d'accords en dessous), dg (diagrammes d'accords : voir score-diagrams.js).
+ * nb (numéros des mesures ; au départ, comme à l'écran), gr (grille d'accords en dessous),
+ * dg (diagrammes d'accords : voir score-diagrams.js).
  */
 import { loadTemplates, openDialog } from "../../../shared/dom.js";
 import { displayTitle, findTune, stopPlayback, translate } from "../../../bridges/common.js";
@@ -16,6 +17,7 @@ import {
   PREVIEWED,
   PRINTED,
 } from "../../../shared/print/sheets.js";
+import { areBarNumbersShown } from "../../../shared/score-view/bar-numbers.js";
 import { readSetting, writeSetting } from "../../../shared/storage.js";
 import { createInstrumentSelect, setInstrument } from "../../../bridges/diagrams.js";
 import { hasWrittenChords } from "../../../shared/music/written-chords.js";
@@ -44,7 +46,7 @@ export function openPrintDialog(subject, shownAbc) {
   const source = String(shownAbc || tune?.abc || "").replace(/\r/g, "");
   if (!tune || !source) return;
   stopPlayback();
-  const options = { ...DEFAULTS, ...readSetting(KEY, {}) };
+  const options = { ...DEFAULTS, nb: areBarNumbersShown(), ...readSetting(KEY, {}) };
   const { refs } = render("print-score");
   const sheets = createScoreSheets(tune, source);
   const close = openDialog(refs.dialog, sheets.remove);

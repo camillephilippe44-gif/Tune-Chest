@@ -11,6 +11,7 @@
  * Une opération rend ce qui change : voir `editor.js`. Aucun accès à l'écran.
  */
 import { getUnit, toWholeNotes } from "../../../../shared/abc/lengths.js";
+import { numberBars, SECTION_BAR } from "../../../../shared/music/bar-numbers.js";
 import { hasBarLine, readNote } from "./notes.js";
 
 export function findNoteIndex(notes, position) {
@@ -47,12 +48,18 @@ export function findBar({ abc, notes }, index) {
   return { first, last };
 }
 
-export function getBarNumber({ abc, notes }, index) {
-  const barStarts = notes.filter(
-    (note, position) =>
-      position > 0 && position <= index && !areInSameBar(abc, notes[position - 1], note),
-  );
-  return barStarts.length + 1;
+/** Numéro de la mesure de la note `index`, comme sous la portée ; 0 pour la levée. */
+export function getBarNumber({ abc, notes, meter }, index) {
+  const bars = [];
+  let bar = 0;
+  notes.forEach((note, position) => {
+    const gap = position ? abc.slice(notes[position - 1].end, note.start) : "|";
+    if (hasBarLine(gap)) bars.push({ length: 0, isAfterEdge: SECTION_BAR.test(gap) });
+    bars[bars.length - 1].length += note.length;
+    if (position === index) bar = bars.length - 1;
+  });
+  const lengths = bars.map(({ length }) => length);
+  return numberBars(lengths, getBarLength(meter), (place) => bars[place].isAfterEdge)[bar];
 }
 
 export const getBarLength = (meter) => (meter ? meter.num / meter.den : 0);

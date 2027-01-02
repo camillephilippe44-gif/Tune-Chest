@@ -1,0 +1,21 @@
+<!-- Portée infinie : huit mesures en petit, et un cadre à déplacer. -->
+<template id="overview">
+  <div class="score-overview" data-ref="overview" hidden>
+    <div class="overview-view" data-ref="view">
+      <svg data-ref="drawing" preserveAspectRatio="xMinYMid meet" aria-hidden="true"></svg>
+      <div class="overview-frame" data-ref="frame"></div>
+    </div>
+    <div class="overview-steps">
+      <button data-ref="previous" title="8 mesures avant" aria-label="8 mesures avant">
+        <svg class="line-icon" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <path d="M5 14l6-6 6 6" />
+        </svg>
+      </button>
+      <button data-ref="next" title="8 mesures après" aria-label="8 mesures après">
+        <svg class="line-icon" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <path d="M5 8l6 6 6-6" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</template>

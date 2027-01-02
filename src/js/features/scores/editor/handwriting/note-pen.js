@@ -23,7 +23,7 @@ import { completeMeasures, writeNotes } from "./write-notes.js";
 const PAUSE = 1300;
 const CLICK_DELAY = 500;
 const LISTENING = { capture: true, passive: false };
-const CONTROLS = "button, a, input, select, .pen-choices";
+const CONTROLS = "button, a, input, select, .pen-choices, .score-overview";
 const MOUSE_EVENTS = ["mousedown", "mouseup", "click"];
 
 const snap = (value) => Math.round(value * 2) / 2;

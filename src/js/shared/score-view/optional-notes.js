@@ -8,7 +8,8 @@ const CURVE = 4;
 /** Ce que la parenthèse dépasse au-dessus et en dessous des notes. */
 const OVERHANG = 3.5;
 /** Aperçus de quelques mesures : ils n'ont pas la place d'une explication. */
-const PREVIEWS = ".tc4, .result-score, .found-tune-score, .review-opening, .sprv:not(.is-full)";
+export const PREVIEWS =
+  ".tc4, .result-score, .found-tune-score, .review-opening, .sprv:not(.is-full)";
 const LEGEND = "score-legend";
 
 export function drawOptionalNotes(element, visual, abc) {

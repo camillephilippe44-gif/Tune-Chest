@@ -8,6 +8,7 @@ import {
   showSymbols,
 } from "../../shared/chord-notation.js";
 import { isPumped, setPumped } from "../../shared/playback/settings.js";
+import { areBarNumbersShown, showBarNumbers } from "../../shared/score-view/bar-numbers.js";
 import { getTheme, setTheme } from "../../shared/theme.js";
 import { toast } from "../../bridges/common.js";
 import {
@@ -37,6 +38,13 @@ export function mountDisplayChoices() {
     write(view, label) {
       setTuneView(view);
       toast("🎼 Affichage par défaut", label);
+    },
+  });
+  mountChoice("barnbsel", {
+    read: () => (areBarNumbersShown() ? YES : NO),
+    write(answer) {
+      showBarNumbers(answer === YES);
+      redrawScreen();
     },
   });
   mountGridChoices();

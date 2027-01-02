@@ -109,7 +109,8 @@ function createOwnSheet({ key, material }, part) {
 function createScores({ key, material }) {
   const sources = applyPieces(listScoreSources(material), getPieces(key, SCORES));
   return sources.flatMap(({ tune, chosen, draw }) => {
-    const score = createScore(draw(chosen));
+    // Un extrait : ses mesures ne sont pas celles du morceau.
+    const score = createScore(draw(chosen), { isExcerpt: chosen.length > 0 });
     return material.song ? [score] : [createBlock(createTuneTitle(tune), score)];
   });
 }

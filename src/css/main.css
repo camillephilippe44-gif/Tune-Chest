@@ -21,6 +21,7 @@
 @import "../js/shared/transition/transition.css";
 @import "../js/shared/score-view/score-view.css";
 @import "../js/shared/score-view/part-braces.css";
+@import "../js/shared/score-view/bar-numbers.css";
 @import "../js/shared/shared.css";
 @import "./surfaces.css";
 @import "../js/features/settings/menu.css";
@@ -86,6 +87,7 @@
 @import "../js/features/free-sheet/panels/span.css";
 @import "../js/features/scores/editor/window.css";
 @import "../js/features/scores/editor/handwriting/writing.css";
+@import "../js/features/scores/editor/overview/overview.css";
 @import "../js/features/scores/editor/tools/tools.css";
 @import "../js/features/scores/editor/tools/double-note.css";
 @import "../js/features/scores/editor/tablature/tablature.css";

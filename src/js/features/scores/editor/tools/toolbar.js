@@ -45,8 +45,8 @@ export function refreshToolbar(session, refs, settings) {
     ? `Copié : ${settings.copied.n} note(s)`
     : "Rien de copié pour l’instant.";
   const index = getSelectedIndex(score);
-  refs.playStart.textContent =
-    index < 0 ? "▶ part du début" : `▶ part de la mesure ${getBarNumber(score, index)}`;
+  const barNumber = index < 0 ? 0 : getBarNumber(score, index);
+  refs.playStart.textContent = barNumber ? `▶ part de la mesure ${barNumber}` : "▶ part du début";
   refs.view.title = session.isLine
     ? "Afficher la page entière"
     : "Afficher sur une seule ligne qui défile";

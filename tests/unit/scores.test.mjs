@@ -149,11 +149,11 @@ test("contrôle des mesures : levée acceptée, mesure trop courte signalée", (
   const wrongBars = findWrongBars({ abc, bars: barNotes, meter });
   assert.deepEqual(
     wrongBars.map(({ number }) => number),
-    [3],
+    [2],
   );
   assert.equal(
     describeWrongBar(wrongBars[0], { abc, meter }),
-    "Mesure 3 : 3 croches au lieu de 8 ▸",
+    "Mesure 2 : 3 croches au lieu de 8 ▸",
   );
   assert.equal(findWrongBars({ abc, bars: barNotes, meter: null }), null);
 });

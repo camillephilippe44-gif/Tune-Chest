@@ -1,0 +1,75 @@
+/* Portée infinie : huit mesures en petit, sous la grande portée */
+.score-overview {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.score-overview[hidden] {
+  display: none;
+}
+.overview-view {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #d9d2c7;
+  border-radius: 14px;
+  background: #fff;
+  color: #000;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.overview-view > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.overview-frame {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: var(--frame-left);
+  width: var(--frame-width);
+  box-sizing: border-box;
+  border: 2.5px solid var(--play);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--play) 9%, transparent);
+  pointer-events: none;
+}
+.overview-steps {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+}
+.score-editor .overview-steps button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-height: 44px;
+  padding: 0;
+  touch-action: manipulation;
+}
+.overview-steps button:disabled {
+  opacity: 0.35;
+}
+
+/* Des numéros lisibles partout : petits sur la grande portée, plus grands dans l'aperçu. */
+.score-editor.is-line .bar-number {
+  font-size: 9px;
+}
+.score-editor.is-writing .bar-number {
+  font-size: 5.5px;
+}
+.score-editor .overview-view .bar-number {
+  font-size: var(--number-size);
+  font-weight: 700;
+}

@@ -84,6 +84,7 @@ function placeUnderTitle(score, diagrams) {
 function drawScore(element, abc, options) {
   const { sz: size, mp: barsPerLine } = options;
   const drawingOptions = {
+    barNumbers: Boolean(options.nb),
     responsive: "resize",
     add_classes: true,
     staffwidth: Math.round(getPaperWidth(options) / size),
