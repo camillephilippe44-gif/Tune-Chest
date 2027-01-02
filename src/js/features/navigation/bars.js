@@ -1,13 +1,5 @@
 /** Boutons de la barre du bas de chaque appli, et celui qui est marqué. */
-import {
-  CHECKLISTS,
-  findSubTabs,
-  HOMEWORK,
-  LEARN_SPACE,
-  NOTEPAD,
-  RECORDER,
-  TESTER_TABS,
-} from "./tabs.js";
+import { CHECKLISTS, findSubTabs, HOMEWORK, LEARN_SPACE, NOTEPAD, RECORDER } from "./tabs.js";
 
 /** Écrans sans bouton à eux dans la barre du bas → bouton marqué. */
 const BAR_TABS = { setlist: "bds", subs: "sets", rev: LEARN_SPACE };
@@ -93,20 +85,12 @@ const BARS = {
   ],
 };
 
-/** Un petit menu réduit à un seul choix redevient un simple bouton. */
-function hideTesterTabs(button) {
-  if (!button.tabs) return button;
-  const tabs = button.tabs.filter(({ id }) => !TESTER_TABS.includes(id));
-  return tabs.length === 1 ? tabs[0] : { ...button, tabs };
-}
-
 /**
  * Boutons de la barre du bas ; `isSelected` : celui de l'onglet affiché, sinon « Menu ». La
  * Communauté sans bouton dans la barre est marquée en haut de l'écran (header.js).
  */
-export function listBar({ space, isTester, isLearner, tab, isMenuOpen }) {
-  const bar = BARS[isLearner ? "learner" : space];
-  const buttons = isTester ? bar : bar.map(hideTesterTabs);
+export function listBar({ space, isLearner, tab, isMenuOpen }) {
+  const buttons = BARS[isLearner ? "learner" : space];
   const group = findSubTabs(tab, space);
   const groupTabs = { practice: LEARN_SPACE, media: RECORDER };
   const barTab = groupTabs[group] || BAR_TABS[tab];

@@ -51,6 +51,7 @@ export async function joinSharing(invitation, onDone) {
   onDone();
   if (kind === BAND) showBand(shared);
   if (kind === COURSE) showCourses();
+  if (kind === CEILIDH) goToTab("kelly");
 }
 
 /** On entre directement dans le groupe rejoint, dans ReelMate Band. */

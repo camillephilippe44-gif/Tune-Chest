@@ -1,9 +1,9 @@
 /**
  * Qui a droit à quelle appli. ReelMate est ouverte à tous. Band et Teach s'ouvrent au cas par cas,
- * dans la Modération, ou à qui a accepté l'invitation d'un groupe ou d'un professeur.
+ * dans la Modération, ou à qui a accepté l'invitation d'un groupe, d'un céilí ou d'un professeur.
  */
 import { areRolesLoaded, getRole, isRoleKnown, isTester } from "../../bridges/roles.js";
-import { getBands, getData, getMyId } from "../../bridges/common.js";
+import { getBands, getCeilidhPrograms, getData, getMyId } from "../../bridges/common.js";
 import { hasJoined } from "../../bridges/sharing.js";
 import { BAND, getCurrentApp, SESSION, TEACHING } from "../../shared/apps.js";
 import { keepRights, readRights } from "./kept-rights.js";
@@ -25,7 +25,8 @@ export function canTeach() {
 
 const RIGHTS = {
   [SESSION]: () => true,
-  [BAND]: () => canCreateBand() || getBands().some(hasJoined),
+  // Un remplaçant peut n'être invité qu'à un programme de céilí, sans entrer dans le groupe.
+  [BAND]: () => canCreateBand() || [...getBands(), ...getCeilidhPrograms()].some(hasJoined),
   [TEACHING]: () => canTeach() || (getData().studs || []).some(hasJoined),
 };
 

@@ -1,8 +1,7 @@
 /** Ce que le céilí prête aux autres écrans (js/features/ceilidh/). */
 import { app } from "./registry.js";
 import { BAND, getCurrentApp } from "../shared/apps.js";
-import { isTester } from "./roles.js";
 
-/** Carte « Céilí » de l'onglet Live ; rien sans programme, ou si l'on n'est pas testeur de Band. */
+/** Carte « Céilí » de l'onglet Live ; rien hors de Band, ou sans programme. */
 export const createCeilidhLauncher = () =>
-  isTester() && getCurrentApp() === BAND ? app.createCeilidhLauncher() : "";
+  getCurrentApp() === BAND ? app.createCeilidhLauncher() : "";

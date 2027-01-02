@@ -1,6 +1,5 @@
 /** Redessine la navigation autour de l'écran : barre du bas, menu, titre. */
 import { showBandTogether } from "../../bridges/band.js";
-import { isTester } from "../../bridges/roles.js";
 import { isLearning } from "../../bridges/teaching.js";
 import { canUseSpace, isClosed, rememberRights } from "./access.js";
 import { drawBack } from "./back.js";
@@ -15,8 +14,6 @@ import { ACCESS_TAB, findSpace, HOMEWORK } from "./tabs.js";
 const RENAMED_TABS = { band: "bda", bdc: "bdr" };
 /** Utiles sans avoir accès à l'appli : une invitation arrive dans les messages. */
 const OPEN_TABS = ["inb", "inst", "help"];
-/** Onglets réservés aux testeurs → onglet montré aux autres. */
-const REPLACED_TABS = { kelly: "cat" };
 
 const FIRST_TEACHING_TAB = "crs";
 
@@ -39,8 +36,7 @@ function findAllowedTab(tab) {
   if (tab === "bdc") showBandTogether();
   // Côté « J'enseigne », pas de devoirs à faire.
   if (tab === HOMEWORK && !isLearning()) return FIRST_TEACHING_TAB;
-  const current = RENAMED_TABS[tab] || tab;
-  const allowed = isTester() ? current : REPLACED_TABS[current] || current;
+  const allowed = RENAMED_TABS[tab] || tab;
   const space = findSpace(allowed, state.space);
   return allowed === "songs" || !space || canUseSpace(space) ? allowed : getFirstTab();
 }

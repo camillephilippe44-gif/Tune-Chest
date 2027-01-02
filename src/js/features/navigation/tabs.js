@@ -105,8 +105,6 @@ export const SESSIONS_TAB = "agd";
 const HIDDEN_FROM_MENU = ["setlist"];
 /** Rangés dans l'espace Apprendre, qui a son grand bouton en haut du menu. */
 const IN_LEARN_SPACE = ["learn", "rev"];
-/** Réservé aux testeurs. */
-export const TESTER_TABS = ["kelly"];
 /** Propres à ReelMate. */
 const SESSION_TABS = ["rnd", "agd"];
 /** Écrans qui écrivent eux-mêmes leur titre. */
@@ -125,8 +123,7 @@ const PARENT_TABS = { ses: "agd", off: "agd", wri: "add" };
 
 const has = (tabs, id) => tabs.some(([tabId]) => tabId === id);
 const isInSpace = (space, id) => space === "s" || !SESSION_TABS.includes(id);
-const keepAvailable = (tabs, space, isTester) =>
-  tabs.filter(([id]) => isInSpace(space, id) && (isTester || !TESTER_TABS.includes(id)));
+const keepAvailable = (tabs, space) => tabs.filter(([id]) => isInSpace(space, id));
 
 /** Nom d'un onglet avec son symbole, ou rien s'il n'existe pas. */
 export function findTabName(id, isLearner) {
@@ -176,7 +173,7 @@ export const getMarkedTab = (id) => PARENT_TABS[id] || id;
 export function listSubTabs(group, space) {
   const groups = { tools: TOOLS, comm: COMMUNITY, add: ADD };
   const tabs = { ...groups, practice: PRACTICE, media: MEDIA }[group];
-  return keepAvailable(tabs, space, true).filter(([id]) => findSubTabs(id, space) === group);
+  return keepAvailable(tabs, space).filter(([id]) => findSubTabs(id, space) === group);
 }
 
 /** Deuxième rangée : morceaux, suites ou chansons à apprendre ; vide ailleurs. */
@@ -192,15 +189,15 @@ export const listShortcuts = (space) => [
 ];
 
 /** Menu : `[{ title, tabs: [[id, nom]] }]`. `isLearner` : dans Teach, du côté élève. */
-export function listMenu(space, isTester, isLearner) {
+export function listMenu(space, isLearner) {
   const shared = [
-    { title: "Communauté", tabs: keepAvailable(COMMUNITY, space, true) },
-    { title: "Outils", tabs: keepAvailable(TOOLS, space, true) },
+    { title: "Communauté", tabs: keepAvailable(COMMUNITY, space) },
+    { title: "Outils", tabs: keepAvailable(TOOLS, space) },
   ];
   const ownTabs = REPERTOIRE.filter(([id]) => !IN_LEARN_SPACE.includes(id));
   const repertoire = { title: "Mon répertoire", tabs: ownTabs };
   if (space === "b") {
-    const tabs = keepAvailable(BAND, space, isTester);
+    const tabs = keepAvailable(BAND, space);
     const shown = tabs.filter((tab) => tab !== REHEARSE && !HIDDEN_FROM_MENU.includes(tab[0]));
     return [{ title: "Groupe", tabs: shown }, ...shared];
   }

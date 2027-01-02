@@ -1,6 +1,5 @@
 /** Menu complet, qui monte du bas : les applis de la personne, puis tous les onglets de celle-ci. */
 import { createIcon } from "../../shared/icons/icons.js";
-import { isTester } from "../../bridges/roles.js";
 import { isLearning } from "../../bridges/teaching.js";
 import { hasSeveralApps, listApps } from "./access.js";
 import { state } from "./state.js";
@@ -34,7 +33,7 @@ export function toggleMenu(isOpen) {
 }
 
 export function drawMenu(counts) {
-  const groups = listMenu(state.space, isTester(), isLearning());
+  const groups = listMenu(state.space, isLearning());
   getMenu().replaceChildren(
     render("menu-header").content,
     ...(hasSeveralApps() ? [createApps()] : []),
