@@ -41,6 +41,8 @@
   padding: 4px;
   border: 0;
   background: #fff;
+  /* Noir sur blanc, en mode sombre aussi */
+  color: #111;
 }
 
 .duplicates-version.is-whole .duplicates-score {
