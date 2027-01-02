@@ -4,6 +4,7 @@ import { listPracticeSetlists } from "./practice.js";
 import { createLauncher } from "./live/launcher.js";
 import { listPrograms } from "./model/programs.js";
 import { showCeilidhs } from "./screen.js";
+import { showRepertoire, state } from "./state.js";
 
 provide({
   // Appelé par js/bridges/screens.js quand on ouvre l'onglet « kelly ».
@@ -14,4 +15,8 @@ provide({
   listCeilidhSetlists: listPracticeSetlists,
   // Programmes partagés (js/features/shared-documents/), sauvegarde et import
   listCeilidhPrograms: listPrograms,
+  showCeilidhRepertoire({ id }) {
+    showRepertoire(`r:${id}`);
+    state.showsRepertoire = true;
+  },
 });

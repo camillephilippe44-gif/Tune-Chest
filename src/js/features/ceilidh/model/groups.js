@@ -1,9 +1,10 @@
 /**
  * Groupe d'un programme : l'un de ceux de l'espace Groupe, ou un nom écrit seulement ici, pour jouer
  * avec quelqu'un sans lui ouvrir les arrangements d'un groupe. Un tel nom existe tant qu'un
- * programme le porte. `gr` : nom du groupe ; `grs` : son partage, s'il en a un.
+ * programme ou un répertoire le porte. `gr` : nom du groupe ; `grs` : son partage, s'il en a un.
  */
 import { getBands, normalizeTitle } from "../../../bridges/common.js";
+import { listSeparateRepertoires } from "../../../shared/ceilidh-groups.js";
 import { listPrograms } from "./programs.js";
 
 const isSameName = (a, b) => normalizeTitle(a) === normalizeTitle(b);
@@ -23,11 +24,12 @@ export function setGroup(program, name) {
   if (band?.sh) program.grs = band.sh.id;
 }
 
+const getName = ({ name }) => name;
 /** `[{ name, isBand }]` : les groupes de l'espace Groupe, puis ceux qui n'existent qu'ici. */
 export function listGroups() {
   const groups = getBands().map(({ name }) => ({ name, isBand: true }));
-  for (const program of listPrograms()) {
-    const name = getGroup(program);
+  const names = [...listPrograms().map(getGroup), ...listSeparateRepertoires().map(getName)];
+  for (const name of names) {
     if (!name || groups.some((group) => isSameName(group.name, name))) continue;
     groups.push({ name, isBand: false });
   }

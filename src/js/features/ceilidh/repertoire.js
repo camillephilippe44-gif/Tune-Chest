@@ -1,10 +1,19 @@
-/** Onglet « Répertoire » de Céilí : tous les morceaux jouables en céilí, et leurs filtres. */
+/** Onglet « Répertoire » de Céilí : mes morceaux jouables en céilí, ou ceux d'un groupe. */
 import { addOptions, selectValue } from "../../shared/dom.js";
 import { listCeilidhTunes } from "../../shared/ceilidh-tunes.js";
-import { showScreen } from "../../bridges/common.js";
+import { loadNamesOfPseudos } from "../../bridges/band-names.js";
+import { confirmAction, notify, saveData, showScreen } from "../../bridges/common.js";
+import { openAddGroupTunes } from "./add-group-tunes.js";
 import { openAddTunes } from "./add-tunes.js";
+import { createGroupTuneCard } from "./group-tune-card.js";
+import { getRepertoireTunes, removeRepertoire } from "./model/group-repertoires.js";
 import { filterTunes, listChoices, NO_FILTER } from "./model/repertoire.js";
 import { createMissingButton } from "./missing/dialog.js";
+import {
+  createRepertoireSharing,
+  fillRepertoireChoice,
+  findShownRepertoire,
+} from "./repertoire-choice.js";
 import { createTabs } from "./tabs.js";
 import { createTuneCard } from "./tune-card.js";
 import { render } from "./templates.js";
@@ -24,7 +33,11 @@ const shown = { query: "", filters: { ...NO_FILTER }, openId: null, count: MAX_S
 export function drawRepertoire(redraw) {
   const { content, refs } = render("repertoire");
   refs.tabs.replaceWith(createTabs(redraw));
-  refs.missing.replaceWith(createMissingButton(redraw));
+  fillRepertoireChoice(refs.choice, redraw);
+  const group = findShownRepertoire();
+  refs.sharing.replaceWith(group ? createRepertoireSharing(group, redraw) : "");
+  refs.missing.replaceWith(group ? "" : createMissingButton(redraw));
+  fillRemoval(refs.removeAll, group, redraw);
   refs.search.value = shown.query;
   const draw = () => drawTunes(refs, draw);
   const restart = () => {
@@ -41,13 +54,43 @@ export function drawRepertoire(redraw) {
       restart();
     });
   }
-  refs.add.addEventListener("click", () => openAddTunes(draw));
+  const onAdded = () => (group ? redraw() : draw());
+  refs.add.addEventListener("click", () =>
+    group ? openAddGroupTunes(group, onAdded) : openAddTunes(onAdded),
+  );
   showScreen(content);
   draw();
+  if (group) showFirstNames(group, draw);
+}
+
+/** Les prénoms arrivent après l'affichage, la première fois. */
+async function showFirstNames(group, draw) {
+  const players = getRepertoireTunes(group).flatMap(({ w: pseudos = [] }) => pseudos);
+  if (players.length && (await loadNamesOfPseudos([...new Set(players)]))) draw();
+}
+
+/** Celui d'un groupe de Band reste avec le groupe. */
+function fillRemoval(button, group, redraw) {
+  if (!group?.holder?.rep) {
+    button.parentElement.remove();
+    return;
+  }
+  button.addEventListener("click", async () => {
+    if (group.holder.sh) {
+      notify("Répertoire partagé : touche « Membres » et quitte le partage avant de le supprimer.");
+      return;
+    }
+    const question = "Supprimer ce répertoire ? Tes morceaux et tes programmes restent.";
+    if (!(await confirmAction(question))) return;
+    removeRepertoire(group);
+    saveData();
+    redraw();
+  });
 }
 
 function drawTunes(refs, draw) {
-  const tunes = listCeilidhTunes();
+  const group = findShownRepertoire();
+  const tunes = group ? getRepertoireTunes(group) : listCeilidhTunes();
   const choices = listChoices(tunes, shown.filters);
   for (const [name, { all, name: getLabel }] of Object.entries(LABELS)) {
     const select = refs[name];
@@ -62,8 +105,13 @@ function drawTunes(refs, draw) {
   const found = filterTunes(tunes, shown.query, shown.filters);
   refs.count.textContent = `${found.length} ${found.length > 1 ? "morceaux" : "morceau"}`;
   refs.empty.hidden = tunes.length > 0;
+  if (group) {
+    refs.empty.textContent =
+      "Mettez ici tout ce que vous jouez ensemble : tes morceaux, ceux des autres musiciens, ou d’autres.";
+  }
+  const createCard = group ? createGroupTuneCard.bind(null, group) : createTuneCard;
   const cards = found.slice(0, shown.count).map((tune) =>
-    createTuneCard(tune, {
+    createCard(tune, {
       isOpen: shown.openId === String(tune.id),
       onToggle() {
         shown.openId = shown.openId === String(tune.id) ? null : String(tune.id);

@@ -27,6 +27,7 @@ import { canUseCapo } from "./my-instruments.js";
 import { addToPhoneCalendar } from "./agenda/phone-calendar.js";
 import { updateSubstituteCopies } from "./substitutes/update-copies.js";
 import { openStoreDialog } from "./setlists/store-setlist.js";
+import { loadCatalogs } from "./repertoire/catalogs.js";
 import { findBandItem, getBands, isBandTab, updateView, view } from "./store.js";
 
 provide({
@@ -58,6 +59,7 @@ provide({
   updateSubstituteCopies,
   addToPhoneCalendar,
   findBandItem,
+  loadMemberCatalogs: loadCatalogs,
   findBandSet: (id) => findBandSet(getBands(), id),
   getBandSetName: getSetName,
   getBandSetRhythm: getSetRhythm,

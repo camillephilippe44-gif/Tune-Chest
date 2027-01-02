@@ -1,4 +1,5 @@
 /** Catalogue : filtres et morceau déplié (js/features/catalog/state.js), suites. */
+import { findGroupTune } from "../shared/ceilidh-groups.js";
 import { findCeilidhOnlyTune } from "../shared/ceilidh-tunes.js";
 import { app } from "./registry.js";
 import {
@@ -74,6 +75,8 @@ export function findOutsideCatalog(id) {
   // Le répertoire du groupe d'abord : le lot partagé peut être en retard sur lui.
   const bandItem = bands?.length && app.findBandItem(id);
   if (bandItem) return bandItem;
+  const groupTune = findGroupTune(id);
+  if (groupTune) return groupTune;
   const hasShared = [setlists, kelly, studs, bands].some((items) => items?.length);
   const shared = hasShared && app.sharedDocuments.findTune(id);
   if (shared) return shared;

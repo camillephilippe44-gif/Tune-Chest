@@ -11,6 +11,7 @@ import {
   saveData,
 } from "../../bridges/common.js";
 import { updateBandView } from "../../bridges/band.js";
+import { showCeilidhRepertoire } from "../../bridges/ceilidh.js";
 import { closeCourseSheet, listCourseSheets, openImport } from "../../bridges/musicians.js";
 import { indexOwnTunes } from "../../bridges/sessions.js";
 import { chooseTeachingSide } from "../../bridges/teaching.js";
@@ -35,7 +36,7 @@ export async function joinSharing(invitation, onDone) {
     return;
   }
   const kind = getJoinedKind(document.data, invitation);
-  const isSpace = kind === BAND || kind === COURSE;
+  const isSpace = kind === BAND || kind === COURSE || Boolean(document.data.rep);
   const missing = isSpace ? [] : listMissingTunes(document.data);
   const choice = isSpace || (await askWhatToDo(kind, document.data, invitation, missing));
   if (!choice) return;
@@ -51,7 +52,10 @@ export async function joinSharing(invitation, onDone) {
   onDone();
   if (kind === BAND) showBand(shared);
   if (kind === COURSE) showCourses();
-  if (kind === CEILIDH) goToTab("kelly");
+  if (kind === CEILIDH) {
+    if (shared.rep) showCeilidhRepertoire(shared);
+    goToTab("kelly");
+  }
 }
 
 /** On entre directement dans le groupe rejoint, dans ReelMate Band. */
@@ -106,13 +110,14 @@ function importTunes(tunes) {
   openImport({ app: "tune-chest", v: 2, tunes: tunes.map((tune) => ({ ...tune })), sets: [] });
 }
 
-function describeJoined(kind, { name, prof: teacher }) {
+function describeJoined(kind, { name, prof: teacher, rep: isRepertoire }) {
   if (kind === COURSE) {
     return `Tu as rejoint les cours de ${teacher || "ton professeur"}.`;
   }
   if (kind === BAND) {
     return `Tu as rejoint le groupe « ${name} ».`;
   }
+  if (isRepertoire) return `Répertoire céilí « ${name} » ajouté.`;
   if (kind === CEILIDH) return `Programme « ${name} » ajouté.`;
   return `Setlist « ${name} » ajoutée.`;
 }

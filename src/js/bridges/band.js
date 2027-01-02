@@ -40,6 +40,11 @@ export const editTuneGrid = (id) => app.grids.openGridEditor(id);
 /** The Session et les autres bases ; voir js/features/databases/search/tune-choice.js. */
 export const mountTuneChoice = (container, onChoose) =>
   app.databases.mountTuneChoice(container, onChoose);
+/**
+ * Collections des autres membres d'un partage : `[{ userId, pseudo, catalog }]` ; `catalog` vaut
+ * `null` si la personne ne la montre pas.
+ */
+export const loadMemberCatalogs = (shared) => app.loadMemberCatalogs(shared);
 /** Copie un morceau du groupe dans Mes morceaux. */
 export function copyToOwnTunes(tune, bandName) {
   const { by, ...copy } = JSON.parse(JSON.stringify(tune));

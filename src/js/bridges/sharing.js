@@ -38,10 +38,10 @@ export function saveSharedOnly() {
 
 const isShared = (item) => Boolean(item?.sh?.id);
 export const listSharedSetlists = () => (getData().setlists || []).filter(isShared);
-/** Setlists, programmes de céilí, groupes et cours partagés. */
+/** Setlists, programmes et répertoires de céilí, groupes et cours partagés. */
 export function listShared() {
-  const { kelly = [], bands = [], studs = [] } = getData();
-  return [...listSharedSetlists(), ...[...kelly, ...bands, ...studs].filter(isShared)];
+  const { kelly = [], kreps = [], bands = [], studs = [] } = getData();
+  return [...listSharedSetlists(), ...[...kelly, ...kreps, ...bands, ...studs].filter(isShared)];
 }
 
 /** Fenêtre « 📤 Partager » : `{ tunes, sets, label, setlist }` (js/features/share/). */

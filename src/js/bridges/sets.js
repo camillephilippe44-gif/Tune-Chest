@@ -153,6 +153,8 @@ export function packCollections() {
     kelly: app.listCeilidhPrograms().map(packCeilidh),
     // Morceaux gardés seulement dans Céilí (js/shared/ceilidh-tunes.js)
     ktunes: getData().ktunes?.length ? getData().ktunes : undefined,
+    // Répertoires de groupe (js/shared/ceilidh-groups.js), sans leur partage
+    kreps: getData().kreps?.map(({ sh: sharing, shb: base, jn: isJoined, ...rep }) => rep),
   };
 }
 function packCeilidh(program) {

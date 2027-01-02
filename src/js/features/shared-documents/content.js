@@ -2,6 +2,7 @@
 import { getSets, getSongs, copySongDetails } from "../../bridges/common.js";
 import { getPublicGrid } from "../../bridges/grids.js";
 import { getSetCategory } from "../../bridges/setlists.js";
+import { findGroupTune } from "../../shared/ceilidh-groups.js";
 import { listAllTunes } from "../../shared/ceilidh-tunes.js";
 import { copyData } from "../../shared/lists.js";
 import { replaceContent } from "../../core/replace-content.js";
@@ -47,7 +48,11 @@ const copySong = (song) => ({
 });
 
 const catalog = {
-  findTune: (id) => copyIfFound(listAllTunes(), (tune) => String(tune.id) === String(id), copyTune),
+  findTune(id) {
+    const own = copyIfFound(listAllTunes(), (tune) => String(tune.id) === String(id), copyTune);
+    const inGroup = own || findGroupTune(id);
+    return own || (inGroup && copyTune(inGroup));
+  },
   findSet: (uid) => copyIfFound(getSets(), (set) => set.uid === uid, copySet),
   findSong: (id) => copyIfFound(getSongs(), (song) => song.id === id, copySong),
 };

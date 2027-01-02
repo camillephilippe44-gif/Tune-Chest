@@ -1,10 +1,12 @@
 /** Import des setlists, des chansons et des programmes céilí. Chaque fonction rend le nombre d'ajouts. */
+import { listSeparateRepertoires } from "../../shared/ceilidh-groups.js";
 import { addCeilidhOnly, findCeilidhOnlyTune } from "../../shared/ceilidh-tunes.js";
 import { createTuneId } from "../../core/tunes/tune-id.js";
 import {
   addSong,
   copySongDetails,
   getCeilidhPrograms,
+  getData,
   getSetlists,
   getSongs,
   importSong,
@@ -93,8 +95,18 @@ function importCeilidhTunes({ ktunes }, tuneIds) {
   }
 }
 
+/** Répertoires de groupe ; celui qui porte déjà ce nom reste tel quel. */
+function importRepertoires({ kreps: repertoires }) {
+  for (const received of asArray(repertoires)) {
+    const isKnown = listSeparateRepertoires().some(({ name }) => name === received?.name);
+    if (!received?.rep || !received.name || isKnown) continue;
+    getData().kreps = [...listSeparateRepertoires(), clone(received)];
+  }
+}
+
 export function importCeilidhPrograms(received, tuneIds) {
   importCeilidhTunes(received, tuneIds);
+  importRepertoires(received);
   return importPrograms(received, tuneIds);
 }
 

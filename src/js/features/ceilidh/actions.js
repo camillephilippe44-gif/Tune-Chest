@@ -6,6 +6,7 @@ import { SHARE_DETAIL, SHARE_LABEL } from "../../shared/print/export-labels.js";
 import { exportProgram } from "./export/export.js";
 import { practisePart } from "./practice.js";
 import { openFullScreen } from "./live/full-screen.js";
+import { listGroupTunes } from "./model/group-repertoires.js";
 import { refillFigures } from "./model/fill-program.js";
 import { countCeilidhTunes, listFigures, listScores } from "./model/programs.js";
 import { shareProgram } from "./share.js";
@@ -16,6 +17,7 @@ import { render } from "./templates.js";
 export function createActions(part, { filledMessage, redraw, onIncludeOthers = () => {} }) {
   const { content, refs } = render("actions");
   refs.includeOthers.checked = state.includesOthers;
+  if (hasGroupTunes()) refs.includeLabel.textContent = "Inclure aussi mon répertoire";
   refs.includeOthers.addEventListener("change", () => {
     state.includesOthers = refs.includeOthers.checked;
     onIncludeOthers();
@@ -67,9 +69,12 @@ export function playScores(button, scores) {
   else notify("Pas de partition à lire.");
 }
 
+/** Le groupe du programme ouvert a son répertoire : les figures se remplissent avec lui. */
+const hasGroupTunes = () => listGroupTunes(getOpenProgram()).length > 0;
+
 /** « · aucun morceau tagué Céilí… », ou rien. */
 export const describeMissingTags = () =>
-  countCeilidhTunes()
+  countCeilidhTunes() || hasGroupTunes()
     ? ""
     : " · aucun morceau tagué Céilí : tous tes morceaux du bon rythme sont utilisés";
 

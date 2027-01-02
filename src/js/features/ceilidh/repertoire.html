@@ -9,6 +9,10 @@
 <template id="repertoire">
   <div data-ref="tabs"></div>
   <div class="row">
+    <select class="ceilidh-wide" aria-label="Répertoire" data-ref="choice"></select>
+  </div>
+  <div data-ref="sharing"></div>
+  <div class="row">
     <input
       class="ceilidh-wide"
       type="search"
@@ -31,6 +35,64 @@
   </p>
   <div data-ref="list"></div>
   <button hidden data-ref="more">Afficher plus</button>
+  <div class="row">
+    <button data-ref="removeAll">🗑 Supprimer ce répertoire</button>
+  </div>
+</template>
+
+<template id="group-tune">
+  <div class="card ceilidh-card">
+    <div class="row ceilidh-tune">
+      <button class="tg" data-l="▶" aria-label="Écouter" data-ref="play">▶</button>
+      <button class="ceilidh-tune-text ceilidh-head" data-ref="head">
+        <b translate="no" data-ref="title"></b>
+        <span class="mut ceilidh-small" data-ref="details"></span>
+        <span class="ceilidh-small" data-ref="players"></span>
+      </button>
+    </div>
+    <div data-ref="body">
+      <div class="score clickable-score" data-ref="score"></div>
+      <div class="row">
+        <button data-ref="copy">＋ Mes morceaux</button>
+        <button data-ref="remove">Retirer du répertoire</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="add-group-tunes">
+  <div class="overlay sheet-backdrop ceilidh-picker" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b>
+          ＋ Ajouter au répertoire
+          <span translate="no" data-ref="name"></span>
+        </b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div class="row">
+        <select class="ceilidh-wide" aria-label="Prendre chez" data-ref="source"></select>
+      </div>
+      <input
+        class="ceilidh-search"
+        type="search"
+        placeholder="Rechercher un titre"
+        aria-label="Rechercher un titre"
+        data-ref="search"
+      />
+      <label class="mut ceilidh-option" data-ref="onlyRow">
+        <input type="checkbox" checked data-ref="only" />
+        Jouables en céilí seulement
+      </label>
+      <button class="p" data-ref="addAll"></button>
+      <p class="mut" hidden data-ref="empty">Rien à ajouter ici.</p>
+      <div data-ref="list"></div>
+      <div hidden data-ref="elsewhere">
+        <h4 class="ceilidh-heading">The Session et les autres bases</h4>
+      </div>
+      <div data-ref="databases"></div>
+    </div>
+  </div>
 </template>
 
 <template id="repertoire-tune">

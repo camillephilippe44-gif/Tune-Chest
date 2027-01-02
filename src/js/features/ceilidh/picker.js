@@ -5,7 +5,8 @@ import { displayTitle, saveData, stopPlayback } from "../../bridges/common.js";
 import { matchesQuery } from "../../bridges/tune.js";
 import { playScores } from "./actions.js";
 import { describeTune } from "./figure-card.js";
-import { countFilledBars, listPlayableTunes, usesAllTunes } from "./model/programs.js";
+import { listGroupTunes, listTunesFor } from "./model/group-repertoires.js";
+import { countFilledBars, usesAllTunes } from "./model/programs.js";
 import { findOtherPlace } from "./model/repeats.js";
 import { createWatch, mountOpening } from "./score-opening.js";
 import { getOpenProgram, state } from "./state.js";
@@ -65,7 +66,8 @@ const canUseAll = (query) => Boolean(query) || usesAllTunes(state.includesOthers
 /** Sans ceux qui sont déjà dans le programme : on ne joue pas deux fois un morceau. */
 function findTunes(figure, query) {
   const program = getOpenProgram();
-  return listPlayableTunes(figure, canUseAll(query)).filter(
+  const { includesOthers } = state;
+  return listTunesFor(figure, program, { includesOthers, isSearch: Boolean(query) }).filter(
     (tune) => (!query || matchesQuery(tune.title, query)) && !findOtherPlace(program, tune),
   );
 }
@@ -124,6 +126,9 @@ function createTitleOnly(title, add) {
 function createEmptyMessage({ r: rhythm }, query) {
   const { content, refs } = render("picker-empty");
   refs.message.textContent = `Aucun morceau ${rhythm} à proposer, ou déjà dans le programme.`;
-  if (canUseAll(query)) refs.hint.remove();
+  const hasGroup = listGroupTunes(getOpenProgram()).length > 0;
+  if (hasGroup)
+    refs.hint.textContent = "Cherche un titre pour le prendre hors du répertoire du groupe.";
+  if (query || (!hasGroup && canUseAll(query))) refs.hint.remove();
   return content;
 }

@@ -5,6 +5,7 @@
  */
 import { getCollection } from "../../../bridges/common.js";
 import { countItemBars, getItemTune } from "./items.js";
+import { sortRepertoires } from "../../../shared/ceilidh-groups.js";
 import { isCeilidhTune, listAllTunes, listCeilidhTunes } from "../../../shared/ceilidh-tunes.js";
 
 const NEW_FIGURE = { rhythm: "reel", bars: 128 };
@@ -17,6 +18,7 @@ const EQUIVALENT_RHYTHMS = {
 
 export function listPrograms() {
   const programs = getCollection("kelly");
+  sortRepertoires(programs);
   for (const program of programs) {
     // Dans les anciennes versions, un programme n'avait qu'un set.
     if (program.figs && !program.sets) {

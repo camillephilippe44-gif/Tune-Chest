@@ -15,6 +15,11 @@ const GROUP_KEY = "tc_klg";
 export const getShownGroup = () => readSettingText(GROUP_KEY) || "";
 export const showGroup = (name) => writeSettingText(GROUP_KEY, name);
 
+/** Répertoire de groupe montré (`listRepertoires`), gardé sur l'appareil ; vide pour le mien. */
+const REPERTOIRE_KEY = "tc_klr";
+export const getShownRepertoire = () => readSettingText(REPERTOIRE_KEY) || "";
+export const showRepertoire = (key) => writeSettingText(REPERTOIRE_KEY, key);
+
 export const getOpenProgram = () => listPrograms()[state.program];
 export const getOpenSet = () => getOpenProgram()?.sets[state.set];
 

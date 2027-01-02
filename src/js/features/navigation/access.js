@@ -5,6 +5,7 @@
 import { areRolesLoaded, getRole, isRoleKnown, isTester } from "../../bridges/roles.js";
 import { getBands, getCeilidhPrograms, getData, getMyId } from "../../bridges/common.js";
 import { hasJoined } from "../../bridges/sharing.js";
+import { listSeparateRepertoires } from "../../shared/ceilidh-groups.js";
 import { BAND, getCurrentApp, SESSION, TEACHING } from "../../shared/apps.js";
 import { keepRights, readRights } from "./kept-rights.js";
 
@@ -26,7 +27,9 @@ export function canTeach() {
 const RIGHTS = {
   [SESSION]: () => true,
   // Un remplaçant peut n'être invité qu'à un programme de céilí, sans entrer dans le groupe.
-  [BAND]: () => canCreateBand() || [...getBands(), ...getCeilidhPrograms()].some(hasJoined),
+  [BAND]: () =>
+    canCreateBand() ||
+    [...getBands(), ...getCeilidhPrograms(), ...listSeparateRepertoires()].some(hasJoined),
   [TEACHING]: () => canTeach() || (getData().studs || []).some(hasJoined),
 };
 
