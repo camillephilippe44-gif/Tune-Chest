@@ -18,12 +18,23 @@
 
 <template id="picker-tune">
   <div class="row ceilidh-tune">
+    <button class="tg" data-l="▶" aria-label="Écouter" data-ref="play">▶</button>
     <span class="ceilidh-tune-text">
       <b translate="no" data-ref="title"></b>
       <br />
       <span class="mut ceilidh-small" data-ref="details"></span>
     </span>
     <button class="ceilidh-add" data-ref="add"></button>
+  </div>
+  <div class="ceilidh-extras" data-ref="extras">
+    <button
+      class="ceilidh-full-score"
+      aria-label="Toute la partition, ou seulement le début"
+      aria-expanded="false"
+      data-ref="toggle"
+    >
+      <div data-abcv="sc" data-ref="score"></div>
+    </button>
   </div>
 </template>
 
@@ -112,14 +123,16 @@
         <span>Mesures par tour</span>
         <input type="number" inputmode="numeric" min="0" max="600" step="8" data-ref="tour" />
       </label>
-      <div class="ceilidh-step">
-        <span>
-          Partie en plus ou en moins
-          <span class="mut ceilidh-small">8 mesures à chaque fois</span>
-        </span>
-        <button aria-label="Une partie de moins" data-ref="shorter">−</button>
-        <b data-ref="extra"></b>
-        <button aria-label="Une partie de plus" data-ref="longer">＋</button>
+      <div data-ref="parts">
+        <b>Parties jouées</b>
+        <p class="mut ceilidh-small">
+          Touche une partie pour l’enlever ou la remettre. Pour finir sur un A, ajoute un tour et
+          enlève ses B.
+        </p>
+        <p class="ceilidh-small" data-ref="unclear">
+          Mesures en plus ou en moins déjà notées : touche la partie concernée pour préciser.
+        </p>
+        <div data-ref="tours"></div>
       </div>
       <div class="ceilidh-step">
         <span>Total</span>
@@ -137,6 +150,16 @@
       </div>
     </div>
   </div>
+</template>
+
+<template id="item-tour">
+  <div class="ceilidh-tour" data-ref="tour">
+    <span class="mut" data-ref="number"></span>
+  </div>
+</template>
+
+<template id="item-unit">
+  <button class="ceilidh-unit" translate="no" data-ref="unit"></button>
 </template>
 
 <template id="live-fix">

@@ -1,6 +1,7 @@
 /** Onglet « Réviser » du groupe : reprendre, une setlist, un set ou une chanson. */
 import { setCssVariables, setTextOrRemove } from "../../../shared/dom.js";
 import { getMark, getTitleKey, KNOWN, TO_REVIEW } from "../../../services/my-practice.js";
+import { listCeilidhSetlists } from "../../../bridges/ceilidh.js";
 import { normalizeTitle } from "../../../bridges/common.js";
 import { findLastPractice, practiseSetlist, practiseTitles } from "../../../bridges/practice.js";
 import { describeItems, getItemColor } from "../../../bridges/setlists.js";
@@ -11,6 +12,8 @@ import { sortSetlists } from "../setlists/versions.js";
 import { createMessage, render } from "../templates.js";
 
 const HEADING = "t";
+/** Les derniers suffisent le plus souvent. */
+const SHOWN_CEILIDHS = 3;
 const NOTHING = "Ajoute d’abord des suites ou des chansons dans le répertoire du groupe.";
 const NOT_FOUND = "Aucun titre trouvé.";
 const MARKS = { [KNOWN]: "✅", [TO_REVIEW]: "🔁" };
@@ -40,6 +43,7 @@ export function createPracticePage(band, refresh) {
   const setlists = sortSetlists(band.sls, getCurrentDay()).upcoming.filter(hasTitles);
   if (setlists.length) refs.setlists.append(...setlists.map(createSetlistRow));
   else refs.setlistsPart.remove();
+  mountCeilidhs();
   refs.search.addEventListener("input", draw);
   draw();
   return content;
@@ -58,6 +62,18 @@ export function createPracticePage(band, refresh) {
         options,
       ),
     );
+  }
+
+  function mountCeilidhs() {
+    const programs = listCeilidhSetlists();
+    const show = (shown) => refs.ceilidhs.replaceChildren(...shown.map(createSetlistRow));
+    if (!programs.length) refs.ceilidhPart.remove();
+    if (programs.length <= SHOWN_CEILIDHS) refs.moreCeilidhs.remove();
+    show(programs.slice(0, SHOWN_CEILIDHS));
+    refs.moreCeilidhs.addEventListener("click", () => {
+      refs.moreCeilidhs.remove();
+      show(programs);
+    });
   }
 
   function createSetlistRow(setlist) {

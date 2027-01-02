@@ -1,5 +1,6 @@
 /** Programmes de céilí (espace Groupe → 💃) : des figures à remplir avec des mesures qui tombent juste. */
 import { provide } from "../../bridges/registry.js";
+import { listPracticeSetlists } from "./practice.js";
 import { createLauncher } from "./live/launcher.js";
 import { listPrograms } from "./model/programs.js";
 import { showCeilidhs } from "./screen.js";
@@ -9,6 +10,8 @@ provide({
   showCeilidhScreen: showCeilidhs,
   // Onglet Live
   createCeilidhLauncher: createLauncher,
+  // Onglet Réviser (js/features/band/practice/) et « Reprendre » (js/features/practice/)
+  listCeilidhSetlists: listPracticeSetlists,
   // Programmes partagés (js/features/shared-documents/), sauvegarde et import
   listCeilidhPrograms: listPrograms,
 });

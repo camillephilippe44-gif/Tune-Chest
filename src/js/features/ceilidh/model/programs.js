@@ -58,6 +58,14 @@ export const usesAllTunes = (includesOthers) => includesOthers || !countCeilidhT
 export const isPlayableOn = (rhythm, tuneRhythm) =>
   tuneRhythm === rhythm || Boolean(EQUIVALENT_RHYTHMS[rhythm]?.includes(tuneRhythm));
 
+/**
+ * Un air du même nom a pu se glisser là : autre rythme, ou jig dans une figure de slides. Un slide
+ * dans une figure de jigs est courant.
+ */
+export const isSuspectOn = (rhythm, tuneRhythm) =>
+  Boolean(tuneRhythm && tuneRhythm !== "?") &&
+  (!isPlayableOn(rhythm, tuneRhythm) || (rhythm === "slide" && tuneRhythm === "jig"));
+
 export const listPlayableTunes = (figure, allTunes) =>
   listAllTunes().filter(
     (tune) =>

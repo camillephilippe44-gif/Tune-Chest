@@ -1,7 +1,7 @@
 /** Morceaux joués deux fois dans un programme, et figures à finir. */
 import { normalizeTitle } from "../../../bridges/common.js";
 import { describeItem } from "./items.js";
-import { countFilledBars, isComplete } from "./programs.js";
+import { countFilledBars, isComplete, isSuspectOn } from "./programs.js";
 
 const UNKNOWN = "?";
 
@@ -35,7 +35,10 @@ export const findOtherPlace = (program, tune, exceptItem = null) =>
 
 export const describePlace = ({ set, number }) => `${set.name}, fig. ${number}`;
 
-/** Ce qui reste à corriger, dans l'ordre : `[{ set, place, title | missing | isEmpty | remark }]`. */
+/**
+ * Ce qui reste à corriger, dans l'ordre : `[{ set, place, title | missing | isEmpty | remark }]` ;
+ * `rhythm` et `wanted` pour un morceau d'un autre rythme que la figure.
+ */
 export function listProblems(program) {
   const problems = [];
   const seen = [];
@@ -47,6 +50,9 @@ export function listProblems(program) {
         const first = seen.find((one) => isSameTune(one.tune, tune));
         if (first) problems.push({ set, place, title: tune.title, other: first.place });
         else seen.push({ tune, place });
+        if (isSuspectOn(figure.r, tune.rhythm)) {
+          problems.push({ set, place, title: tune.title, rhythm: tune.rhythm, wanted: figure.r });
+        }
       }
       if (figure.n) problems.push({ set, place, remark: figure.n });
       if (!figure.items.length) problems.push({ set, place, isEmpty: true });

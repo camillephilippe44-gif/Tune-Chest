@@ -27,6 +27,26 @@ export async function addKnownTunes() {
   return added.length;
 }
 
+const findLine = (id) => listMissing(listPrograms(), findTune).find((line) => line.id === id);
+
+/** Ajoute l'air choisi pour un seul titre. */
+export function addOneTune(id, record) {
+  const line = findLine(id);
+  if (!line || !add(line, record)) return false;
+  forgetAnswers([id]);
+  saveData();
+  refreshNavigation();
+  return true;
+}
+
+/** Met un morceau que l'on vient d'écrire à la place de ce titre. */
+export function placeTune(id, tune) {
+  const line = findLine(id);
+  tune.kl = true;
+  if (line) linkItems(line.items, tune);
+  saveData();
+}
+
 /** Un morceau que l'on a déjà sous un autre titre n'est pas ajouté deux fois. */
 function add({ title, items }, record) {
   const tune = readDatabaseTune(record);

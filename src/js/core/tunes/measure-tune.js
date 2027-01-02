@@ -27,6 +27,17 @@ export function countPartsAndBars(abc) {
   }
 }
 
+/** Mesures jouées de chaque partie ; vide si la partition est illisible. */
+export function measureParts(abc) {
+  try {
+    const parts = splitParts(readMusic(abc));
+    const usualLength = findUsualBarLength(parts);
+    return parts.map((part) => countPlayedBars(part, usualLength));
+  } catch {
+    return [];
+  }
+}
+
 /** Longueur médiane d'une mesure, en caractères. */
 function findUsualBarLength(parts) {
   const lengths = parts

@@ -13,7 +13,10 @@ import { countFilledBars } from "./model/programs.js";
 import { describePlace, findOtherPlace } from "./model/repeats.js";
 import { announceReuse, openPlayed } from "./played-dialog.js";
 import { openPicker } from "./picker.js";
+import { openMissingOne } from "./missing/one.js";
+import { createWatch } from "./score-opening.js";
 import { getOpenProgram, state } from "./state.js";
+import { createExtras } from "./tune-extras.js";
 import { render } from "./templates.js";
 
 /** La figure dure autant que les danseurs le veulent. */
@@ -27,9 +30,10 @@ export function createFigureCard(set, index, onChange) {
   refs.number.textContent = `Fig. ${index + 1}`;
   fillShape(refs, figure, onChange);
   fillState(refs.state, figure);
+  const watch = createWatch();
   refs.tunes.replaceWith(
     ...figure.items.flatMap(
-      (item) => createTuneRow(figure, item, { number: index + 1, onChange }) || [],
+      (item) => createTuneRow(figure, item, { number: index + 1, onChange, watch }) || [],
     ),
   );
   refs.add.addEventListener("click", () => openPicker(figure, index + 1, { onClose: onChange }));
@@ -122,26 +126,34 @@ function fillState(element, figure) {
 }
 
 /** Rien pour un morceau supprimé du catalogue. */
-function createTuneRow(figure, item, { number, onChange }) {
+function createTuneRow(figure, item, { number, onChange, watch }) {
   const tune = describeItem(item);
   if (!tune) return null;
   const { content, refs } = render("figure-tune");
   const isOwned = Boolean(getItemTune(item));
   refs.title.textContent = displayTitle(tune.title);
   refs.details.textContent = isOwned ? describeTune(tune, { hidesTag: true }) : tune.key;
-  if (isOwned) refs.missing.remove();
+  if (isOwned) {
+    refs.missing.remove();
+    refs.get.remove();
+  }
   setTextOrRemove(refs.remark, item.n);
   const other = findOtherPlace(getOpenProgram(), tune, item);
   setTextOrRemove(refs.repeat, other && `⚠ Déjà dans ${describePlace(other)}`);
   refs.times.textContent = describeTimes(item);
   if (!tune.abc) refs.play.remove();
   refs.play.addEventListener("click", () => playScores(refs.play, [tune.abc]));
+  const replace = () => openPicker(figure, number, { onClose: onChange, replaced: item });
   refs.edit.addEventListener("click", () =>
     openItemDialog(item, {
       onClose: onChange,
-      onReplace: () => openPicker(figure, number, { onClose: onChange, replaced: item }),
+      onReplace: replace,
     }),
   );
+  refs.get.addEventListener("click", () =>
+    openMissingOne(item, { onReplace: replace, onClose: onChange }),
+  );
+  refs.extras.replaceWith(isOwned ? createExtras(tune, { watch, onChange }) : "");
   const change = (shift) => {
     changeTimes(item, shift);
     onChange();

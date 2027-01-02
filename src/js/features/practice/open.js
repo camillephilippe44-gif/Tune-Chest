@@ -1,5 +1,6 @@
 /** Ce qu'on révise : une setlist, un titre seul, ou plusieurs titres choisis. */
 import { getBands } from "../../bridges/common.js";
+import { listCeilidhSetlists } from "../../bridges/ceilidh.js";
 import { describeItems } from "../../bridges/practice.js";
 import { getTitleKey } from "../../services/my-practice.js";
 import { getLast, setLast } from "./settings.js";
@@ -52,9 +53,9 @@ export function findLatest() {
     const resume = (options) => openTitles(title, [item], options);
     return exists ? { name: "", title, resume } : null;
   }
-  const setlist = getBands()
-    .flatMap(({ sls = [] }) => sls)
-    .find((other) => other.id === id);
+  const setlist = [...getBands().flatMap(({ sls = [] }) => sls), ...listCeilidhSetlists()].find(
+    (other) => other.id === id,
+  );
   if (!setlist) return null;
   const resume = (options) => openSetlist(setlist, { ...options, startKey });
   return { name: setlist.name, title, resume };

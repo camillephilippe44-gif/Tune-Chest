@@ -46,6 +46,7 @@
   </div>
   <div class="row">
     <button data-ref="fullScreen">⛶ Plein écran</button>
+    <button data-ref="practise">🔁 Réviser</button>
     <button title="Page interactive, partager" data-ref="export">📤 Exporter</button>
   </div>
 </template>
@@ -140,6 +141,14 @@
 
 <template id="figure-tune">
   <div class="row ceilidh-tune">
+    <button
+      class="tg"
+      title="Ajouter, remplacer ou écrire la partition"
+      aria-label="Ajouter, remplacer ou écrire la partition"
+      data-ref="get"
+    >
+      ＋
+    </button>
     <button class="tg" data-l="▶" aria-label="Écouter" data-ref="play">▶</button>
     <button class="ceilidh-tune-text ceilidh-head" title="Corriger" data-ref="edit">
       <b translate="no" data-ref="title"></b>
@@ -152,6 +161,22 @@
     <span class="ceilidh-times" data-ref="times"></span>
     <button aria-label="Une fois de plus" data-ref="more">＋</button>
     <button aria-label="Retirer" data-ref="remove">✕</button>
+  </div>
+  <i data-ref="extras"></i>
+</template>
+
+<!-- Premières mesures et grilles d'un morceau -->
+<template id="tune-extras">
+  <div class="ceilidh-extras" data-ref="extras">
+    <button
+      class="ceilidh-full-score"
+      aria-label="Toute la partition, ou seulement le début"
+      aria-expanded="false"
+      data-ref="toggle"
+    >
+      <div data-abcv="sc" data-ref="score"></div>
+    </button>
+    <button class="ceilidh-grids" data-ref="grids"></button>
   </div>
 </template>
 

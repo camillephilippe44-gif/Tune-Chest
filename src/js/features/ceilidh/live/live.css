@@ -1,6 +1,6 @@
 /* Programme de céilí en plein écran */
 .ceilidh-full {
-  z-index: 95;
+  z-index: 67;
   box-sizing: border-box;
   padding: calc(var(--st) + 56px) 18px calc(env(safe-area-inset-bottom, 0px) + 30px);
   overflow: auto;

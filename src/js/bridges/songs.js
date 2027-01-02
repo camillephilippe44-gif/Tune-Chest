@@ -68,6 +68,7 @@ export const isCourseTab = () => app.isTeachingTab();
 export function redrawSongScreens(tab) {
   if (tab === "live") app.showLiveScreen();
   else if (tab === "setlist") app.showSetlistsScreen();
+  else if (tab === "kelly") app.showCeilidhScreen();
   else if (app.isBandTab()) app.showBandScreen();
   else if (app.isTeachingTab()) app.showStudentsScreen();
 }

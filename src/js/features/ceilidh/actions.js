@@ -4,6 +4,7 @@ import { openActionSheet } from "../../bridges/sets.js";
 import { togglePlayback } from "../../bridges/tune.js";
 import { SHARE_DETAIL, SHARE_LABEL } from "../../shared/print/export-labels.js";
 import { exportProgram } from "./export/export.js";
+import { practisePart } from "./practice.js";
 import { openFullScreen } from "./live/full-screen.js";
 import { refillFigures } from "./model/fill-program.js";
 import { countCeilidhTunes, listFigures, listScores } from "./model/programs.js";
@@ -22,6 +23,11 @@ export function createActions(part, { filledMessage, redraw, onIncludeOthers = (
   refs.fill.addEventListener("click", () => askToRefill(listFigures(part), filledMessage, redraw));
   refs.play.addEventListener("click", () => playFigures(refs.play, listFigures(part)));
   refs.fullScreen.addEventListener("click", () => openFullScreen(part, redraw));
+  refs.practise.addEventListener("click", () => {
+    if (!practisePart(getOpenProgram(), part, { onClose: redraw })) {
+      notify("Aucun morceau à réviser pour l’instant : remplis d’abord les figures.");
+    }
+  });
   refs.export.addEventListener("click", () => openExport(part));
   return content;
 }

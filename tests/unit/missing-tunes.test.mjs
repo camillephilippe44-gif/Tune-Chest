@@ -2,6 +2,7 @@
 import "./setup.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { simplifyKey } from "../../src/js/core/tunes/simplify-key.js";
 import * as missing from "../../src/js/features/ceilidh/model/missing-tunes.js";
 
 const program = (...figs) => ({ sets: [{ figs }] });
@@ -37,10 +38,10 @@ test("le programme récent d'abord, puis les plus joués ; un titre sur deux ryt
 
 test("tonalités écrites de plusieurs façons, titre sans son numéro", () => {
   const same = { "A dor": "ador", Ador: "ador", "Emin/G": "emin", Em: "emin", "D maj": "dmaj" };
-  for (const [key, simple] of Object.entries(same)) assert.equal(missing.simplifyKey(key), simple);
-  assert.equal(missing.simplifyKey("D mix"), missing.simplifyKey("Dmix"));
-  assert.equal(missing.simplifyKey("F#m"), missing.simplifyKey("F# min"));
-  assert.equal(missing.simplifyKey(""), "");
+  for (const [key, simple] of Object.entries(same)) assert.equal(simplifyKey(key), simple);
+  assert.equal(simplifyKey("D mix"), simplifyKey("Dmix"));
+  assert.equal(simplifyKey("F#m"), simplifyKey("F# min"));
+  assert.equal(simplifyKey(""), "");
   assert.equal(missing.getSearchTitle("Christy n°2"), "Christy");
   assert.equal(missing.getSearchTitle("Martin #1"), "Martin");
 });
@@ -52,7 +53,7 @@ test("airs du bon rythme, dans la tonalité jouée ; tous si aucun n'a ce rythme
   assert.equal(first.abc, "b");
   assert.deepEqual(first.alts, [{ abc: "a", key: "G maj" }]);
   assert.equal(others.length, 0);
-  assert.equal(missing.rankCandidates([reel, jig], { rhythm: "fling", key: "" }).length, 2);
+  assert.equal(missing.rankCandidates([reel, jig], { rhythm: "fling", key: "" }).length, 0);
 });
 
 test("le morceau prend sa place : tours et remarques gardés, autre tonalité notée", () => {

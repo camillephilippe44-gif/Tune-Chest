@@ -38,3 +38,21 @@
     <button aria-label="Je ne le connais pas" title="Je ne le connais pas" data-ref="no">✕</button>
   </div>
 </template>
+
+<!-- « ＋ » d'un titre sans partition, dans une figure -->
+<template id="missing-one">
+  <div class="overlay sheet-backdrop ceilidh-picker" data-ref="dialog">
+    <div class="sheet">
+      <div class="row sheet-header">
+        <b translate="no" data-ref="title"></b>
+        <button class="xb" aria-label="Fermer" title="Fermer (Échap)" data-ref="close">✕</button>
+      </div>
+      <div data-ref="found"><p class="mut">recherche…</p></div>
+      <div class="ceilidh-choices">
+        <button data-ref="replace">🔀 Un de mes morceaux</button>
+        <button data-ref="write">✍️ Écrire la partition</button>
+      </div>
+      <p class="mut ceilidh-small" data-ref="count"></p>
+    </div>
+  </div>
+</template>

@@ -2,13 +2,15 @@
 import { openDialog } from "../../shared/dom.js";
 import { displayTitle, saveData } from "../../bridges/common.js";
 import {
-  addPart,
   changeTimes,
   countItemBars,
   describeItem,
   getTourBars,
+  listItemUnits,
+  listRemoved,
   setRemark,
   setTourBars,
+  toggleUnit,
 } from "./model/items.js";
 import { render } from "./templates.js";
 
@@ -23,8 +25,7 @@ export function openItemDialog(item, { onReplace, onClose }) {
   const draw = () => {
     refs.times.textContent = `×${item.k || 1}`;
     refs.tour.value = getTourBars(item) || "";
-    const extra = item.b || 0;
-    refs.extra.textContent = extra > 0 ? `+${extra}` : `${extra}`;
+    drawParts(refs, item, change);
     refs.total.textContent = `${countItemBars(item)} mesures`;
   };
   const change = (apply) => () => {
@@ -40,14 +41,6 @@ export function openItemDialog(item, { onReplace, onClose }) {
     "click",
     change(() => changeTimes(item, 1)),
   );
-  refs.shorter.addEventListener(
-    "click",
-    change(() => addPart(item, -1)),
-  );
-  refs.longer.addEventListener(
-    "click",
-    change(() => addPart(item, 1)),
-  );
   refs.tour.addEventListener(
     "change",
     change(() => setTourBars(item, Math.min(MAX_BARS, Math.round(Number(refs.tour.value)) || 0))),
@@ -62,4 +55,30 @@ export function openItemDialog(item, { onReplace, onClose }) {
     onReplace();
   });
   draw();
+}
+
+/** Une ligne par tour, un bouton par partie : enfoncé, on la joue. */
+function drawParts({ parts, tours, unclear }, item, change) {
+  const units = listItemUnits(item);
+  parts.hidden = !units.length;
+  unclear.hidden = !item.b || Boolean(item.p);
+  tours.replaceChildren(
+    ...listRemoved(item).map((missing, index) => {
+      const { tour, number } = render("item-tour").refs;
+      number.textContent = `Tour ${index + 1}`;
+      tour.append(
+        ...units.map(({ name }, place) => {
+          const { unit } = render("item-unit").refs;
+          unit.textContent = name;
+          unit.setAttribute("aria-pressed", !missing.includes(place));
+          unit.addEventListener(
+            "click",
+            change(() => toggleUnit(item, index, place)),
+          );
+          return unit;
+        }),
+      );
+      return tour;
+    }),
+  );
 }

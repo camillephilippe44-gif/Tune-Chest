@@ -8,8 +8,11 @@ import { render } from "../templates.js";
 const SEARCHING = "recherche…";
 const NOT_FOUND = "pas trouvé dans les bases";
 
-/** Rend `{ row, show }` ; `show({ records, index })` une fois l'air cherché. */
-export function createRow(line, onAnswer) {
+/**
+ * Rend `{ row, show }` ; `show({ records, index })` une fois l'air cherché. `onAdd` : « ＋ »
+ * ajoute l'air tout de suite, à la place de « je le connais » ou non.
+ */
+export function createRow(line, onAnswer, onAdd = null) {
   const { row, ...refs } = render("missing-tune").refs;
   let found = { records: [], index: 0 };
   refs.title.textContent = displayTitle(line.title);
@@ -25,7 +28,15 @@ export function createRow(line, onAnswer) {
     onAnswer();
   });
   refs.search.addEventListener("click", searchOther);
-  refs.yes.addEventListener("click", () => answer(true));
+  if (onAdd) {
+    refs.no.remove();
+    refs.yes.textContent = "＋";
+    refs.yes.title = "Ajouter à Mes morceaux";
+    refs.yes.ariaLabel = refs.yes.title;
+  }
+  refs.yes.addEventListener("click", () =>
+    onAdd ? onAdd(found.records[found.index]) : answer(true),
+  );
   refs.no.addEventListener("click", () => answer(false));
   drawAnswer();
   return { row, show };
@@ -63,6 +74,7 @@ export function createRow(line, onAnswer) {
 
   function drawAnswer() {
     const { known } = getAnswer(line.id);
+    if (onAdd) return;
     refs.yes.setAttribute("aria-pressed", known === true);
     refs.no.setAttribute("aria-pressed", known === false);
     row.classList.toggle("is-unknown", known === false);

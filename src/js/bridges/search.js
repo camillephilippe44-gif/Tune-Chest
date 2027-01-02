@@ -65,3 +65,6 @@ export const startTranscription = () => app.goToTab("wri");
 export const isConnected = () => Boolean(getOpenAccount() && navigator.onLine);
 /** Catalogues partagés : `[{ user_id, pseudo, data }]`. */
 export const getMusicianLabel = (userId, pseudo) => getFullName(userId) || pseudo || "?";
+
+/** Fenêtre « Nouveau morceau », déjà remplie ; `onSaved` reçoit le morceau une fois écrit. */
+export const writeNewTune = (start, onSaved) => app.writeNewTune(start, onSaved);

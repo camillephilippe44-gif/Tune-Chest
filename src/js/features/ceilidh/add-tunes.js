@@ -3,6 +3,8 @@ import { openDialog } from "../../shared/dom.js";
 import { addCeilidhOnly, isCeilidhTune, listCeilidhTunes } from "../../shared/ceilidh-tunes.js";
 import { mountTuneChoice } from "../../bridges/band.js";
 import { displayTitle, getTunes, saveData, stopPlayback, toast } from "../../bridges/common.js";
+import { playScores } from "./actions.js";
+import { createWatch, mountOpening } from "./score-opening.js";
 import { matchesQuery } from "../../bridges/tune.js";
 import { describeTune } from "./figure-card.js";
 import { isSameTune } from "./model/repeats.js";
@@ -22,6 +24,7 @@ export function openAddTunes(onClose) {
     addFound(tune);
     drawOwn();
   });
+  const watch = createWatch();
   let timer = null;
   refs.search.addEventListener("input", () => {
     drawOwn();
@@ -47,6 +50,9 @@ export function openAddTunes(onClose) {
     const { content, refs: row } = render("picker-tune");
     row.title.textContent = displayTitle(tune.title);
     row.details.textContent = `${tune.rhythm} · ${describeTune(tune)}`;
+    if (tune.abc) mountOpening({ ...row, holder: row.extras }, tune, watch);
+    else for (const part of [row.play, row.extras]) part.remove();
+    row.play.addEventListener("click", () => playScores(row.play, [tune.abc]));
     row.add.textContent = "＋";
     row.add.ariaLabel = "Ajouter";
     row.add.addEventListener("click", () => {

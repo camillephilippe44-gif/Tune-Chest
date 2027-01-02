@@ -1,5 +1,5 @@
 /** Ce qu'il y a à montrer et à écouter pour un titre. À relire : la synchro peut le remplacer. */
-import { findTune } from "../../bridges/common.js";
+import { findTune, getBands } from "../../bridges/common.js";
 import {
   findBandSet,
   getItemSet,
@@ -60,7 +60,19 @@ function findMaterial({ item, setlist }) {
   }
   const tunes = listOwnTunes(item, setlist);
   const isMine = item.k === TUNE && tunes[0] && findTune(item.tid) === tunes[0];
-  return { ...EMPTY, tunes: tunes.map(addFreeGrid), ownTuneId: isMine ? item.tid : null };
+  const sound = item.k === TUNE && {
+    links: listBandRecordings(item.tid),
+    attachments: `t:${item.tid}`,
+  };
+  return { ...EMPTY, ...sound, tunes: tunes.map(addFreeGrid), ownTuneId: isMine ? item.tid : null };
+}
+
+/** Enregistrements des suites du groupe où l'on joue ce morceau, au nom de la suite. */
+function listBandRecordings(tuneId) {
+  return getBands()
+    .flatMap(({ zs = [] }) => zs.map(({ id }) => findBandSet(id)))
+    .filter((set) => set?.tunes.some(({ id }) => String(id) === String(tuneId)))
+    .flatMap(({ name, recordings }) => recordings.map(({ u, n }) => ({ u, n: n || name })));
 }
 
 /** Morceaux d'une suite à moi, ou partagée avec la setlist. */

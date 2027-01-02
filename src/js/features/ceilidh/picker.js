@@ -1,11 +1,13 @@
 /** Fenêtre « ＋ Morceau » : choisir les morceaux d'une figure. */
 import { isCeilidhTune } from "../../shared/ceilidh-tunes.js";
 import { addOptions, openDialog, selectValue } from "../../shared/dom.js";
-import { displayTitle, saveData } from "../../bridges/common.js";
+import { displayTitle, saveData, stopPlayback } from "../../bridges/common.js";
 import { matchesQuery } from "../../bridges/tune.js";
+import { playScores } from "./actions.js";
 import { describeTune } from "./figure-card.js";
 import { countFilledBars, listPlayableTunes, usesAllTunes } from "./model/programs.js";
 import { findOtherPlace } from "./model/repeats.js";
+import { createWatch, mountOpening } from "./score-opening.js";
 import { getOpenProgram, state } from "./state.js";
 import { render } from "./templates.js";
 
@@ -20,7 +22,11 @@ const ALL_LENGTHS = { value: "", label: "Toutes mesures" };
 export function openPicker(figure, number, { onClose, replaced = null }) {
   document.querySelector(".ceilidh-picker")?.remove();
   const { refs } = render("picker");
-  const close = openDialog(refs.dialog, onClose);
+  const close = openDialog(refs.dialog, () => {
+    stopPlayback();
+    onClose();
+  });
+  const watch = createWatch();
   refs.close.addEventListener("click", close);
 
   const draw = () => {
@@ -42,7 +48,7 @@ export function openPicker(figure, number, { onClose, replaced = null }) {
       if (replaced) close();
       else draw();
     };
-    refs.list.replaceChildren(...shown.map((tune) => createRow(tune, remaining, add)));
+    refs.list.replaceChildren(...shown.map((tune) => createRow(tune, remaining, { add, watch })));
     if (!shown.length) refs.list.append(createEmptyMessage(figure, refs.search.value));
     const title = refs.search.value.trim();
     if (title) refs.list.append(createTitleOnly(title, add));
@@ -93,13 +99,15 @@ const compareTunes = (a, b, remaining) =>
   isCeilidhTune(b) - isCeilidhTune(a) ||
   a.title.localeCompare(b.title);
 
-function createRow(tune, remaining, add) {
+function createRow(tune, remaining, { add, watch }) {
   const { content, refs } = render("picker-tune");
   const exactTimes = findExactTimes(tune, remaining);
   const closest = Math.max(1, Math.min(MAX_TIMES, Math.round(remaining / tune.bars)));
   const times = exactTimes || (remaining ? closest : USUAL_TIMES);
   refs.title.textContent = displayTitle(tune.title);
   refs.details.textContent = describeTune(tune) + (exactTimes ? " · ✓ complète la figure" : "");
+  refs.play.addEventListener("click", () => playScores(refs.play, [tune.abc]));
+  mountOpening({ ...refs, holder: refs.extras }, tune, watch);
   refs.add.textContent = `＋ ×${times}`;
   refs.add.addEventListener("click", () => add({ id: tune.id, k: times }));
   return content;

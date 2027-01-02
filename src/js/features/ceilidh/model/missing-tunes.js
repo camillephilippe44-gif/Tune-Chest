@@ -3,6 +3,7 @@
  * trouvés dans les bases. Calcul pur, testé par tests/unit/missing-tunes.test.mjs.
  */
 import { normalizeTitle } from "../../../core/tunes/titles.js";
+import { simplifyKey } from "../../../core/tunes/simplify-key.js";
 import { last } from "../../../shared/lists.js";
 
 const MOST_CANDIDATES = 8;
@@ -11,19 +12,6 @@ const NUMBER = /\s*(?:n\s*°|#)\s*\d+\s*$/i;
 /** Ces deux rythmes se jouent sur les mêmes figures. */
 const FAMILIES = { slide: "jig", "single jig": "jig", "single reel": "reel" };
 const getFamily = (rhythm) => FAMILIES[rhythm] || rhythm;
-const MODES = [
-  [/^(mix)/, "mix"],
-  [/^(dor)/, "dor"],
-  [/^(m$|min)/, "min"],
-  [/^(maj|$)/, "maj"],
-];
-
-/** « A dor », « Ador » et « Emin/G » → « ador », « ador », « emin » ; vide si ce n'est pas lisible. */
-export function simplifyKey(key) {
-  const [, root, mode] = /^\s*([A-G][#b♯♭]?)\s*([^/\s?]*)/.exec(key || "") || [];
-  const found = root && MODES.find(([pattern]) => pattern.test(mode.toLowerCase()));
-  return found ? (root + found[1]).toLowerCase() : "";
-}
 
 export const getSearchTitle = (title) => title.replace(NUMBER, "").trim();
 
@@ -53,12 +41,18 @@ export function listMissing(programs, findTune) {
   );
 }
 
-/** Les airs à proposer, du plus au moins probable ; `records` : déjà triés par ressemblance. */
+/**
+ * Les airs à proposer, du plus au moins probable ; `records` : déjà triés par ressemblance. Jamais un
+ * air d'un autre rythme : il porterait le même nom sans être le bon.
+ */
 export function rankCandidates(records, { rhythm, key }) {
   const family = getFamily(rhythm);
-  const sameRhythm = records.filter((record) => getFamily(record.rhythm) === family);
-  const kept = sameRhythm.length ? sameRhythm : records;
-  return kept.slice(0, MOST_CANDIDATES).map((record) => putKeyFirst(record, simplifyKey(key)));
+  const fits = ({ rhythm: own }) => getFamily(own) === family;
+  const isExact = ({ rhythm: own }) => own === rhythm;
+  const kept = records.filter(fits);
+  return [...kept.filter(isExact), ...kept.filter((record) => !isExact(record))]
+    .slice(0, MOST_CANDIDATES)
+    .map((record) => putKeyFirst(record, simplifyKey(key)));
 }
 
 /** La fiche, avec devant une version dans la tonalité où on le joue, s'il y en a une. */

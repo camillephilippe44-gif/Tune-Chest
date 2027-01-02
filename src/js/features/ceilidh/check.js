@@ -37,9 +37,10 @@ function createLine(problem, onOpen) {
   return content;
 }
 
-function describe({ title, other, missing, isEmpty, remark }) {
+function describe({ title, other, missing, isEmpty, remark, rhythm, wanted }) {
   if (remark) return remark;
   if (isEmpty) return "à remplir";
+  if (rhythm) return `« ${displayTitle(title)} » est noté ${rhythm}, figure en ${wanted}`;
   if (title) return `« ${displayTitle(title)} » est déjà dans ${other}`;
   return missing > 0 ? `il manque ${missing} mesures` : `${-missing} mesures en trop`;
 }
